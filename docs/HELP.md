@@ -50,7 +50,11 @@ La UI **Ayuda (?)** muestra guías y tableros de seguimiento.
 
 LIVE capital **cerrado**. LIVE de estudio = **VIRTUAL** hasta APP 100% probada. Pasarela visual híbrida (telegrama + por qué) **en Confirm** cuando venue=live — respuesta **SIMULADA** · ≠ settlement real.
 
-**Alcance monetario (premisa §7, `docs/PROJECT_PREMISES.md`):** toda la operativa —manual, **AUTO** y en tiempo real— es **SIMULADA** contra un ledger virtual/PAPER. **No se envían órdenes reales a XTB ni a ningún broker.** La UI lo declara como `DINERO VIRTUAL` / `No envía órdenes a XTB`; un texto que sugiera órdenes reales es un defecto.
+**Alcance monetario (premisa §7 / §7.5, `docs/PROJECT_PREMISES.md`):** toda la operativa —manual, **AUTO** y en tiempo real— es **SIMULADA** contra un ledger virtual/PAPER. **No se envían órdenes reales a XTB ni a ningún broker.** La UI lo declara como `DINERO VIRTUAL` / `No envía órdenes a XTB`; un texto que sugiera órdenes reales es un defecto.
+
+**Cartera AUTO (2026-12, ADR-054):** política durable en servidor (bandas € + %), auto-adopción de mandatos y feedback gobernado; workers **OFF** por defecto. Config en cuenta / API `/api/portfolio-auto-policy`.
+
+**Walker DÍA-D (2026-12, ADR-055):** en **Monitor AUTO** → pestaña **Walker DÍA-D** (`?mode=walk`). Anclas T0 y avanzas D0, D1,… comparando **planificado** vs **mercado** (OHLCV/B&H) y **libro AUTO** (histórico vs contrafactual). Read-only; no ejecuta órdenes.
 
 ## Nomenclatura de producto
 

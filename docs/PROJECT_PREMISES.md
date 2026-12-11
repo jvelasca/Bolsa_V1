@@ -1,6 +1,6 @@
 # Premisas de proyecto — Bolsa V1
 
-> **AsOf:** 2026-08-22 · **AsOf (operativa §5):** 2026-10-03 · **AsOf (prioridades de producto §6):** 2026-10-08 · **AsOf (alcance monetario §7):** 2026-10-19  
+> **AsOf:** 2026-08-22 · **AsOf (operativa §5):** 2026-10-03 · **AsOf (prioridades de producto §6):** 2026-10-08 · **AsOf (alcance monetario §7):** 2026-10-19 · **AsOf (§7.5 cartera AUTO + walker DÍA-D):** 2026-12-11  
 > **Qué es:** reglas de producto y de ingeniería que aplican a **todo** el monorepo.  
 > **Para quién:** equipo, auditores externos, quien retome el código.  
 > No sustituye ADRs: las ADRs deciden arquitectura; estas premisas fijan _cómo se trabaja y se documenta_.
@@ -370,6 +370,18 @@ Habilitar dinero real es una **fase propia** (nunca colateral), y exige como mí
 premisa por el propietario, doble desbloqueo humano, `broker_venue=live`, certificación específica y
 evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de documentación que sugiera
 órdenes reales es un defecto**, no una funcionalidad pendiente.
+
+### 7.5 Extensión 2026-12-11 — Cartera AUTO self-feeding + walker DÍA-D (realidad C)
+
+> Ratificada con el propietario en el plan de sellos `2.11.195`–`198`. **No** relaja §7.1–§7.4.
+
+| Decisión | Contenido | Ancla |
+| --- | --- | --- |
+| Dinero | Sigue siendo **solo ledger virtual / PAPER** (`DINERO VIRTUAL`) | §7.1 · [ADR-054](./adr/054-portfolio-auto-self-feeding.md) |
+| Autonomía cartera | Política servidor + auto-adopt/rotate + feedback gobernado; **workers AUTO OFF** por defecto; sin broker real | ADR-054 · sellos `2.11.195`–`197` / `v2.88.197-beta` |
+| Contraste DÍA-D walker | **Realidad C:** planificado vs **mercado** (OHLCV/B&H) **y** **libro AUTO** (histórico vs contrafactual desde T0) | [ADR-055](./adr/055-dia-d-walk-calendario-realidad-c.md) · `2.11.198` |
+| Walker | Calendario T0→D0,D1,… read-only; **no** escribe BD; **no** encola workers; hueco ≠ 0 | Monitor AUTO `mode=walk` · `/api/auto/dia-d-walk*` |
+| FeedbackMode | `off` / `advisory` / `governed`; el walker es **advisory** (medición), no escritor | ADR-054 · ADR-055 |
 
 ---
 

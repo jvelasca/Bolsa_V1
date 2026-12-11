@@ -16,6 +16,7 @@ export type AutoMonitorMode =
   | "operation"
   | "dia-d"
   | "as-run"
+  | "walk"
   | "verification"
   | "daily";
 
@@ -25,13 +26,14 @@ export const AUTO_MONITOR_MODES: readonly AutoMonitorMode[] = [
   "operation",
   "dia-d",
   "as-run",
+  "walk",
   "verification",
   "daily",
 ];
 
 /** Modos que no deben sondear `/auto/operational-monitor` cada 20 s. */
 export const AUTO_MONITOR_MODES_WITHOUT_MONITOR_POLL: readonly AutoMonitorMode[] =
-  ["dia-d", "as-run", "verification", "daily"];
+  ["dia-d", "as-run", "walk", "verification", "daily"];
 
 export function AutoMonitorModeToolbar({
   mode,
@@ -72,6 +74,7 @@ export function AutoMonitorModeToolbar({
           { id: "operation", label: "Operación" },
           { id: "dia-d", label: "DÍA-D AUTO" },
           { id: "as-run", label: "DÍA-D as-run" },
+          { id: "walk", label: "Walker DÍA-D" },
           { id: "verification", label: "Vigilancia" },
           { id: "daily", label: "Operativa diaria" },
         ] as const

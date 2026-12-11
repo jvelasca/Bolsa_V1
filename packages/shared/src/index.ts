@@ -63,6 +63,7 @@ export * from "./dia-d-evidence-api.js";
 export * from "./dia-d-experiment-top.js";
 export * from "./dia-d-verification-api.js";
 export * from "./dia-d-as-run.js";
+export * from "./dia-d-walk.js";
 export * from "./strategy-verification-api.js";
 export * from "./coach-facts-api.js";
 export * from "./paper-bridge-api.js";

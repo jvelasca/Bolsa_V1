@@ -6,7 +6,10 @@
 > **To-be universos (2026-08-02):** [ADR-019](../adr/019-dual-universes-lab-vs-trading.md) · [diseño dual](./dual-universes-lab-trading-design-2026-08-02.md) — fase C vive en **LAB**, no en Trading.
 
 **AsOf premisas v0.11:** 2026-07-31 · **Enmienda producto + código U1–U5:** 2026-08-02 (Modo A / dos universos)  
-**Código:** Verificar D→hoy en **Backtesting LAB** · Trading = DEMO + rail Coach.
+**Código:** Verificar D→hoy en **Backtesting LAB** · Trading = DEMO + rail Coach.  
+**Enmienda 2026-12-11:** el **walker calendario** T0→Di (Monitor AUTO, realidad C) es un instrumento
+**distinto** del DÍA D LAB A·B·C de este documento — ver [ADR-055](../adr/055-dia-d-walk-calendario-realidad-c.md)
+y [PROJECT_PREMISES §7.5](../PROJECT_PREMISES.md). No sustituye Verificar D→hoy.
 
 ---
 

@@ -68,6 +68,8 @@ describe("AutoMonitorModeToolbar — patrón WAI-ARIA de tabs", () => {
     });
     expect(onChange).toHaveBeenLastCalledWith("dia-d", true);
 
+    // Walker DÍA-D está entre as-run y verification en el tablist.
+
     fireEvent.keyDown(screen.getByTestId("auto-monitor-mode-operation"), {
       key: "ArrowLeft",
     });

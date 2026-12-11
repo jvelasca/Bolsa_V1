@@ -11,6 +11,7 @@ from bolsa_api.api.v1.routes import (
     auto_dia_d,
     auto_dia_d_feedback,
     auto_dia_d_verification,
+    auto_dia_d_walk,
     auto_engine_intent,
     auto_estudio_audit,
     auto_estudio_chain,
@@ -94,6 +95,7 @@ api_v1_router.include_router(auto_paper_evidence.router, tags=["auto"])
 api_v1_router.include_router(auto_dia_d.router, tags=["auto"])
 api_v1_router.include_router(auto_dia_d_feedback.router, tags=["auto"])
 api_v1_router.include_router(auto_dia_d_verification.router, tags=["auto"])
+api_v1_router.include_router(auto_dia_d_walk.router, tags=["auto"])
 api_v1_router.include_router(auto_strategy_verification.router, tags=["auto"])
 api_v1_router.include_router(auto_estudio_audit.router, tags=["auto"])
 api_v1_router.include_router(auto_estudio_chain.router, tags=["auto"])

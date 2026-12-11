@@ -1326,6 +1326,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auto/dia-d-walk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Dia D Walk
+         * @description Calendario del walker desde ``t0`` (días con barra D1 del watch).
+         */
+        get: operations["list_dia_d_walk_api_auto_dia_d_walk_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auto/dia-d-walk/step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dia D Walk Step
+         * @description Paso Di del walker: planificado + mercado + libro AUTO (histórico vs contrafactual).
+         */
+        get: operations["get_dia_d_walk_step_api_auto_dia_d_walk_step_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auto/engine-intent": {
         parameters: {
             query?: never;
@@ -8263,6 +8303,78 @@ export interface components {
             strategyLabel: string;
             /** Symbol */
             symbol: string;
+        };
+        /** DiaDWalkListDto */
+        DiaDWalkListDto: {
+            /** Days */
+            days?: string[];
+            /** Notes */
+            notes?: string[];
+            /**
+             * Readonly
+             * @default true
+             */
+            readOnly: boolean;
+            /**
+             * Schemaversion
+             * @default dia-d-walk-v1
+             */
+            schemaVersion: string;
+            /** T0 */
+            t0?: string | null;
+            /** Today */
+            toDay?: string | null;
+            /** Watch */
+            watch?: string[];
+        };
+        /** DiaDWalkStepDto */
+        DiaDWalkStepDto: {
+            /** Available */
+            available: boolean;
+            /** Book */
+            book?: {
+                [key: string]: unknown;
+            };
+            /** Cursor */
+            cursor: string;
+            /** Days */
+            days?: string[];
+            /** Index */
+            index?: number | null;
+            /** Label */
+            label?: string | null;
+            /** Limits */
+            limits?: string[];
+            /** Market */
+            market?: {
+                [key: string]: unknown;
+            };
+            /** Nextday */
+            nextDay?: string | null;
+            /** Notes */
+            notes?: string[];
+            /** Planned */
+            planned?: {
+                [key: string]: unknown;
+            };
+            /** Prevday */
+            prevDay?: string | null;
+            /**
+             * Readonly
+             * @default true
+             */
+            readOnly: boolean;
+            /**
+             * Schemaversion
+             * @default dia-d-walk-v1
+             */
+            schemaVersion: string;
+            /** T0 */
+            t0: string;
+            /** Today */
+            toDay?: string | null;
+            /** Watch */
+            watch?: string[];
         };
         /** DraftIndicatorFromPromptRequestDto */
         DraftIndicatorFromPromptRequestDto: {
@@ -17231,6 +17343,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiaDCycleVerificationResponseDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_dia_d_walk_api_auto_dia_d_walk_get: {
+        parameters: {
+            query?: {
+                t0?: string | null;
+                to?: string | null;
+                symbols?: string | null;
+            };
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaDWalkListDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dia_d_walk_step_api_auto_dia_d_walk_step_get: {
+        parameters: {
+            query: {
+                t0: string;
+                cursor: string;
+                to?: string | null;
+                symbols?: string | null;
+            };
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaDWalkStepDto"];
                 };
             };
             /** @description Validation Error */

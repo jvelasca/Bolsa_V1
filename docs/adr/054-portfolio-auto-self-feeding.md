@@ -40,6 +40,11 @@ Premisa inmutable: **todo es ledger virtual / PAPER** (PROJECT_PREMISES §7).
 - `opening_decision` lee `maxOpenPositions` y vetos de caja/gross/notional del servidor.
 - Workers siguen **default OFF**; enable explícito en demo.
 
+## Relacionado
+
+- Premisa monetaria: [PROJECT_PREMISES §7 / §7.5](../PROJECT_PREMISES.md).
+- Walker calendario T0→Di (contraste mercado + libro): [ADR-055](./055-dia-d-walk-calendario-realidad-c.md).
+
 ## No-goals
 
 - Órdenes a broker real.

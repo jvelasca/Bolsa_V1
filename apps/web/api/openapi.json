@@ -9568,6 +9568,196 @@
         "title": "DiaDSessionEvidenceRequest",
         "type": "object"
       },
+      "DiaDWalkListDto": {
+        "properties": {
+          "days": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "readOnly": {
+            "default": true,
+            "title": "Readonly",
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "default": "dia-d-walk-v1",
+            "title": "Schemaversion",
+            "type": "string"
+          },
+          "t0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T0"
+          },
+          "toDay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today"
+          },
+          "watch": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Watch",
+            "type": "array"
+          }
+        },
+        "title": "DiaDWalkListDto",
+        "type": "object"
+      },
+      "DiaDWalkStepDto": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "book": {
+            "additionalProperties": true,
+            "title": "Book",
+            "type": "object"
+          },
+          "cursor": {
+            "title": "Cursor",
+            "type": "string"
+          },
+          "days": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limits",
+            "type": "array"
+          },
+          "market": {
+            "additionalProperties": true,
+            "title": "Market",
+            "type": "object"
+          },
+          "nextDay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextday"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "planned": {
+            "additionalProperties": true,
+            "title": "Planned",
+            "type": "object"
+          },
+          "prevDay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prevday"
+          },
+          "readOnly": {
+            "default": true,
+            "title": "Readonly",
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "default": "dia-d-walk-v1",
+            "title": "Schemaversion",
+            "type": "string"
+          },
+          "t0": {
+            "title": "T0",
+            "type": "string"
+          },
+          "toDay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today"
+          },
+          "watch": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Watch",
+            "type": "array"
+          }
+        },
+        "required": [
+          "available",
+          "t0",
+          "cursor"
+        ],
+        "title": "DiaDWalkStepDto",
+        "type": "object"
+      },
       "DraftIndicatorFromPromptRequestDto": {
         "properties": {
           "chartTimeframe": {
@@ -32877,6 +33067,204 @@
           }
         },
         "summary": "Persist Auto Dia D Verification",
+        "tags": [
+          "auto"
+        ]
+      }
+    },
+    "/api/auto/dia-d-walk": {
+      "get": {
+        "description": "Calendario del walker desde ``t0`` (días con barra D1 del watch).",
+        "operationId": "list_dia_d_walk_api_auto_dia_d_walk_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "t0",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "T0"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "symbols",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbols"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaDWalkListDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Dia D Walk",
+        "tags": [
+          "auto"
+        ]
+      }
+    },
+    "/api/auto/dia-d-walk/step": {
+      "get": {
+        "description": "Paso Di del walker: planificado + mercado + libro AUTO (histórico vs contrafactual).",
+        "operationId": "get_dia_d_walk_step_api_auto_dia_d_walk_step_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "t0",
+            "required": true,
+            "schema": {
+              "title": "T0",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": true,
+            "schema": {
+              "title": "Cursor",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "symbols",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbols"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaDWalkStepDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Dia D Walk Step",
         "tags": [
           "auto"
         ]

@@ -4,6 +4,16 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.198-beta] — **DÍA-D walker calendario T0→Di (realidad C: mercado + libro AUTO)**
+
+**Naturaleza:** walker temporal read-only anclado en T0 con paso a paso D0,D1,… Contraste
+doble en UI Monitor AUTO (`mode=walk`): **planificado** (artefacto dia-d-auto) vs
+**mercado** (OHLCV / buy&hold) y **libro AUTO** (fills/P&L durables vs contrafactual
+B&H desde T0). API `GET /api/auto/dia-d-walk` + `/step`. Módulo puro
+`bolsa_application.dia_d_walk`. Premisas: DINERO VIRTUAL · advisory · workers OFF
+([PROJECT_PREMISES §7.5](./docs/PROJECT_PREMISES.md) · [ADR-055](./docs/adr/055-dia-d-walk-calendario-realidad-c.md)).
+Bump `2.11.197-beta` → `2.11.198-beta`.
+
 ## [2.11.197-beta] — **SELLO C: bucle de realimentación que escribe (cartera AUTO self-feeding, virtual)**
 
 **Naturaleza:** cierra el bucle vigilancia/DÍA-D/self-eval → acciones tipadas

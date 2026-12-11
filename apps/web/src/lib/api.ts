@@ -1298,6 +1298,49 @@ export const api = {
     ),
 
   /**
+   * DÍA-D walker calendario T0→Di — días trading del watch (OHLCV 1d) desde T0.
+   * Sin T0 lista días con artefacto dia-d-auto como sugerencia de ancla.
+   */
+  getAutoDiaDWalkDays: (input?: {
+    t0?: string;
+    to?: string;
+    symbols?: string;
+  }) =>
+    call<components["schemas"]["DiaDWalkListDto"]>(() =>
+      client.GET("/api/auto/dia-d-walk", {
+        params: {
+          query: {
+            t0: input?.t0,
+            to: input?.to,
+            symbols: input?.symbols,
+          },
+        },
+      }),
+    ),
+
+  /**
+   * DÍA-D walker — paso Di: planificado + mercado + libro AUTO (histórico vs contrafactual).
+   */
+  getAutoDiaDWalkStep: (input: {
+    t0: string;
+    cursor: string;
+    to?: string;
+    symbols?: string;
+  }) =>
+    call<components["schemas"]["DiaDWalkStepDto"]>(() =>
+      client.GET("/api/auto/dia-d-walk/step", {
+        params: {
+          query: {
+            t0: input.t0,
+            cursor: input.cursor,
+            to: input.to,
+            symbols: input.symbols,
+          },
+        },
+      }),
+    ),
+
+  /**
    * DÍA-D retrospectivo as-run (ADR-049) — días con artefacto disponible para la cuenta.
    * Árbol propio (`operability_runs/dia-d-as-run`), separado del replay del motor.
    */

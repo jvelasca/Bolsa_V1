@@ -16,6 +16,7 @@ import { AutoReservationPanel } from "@/features/auto-monitor/auto-reservation-p
 import { AutoOperationStoryPanel } from "@/features/auto-monitor/auto-operation-story-panel";
 import { DiaDAutoPanel } from "@/features/auto-monitor/dia-d-auto-panel";
 import { DiaDAsRunPanel } from "@/features/auto-monitor/dia-d-as-run-panel";
+import { DiaDWalkPanel } from "@/features/auto-monitor/dia-d-walk-panel";
 import { EstudioDailyOpsPanel } from "@/features/auto-monitor/estudio-daily-ops-panel";
 import { StrategyVerificationPanel } from "@/features/auto-monitor/strategy-verification-panel";
 import {
@@ -121,6 +122,8 @@ export function AutoMonitorPage() {
         {mode === "dia-d" ? <DiaDAutoPanel /> : null}
 
         {mode === "as-run" ? <DiaDAsRunPanel /> : null}
+
+        {mode === "walk" ? <DiaDWalkPanel /> : null}
 
         {mode === "verification" ? <StrategyVerificationPanel /> : null}
 
