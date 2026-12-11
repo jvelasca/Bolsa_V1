@@ -155,6 +155,8 @@ vi.mock("@/features/backtests/finalists-stability-summary", () => ({
 
 vi.mock("@/features/backtests/dia-d-experiment-top", () => ({
   getDiaDExperimentTop1: () => null,
+  getDiaDExperimentTopSnapshot: () => 0,
+  subscribeDiaDExperimentTop: () => () => {},
 }));
 
 vi.mock("@/features/instruments/use-instruments-hub-scores", () => ({
@@ -416,9 +418,9 @@ describe("TradingOperativaPanel — dock en cinco grupos", () => {
     expect(recomendacion.contains(dictamenes[0])).toBe(true);
     expect(evidencia.contains(dictamenes[0])).toBe(false);
 
-    expect(
-      recomendacion.contains(screen.getByTestId("cockpit-stub")),
-    ).toBe(true);
+    expect(recomendacion.contains(screen.getByTestId("cockpit-stub"))).toBe(
+      true,
+    );
   });
 
   it("Fundamental, Técnico y Evidencia usan una sola rueda cada uno y en su grupo", () => {
@@ -451,9 +453,9 @@ describe("TradingOperativaPanel — dock en cinco grupos", () => {
     ).toBe(true);
 
     // Solo Evidencia conserva el ranking «El n de N en Estudio».
-    expect(screen.getAllByTestId("pulse-stub").map((n) => n.dataset.rank)).toEqual(
-      ["false", "false", "true"],
-    );
+    expect(
+      screen.getAllByTestId("pulse-stub").map((n) => n.dataset.rank),
+    ).toEqual(["false", "false", "true"]);
   });
 
   it("Técnico recibe el parte técnico y la estructura; Seguimiento, el del día y el mandato", () => {
@@ -468,9 +470,9 @@ describe("TradingOperativaPanel — dock en cinco grupos", () => {
       seguimiento.contains(screen.getByTestId("analisis-seguimiento")),
     ).toBe(true);
     expect(seguimiento.contains(screen.getByTestId("mandate-stub"))).toBe(true);
-    expect(
-      seguimiento.contains(screen.getByText("Abrir estudio (LAB)")),
-    ).toBe(true);
+    expect(seguimiento.contains(screen.getByText("Abrir estudio (LAB)"))).toBe(
+      true,
+    );
 
     expect(screen.queryByTestId("analisis-all")).toBeNull();
   });

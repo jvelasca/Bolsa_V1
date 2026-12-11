@@ -115,6 +115,7 @@ export function PendingOrdersMonitor() {
           const verdict = resolvePendingFill({
             status: fill.status,
             reason: fill.reason,
+            reasons: fill.reasons,
             transactionId: fill.transactionId,
             side: order.side,
             symbol: order.symbol,

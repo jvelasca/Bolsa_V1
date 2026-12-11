@@ -25,6 +25,7 @@ NUNCA abre el bridge LIVE.
 from __future__ import annotations
 
 import asyncio
+import math
 import os
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -106,6 +107,11 @@ async def _seed_bars(
 
     La oscilación garantiza cruces de SMA (una serie monótona no produce señales y el
     forward quedaría sin operaciones: un no-fill es un FALLO en la certificación).
+
+    RD-1/P1: misma serie que A11 — oscilación pura (amplitud 3 sobre base 10, periodo 20
+    barras, deriva 0) para que el campeón del LAB gane **en neto** con ``REFERENCE_COSTS``
+    y bata al buy & hold del mismo modelo de costes. Con una deriva alcista el benchmark
+    ganaba al cruce de medias y el ciclo quedaba bloqueado por ``no_bate_benchmark``.
     """
     from bolsa_infrastructure.database.models.tables import OhlcvBarRow
     from bolsa_infrastructure.ids import new_id
@@ -113,9 +119,11 @@ async def _seed_bars(
     now = datetime.now(UTC)
     timestamps: list[str] = []
     base = Decimal("10.00")
+    amplitude = 3.0
+    period = 20.0
     for day in range(total):
-        wave = Decimal(str(1.5 if day % 40 < 20 else -1.5))
-        price = (base + Decimal(day) * Decimal("0.03") + wave).quantize(Decimal("0.0001"))
+        wave = Decimal(str(round(amplitude * math.sin(2 * math.pi * day / period), 4)))
+        price = (base + wave).quantize(Decimal("0.0001"))
         ts = now - timedelta(days=(total - 1 - day) + start_offset_days)
         timestamps.append(ts.isoformat())
         session.add(

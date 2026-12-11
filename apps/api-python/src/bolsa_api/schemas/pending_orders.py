@@ -44,4 +44,8 @@ class FillPendingOrderResultDto(BaseModel):
 
     status: str
     reason: str | None = None
+    #: Motivos crudos del gate cuando ``status == "rejected_by_gate"`` (p. ej.
+    #: ``account_mandate:no_open_tenure``). Sin ellos la UI sólo puede decir
+    #: «veto de riesgo» y el usuario no sabe qué acción lo desbloquea.
+    reasons: list[str] | None = None
     transaction_id: str | None = Field(default=None, alias="transactionId")

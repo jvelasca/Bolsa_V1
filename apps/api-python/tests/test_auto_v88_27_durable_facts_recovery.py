@@ -22,15 +22,16 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from bolsa_application.cycle_pnl_policy import CYCLE_PNL_POLICY
+from bolsa_application.sim_durable_store import (
+    InMemorySimFillFinanceContextStore,
+    SimFillFinanceContext,
+)
 
 from bolsa_api.background.auto_simulation_worker import (
     AutoSimulationWorker,
     settlement_snapshot_from_fills,
     step_minute_clock,
-)
-from bolsa_application.sim_durable_store import (
-    InMemorySimFillFinanceContextStore,
-    SimFillFinanceContext,
 )
 
 _ACCOUNT = "acc-rec"
@@ -188,7 +189,10 @@ async def test_recovery_emits_the_settlement_a_crash_left_unpublished() -> None:
     assert len(sink.entries) == 1
     entry = sink.entries[0]
     assert entry.event_type == "auto_cycle_settlement"
-    assert entry.dedupe_key == f"auto_cycle_settlement:{_ACCOUNT}:{_ENGINE}:{_CYCLE}"
+    # ADR-051: la política de cuantización forma parte de la identidad del hecho.
+    assert entry.dedupe_key == (
+        f"auto_cycle_settlement:{_ACCOUNT}:{_ENGINE}:{_CYCLE}:{CYCLE_PNL_POLICY}"
+    )
     payload = entry.payload
     assert payload["cycleId"] == _CYCLE
     assert payload["closedQty"] == 10
@@ -212,7 +216,7 @@ async def test_recovery_is_idempotent_across_processes() -> None:
         await worker._v2_recover_durable_facts()  # noqa: SLF001
 
     assert len(sink.by_key) == 1
-    assert f"auto_cycle_settlement:{_ACCOUNT}:{_ENGINE}:{_CYCLE}" in sink.by_key
+    assert f"auto_cycle_settlement:{_ACCOUNT}:{_ENGINE}:{_CYCLE}:{CYCLE_PNL_POLICY}" in sink.by_key
 
 
 @pytest.mark.asyncio

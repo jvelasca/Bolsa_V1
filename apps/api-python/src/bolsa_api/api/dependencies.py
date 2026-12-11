@@ -818,6 +818,7 @@ def get_execute_gated_portfolio_trade_use_case(session: AsyncSession) -> Any:
     """I1 — POST /portfolio/trade: check_opening en buys (mismo SoT Confirm/Fill)."""
     from bolsa_application.account_mandate_gate import SqlAlchemyAccountMandateLookup
     from bolsa_application.execute_gated_portfolio_trade import ExecuteGatedPortfolioTrade
+    from bolsa_application.lifecycle_outbox import PostgresLifecycleOutboxStore
     from bolsa_application.persist_position_from_exit import (
         PersistPositionFromExit,
         PositionStateExitStore,
@@ -826,6 +827,7 @@ def get_execute_gated_portfolio_trade_use_case(session: AsyncSession) -> Any:
         PersistPositionFromFill,
         PositionStateStore,
     )
+    from bolsa_application.portfolio_auto_policy import PostgresPortfolioAutoPolicyStore
     from bolsa_infrastructure.database.repositories.position_state_repository import (
         SqlAlchemyPositionStateRepository,
     )
@@ -849,6 +851,8 @@ def get_execute_gated_portfolio_trade_use_case(session: AsyncSession) -> Any:
             sessions=get_cognitive_repository(session),
         ),
         position_from_exit=PersistPositionFromExit(cast(PositionStateExitStore, repo)),
+        lifecycle_outbox=PostgresLifecycleOutboxStore(session),
+        portfolio_auto_policy=PostgresPortfolioAutoPolicyStore(session),
     )
 
 
@@ -2019,6 +2023,7 @@ async def get_fill_pending_order_use_case(session: AsyncSession) -> FillPendingO
     PA-1: broker_adapter=None → Fill lazy-resolve venue tras account_id.
     """
     from bolsa_application.account_mandate_gate import SqlAlchemyAccountMandateLookup
+    from bolsa_application.lifecycle_outbox import PostgresLifecycleOutboxStore
     from bolsa_application.persist_position_from_exit import (
         PersistPositionFromExit,
         PositionStateExitStore,
@@ -2027,6 +2032,7 @@ async def get_fill_pending_order_use_case(session: AsyncSession) -> FillPendingO
         PersistPositionFromFill,
         PositionStateStore,
     )
+    from bolsa_application.portfolio_auto_policy import PostgresPortfolioAutoPolicyStore
     from bolsa_infrastructure.database.repositories.position_state_repository import (
         SqlAlchemyPositionStateRepository,
     )
@@ -2054,6 +2060,8 @@ async def get_fill_pending_order_use_case(session: AsyncSession) -> FillPendingO
             sessions=get_cognitive_repository(session),
         ),
         position_from_exit=PersistPositionFromExit(cast(PositionStateExitStore, repo)),
+        lifecycle_outbox=PostgresLifecycleOutboxStore(session),
+        portfolio_auto_policy=PostgresPortfolioAutoPolicyStore(session),
     )
 
 

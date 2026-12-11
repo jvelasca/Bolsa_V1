@@ -16,15 +16,15 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import pytest
-from bolsa_application.auto_orchestrator import OrchestratorResult
-from bolsa_application.orchestrator_trigger import InMemoryTriggerLedger
-from bolsa_application.strategy_lifecycle_store import InMemoryStrategyLifecycleStore
-from bolsa_domain.entities.strategy_lifecycle import GateResult, GateStatus
 from httpx import ASGITransport, AsyncClient
 
 import bolsa_api.api.v1.routes.auto_orchestrator as route
 from bolsa_api.api.dependencies import get_db_session
 from bolsa_api.main import create_app
+from bolsa_application.auto_orchestrator import OrchestratorResult
+from bolsa_application.orchestrator_trigger import InMemoryTriggerLedger
+from bolsa_application.strategy_lifecycle_store import InMemoryStrategyLifecycleStore
+from bolsa_domain.entities.strategy_lifecycle import GateResult, GateStatus
 
 
 class _Session:

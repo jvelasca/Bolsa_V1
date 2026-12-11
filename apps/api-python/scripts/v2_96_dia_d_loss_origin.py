@@ -1,4 +1,4 @@
-"""V2.96 · DÍA-D AUTO — DIAGNÓSTICO DE DÓNDE NACE LA PÉRDIDA (read-only).
+﻿"""V2.96 · DÍA-D AUTO — DIAGNÓSTICO DE DÓNDE NACE LA PÉRDIDA (read-only).
 
 Qué es
 ------
@@ -165,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     artifact = build_loss_origin_artifact(
         draw_ledgers=ledgers,
         meta={
-                "bump": "2.11.194-beta",
+                "bump": "2.11.197-beta",
             "phase": "V2.96 DIA-D AUTO LOSS ORIGIN",
             "nature": "INVESTIGACION",
             "drawsDir": str(out_dir),

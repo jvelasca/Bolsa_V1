@@ -88,8 +88,7 @@ vi.mock("@/stores/supervised-f3-queue-store", () => ({
 }));
 
 vi.mock("@/stores/alerts-store", () => ({
-  useAlertsStore: (sel: (s: unknown) => unknown) =>
-    sel({ pushToast: vi.fn() }),
+  useAlertsStore: (sel: (s: unknown) => unknown) => sel({ pushToast: vi.fn() }),
 }));
 
 vi.mock("@/stores/dia-d-trading-session-store", () => ({
@@ -160,6 +159,8 @@ vi.mock("@/features/backtests/finalists-stability-summary", () => ({
 
 vi.mock("@/features/backtests/dia-d-experiment-top", () => ({
   getDiaDExperimentTop1: () => null,
+  getDiaDExperimentTopSnapshot: () => 0,
+  subscribeDiaDExperimentTop: () => () => {},
 }));
 
 vi.mock("@/features/instruments/use-instruments-hub-scores", () => ({
@@ -224,7 +225,9 @@ vi.mock("@/features/trading/trading-operativa-section", () => ({
   }: {
     sectionId: string;
     children: ReactNode;
-  }) => <section data-testid={`operativa-section-${sectionId}`}>{children}</section>,
+  }) => (
+    <section data-testid={`operativa-section-${sectionId}`}>{children}</section>
+  ),
 }));
 
 vi.mock("@/features/trading/mandate-timeline-panel", () => ({
@@ -343,10 +346,7 @@ function opinion(
 
 function renderPanel(surface: "dock" | "maximized" | "narrow") {
   return render(
-    <TradingOperativaPanel
-      surface={surface}
-      maximized={surface !== "dock"}
-    />,
+    <TradingOperativaPanel surface={surface} maximized={surface !== "dock"} />,
   );
 }
 
@@ -389,9 +389,9 @@ describe("TradingOperativaPanel — superficie maximizada", () => {
     renderPanel("maximized");
 
     expect(
-      screen.getByTestId("operativa-col-accion").contains(
-        screen.getByTestId("cockpit-stub"),
-      ),
+      screen
+        .getByTestId("operativa-col-accion")
+        .contains(screen.getByTestId("cockpit-stub")),
     ).toBe(true);
 
     const contexto = screen.getByTestId("operativa-contexto-tecnico");
@@ -421,7 +421,8 @@ describe("TradingOperativaPanel — superficie maximizada", () => {
       "Sin datos suficientes",
     );
     expect(
-      screen.getByTestId("operativa-recomendacion-principal").dataset.actionHint,
+      screen.getByTestId("operativa-recomendacion-principal").dataset
+        .actionHint,
     ).toBe("sin_actuacion");
     expect(
       screen.getByTestId("operativa-recomendacion-principal").textContent ?? "",
@@ -456,10 +457,12 @@ describe("TradingOperativaPanel — superficies dock y estrecha", () => {
   it("narrow conserva la composición anterior y no monta el hero", () => {
     renderPanel("narrow");
 
+    expect(screen.getByTestId("trading-operativa-panel").dataset.surface).toBe(
+      "narrow",
+    );
     expect(
-      screen.getByTestId("trading-operativa-panel").dataset.surface,
-    ).toBe("narrow");
-    expect(screen.queryByTestId("operativa-recomendacion-principal")).toBeNull();
+      screen.queryByTestId("operativa-recomendacion-principal"),
+    ).toBeNull();
     expect(screen.queryByTestId("operativa-contexto-tecnico")).toBeNull();
 
     const dictamenes = screen.getAllByTestId("operativa-dictamen");
@@ -473,10 +476,12 @@ describe("TradingOperativaPanel — superficies dock y estrecha", () => {
   it("dock reparte el contenido en cinco grupos y mueve el dictamen a Recomendación", () => {
     renderPanel("dock");
 
+    expect(screen.getByTestId("trading-operativa-panel").dataset.surface).toBe(
+      "dock",
+    );
     expect(
-      screen.getByTestId("trading-operativa-panel").dataset.surface,
-    ).toBe("dock");
-    expect(screen.queryByTestId("operativa-recomendacion-principal")).toBeNull();
+      screen.queryByTestId("operativa-recomendacion-principal"),
+    ).toBeNull();
 
     const orden = screen
       .getAllByTestId(/^operativa-section-/)
@@ -499,9 +504,7 @@ describe("TradingOperativaPanel — superficies dock y estrecha", () => {
         .contains(dictamenes[0]),
     ).toBe(true);
     expect(
-      screen
-        .getByTestId("operativa-section-evidencia")
-        .contains(dictamenes[0]),
+      screen.getByTestId("operativa-section-evidencia").contains(dictamenes[0]),
     ).toBe(false);
   });
 });
@@ -682,9 +685,9 @@ describe("S5 · escenarios de producto de la ventana maximizada", () => {
       const { unmount } = render(
         <TradingOperativaPanel surface="maximized" maximized />,
       );
-      expect(
-        screen.getByTestId("operativa-dictamen").textContent,
-      ).toContain(expected);
+      expect(screen.getByTestId("operativa-dictamen").textContent).toContain(
+        expected,
+      );
       unmount();
     }
   });

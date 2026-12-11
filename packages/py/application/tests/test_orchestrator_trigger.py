@@ -19,7 +19,6 @@ from datetime import UTC, datetime
 from typing import Any
 
 import pytest
-from bolsa_domain.entities.strategy_lifecycle import ShadowPolicy
 
 from bolsa_application.auto_orchestrator import (
     PHASE_FINALISTA,
@@ -40,6 +39,7 @@ from bolsa_application.orchestrator_trigger import (
 from bolsa_application.strategy_lifecycle_store import InMemoryStrategyLifecycleStore
 from bolsa_application.strategy_shadow_phase import ShadowReplayConfig
 from bolsa_application.strategy_top3_coach_phase import CoachThresholds
+from bolsa_domain.entities.strategy_lifecycle import ShadowPolicy
 
 CLOCK = datetime(2026, 11, 16, 12, 0, tzinfo=UTC)
 

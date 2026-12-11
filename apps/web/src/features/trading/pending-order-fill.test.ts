@@ -60,6 +60,20 @@ describe("resolvePendingFill", () => {
     expect(v.copy).not.toContain("ejecutada @");
   });
 
+  it("rejected_by_gate con motivos explica la causa accionable", () => {
+    const v = resolvePendingFill({
+      ...base,
+      status: "rejected_by_gate",
+      reason: "risk_veto",
+      reasons: ["account_mandate:no_open_tenure"],
+    });
+    expect(v.kind).toBe("rejected");
+    expect(v.copy).toContain("veto de riesgo");
+    expect(v.copy).toContain("mandato");
+    expect(v.copy.toLowerCase()).toContain("adop");
+    expect(v.copy).not.toContain("ejecutada @");
+  });
+
   it("skipped (live_not_wired) no se anuncia como ejecutada", () => {
     const v = resolvePendingFill({
       ...base,

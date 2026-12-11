@@ -20,10 +20,46 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    /** Código estable del backend (p. ej. ``risk_veto``), si lo envió. */
+    public code?: string,
+    /** Motivos crudos del veto (``account_mandate:no_open_tenure``…), si los hay. */
+    public reasons?: string[],
   ) {
     super(message);
     this.name = "ApiError";
   }
+}
+
+/**
+ * Motivos crudos de un ``detail`` estructurado
+ * (``{"code": "...", "message": "...", "reasons": ["..."]}``).
+ *
+ * El copy ES ya viaja en ``message``; ``reasons`` permite a la UI decidir la
+ * acción (p. ej. ofrecer «Adoptar estrategia» cuando falta mandato) sin parsear
+ * texto libre.
+ */
+export function apiErrorReasons(body: unknown): string[] | undefined {
+  if (!body || typeof body !== "object") return undefined;
+  const detail = (body as Record<string, unknown>).detail;
+  if (!detail || typeof detail !== "object" || Array.isArray(detail)) {
+    return undefined;
+  }
+  const raw = (detail as Record<string, unknown>).reasons;
+  if (!Array.isArray(raw)) return undefined;
+  const reasons = raw
+    .filter((r): r is string => typeof r === "string" && Boolean(r.trim()))
+    .map((r) => r.trim());
+  return reasons.length > 0 ? reasons : undefined;
+}
+
+export function apiErrorCode(body: unknown): string | undefined {
+  if (!body || typeof body !== "object") return undefined;
+  const detail = (body as Record<string, unknown>).detail;
+  if (!detail || typeof detail !== "object" || Array.isArray(detail)) {
+    return undefined;
+  }
+  const code = (detail as Record<string, unknown>).code;
+  return typeof code === "string" && code.trim() ? code.trim() : undefined;
 }
 
 function formatApiErrorDetail(body: unknown): string | undefined {
@@ -130,6 +166,8 @@ async function call<T>(fn: () => Promise<ClientResult>): Promise<T> {
     throw new ApiError(
       formatApiErrorDetail(error) ?? response.statusText,
       response.status,
+      apiErrorCode(error),
+      apiErrorReasons(error),
     );
   }
   return data as T;
@@ -241,6 +279,84 @@ export const api = {
           body,
         }),
     ),
+
+  /** Política de cartera AUTO (bandas € + % + diversificación) — SoT servidor. */
+  getPortfolioAutoPolicy: async (accountId: string) => {
+    const response = await fetch(`${API_URL}/api/portfolio-auto-policy`, {
+      method: "GET",
+      headers: { "X-Account-Id": accountId },
+      credentials: "include",
+    });
+    if (!response.ok) {
+      let detail: unknown;
+      try {
+        detail = await response.json();
+      } catch {
+        detail = undefined;
+      }
+      throw new ApiError(
+        formatApiErrorDetail(detail) ?? response.statusText,
+        response.status,
+      );
+    }
+    return (await response.json()) as import("@bolsa/shared").PortfolioAutoPolicy;
+  },
+
+  putPortfolioAutoPolicy: async (
+    accountId: string,
+    body: import("@bolsa/shared").PortfolioAutoPolicyPatch,
+  ) => {
+    const response = await fetch(`${API_URL}/api/portfolio-auto-policy`, {
+      method: "PUT",
+      headers: {
+        "X-Account-Id": accountId,
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      let detail: unknown;
+      try {
+        detail = await response.json();
+      } catch {
+        detail = undefined;
+      }
+      throw new ApiError(
+        formatApiErrorDetail(detail) ?? response.statusText,
+        response.status,
+      );
+    }
+    return (await response.json()) as import("@bolsa/shared").PortfolioAutoPolicy;
+  },
+
+  getPortfolioAutoFeedback: async (accountId: string) => {
+    const response = await fetch(`${API_URL}/api/portfolio-auto-feedback`, {
+      method: "GET",
+      headers: { "X-Account-Id": accountId },
+      credentials: "include",
+    });
+    if (!response.ok) {
+      let detail: unknown;
+      try {
+        detail = await response.json();
+      } catch {
+        detail = undefined;
+      }
+      throw new ApiError(
+        formatApiErrorDetail(detail) ?? response.statusText,
+        response.status,
+      );
+    }
+    return (await response.json()) as Array<{
+      id: string;
+      signal: string;
+      action: string;
+      applied: boolean;
+      reason: string;
+      createdAt?: string | null;
+    }>;
+  },
 
   /** OE-1 — scorecard SEMI + AUTO (read-only; measure ≠ Accept). */
   getOpsSelfEval: (accountId?: string, lookbackDays = 120) =>
@@ -3236,6 +3352,7 @@ export const api = {
     return (await response.json()) as {
       status: string;
       reason: string | null;
+      reasons?: string[] | null;
       transactionId: string | null;
     };
   },

@@ -9,13 +9,13 @@ from datetime import UTC, datetime, timedelta
 from math import sin
 
 from bolsa_analytics.backtest import (
+    REFERENCE_COSTS,
     BacktestBarInput,
     BacktestCostModel,
     compute_buy_hold_return_pct,
     round_trip_cost_bps,
     run_backtest,
 )
-from bolsa_analytics.backtest import REFERENCE_COSTS
 from bolsa_analytics.optimize.grid_is_metrics import finalize_grid_is_metrics
 from bolsa_analytics.optimize.rules_grid import _simulate_rules_strategy
 from bolsa_analytics.optimize.sma_grid import _simulate_sma_crossover

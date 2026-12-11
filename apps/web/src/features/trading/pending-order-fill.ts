@@ -16,6 +16,8 @@
  * @see docs/engineering/auditoria-ui-operativa-profunda-2026-10-28.md §3.2 / §7 I-07
  */
 
+import { describeOpeningVeto } from "@/features/trading/opening-veto-hints";
+
 export type PendingFillKind =
   | "executed"
   | "expired"
@@ -46,6 +48,12 @@ export type PendingFillInput = {
   symbol: string;
   /** Precio de la orden ya formateado (el fill se ejecuta a ese precio). */
   priceLabel: string;
+  /**
+   * Motivos crudos del gate de apertura (``risk_veto`` en ``rejected_by_gate``).
+   * El servidor los devuelve junto al fill; traducirlos aquí evita el «no funciona»
+   * sin causa que veía el usuario al ejecutar una orden pendiente vetada.
+   */
+  reasons?: string[] | null;
 };
 
 /** Traducción de los motivos del contrato. Un motivo nuevo se muestra crudo. */
@@ -56,6 +64,12 @@ const REASON_LABELS: Record<string, string> = {
   live_rejected: "el bróker la rechazó",
   live_submitted_no_fill: "enviada al bróker sin confirmación de ejecución",
 };
+
+/** Causa accionable del veto cuando el servidor manda los motivos del gate. */
+function vetoDetail(reasons: string[] | null | undefined): string | null {
+  const hint = describeOpeningVeto(reasons ?? undefined);
+  return hint ? `${hint.title}. ${hint.action}` : null;
+}
 
 function reasonLabel(reason: string | null | undefined): string {
   if (!reason) return "sin motivo declarado";
@@ -102,12 +116,15 @@ export function resolvePendingFill(
   }
 
   if (input.status === "rejected_by_gate") {
+    const detail = vetoDetail(input.reasons);
     return {
       kind: "rejected",
       executed: false,
       removesOrder: false,
       retryable: false,
-      copy: `Orden ${order} no ejecutada — ${reasonLabel(reason)}`,
+      copy: detail
+        ? `Orden ${order} no ejecutada — ${reasonLabel(reason)}: ${detail}`
+        : `Orden ${order} no ejecutada — ${reasonLabel(reason)}`,
       reason,
       transactionId,
     };

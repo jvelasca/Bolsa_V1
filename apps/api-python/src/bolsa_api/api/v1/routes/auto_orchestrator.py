@@ -24,13 +24,6 @@ from __future__ import annotations
 import logging
 from typing import Annotated, Any
 
-from bolsa_application.orchestrator_trigger import (
-    TRIGGER_MAX_PHASE,
-    OrchestratorTrigger,
-    TriggerRequest,
-    TriggerRequestError,
-    TriggerScopeError,
-)
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -42,6 +35,13 @@ from bolsa_api.api.dependencies import (
     resolve_account_scope_or_default,
 )
 from bolsa_api.auth.request_principal import get_request_principal
+from bolsa_application.orchestrator_trigger import (
+    TRIGGER_MAX_PHASE,
+    OrchestratorTrigger,
+    TriggerRequest,
+    TriggerRequestError,
+    TriggerScopeError,
+)
 
 router = APIRouter()
 logger = logging.getLogger(__name__)

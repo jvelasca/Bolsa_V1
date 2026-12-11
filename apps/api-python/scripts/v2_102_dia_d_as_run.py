@@ -1,4 +1,4 @@
-"""V2.102 · DÍA-D retrospectivo **as-run** (ADR-049).
+﻿"""V2.102 · DÍA-D retrospectivo **as-run** (ADR-049).
 
 Qué es
 ------
@@ -47,7 +47,7 @@ _DOTENV = _REPO_ROOT / ".env"
 logger = logging.getLogger("v2_102_dia_d_as_run")
 
 _PHASE = "V2.102 DIA-D AS-RUN"
-_BUMP = "2.11.194-beta"
+_BUMP = "2.11.197-beta"
 
 
 class _JsonlProgress:

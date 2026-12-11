@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from policy_metrics_fakes import MeasuredInstruments
 
-from bolsa_application.opening_permission import allow_opening_fill
+from bolsa_application.opening_permission import allow_opening_fill, opening_decision
 from bolsa_application.operational_incident_store import InMemoryOperationalIncidentStore
 from bolsa_application.risk_engine import DATA_FRESHNESS_MAX_AGE_SECONDS
 
@@ -223,3 +223,35 @@ async def test_allow_opening_fill_sanity_clean_allows() -> None:
         **_kwargs(),
     )
     assert allowed is True
+
+
+# --- V2.x cartera simulada: el veto deja de ser un booleano opaco ---------------
+
+
+@pytest.mark.asyncio
+async def test_opening_decision_names_the_missing_mandate() -> None:
+    """El 403 de ``POST /portfolio/trade`` debe poder explicar el DS-03."""
+    decision = await opening_decision(
+        portfolio_summary=_AllowSummary(),  # type: ignore[arg-type]
+        mandates=_FakeMandatesNoOpen(),  # type: ignore[arg-type]
+        **_kwargs(),
+    )
+    assert decision.allowed is False
+    assert "account_mandate:no_open_tenure" in decision.reasons
+
+
+@pytest.mark.asyncio
+async def test_opening_decision_names_unreadable_summary() -> None:
+    decision = await opening_decision(
+        portfolio_summary=_VetoSummary(),  # type: ignore[arg-type]
+        **_kwargs(),
+    )
+    assert decision.allowed is False
+    assert decision.reasons == ("portfolio_summary:unavailable",)
+
+
+@pytest.mark.asyncio
+async def test_opening_decision_allow_has_no_reasons() -> None:
+    decision = await opening_decision(portfolio_summary=None, **_kwargs())
+    assert decision.allowed is True
+    assert decision.reasons == ()

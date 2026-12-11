@@ -6,13 +6,13 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import pytest
-from policy_metrics_fakes import MeasuredInstruments
-
-from bolsa_application.fill_pending_order import FillPendingOrder
 from bolsa_domain.entities.portfolio import Portfolio, PortfolioSummary, TradeResult, Transaction
 from bolsa_infrastructure.database.repositories.pending_order_repository import (
     PendingOrderRecord,
 )
+from policy_metrics_fakes import MeasuredInstruments
+
+from bolsa_application.fill_pending_order import FillPendingOrder
 
 
 @dataclass
@@ -149,6 +149,9 @@ async def test_fill_pending_buy_risk_veto_no_trade() -> None:
     )
     result = await uc.execute("po-1", account_id="acc-1", idempotency_key="k" * 16)
     assert result["status"] == "rejected_by_gate"
+    assert result["reason"] == "risk_veto"
+    # El motivo viaja al cliente: sin él la UI sólo puede decir «veto de riesgo».
+    assert result["reasons"]
     assert len(fake_trade.calls) == 0
     assert repo.deleted == []
     assert "paperOrder" not in result
@@ -207,8 +210,9 @@ async def test_fill_pending_mock_live_does_not_fill() -> None:
 
 @pytest.mark.asyncio
 async def test_fill_pending_xtb_rejected_keeps_order() -> None:
-    from bolsa_application.broker_adapter import XtbBrokerAdapter
     from bolsa_market.providers import XtbBridgeOrderResult
+
+    from bolsa_application.broker_adapter import XtbBrokerAdapter
 
     class _FakeXtb:
         async def submit_order(self, **kwargs: object) -> XtbBridgeOrderResult:
@@ -241,8 +245,9 @@ async def test_fill_pending_xtb_rejected_keeps_order() -> None:
 
 @pytest.mark.asyncio
 async def test_fill_pending_xtb_submitted_keeps_order() -> None:
-    from bolsa_application.broker_adapter import XtbBrokerAdapter
     from bolsa_market.providers import XtbBridgeOrderResult
+
+    from bolsa_application.broker_adapter import XtbBrokerAdapter
 
     class _FakeXtb:
         async def submit_order(self, **kwargs: object) -> XtbBridgeOrderResult:
@@ -280,8 +285,9 @@ async def test_fill_pending_xtb_submitted_keeps_order() -> None:
 @pytest.mark.asyncio
 async def test_fill_pending_xtb_filled_is_blocked_keeps_order() -> None:
     """H4 · El `filled` síncrono NO auto-ledger ni borra el pending (queda UNKNOWN)."""
-    from bolsa_application.broker_adapter import XtbBrokerAdapter
     from bolsa_market.providers import XtbBridgeOrderResult
+
+    from bolsa_application.broker_adapter import XtbBrokerAdapter
 
     class _FakeXtb:
         async def submit_order(self, **kwargs: object) -> XtbBridgeOrderResult:

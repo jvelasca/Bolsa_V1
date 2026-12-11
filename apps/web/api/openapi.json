@@ -707,6 +707,73 @@
         "title": "AppendTrialRequest",
         "type": "object"
       },
+      "ApplyFeedbackBody": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "evidenceCount": {
+            "default": 1,
+            "title": "Evidencecount",
+            "type": "integer"
+          },
+          "instrumentId": {
+            "minLength": 1,
+            "title": "Instrumentid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "vigilance_degraded",
+              "dia_d_refuted",
+              "dia_d_confirmed",
+              "self_eval_negative",
+              "cash_below_reserve",
+              "gross_above_max"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "strategyDefinitionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strategydefinitionid"
+          },
+          "topSlot": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topslot"
+          }
+        },
+        "required": [
+          "kind",
+          "instrumentId"
+        ],
+        "title": "ApplyFeedbackBody",
+        "type": "object"
+      },
       "AssignProfileDto": {
         "properties": {
           "profileId": {
@@ -775,6 +842,21 @@
           "data"
         ],
         "title": "AuthStatusResponseDto",
+        "type": "object"
+      },
+      "AutoAdoptBody": {
+        "additionalProperties": false,
+        "properties": {
+          "slots": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "title": "AutoAdoptBody",
         "type": "object"
       },
       "AutoEngineIntentBody": {
@@ -11673,6 +11755,89 @@
         "title": "FaWeeklyPipelineBody",
         "type": "object"
       },
+      "FeedbackEventDto": {
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "applied": {
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdat"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "instrumentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumentid"
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payload"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "signal": {
+            "title": "Signal",
+            "type": "string"
+          },
+          "strategyDefinitionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strategydefinitionid"
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "signal",
+          "action",
+          "applied",
+          "reason"
+        ],
+        "title": "FeedbackEventDto",
+        "type": "object"
+      },
       "FilingAskRequest": {
         "properties": {
           "filingId": {
@@ -11756,6 +11921,20 @@
               }
             ],
             "title": "Reason"
+          },
+          "reasons": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasons"
           },
           "status": {
             "title": "Status",
@@ -20772,6 +20951,375 @@
           "data"
         ],
         "title": "PlatformEventsListResponseDto",
+        "type": "object"
+      },
+      "PortfolioAutoPolicyBody": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "armedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Armedat"
+          },
+          "autoAdoptTopRank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Autoadopttoprank"
+          },
+          "autoRotateOnDegrade": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Autorotateondegrade"
+          },
+          "buyNotionalMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionalmax"
+          },
+          "buyNotionalMin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionalmin"
+          },
+          "cashReserveMin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cashreservemin"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "feedbackMode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "off",
+                  "advisory",
+                  "governed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedbackmode"
+          },
+          "maxOpenPositions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxopenpositions"
+          },
+          "maxPositionPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxpositionpct"
+          },
+          "maxRiskPerTradePct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxriskpertradepct"
+          },
+          "maxSectorExposurePct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxsectorexposurepct"
+          },
+          "maxSingleNamePct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxsinglenamepct"
+          },
+          "minNamesTarget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minnamestarget"
+          },
+          "portfolioGrossMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portfoliogrossmax"
+          },
+          "requireLabValidated": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirelabvalidated"
+          },
+          "riskBudgetPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Riskbudgetpct"
+          },
+          "sellNotionalMin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sellnotionalmin"
+          }
+        },
+        "title": "PortfolioAutoPolicyBody",
+        "type": "object"
+      },
+      "PortfolioAutoPolicyDto": {
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "armedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Armedat"
+          },
+          "autoAdoptTopRank": {
+            "title": "Autoadopttoprank",
+            "type": "integer"
+          },
+          "autoRotateOnDegrade": {
+            "title": "Autorotateondegrade",
+            "type": "boolean"
+          },
+          "buyNotionalMax": {
+            "title": "Buynotionalmax",
+            "type": "number"
+          },
+          "buyNotionalMin": {
+            "title": "Buynotionalmin",
+            "type": "number"
+          },
+          "cashReserveMin": {
+            "title": "Cashreservemin",
+            "type": "number"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "feedbackMode": {
+            "title": "Feedbackmode",
+            "type": "string"
+          },
+          "isDefault": {
+            "title": "Isdefault",
+            "type": "boolean"
+          },
+          "maxOpenPositions": {
+            "title": "Maxopenpositions",
+            "type": "integer"
+          },
+          "maxPositionPct": {
+            "title": "Maxpositionpct",
+            "type": "number"
+          },
+          "maxRiskPerTradePct": {
+            "title": "Maxriskpertradepct",
+            "type": "number"
+          },
+          "maxSectorExposurePct": {
+            "title": "Maxsectorexposurepct",
+            "type": "number"
+          },
+          "maxSingleNamePct": {
+            "title": "Maxsinglenamepct",
+            "type": "number"
+          },
+          "minNamesTarget": {
+            "title": "Minnamestarget",
+            "type": "integer"
+          },
+          "portfolioGrossMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portfoliogrossmax"
+          },
+          "requireLabValidated": {
+            "title": "Requirelabvalidated",
+            "type": "boolean"
+          },
+          "riskBudgetPct": {
+            "title": "Riskbudgetpct",
+            "type": "number"
+          },
+          "sellNotionalMin": {
+            "title": "Sellnotionalmin",
+            "type": "number"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accountId",
+          "enabled",
+          "maxRiskPerTradePct",
+          "maxPositionPct",
+          "riskBudgetPct",
+          "buyNotionalMin",
+          "buyNotionalMax",
+          "sellNotionalMin",
+          "cashReserveMin",
+          "maxOpenPositions",
+          "maxSectorExposurePct",
+          "maxSingleNamePct",
+          "minNamesTarget",
+          "autoAdoptTopRank",
+          "autoRotateOnDegrade",
+          "requireLabValidated",
+          "feedbackMode",
+          "version",
+          "isDefault"
+        ],
+        "title": "PortfolioAutoPolicyDto",
         "type": "object"
       },
       "PortfolioDto": {
@@ -38993,6 +39541,297 @@
         "summary": "Get Portfolio",
         "tags": [
           "portfolio"
+        ]
+      }
+    },
+    "/api/portfolio-auto-feedback": {
+      "get": {
+        "operationId": "get_portfolio_auto_feedback_api_portfolio_auto_feedback_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FeedbackEventDto"
+                  },
+                  "title": "Response Get Portfolio Auto Feedback Api Portfolio Auto Feedback Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Portfolio Auto Feedback",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/portfolio-auto-feedback/apply": {
+      "post": {
+        "operationId": "apply_portfolio_auto_feedback_api_portfolio_auto_feedback_apply_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyFeedbackBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Apply Portfolio Auto Feedback Api Portfolio Auto Feedback Apply Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Portfolio Auto Feedback",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/portfolio-auto-feedback/auto-adopt": {
+      "post": {
+        "operationId": "post_auto_adopt_api_portfolio_auto_feedback_auto_adopt_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoAdoptBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Auto Adopt Api Portfolio Auto Feedback Auto Adopt Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Auto Adopt",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/portfolio-auto-policy": {
+      "get": {
+        "operationId": "get_portfolio_auto_policy_api_portfolio_auto_policy_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioAutoPolicyDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Portfolio Auto Policy",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "put": {
+        "operationId": "put_portfolio_auto_policy_api_portfolio_auto_policy_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioAutoPolicyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioAutoPolicyDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Portfolio Auto Policy",
+        "tags": [
+          "accounts"
         ]
       }
     },

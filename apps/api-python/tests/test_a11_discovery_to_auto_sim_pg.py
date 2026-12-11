@@ -21,6 +21,7 @@ NUNCA abre el bridge LIVE.
 from __future__ import annotations
 
 import asyncio
+import math
 import os
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -155,13 +156,20 @@ def _filling_instrument_id() -> str:
 async def _seed_instrument_with_bars(
     session: AsyncSession, instrument_id: str, *, tail_entry_signal: bool = True
 ) -> None:
-    """Instrumento con 700 barras: tendencia alcista sostenida y baja en ruido.
+    """Instrumento con 700 barras: oscilación periódica limpia (sin deriva).
 
     V2.32.1 (auditoría P1-02): se siembran más barras que la ventana del LAB para que
-    exista un hold-out estricto real, y el régimen alcista hace que al menos una
-    familia del catálogo (``supertrend_follow``) pase los gates del LAB y que su señal
-    en la última barra sea ``entry_long``. Así el E2E certifica de verdad el camino
-    DISCOVERY → SHADOW → SIM y nunca puede terminar en SKIPPED.
+    exista un hold-out estricto real, y la oscilación genera cruces de SMA rentables en
+    la ventana del LAB (una serie monótona no produce cruces y el campeón in-sample
+    puntúa 0 ⇒ el gate ``backtest`` nunca aprobaría y el E2E quedaría en
+    ``sin_evidencia_top3``).
+
+    RD-1/P1 (auditoría LAB 2026-11-16): la serie debe **ganar en neto** y **batir al
+    buy & hold del mismo modelo de costes**. Una tendencia alcista pura hace que el
+    benchmark gane al cruce de medias (el E2E quedaba bloqueado por ``no_bate_benchmark``);
+    por eso la oscilación manda y la deriva es cero: el benchmark se queda plano mientras
+    el cruce captura cada ciclo. Amplitud 3 sobre base 10 (rango 7–13) con periodo 20
+    barras: holgura suficiente frente a los 32 bps de ida y vuelta de ``REFERENCE_COSTS``.
 
     V2.88.84: ``tail_entry_signal=False`` siembra la MISMA serie sin el declive final ni
     el salto vertical de la última barra. El certifier positivo los necesita para forzar
@@ -170,7 +178,7 @@ async def _seed_instrument_with_bars(
     provider— así que su LAB ve la serie COMPLETA y ese salto artificial (``+120``)
     caería dentro de la ventana del LAB, tumbando el ``walk_forward`` y dejando el ciclo
     en ``sin_evidencia_top3`` (nunca llegaría a la compuerta shadow que es lo que el caso
-    negativo certifica). Sin él, la ventana del LAB es la oscilación limpia + deriva.
+    negativo certifica).
     """
     from bolsa_infrastructure.database.models.tables import InstrumentRow, OhlcvBarRow
     from bolsa_infrastructure.ids import new_id
@@ -194,13 +202,11 @@ async def _seed_instrument_with_bars(
     )
     total = 700
     base = Decimal("10.00")
+    amplitude = 3.0
+    period = 20.0
     for day in range(total):
-        # Oscilación dominante (bloques de 20 barras) + deriva suave: genera cruces de
-        # SMA rentables en la ventana del LAB (una serie monótona no produce cruces y
-        # el campeón in-sample puntúa 0 ⇒ el gate ``backtest`` nunca aprobaría y el
-        # E2E quedaría en ``sin_evidencia_top3``).
-        wave = Decimal(str(1.5 if day % 40 < 20 else -1.5))
-        price = base + Decimal(day) * Decimal("0.03") + wave
+        wave = Decimal(str(round(amplitude * math.sin(2 * math.pi * day / period), 4)))
+        price = base + wave
         # Declive moderado en las ~25 barras previas a la última: deja la SMA rápida por
         # debajo de la lenta y un **salto vertical en la última barra** (×120) que
         # fuerza el cruce al alza justo en ella (``prev_fast <= prev_slow and fast >
@@ -208,7 +214,9 @@ async def _seed_instrument_with_bars(
         # ACTIVE (SIM BUY determinista, sin SKIPPED).
         dip_start = total - 25
         if tail_entry_signal and dip_start <= day <= total - 2:
-            price -= Decimal("0.5") * Decimal(day - dip_start + 1)
+            # Declive en valor absoluto (no acumulado sobre el nivel): con la oscilación
+            # limpia y sin deriva, un declive mayor llevaría el precio a terreno negativo.
+            price -= Decimal("0.15") * Decimal(day - dip_start + 1)
         if tail_entry_signal and day >= total - 1:
             price += Decimal("120.0")
         value = price.quantize(Decimal("0.0001"))
@@ -623,6 +631,7 @@ async def test_a11_promotion_requires_shadow_evidence_pg(
 ) -> None:
     """Sin provider de barras shadow no hay evidencia ⇒ el gate NO promociona."""
     from bolsa_application.auto_orchestrator import AutoOrchestrator, OrchestratorDeps
+    from bolsa_application.strategy_lab_phase import LabThresholds
 
     instrument_id = f"inst-a11n-{uuid.uuid4().hex[:10]}"
     try:
@@ -637,6 +646,11 @@ async def test_a11_promotion_requires_shadow_evidence_pg(
                 run_optimize=_make_real_lab_runner(a11_factory),
                 discovery=_make_discovery_runner(),
                 shadow_bars=None,  # sin evidencia shadow disponible
+                # El fixture sintético no está calibrado para el mínimo de muestra de
+                # producción (S2, ``min_trades=30``): este caso certifica la compuerta
+                # shadow, no la severidad del LAB. Mismo criterio explícito que el caso
+                # positivo y que A13.
+                lab_thresholds=LabThresholds(min_trades=3),
                 max_candidates=6,
             )
         )

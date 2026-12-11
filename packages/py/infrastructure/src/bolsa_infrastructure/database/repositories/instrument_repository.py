@@ -2,9 +2,6 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, or_, select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from bolsa_domain.entities.instrument import Instrument
 from bolsa_domain.repositories.instrument_repository import (
     InstrumentTradeContext,
@@ -13,10 +10,13 @@ from bolsa_domain.repositories.instrument_repository import (
     SyncLogSnapshot,
 )
 from bolsa_domain.value_objects.timeframe import TimeFrame
-from bolsa_infrastructure.database.models import DataSyncLogRow, InstrumentRow, OhlcvBarRow
-from bolsa_infrastructure.instrument_search import normalize_isin
 from bolsa_market.instrument_fundamentals import parse_fundamentals_from_profile_snapshot
 from bolsa_market.list_freshness import resolve_list_freshness
+from sqlalchemy import func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from bolsa_infrastructure.database.models import DataSyncLogRow, InstrumentRow, OhlcvBarRow
+from bolsa_infrastructure.instrument_search import normalize_isin
 
 
 def _finite_float(value: Any) -> float | None:
@@ -30,6 +30,46 @@ def _finite_float(value: Any) -> float | None:
     if number != number:
         return None
     return number
+
+
+def index_trade_contexts(
+    rows: Any,
+) -> dict[str, InstrumentTradeContext]:
+    """Indexa ``(id, symbol, sector, profile_snapshot)`` por id y por símbolo seguro.
+
+    El ticker **no** es único en el catálogo (``SAN`` = ``SAN.PA`` Sanofi y
+    ``SAN.MC`` Banco Santander; ``BBVA`` duplicado igual). Reglas:
+
+    * el ``id`` siempre indexa su propia fila (nunca se pisa);
+    * el ``symbol`` solo se publica si resuelve a UNA sola fila y no colisiona con
+      un ``id`` del mismo mapa;
+    * símbolo ambiguo ⇒ se omite (el llamante lo trata como desconocido ⇒ el gate
+      no mide y no autoriza, en vez de medir el sector/ADV de otro valor).
+    """
+    contexts: dict[str, InstrumentTradeContext] = {}
+    by_symbol: dict[str, list[InstrumentTradeContext]] = {}
+    for instrument_id, symbol, sector, profile_snapshot in rows:
+        fundamentals = parse_fundamentals_from_profile_snapshot(profile_snapshot)
+        adv_usd: float | None = None
+        observed_at: str | None = None
+        if isinstance(fundamentals, dict):
+            adv_usd = _finite_float(fundamentals.get("advUsd"))
+            fetched_at = fundamentals.get("fetchedAt")
+            observed_at = fetched_at if isinstance(fetched_at, str) else None
+        context = InstrumentTradeContext(
+            sector=sector if isinstance(sector, str) and sector.strip() else None,
+            adv_usd=adv_usd,
+            observed_at=observed_at,
+        )
+        if isinstance(instrument_id, str) and instrument_id.strip():
+            contexts[instrument_id] = context
+        if isinstance(symbol, str) and symbol.strip():
+            by_symbol.setdefault(symbol.strip(), []).append(context)
+    for symbol, bucket in by_symbol.items():
+        if symbol in contexts or len(bucket) != 1:
+            continue
+        contexts[symbol] = bucket[0]
+    return contexts
 
 
 class SqlAlchemyInstrumentRepository:
@@ -222,6 +262,14 @@ class SqlAlchemyInstrumentRepository:
         Sin fila ⇒ el instrumento no aparece en el mapa (el llamante lo trata como
         desconocido). Se devuelve ``None``/``None`` cuando el catálogo no tiene el dato,
         nunca un valor por defecto: la decisión de asumir o vetar es del motor.
+
+        V2.x (auditoría cartera simulada): el ticker NO es único en el catálogo
+        (``SAN`` = ``SAN.PA`` Sanofi **y** ``SAN.MC`` Banco Santander; ``BBVA``
+        duplicado igual). Antes, la clave por símbolo se sobrescribía con la última
+        fila leída, así que el gate medía sector/ADV de OTRO valor y el mapa devolvía
+        un contexto ajeno al ``instrument_id`` pedido. Ahora: ``id`` siempre gana y el
+        símbolo solo se publica cuando resuelve a UNA sola fila; si es ambiguo se omite
+        (el llamante lo trata como desconocido ⇒ fail-closed, no adivina).
         """
         wanted = [str(x).strip() for x in instrument_ids if str(x).strip()]
         if not wanted:
@@ -233,24 +281,7 @@ class SqlAlchemyInstrumentRepository:
             InstrumentRow.profile_snapshot,
         ).where(or_(InstrumentRow.id.in_(wanted), InstrumentRow.symbol.in_(wanted)))
         result = await self._session.execute(stmt)
-        contexts: dict[str, InstrumentTradeContext] = {}
-        for instrument_id, symbol, sector, profile_snapshot in result.all():
-            fundamentals = parse_fundamentals_from_profile_snapshot(profile_snapshot)
-            adv_usd: float | None = None
-            observed_at: str | None = None
-            if isinstance(fundamentals, dict):
-                adv_usd = _finite_float(fundamentals.get("advUsd"))
-                fetched_at = fundamentals.get("fetchedAt")
-                observed_at = fetched_at if isinstance(fetched_at, str) else None
-            context = InstrumentTradeContext(
-                sector=sector if isinstance(sector, str) and sector.strip() else None,
-                adv_usd=adv_usd,
-                observed_at=observed_at,
-            )
-            for key in (instrument_id, symbol):
-                if isinstance(key, str) and key.strip():
-                    contexts[key] = context
-        return contexts
+        return index_trade_contexts(result.all())
 
     async def update_sector(self, instrument_id: str, sector: str | None) -> None:
         if not sector:

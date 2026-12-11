@@ -3559,6 +3559,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portfolio-auto-feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Portfolio Auto Feedback */
+        get: operations["get_portfolio_auto_feedback_api_portfolio_auto_feedback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolio-auto-feedback/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Portfolio Auto Feedback */
+        post: operations["apply_portfolio_auto_feedback_api_portfolio_auto_feedback_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolio-auto-feedback/auto-adopt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Auto Adopt */
+        post: operations["post_auto_adopt_api_portfolio_auto_feedback_auto_adopt_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolio-auto-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Portfolio Auto Policy */
+        get: operations["get_portfolio_auto_policy_api_portfolio_auto_policy_get"];
+        /** Put Portfolio Auto Policy */
+        put: operations["put_portfolio_auto_policy_api_portfolio_auto_policy_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portfolio/trade": {
         parameters: {
             query?: never;
@@ -5075,6 +5144,29 @@ export interface components {
             /** Strategyfamilyref */
             strategyFamilyRef: string;
         };
+        /** ApplyFeedbackBody */
+        ApplyFeedbackBody: {
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Evidencecount
+             * @default 1
+             */
+            evidenceCount: number;
+            /** Instrumentid */
+            instrumentId: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "vigilance_degraded" | "dia_d_refuted" | "dia_d_confirmed" | "self_eval_negative" | "cash_below_reserve" | "gross_above_max";
+            /** Strategydefinitionid */
+            strategyDefinitionId?: string | null;
+            /** Topslot */
+            topSlot?: {
+                [key: string]: unknown;
+            } | null;
+        };
         /** AssignProfileDto */
         AssignProfileDto: {
             /** Profileid */
@@ -5100,6 +5192,13 @@ export interface components {
         /** AuthStatusResponseDto */
         AuthStatusResponseDto: {
             data: components["schemas"]["AuthStatusDataDto"];
+        };
+        /** AutoAdoptBody */
+        AutoAdoptBody: {
+            /** Slots */
+            slots?: {
+                [key: string]: unknown;
+            }[];
         };
         /** AutoEngineIntentBody */
         AutoEngineIntentBody: {
@@ -8987,6 +9086,31 @@ export interface components {
             respectVetoNewLong: boolean;
             universe: components["schemas"]["PaperDUniverseBody"];
         };
+        /** FeedbackEventDto */
+        FeedbackEventDto: {
+            /** Accountid */
+            accountId: string;
+            /** Action */
+            action: string;
+            /** Applied */
+            applied: boolean;
+            /** Createdat */
+            createdAt?: string | null;
+            /** Id */
+            id: string;
+            /** Instrumentid */
+            instrumentId?: string | null;
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            } | null;
+            /** Reason */
+            reason: string;
+            /** Signal */
+            signal: string;
+            /** Strategydefinitionid */
+            strategyDefinitionId?: string | null;
+        };
         /** FilingAskRequest */
         FilingAskRequest: {
             /** Filingid */
@@ -9014,6 +9138,8 @@ export interface components {
         FillPendingOrderResultDto: {
             /** Reason */
             reason?: string | null;
+            /** Reasons */
+            reasons?: string[] | null;
             /** Status */
             status: string;
             /** Transactionid */
@@ -11879,6 +12005,96 @@ export interface components {
         PlatformEventsListResponseDto: {
             /** Data */
             data: components["schemas"]["PlatformEventDto"][];
+        };
+        /** PortfolioAutoPolicyBody */
+        PortfolioAutoPolicyBody: {
+            /** Actor */
+            actor?: string | null;
+            /** Armedat */
+            armedAt?: string | null;
+            /** Autoadopttoprank */
+            autoAdoptTopRank?: number | null;
+            /** Autorotateondegrade */
+            autoRotateOnDegrade?: boolean | null;
+            /** Buynotionalmax */
+            buyNotionalMax?: number | null;
+            /** Buynotionalmin */
+            buyNotionalMin?: number | null;
+            /** Cashreservemin */
+            cashReserveMin?: number | null;
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Feedbackmode */
+            feedbackMode?: ("off" | "advisory" | "governed") | null;
+            /** Maxopenpositions */
+            maxOpenPositions?: number | null;
+            /** Maxpositionpct */
+            maxPositionPct?: number | null;
+            /** Maxriskpertradepct */
+            maxRiskPerTradePct?: number | null;
+            /** Maxsectorexposurepct */
+            maxSectorExposurePct?: number | null;
+            /** Maxsinglenamepct */
+            maxSingleNamePct?: number | null;
+            /** Minnamestarget */
+            minNamesTarget?: number | null;
+            /** Portfoliogrossmax */
+            portfolioGrossMax?: number | null;
+            /** Requirelabvalidated */
+            requireLabValidated?: boolean | null;
+            /** Riskbudgetpct */
+            riskBudgetPct?: number | null;
+            /** Sellnotionalmin */
+            sellNotionalMin?: number | null;
+        };
+        /** PortfolioAutoPolicyDto */
+        PortfolioAutoPolicyDto: {
+            /** Accountid */
+            accountId: string;
+            /** Actor */
+            actor?: string | null;
+            /** Armedat */
+            armedAt?: string | null;
+            /** Autoadopttoprank */
+            autoAdoptTopRank: number;
+            /** Autorotateondegrade */
+            autoRotateOnDegrade: boolean;
+            /** Buynotionalmax */
+            buyNotionalMax: number;
+            /** Buynotionalmin */
+            buyNotionalMin: number;
+            /** Cashreservemin */
+            cashReserveMin: number;
+            /** Enabled */
+            enabled: boolean;
+            /** Feedbackmode */
+            feedbackMode: string;
+            /** Isdefault */
+            isDefault: boolean;
+            /** Maxopenpositions */
+            maxOpenPositions: number;
+            /** Maxpositionpct */
+            maxPositionPct: number;
+            /** Maxriskpertradepct */
+            maxRiskPerTradePct: number;
+            /** Maxsectorexposurepct */
+            maxSectorExposurePct: number;
+            /** Maxsinglenamepct */
+            maxSingleNamePct: number;
+            /** Minnamestarget */
+            minNamesTarget: number;
+            /** Portfoliogrossmax */
+            portfolioGrossMax?: number | null;
+            /** Requirelabvalidated */
+            requireLabValidated: boolean;
+            /** Riskbudgetpct */
+            riskBudgetPct: number;
+            /** Sellnotionalmin */
+            sellNotionalMin: number;
+            /** Updatedat */
+            updatedAt?: string | null;
+            /** Version */
+            version: number;
         };
         /** PortfolioDto */
         PortfolioDto: {
@@ -21304,6 +21520,179 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortfolioSummaryResponseDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_portfolio_auto_feedback_api_portfolio_auto_feedback_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackEventDto"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_portfolio_auto_feedback_api_portfolio_auto_feedback_apply_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyFeedbackBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_auto_adopt_api_portfolio_auto_feedback_auto_adopt_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoAdoptBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_portfolio_auto_policy_api_portfolio_auto_policy_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioAutoPolicyDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_portfolio_auto_policy_api_portfolio_auto_policy_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioAutoPolicyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioAutoPolicyDto"];
                 };
             };
             /** @description Validation Error */

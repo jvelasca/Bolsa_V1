@@ -36,6 +36,14 @@ import { linkTradeToMandate } from "@/features/platform/operating-mandate";
 import { cn } from "@/lib/utils";
 import { invalidateInstrumentMarketData } from "@/lib/query-invalidation";
 import { parseLocalizedNumber } from "@/lib/format";
+import { pushMandateToServer } from "@/features/platform/operating-mandate-sync";
+import {
+  adoptTopStrategy,
+  describeOpeningVeto,
+  isMissingMandateVeto,
+  openingVetoReasons,
+  type OpeningVetoHint,
+} from "@/features/trading/opening-veto";
 import { useTradePreferencesStore } from "@/stores/trade-preferences-store";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 
@@ -46,9 +54,13 @@ export function InstrumentDetailPage() {
   const [tradeQty, setTradeQty] = useState("10");
   const [pendingSide, setPendingSide] = useState<"buy" | "sell" | null>(null);
   const [tradeError, setTradeError] = useState<string | null>(null);
+  const [tradeVeto, setTradeVeto] = useState<OpeningVetoHint | null>(null);
+  const [tradeVetoCanAdopt, setTradeVetoCanAdopt] = useState(false);
+  const [adoptingTop, setAdoptingTop] = useState(false);
   // F1 (R-10): key de idempotencia cacheada por operación en curso. Se genera al
   // disparar la operación (requestTrade) y se reutiliza en retries del mismo intento.
   const tradeIdemKeyRef = useRef<string | null>(null);
+  const lastTradeSideRef = useRef<"buy" | "sell" | null>(null);
   const confirmBeforeTrade = useTradePreferencesStore(
     (s) => s.confirmBeforeTrade,
   );
@@ -121,11 +133,21 @@ export function InstrumentDetailPage() {
   });
 
   const tradeMutation = useMutation({
-    mutationFn: (type: "buy" | "sell") => {
+    mutationFn: async (type: "buy" | "sell") => {
       let idemKey = tradeIdemKeyRef.current;
       if (!idemKey) {
         idemKey = createIdempotencyKey();
         tradeIdemKeyRef.current = idemKey;
+      }
+      // DS-03: manda el mandato a la BD antes del gate (push diferido de 400 ms
+      // perdía la carrera al adoptar y operar seguido).
+      lastTradeSideRef.current = type;
+      if (effectiveAccountId) {
+        try {
+          await pushMandateToServer(effectiveAccountId);
+        } catch {
+          /* el gate responderá con el motivo real si falta */
+        }
       }
       return api.executeTrade({
         instrumentId: id!,
@@ -151,8 +173,14 @@ export function InstrumentDetailPage() {
       await queryClient.invalidateQueries({ queryKey: ["account-summary"] });
       setPendingSide(null);
       setTradeError(null);
+      setTradeVeto(null);
+      setTradeVetoCanAdopt(false);
     },
-    onError: (err: Error) => setTradeError(err.message),
+    onError: (err: Error) => {
+      setTradeError(err.message);
+      setTradeVeto(describeOpeningVeto(openingVetoReasons(err)));
+      setTradeVetoCanAdopt(isMissingMandateVeto(err));
+    },
   });
 
   function validateTrade(): string | null {
@@ -183,6 +211,29 @@ export function InstrumentDetailPage() {
       return;
     }
     tradeMutation.mutate(side);
+  }
+
+  /** Desbloqueo guiado DS-03: adopta TOP #1, espera el push y repite la orden. */
+  async function adoptTopAndRetry() {
+    if (!id || !effectiveAccountId) {
+      setTradeError("Selecciona una cuenta activa.");
+      return;
+    }
+    setAdoptingTop(true);
+    const res = await adoptTopStrategy({
+      instrumentId: id,
+      accountId: effectiveAccountId,
+    });
+    setAdoptingTop(false);
+    if (!res.ok) {
+      setTradeError(res.reason);
+      return;
+    }
+    setTradeError(null);
+    setTradeVeto(null);
+    setTradeVetoCanAdopt(false);
+    tradeIdemKeyRef.current = null;
+    tradeMutation.mutate(lastTradeSideRef.current ?? "buy");
   }
 
   if (instrumentQuery.isLoading) {
@@ -444,7 +495,36 @@ export function InstrumentDetailPage() {
           </div>
 
           {tradeError && (
-            <p className="text-sm text-destructive">{tradeError}</p>
+            <div
+              role="alert"
+              data-testid="instrument-trade-error"
+              className="space-y-2 rounded border border-destructive/40 bg-destructive/5 px-3 py-2"
+            >
+              <p className="text-sm font-semibold text-destructive">
+                {tradeVeto ? tradeVeto.title : tradeError}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {tradeVeto ? tradeVeto.action : tradeError}
+              </p>
+              {tradeVeto && (
+                <p className="text-[10px] text-muted-foreground/80">
+                  Detalle del gate: {tradeError}
+                </p>
+              )}
+              {tradeVetoCanAdopt && (
+                <button
+                  type="button"
+                  disabled={adoptingTop || tradeMutation.isPending}
+                  data-testid="instrument-adopt-top-retry"
+                  onClick={() => void adoptTopAndRetry()}
+                  className="rounded bg-primary px-2 py-1 text-[11px] font-semibold text-primary-foreground disabled:opacity-50"
+                >
+                  {adoptingTop
+                    ? "Adoptando estrategia…"
+                    : "Adoptar estrategia TOP #1 y reintentar"}
+                </button>
+              )}
+            </div>
           )}
         </CardContent>
       </Card>

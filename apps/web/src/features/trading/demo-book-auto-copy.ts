@@ -27,4 +27,4 @@ export const DEMO_BOOK_AUTO_RISK_LINES = [
 
 /** Pie del panel Config operativa. */
 export const DEMO_BOOK_AUTO_FOOTER =
-  "SEMI = Confirm humano. Modo AUTO = armar «ACTIVAR AUTO» · sin firma · PAPER_D_EXECUTE opt-in (default off).";
+  "SEMI = Confirm humano. Modo AUTO = armar «ACTIVAR AUTO» · manos libres virtual · bandas € en servidor · PAPER_D_EXECUTE opt-in (default off).";

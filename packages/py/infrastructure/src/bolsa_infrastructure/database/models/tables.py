@@ -2100,12 +2100,17 @@ class InstrumentDailyOpinionRow(Base):
         # NOTA: el nombre que declaró Prisma para esta clave tenía 65 caracteres y
         # PostgreSQL lo habría truncado en silencio (límite 63), así que aquí se usa un
         # nombre explícito que cabe entero.
-        UniqueConstraint(
+        # Se declara como ÍNDICE único, no como constraint: la 067 la crea con
+        # ``op.create_index(..., unique=True)`` y ``ON CONFLICT`` funciona igual con
+        # índice que con constraint. Declararla como constraint hacía que el gate de
+        # drift (``compare_metadata``) viera un constraint ausente y un índice sobrante.
+        Index(
+            "instrument_daily_opinions_instrument_asof_source_account_key",
             "instrument_id",
             "as_of_bar_date",
             "source",
             "account_id",
-            name="instrument_daily_opinions_instrument_asof_source_account_key",
+            unique=True,
         ),
     )
 
@@ -3083,6 +3088,163 @@ class AccountEvidencePolicyRow(Base):
     )
     version: Mapped[int] = mapped_column(
         "version", Integer, nullable=False, default=1, server_default="1"
+    )
+
+
+class PortfolioAutoPolicyRow(Base):
+    """Política de cartera AUTO por cuenta (migración 069): bandas € + % + diversificación.
+
+    Una fila por cuenta; sin fila rigen los defaults de
+    ``bolsa_application.portfolio_auto_policy``.
+    """
+
+    __tablename__ = "portfolio_auto_policy"
+    __table_args__ = (
+        CheckConstraint(
+            "max_risk_per_trade_pct BETWEEN 0.05 AND 10",
+            name="portfolio_auto_policy_max_risk_per_trade_pct_ck",
+        ),
+        CheckConstraint(
+            "max_position_pct BETWEEN 1 AND 100",
+            name="portfolio_auto_policy_max_position_pct_ck",
+        ),
+        CheckConstraint(
+            "risk_budget_pct BETWEEN 0.5 AND 50",
+            name="portfolio_auto_policy_risk_budget_pct_ck",
+        ),
+        CheckConstraint(
+            "buy_notional_min >= 1 AND buy_notional_max >= buy_notional_min",
+            name="portfolio_auto_policy_buy_notional_ck",
+        ),
+        CheckConstraint(
+            "sell_notional_min >= 1",
+            name="portfolio_auto_policy_sell_notional_min_ck",
+        ),
+        CheckConstraint(
+            "cash_reserve_min >= 0",
+            name="portfolio_auto_policy_cash_reserve_min_ck",
+        ),
+        CheckConstraint(
+            "max_open_positions BETWEEN 1 AND 40",
+            name="portfolio_auto_policy_max_open_positions_ck",
+        ),
+        CheckConstraint(
+            "max_sector_exposure_pct BETWEEN 5 AND 100",
+            name="portfolio_auto_policy_max_sector_exposure_pct_ck",
+        ),
+        CheckConstraint(
+            "max_single_name_pct BETWEEN 1 AND 100",
+            name="portfolio_auto_policy_max_single_name_pct_ck",
+        ),
+        CheckConstraint(
+            "min_names_target BETWEEN 1 AND 40",
+            name="portfolio_auto_policy_min_names_target_ck",
+        ),
+        CheckConstraint(
+            "auto_adopt_top_rank BETWEEN 1 AND 3",
+            name="portfolio_auto_policy_auto_adopt_top_rank_ck",
+        ),
+        CheckConstraint(
+            "feedback_mode IN ('off', 'advisory', 'governed')",
+            name="portfolio_auto_policy_feedback_mode_ck",
+        ),
+    )
+
+    account_id: Mapped[str] = mapped_column(
+        "account_id",
+        String,
+        ForeignKey(
+            "investment_accounts.id",
+            ondelete="CASCADE",
+            name="portfolio_auto_policy_account_fkey",
+        ),
+        primary_key=True,
+    )
+    enabled: Mapped[bool] = mapped_column(
+        "enabled", Boolean, nullable=False, default=False, server_default="false"
+    )
+    max_risk_per_trade_pct: Mapped[float] = mapped_column(
+        "max_risk_per_trade_pct", Float, nullable=False
+    )
+    max_position_pct: Mapped[float] = mapped_column("max_position_pct", Float, nullable=False)
+    risk_budget_pct: Mapped[float] = mapped_column("risk_budget_pct", Float, nullable=False)
+    buy_notional_min: Mapped[float] = mapped_column("buy_notional_min", Float, nullable=False)
+    buy_notional_max: Mapped[float] = mapped_column("buy_notional_max", Float, nullable=False)
+    sell_notional_min: Mapped[float] = mapped_column("sell_notional_min", Float, nullable=False)
+    portfolio_gross_max: Mapped[float | None] = mapped_column(
+        "portfolio_gross_max", Float, nullable=True
+    )
+    cash_reserve_min: Mapped[float] = mapped_column(
+        "cash_reserve_min", Float, nullable=False, default=0.0, server_default="0"
+    )
+    max_open_positions: Mapped[int] = mapped_column("max_open_positions", Integer, nullable=False)
+    max_sector_exposure_pct: Mapped[float] = mapped_column(
+        "max_sector_exposure_pct", Float, nullable=False
+    )
+    max_single_name_pct: Mapped[float] = mapped_column(
+        "max_single_name_pct", Float, nullable=False
+    )
+    min_names_target: Mapped[int] = mapped_column("min_names_target", Integer, nullable=False)
+    auto_adopt_top_rank: Mapped[int] = mapped_column(
+        "auto_adopt_top_rank", Integer, nullable=False, default=1, server_default="1"
+    )
+    auto_rotate_on_degrade: Mapped[bool] = mapped_column(
+        "auto_rotate_on_degrade",
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default="true",
+    )
+    require_lab_validated: Mapped[bool] = mapped_column(
+        "require_lab_validated",
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default="true",
+    )
+    feedback_mode: Mapped[str] = mapped_column(
+        "feedback_mode", String, nullable=False, default="governed", server_default="governed"
+    )
+    armed_at: Mapped[datetime | None] = mapped_column(
+        "armed_at", DateTime(timezone=True), nullable=True
+    )
+    actor: Mapped[str | None] = mapped_column("actor", String, nullable=True)
+    updated_at: Mapped[datetime | None] = mapped_column(
+        "updated_at", DateTime(timezone=True), nullable=True
+    )
+    version: Mapped[int] = mapped_column(
+        "version", Integer, nullable=False, default=1, server_default="1"
+    )
+
+
+class PortfolioAutoFeedbackEventRow(Base):
+    """Auditoría append-only del bucle de realimentación cartera AUTO (migración 070)."""
+
+    __tablename__ = "portfolio_auto_feedback_events"
+
+    id: Mapped[str] = mapped_column("id", String, primary_key=True)
+    account_id: Mapped[str] = mapped_column(
+        "account_id",
+        String,
+        ForeignKey(
+            "investment_accounts.id",
+            ondelete="CASCADE",
+            name="portfolio_auto_feedback_events_account_fkey",
+        ),
+        nullable=False,
+        index=True,
+    )
+    signal: Mapped[str] = mapped_column("signal", String, nullable=False)
+    action: Mapped[str] = mapped_column("action", String, nullable=False)
+    applied: Mapped[bool] = mapped_column("applied", Boolean, nullable=False)
+    reason: Mapped[str] = mapped_column("reason", String, nullable=False)
+    instrument_id: Mapped[str | None] = mapped_column("instrument_id", String, nullable=True)
+    strategy_definition_id: Mapped[str | None] = mapped_column(
+        "strategy_definition_id", String, nullable=True
+    )
+    payload: Mapped[dict[str, Any] | None] = mapped_column("payload", JSONB, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
     )
 
 

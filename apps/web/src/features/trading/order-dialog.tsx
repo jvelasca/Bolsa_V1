@@ -23,6 +23,14 @@ import { TradeConfirmPanel } from "@/features/trading/trade-confirm-panel";
 import { TradeFeeBreakdown } from "@/features/trading/trade-fee-breakdown";
 import { useTradeNotional } from "@/features/trading/use-trade-notional";
 import { linkTradeToMandate } from "@/features/platform/operating-mandate";
+import { pushMandateToServer } from "@/features/platform/operating-mandate-sync";
+import {
+  adoptTopStrategy,
+  describeOpeningVeto,
+  isMissingMandateVeto,
+  openingVetoReasons,
+  type OpeningVetoHint,
+} from "@/features/trading/opening-veto";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { usePendingOrders } from "@/features/trading/use-pending-orders";
@@ -67,6 +75,10 @@ export function OrderDialog() {
   const [expiryDate, setExpiryDate] = useState("");
   const [expiryTime, setExpiryTime] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [veto, setVeto] = useState<OpeningVetoHint | null>(null);
+  const [vetoCanAdopt, setVetoCanAdopt] = useState(false);
+  const [adopting, setAdopting] = useState(false);
+  const retryRef = useRef<(() => void) | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(
     null,
   );
@@ -118,13 +130,26 @@ export function OrderDialog() {
     useTradeNotional(instrumentCurrency, accountCurrency, qty, executionPrice);
 
   const tradeMutation = useMutation({
-    mutationFn: (body: {
+    mutationFn: async (body: {
       instrumentId: string;
       type: "buy" | "sell";
       quantity: number;
       price: number;
       idempotencyKey: string;
-    }) => api.executeTrade(body),
+    }) => {
+      // DS-03: el gate se evalúa contra PostgreSQL. El mandato vive en
+      // localStorage con push diferido (400 ms), así que adoptar y operar
+      // seguido vetaba con `account_mandate:no_open_tenure`. Se fuerza el push
+      // antes de enviar la orden (idempotente; best-effort si la API no responde).
+      if (effectiveAccountId) {
+        try {
+          await pushMandateToServer(effectiveAccountId);
+        } catch {
+          /* el gate responderá con el motivo real si falta */
+        }
+      }
+      return api.executeTrade(body);
+    },
     onSuccess: async (res, vars) => {
       const txId = res?.data?.transaction?.id;
       if (txId && effectiveAccountId) {
@@ -138,10 +163,15 @@ export function OrderDialog() {
       await queryClient.invalidateQueries({ queryKey: ["transactions"] });
       await queryClient.invalidateQueries({ queryKey: ["ledger"] });
       await queryClient.invalidateQueries({ queryKey: ["account-summary"] });
+      retryRef.current = null;
       setPendingConfirm(null);
       close();
     },
-    onError: (err: Error) => setError(err.message),
+    onError: (err: Error) => {
+      setError(err.message);
+      setVeto(describeOpeningVeto(openingVetoReasons(err)));
+      setVetoCanAdopt(isMissingMandateVeto(err));
+    },
   });
 
   if (!instrument) return null;
@@ -173,6 +203,9 @@ export function OrderDialog() {
   }
 
   function executeMarket(side: "buy" | "sell") {
+    retryRef.current = () => executeMarket(side);
+    setVeto(null);
+    setVetoCanAdopt(false);
     tradeMutation.mutate({
       instrumentId: activeInstrument.id,
       type: side,
@@ -180,6 +213,31 @@ export function OrderDialog() {
       price: lastPrice,
       idempotencyKey: createIdempotencyKey(),
     });
+  }
+
+  /**
+   * Desbloqueo guiado del veto DS-03: adopta el Finalista TOP #1, espera el push
+   * a la BD y repite exactamente la orden que falló.
+   */
+  async function adoptAndRetry() {
+    if (!effectiveAccountId) {
+      setError("Selecciona una cuenta activa.");
+      return;
+    }
+    setAdopting(true);
+    const res = await adoptTopStrategy({
+      instrumentId: activeInstrument.id,
+      accountId: effectiveAccountId,
+    });
+    setAdopting(false);
+    if (!res.ok) {
+      setError(res.reason);
+      return;
+    }
+    setError(null);
+    setVeto(null);
+    setVetoCanAdopt(false);
+    retryRef.current?.();
   }
 
   async function executePending(side: "buy" | "sell") {
@@ -200,8 +258,12 @@ export function OrderDialog() {
       });
       setPendingConfirm(null);
       close();
-    } catch {
-      setError("No se pudo registrar la orden pendiente.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo registrar la orden pendiente.",
+      );
     }
   }
 
@@ -277,7 +339,7 @@ export function OrderDialog() {
                 ? `${pendingConfirm.side === "buy" ? "Compra" : "Venta"} a precio`
                 : undefined,
           }}
-          error={error}
+          error={veto ? `${veto.title}. ${veto.action}` : error}
           isPending={busy}
           venue={brokerVenue}
           onConfirm={confirmPendingAction}
@@ -433,7 +495,38 @@ export function OrderDialog() {
         )}
       </div>
 
-      {error && <p className="mb-3 text-xs text-destructive">{error}</p>}
+      {error && (
+        <div
+          role="alert"
+          data-testid="order-error"
+          className="mb-3 space-y-2 rounded border border-destructive/40 bg-destructive/5 px-3 py-2"
+        >
+          <p className="text-xs font-semibold text-destructive">
+            {veto ? veto.title : error}
+          </p>
+          <p className="text-[11px] text-muted-foreground">
+            {veto ? veto.action : error}
+          </p>
+          {veto && (
+            <p className="text-[10px] text-muted-foreground/80">
+              Detalle del gate: {error}
+            </p>
+          )}
+          {vetoCanAdopt && (
+            <button
+              type="button"
+              disabled={adopting || busy}
+              data-testid="order-adopt-top-retry"
+              onClick={() => void adoptAndRetry()}
+              className="rounded bg-primary px-2 py-1 text-[11px] font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              {adopting
+                ? "Adoptando estrategia…"
+                : "Adoptar estrategia TOP #1 y reintentar"}
+            </button>
+          )}
+        </div>
+      )}
 
       {orderSideHint && (
         <p

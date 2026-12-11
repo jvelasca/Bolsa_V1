@@ -1,4 +1,4 @@
-"""V2.103 · Re-emisión de los settlements con la política de cuantización del dinero (ADR-051).
+﻿"""V2.103 · Re-emisión de los settlements con la política de cuantización del dinero (ADR-051).
 
 Qué hace
 --------
@@ -56,7 +56,7 @@ _DOTENV = _REPO_ROOT / ".env"
 logger = logging.getLogger("v2_103_reenvio_settlements_politica")
 
 _PHASE = "V2.103 CONTRATO DINERO DEL CICLO"
-_BUMP = "2.11.194-beta"
+_BUMP = "2.11.197-beta"
 
 CLASS_VIGENTE = "vigente"
 CLASS_SOLO_LEGACY = "solo_legacy"
@@ -199,11 +199,12 @@ def _max_abs_delta(rows: Sequence[Mapping[str, Any]]) -> str | None:
 
 async def _load_closed_cycles(session: Any, *, account_id: str | None, limit: int) -> list[str]:
     """Ciclos con fills APLICADOS y ``cycle_id``, más reciente primero (sin depender de reservas)."""
+    from sqlalchemy import desc, func, select
+
     from bolsa_infrastructure.database.models.tables import (
         ExecutionEventRow,
         SimFillFinanceContextRow,
     )
-    from sqlalchemy import desc, func, select
 
     last_at = func.max(SimFillFinanceContextRow.created_at).label("last_at")
     stmt = (
@@ -228,12 +229,13 @@ async def _load_closed_cycles(session: Any, *, account_id: str | None, limit: in
 
 async def _load_cycle_fills(session: Any, *, account_id: str | None, cycle_id: str) -> list[Any]:
     """Fills APLICADOS del ciclo, en orden durable, como objetos de dominio."""
+    from sqlalchemy import select
+
     from bolsa_application.sim_durable_store import SimFillFinanceContext
     from bolsa_infrastructure.database.models.tables import (
         ExecutionEventRow,
         SimFillFinanceContextRow,
     )
-    from sqlalchemy import select
 
     stmt = (
         select(SimFillFinanceContextRow)
@@ -282,9 +284,10 @@ async def _load_cycle_fills(session: Any, *, account_id: str | None, cycle_id: s
 
 async def _load_settlements(session: Any, *, account_id: str | None) -> list[dict[str, Any]]:
     """Payloads de los cierres durables de la cuenta (históricos incluidos)."""
+    from sqlalchemy import select
+
     from bolsa_application.auto_operational_monitor import AUTO_CYCLE_SETTLEMENT_EVENT
     from bolsa_infrastructure.database.models.tables import DecisionJournalEntryRow
-    from sqlalchemy import select
 
     stmt = select(DecisionJournalEntryRow.payload).where(
         DecisionJournalEntryRow.event_type == AUTO_CYCLE_SETTLEMENT_EVENT
@@ -312,13 +315,12 @@ async def _reemit(
     Nunca actualiza ni borra. El ``append`` del repositorio es idempotente por ``dedupe_key``,
     así que una segunda corrida no crea un segundo hecho.
     """
+    from bolsa_api.background.auto_worker_shared import settlement_snapshot_from_fills
     from bolsa_application.auto_operational_audit import (
         build_cycle_settlement_entry,
         durable_fact_dedupe_key,
     )
     from bolsa_application.cycle_pnl_policy import CYCLE_PNL_POLICY
-
-    from bolsa_api.background.auto_worker_shared import settlement_snapshot_from_fills
 
     inserted = skipped = unmeasurable = 0
     engines: set[str] = set()
@@ -407,8 +409,9 @@ async def _append_once(session: Any, entry: Any) -> bool:
     descarte, y la evidencia necesita distinguir "reemitido" de "ya estaba" con el ``rowcount``
     del propio INSERT (si no, una segunda corrida se reportaría como si hubiera escrito).
     """
-    from bolsa_infrastructure.database.models.tables import DecisionJournalEntryRow
     from sqlalchemy.dialects.postgresql import insert as pg_insert
+
+    from bolsa_infrastructure.database.models.tables import DecisionJournalEntryRow
 
     statement = (
         pg_insert(DecisionJournalEntryRow)

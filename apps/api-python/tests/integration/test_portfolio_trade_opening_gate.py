@@ -38,7 +38,15 @@ async def test_portfolio_trade_buy_without_mandate_returns_403() -> None:
                 },
             )
             assert trade.status_code == 403
-            assert trade.json()["detail"] == "risk_veto"
+            detail = trade.json()["detail"]
+            # Contrato desde el arreglo de la cartera simulada: el 403 ya no es un
+            # string opaco. `code` sigue siendo `risk_veto` (compat) y `reasons`
+            # permite a la UI explicar y ofrecer la acción que desbloquea.
+            assert isinstance(detail, dict), detail
+            assert detail["code"] == "risk_veto"
+            assert detail["message"].strip()
+            assert detail["reasons"], detail
+            assert all(isinstance(r, str) and r for r in detail["reasons"])
 
 
 @pytest.mark.asyncio

@@ -14,9 +14,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from bolsa_application.orchestrator_trigger import TRIGGER_AUDIT_EVENT_TYPE
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from bolsa_application.orchestrator_trigger import TRIGGER_AUDIT_EVENT_TYPE
 from bolsa_infrastructure.database.repositories.platform_event_repository import (
     SqlAlchemyPlatformEventRepository,
 )

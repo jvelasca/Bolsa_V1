@@ -18,7 +18,12 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal, cast
 
-from bolsa_analytics.backtest import REFERENCE_COSTS, BacktestBarInput, BacktestCostModel, run_backtest
+from bolsa_analytics.backtest import (
+    REFERENCE_COSTS,
+    BacktestBarInput,
+    BacktestCostModel,
+    run_backtest,
+)
 from bolsa_analytics.optimize.cpcv import (
     CPCV_EMBARGO_DEFAULT,
     CPCV_EMBARGO_MAX,
@@ -674,6 +679,52 @@ def _attach_oos(
 
 # Match UI MIN_OOS_TRADES_FOR_RANK — sparse OOS is weak evidence.
 _MIN_OOS_TRADES_FOR_RANK = 2
+
+
+def _remeasure_champion_net(
+    trials: list[OptimizeGridTrial],
+    *,
+    family: str,
+    is_bars: list[BacktestBarInput],
+    initial_cash: float,
+) -> list[OptimizeGridTrial]:
+    """RD-1/P1 — el campeón del TOP se mide en neto con la fricción de referencia.
+
+    Solo actúa cuando el campeón **no** declara ``returnBasis == "net"``: los motores
+    vectorbt/optuna devuelven métricas parciales (sin coste declarado) y las familias
+    declarativas pueden haber corrido sin fricción. En ese caso se re-simula su punto
+    con ``_simulate_family_metrics`` (una sola implementación de medición, la misma del
+    OOS) y se sustituyen las métricas IS por las netas. Fail-closed: si la simulación no
+    puede reproducir el trial, se deja el hueco declarado (P1 = NOT_EVALUATED), nunca un
+    cero que aparente medición.
+    """
+    if not trials:
+        return trials
+    champion = trials[0]
+    metrics = champion.is_metrics if isinstance(champion.is_metrics, dict) else {}
+    if metrics.get("returnBasis") == "net":
+        return trials
+    try:
+        net = _simulate_family_metrics(
+            champion,
+            family=family,
+            bars=is_bars,
+            initial_cash=initial_cash,
+            attach_round_trips=True,
+        )
+    except (ValueError, KeyError):
+        return trials
+    if net.get("returnBasis") != "net":
+        return trials
+    remeasured = replace(
+        champion,
+        total_return_pct=float(net["totalReturnPct"]),
+        max_drawdown_pct=float(net["maxDrawdownPct"]),
+        trade_count=int(net["tradeCount"]),
+        score=float(net["score"]),
+        is_metrics=dict(net),
+    )
+    return [remeasured, *trials[1:]]
 
 
 def _oos_rank_key(trial: OptimizeGridTrial) -> float:
@@ -1571,6 +1622,10 @@ class RunSmaGridOptimize:
                             slow,
                             initial_cash,
                             execution_model=execution_model,
+                            # RD-1: la rejilla mide con la fricción de referencia. Sin
+                            # ella el IS sería bruto y el gate P1 (`neto_no_medido`)
+                            # nunca podría aprobar el campeón — el embudo se congelaría.
+                            costs=REFERENCE_COSTS,
                         )
                     except ValueError:
                         continue
@@ -1606,6 +1661,7 @@ class RunSmaGridOptimize:
             family=STRATEGY_FAMILY_SMA,
             holdout=holdout,
             initial_cash=initial_cash,
+            search_bars=search_bars,
         )
 
     async def _run_rsi(
@@ -1646,6 +1702,7 @@ class RunSmaGridOptimize:
             initial_cash=initial_cash,
             max_trials=max_trials,
             execution_model=execution_model,
+            costs=REFERENCE_COSTS,
         )
         trials = [_rsi_to_grid(item) for item in raw]
         return self._finalize(
@@ -1658,6 +1715,7 @@ class RunSmaGridOptimize:
             family=STRATEGY_FAMILY_RSI,
             holdout=holdout,
             initial_cash=initial_cash,
+            search_bars=search_bars,
         )
 
     async def _run_macd(
@@ -1690,6 +1748,7 @@ class RunSmaGridOptimize:
             initial_cash=initial_cash,
             max_trials=max_trials,
             execution_model=execution_model,
+            costs=REFERENCE_COSTS,
         )
         trials = [_macd_to_grid(item) for item in raw]
         return self._finalize(
@@ -1702,6 +1761,7 @@ class RunSmaGridOptimize:
             family=STRATEGY_FAMILY_MACD,
             holdout=holdout,
             initial_cash=initial_cash,
+            search_bars=search_bars,
         )
 
     async def _run_rules(
@@ -1744,6 +1804,7 @@ class RunSmaGridOptimize:
             initial_cash=initial_cash,
             max_trials=min(max_trials, 80),
             execution_model=execution_model,
+            costs=REFERENCE_COSTS,
         )
         trials = [_rules_to_grid(item, definition=definition, template=template) for item in raw]
         return self._finalize(
@@ -1756,6 +1817,7 @@ class RunSmaGridOptimize:
             family=family_name,
             holdout=holdout,
             initial_cash=initial_cash,
+            search_bars=search_bars,
         )
 
     def _finalize(
@@ -1770,6 +1832,7 @@ class RunSmaGridOptimize:
         family: str,
         holdout: HoldoutSplit | None,
         initial_cash: float,
+        search_bars: list[BacktestBarInput] | None = None,
     ) -> OptimizeSmaGridResult:
         oos_pct = None
         is_bar_count = None
@@ -1789,6 +1852,18 @@ class RunSmaGridOptimize:
             split_timestamp = holdout.split_timestamp
 
         trials = rank_trials_for_result(trials)
+        # RD-1/P1: el campeón publica métricas IS **netas**. Los motores de búsqueda
+        # (vectorbt/optuna) solo miden retorno bruto/parcial: se re-mide el campeón con
+        # la simulación de referencia (misma fricción que el baseline) para que el gate
+        # P1 tenga una base medida en lugar de un hueco declarado. Es idempotente: si el
+        # campeón ya declara base neta (H0 con costes) no se repite trabajo.
+        trials = _remeasure_champion_net(
+            trials,
+            family=family,
+            is_bars=search_bars
+            or (holdout.is_bars if holdout is not None else bars),
+            initial_cash=initial_cash,
+        )
 
         result = OptimizeSmaGridResult(
             instrument_id=instrument_id,

@@ -28,17 +28,6 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from bolsa_domain.entities.strategy_lifecycle import (
-    PROMOTION_GATES,
-    ActiveStrategy,
-    GateResult,
-    ShadowPolicy,
-    StrategyCandidate,
-    StrategyEvaluation,
-    StrategyLifecycleState,
-    can_advance_to,
-)
-
 from bolsa_application.strategy_discovery_engine import GRAMMAR_FAMILY_PREFIX
 from bolsa_application.strategy_executable_definition import (
     build_executable_definition,
@@ -68,6 +57,16 @@ from bolsa_application.strategy_top3_coach_phase import (
 from bolsa_application.strategy_vigilance_phase import (
     HealthThresholds,
     evaluate_active_health,
+)
+from bolsa_domain.entities.strategy_lifecycle import (
+    PROMOTION_GATES,
+    ActiveStrategy,
+    GateResult,
+    ShadowPolicy,
+    StrategyCandidate,
+    StrategyEvaluation,
+    StrategyLifecycleState,
+    can_advance_to,
 )
 
 logger = logging.getLogger(__name__)

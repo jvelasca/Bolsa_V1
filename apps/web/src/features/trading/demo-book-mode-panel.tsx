@@ -34,6 +34,7 @@ import {
   type DemoBookMode,
   type DemoBookPrefs,
 } from "@/features/trading/demo-book-prefs";
+import { PortfolioAutoPolicyPanel } from "@/features/trading/portfolio-auto-policy-panel";
 import { resolvePaperAutoPosture } from "@/features/trading/resolve-paper-auto-posture";
 import { useDemoBookPrefs } from "@/features/trading/use-demo-book-prefs";
 import { OPERATION_MODE_LABEL } from "@/features/operations/operation-mode";
@@ -51,7 +52,7 @@ const MODE_LABEL: Record<DemoBookMode, string> = {
 const MODE_HINT: Record<DemoBookMode, string> = {
   manual: "Tú operas desde el gráfico; sin cola de propuestas.",
   semi: "La app propone; firmas en Confirmar (recomendado).",
-  auto: "Sin Confirm · execute solo con PAPER_D_EXECUTE=1 (arm ≠ execute).",
+  auto: "Manos libres (virtual) · execute con PAPER_D_EXECUTE=1 · bandas € en servidor.",
 };
 
 const GEO_LABEL: Record<DemoBookCountryPrefer, string> = {
@@ -331,6 +332,8 @@ export function DemoBookModePanel({ className, compact }: Props) {
       <p className="text-[10px] leading-snug text-muted-foreground">
         {DEMO_BOOK_AUTO_FOOTER}
       </p>
+
+      {!compact ? <PortfolioAutoPolicyPanel className="mt-1" /> : null}
     </div>
   );
 }

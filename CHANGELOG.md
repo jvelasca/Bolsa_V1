@@ -2,7 +2,35 @@
 
 All notable releases of Bolsa V1.
 
-## [Unreleased] — **pendiente de sello de `2.11.194-beta`: verificación periódica de estrategia, contrato de dinero del ciclo y remediación del LAB**
+## [Unreleased]
+
+## [2.11.197-beta] — **SELLO C: bucle de realimentación que escribe (cartera AUTO self-feeding, virtual)**
+
+**Naturaleza:** cierra el bucle vigilancia/DÍA-D/self-eval → acciones tipadas
+(`relab`, `rotate_mandate`, `reweight_*`, `buy_freeze`) con auditoría append-only
+(`070_portfolio_auto_feedback`). `feedbackMode=governed|advisory|off`. **Nunca** muta
+LabThresholds globales ni amplía techos EUR sin ACK. ADR-054. `AUTO` OFF por defecto ·
+DINERO VIRTUAL. Bump `2.11.196-beta` → `2.11.197-beta`.
+
+## [2.11.196-beta] — **SELLO B: manos libres multi-valor (auto-adopt / rotate mandatos)**
+
+**Naturaleza:** actor `system_auto` adopta TOP rank ≤ `autoAdoptTopRank` con evidencia
+`lab_validated`; rota en degrade. `opening_decision` unifica `maxOpenPositions` y bandas €
+desde la política servidor. UI: «AUTO gestiona N/M valores» + kill-switch. Bump
+`2.11.195-beta` → `2.11.196-beta`.
+
+## [2.11.195-beta] — **SELLO A: PortfolioAutoPolicy servidor + bandas € en RiskAllocator**
+
+**Naturaleza:** política durable por cuenta (`069_portfolio_auto_policy`): motor `%` +
+bandas EUR (`buyNotionalMin/Max`, `sellNotionalMin`, `cashReserveMin`, `portfolioGrossMax`)
++ diversificación. API `GET/PUT /api/portfolio-auto-policy`. Caps EUR en
+`compute_allocation`. UI Config operativa deja de ser solo localStorage. Absorbe la
+remediación LAB / verificación / dinero del ciclo que estaba en Unreleased de
+`2.11.194-beta` (sin sello previo). Bump `2.11.194-beta` → `2.11.195-beta`.
+
+### Remediación LAB absorbida (antes Unreleased `2.11.194-beta`)
+
+## [2.11.194-beta] — **pendiente absorbido en 195: verificación periódica, dinero del ciclo y remediación LAB**
 
 ### 0-ter. El LAB deja de seleccionar por bruto y el TOP del DÍA D deja el navegador (R1–R8)
 

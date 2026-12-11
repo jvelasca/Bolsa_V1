@@ -65,6 +65,11 @@ CAP_TRADING_COST = "trading_cost"
 # (se degrada al sizing por stop, el histórico) pero se declara: "no sé el coste" no puede
 # confundirse con "el coste es 0".
 CAP_COST_UNMEASURED = "cost_unmeasured"
+# Cartera AUTO (sello A): bandas EUR duras sobre el notional de compra.
+CAP_BUY_NOTIONAL_MIN = "buy_notional_min"
+CAP_BUY_NOTIONAL_MAX = "buy_notional_max"
+CAP_CASH_RESERVE = "cash_reserve_min"
+CAP_PORTFOLIO_GROSS = "portfolio_gross_max"
 
 
 # P9 (auditoría .183): normalizadores canónicos del dominio (``isfinite``), no copias que
@@ -82,6 +87,11 @@ class RiskAllocatorConfig:
     max_risk_per_trade_pct: float | None = 1.0  # % de equity de riesgo por operación.
     max_position_pct: float | None = 20.0  # % de equity como peso máximo por activo.
     max_position_value: float | None = None  # notional máximo por orden (capacidad).
+    # Cartera AUTO (sello A): bandas EUR + reserva de caja / techo bruto.
+    buy_notional_min: float | None = None
+    buy_notional_max: float | None = None
+    cash_reserve_min: float | None = None
+    portfolio_gross_max: float | None = None
     # Presupuesto de riesgo global se inyecta por llamada (es estado de cartera, no
     # política estática): no vive aquí.
 
@@ -205,6 +215,7 @@ def compute_allocation(
     buying_power: float | None = None,
     reserved_cash: float | None = None,
     cost_model: TradingCostModel | None = None,
+    portfolio_gross: float | None = None,
 ) -> AllocationResult:
     """Calcula el tamaño de posición por riesgo, acotado por límites de cartera.
 
@@ -326,32 +337,68 @@ def compute_allocation(
             qty = max_qty_pct
             capped.append(CAP_POSITION_PCT)
 
-    # 3) Tope por notional por orden (capacidad/liquidez).
+    # 3) Tope por notional por orden (capacidad/liquidez) + banda EUR max de compra.
+    max_notional_caps: list[tuple[float, str]] = []
     if cfg.max_position_value is not None:
         mv = _finite(cfg.max_position_value)
         if mv is None or mv < 0:
             mv = 0.0  # M2: ilegible/negativo veta; 0 es techo cero
+        max_notional_caps.append((mv, CAP_POSITION_VALUE))
+    if cfg.buy_notional_max is not None:
+        bn = _finite(cfg.buy_notional_max)
+        if bn is None or bn < 0:
+            bn = 0.0
+        max_notional_caps.append((bn, CAP_BUY_NOTIONAL_MAX))
+    for mv, reason in max_notional_caps:
         max_qty_value = mv / e
         if max_qty_value < qty:
             qty = max_qty_value
-            capped.append(CAP_POSITION_VALUE)
+            capped.append(reason)
+
+    # 3-bis) Techo bruto de cartera: el notional nuevo no puede empujar el gross por encima.
+    if cfg.portfolio_gross_max is not None:
+        pg_max = _finite(cfg.portfolio_gross_max)
+        current_gross = _finite(portfolio_gross) or 0.0
+        if pg_max is None or pg_max < 0:
+            qty = 0.0
+            capped.append(CAP_PORTFOLIO_GROSS)
+        else:
+            room = max(0.0, pg_max - current_gross)
+            max_qty_gross = room / e
+            if max_qty_gross < qty:
+                qty = max_qty_gross
+                capped.append(CAP_PORTFOLIO_GROSS)
 
     # 4) Tope por poder de compra disponible, NETO del capital ya reservado por órdenes
     #    pendientes (V2.40.4): si la reserva es lo que rebaja el tope, el motivo es
     #    ``CAP_RESERVED_CASH`` (no es falta de dinero: es dinero ya comprometido).
+    #    Cartera AUTO: también se resta ``cash_reserve_min`` (caja que no se puede gastar).
+    reserve_floor = _finite(cfg.cash_reserve_min) or 0.0
     if buying_power is not None:
         bp = _finite(buying_power)
         if bp is not None and bp >= 0:
+            spendable = max(0.0, bp - reserved - max(0.0, reserve_floor))
             gross_cap = bp / e
-            net_cap = max(0.0, bp - reserved) / e
+            net_cap = spendable / e
             if net_cap < qty:
                 qty = net_cap
-                if reserved > 0 and net_cap < gross_cap:
+                if reserve_floor > 0 and (bp - reserved) > spendable:
+                    capped.append(CAP_CASH_RESERVE)
+                elif reserved > 0 and net_cap < gross_cap:
                     capped.append(CAP_RESERVED_CASH)
                 else:
                     capped.append(CAP_BUYING_POWER)
 
     qty = _round4(max(0.0, qty))
+
+    # 5) Suelo de notional de compra: si tras los topes el ticket queda bajo el mínimo,
+    #    se veta (no se sube el tamaño por encima de los caps).
+    if cfg.buy_notional_min is not None and qty > 0:
+        mn = _finite(cfg.buy_notional_min)
+        if mn is not None and mn > 0 and (qty * e) + 1e-9 < mn:
+            qty = 0.0
+            capped.append(CAP_BUY_NOTIONAL_MIN)
+
     risk_pct = _round4((risk_amount / eq) * 100.0) if eq > 0 else None
 
     # Riesgo REAL de la cantidad FINAL (después de todos los topes). Se recalcula porque

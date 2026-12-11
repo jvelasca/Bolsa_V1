@@ -10,6 +10,14 @@ OR-4: portfolio_recon / live_recon ausentes = gate recon off; inyectados →
 fail-closed + veto drift / live unavailable (venue live).
 DEX-3: incident_store ausente = gate incident off; inyectado → abre INC
 en drift y veta ``incident:unresolved`` mientras haya incidente activo.
+
+``opening_decision`` devuelve el ``RiskDecision`` completo (motivos incluidos) y
+``allow_opening_fill`` se queda como booleano de compatibilidad. El veto de una
+lectura imposible (fail-closed) también lleva motivo, con el prefijo del gate que
+no pudo medir: ``portfolio_summary:unavailable``, ``freshness:unavailable``,
+``account_mandate:unavailable``, ``reconciliation:unavailable``,
+``reconciliation:lifecycle_unavailable``, ``reconciliation:live_unavailable``,
+``incident:unavailable``, ``sanity:unavailable``.
 """
 
 from __future__ import annotations
@@ -33,7 +41,7 @@ from bolsa_application.reconciliation_opening_gate import (
     PortfolioReconLookup,
     PortfolioReconStatus,
 )
-from bolsa_application.risk_engine import check_opening
+from bolsa_application.risk_engine import RiskDecision, check_opening
 from bolsa_application.risk_runtime import effective_kill_switch
 from bolsa_domain.entities.investor_profile import InvestorProfileRecord
 from bolsa_domain.numeric import finite_positive
@@ -167,7 +175,12 @@ async def resolve_policy_measurements(
     return (market_cap, adv)
 
 
-async def allow_opening_fill(
+def _deny(reason: str) -> RiskDecision:
+    """Veto fail-closed con motivo (una lectura imposible no autoriza)."""
+    return RiskDecision(verdict="DENY", reasons=(reason,))
+
+
+async def opening_decision(
     *,
     portfolio_summary: GetPortfolioSummary | None,
     account_id: str,
@@ -188,21 +201,61 @@ async def allow_opening_fill(
     broker_venue: Literal["paper", "live"] | str | None = None,
     incident_store: OperationalIncidentStore | None = None,
     instrument_data_status: Any | None = None,
-) -> bool:
-    """True si ``check_opening`` permite el fill de una apertura.
+    portfolio_auto_policy: Any | None = None,
+) -> RiskDecision:
+    """``RiskDecision`` de ``check_opening`` con el motivo del veto.
 
-    ``portfolio_summary=None`` → True (legado tests / sin cesta).
-    Summary o lookups OHLCV/mandate/recon que lanzan → False (fail-closed).
+    ``portfolio_summary=None`` → ALLOW (legado tests / sin cesta).
+    Summary o lookups OHLCV/mandate/recon que lanzan → DENY (fail-closed) con el
+    prefijo del gate que no pudo medir.
+
+    ``portfolio_auto_policy`` (store con ``load(account_id)``) aporta
+    ``book_max_open_positions`` y vetos de caja/gross de la política servidor.
     """
     if portfolio_summary is None:
-        return True
+        return RiskDecision(verdict="ALLOW", reasons=())
     try:
         summary = await portfolio_summary.execute(account_id=account_id)
     except Exception:  # noqa: BLE001 — H2: indisponibilidad = veto
-        return False
+        return _deny("portfolio_summary:unavailable")
     equity = float(getattr(summary, "total_equity", 0) or 0)
     positions = getattr(summary, "positions", None)
     open_positions_count = len(positions) if positions is not None else 0
+    book_max_open_positions: int | None = None
+    auto_policy = None
+    if portfolio_auto_policy is not None:
+        try:
+            auto_policy = await portfolio_auto_policy.load(account_id)
+        except Exception:  # noqa: BLE001 — política ilegible = veto
+            return _deny("portfolio_auto_policy:unavailable")
+        book_max_open_positions = int(getattr(auto_policy, "max_open_positions", 0) or 0) or None
+        cash = float(getattr(summary, "cash", 0) or getattr(summary, "available_cash", 0) or 0)
+        reserve = float(getattr(auto_policy, "cash_reserve_min", 0) or 0)
+        if trade_type.lower() == "buy" and cash + 1e-9 < reserve:
+            return _deny(f"portfolio_auto_policy:cash_reserve:{cash}<{reserve}")
+        gross_max = getattr(auto_policy, "portfolio_gross_max", None)
+        if trade_type.lower() == "buy" and gross_max is not None:
+            invested = 0.0
+            for pos in positions or []:
+                invested += float(getattr(pos, "market_value", 0) or 0)
+            notional = float(quantity) * float(price)
+            if invested + notional > float(gross_max) + 1e-9:
+                return _deny(
+                    f"portfolio_auto_policy:portfolio_gross:{invested + notional}>{gross_max}"
+                )
+        buy_min = float(getattr(auto_policy, "buy_notional_min", 0) or 0)
+        buy_max = float(getattr(auto_policy, "buy_notional_max", 0) or 0)
+        if trade_type.lower() == "buy":
+            notional = float(quantity) * float(price)
+            if buy_min > 0 and notional + 1e-9 < buy_min:
+                return _deny(f"portfolio_auto_policy:buy_notional_min:{notional}<{buy_min}")
+            if buy_max > 0 and notional > buy_max + 1e-9:
+                return _deny(f"portfolio_auto_policy:buy_notional_max:{notional}>{buy_max}")
+        sell_min = float(getattr(auto_policy, "sell_notional_min", 0) or 0)
+        if trade_type.lower() == "sell" and sell_min > 0:
+            notional = float(quantity) * float(price)
+            if notional + 1e-9 < sell_min:
+                return _deny(f"portfolio_auto_policy:sell_notional_min:{notional}<{sell_min}")
     last_bar_timestamp: str | None = None
     require_fresh_data = False
     if ohlcv is not None:
@@ -210,7 +263,7 @@ async def allow_opening_fill(
         try:
             last_bar_timestamp = await ohlcv.get_latest_bar_date(instrument_id)
         except Exception:  # noqa: BLE001 — DS-05: indisponibilidad = veto
-            return False
+            return _deny("freshness:unavailable")
     has_open_mandate = False
     mandate_strategy_id: str | None = None
     require_account_mandate = False
@@ -223,7 +276,7 @@ async def allow_opening_fill(
                 )
             )
         except Exception:  # noqa: BLE001 — DS-03: indisponibilidad = veto
-            return False
+            return _deny("account_mandate:unavailable")
     portfolio_recon_status: PortfolioReconStatus | None = None
     live_recon_status: LiveReconStatus | None = None
     lifecycle_recon_status: LifecycleReconGateStatus | None = None
@@ -235,7 +288,7 @@ async def allow_opening_fill(
                 account_id
             )
         except Exception:  # noqa: BLE001 — OR-4: indisponibilidad = veto
-            return False
+            return _deny("reconciliation:unavailable")
     if lifecycle_recon is not None:
         require_recon_veto = True
         try:
@@ -243,14 +296,14 @@ async def allow_opening_fill(
                 account_id
             )
         except Exception:  # noqa: BLE001 — OR-4 lifecycle: indisponibilidad = veto
-            return False
+            return _deny("reconciliation:lifecycle_unavailable")
     venue = (broker_venue or "paper").strip().lower()
     if live_recon is not None and venue == "live":
         require_recon_veto = True
         try:
             live_recon_status = await live_recon.live_recon_status(account_id)
         except Exception:  # noqa: BLE001 — OR-4 live: indisponibilidad = veto
-            return False
+            return _deny("reconciliation:live_unavailable")
     incident_status: Literal["clear", "unresolved"] | None = None
     require_incident_veto = False
     if incident_store is not None:
@@ -264,7 +317,7 @@ async def allow_opening_fill(
                 broker_venue=venue,
             )
         except Exception:  # noqa: BLE001 — DEX-3: indisponibilidad = veto
-            return False
+            return _deny("incident:unavailable")
     sanity_warnings: tuple[str, ...] = ()
     if instrument_data_status is not None and require_fresh_data:
         try:
@@ -272,7 +325,7 @@ async def allow_opening_fill(
             if status is not None:
                 sanity_warnings = tuple(getattr(status, "sanity_warnings", ()) or ())
         except Exception:  # noqa: BLE001 — sanity E2E: indisponibilidad = veto
-            return False
+            return _deny("sanity:unavailable")
     proposal_sector = await resolve_proposal_sector(
         instruments=instruments,
         instrument_id=instrument_id,
@@ -324,5 +377,11 @@ async def allow_opening_fill(
         incident_status=incident_status,
         require_incident_veto=require_incident_veto,
         sanity_warnings=sanity_warnings,
+        book_max_open_positions=book_max_open_positions,
     )
-    return bool(decision.allowed)
+    return decision
+
+
+async def allow_opening_fill(**kwargs: Any) -> bool:
+    """Compatibilidad booleana de :func:`opening_decision`."""
+    return bool((await opening_decision(**kwargs)).allowed)

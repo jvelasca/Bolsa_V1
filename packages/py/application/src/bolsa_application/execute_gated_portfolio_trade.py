@@ -11,15 +11,18 @@ from __future__ import annotations
 
 from typing import Any
 
+from bolsa_domain.errors import IdempotencyKeyReused
+
 from bolsa_application.account_mandate_gate import AccountMandateLookup
 from bolsa_application.accounts import ExecuteTrade, GetPortfolioSummary
 from bolsa_application.accounts.idempotency import _trade_payload_matches
 from bolsa_application.investor_profiles import InvestorProfileStore
+from bolsa_application.manual_fill_lifecycle import enqueue_manual_fill_lifecycle
 from bolsa_application.opening_permission import (
     AccountScopeLookup,
     InstrumentSectorLookup,
     LatestBarLookup,
-    allow_opening_fill,
+    opening_decision,
 )
 from bolsa_application.persist_position_from_exit import PersistPositionFromExit
 from bolsa_application.persist_position_from_fill import (
@@ -34,7 +37,6 @@ from bolsa_application.reconciliation_opening_gate import (
     LiveReconLookup,
     PortfolioReconLookup,
 )
-from bolsa_domain.errors import IdempotencyKeyReused
 
 #: V2.88.85 (H1) — origen del snapshot de una posición nacida por el canal HTTP manual.
 HUMAN_MANUAL_ORIGIN = "HUMAN_MANUAL"
@@ -77,7 +79,16 @@ def row_is_human_manual(row: Any) -> bool:
 
 
 class OpeningVetoedError(Exception):
-    """Apertura HTTP bloqueada por ``check_opening`` (fail-closed)."""
+    """Apertura HTTP bloqueada por ``check_opening`` (fail-closed).
+
+    ``reasons`` conserva el motivo específico (``account_mandate:no_open_tenure``,
+    ``reconciliation:lifecycle_drift``…) para que el cliente pueda explicarlo.
+    ``str(exc)`` sigue siendo ``risk_veto`` (contrato previo).
+    """
+
+    def __init__(self, message: str = "risk_veto", reasons: tuple[str, ...] = ()) -> None:
+        super().__init__(message)
+        self.reasons = tuple(reasons)
 
 
 class ExitVetoedError(Exception):
@@ -107,6 +118,8 @@ class ExecuteGatedPortfolioTrade:
         instrument_data_status: Any | None = None,
         position_from_fill: PersistPositionFromFill | None = None,
         position_from_exit: PersistPositionFromExit | None = None,
+        lifecycle_outbox: Any | None = None,
+        portfolio_auto_policy: Any | None = None,
     ) -> None:
         self._execute_trade = execute_trade
         self._portfolio_summary = portfolio_summary
@@ -122,6 +135,8 @@ class ExecuteGatedPortfolioTrade:
         self._instrument_data_status = instrument_data_status
         self._position_from_fill = position_from_fill
         self._position_from_exit = position_from_exit
+        self._lifecycle_outbox = lifecycle_outbox
+        self._portfolio_auto_policy = portfolio_auto_policy
 
     async def execute(
         self,
@@ -164,7 +179,7 @@ class ExecuteGatedPortfolioTrade:
         if side == "buy":
             symbol = await self._resolve_symbol(instrument_id)
             venue = await self._resolve_broker_venue(account_id or "")
-            allowed = await allow_opening_fill(
+            decision = await opening_decision(
                 portfolio_summary=self._portfolio_summary,
                 account_id=account_id or "",
                 instrument_id=instrument_id,
@@ -184,9 +199,10 @@ class ExecuteGatedPortfolioTrade:
                 incident_store=self._incident_store,
                 instrument_data_status=self._instrument_data_status,
                 broker_venue=venue,
+                portfolio_auto_policy=self._portfolio_auto_policy,
             )
-            if not allowed:
-                raise OpeningVetoedError("risk_veto")
+            if not decision.allowed:
+                raise OpeningVetoedError("risk_veto", decision.reasons)
         elif side == "sell" and self._position_from_exit is not None:
             # V1.32 — Position abierta ⇒ Confirm SEMI (ExitPermission), no HTTP.
             # V2.88.85 (H1) — salvo una posición nacida por el canal manual
@@ -212,7 +228,7 @@ class ExecuteGatedPortfolioTrade:
         filled_at = getattr(getattr(trade, "transaction", None), "executed_at", None)
         # HUMAN_MANUAL: este HTTP no es Confirm SEMI. Sin TradePlan TRIGGERED
         # el sync sintetiza snapshot ``manual-{tx}`` — no inventar un plan IA.
-        await sync_position_after_ledger_fill(
+        position_row = await sync_position_after_ledger_fill(
             account_id=account_id or "",
             instrument_id=instrument_id,
             side=side,
@@ -225,6 +241,22 @@ class ExecuteGatedPortfolioTrade:
             position_from_exit=self._position_from_exit,
             trade_plan_snapshot=None,
         )
+        # OR-4: sin el evento de lifecycle, la PositionState queda huérfana y el
+        # reconcile veta la siguiente apertura con ``reconciliation:lifecycle_drift``.
+        if isinstance(tx_id, str) and tx_id.strip():
+            await enqueue_manual_fill_lifecycle(
+                self._lifecycle_outbox,
+                account_id=account_id or "",
+                instrument_id=instrument_id,
+                symbol=await self._resolve_symbol(instrument_id),
+                side=side,
+                quantity=float(quantity),
+                price=float(price),
+                trade=trade,
+                transaction_id=tx_id,
+                filled_at=str(filled_at) if filled_at else None,
+                position_row=position_row,
+            )
         return trade
 
     async def _resolve_broker_venue(self, account_id: str) -> str:

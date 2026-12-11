@@ -18,6 +18,7 @@ from bolsa_api.api.dependencies import (
     require_account_header_access,
 )
 from bolsa_api.api.v1.idempotency_responses import IDEMPOTENCY_CONFLICT_RESPONSES
+from bolsa_api.api.v1.opening_veto_copy import describe_opening_veto
 from bolsa_api.schemas.extra_mappers import (
     attach_operational_positions,
     to_portfolio_summary_dto,
@@ -167,7 +168,10 @@ async def execute_trade(
             idempotency_key=body.idempotency_key,
         )
     except OpeningVetoedError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=403,
+            detail=describe_opening_veto(exc.reasons),
+        ) from exc
     except ExitVetoedError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:

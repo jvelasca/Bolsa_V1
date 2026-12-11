@@ -114,6 +114,10 @@ _ACCOUNT_CHILD_TABLES = (
     "custody_obligations",
     "execution_policies",
     "position_policies",
+    # OR-4: el sidecar de lifecycle no tiene FK a la cuenta (es un outbox), así que se
+    # limpia explícitamente o deja huérfanos que ensucian las suites PG.
+    "lifecycle_outbox",
+    "lifecycle_events",
     "position_states",
     "pending_orders",
     "mandate_trade_links",

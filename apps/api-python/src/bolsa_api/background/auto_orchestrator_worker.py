@@ -40,8 +40,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from bolsa_application.orchestrator_cycle import run_cycle_once
-
 from bolsa_api.api.dependencies import (
     get_cognitive_repository,
     get_hypothesis_belief_repository,
@@ -51,6 +49,7 @@ from bolsa_api.api.dependencies import (
     get_research_evidence_repository,
     get_research_trial_repository,
 )
+from bolsa_application.orchestrator_cycle import run_cycle_once
 
 logger = logging.getLogger(__name__)
 
@@ -1362,9 +1361,8 @@ def _default_orchestrator(session_factory: Any) -> Any:
 
 def _estudio_universe_resolver(session_factory: Any) -> Any:
     """``resolve_universe`` real: universo canónico ESTUDIO (fail-closed)."""
-    from bolsa_application.orchestrator_universe import make_estudio_universe_resolver
-
     from bolsa_api.background.estudio_watch import SessionScopedEstudioList
+    from bolsa_application.orchestrator_universe import make_estudio_universe_resolver
 
     return make_estudio_universe_resolver(SessionScopedEstudioList(session_factory))
 

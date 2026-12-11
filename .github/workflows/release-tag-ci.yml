@@ -252,17 +252,23 @@ jobs:
       # (`ASGITransport`) y sólo necesitan el catálogo sembrado, no un servidor levantado.
       # Verificado antes de cablear contra PG real con catálogo sembrado (76 passed).
       #
+      # 2026-12-10 — alta de `test_portfolio_trade_manual_lifecycle.py`: cubre que compra,
+      # venta, recompra y venta parcial MANUALES emiten su evento en el sidecar de lifecycle
+      # (POSITION_OPENED/CLOSED/T1_EXECUTED) y que OR-4 queda en `clean` (sin drift), que es
+      # el defecto que bloqueaba las órdenes de SAN.MC.
+      #
       # Los 3 ficheros restantes de la tanda quedaron declarados (tanda W-G2/4) porque su
       # primera ejecución real era ROJA y el agujero los estaba ocultando. En la tanda
       # W-G2/4 se corrigió la causa de cada uno y se cablean en el paso DEDICADO de abajo
       # (verificado 4 passed contra PG sembrada).
-      - name: Pytest W-G2/3 seeded API batch (16 files, OBS-19/G2)
+      - name: Pytest W-G2/3 seeded API batch (17 files, OBS-19/G2)
         run: >
           uv run pytest
           apps/api-python/tests/integration/test_accounts.py
           apps/api-python/tests/integration/test_core_p_multi_profile.py
           apps/api-python/tests/integration/test_http_retry_idempotency.py
           apps/api-python/tests/integration/test_idempotency_reused_409.py
+          apps/api-python/tests/integration/test_portfolio_trade_manual_lifecycle.py
           apps/api-python/tests/integration/test_portfolio_trade_opening_gate.py
           apps/api-python/tests/integration/test_position_policies_flow.py
           apps/api-python/tests/integration/test_sprint1_endpoints.py

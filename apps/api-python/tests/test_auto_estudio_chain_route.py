@@ -92,9 +92,17 @@ def _complete_cycle() -> dict[str, Any]:
                 {"key": "score", "value": 0.71},
             ]
         if step["id"] == "SETTLEMENT":
-            step["facts"] = [{"key": "pnl", "value": "12.500000"}]
+            step["facts"] = [
+                {"key": "pnl", "value": "12.500000"},
+                # ADR-051: el hecho declara con qué aritmética se midió (sin política,
+                # la conciliación no es comparable y el lector publicaría ``None``).
+                {"key": "pnlPolicy", "value": "applied_per_fill_v1"},
+            ]
         if step["id"] == "CYCLE_CLOSED":
-            step["facts"] = [{"key": "pnl", "value": "12.500000"}]
+            step["facts"] = [
+                {"key": "pnl", "value": "12.500000"},
+                {"key": "pnlPolicy", "value": "applied_per_fill_v1"},
+            ]
     return {
         "cycleId": "cyc-1",
         "instrumentId": "i-1",

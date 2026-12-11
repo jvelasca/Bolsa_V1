@@ -42,6 +42,25 @@ def _require_or_skip(exc: Exception) -> None:
     pytest.skip(f"PostgreSQL/Alembic (A10 lifecycle) no disponible: {exc}")
 
 
+def _net_is_metrics() -> dict[str, object]:
+    """Evidencia IS **neta** del campeón (RD-1/P1, ADR-052).
+
+    El TOP3 exige el gate ``p1`` (``LAB_VALIDATED_GATES``): sin base neta medida el
+    campeón queda fuera y el ciclo corta en ``sin_evidencia_top3``. El doble declara
+    beneficio neto positivo, fricción de referencia (32 bps), expectativa positiva,
+    exceso sobre el buy & hold y muestra suficiente para el mínimo de producción (S2).
+    Se define una sola vez para que todos los dobles del fichero midan lo mismo.
+    """
+    return {
+        "returnBasis": "net",
+        "netReturnPct": 18.5,
+        "roundTripCostBps": 32.0,
+        "expectancyCurrency": 42.0,
+        "excessReturnPct": 6.0,
+        "netTradeCount": 40,
+    }
+
+
 def _optimize_result() -> object:
     """Doble del resultado de LAB con evidencia sobrada (mismo shape que ``_good_result``).
 
@@ -58,6 +77,8 @@ def _optimize_result() -> object:
         # ejecutable y el shadow no puede producir evidencia (la promoción dejó de
         # aceptar el override humano). El stub debe aportar un campeón real.
         params: dict[str, object] | None = None
+        # RD-1/P1: sin métricas IS netas el gate ``p1`` queda NOT_EVALUATED y no hay TOP3.
+        is_metrics: dict[str, object] = field(default_factory=dict)
 
     @dataclass
     class _Result:
@@ -77,6 +98,7 @@ def _optimize_result() -> object:
                 # ``_champion_definition`` construya un ``executable`` replicable por
                 # el shadow (sin override humano la evidencia es la única vía).
                 params={"fast": 10, "slow": 30},
+                is_metrics=_net_is_metrics(),
             )
         ],
         cpcv={"pbo": 0.1},
@@ -414,6 +436,7 @@ async def test_auto_orchestrator_full_cycle_pg(
 
 async def test_default_orchestrator_real_wiring_end_to_end_pg(
     lifecycle_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """V2.27/A10 — P1-01/P1-02: composición REAL, sin inyectar dependencias.
 
@@ -425,7 +448,13 @@ async def test_default_orchestrator_real_wiring_end_to_end_pg(
     evidencia real (evaluación persistida con ``optimization_run_id``). V2.88.83
     (anti-overfit II): el LAB real cablea CPCV/WF a las familias H0, el campeón pasa los
     4 gates ``lab_validated`` y el TOP3 (default ``lab_validated``) queda válido.
+
+    RD-1/P1: el único ajuste es el mínimo de muestra del LAB, por la vía que existe en
+    producción (``AUTO_ORCHESTRATOR_LAB_MIN_TRADES``). El fixture sintético (400 barras
+    de LAB) no está calibrado para las 30 operaciones de S2; el resto de umbrales
+    (OOS/WFE/PBO/DSR/drawdown) quedan en los defaults de producción.
     """
+    monkeypatch.setenv("AUTO_ORCHESTRATOR_LAB_MIN_TRADES", "3")
     import math
     from datetime import UTC, datetime, timedelta
     from decimal import Decimal
@@ -498,23 +527,25 @@ async def test_default_orchestrator_real_wiring_end_to_end_pg(
                     updated_at=now,
                 )
             )
-            # Serie con tendencia alcista + oscilación suave: SMA cross genera operaciones
-            # y un campeón con score > 0 (el gate `backtest` exige score positivo; una
-            # serie monótona produce 0 operaciones). V2.88.83 (anti-overfit II): con el LAB
-            # real cableado a CPCV/WF y el TOP3 por defecto ``lab_validated``, la serie debe
-            # hacer que el campeón OOS-aware conserve IS > 0 Y OOS > 0 Y WFE > 0 en las
-            # ventanas reducidas de CPCV: drift dominante sobre la sinusoide (0.08/día).
+            # Serie oscilante pura (amplitud 3 sobre base 10, periodo 20 barras, sin
+            # deriva): SMA cross genera operaciones y un campeón con score > 0 (una serie
+            # monótona produce 0 operaciones). RD-1/P1 (auditoría LAB 2026-11-16): la
+            # serie debe ganar **en neto** con ``REFERENCE_COSTS`` y batir al buy & hold
+            # del MISMO modelo de costes; con deriva dominante el benchmark gana al cruce
+            # y el gate ``p1`` bloquea el TOP3 por ``no_bate_benchmark``.
             base = Decimal("10.00")
-            for day in range(420):
-                wave = Decimal(str(round(2.0 * math.sin(2 * math.pi * day / 60.0), 4)))
-                drift = Decimal(day) * Decimal("0.08")
-                price = base + drift + wave
+            # 700 barras (no 420): el orquestador por defecto parte la ventana en IS
+            # (LAB) y holdout de shadow replay (250 barras); con series cortas la
+            # ventana IS se queda en ~170 barras y el campeón no llega a operar.
+            for day in range(700):
+                wave = Decimal(str(round(3.0 * math.sin(2 * math.pi * day / 20.0), 4)))
+                price = base + wave
                 session.add(
                     OhlcvBarRow(
                         id=new_id(),
                         instrument_id=instrument_id,
                         timeframe="1d",
-                        timestamp=now - timedelta(days=419 - day),
+                        timestamp=now - timedelta(days=699 - day),
                         open=price,
                         high=price + Decimal("0.10"),
                         low=price - Decimal("0.10"),
@@ -788,6 +819,8 @@ async def test_promotion_persists_champion_and_coach_pg(
             self.params = params
             self.oos_metrics = {"score": 0.9}
             self.max_drawdown_pct = 4.0
+            # RD-1/P1: evidencia IS neta (sin ella el gate ``p1`` no APRUEBA).
+            self.is_metrics = _net_is_metrics()
 
     class _Result:
         trials = [_Trial(2.0, {"fastPeriod": 10, "slowPeriod": 30})]

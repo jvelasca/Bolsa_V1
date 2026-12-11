@@ -51,7 +51,6 @@ from bolsa_infrastructure.database.migrations import (
 
 _REQUIRED_ENV = "OPINION_ACCOUNT_SCOPE_PG_REQUIRED"
 _PREVIOUS_REVISION = "066_account_evidence_policy"
-_TARGET_REVISION = "067_opinion_account_scope"
 _TABLE = "instrument_daily_opinions"
 _NEW_UNIQUE = "instrument_daily_opinions_instrument_asof_source_account_key"
 #: Nombre corto que crea la 041 (y que el baseline deja como constraint en base nueva).
@@ -227,8 +226,8 @@ def test_new_database_reaches_head_without_breaking_the_baseline_shape() -> None
     with scratch_database("bolsa_067_new") as url:
         migrate_to("head", database_url=url)
 
-        assert alembic_head() == _TARGET_REVISION
-        assert current_revision(url) == _TARGET_REVISION
+        assert current_revision(url) == alembic_head()
+        assert alembic_head() != _PREVIOUS_REVISION
 
         position_open = _column(url, "position_open")
         assert position_open == (True, True), "position_open debe existir y admitir NULL"
@@ -280,7 +279,7 @@ def test_legacy_rows_without_account_are_backfilled_to_global_scope() -> None:
 
         migrate_to("head", database_url=url)
 
-        assert current_revision(url) == _TARGET_REVISION
+        assert current_revision(url) == alembic_head()
         rows = {row[0]: row for row in _rows(url)}
         assert set(rows) == {row_id for row_id, *_ in seeded}, "el upgrade perdió filas"
         for row_id, account_id, _day, _source in seeded:
@@ -414,7 +413,7 @@ def test_upgrade_after_downgrade_is_reversible_and_refills_the_null_again() -> N
 
         migrate_to("head", database_url=url)
 
-        assert current_revision(url) == _TARGET_REVISION
+        assert current_revision(url) == alembic_head()
         assert _column(url, "position_open") == (True, True)
         assert _column(url, "account_id") == (True, False)
         assert _indexdef(url, _NEW_UNIQUE) is not None

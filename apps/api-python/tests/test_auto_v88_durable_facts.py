@@ -20,19 +20,13 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-
-import bolsa_api.background.auto_simulation_worker as worker_module
-from bolsa_api.background.auto_simulation_worker import (
-    AutoSimulationWorker,
-    flat_price_script,
-    step_minute_clock,
-)
 from bolsa_application.applied_fills import (
     DEFAULT_APPLIED_LIMIT,
     build_canonical_positions,
     read_applied_fill_facts,
 )
 from bolsa_application.auto_v2_entry import V2_ENGINE_ENV
+from bolsa_application.cycle_pnl_policy import CYCLE_PNL_POLICY
 from bolsa_application.decision_contract import DecisionPackage
 from bolsa_application.execution_event import ExecutionEvent, InMemoryExecutionEventStore
 from bolsa_application.exit_order_store import InMemoryExitOrderStore
@@ -51,6 +45,13 @@ from bolsa_application.simulated_settlement import (
     apply_simulated_order_once,
     auto_venue_order_id,
     submit_simulated_order,
+)
+
+import bolsa_api.background.auto_simulation_worker as worker_module
+from bolsa_api.background.auto_simulation_worker import (
+    AutoSimulationWorker,
+    flat_price_script,
+    step_minute_clock,
 )
 
 _ACCOUNT = "acc-v88"
@@ -354,7 +355,10 @@ async def test_entry_order_and_settlement_are_journaled_durably(
     assert settled["pnl"] == 0.0
     assert settled["pnlMeasurement"] == "COMPLETE"
     # v2.88.27 — un settlement por ciclo: identidad determinista para el reenvío idempotente.
-    assert settlements[0].dedupe_key == f"auto_cycle_settlement:{_ACCOUNT}:auto-sim:{cycle_id}"
+    # ADR-051: la política de cuantización del dinero forma parte de la identidad del hecho.
+    assert settlements[0].dedupe_key == (
+        f"auto_cycle_settlement:{_ACCOUNT}:auto-sim:{cycle_id}:{CYCLE_PNL_POLICY}"
+    )
 
 
 @pytest.mark.asyncio

@@ -14,6 +14,14 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any, Literal
 
+from bolsa_infrastructure.database.repositories.account_repository import (
+    SqlAlchemyAccountRepository,
+)
+from bolsa_infrastructure.database.repositories.pending_order_repository import (
+    PendingOrderRecord,
+    SqlAlchemyPendingOrderRepository,
+)
+
 from bolsa_application.account_mandate_gate import AccountMandateLookup
 from bolsa_application.accounts import GetPortfolioSummary
 from bolsa_application.broker_adapter import IBrokerAdapter, resolve_broker_adapter
@@ -22,11 +30,12 @@ from bolsa_application.broker_venue_runtime import (
     effective_broker_venue_async,
 )
 from bolsa_application.investor_profiles import InvestorProfileStore
+from bolsa_application.manual_fill_lifecycle import enqueue_manual_fill_lifecycle
 from bolsa_application.opening_permission import (
     AccountScopeLookup,
     InstrumentSectorLookup,
     LatestBarLookup,
-    allow_opening_fill,
+    opening_decision,
 )
 from bolsa_application.persist_position_from_exit import PersistPositionFromExit
 from bolsa_application.persist_position_from_fill import PersistPositionFromFill
@@ -34,13 +43,6 @@ from bolsa_application.post_fill_position_sync import sync_position_after_ledger
 from bolsa_application.reconciliation_opening_gate import (
     LiveReconLookup,
     PortfolioReconLookup,
-)
-from bolsa_infrastructure.database.repositories.account_repository import (
-    SqlAlchemyAccountRepository,
-)
-from bolsa_infrastructure.database.repositories.pending_order_repository import (
-    PendingOrderRecord,
-    SqlAlchemyPendingOrderRepository,
 )
 
 
@@ -84,6 +86,8 @@ class FillPendingOrder:
         position_from_fill: PersistPositionFromFill | None = None,
         position_from_exit: PersistPositionFromExit | None = None,
         broker_adapter: IBrokerAdapter | None = None,
+        lifecycle_outbox: Any | None = None,
+        portfolio_auto_policy: Any | None = None,
     ) -> None:
         self._repo = repo
         self._account_repo = account_repo
@@ -102,6 +106,8 @@ class FillPendingOrder:
         self._instrument_data_status = instrument_data_status
         self._position_from_fill = position_from_fill
         self._position_from_exit = position_from_exit
+        self._lifecycle_outbox = lifecycle_outbox
+        self._portfolio_auto_policy = portfolio_auto_policy
 
     async def _resolve_broker_venue_for_account(self, account_id: str) -> str:
         account_venue: str | None = None
@@ -145,14 +151,15 @@ class FillPendingOrder:
             return {"status": "expired", "reason": "expired", "transactionId": None}
         side = str(order.side).lower()
         if side == "buy" and self._portfolio_summary is not None:
-            allowed = await self._risk_allows_opening(
+            reasons = await self._opening_veto_reasons(
                 order=order,
                 account_id=scope.account.id,
             )
-            if not allowed:
+            if reasons:
                 return {
                     "status": "rejected_by_gate",
                     "reason": "risk_veto",
+                    "reasons": list(reasons),
                     "transactionId": None,
                 }
         order_side: Literal["buy", "sell"] = "sell" if side == "sell" else "buy"
@@ -212,7 +219,7 @@ class FillPendingOrder:
             else None
         )
         if isinstance(tx_id, str) and tx_id.strip():
-            await sync_position_after_ledger_fill(
+            position_row = await sync_position_after_ledger_fill(
                 account_id=scope.account.id,
                 instrument_id=order.instrument_id,
                 side=side,
@@ -224,6 +231,21 @@ class FillPendingOrder:
                 position_from_fill=self._position_from_fill,
                 position_from_exit=self._position_from_exit,
                 trade_plan_snapshot=snapshot,
+            )
+            # OR-4: el fill manual también debe dejar su evento de lifecycle.
+            await enqueue_manual_fill_lifecycle(
+                self._lifecycle_outbox,
+                account_id=scope.account.id,
+                instrument_id=order.instrument_id,
+                symbol=str(order.symbol or order.instrument_id),
+                side=side,
+                quantity=float(order.quantity),
+                price=float(order.limit_price),
+                trade=trade,
+                transaction_id=tx_id,
+                filled_at=str(filled_at) if filled_at else None,
+                position_row=position_row,
+                trade_plan_dict=snapshot,
             )
         executed: dict[str, Any] = {
             "status": "executed",
@@ -237,11 +259,12 @@ class FillPendingOrder:
             executed["paperBroker"] = pb.paper_receipt.to_dict()
         return executed
 
-    async def _risk_allows_opening(
+    async def _opening_veto_reasons(
         self, *, order: PendingOrderRecord, account_id: str
-    ) -> bool:
+    ) -> tuple[str, ...]:
+        """Motivos del veto de apertura (``()`` = permitido)."""
         venue = await self._resolve_broker_venue_for_account(account_id)
-        return await allow_opening_fill(
+        decision = await opening_decision(
             portfolio_summary=self._portfolio_summary,
             instruments=self._instruments,
             profile_store=self._profile_store,
@@ -261,4 +284,6 @@ class FillPendingOrder:
             quantity=float(order.quantity),
             price=float(order.limit_price),
             signal_kind="recommend_long",
+            portfolio_auto_policy=self._portfolio_auto_policy,
         )
+        return () if decision.allowed else decision.reasons

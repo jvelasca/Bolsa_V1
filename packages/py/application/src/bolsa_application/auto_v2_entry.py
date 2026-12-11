@@ -365,6 +365,49 @@ class V2Tunables:
             account_max_drawdown_pct=self.account_max_drawdown_pct,
         )
 
+    def decision_config_with_portfolio_policy(
+        self,
+        policy: Any,
+        *,
+        governor: Any | None = None,
+    ) -> PortfolioDecisionConfig:
+        """Fusiona ``PortfolioAutoPolicy`` (bandas € + %) sobre el config histórico."""
+        from bolsa_application.portfolio_auto_policy import to_risk_allocator_config
+
+        base = self.decision_config(governor=governor)
+        if policy is None:
+            return base
+        cfg = to_risk_allocator_config(policy)
+        scale = 1.0
+        if governor is not None and getattr(governor, "allows_new_entry", False):
+            scale = float(getattr(governor, "risk_scale", 1.0) or 1.0)
+        risk_pct = cfg.max_risk_per_trade_pct
+        if risk_pct is not None:
+            risk_pct = float(risk_pct) * scale
+        return PortfolioDecisionConfig(
+            min_edge=base.min_edge,
+            min_risk_reward=base.min_risk_reward,
+            max_correlation=base.max_correlation,
+            max_sector_pct=float(
+                getattr(policy, "max_sector_exposure_pct", base.max_sector_pct)
+            ),
+            atr_multiplier=base.atr_multiplier,
+            target1_r=base.target1_r,
+            target2_r=base.target2_r,
+            allocator=RiskAllocatorConfig(
+                max_risk_per_trade_pct=risk_pct,
+                max_position_pct=cfg.max_position_pct,
+                max_position_value=cfg.max_position_value,
+                buy_notional_min=cfg.buy_notional_min,
+                buy_notional_max=cfg.buy_notional_max,
+                cash_reserve_min=cfg.cash_reserve_min,
+                portfolio_gross_max=cfg.portfolio_gross_max,
+            ),
+            cost_model=base.cost_model,
+            governor=governor,
+            account_max_drawdown_pct=base.account_max_drawdown_pct,
+        )
+
 
 def _cost_model_from_env() -> TradingCostModel | None:
     """Modelo de coste del sizing (AUTO-1); ``None`` si se desactiva explícitamente.
