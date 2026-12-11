@@ -52,6 +52,14 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
     refetchInterval: 30_000,
   });
 
+  const feedbackStateQ = useQuery({
+    queryKey: ["portfolio-auto-feedback-state", accountId],
+    queryFn: () => api.getPortfolioAutoFeedbackState(accountId!),
+    enabled: Boolean(accountId),
+    refetchInterval: 30_000,
+    retry: false,
+  });
+
   const saveMut = useMutation({
     mutationFn: (body: Partial<Policy>) =>
       api.putPortfolioAutoPolicy(accountId!, body),
@@ -131,6 +139,32 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
           role="status"
         >
           AUTO sin política activa: no abrirá compras.
+        </p>
+      ) : null}
+
+      {feedbackStateQ.isError ? (
+        <p
+          className="rounded border border-red-500/40 bg-red-500/10 px-2 py-1 text-xs text-red-900 dark:text-red-100"
+          data-testid="portfolio-auto-feedback-unavailable-banner"
+          role="status"
+        >
+          Feedback ilegible: AUTO no abrirá compras (fail-closed).
+        </p>
+      ) : null}
+
+      {feedbackStateQ.data &&
+      (feedbackStateQ.data.portfolioFrozen ||
+        feedbackStateQ.data.buyFrozen.length > 0) ? (
+        <p
+          className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs text-amber-900 dark:text-amber-100"
+          data-testid="portfolio-auto-feedback-frozen-banner"
+          role="status"
+        >
+          {feedbackStateQ.data.portfolioFrozen
+            ? "Compras congeladas a nivel cartera (caja/gross)."
+            : `Compras congeladas (${feedbackStateQ.data.buyFrozen.length} clave${
+                feedbackStateQ.data.buyFrozen.length === 1 ? "" : "s"
+              }).`}
         </p>
       ) : null}
 

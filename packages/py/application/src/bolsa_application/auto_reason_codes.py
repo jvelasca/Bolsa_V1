@@ -182,6 +182,8 @@ DIVERSIFY_PREFER_NEW_NAME = "diversify_prefer_new_name"
 PORTFOLIO_BUY_FROZEN = "portfolio_buy_frozen"
 #: Estado de feedback ilegible / rehidratación fallida: fail-closed.
 PORTFOLIO_AUTO_FEEDBACK_UNAVAILABLE = "portfolio_auto_feedback_unavailable"
+#: Peso de feedback presente pero ``max_risk_per_trade_pct`` es ``None`` ⇒ no escala.
+PORTFOLIO_FEEDBACK_WEIGHT_NOOP = "portfolio_feedback_weight_noop"
 
 DAY_EXIT_REASON_UNDECLARED = "undeclared"
 _DAY_EXIT_REASON_BY_PRIMARY: dict[str, str] = {
@@ -454,6 +456,7 @@ __all__ = [
     "PORTFOLIO_AUTO_POLICY_UNAVAILABLE",
     "PORTFOLIO_AUTO_FEEDBACK_UNAVAILABLE",
     "PORTFOLIO_BUY_FROZEN",
+    "PORTFOLIO_FEEDBACK_WEIGHT_NOOP",
     "PROPOSAL_PRICE_INVALID",
     "ENTRY_GAP_EXCEEDED",
     "PROTECTION_MISSING",

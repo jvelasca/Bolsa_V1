@@ -1,6 +1,7 @@
 """API: realimentación gobernada de cartera AUTO + auditoría.
 
 ``GET  /api/portfolio-auto-feedback`` — últimos eventos auditados.
+``GET  /api/portfolio-auto-feedback/state`` — snapshot plegado (freeze / pesos).
 ``POST /api/portfolio-auto-feedback/apply`` — aplica una señal tipada (tests / workers).
 ``POST /api/portfolio-auto-feedback/auto-adopt`` — adopta TOP slots elegibles.
 """
@@ -26,7 +27,6 @@ from bolsa_application.auto_adopt_mandate import (
 from bolsa_application.portfolio_auto_feedback import (
     FeedbackAuditLog,
     FeedbackSignalEvent,
-    PortfolioFeedbackState,
     apply_feedback_signal,
     list_feedback_events,
     load_feedback_state,
@@ -36,9 +36,18 @@ from bolsa_application.portfolio_auto_policy import PostgresPortfolioAutoPolicyS
 
 router = APIRouter()
 
-# Caché por proceso tras rehidratación desde ``portfolio_auto_feedback_events``.
-_FEEDBACK_STATE: dict[str, PortfolioFeedbackState] = {}
-_FEEDBACK_HYDRATED: set[str] = set()
+_FEEDBACK_SIGNAL_KINDS = Literal[
+    "vigilance_degraded",
+    "dia_d_refuted",
+    "dia_d_confirmed",
+    "self_eval_negative",
+    "self_eval_recovered",
+    "cash_below_reserve",
+    "cash_restored",
+    "gross_above_max",
+    "gross_restored",
+    "portfolio_limits_ok",
+]
 
 
 class FeedbackEventDto(BaseModel):
@@ -54,19 +63,20 @@ class FeedbackEventDto(BaseModel):
     createdAt: str | None = None
 
 
+class FeedbackStateDto(BaseModel):
+    buyFrozen: list[str]
+    weights: dict[str, float]
+    pendingRelab: list[str]
+    portfolioFrozen: bool
+
+
 class ApplyFeedbackBody(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
 
-    kind: Literal[
-        "vigilance_degraded",
-        "dia_d_refuted",
-        "dia_d_confirmed",
-        "self_eval_negative",
-        "cash_below_reserve",
-        "gross_above_max",
-    ]
+    kind: _FEEDBACK_SIGNAL_KINDS
     instrumentId: str = Field(min_length=1)
     strategyDefinitionId: str | None = None
+    strategyVersion: str | None = None
     evidenceCount: int = 1
     detail: str | None = None
     topSlot: dict[str, Any] | None = None
@@ -85,18 +95,6 @@ async def _scope(request: Request, account_id: str | None) -> str:
     return str(scope)
 
 
-async def _state_for(
-    account_id: str, session: AsyncSession
-) -> PortfolioFeedbackState:
-    """Devuelve el estado en memoria, rehidratado una vez desde eventos durables."""
-    if account_id not in _FEEDBACK_HYDRATED:
-        _FEEDBACK_STATE[account_id] = await load_feedback_state(
-            session, account_id=account_id
-        )
-        _FEEDBACK_HYDRATED.add(account_id)
-    return _FEEDBACK_STATE.setdefault(account_id, PortfolioFeedbackState())
-
-
 @router.get("/portfolio-auto-feedback", response_model=list[FeedbackEventDto])
 async def get_portfolio_auto_feedback(
     request: Request,
@@ -107,6 +105,30 @@ async def get_portfolio_auto_feedback(
     account = await _scope(request, account_id)
     rows = await list_feedback_events(session, account_id=account, limit=limit)
     return [FeedbackEventDto(**row) for row in rows]
+
+
+@router.get("/portfolio-auto-feedback/state", response_model=FeedbackStateDto)
+async def get_portfolio_auto_feedback_state(
+    request: Request,
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+    account_id: Annotated[str | None, Depends(get_account_id_header)] = None,
+) -> FeedbackStateDto:
+    """Estado plegado desde snapshot ``071`` (SoT BD; sin caché de proceso)."""
+    account = await _scope(request, account_id)
+    try:
+        state = await load_feedback_state(session, account_id=account)
+        # Bootstrap del snapshot puede haber escrito; consolidar.
+        await session.commit()
+    except Exception as exc:  # noqa: BLE001 — la UI declara ilegible
+        raise HTTPException(
+            status_code=503, detail="portfolio_auto_feedback_unavailable"
+        ) from exc
+    return FeedbackStateDto(
+        buyFrozen=sorted(state.buy_frozen),
+        weights={str(k): float(v) for k, v in state.weights.items()},
+        pendingRelab=sorted(state.pending_relab),
+        portfolioFrozen="__portfolio__" in state.buy_frozen,
+    )
 
 
 @router.post("/portfolio-auto-feedback/apply")
@@ -138,13 +160,15 @@ async def apply_portfolio_auto_feedback(
         kind=body.kind,
         instrument_id=body.instrumentId,
         strategy_definition_id=body.strategyDefinitionId,
+        strategy_version=body.strategyVersion,
         evidence_count=int(body.evidenceCount),
         detail=body.detail,
         top_slot=top_slot,
     )
     audit = FeedbackAuditLog()
     mutator = InMemoryMandateMutator()
-    state = await _state_for(account, session)
+    # Siempre desde BD (snapshot); sin caché de proceso (H6).
+    state = await load_feedback_state(session, account_id=account)
     actions = await apply_feedback_signal(
         policy=policy,
         signal=signal,
@@ -152,7 +176,13 @@ async def apply_portfolio_auto_feedback(
         audit=audit,
         mutator=mutator,
     )
-    await persist_feedback_actions(session, account_id=account, signal=signal, actions=actions)
+    await persist_feedback_actions(
+        session,
+        account_id=account,
+        signal=signal,
+        actions=actions,
+        state=state,
+    )
     await session.commit()
     return {
         "actions": [a.to_dict() for a in actions],

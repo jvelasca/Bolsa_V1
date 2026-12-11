@@ -1399,6 +1399,15 @@ class AutoSimulationWorker(
         await self._v2_load_daily_proposals()
         portfolio_policy, policy_load_failed = await self._v2_load_portfolio_policy()
         portfolio_feedback, feedback_load_failed = await self._v2_load_portfolio_feedback()
+        if (
+            portfolio_feedback is not None
+            and portfolio_policy is not None
+            and not feedback_load_failed
+            and not policy_load_failed
+        ):
+            await self._v2_maybe_auto_unfreeze_portfolio(
+                portfolio_policy, portfolio_feedback, snapshot
+            )
         plan = plan_v2_tick(
             snapshot=snapshot,
             signals=self._v2_signals(packages),
@@ -1486,7 +1495,7 @@ class AutoSimulationWorker(
             return None, True
 
     async def _v2_load_portfolio_feedback(self) -> tuple[Any | None, bool]:
-        """Rehidrata ``PortfolioFeedbackState`` desde eventos durables.
+        """Carga ``PortfolioFeedbackState`` desde snapshot ``071`` (o bootstrap).
 
         Sin sesión (camino hermético / sin store de política) ⇒ ``(None, False)`` y
         el tick no aplica freeze/pesos (Δ = 0). Fallo de lectura ⇒ fail-closed.
@@ -1494,7 +1503,7 @@ class AutoSimulationWorker(
         store = self._portfolio_auto_policy_store
         if store is None or not self._account_id:
             return None, False
-        session = getattr(store, "_session", None)
+        session = getattr(store, "session", None)
         if session is None:
             return None, False
         try:
@@ -1502,13 +1511,74 @@ class AutoSimulationWorker(
                 load_feedback_state,
             )
 
-            return await load_feedback_state(session, account_id=self._account_id), False
+            state = await load_feedback_state(session, account_id=self._account_id)
+            # Bootstrap ``071`` puede haber insertado el snapshot.
+            if getattr(store, "_autocommit", True):
+                await session.commit()
+            return state, False
         except Exception:  # noqa: BLE001 — fail-closed: no abrir con feedback ilegible
             logger.exception(
                 "auto_sim portfolio_auto_feedback load failed account=%s",
                 self._account_id,
             )
             return None, True
+
+    async def _v2_maybe_auto_unfreeze_portfolio(
+        self,
+        portfolio_policy: Any,
+        portfolio_feedback: Any,
+        snapshot: Any,
+    ) -> None:
+        """Autolibera ``__portfolio__`` cuando caja y gross están dentro de la política."""
+        store = self._portfolio_auto_policy_store
+        if store is None or not self._account_id:
+            return
+        session = getattr(store, "session", None)
+        if session is None:
+            return
+        try:
+            from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
+                FeedbackAuditLog,
+                FeedbackSignalEvent,
+                maybe_auto_unfreeze_portfolio,
+                persist_feedback_actions,
+            )
+
+            cash = float(getattr(snapshot, "cash", 0.0) or 0.0)
+            positions = getattr(snapshot, "positions", ()) or ()
+            gross = 0.0
+            for pos in positions:
+                mv = getattr(pos, "market_value", None)
+                if mv is not None:
+                    gross += abs(float(mv))
+            actions = await maybe_auto_unfreeze_portfolio(
+                policy=portfolio_policy,
+                state=portfolio_feedback,
+                audit=FeedbackAuditLog(),
+                cash=cash,
+                portfolio_gross=gross,
+            )
+            if not actions or not any(a.applied for a in actions):
+                return
+            signal = FeedbackSignalEvent(
+                kind="portfolio_limits_ok",
+                instrument_id="__portfolio__",
+                detail="auto_lift_portfolio_freeze",
+            )
+            await persist_feedback_actions(
+                session,
+                account_id=self._account_id,
+                signal=signal,
+                actions=actions,
+                state=portfolio_feedback,
+            )
+            if getattr(store, "_autocommit", True):
+                await session.commit()
+        except Exception:  # noqa: BLE001 — no tumbar el tick por fallo de unfreeze
+            logger.exception(
+                "auto_sim portfolio_auto_feedback auto-unfreeze failed account=%s",
+                self._account_id,
+            )
 
     async def _v2_load_daily_proposals(self) -> None:
         """Carga las propuestas del parte adoptables para la barra de decisión.

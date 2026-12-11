@@ -268,6 +268,11 @@ class PostgresPortfolioAutoPolicyStore:
         self._session = session
         self._autocommit = autocommit
 
+    @property
+    def session(self) -> Any:
+        """Sesión SQLAlchemy compartida (p. ej. carga de feedback en el worker)."""
+        return self._session
+
     async def load(self, account_id: str) -> PortfolioAutoPolicy:
         import sqlalchemy as sa
 

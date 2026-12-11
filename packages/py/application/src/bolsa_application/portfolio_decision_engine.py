@@ -143,6 +143,8 @@ DecisionReasonCode = Literal[
     # silencio cuando el límite está activo y no hay medición (p.ej. ``initial_deposit<=0``).
     "account_max_drawdown_exceeded",
     "account_max_drawdown_unmeasured",
+    # 2.11.201 — peso de feedback presente pero sin ``max_risk_per_trade_pct`` base.
+    "portfolio_feedback_weight_noop",
 ]
 
 # Códigos que se registran como NO-TRADE en el journal (el resto es aprobado).
@@ -662,20 +664,29 @@ def decide_portfolio(
             )
     # Fase 2 slice A — peso de feedback escala el techo de riesgo (puede subir o bajar);
     # bandas EUR de la política recortan después.
+    feedback_weight_noop = False
     if cfg.feedback_weight_multiplier is not None:
         weight = cfg.feedback_weight_multiplier
         if (
             weight == weight
             and weight not in (float("inf"), float("-inf"))
             and weight > 0.0
+            and abs(weight - 1.0) > 1e-12
         ):
             base_pct = allocator_config.max_risk_per_trade_pct
-            allocator_config = replace(
-                allocator_config,
-                max_risk_per_trade_pct=(
-                    base_pct * weight if base_pct is not None else None
-                ),
-            )
+            if base_pct is None:
+                feedback_weight_noop = True
+                logger.warning(
+                    "portfolio feedback weight noop instrument=%s weight=%s "
+                    "(max_risk_per_trade_pct is None)",
+                    instrument_id,
+                    weight,
+                )
+            else:
+                allocator_config = replace(
+                    allocator_config,
+                    max_risk_per_trade_pct=base_pct * weight,
+                )
     allocation = compute_allocation(
         equity=equity,
         entry=entry,
@@ -751,13 +762,18 @@ def decide_portfolio(
             list(plan_violations),
         )
         return _reject("HOLD", "plan_invalid", plan_violations=plan_violations)
+    approve_codes: tuple[DecisionReasonCode, ...] = (
+        ("approved", "portfolio_feedback_weight_noop")
+        if feedback_weight_noop
+        else ("approved",)
+    )
     return PortfolioDecision(
         decision_id=did,
         instrument_id=instrument_id,
         action="ENTRY",
         direction=direction,
         approved=True,
-        reason_codes=("approved",),
+        reason_codes=approve_codes,
         opportunity_score=score,
         trade_plan=plan,
         allocation=allocation.to_dict(),

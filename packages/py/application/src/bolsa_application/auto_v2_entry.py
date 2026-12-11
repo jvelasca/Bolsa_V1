@@ -728,6 +728,9 @@ class V2Signal:
     sector: str | None = None
     liquidity_notional: float | None = None
     strategy_version: str | None = None
+    # 2.11.201 — identidad durable del mandato / definición (ADR-054 feedback).
+    # Ancla primaria de freeze/peso; ``None`` cuando el productor no la declara.
+    strategy_definition_id: str | None = None
     # H1 — identidad EXACTA de la estrategia (``preset_key``): la clave de la JOIN exacta
     # que viaja aditiva con la señal (``active-strategy:<v>::<preset>``) y aterriza en el
     # journal de decisión (``strategyPresetKey``). ``None`` cuando la fuente no la declara:
@@ -1844,10 +1847,12 @@ def plan_v2_tick(
                 )
             )
             continue
+        definition_key = str(signal.strategy_definition_id or "").strip() or None
         strategy_key = str(signal.strategy_version or "").strip() or None
         if feedback_active and entry_is_buy_frozen(
             portfolio_feedback,
-            strategy_id=strategy_key,
+            strategy_definition_id=definition_key,
+            strategy_version=strategy_key,
             instrument_id=signal.instrument_id,
         ):
             journal.append(
@@ -1875,8 +1880,13 @@ def plan_v2_tick(
                     decision_config, adaptive_risk_multiplier=multiplier
                 )
         if feedback_active:
-            weight_key = strategy_key or str(signal.instrument_id)
-            weight = float(portfolio_feedback.weight_for(weight_key))
+            weight = float(
+                portfolio_feedback.weight_for(
+                    definition_key,
+                    strategy_key,
+                    signal.instrument_id,
+                )
+            )
             if abs(weight - 1.0) > 1e-12:
                 decision_config = replace(
                     decision_config, feedback_weight_multiplier=weight

@@ -3248,6 +3248,33 @@ class PortfolioAutoFeedbackEventRow(Base):
     )
 
 
+class PortfolioAutoFeedbackStateRow(Base):
+    """Snapshot compacto del fold de realimentación (migración 071)."""
+
+    __tablename__ = "portfolio_auto_feedback_state"
+
+    account_id: Mapped[str] = mapped_column(
+        "account_id",
+        String,
+        ForeignKey(
+            "investment_accounts.id",
+            ondelete="CASCADE",
+            name="portfolio_auto_feedback_state_account_fkey",
+        ),
+        primary_key=True,
+    )
+    state: Mapped[dict[str, Any]] = mapped_column("state", JSONB, nullable=False)
+    folded_through_event_id: Mapped[str | None] = mapped_column(
+        "folded_through_event_id", String, nullable=True
+    )
+    updated_at: Mapped[datetime | None] = mapped_column(
+        "updated_at", DateTime(timezone=True), nullable=True
+    )
+    version: Mapped[int] = mapped_column(
+        "version", Integer, nullable=False, default=1, server_default="1"
+    )
+
+
 class AdaptiveGateStateRow(Base):
     """AUTO-15 (V2.56) — la racha de fallos del sink del gate Adaptive, durable.
 

@@ -1,10 +1,11 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda Fase 2 slice A — feedback → motor, 2026-12-11)
+- **Estado:** Accepted (enmienda correctivo feedback H1–H7, 2026-12-11)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
-  `2.11.200-beta` / `v2.88.200-beta` (motor consume feedback)
+  `2.11.200-beta` / `v2.88.200-beta` (motor consume feedback) ·
+  `2.11.201-beta` / `v2.88.201-beta` (correctivo: unfreeze + identidad + snapshot)
 
 ## Contexto
 
@@ -47,10 +48,16 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
    - `min_names_target`: preferencia de ranking (nombres nuevos primero), no veto.
    - `risk_budget_pct`: diferido a sizing (Fase 1).
 
-3. **Feedback → motor · Fase 2 slice A (sello `2.11.200`):**
+3. **Feedback → motor · Fase 2 slice A (sello `2.11.200`) + correctivo (`2.11.201`):**
    - Rehidratación determinista desde `portfolio_auto_feedback_events` (`applied=True`).
+   - Snapshot compacto `071` (`portfolio_auto_feedback_state`) como hot path;
+     el log `070` sigue siendo la auditoría.
    - `plan_v2_tick(..., portfolio_feedback=…)`: freeze ⇒ `portfolio_buy_frozen`;
      peso ⇒ `feedback_weight_multiplier` sobre riesgo/op (clip EUR posterior).
+   - Identidad: ancla `strategy_definition_id`; OR con `strategy_version` /
+     `instrument_id`; dual-write al aplicar.
+   - Descongelado: `buy_unfreeze` + señales de restauración; `__portfolio__`
+     se autolibera cuando caja/gross vuelven dentro de la política.
    - `feedbackMode=off` o sin estado ⇒ idéntico a Fase 0.
    - Fallo de rehidratación ⇒ `portfolio_auto_feedback_unavailable` (fail-closed).
    - Productores automáticos (vigilancia / DÍA-D → apply) **diferidos**.
@@ -74,12 +81,13 @@ gate; no es incidente del sello `2.11.200`.
 
 ## Consecuencias
 
-- Migraciones `069_portfolio_auto_policy`, `070_portfolio_auto_feedback` (sin nueva
-  migración en `2.11.200`).
+- Migraciones `069_portfolio_auto_policy`, `070_portfolio_auto_feedback`,
+  `071_portfolio_auto_feedback_state` (correctivo `2.11.201`).
 - API: `GET/PUT /api/portfolio-auto-policy`,
-  `GET/POST /api/portfolio-auto-feedback*`.
-- Worker real: política + feedback rehidratado por tick → `plan_v2_tick`.
-- UI: aviso si `enabled=false` («AUTO sin política activa»).
+  `GET/POST /api/portfolio-auto-feedback*`, `GET .../state`.
+- Worker real: política + snapshot feedback por tick → `plan_v2_tick`;
+  autolift de freeze de cartera si límites OK.
+- UI: aviso si `enabled=false`, freeze activo o feedback ilegible.
 - PAPER demo debe poner `enabled=true` para que AUTO compre con la política.
 
 ## Roadmap (no cerrados en este sello)

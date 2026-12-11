@@ -3650,6 +3650,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portfolio-auto-feedback/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Portfolio Auto Feedback State
+         * @description Estado plegado desde snapshot ``071`` (SoT BD; sin caché de proceso).
+         */
+        get: operations["get_portfolio_auto_feedback_state_api_portfolio_auto_feedback_state_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portfolio-auto-policy": {
         parameters: {
             query?: never;
@@ -5199,9 +5219,11 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "vigilance_degraded" | "dia_d_refuted" | "dia_d_confirmed" | "self_eval_negative" | "cash_below_reserve" | "gross_above_max";
+            kind: "vigilance_degraded" | "dia_d_refuted" | "dia_d_confirmed" | "self_eval_negative" | "self_eval_recovered" | "cash_below_reserve" | "cash_restored" | "gross_above_max" | "gross_restored" | "portfolio_limits_ok";
             /** Strategydefinitionid */
             strategyDefinitionId?: string | null;
+            /** Strategyversion */
+            strategyVersion?: string | null;
             /** Topslot */
             topSlot?: {
                 [key: string]: unknown;
@@ -9222,6 +9244,19 @@ export interface components {
             signal: string;
             /** Strategydefinitionid */
             strategyDefinitionId?: string | null;
+        };
+        /** FeedbackStateDto */
+        FeedbackStateDto: {
+            /** Buyfrozen */
+            buyFrozen: string[];
+            /** Pendingrelab */
+            pendingRelab: string[];
+            /** Portfoliofrozen */
+            portfolioFrozen: boolean;
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
         };
         /** FilingAskRequest */
         FilingAskRequest: {
@@ -21810,6 +21845,37 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_portfolio_auto_feedback_state_api_portfolio_auto_feedback_state_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackStateDto"];
                 };
             };
             /** @description Validation Error */

@@ -737,8 +737,12 @@
               "dia_d_refuted",
               "dia_d_confirmed",
               "self_eval_negative",
+              "self_eval_recovered",
               "cash_below_reserve",
-              "gross_above_max"
+              "cash_restored",
+              "gross_above_max",
+              "gross_restored",
+              "portfolio_limits_ok"
             ],
             "title": "Kind",
             "type": "string"
@@ -753,6 +757,17 @@
               }
             ],
             "title": "Strategydefinitionid"
+          },
+          "strategyVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strategyversion"
           },
           "topSlot": {
             "anyOf": [
@@ -12026,6 +12041,43 @@
           "reason"
         ],
         "title": "FeedbackEventDto",
+        "type": "object"
+      },
+      "FeedbackStateDto": {
+        "properties": {
+          "buyFrozen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Buyfrozen",
+            "type": "array"
+          },
+          "pendingRelab": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pendingrelab",
+            "type": "array"
+          },
+          "portfolioFrozen": {
+            "title": "Portfoliofrozen",
+            "type": "boolean"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Weights",
+            "type": "object"
+          }
+        },
+        "required": [
+          "buyFrozen",
+          "weights",
+          "pendingRelab",
+          "portfolioFrozen"
+        ],
+        "title": "FeedbackStateDto",
         "type": "object"
       },
       "FilingAskRequest": {
@@ -40112,6 +40164,56 @@
           }
         },
         "summary": "Post Auto Adopt",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/portfolio-auto-feedback/state": {
+      "get": {
+        "description": "Estado plegado desde snapshot ``071`` (SoT BD; sin caché de proceso).",
+        "operationId": "get_portfolio_auto_feedback_state_api_portfolio_auto_feedback_state_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackStateDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Portfolio Auto Feedback State",
         "tags": [
           "accounts"
         ]

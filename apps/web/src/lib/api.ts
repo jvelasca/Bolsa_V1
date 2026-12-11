@@ -358,6 +358,35 @@ export const api = {
     }>;
   },
 
+  getPortfolioAutoFeedbackState: async (accountId: string) => {
+    const response = await fetch(
+      `${API_URL}/api/portfolio-auto-feedback/state`,
+      {
+        method: "GET",
+        headers: { "X-Account-Id": accountId },
+        credentials: "include",
+      },
+    );
+    if (!response.ok) {
+      let detail: unknown;
+      try {
+        detail = await response.json();
+      } catch {
+        detail = undefined;
+      }
+      throw new ApiError(
+        formatApiErrorDetail(detail) ?? response.statusText,
+        response.status,
+      );
+    }
+    return (await response.json()) as {
+      buyFrozen: string[];
+      weights: Record<string, number>;
+      pendingRelab: string[];
+      portfolioFrozen: boolean;
+    };
+  },
+
   /** OE-1 — scorecard SEMI + AUTO (read-only; measure ≠ Accept). */
   getOpsSelfEval: (accountId?: string, lookbackDays = 120) =>
     call<{

@@ -24,7 +24,13 @@ def _snapshot(*, open_positions: dict[str, float] | None = None):
     )
 
 
-def _signal(symbol: str, *, edge: float = 0.9, strategy_version: str = "st-1"):
+def _signal(
+    symbol: str,
+    *,
+    edge: float = 0.9,
+    strategy_version: str = "st-1",
+    strategy_definition_id: str | None = None,
+):
     from datetime import UTC, datetime
 
     from bolsa_application.auto_v2_entry import V2Signal
@@ -40,6 +46,7 @@ def _signal(symbol: str, *, edge: float = 0.9, strategy_version: str = "st-1"):
         sector="tech",
         liquidity_notional=1_000_000.0,
         strategy_version=strategy_version,
+        strategy_definition_id=strategy_definition_id,
         signal_id=f"sig-{symbol}",
         bar_timestamp=bar,
         valid_until="2099-01-01T00:00:00Z",
@@ -141,6 +148,55 @@ def test_plan_v2_tick_feedback_mode_off_ignores_freeze() -> None:
         tunables=V2Tunables(top_n=5, min_edge=0.1),
     )
     assert any(d.approved for d in plan.decisions)
+
+
+def test_plan_v2_tick_freeze_by_definition_id_not_version_alone() -> None:
+    """H2: freeze bajo definition_id no coincide con solo strategy_version distinta."""
+    state = PortfolioFeedbackState(buy_frozen={"def-uuid"})
+    missed = plan_v2_tick(
+        snapshot=_snapshot(),
+        signals=[_signal("AAA", strategy_version="v42")],
+        regime="BULL_TREND",
+        portfolio_policy=_enabled_policy(),
+        portfolio_feedback=state,
+        tunables=V2Tunables(top_n=5, min_edge=0.1),
+    )
+    assert any(d.approved for d in missed.decisions)
+
+    hit = plan_v2_tick(
+        snapshot=_snapshot(),
+        signals=[
+            _signal(
+                "AAA",
+                strategy_version="v42",
+                strategy_definition_id="def-uuid",
+            )
+        ],
+        regime="BULL_TREND",
+        portfolio_policy=_enabled_policy(),
+        portfolio_feedback=state,
+        tunables=V2Tunables(top_n=5, min_edge=0.1),
+    )
+    assert not any(d.approved for d in hit.decisions)
+    reasons = [
+        code
+        for entry in hit.journal_entries
+        for code in (entry.payload or {}).get("reasonCodes", [])
+    ]
+    assert PORTFOLIO_BUY_FROZEN in reasons
+
+
+def test_plan_v2_tick_freeze_by_version_secondary_key() -> None:
+    state = PortfolioFeedbackState(buy_frozen={"v42"})
+    plan = plan_v2_tick(
+        snapshot=_snapshot(),
+        signals=[_signal("AAA", strategy_version="v42")],
+        regime="BULL_TREND",
+        portfolio_policy=_enabled_policy(),
+        portfolio_feedback=state,
+        tunables=V2Tunables(top_n=5, min_edge=0.1),
+    )
+    assert not any(d.approved for d in plan.decisions)
 
 
 def test_plan_v2_tick_weight_scales_notional_down() -> None:

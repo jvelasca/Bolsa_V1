@@ -4,6 +4,19 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.201-beta] — **Correctivo feedback motor (H1–H7 auditoría 2.11.200)**
+
+**Naturaleza:** cierra defectos de diseño del bucle de feedback antes de
+workers/2b. **H1** descongelado (`buy_unfreeze`, `cash_restored` /
+`gross_restored` / `self_eval_recovered` / `portfolio_limits_ok`) + autolift de
+`__portfolio__` cuando caja y gross están OK. **H2** identidad anclada a
+`strategy_definition_id` con OR a `strategy_version` / instrumento; dual-write
+en apply. **H3/H4** snapshot compacto `071_portfolio_auto_feedback_state` (hot
+path O(1); sesión pública del policy store). **H5** aviso
+`portfolio_feedback_weight_noop` si el peso no escala. **H6** sin caché de
+proceso en la API. **H7** banners UI freeze / ilegible. Premisas §7.5 · workers
+OFF. Bump `2.11.200-beta` → `2.11.201-beta`.
+
 ## [2.11.200-beta] — **Fase 2 slice A: Feedback → motor AUTO (ADR-054)**
 
 **Naturaleza:** cierra el hueco espejo de Fase 0: el estado de realimentación
