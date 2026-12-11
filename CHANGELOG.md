@@ -4,6 +4,18 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.203-beta] — **Sello pre-2b: M1–M4 (bootstrap, lock, hold manual, PG)**
+
+**Naturaleza:** cierra hallazgos de la auditoría tip `2.11.202` antes de
+productores 2b. **M1** bootstrap unlocked sin `ON CONFLICT DO UPDATE` (delega
+en ruta locked). **M2** worker solo toma `FOR UPDATE` si `__portfolio__` está
+congelado. **M3** hold manual sticky (`manual_portfolio_freeze` /
+`manual_portfolio_unfreeze` + `manualHold` en snapshot/API; autolift y unfreeze
+auto no liberan). **M4** prueba real dos sesiones Postgres. **Fix colateral:**
+revision Alembic `071_feedback_state` (≤32 chars; el id largo no cabía en
+`alembic_version.version_num`). N6/N7 y productores 2b diferidos. Premisas §7.5 ·
+workers OFF. Bump `2.11.202-beta` → `2.11.203-beta`.
+
 ## [2.11.202-beta] — **Sello pre-2b: robustez feedback N1–N5 (auditoría 2.11.201)**
 
 **Naturaleza:** cierra hallazgos de robustez del audit tip `2.11.201` antes de

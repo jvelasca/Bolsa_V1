@@ -47,6 +47,8 @@ _FEEDBACK_SIGNAL_KINDS = Literal[
     "gross_above_max",
     "gross_restored",
     "portfolio_limits_ok",
+    "manual_portfolio_freeze",
+    "manual_portfolio_unfreeze",
 ]
 
 
@@ -68,6 +70,7 @@ class FeedbackStateDto(BaseModel):
     weights: dict[str, float]
     pendingRelab: list[str]
     portfolioFrozen: bool
+    manualHold: bool = False
 
 
 class ApplyFeedbackBody(BaseModel):
@@ -128,6 +131,7 @@ async def get_portfolio_auto_feedback_state(
         weights={str(k): float(v) for k, v in state.weights.items()},
         pendingRelab=sorted(state.pending_relab),
         portfolioFrozen="__portfolio__" in state.buy_frozen,
+        manualHold=bool(state.manual_hold),
     )
 
 
@@ -190,6 +194,7 @@ async def apply_portfolio_auto_feedback(
         "buyFrozen": sorted(state.buy_frozen),
         "pendingRelab": sorted(state.pending_relab),
         "weights": dict(state.weights),
+        "manualHold": bool(state.manual_hold),
     }
 
 

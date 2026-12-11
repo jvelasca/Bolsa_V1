@@ -1,4 +1,4 @@
-"""Writer gobernado de realimentación cartera AUTO (sello C + correctivo 2.11.202).
+"""Writer gobernado de realimentación cartera AUTO (sello C + correctivo 2.11.203).
 
 Convierte señales de vigilancia / DÍA-D / self-eval en acciones tipadas y
 auditables. En ``feedbackMode=governed`` aplica un subset fail-closed
@@ -12,6 +12,9 @@ snapshot compacto ``071`` para el hot path del worker.
 ``2.11.202``: autolift fail-closed si gross no medido (N1), snapshot bajo
 ``SELECT … FOR UPDATE`` (N2), bootstrap paginado (N3), histéresis de
 liberación 5% (N4).
+
+``2.11.203``: bootstrap unlocked sin ``DO UPDATE`` (M1), hold manual sticky
+(M3) que el autolift no libera.
 """
 
 from __future__ import annotations
@@ -39,6 +42,8 @@ FeedbackSignal = Literal[
     "gross_above_max",
     "gross_restored",
     "portfolio_limits_ok",
+    "manual_portfolio_freeze",
+    "manual_portfolio_unfreeze",
 ]
 
 FeedbackActionKind = Literal[
@@ -56,6 +61,8 @@ _PORTFOLIO_FREEZE_SIGNALS = frozenset({"cash_below_reserve", "gross_above_max"})
 _PORTFOLIO_UNFREEZE_SIGNALS = frozenset(
     {"cash_restored", "gross_restored", "portfolio_limits_ok"}
 )
+_MANUAL_PORTFOLIO_FREEZE = "manual_portfolio_freeze"
+_MANUAL_PORTFOLIO_UNFREEZE = "manual_portfolio_unfreeze"
 #: Margen de liberación (autolift): evita oscilar en el borde de freeze.
 _RESTORE_CASH_FACTOR = 1.05
 _RESTORE_GROSS_FACTOR = 0.95
@@ -116,6 +123,8 @@ class PortfolioFeedbackState:
     weights: dict[str, float] = field(default_factory=dict)
     buy_frozen: set[str] = field(default_factory=set)
     pending_relab: set[str] = field(default_factory=set)
+    #: Hold operador: el autolift y unfreeze auto no liberan ``__portfolio__``.
+    manual_hold: bool = False
 
     def weight_for(self, *candidates: str | None) -> float:
         """Primera clave presente en ``weights``; default 1.0."""
@@ -130,6 +139,7 @@ class PortfolioFeedbackState:
             "buyFrozen": sorted(self.buy_frozen),
             "weights": {str(k): float(v) for k, v in self.weights.items()},
             "pendingRelab": sorted(self.pending_relab),
+            "manualHold": bool(self.manual_hold),
         }
 
     def assign_from(self, other: PortfolioFeedbackState) -> None:
@@ -137,12 +147,14 @@ class PortfolioFeedbackState:
         self.weights = dict(other.weights)
         self.buy_frozen = set(other.buy_frozen)
         self.pending_relab = set(other.pending_relab)
+        self.manual_hold = bool(other.manual_hold)
 
     def copy(self) -> PortfolioFeedbackState:
         return PortfolioFeedbackState(
             weights=dict(self.weights),
             buy_frozen=set(self.buy_frozen),
             pending_relab=set(self.pending_relab),
+            manual_hold=bool(self.manual_hold),
         )
 
     @classmethod
@@ -152,6 +164,9 @@ class PortfolioFeedbackState:
         frozen_raw = data.get("buyFrozen") or data.get("buy_frozen") or []
         weights_raw = data.get("weights") or {}
         relab_raw = data.get("pendingRelab") or data.get("pending_relab") or []
+        hold_raw = data.get("manualHold")
+        if hold_raw is None:
+            hold_raw = data.get("manual_hold")
         weights: dict[str, float] = {}
         if isinstance(weights_raw, dict):
             for key, value in weights_raw.items():
@@ -163,6 +178,7 @@ class PortfolioFeedbackState:
             weights=weights,
             buy_frozen={str(x).strip() for x in frozen_raw if str(x).strip()},
             pending_relab={str(x).strip() for x in relab_raw if str(x).strip()},
+            manual_hold=bool(hold_raw),
         )
 
 
@@ -456,7 +472,55 @@ async def apply_feedback_signal(
             )
         ]
 
+    if signal.kind == _MANUAL_PORTFOLIO_FREEZE:
+        aid = _audit(
+            audit,
+            signal=signal,
+            action="buy_freeze",
+            applied=governed,
+            reason=signal.kind,
+        )
+        if governed:
+            state.buy_frozen.add(_PORTFOLIO_KEY)
+            state.manual_hold = True
+        return [
+            FeedbackAction(
+                "buy_freeze", governed, signal.kind, signal.instrument_id, audit_id=aid
+            )
+        ]
+
+    if signal.kind == _MANUAL_PORTFOLIO_UNFREEZE:
+        aid = _audit(
+            audit,
+            signal=signal,
+            action="buy_unfreeze",
+            applied=governed,
+            reason=signal.kind,
+        )
+        if governed:
+            state.manual_hold = False
+            state.buy_frozen.discard(_PORTFOLIO_KEY)
+        return [
+            FeedbackAction(
+                "buy_unfreeze", governed, signal.kind, signal.instrument_id, audit_id=aid
+            )
+        ]
+
     if signal.kind in _PORTFOLIO_UNFREEZE_SIGNALS:
+        # M3: hold manual sticky — solo ``manual_portfolio_unfreeze`` libera.
+        if state.manual_hold:
+            aid = _audit(
+                audit,
+                signal=signal,
+                action="noop",
+                applied=False,
+                reason="manual_hold",
+            )
+            return [
+                FeedbackAction(
+                    "noop", False, "manual_hold", signal.instrument_id, audit_id=aid
+                )
+            ]
         aid = _audit(
             audit,
             signal=signal,
@@ -539,8 +603,13 @@ async def maybe_auto_unfreeze_portfolio(
     cash: float,
     portfolio_gross: float | None,
 ) -> list[FeedbackAction]:
-    """Libera ``__portfolio__`` cuando caja y gross están restaurados (con histéresis)."""
+    """Libera ``__portfolio__`` cuando caja y gross están restaurados (con histéresis).
+
+    M3: con ``manual_hold`` no autolibera (hace falta ``manual_portfolio_unfreeze``).
+    """
     if _PORTFOLIO_KEY not in state.buy_frozen:
+        return []
+    if state.manual_hold:
         return []
     if not portfolio_limits_healthy(
         cash=cash,
@@ -630,7 +699,10 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
             keys.append(strategy_version)
 
         if action == "buy_freeze":
-            if signal in _PORTFOLIO_FREEZE_SIGNALS:
+            if signal == _MANUAL_PORTFOLIO_FREEZE:
+                state.buy_frozen.add(_PORTFOLIO_KEY)
+                state.manual_hold = True
+            elif signal in _PORTFOLIO_FREEZE_SIGNALS:
                 state.buy_frozen.add(_PORTFOLIO_KEY)
             else:
                 for key in keys:
@@ -638,8 +710,12 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
             continue
 
         if action == "buy_unfreeze":
-            if signal in _PORTFOLIO_UNFREEZE_SIGNALS:
+            if signal == _MANUAL_PORTFOLIO_UNFREEZE:
+                state.manual_hold = False
                 state.buy_frozen.discard(_PORTFOLIO_KEY)
+            elif signal in _PORTFOLIO_UNFREEZE_SIGNALS:
+                if not state.manual_hold:
+                    state.buy_frozen.discard(_PORTFOLIO_KEY)
             else:
                 for key in keys:
                     state.buy_frozen.discard(key)
@@ -881,38 +957,38 @@ async def load_feedback_state(
     ``for_update=True``: asegura fila → ``FOR UPDATE`` → bootstrap bajo lock (N2).
     El bloqueo se mantiene hasta ``commit``/``rollback`` de la sesión del caller.
     ``limit`` se interpreta como tamaño de página del bootstrap (N3).
+
+    ``for_update=False`` (M1): solo lee si el snapshot ya está bootstrapped
+    (``folded_through_event_id`` no nulo). Si falta fila o es placeholder de
+    ``ensure``, delega en la ruta locked — nunca ``ON CONFLICT DO UPDATE``.
     """
-    if for_update:
-        await ensure_feedback_state_row(session, account_id=account_id)
+    if not for_update:
         row = await _fetch_feedback_state_row(
-            session, account_id=account_id, for_update=True
+            session, account_id=account_id, for_update=False
         )
-        if row is None:
-            # Defensa: ensure debería haber insertado; no mutar sin lock.
-            return PortfolioFeedbackState()
-        if row.folded_through_event_id is not None:
+        if row is not None and row.folded_through_event_id is not None:
             return PortfolioFeedbackState.from_snapshot(
                 row.state if isinstance(row.state, dict) else {}
             )
-        return await _bootstrap_feedback_state_locked(
-            session, account_id=account_id, limit=limit
+        # Sin snapshot usable: bootstrap bajo lock (sin DO UPDATE unlocked).
+        return await load_feedback_state(
+            session, account_id=account_id, limit=limit, for_update=True
         )
 
-    snap = await load_feedback_state_snapshot(session, account_id=account_id)
-    if snap is not None:
-        return snap
-    events = await list_all_feedback_events_chronological(
-        session, account_id=account_id, page_size=limit
+    await ensure_feedback_state_row(session, account_id=account_id)
+    row = await _fetch_feedback_state_row(
+        session, account_id=account_id, for_update=True
     )
-    state = rehydrate_feedback_state(events)
-    last_id = str(events[-1]["id"]) if events else ""
-    await upsert_feedback_state_snapshot(
-        session,
-        account_id=account_id,
-        state=state,
-        folded_through_event_id=last_id,
+    if row is None:
+        # Defensa: ensure debería haber insertado; no mutar sin lock.
+        return PortfolioFeedbackState()
+    if row.folded_through_event_id is not None:
+        return PortfolioFeedbackState.from_snapshot(
+            row.state if isinstance(row.state, dict) else {}
+        )
+    return await _bootstrap_feedback_state_locked(
+        session, account_id=account_id, limit=limit
     )
-    return state
 
 
 async def persist_feedback_actions(

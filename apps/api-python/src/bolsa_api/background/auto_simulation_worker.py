@@ -1531,15 +1531,21 @@ class AutoSimulationWorker(
     ) -> None:
         """Autolibera ``__portfolio__`` cuando caja y gross están restaurados.
 
+        M2: sin ``__portfolio__`` en el estado del tick ⇒ no ``FOR UPDATE`` ni commit.
         N1: gross desconocido (MV ausente) ⇒ no descongelar.
         N2: relee el snapshot con ``FOR UPDATE`` antes de mutar.
         N5: solo sincroniza el estado del tick tras persist/commit OK.
+        M3: ``manual_hold`` lo respeta ``maybe_auto_unfreeze_portfolio``.
         """
         store = self._portfolio_auto_policy_store
         if store is None or not self._account_id:
             return
         session = getattr(store, "session", None)
         if session is None:
+            return
+        # M2: no contender con la API si el tick no ve portfolio congelado.
+        buy_frozen = getattr(portfolio_feedback, "buy_frozen", None) or ()
+        if "__portfolio__" not in buy_frozen:
             return
         try:
             from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415

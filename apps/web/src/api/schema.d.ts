@@ -5219,7 +5219,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "vigilance_degraded" | "dia_d_refuted" | "dia_d_confirmed" | "self_eval_negative" | "self_eval_recovered" | "cash_below_reserve" | "cash_restored" | "gross_above_max" | "gross_restored" | "portfolio_limits_ok";
+            kind: "vigilance_degraded" | "dia_d_refuted" | "dia_d_confirmed" | "self_eval_negative" | "self_eval_recovered" | "cash_below_reserve" | "cash_restored" | "gross_above_max" | "gross_restored" | "portfolio_limits_ok" | "manual_portfolio_freeze" | "manual_portfolio_unfreeze";
             /** Strategydefinitionid */
             strategyDefinitionId?: string | null;
             /** Strategyversion */
@@ -9249,6 +9249,8 @@ export interface components {
         FeedbackStateDto: {
             /** Buyfrozen */
             buyFrozen: string[];
+            /** Manualhold */
+            manualHold?: boolean;
             /** Pendingrelab */
             pendingRelab: string[];
             /** Portfoliofrozen */

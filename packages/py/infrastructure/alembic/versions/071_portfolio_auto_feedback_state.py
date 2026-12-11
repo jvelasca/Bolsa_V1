@@ -5,6 +5,9 @@ Una fila por cuenta con el fold durable de ``buy_frozen`` / ``weights`` /
 worker y la API leen este snapshot en el hot path (sin reconsultar 5k eventos).
 
 ``upgrade`` / ``downgrade`` idempotentes. Cadena: ``070_portfolio_auto_feedback``.
+
+Revision id acortado a ``071_feedback_state`` (18 chars):
+``alembic_version.version_num`` es ``varchar(32)`` (lección 050/054).
 """
 
 from __future__ import annotations
@@ -13,7 +16,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "071_portfolio_auto_feedback_state"
+revision = "071_feedback_state"
 down_revision = "070_portfolio_auto_feedback"
 branch_labels = None
 depends_on = None

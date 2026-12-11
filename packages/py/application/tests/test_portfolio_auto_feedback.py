@@ -444,15 +444,25 @@ def test_feedback_state_assign_from_and_copy() -> None:
         buy_frozen={"__portfolio__"},
         weights={"st-1": 0.5},
         pending_relab={"i1"},
+        manual_hold=True,
     )
     dst = PortfolioFeedbackState(buy_frozen={"st-old"})
     dst.assign_from(src)
     assert dst.buy_frozen == {"__portfolio__"}
     assert dst.weights == {"st-1": 0.5}
     assert dst.pending_relab == {"i1"}
+    assert dst.manual_hold is True
     cloned = src.copy()
     cloned.buy_frozen.discard("__portfolio__")
+    cloned.manual_hold = False
     assert "__portfolio__" in src.buy_frozen
+    assert src.manual_hold is True
+    snap = src.to_snapshot()
+    assert snap["manualHold"] is True
+    restored = PortfolioFeedbackState.from_snapshot(snap)
+    assert restored.manual_hold is True
+    # Snapshots viejos sin clave ⇒ hold False (Δ = 0).
+    assert PortfolioFeedbackState.from_snapshot({"buyFrozen": []}).manual_hold is False
 
 
 def test_rehydrate_buy_unfreeze_and_dual_version_keys() -> None:
@@ -748,3 +758,251 @@ async def test_assign_from_only_after_successful_unfreeze_semantics() -> None:
     assert "__portfolio__" in live.buy_frozen  # sin assign_from tras persist
     live.assign_from(trial)
     assert "__portfolio__" not in live.buy_frozen
+
+
+@pytest.mark.asyncio
+async def test_load_feedback_state_unlocked_delegates_when_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """M1: sin snapshot bootstrapped ⇒ ruta locked; nunca upsert DO UPDATE."""
+    from bolsa_application import portfolio_auto_feedback as fb
+
+    calls: list[str] = []
+
+    async def _fetch(
+        session: object, *, account_id: str, for_update: bool = False
+    ) -> object | None:
+        calls.append(f"fetch:for_update={for_update}")
+        if for_update:
+            class _Row:
+                folded_through_event_id = ""
+                state = {"buyFrozen": [], "weights": {}, "pendingRelab": []}
+
+            return _Row()
+        return None
+
+    async def _ensure(session: object, *, account_id: str) -> None:
+        calls.append("ensure")
+
+    async def _upsert(*_a: object, **_k: object) -> None:
+        calls.append("upsert")
+        raise AssertionError("M1: unlocked path must not upsert")
+
+    monkeypatch.setattr(fb, "_fetch_feedback_state_row", _fetch)
+    monkeypatch.setattr(fb, "ensure_feedback_state_row", _ensure)
+    monkeypatch.setattr(fb, "upsert_feedback_state_snapshot", _upsert)
+
+    state = await fb.load_feedback_state(object(), account_id="acc", for_update=False)
+    assert calls == ["fetch:for_update=False", "ensure", "fetch:for_update=True"]
+    assert state.buy_frozen == set()
+
+
+@pytest.mark.asyncio
+async def test_load_feedback_state_unlocked_reads_bootstrapped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """M1: con cursor ⇒ solo SELECT; no lock ni upsert."""
+    from bolsa_application import portfolio_auto_feedback as fb
+
+    class _Row:
+        folded_through_event_id = "e-last"
+        state = {
+            "buyFrozen": ["__portfolio__"],
+            "weights": {},
+            "pendingRelab": [],
+            "manualHold": True,
+        }
+
+    calls: list[str] = []
+
+    async def _fetch(
+        session: object, *, account_id: str, for_update: bool = False
+    ) -> _Row:
+        calls.append(f"fetch:for_update={for_update}")
+        return _Row()
+
+    async def _ensure(*_a: object, **_k: object) -> None:
+        calls.append("ensure")
+        raise AssertionError("bootstrapped read must not ensure")
+
+    monkeypatch.setattr(fb, "_fetch_feedback_state_row", _fetch)
+    monkeypatch.setattr(fb, "ensure_feedback_state_row", _ensure)
+
+    state = await fb.load_feedback_state(object(), account_id="acc", for_update=False)
+    assert calls == ["fetch:for_update=False"]
+    assert "__portfolio__" in state.buy_frozen
+    assert state.manual_hold is True
+
+
+@pytest.mark.asyncio
+async def test_load_feedback_state_unlocked_placeholder_delegates(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """M1: fila ensure sin cursor ⇒ no devolver vacío; bootstrap bajo lock."""
+    from bolsa_application import portfolio_auto_feedback as fb
+
+    class _Placeholder:
+        folded_through_event_id = None
+        state = {"buyFrozen": [], "weights": {}, "pendingRelab": []}
+
+    class _Bootstrapped:
+        folded_through_event_id = ""
+        state = {
+            "buyFrozen": ["st-1"],
+            "weights": {},
+            "pendingRelab": [],
+            "manualHold": False,
+        }
+
+    phase = {"n": 0}
+
+    async def _fetch(
+        session: object, *, account_id: str, for_update: bool = False
+    ) -> object:
+        phase["n"] += 1
+        if not for_update:
+            return _Placeholder()
+        return _Bootstrapped()
+
+    async def _ensure(session: object, *, account_id: str) -> None:
+        return None
+
+    async def _bootstrap(
+        session: object, *, account_id: str, limit: int
+    ) -> PortfolioFeedbackState:
+        return PortfolioFeedbackState(buy_frozen={"st-1"})
+
+    monkeypatch.setattr(fb, "_fetch_feedback_state_row", _fetch)
+    monkeypatch.setattr(fb, "ensure_feedback_state_row", _ensure)
+    monkeypatch.setattr(fb, "_bootstrap_feedback_state_locked", _bootstrap)
+
+    state = await fb.load_feedback_state(object(), account_id="acc", for_update=False)
+    assert "st-1" in state.buy_frozen
+
+
+@pytest.mark.asyncio
+async def test_manual_hold_blocks_autolift_and_auto_unfreeze() -> None:
+    """M3: manual_hold ⇒ autolift vacío; cash_restored no quita __portfolio__."""
+    from bolsa_application.portfolio_auto_feedback import maybe_auto_unfreeze_portfolio
+
+    policy = policy_from_dict(
+        "acc",
+        {
+            "enabled": True,
+            "feedbackMode": "governed",
+            "cashReserveMin": 1_000.0,
+            "portfolioGrossMax": 50_000.0,
+        },
+    )
+    state = PortfolioFeedbackState(
+        buy_frozen={"__portfolio__"},
+        manual_hold=True,
+    )
+    actions = await maybe_auto_unfreeze_portfolio(
+        policy=policy,
+        state=state,
+        audit=FeedbackAuditLog(),
+        cash=10_000.0,
+        portfolio_gross=1_000.0,
+    )
+    assert actions == []
+    assert "__portfolio__" in state.buy_frozen
+    assert state.manual_hold is True
+
+    restore = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(kind="cash_restored", instrument_id="__portfolio__"),
+        state=state,
+        audit=FeedbackAuditLog(),
+    )
+    assert restore[0].kind == "noop"
+    assert restore[0].reason == "manual_hold"
+    assert "__portfolio__" in state.buy_frozen
+
+
+@pytest.mark.asyncio
+async def test_manual_portfolio_freeze_and_unfreeze() -> None:
+    """M3: freeze manual pone hold; unfreeze manual lo limpia."""
+    policy = policy_from_dict(
+        "acc",
+        {"enabled": True, "feedbackMode": "governed"},
+    )
+    state = PortfolioFeedbackState()
+    freeze = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(
+            kind="manual_portfolio_freeze", instrument_id="__portfolio__"
+        ),
+        state=state,
+        audit=FeedbackAuditLog(),
+    )
+    assert freeze[0].applied and freeze[0].kind == "buy_freeze"
+    assert "__portfolio__" in state.buy_frozen
+    assert state.manual_hold is True
+
+    unfreeze = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(
+            kind="manual_portfolio_unfreeze", instrument_id="__portfolio__"
+        ),
+        state=state,
+        audit=FeedbackAuditLog(),
+    )
+    assert unfreeze[0].applied and unfreeze[0].kind == "buy_unfreeze"
+    assert "__portfolio__" not in state.buy_frozen
+    assert state.manual_hold is False
+
+
+def test_rehydrate_manual_hold_sticky() -> None:
+    """M3: fold respeta hold; portfolio_limits_ok no libera con hold activo."""
+    state = rehydrate_feedback_state(
+        [
+            {
+                "id": "e1",
+                "createdAt": "2026-01-01T10:00:00+00:00",
+                "action": "buy_freeze",
+                "applied": True,
+                "signal": "manual_portfolio_freeze",
+                "instrumentId": "__portfolio__",
+                "strategyDefinitionId": None,
+                "payload": {},
+            },
+            {
+                "id": "e2",
+                "createdAt": "2026-01-01T11:00:00+00:00",
+                "action": "buy_unfreeze",
+                "applied": True,
+                "signal": "portfolio_limits_ok",
+                "instrumentId": "__portfolio__",
+                "strategyDefinitionId": None,
+                "payload": {},
+            },
+        ]
+    )
+    assert state.manual_hold is True
+    assert "__portfolio__" in state.buy_frozen
+
+    cleared = rehydrate_feedback_state(
+        [
+            {
+                "id": "e1",
+                "createdAt": "2026-01-01T10:00:00+00:00",
+                "action": "buy_freeze",
+                "applied": True,
+                "signal": "manual_portfolio_freeze",
+                "instrumentId": "__portfolio__",
+                "payload": {},
+            },
+            {
+                "id": "e2",
+                "createdAt": "2026-01-01T12:00:00+00:00",
+                "action": "buy_unfreeze",
+                "applied": True,
+                "signal": "manual_portfolio_unfreeze",
+                "instrumentId": "__portfolio__",
+                "payload": {},
+            },
+        ]
+    )
+    assert cleared.manual_hold is False
+    assert "__portfolio__" not in cleared.buy_frozen

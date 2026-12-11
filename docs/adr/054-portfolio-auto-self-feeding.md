@@ -1,12 +1,13 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda sello pre-2b N1–N5, 2026-12-11)
+- **Estado:** Accepted (enmienda sello pre-2b M1–M4, 2026-12-11)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
   `2.11.200-beta` / `v2.88.200-beta` (motor consume feedback) ·
   `2.11.201-beta` / `v2.88.201-beta` (correctivo: unfreeze + identidad + snapshot) ·
-  `2.11.202-beta` / `v2.88.202-beta` (pre-2b: N1–N5 robustez snapshot/autolift)
+  `2.11.202-beta` / `v2.88.202-beta` (pre-2b: N1–N5 robustez snapshot/autolift) ·
+  `2.11.203-beta` / `v2.88.203-beta` (pre-2b: M1–M4 bootstrap/lock/hold/PG)
 
 ## Contexto
 
@@ -70,6 +71,13 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
     histéresis de liberación (reserva×1,05 / tope×0,95); estado del tick solo
     tras persist OK.
 
+3c. **Pre-2b M1–M4 (sello `2.11.203`):** lecturas unlocked no hacen
+    `ON CONFLICT DO UPDATE` (bootstrap solo bajo lock); el worker no toma
+    `FOR UPDATE` si `__portfolio__` no está congelado; hold manual sticky
+    (`manual_hold` / señales `manual_portfolio_*`) que el autolift no libera;
+    prueba de concurrencia real con dos sesiones Postgres. Revision Alembic
+    `071_feedback_state` (≤32 chars).
+
 4. **Autonomía manos libres (objetivo):** con política `enabled`, AUTO armado,
    `PAPER_D_EXECUTE=1` y kill-switch OFF, la APP compra/vende sin Confirm.
    Actor de mandato: `system_auto`. Workers siguen **OFF** por defecto.
@@ -88,11 +96,12 @@ gate; no es incidente del sello `2.11.200`.
 ## Consecuencias
 
 - Migraciones `069_portfolio_auto_policy`, `070_portfolio_auto_feedback`,
-  `071_portfolio_auto_feedback_state` (correctivo `2.11.201`).
+  `071_feedback_state` (correctivo `2.11.201`; id ≤32 en `2.11.203`).
 - API: `GET/PUT /api/portfolio-auto-policy`,
-  `GET/POST /api/portfolio-auto-feedback*`, `GET .../state`.
+  `GET/POST /api/portfolio-auto-feedback*`, `GET .../state` (`manualHold`).
 - Worker real: política + snapshot feedback por tick → `plan_v2_tick`;
-  autolift de freeze de cartera si límites OK.
+  autolift de freeze de cartera si límites OK y sin `manual_hold`;
+  sin `FOR UPDATE` si el tick no ve portfolio congelado.
 - UI: aviso si `enabled=false`, freeze activo o feedback ilegible.
 - PAPER demo debe poner `enabled=true` para que AUTO compre con la política.
 
