@@ -1529,7 +1529,12 @@ class AutoSimulationWorker(
         portfolio_feedback: Any,
         snapshot: Any,
     ) -> None:
-        """Autolibera ``__portfolio__`` cuando caja y gross están dentro de la política."""
+        """Autolibera ``__portfolio__`` cuando caja y gross están restaurados.
+
+        N1: gross desconocido (MV ausente) ⇒ no descongelar.
+        N2: relee el snapshot con ``FOR UPDATE`` antes de mutar.
+        N5: solo sincroniza el estado del tick tras persist/commit OK.
+        """
         store = self._portfolio_auto_policy_store
         if store is None or not self._account_id:
             return
@@ -1540,25 +1545,32 @@ class AutoSimulationWorker(
             from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
                 FeedbackAuditLog,
                 FeedbackSignalEvent,
+                load_feedback_state,
                 maybe_auto_unfreeze_portfolio,
+                measure_portfolio_gross,
                 persist_feedback_actions,
             )
 
             cash = float(getattr(snapshot, "cash", 0.0) or 0.0)
             positions = getattr(snapshot, "positions", ()) or ()
-            gross = 0.0
-            for pos in positions:
-                mv = getattr(pos, "market_value", None)
-                if mv is not None:
-                    gross += abs(float(mv))
+            gross = measure_portfolio_gross(positions)
+            # N2: estado bajo lock; no mutar el objeto del tick hasta persist OK (N5).
+            locked = await load_feedback_state(
+                session, account_id=self._account_id, for_update=True
+            )
             actions = await maybe_auto_unfreeze_portfolio(
                 policy=portfolio_policy,
-                state=portfolio_feedback,
+                state=locked,
                 audit=FeedbackAuditLog(),
                 cash=cash,
                 portfolio_gross=gross,
             )
             if not actions or not any(a.applied for a in actions):
+                # Liberar FOR UPDATE; alinear tick con BD (p.ej. freeze vía API).
+                if getattr(store, "_autocommit", True):
+                    await session.commit()
+                if hasattr(portfolio_feedback, "assign_from"):
+                    portfolio_feedback.assign_from(locked)
                 return
             signal = FeedbackSignalEvent(
                 kind="portfolio_limits_ok",
@@ -1570,15 +1582,25 @@ class AutoSimulationWorker(
                 account_id=self._account_id,
                 signal=signal,
                 actions=actions,
-                state=portfolio_feedback,
+                state=locked,
             )
             if getattr(store, "_autocommit", True):
                 await session.commit()
+            # N5: solo tras commit OK.
+            if hasattr(portfolio_feedback, "assign_from"):
+                portfolio_feedback.assign_from(locked)
         except Exception:  # noqa: BLE001 — no tumbar el tick por fallo de unfreeze
             logger.exception(
                 "auto_sim portfolio_auto_feedback auto-unfreeze failed account=%s",
                 self._account_id,
             )
+            try:
+                await session.rollback()
+            except Exception:  # noqa: BLE001 — no encadenar fallo de rollback
+                logger.exception(
+                    "auto_sim portfolio_auto_feedback auto-unfreeze rollback failed account=%s",
+                    self._account_id,
+                )
 
     async def _v2_load_daily_proposals(self) -> None:
         """Carga las propuestas del parte adoptables para la barra de decisión.

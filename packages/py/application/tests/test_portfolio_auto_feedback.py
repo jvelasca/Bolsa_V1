@@ -286,6 +286,175 @@ async def test_maybe_auto_unfreeze_keeps_freeze_when_cash_low() -> None:
     assert "__portfolio__" in state.buy_frozen
 
 
+def test_measure_portfolio_gross_fail_closed_on_missing_mv() -> None:
+    from types import SimpleNamespace
+
+    from bolsa_application.portfolio_auto_feedback import measure_portfolio_gross
+
+    assert measure_portfolio_gross([]) == 0.0
+    assert measure_portfolio_gross(
+        [SimpleNamespace(market_value=100.0), SimpleNamespace(market_value=-50.0)]
+    ) == pytest.approx(150.0)
+    assert (
+        measure_portfolio_gross(
+            [SimpleNamespace(market_value=100.0), SimpleNamespace(market_value=None)]
+        )
+        is None
+    )
+
+
+def test_portfolio_limits_healthy_fail_closed_unknown_gross() -> None:
+    from bolsa_application.portfolio_auto_feedback import portfolio_limits_healthy
+
+    assert (
+        portfolio_limits_healthy(
+            cash=10_000.0,
+            cash_reserve_min=1_000.0,
+            portfolio_gross=None,
+            portfolio_gross_max=50_000.0,
+        )
+        is False
+    )
+
+
+@pytest.mark.asyncio
+async def test_maybe_auto_unfreeze_keeps_freeze_when_gross_unknown() -> None:
+    from bolsa_application.portfolio_auto_feedback import maybe_auto_unfreeze_portfolio
+
+    policy = policy_from_dict(
+        "acc",
+        {
+            "enabled": True,
+            "feedbackMode": "governed",
+            "cashReserveMin": 1_000.0,
+            "portfolioGrossMax": 50_000.0,
+        },
+    )
+    state = PortfolioFeedbackState(buy_frozen={"__portfolio__"})
+    actions = await maybe_auto_unfreeze_portfolio(
+        policy=policy,
+        state=state,
+        audit=FeedbackAuditLog(),
+        cash=5_000.0,
+        portfolio_gross=None,
+    )
+    assert actions == []
+    assert "__portfolio__" in state.buy_frozen
+
+
+@pytest.mark.asyncio
+async def test_maybe_auto_unfreeze_hysteresis_cash_at_reserve() -> None:
+    """N4: caja exactamente en reserva no libera (hace falta ×1.05)."""
+    from bolsa_application.portfolio_auto_feedback import (
+        maybe_auto_unfreeze_portfolio,
+        portfolio_limits_healthy,
+    )
+
+    policy = policy_from_dict(
+        "acc",
+        {
+            "enabled": True,
+            "feedbackMode": "governed",
+            "cashReserveMin": 1_000.0,
+            "portfolioGrossMax": 50_000.0,
+        },
+    )
+    assert (
+        portfolio_limits_healthy(
+            cash=1_000.0,
+            cash_reserve_min=1_000.0,
+            portfolio_gross=10_000.0,
+            portfolio_gross_max=50_000.0,
+            restore_margin=False,
+        )
+        is True
+    )
+    assert (
+        portfolio_limits_healthy(
+            cash=1_000.0,
+            cash_reserve_min=1_000.0,
+            portfolio_gross=10_000.0,
+            portfolio_gross_max=50_000.0,
+            restore_margin=True,
+        )
+        is False
+    )
+    state = PortfolioFeedbackState(buy_frozen={"__portfolio__"})
+    actions = await maybe_auto_unfreeze_portfolio(
+        policy=policy,
+        state=state,
+        audit=FeedbackAuditLog(),
+        cash=1_000.0,
+        portfolio_gross=10_000.0,
+    )
+    assert actions == []
+    assert "__portfolio__" in state.buy_frozen
+
+    state2 = PortfolioFeedbackState(buy_frozen={"__portfolio__"})
+    actions_ok = await maybe_auto_unfreeze_portfolio(
+        policy=policy,
+        state=state2,
+        audit=FeedbackAuditLog(),
+        cash=1_050.0,
+        portfolio_gross=10_000.0,
+    )
+    assert actions_ok and actions_ok[0].applied
+    assert "__portfolio__" not in state2.buy_frozen
+
+
+@pytest.mark.asyncio
+async def test_maybe_auto_unfreeze_hysteresis_gross_at_max() -> None:
+    """N4: gross exactamente en tope no libera (hace falta ≤ tope×0.95)."""
+    from bolsa_application.portfolio_auto_feedback import maybe_auto_unfreeze_portfolio
+
+    policy = policy_from_dict(
+        "acc",
+        {
+            "enabled": True,
+            "feedbackMode": "governed",
+            "cashReserveMin": 1_000.0,
+            "portfolioGrossMax": 10_000.0,
+        },
+    )
+    state = PortfolioFeedbackState(buy_frozen={"__portfolio__"})
+    actions = await maybe_auto_unfreeze_portfolio(
+        policy=policy,
+        state=state,
+        audit=FeedbackAuditLog(),
+        cash=5_000.0,
+        portfolio_gross=10_000.0,
+    )
+    assert actions == []
+    assert "__portfolio__" in state.buy_frozen
+
+    state2 = PortfolioFeedbackState(buy_frozen={"__portfolio__"})
+    actions_ok = await maybe_auto_unfreeze_portfolio(
+        policy=policy,
+        state=state2,
+        audit=FeedbackAuditLog(),
+        cash=5_000.0,
+        portfolio_gross=9_500.0,
+    )
+    assert actions_ok and actions_ok[0].applied
+    assert "__portfolio__" not in state2.buy_frozen
+
+
+def test_feedback_state_assign_from_and_copy() -> None:
+    src = PortfolioFeedbackState(
+        buy_frozen={"__portfolio__"},
+        weights={"st-1": 0.5},
+        pending_relab={"i1"},
+    )
+    dst = PortfolioFeedbackState(buy_frozen={"st-old"})
+    dst.assign_from(src)
+    assert dst.buy_frozen == {"__portfolio__"}
+    assert dst.weights == {"st-1": 0.5}
+    assert dst.pending_relab == {"i1"}
+    cloned = src.copy()
+    cloned.buy_frozen.discard("__portfolio__")
+    assert "__portfolio__" in src.buy_frozen
+
+
 def test_rehydrate_buy_unfreeze_and_dual_version_keys() -> None:
     state = rehydrate_feedback_state(
         [
@@ -375,3 +544,207 @@ def test_snapshot_roundtrip() -> None:
     assert restored.buy_frozen == state.buy_frozen
     assert restored.weights == state.weights
     assert restored.pending_relab == state.pending_relab
+
+
+@pytest.mark.asyncio
+async def test_list_all_feedback_events_paginates_until_exhausted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """N3: bootstrap no se queda en la primera página ASC."""
+    from datetime import UTC, datetime
+
+    from bolsa_application import portfolio_auto_feedback as fb
+
+    pages = [
+        [
+            {
+                "id": "e1",
+                "createdAt": "2026-01-01T10:00:00+00:00",
+                "action": "buy_freeze",
+                "applied": True,
+                "signal": "cash_below_reserve",
+                "instrumentId": "i1",
+                "strategyDefinitionId": None,
+                "payload": {},
+            }
+        ],
+        [
+            {
+                "id": "e2",
+                "createdAt": "2026-01-01T11:00:00+00:00",
+                "action": "buy_unfreeze",
+                "applied": True,
+                "signal": "portfolio_limits_ok",
+                "instrumentId": "__portfolio__",
+                "strategyDefinitionId": None,
+                "payload": {},
+            }
+        ],
+    ]
+    calls: list[dict[str, object]] = []
+
+    async def _fake_page(
+        session: object,
+        *,
+        account_id: str,
+        limit: int = 5_000,
+        after_created_at: object | None = None,
+        after_id: str | None = None,
+    ) -> list[dict[str, object]]:
+        calls.append(
+            {
+                "account_id": account_id,
+                "limit": limit,
+                "after_created_at": after_created_at,
+                "after_id": after_id,
+            }
+        )
+        idx = len(calls) - 1
+        if idx >= len(pages):
+            return []
+        return [dict(row) for row in pages[idx]]
+
+    monkeypatch.setattr(fb, "list_feedback_events_chronological", _fake_page)
+    events = await fb.list_all_feedback_events_chronological(
+        object(), account_id="acc", page_size=1
+    )
+    assert [e["id"] for e in events] == ["e1", "e2"]
+    # Página llena ⇒ sigue; tercera llamada vacía cierra el bucle.
+    assert len(calls) == 3
+    assert calls[1]["after_id"] == "e1"
+    assert calls[1]["after_created_at"] == datetime(2026, 1, 1, 10, tzinfo=UTC)
+    assert calls[2]["after_id"] == "e2"
+    state = rehydrate_feedback_state(events)
+    assert "__portfolio__" not in state.buy_frozen
+
+
+@pytest.mark.asyncio
+async def test_load_feedback_state_snapshot_for_update_flag(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """N2: ``for_update=True`` pide ``with_for_update`` en el SELECT."""
+    from bolsa_application import portfolio_auto_feedback as fb
+
+    recorded: dict[str, object] = {}
+
+    class _Result:
+        def scalar_one_or_none(self) -> None:
+            return None
+
+    class _Session:
+        async def execute(self, stmt: object) -> _Result:
+            recorded["stmt"] = stmt
+            return _Result()
+
+    await fb.load_feedback_state_snapshot(
+        _Session(), account_id="acc", for_update=True
+    )
+    stmt = recorded["stmt"]
+    assert getattr(stmt, "_for_update_arg", None) is not None
+
+    recorded.clear()
+    await fb.load_feedback_state_snapshot(
+        _Session(), account_id="acc", for_update=False
+    )
+    stmt2 = recorded["stmt"]
+    assert getattr(stmt2, "_for_update_arg", None) is None
+
+
+@pytest.mark.asyncio
+async def test_load_feedback_state_for_update_ensures_row_then_locks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """N2: mutación ⇒ ensure fila → FOR UPDATE (aunque la fila no existiera)."""
+    from bolsa_application import portfolio_auto_feedback as fb
+
+    calls: list[str] = []
+
+    async def _ensure(session: object, *, account_id: str) -> None:
+        calls.append(f"ensure:{account_id}")
+
+    class _Row:
+        folded_through_event_id = "e-already"
+        state = {"buyFrozen": ["__portfolio__"], "weights": {}, "pendingRelab": []}
+
+    async def _fetch(
+        session: object, *, account_id: str, for_update: bool = False
+    ) -> _Row:
+        calls.append(f"fetch:for_update={for_update}")
+        assert for_update is True
+        return _Row()
+
+    monkeypatch.setattr(fb, "ensure_feedback_state_row", _ensure)
+    monkeypatch.setattr(fb, "_fetch_feedback_state_row", _fetch)
+
+    state = await fb.load_feedback_state(
+        object(), account_id="acc-1", for_update=True
+    )
+    assert calls == ["ensure:acc-1", "fetch:for_update=True"]
+    assert "__portfolio__" in state.buy_frozen
+
+
+def test_portfolio_limits_healthy_zero_reserve_and_no_gross_cap() -> None:
+    """N4: reserva 0 y sin tope no rompen; margen solo en restore."""
+    from bolsa_application.portfolio_auto_feedback import portfolio_limits_healthy
+
+    assert (
+        portfolio_limits_healthy(
+            cash=0.0,
+            cash_reserve_min=0.0,
+            portfolio_gross=None,
+            portfolio_gross_max=None,
+            restore_margin=False,
+        )
+        is True
+    )
+    assert (
+        portfolio_limits_healthy(
+            cash=0.0,
+            cash_reserve_min=0.0,
+            portfolio_gross=999.0,
+            portfolio_gross_max=None,
+            restore_margin=True,
+        )
+        is True
+    )
+    # Sin margen: cash == reserve OK; con margen (0*1.05=0) también OK.
+    assert (
+        portfolio_limits_healthy(
+            cash=0.0,
+            cash_reserve_min=0.0,
+            portfolio_gross=10.0,
+            portfolio_gross_max=100.0,
+            restore_margin=True,
+        )
+        is True
+    )
+
+
+@pytest.mark.asyncio
+async def test_assign_from_only_after_successful_unfreeze_semantics() -> None:
+    """N5: el estado vivo no se descongela si el trabajo ocurre en una copia."""
+    from bolsa_application.portfolio_auto_feedback import maybe_auto_unfreeze_portfolio
+
+    policy = policy_from_dict(
+        "acc",
+        {
+            "enabled": True,
+            "feedbackMode": "governed",
+            "cashReserveMin": 1_000.0,
+            "portfolioGrossMax": 50_000.0,
+        },
+    )
+    live = PortfolioFeedbackState(buy_frozen={"__portfolio__"})
+    trial = live.copy()
+    actions = await maybe_auto_unfreeze_portfolio(
+        policy=policy,
+        state=trial,
+        audit=FeedbackAuditLog(),
+        cash=5_000.0,
+        portfolio_gross=10_000.0,
+    )
+    assert actions and actions[0].applied
+    assert "__portfolio__" not in trial.buy_frozen
+    assert "__portfolio__" in live.buy_frozen  # sin assign_from tras persist
+    live.assign_from(trial)
+    assert "__portfolio__" not in live.buy_frozen

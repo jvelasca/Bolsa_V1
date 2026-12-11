@@ -1,11 +1,12 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda correctivo feedback H1–H7, 2026-12-11)
+- **Estado:** Accepted (enmienda sello pre-2b N1–N5, 2026-12-11)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
   `2.11.200-beta` / `v2.88.200-beta` (motor consume feedback) ·
-  `2.11.201-beta` / `v2.88.201-beta` (correctivo: unfreeze + identidad + snapshot)
+  `2.11.201-beta` / `v2.88.201-beta` (correctivo: unfreeze + identidad + snapshot) ·
+  `2.11.202-beta` / `v2.88.202-beta` (pre-2b: N1–N5 robustez snapshot/autolift)
 
 ## Contexto
 
@@ -63,6 +64,11 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
    - Productores automáticos (vigilancia / DÍA-D → apply) **diferidos**.
    - Se adelanta respecto al bloque «sizing Fase 1» porque sin consume el
      self-feeding sigue siendo teatro.
+
+3b. **Robustez pre-2b (sello `2.11.202`):** autolift fail-closed si gross no
+    medido; mutaciones bajo `FOR UPDATE` del snapshot; bootstrap paginado;
+    histéresis de liberación (reserva×1,05 / tope×0,95); estado del tick solo
+    tras persist OK.
 
 4. **Autonomía manos libres (objetivo):** con política `enabled`, AUTO armado,
    `PAPER_D_EXECUTE=1` y kill-switch OFF, la APP compra/vende sin Confirm.

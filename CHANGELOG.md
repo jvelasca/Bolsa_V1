@@ -4,6 +4,17 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.202-beta] — **Sello pre-2b: robustez feedback N1–N5 (auditoría 2.11.201)**
+
+**Naturaleza:** cierra hallazgos de robustez del audit tip `2.11.201` antes de
+productores 2b. **N1** autolift fail-closed si `market_value` ausente (gross
+`None`). **N2** `ensure` de fila + mutaciones API/worker bajo `SELECT … FOR UPDATE` del
+snapshot `071` (bootstrap bajo lock). **N3** bootstrap paginado ASC hasta agotar
+eventos. **N4** histéresis de liberación (caja ≥ reserva×1,05; gross ≤
+tope×0,95). **N5** el tick solo descongela en memoria tras commit OK (+ rollback
+si falla). N6/N7 y productores 2b diferidos.
+Premisas §7.5 · workers OFF. Bump `2.11.201-beta` → `2.11.202-beta`.
+
 ## [2.11.201-beta] — **Correctivo feedback motor (H1–H7 auditoría 2.11.200)**
 
 **Naturaleza:** cierra defectos de diseño del bucle de feedback antes de

@@ -1,4 +1,4 @@
-"""Writer gobernado de realimentación cartera AUTO (sello C + correctivo 2.11.201).
+"""Writer gobernado de realimentación cartera AUTO (sello C + correctivo 2.11.202).
 
 Convierte señales de vigilancia / DÍA-D / self-eval en acciones tipadas y
 auditables. En ``feedbackMode=governed`` aplica un subset fail-closed
@@ -8,6 +8,10 @@ solo registra. Nunca muta LabThresholds globales ni amplía ``buyNotionalMax``.
 ``2.11.201``: descongelado reversible, identidad anclada a
 ``strategy_definition_id`` (OR con ``strategy_version`` / instrumento) y
 snapshot compacto ``071`` para el hot path del worker.
+
+``2.11.202``: autolift fail-closed si gross no medido (N1), snapshot bajo
+``SELECT … FOR UPDATE`` (N2), bootstrap paginado (N3), histéresis de
+liberación 5% (N4).
 """
 
 from __future__ import annotations
@@ -52,6 +56,10 @@ _PORTFOLIO_FREEZE_SIGNALS = frozenset({"cash_below_reserve", "gross_above_max"})
 _PORTFOLIO_UNFREEZE_SIGNALS = frozenset(
     {"cash_restored", "gross_restored", "portfolio_limits_ok"}
 )
+#: Margen de liberación (autolift): evita oscilar en el borde de freeze.
+_RESTORE_CASH_FACTOR = 1.05
+_RESTORE_GROSS_FACTOR = 0.95
+_BOOTSTRAP_PAGE_SIZE = 5_000
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +131,19 @@ class PortfolioFeedbackState:
             "weights": {str(k): float(v) for k, v in self.weights.items()},
             "pendingRelab": sorted(self.pending_relab),
         }
+
+    def assign_from(self, other: PortfolioFeedbackState) -> None:
+        """Copia el contenido de ``other`` in-place (p.ej. tras persist OK)."""
+        self.weights = dict(other.weights)
+        self.buy_frozen = set(other.buy_frozen)
+        self.pending_relab = set(other.pending_relab)
+
+    def copy(self) -> PortfolioFeedbackState:
+        return PortfolioFeedbackState(
+            weights=dict(self.weights),
+            buy_frozen=set(self.buy_frozen),
+            pending_relab=set(self.pending_relab),
+        )
 
     @classmethod
     def from_snapshot(cls, data: dict[str, Any] | None) -> PortfolioFeedbackState:
@@ -455,16 +476,46 @@ async def apply_feedback_signal(
     return [FeedbackAction("noop", False, "unknown_signal", signal.instrument_id, audit_id=aid)]
 
 
+def measure_portfolio_gross(positions: Any) -> float | None:
+    """Suma ``|market_value|``; ``None`` si alguna posición abierta no está valorada.
+
+    Fail-closed para autolift: no tratar MV ausente como 0 (N1).
+    Cartera vacía ⇒ ``0.0``.
+    """
+    items = tuple(positions or ())
+    if not items:
+        return 0.0
+    total = 0.0
+    for pos in items:
+        mv = getattr(pos, "market_value", None)
+        if mv is None:
+            return None
+        try:
+            total += abs(float(mv))
+        except (TypeError, ValueError):
+            return None
+    return total
+
+
 def portfolio_limits_healthy(
     *,
     cash: float,
     cash_reserve_min: float,
     portfolio_gross: float | None,
     portfolio_gross_max: float | None,
+    restore_margin: bool = False,
 ) -> bool:
-    """True si caja ≥ reserva y gross ≤ tope (tope ``None`` = sin tope)."""
+    """True si caja y gross están sanos.
+
+    Con ``restore_margin=True`` (solo autolift) exige caja ≥ reserva×1.05 y
+    gross ≤ tope×0.95 para no oscilar en el borde (N4). Sin margen usa los
+    umbrales de política tal cual (freeze / gates de entrada).
+    """
     try:
-        cash_ok = float(cash) >= float(cash_reserve_min)
+        cash_floor = float(cash_reserve_min)
+        if restore_margin:
+            cash_floor *= _RESTORE_CASH_FACTOR
+        cash_ok = float(cash) >= cash_floor
     except (TypeError, ValueError):
         return False
     if portfolio_gross_max is None:
@@ -472,7 +523,10 @@ def portfolio_limits_healthy(
     if portfolio_gross is None:
         return False
     try:
-        return cash_ok and float(portfolio_gross) <= float(portfolio_gross_max)
+        gross_cap = float(portfolio_gross_max)
+        if restore_margin:
+            gross_cap *= _RESTORE_GROSS_FACTOR
+        return cash_ok and float(portfolio_gross) <= gross_cap
     except (TypeError, ValueError):
         return False
 
@@ -485,7 +539,7 @@ async def maybe_auto_unfreeze_portfolio(
     cash: float,
     portfolio_gross: float | None,
 ) -> list[FeedbackAction]:
-    """Libera ``__portfolio__`` cuando caja y gross están dentro de la política."""
+    """Libera ``__portfolio__`` cuando caja y gross están restaurados (con histéresis)."""
     if _PORTFOLIO_KEY not in state.buy_frozen:
         return []
     if not portfolio_limits_healthy(
@@ -493,6 +547,7 @@ async def maybe_auto_unfreeze_portfolio(
         cash_reserve_min=float(policy.cash_reserve_min or 0.0),
         portfolio_gross=portfolio_gross,
         portfolio_gross_max=policy.portfolio_gross_max,
+        restore_margin=True,
     ):
         return []
     return await apply_feedback_signal(
@@ -607,64 +662,155 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
     return state
 
 
+def _feedback_event_row_to_dict(row: Any) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "accountId": row.account_id,
+        "signal": row.signal,
+        "action": row.action,
+        "applied": bool(row.applied),
+        "reason": row.reason,
+        "instrumentId": row.instrument_id,
+        "strategyDefinitionId": row.strategy_definition_id,
+        "payload": row.payload,
+        "createdAt": row.created_at.isoformat() if row.created_at else None,
+    }
+
+
 async def list_feedback_events_chronological(
-    session: Any, *, account_id: str, limit: int = 5_000
+    session: Any,
+    *,
+    account_id: str,
+    limit: int = 5_000,
+    after_created_at: datetime | None = None,
+    after_id: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Eventos de auditoría en orden ASC (bootstrap de snapshot / auditoría)."""
+    """Eventos de auditoría en orden ASC (una página; keyset opcional)."""
     import sqlalchemy as sa
 
     from bolsa_infrastructure.database.models.tables import PortfolioAutoFeedbackEventRow
 
-    rows = (
-        await session.execute(
-            sa.select(PortfolioAutoFeedbackEventRow)
-            .where(PortfolioAutoFeedbackEventRow.account_id == account_id)
-            .order_by(
-                PortfolioAutoFeedbackEventRow.created_at.asc(),
-                PortfolioAutoFeedbackEventRow.id.asc(),
+    page = max(1, min(int(limit), 20_000))
+    stmt = sa.select(PortfolioAutoFeedbackEventRow).where(
+        PortfolioAutoFeedbackEventRow.account_id == account_id
+    )
+    if after_created_at is not None and after_id is not None:
+        stmt = stmt.where(
+            sa.tuple_(
+                PortfolioAutoFeedbackEventRow.created_at,
+                PortfolioAutoFeedbackEventRow.id,
             )
-            .limit(max(1, min(int(limit), 20_000)))
+            > sa.tuple_(after_created_at, after_id)
         )
-    ).scalars().all()
+    stmt = stmt.order_by(
+        PortfolioAutoFeedbackEventRow.created_at.asc(),
+        PortfolioAutoFeedbackEventRow.id.asc(),
+    ).limit(page)
+    rows = (await session.execute(stmt)).scalars().all()
+    return [_feedback_event_row_to_dict(row) for row in rows]
+
+
+def _parse_feedback_event_created_at(raw: Any) -> datetime | None:
+    if isinstance(raw, datetime):
+        return raw
+    text = str(raw or "").strip()
+    if not text:
+        return None
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+async def list_all_feedback_events_chronological(
+    session: Any,
+    *,
+    account_id: str,
+    page_size: int = _BOOTSTRAP_PAGE_SIZE,
+) -> list[dict[str, Any]]:
+    """Pagina ASC hasta agotar eventos (bootstrap one-shot; N3)."""
     out: list[dict[str, Any]] = []
-    for row in rows:
-        out.append(
-            {
-                "id": row.id,
-                "accountId": row.account_id,
-                "signal": row.signal,
-                "action": row.action,
-                "applied": bool(row.applied),
-                "reason": row.reason,
-                "instrumentId": row.instrument_id,
-                "strategyDefinitionId": row.strategy_definition_id,
-                "payload": row.payload,
-                "createdAt": row.created_at.isoformat() if row.created_at else None,
-            }
+    after_created_at: datetime | None = None
+    after_id: str | None = None
+    size = max(1, min(int(page_size), 20_000))
+    while True:
+        page = await list_feedback_events_chronological(
+            session,
+            account_id=account_id,
+            limit=size,
+            after_created_at=after_created_at,
+            after_id=after_id,
         )
+        if not page:
+            break
+        out.extend(page)
+        if len(page) < size:
+            break
+        last = page[-1]
+        after_created_at = _parse_feedback_event_created_at(last.get("createdAt"))
+        after_id = str(last.get("id") or "") or None
+        if after_created_at is None or after_id is None:
+            break
     return out
 
 
-async def load_feedback_state_snapshot(
-    session: Any, *, account_id: str
-) -> PortfolioFeedbackState | None:
-    """Lee el snapshot compacto ``071``; ``None`` si aún no existe fila."""
+async def _fetch_feedback_state_row(
+    session: Any, *, account_id: str, for_update: bool = False
+) -> Any | None:
+    """Fila ORM del snapshot; opcionalmente bajo ``FOR UPDATE``."""
     import sqlalchemy as sa
 
     from bolsa_infrastructure.database.models.tables import PortfolioAutoFeedbackStateRow
 
-    row = (
-        await session.execute(
-            sa.select(PortfolioAutoFeedbackStateRow).where(
-                PortfolioAutoFeedbackStateRow.account_id == account_id
-            )
-        )
-    ).scalar_one_or_none()
+    stmt = sa.select(PortfolioAutoFeedbackStateRow).where(
+        PortfolioAutoFeedbackStateRow.account_id == account_id
+    )
+    if for_update:
+        stmt = stmt.with_for_update()
+    return (await session.execute(stmt)).scalar_one_or_none()
+
+
+async def load_feedback_state_snapshot(
+    session: Any, *, account_id: str, for_update: bool = False
+) -> PortfolioFeedbackState | None:
+    """Lee el snapshot compacto ``071``; ``None`` si aún no existe fila.
+
+    Con ``for_update=True`` bloquea la fila (``SELECT … FOR UPDATE``, N2).
+    """
+    row = await _fetch_feedback_state_row(
+        session, account_id=account_id, for_update=for_update
+    )
     if row is None:
         return None
     return PortfolioFeedbackState.from_snapshot(
         row.state if isinstance(row.state, dict) else {}
     )
+
+
+async def ensure_feedback_state_row(session: Any, *, account_id: str) -> None:
+    """Garantiza la fila del snapshot (INSERT … ON CONFLICT DO NOTHING).
+
+    Sin esto, ``FOR UPDATE`` sobre cero filas no bloquea y el bootstrap concurrente
+    compite (N2). No sobrescribe un snapshot ya escrito.
+    """
+    from sqlalchemy.dialects.postgresql import insert as pg_insert
+
+    from bolsa_infrastructure.database.models.tables import PortfolioAutoFeedbackStateRow
+
+    empty = PortfolioFeedbackState().to_snapshot()
+    now = datetime.now(UTC)
+    stmt = (
+        pg_insert(PortfolioAutoFeedbackStateRow)
+        .values(
+            account_id=account_id,
+            state=empty,
+            folded_through_event_id=None,
+            updated_at=now,
+            version=1,
+        )
+        .on_conflict_do_nothing(index_elements=[PortfolioAutoFeedbackStateRow.account_id])
+    )
+    await session.execute(stmt)
 
 
 async def upsert_feedback_state_snapshot(
@@ -701,18 +847,65 @@ async def upsert_feedback_state_snapshot(
     await session.execute(stmt)
 
 
-async def load_feedback_state(
-    session: Any, *, account_id: str, limit: int = 5_000
+async def _bootstrap_feedback_state_locked(
+    session: Any,
+    *,
+    account_id: str,
+    limit: int,
 ) -> PortfolioFeedbackState:
-    """Carga el snapshot ``071``; si falta, fold de eventos + backfill del snapshot."""
+    """Fold + upsert asumiendo que la fila del snapshot ya está bloqueada en esta TX."""
+    events = await list_all_feedback_events_chronological(
+        session, account_id=account_id, page_size=limit
+    )
+    state = rehydrate_feedback_state(events)
+    # Cursor vacío ⇒ marca de bootstrap hecho (evita re-fold eterno sin eventos).
+    last_id = str(events[-1]["id"]) if events else ""
+    await upsert_feedback_state_snapshot(
+        session,
+        account_id=account_id,
+        state=state,
+        folded_through_event_id=last_id,
+    )
+    return state
+
+
+async def load_feedback_state(
+    session: Any,
+    *,
+    account_id: str,
+    limit: int = _BOOTSTRAP_PAGE_SIZE,
+    for_update: bool = False,
+) -> PortfolioFeedbackState:
+    """Carga el snapshot ``071``; si falta, fold paginado de eventos + backfill.
+
+    ``for_update=True``: asegura fila → ``FOR UPDATE`` → bootstrap bajo lock (N2).
+    El bloqueo se mantiene hasta ``commit``/``rollback`` de la sesión del caller.
+    ``limit`` se interpreta como tamaño de página del bootstrap (N3).
+    """
+    if for_update:
+        await ensure_feedback_state_row(session, account_id=account_id)
+        row = await _fetch_feedback_state_row(
+            session, account_id=account_id, for_update=True
+        )
+        if row is None:
+            # Defensa: ensure debería haber insertado; no mutar sin lock.
+            return PortfolioFeedbackState()
+        if row.folded_through_event_id is not None:
+            return PortfolioFeedbackState.from_snapshot(
+                row.state if isinstance(row.state, dict) else {}
+            )
+        return await _bootstrap_feedback_state_locked(
+            session, account_id=account_id, limit=limit
+        )
+
     snap = await load_feedback_state_snapshot(session, account_id=account_id)
     if snap is not None:
         return snap
-    events = await list_feedback_events_chronological(
-        session, account_id=account_id, limit=limit
+    events = await list_all_feedback_events_chronological(
+        session, account_id=account_id, page_size=limit
     )
     state = rehydrate_feedback_state(events)
-    last_id = str(events[-1]["id"]) if events else None
+    last_id = str(events[-1]["id"]) if events else ""
     await upsert_feedback_state_snapshot(
         session,
         account_id=account_id,

@@ -168,7 +168,8 @@ async def apply_portfolio_auto_feedback(
     audit = FeedbackAuditLog()
     mutator = InMemoryMandateMutator()
     # Siempre desde BD (snapshot); sin caché de proceso (H6).
-    state = await load_feedback_state(session, account_id=account)
+    # N2: bloquear la fila del snapshot durante load→mutate→persist.
+    state = await load_feedback_state(session, account_id=account, for_update=True)
     actions = await apply_feedback_signal(
         policy=policy,
         signal=signal,
