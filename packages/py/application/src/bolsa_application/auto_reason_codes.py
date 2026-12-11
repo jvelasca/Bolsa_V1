@@ -172,6 +172,13 @@ ATR_SOURCES: frozenset[str] = frozenset(
 #: ``THESIS_INVALIDATION`` -> ``thesis_exit``. La traducción es por motivo DECISORIO, así
 #: que un stop-out (``STRUCTURAL_STOP``) NO se disfraza de salida por tesis. Un motivo no
 #: catalogado se declara en minúsculas tal cual: nunca se inventa una etiqueta.
+#: Fase 0 cartera AUTO — política servidor deshabilitada: no hay nuevas entradas BUY.
+PORTFOLIO_AUTO_POLICY_DISABLED = "portfolio_auto_policy_disabled"
+#: Política ilegible / store fallido: fail-closed, no se abren entradas.
+PORTFOLIO_AUTO_POLICY_UNAVAILABLE = "portfolio_auto_policy_unavailable"
+#: Preferencia de diversificación: se prioriza un nombre nuevo frente a aumentar uno abierto.
+DIVERSIFY_PREFER_NEW_NAME = "diversify_prefer_new_name"
+
 DAY_EXIT_REASON_UNDECLARED = "undeclared"
 _DAY_EXIT_REASON_BY_PRIMARY: dict[str, str] = {
     "TIME_STOP": TIME_EXIT,
@@ -400,6 +407,7 @@ __all__ = [
     "ATR_SOURCE_REAL",
     "DAY_EXIT_REASON_UNDECLARED",
     "DAY_EXIT_REASONS",
+    "DIVERSIFY_PREFER_NEW_NAME",
     "EXIT_NOT_EMITTED",
     "EXIT_PERMISSION",
     "EXIT_QTY_OVER_POSITION",
@@ -438,6 +446,8 @@ __all__ = [
     "POSITION_ROW_UNRECONCILED",
     "POSITION_SKIP_REASONS",
     "POSITION_UNMANAGED",
+    "PORTFOLIO_AUTO_POLICY_DISABLED",
+    "PORTFOLIO_AUTO_POLICY_UNAVAILABLE",
     "PROPOSAL_PRICE_INVALID",
     "ENTRY_GAP_EXCEEDED",
     "PROTECTION_MISSING",

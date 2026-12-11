@@ -378,7 +378,7 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
 | Decisión | Contenido | Ancla |
 | --- | --- | --- |
 | Dinero | Sigue siendo **solo ledger virtual / PAPER** (`DINERO VIRTUAL`) | §7.1 · [ADR-054](./adr/054-portfolio-auto-self-feeding.md) |
-| Autonomía cartera | Política servidor + auto-adopt/rotate + feedback gobernado; **workers AUTO OFF** por defecto; sin broker real | ADR-054 · sellos `2.11.195`–`197` / `v2.88.197-beta` |
+| Autonomía cartera | Política servidor + auto-adopt/rotate + feedback gobernado; **workers AUTO OFF** por defecto; sin broker real. Desde `2.11.199` el motor **lee** la política (`enabled` + bandas €) | ADR-054 · sellos `2.11.195`–`197` / wire `2.11.199` |
 | Contraste DÍA-D walker | **Realidad C:** planificado vs **mercado** (OHLCV/B&H) **y** **libro AUTO** (histórico vs contrafactual desde T0) | [ADR-055](./adr/055-dia-d-walk-calendario-realidad-c.md) · `2.11.198` |
 | Walker | Calendario T0→D0,D1,… read-only; **no** escribe BD; **no** encola workers; hueco ≠ 0 | Monitor AUTO `mode=walk` · `/api/auto/dia-d-walk*` |
 | FeedbackMode | `off` / `advisory` / `governed`; el walker es **advisory** (medición), no escritor | ADR-054 · ADR-055 |

@@ -47,6 +47,37 @@ from bolsa_domain.entities.investor_profile import InvestorProfileRecord
 from bolsa_domain.numeric import finite_positive
 
 
+#: Salidas que NO deben bloquearse por ``sell_notional_min`` (protección / cierre forzado).
+_SELL_NOTIONAL_MIN_EXEMPT: frozenset[str] = frozenset(
+    {
+        "stop",
+        "structural_stop",
+        "protection",
+        "protect",
+        "trail",
+        "trailing",
+        "thesis_exit",
+        "thesis",
+        "forced_exit",
+        "full_close",
+        "lifecycle_exit",
+        "time_exit",
+        "day_exit",
+        "kill",
+        "hard_kill",
+    }
+)
+
+
+def _sell_notional_min_exempt(signal_kind: str) -> bool:
+    """``True`` si la venta es de protección/cierre forzado (exenta del suelo €)."""
+    key = str(signal_kind or "").strip().lower().replace("-", "_").replace(" ", "_")
+    if key in _SELL_NOTIONAL_MIN_EXEMPT:
+        return True
+    # Prefijos frecuentes: ``stop_loss``, ``protection_exit``, …
+    return any(key.startswith(f"{token}_") for token in _SELL_NOTIONAL_MIN_EXEMPT)
+
+
 class InstrumentSectorLookup(Protocol):
     """Puerto mínimo para resolver ``instruments.sector`` (H1)."""
 
@@ -252,7 +283,13 @@ async def opening_decision(
             if buy_max > 0 and notional > buy_max + 1e-9:
                 return _deny(f"portfolio_auto_policy:buy_notional_max:{notional}>{buy_max}")
         sell_min = float(getattr(auto_policy, "sell_notional_min", 0) or 0)
-        if trade_type.lower() == "sell" and sell_min > 0:
+        # G1 / Fase 0: el suelo de venta NO aplica a salidas de protección / cierre forzado
+        # (stop, trail, tesis, lifecycle…). Solo acota ventas discrecionales.
+        if (
+            trade_type.lower() == "sell"
+            and sell_min > 0
+            and not _sell_notional_min_exempt(signal_kind)
+        ):
             notional = float(quantity) * float(price)
             if notional + 1e-9 < sell_min:
                 return _deny(f"portfolio_auto_policy:sell_notional_min:{notional}<{sell_min}")

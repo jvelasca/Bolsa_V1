@@ -582,6 +582,9 @@ class AutoSimulationWorker(
         # Inyectable para que un test/evidencia fije la marca del día de forma determinista;
         # en producción cada worker lleva el suyo (una serie por proceso de la misma cuenta).
         equity_marks: EquityMarkBook | None = None,
+        # Fase 0 · ADR-054: política de cartera AUTO por cuenta. Con store, el tick
+        # dimensiona/vetas según ``enabled`` + bandas €. Sin store (hermético) Δ = 0.
+        portfolio_auto_policy_store: Any = None,
     ) -> None:
         self._decider = decider
         self._exec_store = exec_store
@@ -594,6 +597,8 @@ class AutoSimulationWorker(
         self._clock = clock if clock is not None else default_clock
         self._engine_id = engine_id
         self._account_id = account_id
+        # Fase 0 · ADR-054: store de política de cartera (opcional; hermético = None).
+        self._portfolio_auto_policy_store = portfolio_auto_policy_store
         # V2.23/A9 (Bloque 3, kill fail-closed): fuente del kill switch inyectable.
         # Por defecto comparte el gate fail-closed de ``paper_auto_engine_worker``
         # (si NO se puede leer desde ningún origen, bloquea el AUTO). Un test puede
@@ -1392,6 +1397,7 @@ class AutoSimulationWorker(
         # Handoff ESTUDIO → AUTO: las propuestas pendientes de la barra de decisión. Se
         # leen ANTES de construir las señales (la identidad adoptada viaja en la señal).
         await self._v2_load_daily_proposals()
+        portfolio_policy, policy_load_failed = await self._v2_load_portfolio_policy()
         plan = plan_v2_tick(
             snapshot=snapshot,
             signals=self._v2_signals(packages),
@@ -1408,6 +1414,8 @@ class AutoSimulationWorker(
             # Handoff: ``instrumento → propuesta validada``. Sin propuestas es ``None`` y
             # el tick es byte-idéntico al histórico.
             daily_proposals=self._v2_tick_proposals or None,
+            portfolio_policy=portfolio_policy,
+            portfolio_policy_load_failed=policy_load_failed,
         )
         # AUTO-1b: el compromiso se hace DURABLE antes de emitir la orden. Sin persistir
         # no hay aprobación que emitir (fail-closed, ver ``_v2_persist_tick_reservations``).
@@ -1454,6 +1462,25 @@ class AutoSimulationWorker(
             plan, regime=regime, evidenced_symbols=frozenset(evidence_lookup or {})
         )
         return plan
+
+    async def _v2_load_portfolio_policy(self) -> tuple[Any | None, bool]:
+        """Carga ``PortfolioAutoPolicy`` de la cuenta activa.
+
+        Devuelve ``(policy, load_failed)``. Sin store (camino hermético) ⇒
+        ``(None, False)`` y el tick sigue con tunables de entorno (Δ = 0). Un fallo
+        de lectura ⇒ ``load_failed=True`` y el plan veta nuevas entradas.
+        """
+        store = self._portfolio_auto_policy_store
+        if store is None or not self._account_id:
+            return None, False
+        try:
+            return await store.load(self._account_id), False
+        except Exception:  # noqa: BLE001 — fail-closed: no abrir con política ilegible
+            logger.exception(
+                "auto_sim portfolio_auto_policy load failed account=%s",
+                self._account_id,
+            )
+            return None, True
 
     async def _v2_load_daily_proposals(self) -> None:
         """Carga las propuestas del parte adoptables para la barra de decisión.
@@ -2529,6 +2556,8 @@ class AutoSimulationWorker(
         # Handoff durable ESTUDIO → AUTO (migración 058), atado a la MISMA sesión del tick.
         daily_proposal_source: (Callable[[str, str, Sequence[str]], Awaitable[Any]] | None) = None,
         daily_proposal_sink: Callable[[list[dict[str, Any]]], Awaitable[Any]] | None = None,
+        # Fase 0 · ADR-054: política de cartera AUTO (misma sesión del tick).
+        portfolio_auto_policy_store: Any = None,
         # P7/P8 (auditoría .183): el ciclo RECLAMADO antes de ejecutar y el lease con el
         # que se conduce. Sin ellos el turno se matricula como siempre (hermético/tests).
         cycle_claim: AutoEngineCycleClaim | None = None,
@@ -2578,6 +2607,7 @@ class AutoSimulationWorker(
         prev_adaptive_gate_store = self._adaptive_gate_store
         prev_daily_proposal_source = self._daily_proposal_source
         prev_daily_proposal_sink = self._daily_proposal_sink
+        prev_portfolio_policy_store = self._portfolio_auto_policy_store
         # W2 · Fase A: el seam de la barra queda ENCENDIDO todo el turno durable y se
         # restaura al salir, para que el camino hermético (``auto_turn`` directo) siga
         # midiendo el plan completo aunque comparta instancia con el camino real.
@@ -2590,6 +2620,8 @@ class AutoSimulationWorker(
             self._account_id = account_id
             self._context_store = context_store if context_store is not None else prev_ctx
             self._position_store = position_store if position_store is not None else prev_pos
+            if portfolio_auto_policy_store is not None:
+                self._portfolio_auto_policy_store = portfolio_auto_policy_store
             self._canonical_positions_reader = (
                 canonical_positions_reader if canonical_positions_reader is not None else prev_canon
             )
@@ -2819,5 +2851,6 @@ class AutoSimulationWorker(
             self._adaptive_gate_store = prev_adaptive_gate_store
             self._daily_proposal_source = prev_daily_proposal_source
             self._daily_proposal_sink = prev_daily_proposal_sink
+            self._portfolio_auto_policy_store = prev_portfolio_policy_store
             self._v2_bar_short_circuit = prev_bar_short_circuit
 

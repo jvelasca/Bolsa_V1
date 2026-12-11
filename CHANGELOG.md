@@ -4,6 +4,14 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.199-beta] — **Fase 0: PortfolioAutoPolicy cableada al motor AUTO (ADR-054)**
+
+**Naturaleza:** cierra el hueco B1/B2/G1 de la auditoría tip `2.11.198`: el worker
+pasa la política a `plan_v2_tick`; con `enabled=true` el sizing usa
+`decision_config_with_portfolio_policy` (clip EUR); con `enabled=false` veta BUY;
+`sell_notional_min` exime protección/cierre; `min_names_target` es preferencia de
+ranking. Premisas §7.5 · workers OFF. Bump `2.11.198-beta` → `2.11.199-beta`.
+
 ## [2.11.198-beta] — **DÍA-D walker calendario T0→Di (realidad C: mercado + libro AUTO)**
 
 **Naturaleza:** walker temporal read-only anclado en T0 con paso a paso D0,D1,… Contraste

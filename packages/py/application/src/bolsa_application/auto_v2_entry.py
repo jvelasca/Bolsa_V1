@@ -104,10 +104,13 @@ from bolsa_application.auto_reason_codes import (
     ACTIVE_HOLD_REASONS,
     ACTIVE_STRATEGY_HOLD_EVENT,
     ADAPTIVE_STRATEGY_PAUSED,
+    DIVERSIFY_PREFER_NEW_NAME,
     ENTRY_GAP_EXCEEDED,
     OPPORTUNITY_EXPIRED,
     OPPORTUNITY_REJECTED,
     OPPORTUNITY_TRADED,
+    PORTFOLIO_AUTO_POLICY_DISABLED,
+    PORTFOLIO_AUTO_POLICY_UNAVAILABLE,
     PROPOSAL_PRICE_INVALID,
     RESERVATION_FAILED,
 )
@@ -1182,6 +1185,50 @@ def entry_direction(signal: V2Signal) -> Literal["long", "short"] | None:
     return _ENTRY_DIRECTION if action == "BUY" else None
 
 
+def _decision_config_for_tick(
+    cfg: V2Tunables,
+    *,
+    portfolio_policy: Any | None,
+    governor: Any | None = None,
+) -> PortfolioDecisionConfig:
+    """Config del motor: política servidor si ``enabled``; si no, tunables de entorno."""
+    if portfolio_policy is not None and bool(getattr(portfolio_policy, "enabled", False)):
+        return cfg.decision_config_with_portfolio_policy(
+            portfolio_policy, governor=governor
+        )
+    return cfg.decision_config(governor=governor)
+
+
+def _open_instrument_ids(snapshot: Any) -> set[str]:
+    """Instrumentos con posición abierta en la foto (ids normalizados a str)."""
+    out: set[str] = set()
+    for pos in getattr(snapshot, "positions", ()) or ():
+        iid = getattr(pos, "instrument_id", None) or getattr(pos, "symbol", None)
+        if iid:
+            out.add(str(iid))
+    return out
+
+
+def _prefer_new_names_for_diversify(
+    ranked: Sequence[Any],
+    *,
+    open_ids: set[str],
+    min_names_target: int,
+) -> tuple[tuple[Any, ...], bool]:
+    """Si hay menos nombres abiertos que el objetivo, prioriza candidatos nuevos.
+
+    Preferencia estable (no veto): el orden relativo entre nuevos y entre abiertos
+    se conserva; solo se adelantan los nuevos. Devuelve ``(ranked, applied)``.
+    """
+    if min_names_target <= 0 or len(open_ids) >= min_names_target:
+        return tuple(ranked), False
+    new_first = [s for s in ranked if str(getattr(s, "instrument_id", "")) not in open_ids]
+    already = [s for s in ranked if str(getattr(s, "instrument_id", "")) in open_ids]
+    if not new_first or not already:
+        return tuple(ranked), False
+    return tuple(new_first + already), True
+
+
 def _optimizer_candidate(
     signal: V2Signal,
     *,
@@ -1189,6 +1236,7 @@ def _optimizer_candidate(
     cfg: V2Tunables,
     regime: str | None,
     key: str | None = None,
+    portfolio_policy: Any | None = None,
 ) -> OptimizerCandidate:
     """Candidata del optimizador para UNA señal, con la foto de sizing del motor.
 
@@ -1218,7 +1266,7 @@ def _optimizer_candidate(
         snapshot=snapshot,
         regime=regime,
         trade_context=signal_ctx,
-        config=cfg.decision_config(),
+        config=_decision_config_for_tick(cfg, portfolio_policy=portfolio_policy),
         as_of="",
     )
     allocation = probe.allocation or {}
@@ -1282,6 +1330,7 @@ def _optimize_candidate_set(
     cfg: V2Tunables,
     regime_for: Callable[[str], str],
     governor_blocks_new_risk: bool,
+    portfolio_policy: Any | None = None,
 ) -> tuple[OptimizerDecision, tuple[OptimizerCandidate, ...]]:
     """Corre el optimizador sobre el conjunto candidato (el TOP N del ranking).
 
@@ -1312,6 +1361,7 @@ def _optimize_candidate_set(
             key=candidate_key(
                 signal, allow_distinct_strategies=cfg.allow_distinct_strategies
             ),
+            portfolio_policy=portfolio_policy,
         )
         for signal in ordered
     ]
@@ -1332,6 +1382,8 @@ def plan_v2_tick(
     adaptive: AdaptivePlan | None = None,
     evidence: Mapping[str, Mapping[str, float | None]] | None = None,
     daily_proposals: Mapping[str, Mapping[str, Any]] | None = None,
+    portfolio_policy: Any | None = None,
+    portfolio_policy_load_failed: bool = False,
 ) -> V2TickPlan:
     """Planifica las entradas del tick: rankeo → decisión → TradePlan → propuesta.
 
@@ -1388,8 +1440,27 @@ def plan_v2_tick(
     La geometría se contrasta con ``V2Signal.execution_price`` cuando el productor lo
     declara (precio de FILL, ``open(B)``) y con ``V2Signal.price`` (decisión) en caso
     contrario: el veto de precio tiene que medir el precio al que se ejecuta la orden.
+
+    ``portfolio_policy`` (Fase 0 · ADR-054): política de cartera por cuenta. Con
+    ``None`` (tests / sin store) el sizing sigue siendo el de entorno (Δ = 0). Con
+    objeto y ``enabled=False`` se vetan nuevas entradas BUY
+    (``portfolio_auto_policy_disabled``). Con ``enabled=True`` el sizing usa
+    ``decision_config_with_portfolio_policy``.
     """
     cfg = tunables if tunables is not None else V2Tunables()
+    policy_enabled = bool(
+        portfolio_policy is not None
+        and getattr(portfolio_policy, "enabled", False)
+        and not portfolio_policy_load_failed
+    )
+    policy_blocks_entries = portfolio_policy_load_failed or (
+        portfolio_policy is not None and not bool(getattr(portfolio_policy, "enabled", False))
+    )
+    policy_block_reason = (
+        PORTFOLIO_AUTO_POLICY_UNAVAILABLE
+        if portfolio_policy_load_failed
+        else PORTFOLIO_AUTO_POLICY_DISABLED
+    )
     # B-5 — los HOLD con motivo de la ACTIVE se declaran APARTE del embudo: no compiten, no
     # se rankean y no consumen presupuesto. Se calculan sobre las señales del tick (incluidas
     # las que no son BUY) antes de que el pipeline filtre las de entrada.
@@ -1542,6 +1613,13 @@ def plan_v2_tick(
         for s in entry_signals
     ]
     ranked = rank_opportunities(scored)
+    diversify_pref_applied = False
+    if policy_enabled:
+        open_ids = _open_instrument_ids(snapshot)
+        min_names = int(getattr(portfolio_policy, "min_names_target", 0) or 0)
+        ranked, diversify_pref_applied = _prefer_new_names_for_diversify(
+            ranked, open_ids=open_ids, min_names_target=min_names
+        )
     top = select_top_opportunities(ranked, top_n=cfg.top_n, require_measured=True)
     score_by_candidate = {s.instrument_id: s for s in top}
 
@@ -1594,7 +1672,7 @@ def plan_v2_tick(
     expected_by_candidate: dict[str, ExpectedValue] = {}
     optimizer_excluded: list[DecisionJournalEntryRecord] = []
     optimizer_opportunities: list[OpportunityRow] = []
-    if cfg.optimizer_enabled and ordered:
+    if cfg.optimizer_enabled and ordered and not policy_blocks_entries:
         optimizer_decision, optimizer_candidates = _optimize_candidate_set(
             ordered,
             snapshot=snapshot,
@@ -1605,6 +1683,7 @@ def plan_v2_tick(
             # candidata del gobernador (EXIT_ONLY, listón de edge) siguen aplicándose
             # íntegros en el bucle de decisión de abajo: el optimizador no los sustituye.
             governor_blocks_new_risk=halted,
+            portfolio_policy=portfolio_policy if policy_enabled else None,
         )
         if optimizer_decision.decided:
             chosen = set(optimizer_decision.selected)
@@ -1715,11 +1794,29 @@ def plan_v2_tick(
         # decisión para que dos workers converjan al mismo ciclo.
         account_id_value = str(getattr(snapshot, "account_id", "") or "")
         cycle_id = auto_cycle_id(account_id=account_id_value, signal=signal)
+        # Fase 0 · ADR-054: política deshabilitada o ilegible ⇒ no hay nuevas entradas.
+        if policy_blocks_entries:
+            detail: dict[str, Any] | None = None
+            if diversify_pref_applied:
+                detail = {"diversifyPreferNewName": True, "code": DIVERSIFY_PREFER_NEW_NAME}
+            rejected = _rejected_signal_entry(
+                signal,
+                policy_block_reason,
+                actor=actor,
+                as_of=as_of,
+                score=entry_score,
+                detail=detail,
+            )
+            journal.append(rejected)
+            continue
         # V2.48/AUTO-8 — Adaptive: la ASIGNACIÓN estrecha el techo de riesgo por
         # estrategia. El multiplicador se aplica SOLO estrechando (``<= 1``) y SOLO sobre
         # el presupuesto por operación; el gobernador, los gates y el sizing siguen
         # intactos. Con el flag OFF ``adaptive`` es ``None`` y el config es el histórico.
-        decision_config = cfg.decision_config(governor=governor)
+        # Fase 0: con política enabled el sizing sale de PortfolioAutoPolicy.
+        decision_config = _decision_config_for_tick(
+            cfg, portfolio_policy=portfolio_policy, governor=governor
+        )
         if adaptive is not None:
             multiplier = adaptive.risk_multiplier_for(str(signal.strategy_version or ""))
             if multiplier < 1.0:

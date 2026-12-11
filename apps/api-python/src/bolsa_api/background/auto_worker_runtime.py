@@ -1497,6 +1497,13 @@ class AutoSimRuntime:
             # durable de «qué 3 oportunidades ha rankeado AUTO y por qué», sobre la MISMA sesión del tick.
             # Cierra el hueco de ``v2.88.82`` (cadena probada pero sin productor cableado).
             top3_opportunity_sink = build_top3_opportunity_sink(session)
+            # Fase 0 · ADR-054: política de cartera AUTO (bandas € / enabled) sobre la
+            # misma sesión del tick. Sin ella el sizing seguiría solo el entorno.
+            from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
+                PostgresPortfolioAutoPolicyStore,
+            )
+
+            portfolio_auto_policy_store = PostgresPortfolioAutoPolicyStore(session)
             # Handoff durable ESTUDIO → AUTO (migración 058): el lector de propuestas
             # pendientes y el sumidero de desenlaces, sobre la MISMA sesión del tick. El
             # productor adopta la identidad del parte y la sella en el ciclo; sin esto la
@@ -1617,6 +1624,7 @@ class AutoSimRuntime:
                 # identidad del plan/ciclo; el desenlace se sella con el ``cycle_id``.
                 daily_proposal_source=_daily_proposal_source,
                 daily_proposal_sink=_daily_proposal_sink,
+                portfolio_auto_policy_store=portfolio_auto_policy_store,
                 atr_source=self._atr_source
                 or _compose_atr_source(
                     session,
