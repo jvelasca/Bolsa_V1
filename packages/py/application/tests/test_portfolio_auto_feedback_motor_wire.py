@@ -150,6 +150,26 @@ def test_plan_v2_tick_feedback_mode_off_ignores_freeze() -> None:
     assert any(d.approved for d in plan.decisions)
 
 
+def test_plan_v2_tick_advisory_honors_portfolio_freeze() -> None:
+    """P1: advisory consume el snapshot (hold manual aplicado fuera del motor)."""
+    state = PortfolioFeedbackState(buy_frozen={"__portfolio__"}, manual_hold=True)
+    plan = plan_v2_tick(
+        snapshot=_snapshot(),
+        signals=[_signal("AAA")],
+        regime="BULL_TREND",
+        portfolio_policy=_enabled_policy(feedback_mode="advisory"),
+        portfolio_feedback=state,
+        tunables=V2Tunables(top_n=5, min_edge=0.1),
+    )
+    assert not any(d.approved for d in plan.decisions)
+    reasons = [
+        code
+        for entry in plan.journal_entries
+        for code in (entry.payload or {}).get("reasonCodes", [])
+    ]
+    assert PORTFOLIO_BUY_FROZEN in reasons
+
+
 def test_plan_v2_tick_freeze_by_definition_id_not_version_alone() -> None:
     """H2: freeze bajo definition_id no coincide con solo strategy_version distinta."""
     state = PortfolioFeedbackState(buy_frozen={"def-uuid"})

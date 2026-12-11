@@ -1,4 +1,4 @@
-﻿"""V2.103 · Re-emisión de los settlements con la política de cuantización del dinero (ADR-051).
+"""V2.103 · Re-emisión de los settlements con la política de cuantización del dinero (ADR-051).
 
 Qué hace
 --------
@@ -56,7 +56,7 @@ _DOTENV = _REPO_ROOT / ".env"
 logger = logging.getLogger("v2_103_reenvio_settlements_politica")
 
 _PHASE = "V2.103 CONTRATO DINERO DEL CICLO"
-_BUMP = "2.11.203-beta"
+_BUMP = "2.11.204-beta"
 
 CLASS_VIGENTE = "vigente"
 CLASS_SOLO_LEGACY = "solo_legacy"

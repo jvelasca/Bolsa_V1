@@ -953,6 +953,83 @@ async def test_manual_portfolio_freeze_and_unfreeze() -> None:
     assert state.manual_hold is False
 
 
+@pytest.mark.asyncio
+async def test_manual_portfolio_freeze_applies_in_advisory() -> None:
+    """P1: hold manual muta snapshot en advisory; auto-unfreeze no libera."""
+    policy = policy_from_dict(
+        "acc",
+        {"enabled": True, "feedbackMode": "advisory"},
+    )
+    state = PortfolioFeedbackState()
+    freeze = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(
+            kind="manual_portfolio_freeze", instrument_id="__portfolio__"
+        ),
+        state=state,
+        audit=FeedbackAuditLog(),
+    )
+    assert freeze[0].applied is True
+    assert freeze[0].kind == "buy_freeze"
+    assert "__portfolio__" in state.buy_frozen
+    assert state.manual_hold is True
+
+    auto = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(kind="cash_restored", instrument_id="__portfolio__"),
+        state=state,
+        audit=FeedbackAuditLog(),
+    )
+    assert auto[0].kind == "noop"
+    assert auto[0].reason == "manual_hold"
+    assert "__portfolio__" in state.buy_frozen
+    assert state.manual_hold is True
+
+    unfreeze = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(
+            kind="manual_portfolio_unfreeze", instrument_id="__portfolio__"
+        ),
+        state=state,
+        audit=FeedbackAuditLog(),
+    )
+    assert unfreeze[0].applied is True
+    assert unfreeze[0].kind == "buy_unfreeze"
+    assert "__portfolio__" not in state.buy_frozen
+    assert state.manual_hold is False
+
+
+@pytest.mark.asyncio
+async def test_manual_portfolio_freeze_ignored_when_feedback_off() -> None:
+    """P1: en off el freeze manual es noop con razón explícita."""
+    policy = policy_from_dict("acc", {"enabled": True, "feedbackMode": "off"})
+    state = PortfolioFeedbackState()
+    freeze = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(
+            kind="manual_portfolio_freeze", instrument_id="__portfolio__"
+        ),
+        state=state,
+        audit=FeedbackAuditLog(),
+    )
+    assert freeze[0].kind == "noop"
+    assert freeze[0].applied is False
+    assert freeze[0].reason == "manual_ignored_feedback_off"
+    assert "__portfolio__" not in state.buy_frozen
+    assert state.manual_hold is False
+
+    unfreeze = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(
+            kind="manual_portfolio_unfreeze", instrument_id="__portfolio__"
+        ),
+        state=state,
+        audit=FeedbackAuditLog(),
+    )
+    assert unfreeze[0].reason == "manual_ignored_feedback_off"
+    assert unfreeze[0].applied is False
+
+
 def test_rehydrate_manual_hold_sticky() -> None:
     """M3: fold respeta hold; portfolio_limits_ok no libera con hold activo."""
     state = rehydrate_feedback_state(

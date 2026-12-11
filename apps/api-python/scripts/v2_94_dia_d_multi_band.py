@@ -1,4 +1,4 @@
-﻿"""V2.94 · DÍA-D AUTO — DE PUNTO A BANDA: la incertidumbre del SORTEO del venue (read-only).
+"""V2.94 · DÍA-D AUTO — DE PUNTO A BANDA: la incertidumbre del SORTEO del venue (read-only).
 
 Qué es
 ------
@@ -432,7 +432,7 @@ def main(argv: list[str] | None = None) -> int:
         },
         cross_check=cross_check,
         meta={
-                "bump": "2.11.203-beta",
+                "bump": "2.11.204-beta",
             "phase": "V2.94 DIA-D AUTO MULTI BAND",
             "nature": "INVESTIGACION",
             "account": str(args.account_id),

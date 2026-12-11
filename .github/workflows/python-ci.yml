@@ -490,6 +490,7 @@ jobs:
           --ignore=apps/api-python/tests/test_paper_window_certification_pg.py
           --ignore=apps/api-python/tests/test_crash_recovery_day_process_pg.py
           --ignore=apps/api-python/tests/test_concurrent_auto_pg.py
+          --ignore=apps/api-python/tests/test_portfolio_auto_feedback_concurrency_pg.py
           --ignore=apps/api-python/tests/test_auto_v46_hardkill_recovery_pg.py
           --ignore=apps/api-python/tests/test_auto_v46_crash_injection_pg.py
           --ignore=apps/api-python/tests/test_auto_v46_multiprocess_pg.py
@@ -675,6 +676,17 @@ jobs:
           packages/py/application/tests/test_sim_strategy_attribution.py
           packages/py/infrastructure/tests/test_schema_contract.py
           packages/py/infrastructure/tests/test_062_sync_settings_check_pg.py
+          -q
+          --tb=short
+
+      # P4 (2.11.204): concurrencia real del snapshot feedback. LIVE_PG_REQUIRED=1 ⇒
+      # skip = fallo duro (mismo contrato que el job lifecycle-pg del tag).
+      - name: Pytest portfolio feedback concurrency PG (fail if skipped)
+        env:
+          LIVE_PG_REQUIRED: '1'
+        run: >
+          uv run pytest
+          apps/api-python/tests/test_portfolio_auto_feedback_concurrency_pg.py
           -q
           --tb=short
 

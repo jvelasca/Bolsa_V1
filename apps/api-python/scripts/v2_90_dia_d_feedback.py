@@ -1,4 +1,4 @@
-﻿"""V2.90 · DÍA-D AUTO — BARRIDO MULTI-DÍA del bucle de realimentación POR VALOR.
+"""V2.90 · DÍA-D AUTO — BARRIDO MULTI-DÍA del bucle de realimentación POR VALOR.
 
 Qué es
 ------
@@ -429,7 +429,7 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
             errors=errors,
             gate=gate,
             meta={
-                "bump": "2.11.203-beta",
+                "bump": "2.11.204-beta",
                 "phase": "V2.90 DIA-D AUTO FEEDBACK",
                 "nature": "INVESTIGACION",
                 "account": str(args.account_id),

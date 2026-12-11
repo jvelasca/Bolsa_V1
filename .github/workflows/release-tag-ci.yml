@@ -1221,6 +1221,7 @@ jobs:
           --ignore=apps/api-python/tests/chaos/live_a7
           --ignore=apps/api-python/tests/test_e2_v2_14_incident_dedup_pg.py
           --ignore=apps/api-python/tests/test_live_order_recovery_concurrency_pg.py
+          --ignore=apps/api-python/tests/test_portfolio_auto_feedback_concurrency_pg.py
           --ignore=apps/api-python/tests/test_a11_discovery_to_auto_sim_pg.py
           --ignore=apps/api-python/tests/test_auto_v2_durable_pg.py
           --ignore=apps/api-python/tests/test_auto_v2_lifecycle_pg.py
@@ -1703,6 +1704,7 @@ jobs:
           packages/py/application/tests/test_submit_intent_store_pg.py
           apps/api-python/tests/test_e2_v2_14_incident_dedup_pg.py
           apps/api-python/tests/test_live_order_recovery_concurrency_pg.py
+          apps/api-python/tests/test_portfolio_auto_feedback_concurrency_pg.py
           -q
           --tb=short
 

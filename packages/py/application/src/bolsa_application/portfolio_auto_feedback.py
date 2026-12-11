@@ -1,9 +1,12 @@
-"""Writer gobernado de realimentación cartera AUTO (sello C + correctivo 2.11.203).
+"""Writer gobernado de realimentación cartera AUTO (sello C + correctivo 2.11.204).
 
 Convierte señales de vigilancia / DÍA-D / self-eval en acciones tipadas y
 auditables. En ``feedbackMode=governed`` aplica un subset fail-closed
 (re-LAB, rotar mandato, reweight, buy-freeze / buy-unfreeze). En ``advisory``
-solo registra. Nunca muta LabThresholds globales ni amplía ``buyNotionalMax``.
+solo registra las señales automáticas. Excepción (P1): ``manual_portfolio_*``
+muta el snapshot también en ``advisory`` (``applied=True``); en ``off`` se
+rechaza con ``manual_ignored_feedback_off``. Nunca muta LabThresholds globales
+ni amplía ``buyNotionalMax``.
 
 ``2.11.201``: descongelado reversible, identidad anclada a
 ``strategy_definition_id`` (OR con ``strategy_version`` / instrumento) y
@@ -15,6 +18,8 @@ liberación 5% (N4).
 
 ``2.11.203``: bootstrap unlocked sin ``DO UPDATE`` (M1), hold manual sticky
 (M3) que el autolift no libera.
+
+``2.11.204``: hold manual efectivo en ``advisory``; rechazo explícito en ``off``.
 """
 
 from __future__ import annotations
@@ -248,6 +253,74 @@ async def apply_feedback_signal(
 ) -> list[FeedbackAction]:
     """Aplica una señal según ``policy.feedback_mode``. Devuelve acciones emitidas."""
     mode = policy.feedback_mode
+
+    # P1: hold manual aplica en advisory+governed; en off se ignora con razón explícita.
+    if signal.kind == _MANUAL_PORTFOLIO_FREEZE:
+        if mode == "off":
+            aid = _audit(
+                audit,
+                signal=signal,
+                action="noop",
+                applied=False,
+                reason="manual_ignored_feedback_off",
+            )
+            return [
+                FeedbackAction(
+                    "noop",
+                    False,
+                    "manual_ignored_feedback_off",
+                    signal.instrument_id,
+                    audit_id=aid,
+                )
+            ]
+        aid = _audit(
+            audit,
+            signal=signal,
+            action="buy_freeze",
+            applied=True,
+            reason=signal.kind,
+        )
+        state.buy_frozen.add(_PORTFOLIO_KEY)
+        state.manual_hold = True
+        return [
+            FeedbackAction(
+                "buy_freeze", True, signal.kind, signal.instrument_id, audit_id=aid
+            )
+        ]
+
+    if signal.kind == _MANUAL_PORTFOLIO_UNFREEZE:
+        if mode == "off":
+            aid = _audit(
+                audit,
+                signal=signal,
+                action="noop",
+                applied=False,
+                reason="manual_ignored_feedback_off",
+            )
+            return [
+                FeedbackAction(
+                    "noop",
+                    False,
+                    "manual_ignored_feedback_off",
+                    signal.instrument_id,
+                    audit_id=aid,
+                )
+            ]
+        aid = _audit(
+            audit,
+            signal=signal,
+            action="buy_unfreeze",
+            applied=True,
+            reason=signal.kind,
+        )
+        state.manual_hold = False
+        state.buy_frozen.discard(_PORTFOLIO_KEY)
+        return [
+            FeedbackAction(
+                "buy_unfreeze", True, signal.kind, signal.instrument_id, audit_id=aid
+            )
+        ]
+
     if mode == "off":
         aid = _audit(
             audit, signal=signal, action="noop", applied=False, reason="feedback_off"
@@ -469,40 +542,6 @@ async def apply_feedback_signal(
         return [
             FeedbackAction(
                 "buy_freeze", governed, signal.kind, signal.instrument_id, audit_id=aid
-            )
-        ]
-
-    if signal.kind == _MANUAL_PORTFOLIO_FREEZE:
-        aid = _audit(
-            audit,
-            signal=signal,
-            action="buy_freeze",
-            applied=governed,
-            reason=signal.kind,
-        )
-        if governed:
-            state.buy_frozen.add(_PORTFOLIO_KEY)
-            state.manual_hold = True
-        return [
-            FeedbackAction(
-                "buy_freeze", governed, signal.kind, signal.instrument_id, audit_id=aid
-            )
-        ]
-
-    if signal.kind == _MANUAL_PORTFOLIO_UNFREEZE:
-        aid = _audit(
-            audit,
-            signal=signal,
-            action="buy_unfreeze",
-            applied=governed,
-            reason=signal.kind,
-        )
-        if governed:
-            state.manual_hold = False
-            state.buy_frozen.discard(_PORTFOLIO_KEY)
-        return [
-            FeedbackAction(
-                "buy_unfreeze", governed, signal.kind, signal.instrument_id, audit_id=aid
             )
         ]
 

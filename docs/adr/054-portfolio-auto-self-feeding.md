@@ -1,13 +1,14 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda sello pre-2b M1–M4, 2026-12-11)
+- **Estado:** Accepted (enmienda correctivo P1/P4, 2026-12-11)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
   `2.11.200-beta` / `v2.88.200-beta` (motor consume feedback) ·
   `2.11.201-beta` / `v2.88.201-beta` (correctivo: unfreeze + identidad + snapshot) ·
   `2.11.202-beta` / `v2.88.202-beta` (pre-2b: N1–N5 robustez snapshot/autolift) ·
-  `2.11.203-beta` / `v2.88.203-beta` (pre-2b: M1–M4 bootstrap/lock/hold/PG)
+  `2.11.203-beta` / `v2.88.203-beta` (pre-2b: M1–M4 bootstrap/lock/hold/PG) ·
+  `2.11.204-beta` / `v2.88.204-beta` (P1 hold manual en advisory; P4 gate PG)
 
 ## Contexto
 
@@ -77,6 +78,13 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
     (`manual_hold` / señales `manual_portfolio_*`) que el autolift no libera;
     prueba de concurrencia real con dos sesiones Postgres. Revision Alembic
     `071_feedback_state` (≤32 chars).
+
+3d. **Correctivo P1/P4 (sello `2.11.204`):** `manual_portfolio_*` muta el
+    snapshot también en `feedbackMode=advisory` (`applied=True`; el motor
+    veta porque `feedback_active` ya es true). En `off` → `noop` con
+    `manual_ignored_feedback_off` (sin mutación). Señales automáticas siguen
+    el contrato advisory = solo registro. La suite de concurrencia PG se
+    cablea en `lifecycle-pg` con `LIVE_PG_REQUIRED=1` (skip = fallo).
 
 4. **Autonomía manos libres (objetivo):** con política `enabled`, AUTO armado,
    `PAPER_D_EXECUTE=1` y kill-switch OFF, la APP compra/vende sin Confirm.

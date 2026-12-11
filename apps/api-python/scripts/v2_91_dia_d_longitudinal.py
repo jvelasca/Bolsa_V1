@@ -1,4 +1,4 @@
-﻿"""V2.91 · DÍA-D AUTO — ventana LONGITUDINAL OOS sobre el universo point-in-time.
+"""V2.91 · DÍA-D AUTO — ventana LONGITUDINAL OOS sobre el universo point-in-time.
 
 Qué es
 ------
@@ -394,7 +394,7 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
             universe_coverage=universe_coverage,
             probe={**probe, "windowFallback": fallback},
             meta={
-                "bump": "2.11.203-beta",
+                "bump": "2.11.204-beta",
                 "phase": "V2.91 DIA-D AUTO LONGITUDINAL",
                 "nature": "INVESTIGACION",
                 "account": str(args.account_id),

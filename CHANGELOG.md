@@ -4,6 +4,18 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.204-beta] — **Correctivo P1/P4: hold manual en advisory + gate PG**
+
+**Naturaleza:** cierra hallazgos de la auditoría tip `2.11.203` antes de
+productores 2b. **P1** `manual_portfolio_freeze` / `unfreeze` aplican también en
+`feedbackMode=advisory` (`applied=True`, mutan snapshot; el motor veta). En
+`off` se rechazan con `manual_ignored_feedback_off` (sin mutación). Señales
+automáticas sin cambio (advisory = solo registro). **P4**
+`test_portfolio_auto_feedback_concurrency_pg.py` entra en `lifecycle-pg` con
+`LIVE_PG_REQUIRED=1` y queda en `--ignore` del pase offline. P2/P3/N6/N7 y
+productores 2b diferidos. Premisas §7.5 · workers OFF. Bump `2.11.203-beta` →
+`2.11.204-beta`.
+
 ## [2.11.203-beta] — **Sello pre-2b: M1–M4 (bootstrap, lock, hold manual, PG)**
 
 **Naturaleza:** cierra hallazgos de la auditoría tip `2.11.202` antes de

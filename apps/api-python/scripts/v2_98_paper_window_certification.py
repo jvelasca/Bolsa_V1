@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """V2.98 · PAPER WINDOW CERTIFICATION — certificador EJECUTABLE de la ventana PAPER (P3-2/P3-3).
 
 Qué es
@@ -115,7 +115,7 @@ def _build_artifact(
         # El certificador NO promociona la ventana: la corrida real ≥4 días es OPERACIÓN.
         "substitutesRealWindow": False,
         "meta": {
-            "bump": "2.11.203-beta",
+            "bump": "2.11.204-beta",
             "phase": "V2.98 PAPER WINDOW CERTIFICATION",
             "nature": "OPERACION",
             "account": account_id,

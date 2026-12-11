@@ -1,4 +1,4 @@
-﻿"""V2.93 · DÍA-D AUTO — ATRIBUCIÓN MULTIRREGIMEN por año (read-only, sin tocar motor).
+"""V2.93 · DÍA-D AUTO — ATRIBUCIÓN MULTIRREGIMEN por año (read-only, sin tocar motor).
 
 Qué es
 ------
@@ -439,7 +439,7 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
             regime_by_day=regime_all,
             operational_regime_by_day=operational_all,
             meta={
-                "bump": "2.11.203-beta",
+                "bump": "2.11.204-beta",
                 "phase": "V2.93 DIA-D AUTO MULTI ATTRIBUTION",
                 "nature": "INVESTIGACION",
                 "account": str(args.account_id),
