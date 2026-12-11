@@ -965,10 +965,18 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
  */
+/**
+ * RE-ANCLAJE 2026-12-11 — pin del arbol re-anclado a `be3c0ee1`
+ * (`apps` `4c3b4bcbaafca6ee2ab01af7533044d59e986a9d` / `packages` `173b9e031447a6e013d4dc3241720c672b75d906`).
+ * Motivo: sello 2.11.198-beta walker DÍA-D realidad C ADR-055
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
 export const WINDOW_CONFIG = Object.freeze({
-  commit: 'ad88b15c',
-  appsHash: '9d3886e073e6cb24217ef063e22b36a3501cc1c3',
-  packagesHash: '2767dd3904545d77b681b1c621736f1dc6b97978',
+  commit: 'be3c0ee1',
+  appsHash: '4c3b4bcbaafca6ee2ab01af7533044d59e986a9d',
+  packagesHash: '173b9e031447a6e013d4dc3241720c672b75d906',
   account: '1484e253d2d54645945a6b1d7',
   versionA: 'v283-window-a',
   versionB: 'v283-window-b',
