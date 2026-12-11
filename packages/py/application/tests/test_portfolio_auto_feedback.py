@@ -10,7 +10,9 @@ from bolsa_application.portfolio_auto_feedback import (
     FeedbackSignalEvent,
     PortfolioFeedbackState,
     apply_feedback_signal,
+    entry_is_buy_frozen,
     is_buy_frozen,
+    rehydrate_feedback_state,
 )
 from bolsa_application.portfolio_auto_policy import policy_from_dict
 
@@ -113,3 +115,74 @@ async def test_confirmed_below_threshold_noop() -> None:
         audit=FeedbackAuditLog(),
     )
     assert actions[0].kind == "noop"
+
+
+def test_rehydrate_folds_freeze_weights_and_relab() -> None:
+    state = rehydrate_feedback_state(
+        [
+            {
+                "id": "e1",
+                "createdAt": "2026-01-01T10:00:00+00:00",
+                "action": "relab",
+                "applied": True,
+                "signal": "vigilance_degraded",
+                "instrumentId": "i1",
+                "strategyDefinitionId": None,
+                "payload": {},
+            },
+            {
+                "id": "e2",
+                "createdAt": "2026-01-01T11:00:00+00:00",
+                "action": "reweight_down",
+                "applied": True,
+                "signal": "dia_d_refuted",
+                "instrumentId": "i1",
+                "strategyDefinitionId": "st-1",
+                "payload": {"weightMultiplier": 0.85},
+            },
+            {
+                "id": "e3",
+                "createdAt": "2026-01-01T12:00:00+00:00",
+                "action": "buy_freeze",
+                "applied": True,
+                "signal": "self_eval_negative",
+                "instrumentId": "i1",
+                "strategyDefinitionId": "st-1",
+                "payload": {},
+            },
+            {
+                "id": "e4",
+                "createdAt": "2026-01-01T09:00:00+00:00",
+                "action": "buy_freeze",
+                "applied": False,
+                "signal": "self_eval_negative",
+                "instrumentId": "i2",
+                "strategyDefinitionId": "st-skip",
+                "payload": {},
+            },
+            {
+                "id": "e5",
+                "createdAt": "2026-01-01T13:00:00+00:00",
+                "action": "buy_freeze",
+                "applied": True,
+                "signal": "cash_below_reserve",
+                "instrumentId": "i3",
+                "strategyDefinitionId": None,
+                "payload": {},
+            },
+        ]
+    )
+    assert "i1" in state.pending_relab
+    assert state.weight_for("st-1") == pytest.approx(0.85)
+    assert is_buy_frozen(state, "st-1") is True
+    assert is_buy_frozen(state, "st-skip") is True  # portfolio freeze
+    assert entry_is_buy_frozen(state, strategy_id="other", instrument_id="x") is True
+    assert "st-skip" not in state.buy_frozen
+
+
+def test_rehydrate_empty_is_identity() -> None:
+    state = rehydrate_feedback_state([])
+    assert state.weights == {}
+    assert state.buy_frozen == set()
+    assert state.pending_relab == set()
+    assert state.weight_for("any") == 1.0

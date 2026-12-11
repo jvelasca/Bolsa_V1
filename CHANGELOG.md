@@ -4,6 +4,16 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.200-beta] — **Fase 2 slice A: Feedback → motor AUTO (ADR-054)**
+
+**Naturaleza:** cierra el hueco espejo de Fase 0: el estado de realimentación
+(`buy_frozen` / pesos) se **rehidrata** desde `portfolio_auto_feedback_events` y
+`plan_v2_tick` lo consume (veto `portfolio_buy_frozen`, peso escala riesgo/op;
+fallo de carga ⇒ `portfolio_auto_feedback_unavailable`). Worker + API dejan de
+partir de un dict vacío post-restart. UI avisa si `enabled=false`. Sin migración
+(reusa `070`). G1 allowlist y productores automáticos diferidos. Premisas §7.5 ·
+workers OFF. Bump `2.11.199-beta` → `2.11.200-beta`.
+
 ## [2.11.199-beta] — **Fase 0: PortfolioAutoPolicy cableada al motor AUTO (ADR-054)**
 
 **Naturaleza:** cierra el hueco B1/B2/G1 de la auditoría tip `2.11.198`: el worker

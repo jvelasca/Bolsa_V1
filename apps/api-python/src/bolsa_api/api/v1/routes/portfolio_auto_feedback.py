@@ -29,14 +29,16 @@ from bolsa_application.portfolio_auto_feedback import (
     PortfolioFeedbackState,
     apply_feedback_signal,
     list_feedback_events,
+    load_feedback_state,
     persist_feedback_actions,
 )
 from bolsa_application.portfolio_auto_policy import PostgresPortfolioAutoPolicyStore
 
 router = APIRouter()
 
-# Estado de pesos / freeze por proceso (se rehidrata vacío al reiniciar; auditoría sí es durable).
+# Caché por proceso tras rehidratación desde ``portfolio_auto_feedback_events``.
 _FEEDBACK_STATE: dict[str, PortfolioFeedbackState] = {}
+_FEEDBACK_HYDRATED: set[str] = set()
 
 
 class FeedbackEventDto(BaseModel):
@@ -83,10 +85,16 @@ async def _scope(request: Request, account_id: str | None) -> str:
     return str(scope)
 
 
-def _state_for(account_id: str) -> PortfolioFeedbackState:
-    if account_id not in _FEEDBACK_STATE:
-        _FEEDBACK_STATE[account_id] = PortfolioFeedbackState()
-    return _FEEDBACK_STATE[account_id]
+async def _state_for(
+    account_id: str, session: AsyncSession
+) -> PortfolioFeedbackState:
+    """Devuelve el estado en memoria, rehidratado una vez desde eventos durables."""
+    if account_id not in _FEEDBACK_HYDRATED:
+        _FEEDBACK_STATE[account_id] = await load_feedback_state(
+            session, account_id=account_id
+        )
+        _FEEDBACK_HYDRATED.add(account_id)
+    return _FEEDBACK_STATE.setdefault(account_id, PortfolioFeedbackState())
 
 
 @router.get("/portfolio-auto-feedback", response_model=list[FeedbackEventDto])
@@ -136,10 +144,11 @@ async def apply_portfolio_auto_feedback(
     )
     audit = FeedbackAuditLog()
     mutator = InMemoryMandateMutator()
+    state = await _state_for(account, session)
     actions = await apply_feedback_signal(
         policy=policy,
         signal=signal,
-        state=_state_for(account),
+        state=state,
         audit=audit,
         mutator=mutator,
     )
@@ -147,9 +156,9 @@ async def apply_portfolio_auto_feedback(
     await session.commit()
     return {
         "actions": [a.to_dict() for a in actions],
-        "buyFrozen": sorted(_state_for(account).buy_frozen),
-        "pendingRelab": sorted(_state_for(account).pending_relab),
-        "weights": dict(_state_for(account).weights),
+        "buyFrozen": sorted(state.buy_frozen),
+        "pendingRelab": sorted(state.pending_relab),
+        "weights": dict(state.weights),
     }
 
 

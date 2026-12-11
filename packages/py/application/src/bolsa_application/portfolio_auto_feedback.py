@@ -340,6 +340,116 @@ def is_buy_frozen(state: PortfolioFeedbackState, strategy_definition_id: str | N
     return False
 
 
+def entry_is_buy_frozen(
+    state: PortfolioFeedbackState,
+    *,
+    strategy_id: str | None,
+    instrument_id: str | None = None,
+) -> bool:
+    """True si la estrategia o el instrumento (o el portfolio) están congelados."""
+    if is_buy_frozen(state, strategy_id):
+        return True
+    if instrument_id and str(instrument_id).strip() in state.buy_frozen:
+        return True
+    return False
+
+
+def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackState:
+    """Reconstruye pesos / freeze / relab a partir de eventos auditados (orden cronológico).
+
+    Solo aplica filas con ``applied=True``. Las claves de peso/freeze usan
+    ``strategyDefinitionId`` o, en su defecto, ``instrumentId``; las señales de
+    caja/gross congelan ``__portfolio__``.
+    """
+    state = PortfolioFeedbackState()
+    ordered = sorted(
+        events,
+        key=lambda row: (
+            str(row.get("createdAt") or ""),
+            str(row.get("id") or ""),
+        ),
+    )
+    for row in ordered:
+        if not bool(row.get("applied")):
+            continue
+        action = str(row.get("action") or "").strip()
+        signal = str(row.get("signal") or "").strip()
+        instrument_id = str(row.get("instrumentId") or "").strip() or None
+        strategy_id = str(row.get("strategyDefinitionId") or "").strip() or None
+        sid = strategy_id or instrument_id
+        payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
+
+        if action == "buy_freeze":
+            if signal in ("cash_below_reserve", "gross_above_max"):
+                state.buy_frozen.add("__portfolio__")
+            elif sid:
+                state.buy_frozen.add(sid)
+            continue
+
+        if action in ("reweight_down", "reweight_up") and sid:
+            raw = payload.get("weightMultiplier")
+            try:
+                weight = float(raw) if raw is not None else None
+            except (TypeError, ValueError):
+                weight = None
+            if weight is not None and weight == weight and weight > 0:
+                state.weights[sid] = weight
+            continue
+
+        if action == "relab" and instrument_id:
+            state.pending_relab.add(instrument_id)
+
+    return state
+
+
+async def list_feedback_events_chronological(
+    session: Any, *, account_id: str, limit: int = 5_000
+) -> list[dict[str, Any]]:
+    """Eventos de auditoría en orden ASC (para rehidratación determinista)."""
+    import sqlalchemy as sa
+
+    from bolsa_infrastructure.database.models.tables import PortfolioAutoFeedbackEventRow
+
+    rows = (
+        await session.execute(
+            sa.select(PortfolioAutoFeedbackEventRow)
+            .where(PortfolioAutoFeedbackEventRow.account_id == account_id)
+            .order_by(
+                PortfolioAutoFeedbackEventRow.created_at.asc(),
+                PortfolioAutoFeedbackEventRow.id.asc(),
+            )
+            .limit(max(1, min(int(limit), 20_000)))
+        )
+    ).scalars().all()
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        out.append(
+            {
+                "id": row.id,
+                "accountId": row.account_id,
+                "signal": row.signal,
+                "action": row.action,
+                "applied": bool(row.applied),
+                "reason": row.reason,
+                "instrumentId": row.instrument_id,
+                "strategyDefinitionId": row.strategy_definition_id,
+                "payload": row.payload,
+                "createdAt": row.created_at.isoformat() if row.created_at else None,
+            }
+        )
+    return out
+
+
+async def load_feedback_state(
+    session: Any, *, account_id: str, limit: int = 5_000
+) -> PortfolioFeedbackState:
+    """Carga eventos ASC y rehidrata el estado consumible por el motor."""
+    events = await list_feedback_events_chronological(
+        session, account_id=account_id, limit=limit
+    )
+    return rehydrate_feedback_state(events)
+
+
 async def persist_feedback_actions(
     session: Any,
     *,

@@ -109,8 +109,10 @@ from bolsa_application.auto_reason_codes import (
     OPPORTUNITY_EXPIRED,
     OPPORTUNITY_REJECTED,
     OPPORTUNITY_TRADED,
+    PORTFOLIO_AUTO_FEEDBACK_UNAVAILABLE,
     PORTFOLIO_AUTO_POLICY_DISABLED,
     PORTFOLIO_AUTO_POLICY_UNAVAILABLE,
+    PORTFOLIO_BUY_FROZEN,
     PROPOSAL_PRICE_INVALID,
     RESERVATION_FAILED,
 )
@@ -131,6 +133,7 @@ from bolsa_application.estudio_daily_proposals import (
     proposal_price_conflict,
 )
 from bolsa_application.flags import env_finite_float, env_flag
+from bolsa_application.portfolio_auto_feedback import entry_is_buy_frozen
 from bolsa_application.portfolio_decision_engine import (
     DecisionReasonCode,
     PortfolioDecision,
@@ -1384,6 +1387,8 @@ def plan_v2_tick(
     daily_proposals: Mapping[str, Mapping[str, Any]] | None = None,
     portfolio_policy: Any | None = None,
     portfolio_policy_load_failed: bool = False,
+    portfolio_feedback: Any | None = None,
+    portfolio_feedback_load_failed: bool = False,
 ) -> V2TickPlan:
     """Planifica las entradas del tick: rankeo → decisión → TradePlan → propuesta.
 
@@ -1446,6 +1451,12 @@ def plan_v2_tick(
     objeto y ``enabled=False`` se vetan nuevas entradas BUY
     (``portfolio_auto_policy_disabled``). Con ``enabled=True`` el sizing usa
     ``decision_config_with_portfolio_policy``.
+
+    ``portfolio_feedback`` (Fase 2 slice A · ADR-054): estado rehidratado del bucle
+    (``buy_frozen`` / pesos). Con ``None`` o ``feedbackMode=off`` el tick es idéntico
+    a Fase 0. Con estado activo, un freeze veta BUY (``portfolio_buy_frozen``) y el
+    peso escala el techo de riesgo por operación. Fallo de carga ⇒ fail-closed
+    (``portfolio_auto_feedback_unavailable``).
     """
     cfg = tunables if tunables is not None else V2Tunables()
     policy_enabled = bool(
@@ -1461,6 +1472,13 @@ def plan_v2_tick(
         if portfolio_policy_load_failed
         else PORTFOLIO_AUTO_POLICY_DISABLED
     )
+    feedback_mode = str(getattr(portfolio_policy, "feedback_mode", "governed") or "governed")
+    feedback_active = bool(
+        portfolio_feedback is not None
+        and not portfolio_feedback_load_failed
+        and feedback_mode != "off"
+    )
+    feedback_blocks_entries = bool(portfolio_feedback_load_failed)
     # B-5 — los HOLD con motivo de la ACTIVE se declaran APARTE del embudo: no compiten, no
     # se rankean y no consumen presupuesto. Se calculan sobre las señales del tick (incluidas
     # las que no son BUY) antes de que el pipeline filtre las de entrada.
@@ -1672,7 +1690,12 @@ def plan_v2_tick(
     expected_by_candidate: dict[str, ExpectedValue] = {}
     optimizer_excluded: list[DecisionJournalEntryRecord] = []
     optimizer_opportunities: list[OpportunityRow] = []
-    if cfg.optimizer_enabled and ordered and not policy_blocks_entries:
+    if (
+        cfg.optimizer_enabled
+        and ordered
+        and not policy_blocks_entries
+        and not feedback_blocks_entries
+    ):
         optimizer_decision, optimizer_candidates = _optimize_candidate_set(
             ordered,
             snapshot=snapshot,
@@ -1809,6 +1832,34 @@ def plan_v2_tick(
             )
             journal.append(rejected)
             continue
+        # Fase 2 slice A: feedback ilegible ⇒ fail-closed (no BUY).
+        if feedback_blocks_entries:
+            journal.append(
+                _rejected_signal_entry(
+                    signal,
+                    PORTFOLIO_AUTO_FEEDBACK_UNAVAILABLE,
+                    actor=actor,
+                    as_of=as_of,
+                    score=entry_score,
+                )
+            )
+            continue
+        strategy_key = str(signal.strategy_version or "").strip() or None
+        if feedback_active and entry_is_buy_frozen(
+            portfolio_feedback,
+            strategy_id=strategy_key,
+            instrument_id=signal.instrument_id,
+        ):
+            journal.append(
+                _rejected_signal_entry(
+                    signal,
+                    PORTFOLIO_BUY_FROZEN,
+                    actor=actor,
+                    as_of=as_of,
+                    score=entry_score,
+                )
+            )
+            continue
         # V2.48/AUTO-8 — Adaptive: la ASIGNACIÓN estrecha el techo de riesgo por
         # estrategia. El multiplicador se aplica SOLO estrechando (``<= 1``) y SOLO sobre
         # el presupuesto por operación; el gobernador, los gates y el sizing siguen
@@ -1822,6 +1873,13 @@ def plan_v2_tick(
             if multiplier < 1.0:
                 decision_config = replace(
                     decision_config, adaptive_risk_multiplier=multiplier
+                )
+        if feedback_active:
+            weight_key = strategy_key or str(signal.instrument_id)
+            weight = float(portfolio_feedback.weight_for(weight_key))
+            if abs(weight - 1.0) > 1e-12:
+                decision_config = replace(
+                    decision_config, feedback_weight_multiplier=weight
                 )
         # Handoff ESTUDIO → AUTO: la propuesta del parte manda en la IDENTIDAD del plan y
         # en la geometría publicada. Sin propuesta el camino es el histórico (Δ = 0).

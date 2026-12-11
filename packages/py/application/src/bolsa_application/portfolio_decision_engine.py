@@ -238,6 +238,10 @@ class PortfolioDecisionConfig:
     # ``max_risk_per_trade_pct`` del allocator: Adaptive recomienda un presupuesto menor,
     # nunca mayor; capital, buying power, stop y coste siguen igual.
     adaptive_risk_multiplier: float | None = None
+    # Fase 2 slice A · ADR-054 — peso del bucle de realimentación sobre el techo de riesgo
+    # por operación (``None`` = 1.0). Rango tipico ``[0.25, 1.5]``; el clip EUR de la
+    # política (``buy_notional_max``) sigue aplicando después.
+    feedback_weight_multiplier: float | None = None
     # Corte OPT-IN de drawdown PICO-VALLE de la cuenta (%). ``None`` = sin corte (default
     # byte-idéntico). La medición viaja en ``snapshot.max_drawdown_pct``; con el límite
     # activo y la medición ausente, se veta la apertura: "no medido" no es "sin caída".
@@ -654,6 +658,22 @@ def decide_portfolio(
                 allocator_config,
                 max_risk_per_trade_pct=(
                     base_pct * multiplier if base_pct is not None else None
+                ),
+            )
+    # Fase 2 slice A — peso de feedback escala el techo de riesgo (puede subir o bajar);
+    # bandas EUR de la política recortan después.
+    if cfg.feedback_weight_multiplier is not None:
+        weight = cfg.feedback_weight_multiplier
+        if (
+            weight == weight
+            and weight not in (float("inf"), float("-inf"))
+            and weight > 0.0
+        ):
+            base_pct = allocator_config.max_risk_per_trade_pct
+            allocator_config = replace(
+                allocator_config,
+                max_risk_per_trade_pct=(
+                    base_pct * weight if base_pct is not None else None
                 ),
             )
     allocation = compute_allocation(

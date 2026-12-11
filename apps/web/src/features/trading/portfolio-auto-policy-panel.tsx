@@ -124,6 +124,16 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
         )}
       </label>
 
+      {!policy.enabled ? (
+        <p
+          className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs text-amber-900 dark:text-amber-100"
+          data-testid="portfolio-auto-policy-disabled-banner"
+          role="status"
+        >
+          AUTO sin política activa: no abrirá compras.
+        </p>
+      ) : null}
+
       <div
         className={cn("grid gap-1.5", compact ? "grid-cols-1" : "grid-cols-2")}
       >

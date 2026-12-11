@@ -178,6 +178,10 @@ PORTFOLIO_AUTO_POLICY_DISABLED = "portfolio_auto_policy_disabled"
 PORTFOLIO_AUTO_POLICY_UNAVAILABLE = "portfolio_auto_policy_unavailable"
 #: Preferencia de diversificación: se prioriza un nombre nuevo frente a aumentar uno abierto.
 DIVERSIFY_PREFER_NEW_NAME = "diversify_prefer_new_name"
+#: Fase 2 slice A — buy-freeze del bucle de realimentación: no hay nuevas entradas.
+PORTFOLIO_BUY_FROZEN = "portfolio_buy_frozen"
+#: Estado de feedback ilegible / rehidratación fallida: fail-closed.
+PORTFOLIO_AUTO_FEEDBACK_UNAVAILABLE = "portfolio_auto_feedback_unavailable"
 
 DAY_EXIT_REASON_UNDECLARED = "undeclared"
 _DAY_EXIT_REASON_BY_PRIMARY: dict[str, str] = {
@@ -448,6 +452,8 @@ __all__ = [
     "POSITION_UNMANAGED",
     "PORTFOLIO_AUTO_POLICY_DISABLED",
     "PORTFOLIO_AUTO_POLICY_UNAVAILABLE",
+    "PORTFOLIO_AUTO_FEEDBACK_UNAVAILABLE",
+    "PORTFOLIO_BUY_FROZEN",
     "PROPOSAL_PRICE_INVALID",
     "ENTRY_GAP_EXCEEDED",
     "PROTECTION_MISSING",

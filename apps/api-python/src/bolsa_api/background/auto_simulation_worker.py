@@ -1398,6 +1398,7 @@ class AutoSimulationWorker(
         # leen ANTES de construir las señales (la identidad adoptada viaja en la señal).
         await self._v2_load_daily_proposals()
         portfolio_policy, policy_load_failed = await self._v2_load_portfolio_policy()
+        portfolio_feedback, feedback_load_failed = await self._v2_load_portfolio_feedback()
         plan = plan_v2_tick(
             snapshot=snapshot,
             signals=self._v2_signals(packages),
@@ -1416,6 +1417,8 @@ class AutoSimulationWorker(
             daily_proposals=self._v2_tick_proposals or None,
             portfolio_policy=portfolio_policy,
             portfolio_policy_load_failed=policy_load_failed,
+            portfolio_feedback=portfolio_feedback,
+            portfolio_feedback_load_failed=feedback_load_failed,
         )
         # AUTO-1b: el compromiso se hace DURABLE antes de emitir la orden. Sin persistir
         # no hay aprobación que emitir (fail-closed, ver ``_v2_persist_tick_reservations``).
@@ -1478,6 +1481,31 @@ class AutoSimulationWorker(
         except Exception:  # noqa: BLE001 — fail-closed: no abrir con política ilegible
             logger.exception(
                 "auto_sim portfolio_auto_policy load failed account=%s",
+                self._account_id,
+            )
+            return None, True
+
+    async def _v2_load_portfolio_feedback(self) -> tuple[Any | None, bool]:
+        """Rehidrata ``PortfolioFeedbackState`` desde eventos durables.
+
+        Sin sesión (camino hermético / sin store de política) ⇒ ``(None, False)`` y
+        el tick no aplica freeze/pesos (Δ = 0). Fallo de lectura ⇒ fail-closed.
+        """
+        store = self._portfolio_auto_policy_store
+        if store is None or not self._account_id:
+            return None, False
+        session = getattr(store, "_session", None)
+        if session is None:
+            return None, False
+        try:
+            from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
+                load_feedback_state,
+            )
+
+            return await load_feedback_state(session, account_id=self._account_id), False
+        except Exception:  # noqa: BLE001 — fail-closed: no abrir con feedback ilegible
+            logger.exception(
+                "auto_sim portfolio_auto_feedback load failed account=%s",
                 self._account_id,
             )
             return None, True
