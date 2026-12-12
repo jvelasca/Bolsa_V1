@@ -1142,6 +1142,79 @@ async def _resolve_top_slot_for_rotate(
     return None
 
 
+async def _maybe_consume_pending_relab(
+    *,
+    orchestrator: Any,
+    session_factory: Any = None,
+    account_id: str | None = None,
+    cycle_id: str | None = None,
+) -> str | None:
+    """Consumidor residual 2b: un ``pending_relab`` → un ``run_cycle_once`` → clear.
+
+    Rate-limit: exactamente un instrumento por llamada. ``watch=False`` (re-LAB
+    sin vigilancia / sin rotate). No llama a ``auto_adopt`` / ``rotate_mandate``.
+    Fail-soft: sin cuenta/sesión o LAB fallido ⇒ no clear (reintento en el
+    siguiente ciclo). Workers siguen OFF por defecto (este helper no enciende nada).
+    """
+    account = _feedback_account_id(account_id)
+    if not account:
+        return None
+    if session_factory is None:
+        return None
+    try:
+        from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
+            consume_pending_relab_one,
+            load_feedback_state,
+            peek_pending_relab_one,
+        )
+
+        async with session_factory() as session:
+            unlocked = await load_feedback_state(session, account_id=account)
+            instrument_id = peek_pending_relab_one(unlocked)
+        if not instrument_id:
+            return None
+
+        cid = str(cycle_id or _new_cycle_id()).strip() or _new_cycle_id()
+        # Embudo LAB existente (optimize/discovery vía deps del orquestador).
+        # Sin watch: este paso no debe re-emitir vigilancia ni rotar mandato.
+        await run_cycle_once(
+            orchestrator,
+            instrument_id=instrument_id,
+            cycle_id=f"{cid}:relab",
+            watch=False,
+        )
+
+        async with session_factory() as session:
+            result = await consume_pending_relab_one(
+                session,
+                account_id=account,
+                instrument_id=instrument_id,
+            )
+            await session.commit()
+            if result is None:
+                logger.info(
+                    "auto_orchestrator pending_relab clear miss instrument=%s "
+                    "account=%s (already cleared)",
+                    instrument_id,
+                    account,
+                )
+            else:
+                logger.info(
+                    "auto_orchestrator pending_relab consumed instrument=%s "
+                    "account=%s remaining=%s",
+                    instrument_id,
+                    account,
+                    len(result.state.pending_relab),
+                )
+        return instrument_id
+    except Exception:  # noqa: BLE001 — fail-soft: no tumbar el ciclo del orquestador
+        logger.exception(
+            "auto_orchestrator pending_relab consume failed account=%s",
+            account,
+        )
+        return None
+
+
 async def _maybe_emit_vigilance_degraded(
     *,
     instrument_id: str,
@@ -1259,6 +1332,8 @@ async def auto_orchestrator_loop(
 
     2b: con ``session_factory`` + ``account_id`` (o ``AUTO_ENGINE_SIM_ACCOUNT_ID``)
     emite ``vigilance_degraded`` al feedback de cartera cuando la vigilancia degrada.
+    2.11.206: tras el ciclo, consume a lo sumo un ``pending_relab`` → re-LAB
+    (``run_cycle_once``, ``watch=False``) y clear durable; sin adopt/rotate.
     """
     period = interval_seconds if interval_seconds is not None else _interval_seconds()
     allowlist = instrument_watch()
@@ -1346,6 +1421,13 @@ async def auto_orchestrator_loop(
                         )
             except Exception:  # noqa: BLE001 — un fallo por instrumento no tumba el bucle.
                 logger.exception("auto_orchestrator cycle failed for %s", instrument_id)
+        # 2.11.206: consumidor pending_relab (un instrumento / ciclo; fail-soft).
+        await _maybe_consume_pending_relab(
+            orchestrator=orchestrator,
+            session_factory=session_factory,
+            account_id=account_id,
+            cycle_id=cycle_id,
+        )
         # V2.35/A15 — resumen agregado por ciclo (observabilidad de la gramática).
         # V2.35.1 (P2-02): ``cycle_summary`` reporta SOLO el ciclo vigente (contadores
         # reiniciados al inicio de la iteración); ``process_summary`` conserva los

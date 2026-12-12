@@ -9,7 +9,8 @@
   `2.11.202-beta` / `v2.88.202-beta` (pre-2b: N1–N5 robustez snapshot/autolift) ·
   `2.11.203-beta` / `v2.88.203-beta` (pre-2b: M1–M4 bootstrap/lock/hold/PG) ·
   `2.11.204-beta` / `v2.88.204-beta` (P1 hold manual en advisory; P4 gate PG) ·
-  `2.11.205-beta` / `v2.88.205-beta` (Fase 2b: productores vigilancia / DÍA-D / self-eval)
+  `2.11.205-beta` / `v2.88.205-beta` (Fase 2b: productores vigilancia / DÍA-D / self-eval) ·
+  `2.11.206-beta` / `v2.88.206-beta` (consumidor LAB `pending_relab` + P3 Alembic)
 
 ## Contexto
 
@@ -144,8 +145,8 @@ gate; no es incidente del sello `2.11.200`.
 | 4 | UI análisis completa |
 | 5 | e2e «política cambia → se ve» + alertas de desconexión |
 
-Deuda 2b residual: consumidor LAB de `pending_relab`; productores
-`cash_below_reserve` / `gross_above_max` (hoy solo autolift); P2/P3/N6/N7.
+Deuda residual: productores `cash_below_reserve` / `gross_above_max` (hoy solo
+autolift); P2/N6/N7. Consumidor LAB de `pending_relab` y P3 cerrados en `2.11.206`.
 
 ## Relacionado
 

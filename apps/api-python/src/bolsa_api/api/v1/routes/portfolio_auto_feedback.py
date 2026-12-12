@@ -49,6 +49,7 @@ _FEEDBACK_SIGNAL_KINDS = Literal[
     "portfolio_limits_ok",
     "manual_portfolio_freeze",
     "manual_portfolio_unfreeze",
+    "relab_enqueued",
 ]
 
 

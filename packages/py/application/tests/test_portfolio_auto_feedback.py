@@ -11,11 +11,14 @@ from bolsa_application.portfolio_auto_feedback import (
     PortfolioFeedbackState,
     apply_dia_d_artifact_feedback,
     apply_feedback_signal,
+    clear_pending_relab,
+    consume_pending_relab_one,
     dia_d_verdict_to_signal,
     emit_feedback_for_account,
     entry_is_buy_frozen,
     feedback_signals_from_dia_d_artifact,
     is_buy_frozen,
+    peek_pending_relab_one,
     rehydrate_feedback_state,
     self_eval_row_is_negative,
     self_eval_row_is_recovered,
@@ -1327,3 +1330,101 @@ def test_rehydrate_advisory_relab_pending() -> None:
         ]
     )
     assert "i1" in state.pending_relab
+
+
+# ── Consumidor pending_relab (2.11.206) ───────────────────────────────────────
+
+
+def test_clear_pending_relab_and_peek() -> None:
+    state = PortfolioFeedbackState(pending_relab={"ZZZ", "AAA"})
+    assert peek_pending_relab_one(state) == "AAA"
+    assert clear_pending_relab(state, "AAA") is True
+    assert "AAA" not in state.pending_relab
+    assert clear_pending_relab(state, "AAA") is False
+    assert peek_pending_relab_one(state) == "ZZZ"
+    assert clear_pending_relab(state, "  ") is False
+    assert peek_pending_relab_one(PortfolioFeedbackState()) is None
+
+
+def test_rehydrate_clear_pending_relab_audit() -> None:
+    state = rehydrate_feedback_state(
+        [
+            {
+                "id": "e1",
+                "createdAt": "2026-01-01T10:00:00+00:00",
+                "action": "relab",
+                "applied": False,
+                "signal": "vigilance_degraded",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+            {
+                "id": "e2",
+                "createdAt": "2026-01-01T11:00:00+00:00",
+                "action": "clear_pending_relab",
+                "applied": True,
+                "signal": "relab_enqueued",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+        ]
+    )
+    assert state.pending_relab == set()
+
+
+@pytest.mark.asyncio
+async def test_relab_enqueued_signal_clears_pending() -> None:
+    policy = policy_from_dict("acc", {"enabled": True, "feedbackMode": "advisory"})
+    state = PortfolioFeedbackState(pending_relab={"i1", "i2"})
+    audit = FeedbackAuditLog()
+    actions = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(kind="relab_enqueued", instrument_id="i1"),
+        state=state,
+        audit=audit,
+    )
+    assert actions[0].kind == "clear_pending_relab"
+    assert actions[0].applied is True
+    assert "i1" not in state.pending_relab
+    assert "i2" in state.pending_relab
+    assert audit.entries[-1]["action"] == "clear_pending_relab"
+    assert audit.entries[-1]["signal"] == "relab_enqueued"
+
+
+@pytest.mark.asyncio
+async def test_consume_pending_relab_one_takes_and_clears() -> None:
+    state = PortfolioFeedbackState(pending_relab={"BBB", "AAA"})
+    audit = FeedbackAuditLog()
+    first = await consume_pending_relab_one(
+        None,
+        account_id="acc",
+        state=state,
+        audit=audit,
+        persist=False,
+    )
+    assert first is not None
+    assert first.instrument_id == "AAA"
+    assert first.action.kind == "clear_pending_relab"
+    assert first.action.applied is True
+    assert "AAA" not in state.pending_relab
+    assert "BBB" in state.pending_relab
+    assert audit.entries[-1]["reason"] == "relab_enqueued"
+
+    second = await consume_pending_relab_one(
+        None,
+        account_id="acc",
+        state=state,
+        instrument_id="AAA",
+        persist=False,
+    )
+    assert second is None  # ya no pendiente → no double-clear
+
+    third = await consume_pending_relab_one(
+        None,
+        account_id="acc",
+        state=state,
+        persist=False,
+    )
+    assert third is not None
+    assert third.instrument_id == "BBB"
+    assert state.pending_relab == set()

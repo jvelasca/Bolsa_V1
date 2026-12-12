@@ -75,6 +75,6 @@ Total pre-tag: 156 passed
 | Paso | Valor |
 | --- | --- |
 | Tag anotado | `v2.88.205-beta` |
-| Commit | _(SHA al etiquetar)_ |
-| GitHub Release | pre-release |
-| Release tag CI | _(run URL POST-TAG)_ |
+| Commit | `d4e88509` (pin) / funcional `64790dc1` |
+| GitHub Release | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.205-beta |
+| Release tag CI | _(citar run POST-TAG cuando GREEN)_ |

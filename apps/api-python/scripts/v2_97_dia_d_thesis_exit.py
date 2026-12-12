@@ -1,4 +1,4 @@
-﻿"""V2.97 · DÍA-D AUTO — QUIRÓFANO DEL ``THESIS_EXIT`` (read-only).
+"""V2.97 · DÍA-D AUTO — QUIRÓFANO DEL ``THESIS_EXIT`` (read-only).
 
 Qué es
 ------
@@ -336,7 +336,7 @@ def main(argv: list[str] | None = None) -> int:
     artifact = build_thesis_exit_artifact(
         draw_ledgers=ledgers,
         meta={
-                "bump": "2.11.205-beta",
+                "bump": "2.11.206-beta",
             "phase": "V2.97 DIA-D AUTO THESIS EXIT",
             "nature": "INVESTIGACION",
             "drawsDir": str(out_dir),

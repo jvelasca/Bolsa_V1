@@ -25,6 +25,10 @@ liberación 5% (N4).
 predicados de transición e mapper DÍA-D → señal. ``pending_relab`` se anota
 también en ``advisory`` (idempotencia del productor; ``applied`` sigue
 siendo solo ``governed``).
+
+``2.11.206``: consumidor residual de ``pending_relab`` — ``clear_pending_relab`` /
+``consume_pending_relab_one`` (señal ``relab_enqueued``) y cableado en el
+orquestador (un instrumento por ciclo → ``run_cycle_once``; sin adopt/rotate).
 """
 
 from __future__ import annotations
@@ -57,6 +61,7 @@ FeedbackSignal = Literal[
     "portfolio_limits_ok",
     "manual_portfolio_freeze",
     "manual_portfolio_unfreeze",
+    "relab_enqueued",
 ]
 
 FeedbackActionKind = Literal[
@@ -66,6 +71,7 @@ FeedbackActionKind = Literal[
     "reweight_up",
     "buy_freeze",
     "buy_unfreeze",
+    "clear_pending_relab",
     "noop",
 ]
 
@@ -201,6 +207,21 @@ _WEIGHT_FLOOR = 0.25
 _WEIGHT_CEILING = 1.5
 
 
+def peek_pending_relab_one(state: PortfolioFeedbackState) -> str | None:
+    """Elige UN instrumento de ``pending_relab`` (menor lexicográfico; determinista)."""
+    pending = sorted(str(x).strip() for x in state.pending_relab if str(x).strip())
+    return pending[0] if pending else None
+
+
+def clear_pending_relab(state: PortfolioFeedbackState, instrument_id: str) -> bool:
+    """Quita ``instrument_id`` de ``pending_relab``. ``True`` si estaba presente."""
+    key = str(instrument_id or "").strip()
+    if not key or key not in state.pending_relab:
+        return False
+    state.pending_relab.discard(key)
+    return True
+
+
 def feedback_entity_keys(
     *,
     strategy_definition_id: str | None = None,
@@ -326,6 +347,27 @@ async def apply_feedback_signal(
         return [
             FeedbackAction(
                 "buy_unfreeze", True, signal.kind, signal.instrument_id, audit_id=aid
+            )
+        ]
+
+    # 2.11.206: clear durable de pending_relab (bookkeeping; todos los modos).
+    if signal.kind == "relab_enqueued":
+        cleared = clear_pending_relab(state, signal.instrument_id)
+        reason = "relab_enqueued" if cleared else "pending_relab_miss"
+        aid = _audit(
+            audit,
+            signal=signal,
+            action="clear_pending_relab",
+            applied=cleared,
+            reason=reason,
+        )
+        return [
+            FeedbackAction(
+                "clear_pending_relab",
+                cleared,
+                reason,
+                signal.instrument_id,
+                audit_id=aid,
             )
         ]
 
@@ -732,6 +774,9 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
         # 2b: pending_relab es bookkeeping también con applied=False (advisory).
         if action == "relab" and instrument_id:
             state.pending_relab.add(instrument_id)
+        # 2.11.206: clear durable (también con applied=False por simetría bookkeeping).
+        if action == "clear_pending_relab" and instrument_id:
+            state.pending_relab.discard(instrument_id)
         if not bool(row.get("applied")):
             continue
         strategy_id = str(row.get("strategyDefinitionId") or "").strip() or None
@@ -1261,6 +1306,71 @@ def feedback_signals_from_dia_d_artifact(
 class EmitFeedbackResult:
     actions: list[FeedbackAction]
     state: PortfolioFeedbackState
+
+
+@dataclass(frozen=True, slots=True)
+class ConsumePendingRelabResult:
+    """Resultado del consumidor: instrumento tomado + estado tras el clear."""
+
+    instrument_id: str
+    state: PortfolioFeedbackState
+    action: FeedbackAction
+
+
+async def consume_pending_relab_one(
+    session: Any,
+    *,
+    account_id: str,
+    state: PortfolioFeedbackState | None = None,
+    instrument_id: str | None = None,
+    audit: FeedbackAuditLog | None = None,
+    persist: bool = True,
+) -> ConsumePendingRelabResult | None:
+    """Toma UN id de ``pending_relab``, lo limpia y persiste auditoría.
+
+    Determinista: si ``instrument_id`` es ``None``, elige el menor lexicográfico.
+    Si el set está vacío o el id concreto no está pendiente ⇒ ``None``.
+    No invoca LAB ni adopt/rotate — solo el clear durable (``relab_enqueued``).
+    El caller debe ``commit``/``rollback`` la sesión. Con ``persist=False`` solo
+    muta en memoria (tests sin BD).
+    """
+    locked = state
+    if locked is None:
+        locked = await load_feedback_state(
+            session, account_id=account_id, for_update=True
+        )
+    target = str(instrument_id or "").strip() or peek_pending_relab_one(locked)
+    if not target or target not in locked.pending_relab:
+        return None
+
+    clear_pending_relab(locked, target)
+    log = audit if audit is not None else FeedbackAuditLog()
+    signal = FeedbackSignalEvent(kind="relab_enqueued", instrument_id=target)
+    aid = _audit(
+        log,
+        signal=signal,
+        action="clear_pending_relab",
+        applied=True,
+        reason="relab_enqueued",
+    )
+    action = FeedbackAction(
+        "clear_pending_relab",
+        True,
+        "relab_enqueued",
+        target,
+        audit_id=aid,
+    )
+    if persist and session is not None:
+        await persist_feedback_actions(
+            session,
+            account_id=account_id,
+            signal=signal,
+            actions=[action],
+            state=locked,
+        )
+    return ConsumePendingRelabResult(
+        instrument_id=target, state=locked, action=action
+    )
 
 
 async def emit_feedback_for_account(

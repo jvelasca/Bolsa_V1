@@ -4,6 +4,16 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.206-beta] — **Residuales 2b: consumidor LAB `pending_relab` + P3 Alembic**
+
+**Naturaleza:** cierra deuda residual tras tip `2.11.205`. **Consumidor LAB:**
+el orchestrator drena un `pending_relab` por ciclo (`run_cycle_once` con
+`watch=False`), limpia con señal `relab_enqueued` / acción
+`clear_pending_relab` (sin adopt/rotate). **P3:** test offline de head único
+Alembic + `len(revision)≤32` para todas las revisiones. Workers OFF. Sin
+migración (head `071`). P2/N6/N7, Fase 1/3 y G1 siguen abiertos. Premisas
+§7.5. Bump `2.11.205-beta` → `2.11.206-beta`.
+
 ## [2.11.205-beta] — **Fase 2b: productores automáticos (vigilancia / DÍA-D / self-eval)**
 
 **Naturaleza:** cierra el hueco de productores ADR-054 Fase 2b. Tres emisores

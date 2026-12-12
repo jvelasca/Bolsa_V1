@@ -1,4 +1,4 @@
-﻿# DÍA-D retrospectivo as-run (2026-11-13)
+# DÍA-D retrospectivo as-run (2026-11-13)
 
 > **Estado:** implementado · **ADR:** [ADR-049](../adr/049-adaptacion-gobernada-por-ia.md)  
 > **Método:** rejugar **la operativa que realmente llevábamos** desde el día `D` hasta hoy y compararla con cinco brazos contrafactuales y un benchmark de mercado.  
@@ -140,7 +140,7 @@ Reglas:
   },
   "certification": {"version": "DiaDCertificationV1", "verdict": "certified", "certified": true, "checks": [], "failures": [], "notEvaluated": [], "reasons": [], "hash": "<sha256>"},
   "hash": "<sha256>",
-  "meta": {"account": "acc", "bump": "2.11.205-beta", "stateSource": "sim_auto_positions"}
+  "meta": {"account": "acc", "bump": "2.11.206-beta", "stateSource": "sim_auto_positions"}
 }
 ```
 
