@@ -4,6 +4,15 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.207-beta] — **Fase 1 micro-slice: `risk_budget_pct` desde PortfolioAutoPolicy**
+
+**Naturaleza:** primer cableado de sizing Fase 1 ADR-054. Con política
+`enabled`, el snapshot del worker usa `policy.risk_budget_pct` (equity×pct/100)
+en lugar del tunable/env solo. Sin política o `enabled=false` ⇒ Δ=0 (path
+histórico). Sin campos nuevos, sin migración, sin optimizador ON, sin
+presupuesto día/semana ni rebalanceo. Workers OFF. Premisas §7.5. Bump
+`2.11.206-beta` → `2.11.207-beta`.
+
 ## [2.11.206-beta] — **Residuales 2b: consumidor LAB `pending_relab` + P3 Alembic**
 
 **Naturaleza:** cierra deuda residual tras tip `2.11.205`. **Consumidor LAB:**

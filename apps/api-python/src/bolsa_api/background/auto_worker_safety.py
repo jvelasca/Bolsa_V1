@@ -899,8 +899,19 @@ class _SafetyMixin:
             policy=getattr(self, "_v2_freshness_policy", FreshnessPolicy()),
         )
 
-    def _v2_snapshot(self, regime: str | None) -> Any:
-        """Construye la foto canónica del tick desde el libro del worker."""
+    def _v2_snapshot(
+        self, regime: str | None, *, portfolio_policy: Any | None = None
+    ) -> Any:
+        """Construye la foto canónica del tick desde el libro del worker.
+
+        ``portfolio_policy`` (Fase 1 · ADR-054): con ``enabled=True`` el
+        ``risk_budget`` sale de ``policy.risk_budget_pct``; ``None``/disabled
+        conserva el pct de ``V2Tunables``/env (Δ = 0).
+        """
+        from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
+            risk_budget_pct_for_snapshot,
+        )
+
         equity = self._v2_equity()
         invested = Decimal("0")
         marks: dict[str, float] = {}
@@ -928,6 +939,10 @@ class _SafetyMixin:
         account_max_drawdown = (
             account_drawdowns.max_pct if account_drawdowns is not None else None
         )
+        risk_budget_pct = risk_budget_pct_for_snapshot(
+            self._v2_tunables.risk_budget_pct,
+            portfolio_policy,
+        )
         return build_worker_snapshot(
             account_id=self._account_id or "auto-sim",
             equity=equity,
@@ -939,7 +954,7 @@ class _SafetyMixin:
             sectors=self._v2_open_sectors(),
             strategies=tuple(sorted(set(self._position_version.values()))),
             regime=regime,
-            risk_budget_pct=self._v2_tunables.risk_budget_pct,
+            risk_budget_pct=risk_budget_pct,
             reconciliation_ok=not self.reconciliation_blocks_openings,
             open_orders=self._v2_pending_open_orders(),
             order_book_measurement=self._v2_pending_book_measurement(),

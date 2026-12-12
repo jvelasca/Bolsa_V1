@@ -10,7 +10,8 @@
   `2.11.203-beta` / `v2.88.203-beta` (pre-2b: M1–M4 bootstrap/lock/hold/PG) ·
   `2.11.204-beta` / `v2.88.204-beta` (P1 hold manual en advisory; P4 gate PG) ·
   `2.11.205-beta` / `v2.88.205-beta` (Fase 2b: productores vigilancia / DÍA-D / self-eval) ·
-  `2.11.206-beta` / `v2.88.206-beta` (consumidor LAB `pending_relab` + P3 Alembic)
+  `2.11.206-beta` / `v2.88.206-beta` (consumidor LAB `pending_relab` + P3 Alembic) ·
+  `2.11.207-beta` / `v2.88.207-beta` (Fase 1 micro: `risk_budget_pct` → snapshot)
 
 ## Contexto
 
@@ -51,7 +52,8 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
    - `sell_notional_min` **exime** salidas de protección/cierre forzado
      (allowlist unitaria; ver nota G1).
    - `min_names_target`: preferencia de ranking (nombres nuevos primero), no veto.
-   - `risk_budget_pct`: diferido a sizing (Fase 1).
+   - `risk_budget_pct`: cableado al snapshot del worker en `2.11.207` cuando
+     `enabled=True` (Fase 1 micro-slice); resto de Fase 1 sigue abierto.
 
 3. **Feedback → motor · Fase 2 slice A (sello `2.11.200`) + correctivo (`2.11.201`):**
    - Rehidratación determinista desde `portfolio_auto_feedback_events` (`applied=True`).
@@ -139,7 +141,7 @@ gate; no es incidente del sello `2.11.200`.
 
 | Fase | Contenido |
 |------|-----------|
-| 1 | Pesos por convicción, rebalanceo, optimizador ON, presupuesto día/semana |
+| 1 | Pesos por convicción, rebalanceo, optimizador ON, presupuesto día/semana (`risk_budget_pct` → snapshot cerrado en `2.11.207`) |
 | 2b | ~~Productores automáticos~~ — cerrado en `2.11.205` |
 | 3 | Simulador cartera multi-día + comparar políticas guardadas |
 | 4 | UI análisis completa |

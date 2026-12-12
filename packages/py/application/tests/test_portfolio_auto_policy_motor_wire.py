@@ -20,6 +20,7 @@ from bolsa_application.portfolio_auto_policy import (
     InMemoryPortfolioAutoPolicyStore,
     PortfolioAutoPolicy,
     policy_from_dict,
+    risk_budget_pct_for_snapshot,
 )
 from bolsa_analytics.cognitive.opportunity_ranker import OpportunityScore
 
@@ -56,6 +57,70 @@ def _signal(symbol: str, *, edge: float = 0.9, sector: str = "tech"):
         bar_timestamp=bar,
         valid_until="2099-01-01T00:00:00Z",
     )
+
+
+def test_risk_budget_pct_for_snapshot_enabled_overrides_fallback() -> None:
+    """Fase 1: enabled ⇒ pct de política; None/disabled ⇒ fallback (Δ = 0)."""
+    assert risk_budget_pct_for_snapshot(6.0, None) == 6.0
+    disabled = PortfolioAutoPolicy(
+        account_id="acc", enabled=False, risk_budget_pct=3.0
+    )
+    assert risk_budget_pct_for_snapshot(6.0, disabled) == 6.0
+    enabled = PortfolioAutoPolicy(
+        account_id="acc", enabled=True, risk_budget_pct=3.0
+    )
+    assert risk_budget_pct_for_snapshot(6.0, enabled) == 3.0
+
+
+def test_build_worker_snapshot_lower_policy_pct_smaller_budget() -> None:
+    """Falsable: riskBudgetPct más bajo ⇒ risk_budget monetario menor (equity conocida)."""
+    equity = 100_000.0
+    low_pct = risk_budget_pct_for_snapshot(
+        6.0,
+        PortfolioAutoPolicy(account_id="acc", enabled=True, risk_budget_pct=3.0),
+    )
+    high_pct = risk_budget_pct_for_snapshot(
+        6.0,
+        PortfolioAutoPolicy(account_id="acc", enabled=True, risk_budget_pct=12.0),
+    )
+    low = build_worker_snapshot(
+        account_id="acc-1",
+        equity=equity,
+        cash=80_000.0,
+        open_positions={},
+        entry_prices={},
+        risk_budget_pct=low_pct,
+    )
+    high = build_worker_snapshot(
+        account_id="acc-1",
+        equity=equity,
+        cash=80_000.0,
+        open_positions={},
+        entry_prices={},
+        risk_budget_pct=high_pct,
+    )
+    assert low.risk_budget == pytest.approx(3_000.0)
+    assert high.risk_budget == pytest.approx(12_000.0)
+    assert low.risk_budget < high.risk_budget
+
+
+def test_build_worker_snapshot_disabled_policy_keeps_tunables_budget() -> None:
+    fallback = 6.0
+    equity = 100_000.0
+    pct = risk_budget_pct_for_snapshot(
+        fallback,
+        PortfolioAutoPolicy(account_id="acc", enabled=False, risk_budget_pct=2.0),
+    )
+    snap = build_worker_snapshot(
+        account_id="acc-1",
+        equity=equity,
+        cash=80_000.0,
+        open_positions={},
+        entry_prices={},
+        risk_budget_pct=pct,
+    )
+    assert pct == fallback
+    assert snap.risk_budget == pytest.approx(6_000.0)
 
 
 def test_decision_config_merges_enabled_policy_bands() -> None:

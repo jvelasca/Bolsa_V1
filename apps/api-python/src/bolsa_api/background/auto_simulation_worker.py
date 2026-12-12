@@ -1396,14 +1396,17 @@ class AutoSimulationWorker(
                 adaptive = None
                 self._v2_bar_self_eval_rows = None
             self._v2_bar_adaptive = adaptive
-        snapshot = self._v2_snapshot(regime)
+        # Fase 1 · ADR-054: la foto necesita la política (si enabled) para
+        # ``risk_budget``; se carga ANTES del snapshot. Fallo de carga ⇒ policy
+        # None y el pct sigue siendo el de tunables/env (Δ = 0 en la foto).
+        portfolio_policy, policy_load_failed = await self._v2_load_portfolio_policy()
+        snapshot = self._v2_snapshot(regime, portfolio_policy=portfolio_policy)
         # V2.88.84 — la evidencia se lee UNA vez y se reusa para el plan y para la foto del
         # TOP3, de modo que la procedencia declarada por slot es la MISMA que la del scoring.
         evidence_lookup = self._v2_evidence_lookup(packages)
         # Handoff ESTUDIO → AUTO: las propuestas pendientes de la barra de decisión. Se
         # leen ANTES de construir las señales (la identidad adoptada viaja en la señal).
         await self._v2_load_daily_proposals()
-        portfolio_policy, policy_load_failed = await self._v2_load_portfolio_policy()
         portfolio_feedback, feedback_load_failed = await self._v2_load_portfolio_feedback()
         if (
             portfolio_feedback is not None

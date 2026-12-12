@@ -140,7 +140,7 @@ Reglas:
   },
   "certification": {"version": "DiaDCertificationV1", "verdict": "certified", "certified": true, "checks": [], "failures": [], "notEvaluated": [], "reasons": [], "hash": "<sha256>"},
   "hash": "<sha256>",
-  "meta": {"account": "acc", "bump": "2.11.206-beta", "stateSource": "sim_auto_positions"}
+  "meta": {"account": "acc", "bump": "2.11.207-beta", "stateSource": "sim_auto_positions"}
 }
 ```
 

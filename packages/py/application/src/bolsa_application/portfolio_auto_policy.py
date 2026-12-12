@@ -24,6 +24,7 @@ __all__ = [
     "policy_from_dict",
     "validate_portfolio_auto_policy",
     "to_risk_allocator_config",
+    "risk_budget_pct_for_snapshot",
 ]
 
 FeedbackMode = Literal["off", "advisory", "governed"]
@@ -183,6 +184,20 @@ def to_risk_allocator_config(policy: PortfolioAutoPolicy) -> RiskAllocatorConfig
         cash_reserve_min=policy.cash_reserve_min,
         portfolio_gross_max=policy.portfolio_gross_max,
     )
+
+
+def risk_budget_pct_for_snapshot(
+    fallback_pct: float,
+    policy: PortfolioAutoPolicy | None = None,
+) -> float:
+    """Pct del presupuesto de riesgo de la foto del worker (Fase 1 · ADR-054).
+
+    Con política ``enabled`` ⇒ ``policy.risk_budget_pct`` (no env/tunables).
+    ``None`` o ``enabled=False`` ⇒ ``fallback_pct`` (Δ = 0 frente al histórico).
+    """
+    if policy is not None and bool(getattr(policy, "enabled", False)):
+        return float(policy.risk_budget_pct)
+    return float(fallback_pct)
 
 
 def _to_iso(value: Any) -> str | None:

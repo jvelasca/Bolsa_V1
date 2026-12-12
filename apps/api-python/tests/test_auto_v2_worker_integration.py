@@ -1039,6 +1039,41 @@ async def _finance_context(
     return store
 
 
+def test_v2_snapshot_enabled_policy_risk_budget_overrides_tunables(v2_env: None) -> None:
+    """Fase 1: policy.enabled + riskBudgetPct=X ⇒ snapshot.risk_budget usa X (no env)."""
+    from bolsa_application.portfolio_auto_policy import PortfolioAutoPolicy
+
+    worker = _worker(account_id="acc-rb-fase1")
+    env_snap = worker._v2_snapshot("BULL_TREND")
+    equity = float(env_snap.equity)
+    assert equity > 0
+    assert env_snap.risk_budget == pytest.approx(equity * worker._v2_tunables.risk_budget_pct / 100.0)
+
+    low = worker._v2_snapshot(
+        "BULL_TREND",
+        portfolio_policy=PortfolioAutoPolicy(
+            account_id="acc-rb-fase1", enabled=True, risk_budget_pct=3.0
+        ),
+    )
+    high = worker._v2_snapshot(
+        "BULL_TREND",
+        portfolio_policy=PortfolioAutoPolicy(
+            account_id="acc-rb-fase1", enabled=True, risk_budget_pct=12.0
+        ),
+    )
+    assert low.risk_budget == pytest.approx(equity * 0.03)
+    assert high.risk_budget == pytest.approx(equity * 0.12)
+    assert low.risk_budget < high.risk_budget
+
+    disabled = worker._v2_snapshot(
+        "BULL_TREND",
+        portfolio_policy=PortfolioAutoPolicy(
+            account_id="acc-rb-fase1", enabled=False, risk_budget_pct=3.0
+        ),
+    )
+    assert disabled.risk_budget == env_snap.risk_budget
+
+
 @pytest.mark.asyncio
 async def test_v2_pending_buy_reserves_cash_and_lowers_available(v2_env: None) -> None:
     """Un BUY en vuelo reserva su notional: el snapshot publica ``available_cash``."""
