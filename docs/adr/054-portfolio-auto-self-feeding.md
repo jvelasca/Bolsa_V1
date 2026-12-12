@@ -1,6 +1,6 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda correctivo Q1/Q2 drain `pending_relab`, 2026-12-12)
+- **Estado:** Accepted (enmienda Fase 1 cupos BUY día/semana, 2026-12-12)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
@@ -12,7 +12,9 @@
   `2.11.205-beta` / `v2.88.205-beta` (Fase 2b: productores vigilancia / DÍA-D / self-eval) ·
   `2.11.206-beta` / `v2.88.206-beta` (consumidor LAB `pending_relab` + P3 Alembic) ·
   `2.11.207-beta` / `v2.88.207-beta` (Fase 1 micro: `risk_budget_pct` → snapshot) ·
-  `2.11.208-beta` / `v2.88.208-beta` (correctivo Q1/Q2: gates + anti HoL drain)
+  `2.11.208-beta` / `v2.88.208-beta` (correctivo Q1/Q2: gates + anti HoL drain) ·
+  `2.11.209-beta` / `v2.88.209-beta` (correctivo R1/R2: clear iff finalista + reset HoL) ·
+  `2.11.210-beta` / `v2.88.210-beta` (Fase 1: cupos BUY día/semana EUR)
 
 ## Contexto
 
@@ -54,7 +56,10 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
      (allowlist unitaria; ver nota G1).
    - `min_names_target`: preferencia de ranking (nombres nuevos primero), no veto.
    - `risk_budget_pct`: cableado al snapshot del worker en `2.11.207` cuando
-     `enabled=True` (Fase 1 micro-slice); resto de Fase 1 sigue abierto.
+     `enabled=True` (Fase 1 micro-slice).
+   - `buyNotionalDayMax` / `buyNotionalWeekMax` (`2.11.210`): cupos EUR fijos
+     UTC día/semana ISO; al techo solo veto BUY; `null` = off; gasto =
+     fills buy + reservas vivas.
 
 3. **Feedback → motor · Fase 2 slice A (sello `2.11.200`) + correctivo (`2.11.201`):**
    - Rehidratación determinista desde `portfolio_auto_feedback_events` (`applied=True`).
@@ -105,11 +110,13 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
       `apply_dia_d_artifact_feedback` (`REFUTED` → `dia_d_refuted`,
       `OOS_SUPPORTED` → `dia_d_confirmed`; opt-out
       `--no-portfolio-feedback` / `DIA_D_PORTFOLIO_FEEDBACK=0`).
-    - Consumidor LAB de `pending_relab` (`2.11.206`, gates `2.11.208`): un
-      id/ciclo con `watch=False` + `max_phase=finalista` solo si
-      `enabled`+`governed`; fallos LAB durables (`pendingRelabFailures`,
-      N=3) rotan la cola. Sin productores cash/gross freeze (sigue el
-      autolift). Workers OFF por defecto.
+    - Consumidor LAB de `pending_relab` (`2.11.206`, gates `2.11.208`,
+      R1/R2 `2.11.209`): un id/ciclo con `watch=False` +
+      `max_phase=finalista` solo si `enabled`+`governed`; clear solo si
+      `status=finalista` (soft-fail ⇒ bump); fallos durables
+      (`pendingRelabFailures`, N=3) rotan la cola; ids agotados se
+      reabren con nueva `vigilance_degraded` (reset contador). Sin
+      productores cash/gross freeze (sigue el autolift). Workers OFF.
 
 4. **Autonomía manos libres (objetivo):** con política `enabled`, AUTO armado,
    `PAPER_D_EXECUTE=1` y kill-switch OFF, la APP compra/vende sin Confirm.
@@ -129,7 +136,8 @@ gate; no es incidente del sello `2.11.200`.
 ## Consecuencias
 
 - Migraciones `069_portfolio_auto_policy`, `070_portfolio_auto_feedback`,
-  `071_feedback_state` (correctivo `2.11.201`; id ≤32 en `2.11.203`).
+  `071_feedback_state` (correctivo `2.11.201`; id ≤32 en `2.11.203`),
+  `072_buy_notional_period_caps` (cupos día/semana `2.11.210`).
 - API: `GET/PUT /api/portfolio-auto-policy`,
   `GET/POST /api/portfolio-auto-feedback*`, `GET .../state` (`manualHold`).
 - Worker real: política + snapshot feedback por tick → `plan_v2_tick`;
@@ -137,24 +145,24 @@ gate; no es incidente del sello `2.11.200`.
   sin `FOR UPDATE` si el tick no ve portfolio congelado;
   self-eval emite freeze/unfreeze en transición; orchestrator emite
   `vigilance_degraded` si watch degraded y drena `pending_relab` (governed+
-  enabled, FINALISTA, anti HoL); `v2_90` puede emitir reweight tras escribir
-  el artefacto DÍA-D.
+  enabled, clear iff FINALISTA, anti HoL con reset al re-degradar);
+  `v2_90` puede emitir reweight tras escribir el artefacto DÍA-D.
 - UI: aviso si `enabled=false`, freeze activo o feedback ilegible.
 - PAPER demo debe poner `enabled=true` para que AUTO compre con la política.
 
-## Roadmap (no cerrados en el tip `2.11.208`)
+## Roadmap (no cerrados en el tip `2.11.210`)
 
 | Fase | Contenido |
 |------|-----------|
-| 1 | Pesos por convicción, rebalanceo, optimizador ON, presupuesto día/semana (`risk_budget_pct` → snapshot cerrado en `2.11.207`) |
-| 2b | ~~Productores automáticos~~ — cerrado en `2.11.205`; ~~consumidor LAB~~ `2.11.206` + gates/HoL `2.11.208` |
-| 3 | Simulador cartera multi-día + comparar políticas guardadas |
+| 1 | ~~Presupuesto día/semana EUR~~ `2.11.210`; ~~`risk_budget_pct`~~ `2.11.207`; pesos = multiplicador sizing (contrato); rebalanceo suave / optimizador ON abiertos |
+| 2b | ~~Productores automáticos~~ — cerrado en `2.11.205`; ~~consumidor LAB~~ `2.11.206` + gates/HoL `2.11.208` + R1/R2 `2.11.209` |
+| 3 | Simulador cartera multi-día + comparar/promover políticas guardadas |
 | 4 | UI análisis completa |
 | 5 | e2e «política cambia → se ve» + alertas de desconexión |
 
 Deuda residual: productores `cash_below_reserve` / `gross_above_max` (hoy solo
 autolift); P2/N6/N7. Consumidor LAB de `pending_relab` cerrado en `2.11.206`
-(gates governed+enabled, FINALISTA y anti HoL en `2.11.208`); P3 en `2.11.206`.
+(gates `2.11.208`, clear iff finalista + reset HoL `2.11.209`); P3 en `2.11.206`.
 
 ## Relacionado
 

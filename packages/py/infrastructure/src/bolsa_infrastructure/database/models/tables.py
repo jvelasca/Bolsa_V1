@@ -3177,6 +3177,13 @@ class PortfolioAutoPolicyRow(Base):
     cash_reserve_min: Mapped[float] = mapped_column(
         "cash_reserve_min", Float, nullable=False, default=0.0, server_default="0"
     )
+    # 072 — cupos BUY día/semana (None = desactivado).
+    buy_notional_day_max: Mapped[float | None] = mapped_column(
+        "buy_notional_day_max", Float, nullable=True
+    )
+    buy_notional_week_max: Mapped[float | None] = mapped_column(
+        "buy_notional_week_max", Float, nullable=True
+    )
     max_open_positions: Mapped[int] = mapped_column("max_open_positions", Integer, nullable=False)
     max_sector_exposure_pct: Mapped[float] = mapped_column(
         "max_sector_exposure_pct", Float, nullable=False

@@ -124,6 +124,17 @@ class _Result:
 
 
 @dataclass
+class _CycleOutcome:
+    """Stub mínimo del retorno de ``run_cycle_once`` (``.result.status``)."""
+
+    result: _Result
+
+
+def _finalista_outcome() -> _CycleOutcome:
+    return _CycleOutcome(_Result(status="finalista"))
+
+
+@dataclass
 class _FakeOrchestrator:
     cycles: list[str] = field(default_factory=list)
     watches: list[str] = field(default_factory=list)
@@ -1685,7 +1696,7 @@ async def test_pending_relab_consumer_enqueues_one_lab_no_adopt(
                 "max_phase": max_phase,
             }
         )
-        return _Result()
+        return _finalista_outcome()
 
     async def _boom_adopt(*_a: Any, **_k: Any) -> Any:
         adopt_calls.append("adopt")
@@ -1914,7 +1925,7 @@ async def test_pending_relab_lab_failure_does_not_clear(
         _orch: Any, *, instrument_id: str, **_k: Any
     ) -> Any:
         lab_targets.append(instrument_id)
-        return _Result()
+        return _finalista_outcome()
 
     async def _consume_ok(
         _sess: Any,
@@ -1952,3 +1963,166 @@ async def test_pending_relab_lab_failure_does_not_clear(
     assert lab_targets == ["YYY"]
     assert clears == ["YYY"]
     assert "XXX" in state.pending_relab
+
+
+@pytest.mark.asyncio
+async def test_pending_relab_soft_fail_status_does_not_clear(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """R1: status != finalista ⇒ bump + no clear (p.ej. sin_evidencia_top3)."""
+    from bolsa_application.portfolio_auto_feedback import (
+        FeedbackAction,
+        PortfolioFeedbackState,
+        RecordPendingRelabFailureResult,
+    )
+
+    state = PortfolioFeedbackState(pending_relab={"XXX"})
+    clears: list[str] = []
+    fail_details: list[str | None] = []
+    _patch_governed_enabled_policy(monkeypatch)
+
+    async def _load(
+        _sess: Any, *, account_id: str, for_update: bool = False, **_k: Any
+    ) -> PortfolioFeedbackState:
+        return state
+
+    async def _consume(*_a: Any, **_k: Any) -> Any:
+        clears.append("clear")
+        raise AssertionError("must not clear after soft-fail status")
+
+    async def _record(
+        _sess: Any,
+        *,
+        account_id: str,
+        instrument_id: str,
+        detail: str | None = None,
+        **_k: Any,
+    ) -> RecordPendingRelabFailureResult:
+        fail_details.append(detail)
+        n = int(state.pending_relab_failures.get(instrument_id, 0) or 0) + 1
+        state.pending_relab_failures[instrument_id] = n
+        return RecordPendingRelabFailureResult(
+            instrument_id=instrument_id,
+            failures=n,
+            state=state,
+            action=FeedbackAction(
+                "relab_lab_failed", True, "relab_lab_failed", instrument_id
+            ),
+        )
+
+    async def _soft_cycle(*_a: Any, **_k: Any) -> Any:
+        return _CycleOutcome(_Result(status="sin_evidencia_top3"))
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.load_feedback_state",
+        _load,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.consume_pending_relab_one",
+        _consume,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.record_pending_relab_failure",
+        _record,
+    )
+    monkeypatch.setattr(w, "run_cycle_once", _soft_cycle)
+
+    session = _CommitSession()
+
+    def _sf() -> _CommitSession:
+        return session
+
+    taken = await w._maybe_consume_pending_relab(
+        orchestrator=_FakeOrchestrator(),
+        session_factory=_sf,
+        account_id="acc-1",
+        cycle_id="c1",
+    )
+    assert taken is None
+    assert clears == []
+    assert fail_details == ["sin_evidencia_top3"]
+    assert "XXX" in state.pending_relab
+    assert state.pending_relab_failures["XXX"] == 1
+
+
+@pytest.mark.asyncio
+async def test_vigilance_exhausted_allows_reemit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """R2: failures ≥ N ⇒ should_emit permite re-emitir aunque siga en pending_relab."""
+    from bolsa_application.portfolio_auto_feedback import (
+        PENDING_RELAB_MAX_FAILURES,
+        EmitFeedbackResult,
+        FeedbackAction,
+        PortfolioFeedbackState,
+    )
+    from bolsa_application.portfolio_auto_policy import default_portfolio_auto_policy
+
+    session = _CommitSession()
+    state = PortfolioFeedbackState(
+        pending_relab={"AAA"},
+        pending_relab_failures={"AAA": PENDING_RELAB_MAX_FAILURES},
+    )
+    emits: list[Any] = []
+
+    class _PolicyStore:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def load(self, account_id: str) -> Any:
+            return default_portfolio_auto_policy(account_id)
+
+    async def _load(
+        _sess: Any, *, account_id: str, for_update: bool = False, **_k: Any
+    ) -> PortfolioFeedbackState:
+        return state
+
+    async def _emit(
+        _sess: Any,
+        *,
+        account_id: str,
+        policy: Any,
+        signal: Any,
+        **_k: Any,
+    ) -> EmitFeedbackResult:
+        emits.append(signal)
+        state.pending_relab.add(signal.instrument_id)
+        state.pending_relab_failures.pop(signal.instrument_id, None)
+        return EmitFeedbackResult(
+            actions=[
+                FeedbackAction(
+                    "relab", True, "vigilance_degraded", signal.instrument_id
+                )
+            ],
+            state=state,
+        )
+
+    async def _no_top(*_a: Any, **_k: Any) -> None:
+        return None
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _PolicyStore,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.load_feedback_state",
+        _load,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.emit_feedback_for_account",
+        _emit,
+    )
+    monkeypatch.setattr(w, "_resolve_top_slot_for_rotate", _no_top)
+
+    def _sf() -> _CommitSession:
+        return session
+
+    await w._maybe_emit_vigilance_degraded(
+        instrument_id="AAA",
+        degraded=True,
+        session_factory=_sf,
+        account_id="acc-1",
+    )
+    assert len(emits) == 1
+    assert emits[0].instrument_id == "AAA"
+    assert state.pending_relab_failures.get("AAA", 0) == 0

@@ -7,6 +7,8 @@ import pytest
 from bolsa_application.auto_reason_codes import (
     PORTFOLIO_AUTO_POLICY_DISABLED,
     PORTFOLIO_AUTO_POLICY_UNAVAILABLE,
+    PORTFOLIO_BUY_BUDGET_UNMEASURED,
+    PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED,
 )
 from bolsa_application.auto_v2_entry import (
     V2Tunables,
@@ -22,6 +24,7 @@ from bolsa_application.portfolio_auto_policy import (
     policy_from_dict,
     risk_budget_pct_for_snapshot,
 )
+from bolsa_application.portfolio_buy_period_budget import BuyPeriodBudgetSnapshot
 from bolsa_analytics.cognitive.opportunity_ranker import OpportunityScore
 
 
@@ -306,3 +309,75 @@ async def test_sell_notional_min_blocks_discretionary() -> None:
     )
     assert decision.allowed is False
     assert any("sell_notional_min" in r for r in decision.reasons)
+
+
+def test_plan_v2_tick_day_budget_exceeded_vetoes_buy() -> None:
+    policy = PortfolioAutoPolicy(
+        account_id="acc-1",
+        enabled=True,
+        buy_notional_day_max=1000.0,
+        buy_notional_min=10.0,
+        buy_notional_max=50_000.0,
+        min_names_target=1,
+    )
+    plan = plan_v2_tick(
+        snapshot=_snapshot(),
+        signals=[_signal("AAA")],
+        regime="BULL_TREND",
+        portfolio_policy=policy,
+        buy_period_budget=BuyPeriodBudgetSnapshot(day_spent=1000.0, week_spent=1000.0),
+        tunables=V2Tunables(top_n=5, min_edge=0.1),
+    )
+    assert not any(d.approved for d in plan.decisions)
+    reasons = [
+        code
+        for entry in plan.journal_entries
+        for code in (entry.payload or {}).get("reasonCodes", [])
+    ]
+    assert PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED in reasons
+
+
+def test_plan_v2_tick_budget_unmeasured_fail_closed() -> None:
+    policy = PortfolioAutoPolicy(
+        account_id="acc-1",
+        enabled=True,
+        buy_notional_week_max=5000.0,
+        buy_notional_min=10.0,
+        buy_notional_max=50_000.0,
+        min_names_target=1,
+    )
+    plan = plan_v2_tick(
+        snapshot=_snapshot(),
+        signals=[_signal("AAA")],
+        regime="BULL_TREND",
+        portfolio_policy=policy,
+        buy_period_budget=None,
+        tunables=V2Tunables(top_n=5, min_edge=0.1),
+    )
+    reasons = [
+        code
+        for entry in plan.journal_entries
+        for code in (entry.payload or {}).get("reasonCodes", [])
+    ]
+    assert PORTFOLIO_BUY_BUDGET_UNMEASURED in reasons
+    assert not any(d.approved for d in plan.decisions)
+
+
+def test_plan_v2_tick_budget_ok_still_approves() -> None:
+    policy = PortfolioAutoPolicy(
+        account_id="acc-1",
+        enabled=True,
+        buy_notional_day_max=50_000.0,
+        buy_notional_min=10.0,
+        buy_notional_max=50_000.0,
+        min_names_target=1,
+    )
+    plan = plan_v2_tick(
+        snapshot=_snapshot(),
+        signals=[_signal("AAA")],
+        regime="BULL_TREND",
+        portfolio_policy=policy,
+        buy_period_budget=BuyPeriodBudgetSnapshot(day_spent=100.0, week_spent=100.0),
+        tunables=V2Tunables(top_n=5, min_edge=0.1),
+    )
+    assert any(d.approved for d in plan.decisions)

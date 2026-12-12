@@ -12,7 +12,7 @@ from alembic.script import ScriptDirectory
 
 from bolsa_infrastructure.database.migrations import _alembic_config, alembic_head
 
-_EXPECTED_HEAD = "071_feedback_state"
+_EXPECTED_HEAD = "072_buy_notional_period_caps"
 _VARCHAR32 = 32
 
 

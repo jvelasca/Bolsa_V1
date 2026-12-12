@@ -1420,6 +1420,9 @@ class AutoSimulationWorker(
             await self._v2_maybe_self_eval_feedback(
                 portfolio_policy, portfolio_feedback, adaptive=adaptive
             )
+        buy_period_budget = await self._v2_load_buy_period_budget(
+            portfolio_policy, policy_load_failed=policy_load_failed
+        )
         plan = plan_v2_tick(
             snapshot=snapshot,
             signals=self._v2_signals(packages),
@@ -1440,6 +1443,7 @@ class AutoSimulationWorker(
             portfolio_policy_load_failed=policy_load_failed,
             portfolio_feedback=portfolio_feedback,
             portfolio_feedback_load_failed=feedback_load_failed,
+            buy_period_budget=buy_period_budget,
         )
         # AUTO-1b: el compromiso se hace DURABLE antes de emitir la orden. Sin persistir
         # no hay aprobación que emitir (fail-closed, ver ``_v2_persist_tick_reservations``).
@@ -1505,6 +1509,58 @@ class AutoSimulationWorker(
                 self._account_id,
             )
             return None, True
+
+    async def _v2_load_buy_period_budget(
+        self,
+        portfolio_policy: Any | None,
+        *,
+        policy_load_failed: bool,
+    ) -> Any | None:
+        """Snapshot de gasto BUY día/semana si hay cupos activos.
+
+        Sin cupos ⇒ ``None`` (Δ = 0). Con cupos y fallo de lectura ⇒
+        ``unmeasured=True`` (fail-closed en el plan).
+        """
+        from bolsa_application.portfolio_buy_period_budget import (  # noqa: PLC0415
+            BuyPeriodBudgetSnapshot,
+            PostgresBuyPeriodSpendReader,
+            build_buy_period_budget_snapshot,
+            period_caps_active,
+            sum_live_buy_reserved_notional,
+            utc_iso_week_window,
+        )
+
+        if policy_load_failed or not period_caps_active(portfolio_policy):
+            return None
+        store = self._portfolio_auto_policy_store
+        session = getattr(store, "session", None) if store is not None else None
+        if session is None or not self._account_id:
+            # Hermético / sin sesión: sin fills medibles ⇒ unmeasured si hay cupos.
+            return BuyPeriodBudgetSnapshot(unmeasured=True)
+        try:
+            as_of = self._time if isinstance(self._time, datetime) else datetime.now(UTC)
+            if getattr(as_of, "tzinfo", None) is None:
+                as_of = as_of.replace(tzinfo=UTC)
+            # Una sola ventana semanal (cubre el día); el snapshot recorta día/semana.
+            week_start, week_end = utc_iso_week_window(as_of)
+            reader = PostgresBuyPeriodSpendReader(session)
+            fills = await reader.load_buy_fills(
+                self._account_id, start=week_start, end=week_end
+            )
+            reserved = 0.0
+            res_store = self._reservation_store
+            if res_store is not None:
+                live = await res_store.list_live(self._account_id)
+                reserved = sum_live_buy_reserved_notional(live)
+            return build_buy_period_budget_snapshot(
+                fills, as_of=as_of, reserved_buy_notional=reserved
+            )
+        except Exception:  # noqa: BLE001 — fail-closed
+            logger.exception(
+                "auto_sim buy_period_budget load failed account=%s",
+                self._account_id,
+            )
+            return BuyPeriodBudgetSnapshot(unmeasured=True)
 
     async def _v2_load_portfolio_feedback(self) -> tuple[Any | None, bool]:
         """Carga ``PortfolioFeedbackState`` desde snapshot ``071`` (o bootstrap).

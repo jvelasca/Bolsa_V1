@@ -33,6 +33,10 @@ orquestador (un instrumento por ciclo → ``run_cycle_once``; sin adopt/rotate).
 ``2.11.208``: gates del drain (solo ``enabled`` + ``feedbackMode=governed``);
 ``max_phase=finalista``; contador durable ``pendingRelabFailures`` anti
 head-of-line (peek omite ids con fallos ≥ N).
+
+``2.11.209``: drain clear solo si ``status=finalista`` (soft-fail ⇒ bump);
+ids agotados (≥ N fallos) pueden reabrirse con nueva ``vigilance_degraded``
+(reset del contador en apply + rehidratación).
 """
 
 from __future__ import annotations
@@ -440,7 +444,10 @@ async def apply_feedback_signal(
         )
         # Idempotencia 2b: anotar pending_relab también en advisory (sin mutar
         # pesos/freeze). ``applied`` del action sigue siendo solo governed.
+        # 2.11.209: nueva degradación reinicia el contador anti HoL (ids agotados).
         state.pending_relab.add(signal.instrument_id)
+        if signal.instrument_id:
+            state.pending_relab_failures.pop(signal.instrument_id, None)
         actions.append(
             FeedbackAction(
                 "relab", governed, "vigilance_degraded", signal.instrument_id, audit_id=aid
@@ -822,6 +829,8 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
         # 2b: pending_relab es bookkeeping también con applied=False (advisory).
         if action == "relab" and instrument_id:
             state.pending_relab.add(instrument_id)
+            # 2.11.209: un relab posterior (nueva vigilancia) reinicia fallos.
+            state.pending_relab_failures.pop(instrument_id, None)
         # 2.11.206: clear durable (también con applied=False por simetría bookkeeping).
         if action == "clear_pending_relab" and instrument_id:
             state.pending_relab.discard(instrument_id)
@@ -1195,11 +1204,18 @@ def should_emit_vigilance_degraded(
     *,
     degraded: bool,
 ) -> bool:
-    """True si hay degradación y el instrumento aún no está en ``pending_relab``."""
+    """True si hay degradación y el instrumento no está pendiente, o está agotado.
+
+    Un id con fallos ≥ ``PENDING_RELAB_MAX_FAILURES`` puede re-emitirse para
+    reiniciar el contador (evita el bucle muerto anti HoL).
+    """
     key = str(instrument_id or "").strip()
     if not degraded or not key:
         return False
-    return key not in state.pending_relab
+    if key not in state.pending_relab:
+        return True
+    failures = int(state.pending_relab_failures.get(key, 0) or 0)
+    return failures >= PENDING_RELAB_MAX_FAILURES
 
 
 def self_eval_row_is_negative(

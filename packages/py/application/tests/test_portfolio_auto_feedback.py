@@ -1111,6 +1111,11 @@ def test_should_emit_vigilance_degraded_transition_only() -> None:
     assert should_emit_vigilance_degraded(state, "AAPL", degraded=False) is False
     state.pending_relab.add("AAPL")
     assert should_emit_vigilance_degraded(state, "AAPL", degraded=True) is False
+    # R2: agotado (≥ N) puede re-emitirse aunque siga en pending_relab.
+    state.pending_relab_failures["AAPL"] = PENDING_RELAB_MAX_FAILURES
+    assert should_emit_vigilance_degraded(state, "AAPL", degraded=True) is True
+    state.pending_relab_failures["AAPL"] = PENDING_RELAB_MAX_FAILURES - 1
+    assert should_emit_vigilance_degraded(state, "AAPL", degraded=True) is False
 
 
 @pytest.mark.asyncio
@@ -1128,6 +1133,26 @@ async def test_advisory_vigilance_sets_pending_relab_for_idempotency() -> None:
     assert first[0].applied is False
     assert "i1" in state.pending_relab
     assert should_emit_vigilance_degraded(state, "i1", degraded=True) is False
+
+
+@pytest.mark.asyncio
+async def test_vigilance_degraded_resets_pending_relab_failures() -> None:
+    """R2: apply vigilance_degraded reinicia el contador anti HoL."""
+    policy = policy_from_dict("acc", {"enabled": True, "feedbackMode": "governed"})
+    state = PortfolioFeedbackState(
+        pending_relab={"i1"},
+        pending_relab_failures={"i1": PENDING_RELAB_MAX_FAILURES},
+    )
+    actions = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(kind="vigilance_degraded", instrument_id="i1"),
+        state=state,
+        audit=FeedbackAuditLog(),
+    )
+    assert actions[0].kind == "relab"
+    assert "i1" in state.pending_relab
+    assert state.pending_relab_failures.get("i1", 0) == 0
+    assert peek_pending_relab_one(state) == "i1"
 
 
 def test_self_eval_predicates_mirror_adaptive() -> None:
@@ -1442,6 +1467,61 @@ def test_rehydrate_relab_lab_failed_bumps_failures() -> None:
     )
     assert "i1" in state.pending_relab
     assert state.pending_relab_failures["i1"] == 2
+
+
+def test_rehydrate_relab_after_failures_resets_counter() -> None:
+    """R2/R3: un relab posterior (nueva vigilancia) deja failures=0."""
+    state = rehydrate_feedback_state(
+        [
+            {
+                "id": "e1",
+                "createdAt": "2026-01-01T10:00:00+00:00",
+                "action": "relab",
+                "applied": True,
+                "signal": "vigilance_degraded",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+            {
+                "id": "e2",
+                "createdAt": "2026-01-01T11:00:00+00:00",
+                "action": "relab_lab_failed",
+                "applied": True,
+                "signal": "relab_lab_failed",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+            {
+                "id": "e3",
+                "createdAt": "2026-01-01T12:00:00+00:00",
+                "action": "relab_lab_failed",
+                "applied": True,
+                "signal": "relab_lab_failed",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+            {
+                "id": "e4",
+                "createdAt": "2026-01-01T13:00:00+00:00",
+                "action": "relab_lab_failed",
+                "applied": True,
+                "signal": "relab_lab_failed",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+            {
+                "id": "e5",
+                "createdAt": "2026-01-01T14:00:00+00:00",
+                "action": "relab",
+                "applied": True,
+                "signal": "vigilance_degraded",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+        ]
+    )
+    assert "i1" in state.pending_relab
+    assert state.pending_relab_failures.get("i1", 0) == 0
 
 
 def test_rehydrate_clear_pending_relab_audit() -> None:

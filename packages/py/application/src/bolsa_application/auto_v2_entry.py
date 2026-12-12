@@ -1392,6 +1392,7 @@ def plan_v2_tick(
     portfolio_policy_load_failed: bool = False,
     portfolio_feedback: Any | None = None,
     portfolio_feedback_load_failed: bool = False,
+    buy_period_budget: Any | None = None,
 ) -> V2TickPlan:
     """Planifica las entradas del tick: rankeo → decisión → TradePlan → propuesta.
 
@@ -1460,6 +1461,11 @@ def plan_v2_tick(
     a Fase 0. Con estado activo, un freeze veta BUY (``portfolio_buy_frozen``) y el
     peso escala el techo de riesgo por operación. Fallo de carga ⇒ fail-closed
     (``portfolio_auto_feedback_unavailable``).
+
+    ``buy_period_budget`` (Fase 1 · ``2.11.210``): snapshot de gasto BUY día/semana.
+    Con cupos en política enabled y gasto ≥ max ⇒ veto BUY
+    (``portfolio_buy_day/week_budget_exceeded``). Gasto ilegible ⇒
+    ``portfolio_buy_budget_unmeasured``.
     """
     cfg = tunables if tunables is not None else V2Tunables()
     policy_enabled = bool(
@@ -1474,6 +1480,15 @@ def plan_v2_tick(
         PORTFOLIO_AUTO_POLICY_UNAVAILABLE
         if portfolio_policy_load_failed
         else PORTFOLIO_AUTO_POLICY_DISABLED
+    )
+    from bolsa_application.portfolio_buy_period_budget import (  # noqa: PLC0415
+        buy_period_budget_reason,
+    )
+
+    period_budget_reason: str | None = (
+        buy_period_budget_reason(portfolio_policy, buy_period_budget)
+        if policy_enabled
+        else None
     )
     feedback_mode = str(getattr(portfolio_policy, "feedback_mode", "governed") or "governed")
     feedback_active = bool(
@@ -1859,6 +1874,17 @@ def plan_v2_tick(
                 _rejected_signal_entry(
                     signal,
                     PORTFOLIO_BUY_FROZEN,
+                    actor=actor,
+                    as_of=as_of,
+                    score=entry_score,
+                )
+            )
+            continue
+        if period_budget_reason is not None:
+            journal.append(
+                _rejected_signal_entry(
+                    signal,
+                    period_budget_reason,
                     actor=actor,
                     as_of=as_of,
                     score=entry_score,

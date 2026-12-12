@@ -21412,6 +21412,28 @@
               }
             ],
             "title": "Sellnotionalmin"
+          },
+          "buyNotionalDayMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionaldaymax"
+          },
+          "buyNotionalWeekMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionalweekmax"
           }
         },
         "title": "PortfolioAutoPolicyBody",
@@ -21538,6 +21560,28 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "buyNotionalDayMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionaldaymax"
+          },
+          "buyNotionalWeekMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionalweekmax"
           }
         },
         "required": [

@@ -1149,13 +1149,14 @@ async def _maybe_consume_pending_relab(
     account_id: str | None = None,
     cycle_id: str | None = None,
 ) -> str | None:
-    """Consumidor residual 2b: un ``pending_relab`` → un ``run_cycle_once`` → clear.
+    """Consumidor residual 2b: un ``pending_relab`` → re-LAB hasta finalista → clear.
 
     Rate-limit: exactamente un instrumento por llamada. Solo drena si la política
     está ``enabled`` y ``feedbackMode=governed`` (advisory/off conservan la cola).
     ``watch=False`` + ``max_phase=finalista`` (re-LAB sin vigilancia / sin
-    shadow-ACTIVE / sin adopt-rotate). Fail-soft: LAB fallido ⇒ bump durable de
-    fallos (anti head-of-line) y no clear. Workers OFF por defecto.
+    shadow-ACTIVE / sin adopt-rotate). Clear solo si ``status == finalista``;
+    excepción o soft-fail del ciclo (sin finalista) ⇒ bump durable anti HoL
+    y no clear. Workers OFF por defecto.
     """
     account = _feedback_account_id(account_id)
     if not account:
@@ -1200,14 +1201,18 @@ async def _maybe_consume_pending_relab(
         cid = str(cycle_id or _new_cycle_id()).strip() or _new_cycle_id()
         # Embudo LAB existente (optimize/discovery vía deps del orquestador).
         # Sin watch / sin ACTIVE: no re-emite vigilancia ni promociona.
+        outcome_status: str | None = None
         try:
-            await run_cycle_once(
+            outcome = await run_cycle_once(
                 orchestrator,
                 instrument_id=instrument_id,
                 cycle_id=f"{cid}:relab",
                 watch=False,
                 max_phase=PHASE_FINALISTA,
             )
+            outcome_status = str(
+                getattr(getattr(outcome, "result", None), "status", None) or ""
+            ).strip() or None
         except Exception as lab_exc:  # noqa: BLE001 — fail-soft + bump anti HoL
             logger.exception(
                 "auto_orchestrator pending_relab LAB failed instrument=%s account=%s",
@@ -1221,6 +1226,41 @@ async def _maybe_consume_pending_relab(
                         account_id=account,
                         instrument_id=instrument_id,
                         detail=str(lab_exc)[:200] or None,
+                    )
+                    await session.commit()
+                    if recorded is not None:
+                        logger.info(
+                            "auto_orchestrator pending_relab failure recorded "
+                            "instrument=%s account=%s failures=%s",
+                            instrument_id,
+                            account,
+                            recorded.failures,
+                        )
+            except Exception:  # noqa: BLE001 — no tumbar el ciclo por el bump
+                logger.exception(
+                    "auto_orchestrator pending_relab failure persist failed "
+                    "instrument=%s account=%s",
+                    instrument_id,
+                    account,
+                )
+            return None
+
+        if outcome_status != PHASE_FINALISTA:
+            detail = (outcome_status or "sin_finalista")[:200]
+            logger.info(
+                "auto_orchestrator pending_relab soft-fail instrument=%s "
+                "account=%s status=%s (no clear)",
+                instrument_id,
+                account,
+                detail,
+            )
+            try:
+                async with session_factory() as session:
+                    recorded = await record_pending_relab_failure(
+                        session,
+                        account_id=account,
+                        instrument_id=instrument_id,
+                        detail=detail,
                     )
                     await session.commit()
                     if recorded is not None:

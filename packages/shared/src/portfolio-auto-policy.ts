@@ -16,6 +16,8 @@ export type PortfolioAutoPolicy = {
   sellNotionalMin: number;
   portfolioGrossMax: number | null;
   cashReserveMin: number;
+  buyNotionalDayMax: number | null;
+  buyNotionalWeekMax: number | null;
   maxOpenPositions: number;
   maxSectorExposurePct: number;
   maxSingleNamePct: number;
@@ -49,6 +51,8 @@ export function defaultPortfolioAutoPolicy(
     sellNotionalMin: 50,
     portfolioGrossMax: null,
     cashReserveMin: 0,
+    buyNotionalDayMax: null,
+    buyNotionalWeekMax: null,
     maxOpenPositions: 10,
     maxSectorExposurePct: 40,
     maxSingleNamePct: 20,

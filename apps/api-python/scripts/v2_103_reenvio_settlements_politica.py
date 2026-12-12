@@ -56,7 +56,7 @@ _DOTENV = _REPO_ROOT / ".env"
 logger = logging.getLogger("v2_103_reenvio_settlements_politica")
 
 _PHASE = "V2.103 CONTRATO DINERO DEL CICLO"
-_BUMP = "2.11.208-beta"
+_BUMP = "2.11.210-beta"
 
 CLASS_VIGENTE = "vigente"
 CLASS_SOLO_LEGACY = "solo_legacy"

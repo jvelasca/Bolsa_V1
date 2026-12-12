@@ -12169,6 +12169,10 @@ export interface components {
             buyNotionalMax?: number | null;
             /** Buynotionalmin */
             buyNotionalMin?: number | null;
+            /** Buynotionaldaymax */
+            buyNotionalDayMax?: number | null;
+            /** Buynotionalweekmax */
+            buyNotionalWeekMax?: number | null;
             /** Cashreservemin */
             cashReserveMin?: number | null;
             /** Enabled */
@@ -12212,6 +12216,10 @@ export interface components {
             buyNotionalMax: number;
             /** Buynotionalmin */
             buyNotionalMin: number;
+            /** Buynotionaldaymax */
+            buyNotionalDayMax?: number | null;
+            /** Buynotionalweekmax */
+            buyNotionalWeekMax?: number | null;
             /** Cashreservemin */
             cashReserveMin: number;
             /** Enabled */

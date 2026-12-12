@@ -4,6 +4,26 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.210-beta] — **Fase 1: cupos BUY día/semana EUR (`buyNotionalDay/WeekMax`)**
+
+**Naturaleza:** techos de deploy en EUR fijos por día UTC y semana ISO.
+Campos nullable en `PortfolioAutoPolicy` (migración `072`); al agotarse solo
+se vetan BUY nuevos (`portfolio_buy_day/week_budget_exceeded`). Gasto =
+fills `sim_fill_finance_context` + reservas BUY vivas; ilegible ⇒
+`portfolio_buy_budget_unmeasured`. `null` = desactivado. Workers OFF.
+Premisas §7.5. Bump `2.11.209-beta` → `2.11.210-beta`.
+
+## [2.11.209-beta] — **Correctivo R1/R2: clear iff finalista + reset HoL por vigilancia**
+
+**Naturaleza:** remedia hallazgos medios de la auditoría tip `2.11.208`. **R1:**
+el drain `pending_relab` solo hace clear si `run_cycle_once` devuelve
+`status=finalista`; soft-fails (`sin_evidencia_top3`, etc.) y excepciones
+bumpan `pendingRelabFailures` sin sacar el id. **R2:** ids agotados (≥ N=3)
+pueden reabrirse: `should_emit_vigilance_degraded` permite re-emitir y
+`vigilance_degraded` / rehidratación `relab` resetean el contador. Sin
+migración (head `071`). Workers OFF. Premisas §7.5. Bump
+`2.11.208-beta` → `2.11.209-beta`.
+
 ## [2.11.208-beta] — **Correctivo Q1/Q2: gates + anti HoL del consumidor `pending_relab`**
 
 **Naturaleza:** remedia hallazgos medios de la auditoría tip `2.11.205`–

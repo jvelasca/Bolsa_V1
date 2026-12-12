@@ -233,6 +233,7 @@ async def opening_decision(
     incident_store: OperationalIncidentStore | None = None,
     instrument_data_status: Any | None = None,
     portfolio_auto_policy: Any | None = None,
+    buy_period_budget: Any | None = None,
 ) -> RiskDecision:
     """``RiskDecision`` de ``check_opening`` con el motivo del veto.
 
@@ -242,6 +243,9 @@ async def opening_decision(
 
     ``portfolio_auto_policy`` (store con ``load(account_id)``) aporta
     ``book_max_open_positions`` y vetos de caja/gross de la política servidor.
+
+    ``buy_period_budget`` (Fase 1 · ``2.11.210``): gasto BUY día/semana ya medido;
+    con cupos activos en política enabled aplica el mismo veto que ``plan_v2_tick``.
     """
     if portfolio_summary is None:
         return RiskDecision(verdict="ALLOW", reasons=())
@@ -282,6 +286,13 @@ async def opening_decision(
                 return _deny(f"portfolio_auto_policy:buy_notional_min:{notional}<{buy_min}")
             if buy_max > 0 and notional > buy_max + 1e-9:
                 return _deny(f"portfolio_auto_policy:buy_notional_max:{notional}>{buy_max}")
+            from bolsa_application.portfolio_buy_period_budget import (  # noqa: PLC0415
+                buy_period_budget_reason,
+            )
+
+            reason = buy_period_budget_reason(auto_policy, buy_period_budget)
+            if reason is not None:
+                return _deny(f"portfolio_auto_policy:{reason}")
         sell_min = float(getattr(auto_policy, "sell_notional_min", 0) or 0)
         # G1 / Fase 0: el suelo de venta NO aplica a salidas de protección / cierre forzado
         # (stop, trail, tesis, lifecycle…). Solo acota ventas discrecionales.

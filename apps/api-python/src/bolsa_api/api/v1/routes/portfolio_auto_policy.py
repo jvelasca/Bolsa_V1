@@ -40,6 +40,8 @@ class PortfolioAutoPolicyBody(BaseModel):
     sellNotionalMin: float | None = None
     portfolioGrossMax: float | None = None
     cashReserveMin: float | None = None
+    buyNotionalDayMax: float | None = None
+    buyNotionalWeekMax: float | None = None
     maxOpenPositions: int | None = None
     maxSectorExposurePct: float | None = None
     maxSingleNamePct: float | None = None
@@ -63,6 +65,8 @@ class PortfolioAutoPolicyDto(BaseModel):
     sellNotionalMin: float
     portfolioGrossMax: float | None = None
     cashReserveMin: float
+    buyNotionalDayMax: float | None = None
+    buyNotionalWeekMax: float | None = None
     maxOpenPositions: int
     maxSectorExposurePct: float
     maxSingleNamePct: float
@@ -107,10 +111,11 @@ async def put_portfolio_auto_policy(
     store = PostgresPortfolioAutoPolicyStore(session)
     current = await store.load(account)
     dump: dict[str, Any] = body.model_dump(exclude_none=True, exclude={"actor"})
-    # Allow clearing portfolioGrossMax by sending null explicitly via model dump with None.
+    # Allow clearing nullable caps by sending null explicitly.
     raw = body.model_dump(exclude={"actor"})
-    if "portfolioGrossMax" in raw and body.portfolioGrossMax is None:
-        dump["portfolioGrossMax"] = None
+    for key in ("portfolioGrossMax", "buyNotionalDayMax", "buyNotionalWeekMax"):
+        if key in raw and raw[key] is None:
+            dump[key] = None
     merged = {**current.to_dict(), **dump}
     try:
         policy = policy_from_dict(account, merged)

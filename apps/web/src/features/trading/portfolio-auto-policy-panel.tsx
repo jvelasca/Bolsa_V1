@@ -20,6 +20,8 @@ type Policy = {
   sellNotionalMin: number;
   portfolioGrossMax: number | null;
   cashReserveMin: number;
+  buyNotionalDayMax: number | null;
+  buyNotionalWeekMax: number | null;
   maxOpenPositions: number;
   maxSectorExposurePct: number;
   maxSingleNamePct: number;
@@ -183,6 +185,18 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
           onChange={(n) => patch({ buyNotionalMax: n })}
           testId="buy-notional-max"
         />
+        <NullableNumField
+          label="Cupo BUY día €"
+          value={policy.buyNotionalDayMax}
+          onChange={(n) => patch({ buyNotionalDayMax: n })}
+          testId="buy-notional-day-max"
+        />
+        <NullableNumField
+          label="Cupo BUY semana €"
+          value={policy.buyNotionalWeekMax}
+          onChange={(n) => patch({ buyNotionalWeekMax: n })}
+          testId="buy-notional-week-max"
+        />
         <NumField
           label="Venta min €"
           value={policy.sellNotionalMin}
@@ -273,6 +287,43 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
         {saveMut.isError ? " Error al guardar." : null}
       </p>
     </div>
+  );
+}
+
+function NullableNumField({
+  label,
+  value,
+  onChange,
+  step = 1,
+  testId,
+}: {
+  label: string;
+  value: number | null;
+  onChange: (n: number | null) => void;
+  step?: number;
+  testId: string;
+}) {
+  return (
+    <label className="flex flex-col gap-0.5 text-xs">
+      <span className="text-muted-foreground">{label}</span>
+      <input
+        type="number"
+        step={step}
+        placeholder="sin cupo"
+        value={value == null || !Number.isFinite(value) ? "" : value}
+        onChange={(e) => {
+          const raw = e.target.value.trim();
+          if (raw === "") {
+            onChange(null);
+            return;
+          }
+          const n = Number(raw);
+          onChange(Number.isFinite(n) ? n : null);
+        }}
+        className="rounded border border-border bg-background px-1.5 py-1"
+        data-testid={testId}
+      />
+    </label>
   );
 }
 

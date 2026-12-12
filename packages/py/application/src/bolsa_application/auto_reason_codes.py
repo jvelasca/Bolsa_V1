@@ -184,6 +184,12 @@ PORTFOLIO_BUY_FROZEN = "portfolio_buy_frozen"
 PORTFOLIO_AUTO_FEEDBACK_UNAVAILABLE = "portfolio_auto_feedback_unavailable"
 #: Peso de feedback presente pero ``max_risk_per_trade_pct`` es ``None`` ⇒ no escala.
 PORTFOLIO_FEEDBACK_WEIGHT_NOOP = "portfolio_feedback_weight_noop"
+#: Fase 1 · cupo BUY día EUR agotado (solo nuevas entradas).
+PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED = "portfolio_buy_day_budget_exceeded"
+#: Fase 1 · cupo BUY semana EUR agotado (solo nuevas entradas).
+PORTFOLIO_BUY_WEEK_BUDGET_EXCEEDED = "portfolio_buy_week_budget_exceeded"
+#: Cupo día/semana activo pero el gasto no se pudo medir: fail-closed.
+PORTFOLIO_BUY_BUDGET_UNMEASURED = "portfolio_buy_budget_unmeasured"
 
 DAY_EXIT_REASON_UNDECLARED = "undeclared"
 _DAY_EXIT_REASON_BY_PRIMARY: dict[str, str] = {
@@ -456,6 +462,9 @@ __all__ = [
     "PORTFOLIO_AUTO_POLICY_UNAVAILABLE",
     "PORTFOLIO_AUTO_FEEDBACK_UNAVAILABLE",
     "PORTFOLIO_BUY_FROZEN",
+    "PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED",
+    "PORTFOLIO_BUY_WEEK_BUDGET_EXCEEDED",
+    "PORTFOLIO_BUY_BUDGET_UNMEASURED",
     "PORTFOLIO_FEEDBACK_WEIGHT_NOOP",
     "PROPOSAL_PRICE_INVALID",
     "ENTRY_GAP_EXCEEDED",

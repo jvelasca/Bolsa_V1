@@ -44,6 +44,9 @@ class PortfolioAutoPolicy:
     sell_notional_min: float = 50.0
     portfolio_gross_max: float | None = None  # None = sin techo absoluto
     cash_reserve_min: float = 0.0
+    # Cupos de deploy BUY (Fase 1 · 2.11.210): None = desactivado
+    buy_notional_day_max: float | None = None
+    buy_notional_week_max: float | None = None
     # Diversificación
     max_open_positions: int = 10
     max_sector_exposure_pct: float = 40.0
@@ -74,6 +77,8 @@ class PortfolioAutoPolicy:
             "sellNotionalMin": self.sell_notional_min,
             "portfolioGrossMax": self.portfolio_gross_max,
             "cashReserveMin": self.cash_reserve_min,
+            "buyNotionalDayMax": self.buy_notional_day_max,
+            "buyNotionalWeekMax": self.buy_notional_week_max,
             "maxOpenPositions": self.max_open_positions,
             "maxSectorExposurePct": self.max_sector_exposure_pct,
             "maxSingleNamePct": self.max_single_name_pct,
@@ -132,6 +137,27 @@ def validate_portfolio_auto_policy(policy: PortfolioAutoPolicy) -> list[str]:
             problems.append("portfolioGrossMax:not_finite")
         elif float(g) < 1.0:
             problems.append("portfolioGrossMax:out_of_range[1,]")
+    for opt_name, opt_alias in (
+        ("buy_notional_day_max", "buyNotionalDayMax"),
+        ("buy_notional_week_max", "buyNotionalWeekMax"),
+    ):
+        opt = getattr(policy, opt_name)
+        if opt is None:
+            continue
+        if not isinstance(opt, int | float) or isinstance(opt, bool) or not math.isfinite(
+            float(opt)
+        ):
+            problems.append(f"{opt_alias}:not_finite")
+        elif float(opt) <= 0.0:
+            problems.append(f"{opt_alias}:out_of_range(0,]")
+        elif float(opt) > 50_000_000.0:
+            problems.append(f"{opt_alias}:out_of_range(0,50000000]")
+    if (
+        policy.buy_notional_day_max is not None
+        and policy.buy_notional_week_max is not None
+        and float(policy.buy_notional_day_max) > float(policy.buy_notional_week_max) + 1e-9
+    ):
+        problems.append("buyNotionalDayMax:gt_buyNotionalWeekMax")
     if policy.buy_notional_min > policy.buy_notional_max:
         problems.append("buyNotionalMin:gt_buyNotionalMax")
     if policy.max_single_name_pct > policy.max_position_pct + 1e-9:
@@ -158,6 +184,12 @@ def policy_from_dict(account_id: str, data: dict[str, Any]) -> PortfolioAutoPoli
     if "portfolioGrossMax" in data:
         raw = data["portfolioGrossMax"]
         changes["portfolio_gross_max"] = None if raw is None else float(raw)
+    if "buyNotionalDayMax" in data:
+        raw = data["buyNotionalDayMax"]
+        changes["buy_notional_day_max"] = None if raw is None else float(raw)
+    if "buyNotionalWeekMax" in data:
+        raw = data["buyNotionalWeekMax"]
+        changes["buy_notional_week_max"] = None if raw is None else float(raw)
     if "autoRotateOnDegrade" in data and data["autoRotateOnDegrade"] is not None:
         changes["auto_rotate_on_degrade"] = bool(data["autoRotateOnDegrade"])
     if "requireLabValidated" in data and data["requireLabValidated"] is not None:
@@ -240,6 +272,16 @@ def _row_to_policy(row: Any) -> PortfolioAutoPolicy:
             else float(row.portfolio_gross_max)
         ),
         cash_reserve_min=float(row.cash_reserve_min),
+        buy_notional_day_max=(
+            None
+            if getattr(row, "buy_notional_day_max", None) is None
+            else float(row.buy_notional_day_max)
+        ),
+        buy_notional_week_max=(
+            None
+            if getattr(row, "buy_notional_week_max", None) is None
+            else float(row.buy_notional_week_max)
+        ),
         max_open_positions=int(row.max_open_positions),
         max_sector_exposure_pct=float(row.max_sector_exposure_pct),
         max_single_name_pct=float(row.max_single_name_pct),
@@ -326,6 +368,8 @@ class PostgresPortfolioAutoPolicyStore:
             "sell_notional_min": policy.sell_notional_min,
             "portfolio_gross_max": policy.portfolio_gross_max,
             "cash_reserve_min": policy.cash_reserve_min,
+            "buy_notional_day_max": policy.buy_notional_day_max,
+            "buy_notional_week_max": policy.buy_notional_week_max,
             "max_open_positions": policy.max_open_positions,
             "max_sector_exposure_pct": policy.max_sector_exposure_pct,
             "max_single_name_pct": policy.max_single_name_pct,
