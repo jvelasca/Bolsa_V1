@@ -120,6 +120,7 @@ class ExecuteGatedPortfolioTrade:
         position_from_exit: PersistPositionFromExit | None = None,
         lifecycle_outbox: Any | None = None,
         portfolio_auto_policy: Any | None = None,
+        reservation_store: Any | None = None,
     ) -> None:
         self._execute_trade = execute_trade
         self._portfolio_summary = portfolio_summary
@@ -137,6 +138,7 @@ class ExecuteGatedPortfolioTrade:
         self._position_from_exit = position_from_exit
         self._lifecycle_outbox = lifecycle_outbox
         self._portfolio_auto_policy = portfolio_auto_policy
+        self._reservation_store = reservation_store
 
     async def execute(
         self,
@@ -179,6 +181,7 @@ class ExecuteGatedPortfolioTrade:
         if side == "buy":
             symbol = await self._resolve_symbol(instrument_id)
             venue = await self._resolve_broker_venue(account_id or "")
+            buy_period_budget = await self._load_buy_period_budget(account_id or "")
             decision = await opening_decision(
                 portfolio_summary=self._portfolio_summary,
                 account_id=account_id or "",
@@ -200,6 +203,7 @@ class ExecuteGatedPortfolioTrade:
                 instrument_data_status=self._instrument_data_status,
                 broker_venue=venue,
                 portfolio_auto_policy=self._portfolio_auto_policy,
+                buy_period_budget=buy_period_budget,
             )
             if not decision.allowed:
                 raise OpeningVetoedError("risk_veto", decision.reasons)
@@ -258,6 +262,27 @@ class ExecuteGatedPortfolioTrade:
                 position_row=position_row,
             )
         return trade
+
+    async def _load_buy_period_budget(self, account_id: str) -> Any | None:
+        """Snapshot de cupos BUY para ``opening_decision`` (fail-closed si hay cupos)."""
+        from bolsa_application.portfolio_buy_period_budget import (  # noqa: PLC0415
+            load_buy_period_budget_snapshot,
+        )
+
+        store = self._portfolio_auto_policy
+        if store is None or not account_id:
+            return None
+        try:
+            policy = await store.load(account_id)
+        except Exception:  # noqa: BLE001 — opening_decision vetará unavailable
+            return None
+        session = getattr(store, "session", None)
+        return await load_buy_period_budget_snapshot(
+            policy=policy,
+            account_id=account_id,
+            session=session,
+            reservation_store=self._reservation_store,
+        )
 
     async def _resolve_broker_venue(self, account_id: str) -> str:
         from bolsa_application.broker_venue_runtime import (

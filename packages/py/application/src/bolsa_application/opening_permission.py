@@ -234,6 +234,7 @@ async def opening_decision(
     instrument_data_status: Any | None = None,
     portfolio_auto_policy: Any | None = None,
     buy_period_budget: Any | None = None,
+    period_budget_candidate_notional: float | None = None,
 ) -> RiskDecision:
     """``RiskDecision`` de ``check_opening`` con el motivo del veto.
 
@@ -246,6 +247,10 @@ async def opening_decision(
 
     ``buy_period_budget`` (Fase 1 · ``2.11.210``): gasto BUY día/semana ya medido;
     con cupos activos en política enabled aplica el mismo veto que ``plan_v2_tick``.
+
+    ``period_budget_candidate_notional``: notional a sumar al gasto (``None`` =
+    ``qty×price``). Pasar ``0.0`` cuando el notional ya está en reservas del
+    snapshot (fill de orden ya reservada) para no doble-contar.
     """
     if portfolio_summary is None:
         return RiskDecision(verdict="ALLOW", reasons=())
@@ -290,7 +295,16 @@ async def opening_decision(
                 buy_period_budget_reason,
             )
 
-            reason = buy_period_budget_reason(auto_policy, buy_period_budget)
+            candidate = (
+                float(notional)
+                if period_budget_candidate_notional is None
+                else max(0.0, float(period_budget_candidate_notional))
+            )
+            reason = buy_period_budget_reason(
+                auto_policy,
+                buy_period_budget,
+                candidate_notional=candidate,
+            )
             if reason is not None:
                 return _deny(f"portfolio_auto_policy:{reason}")
         sell_min = float(getattr(auto_policy, "sell_notional_min", 0) or 0)

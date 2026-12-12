@@ -197,6 +197,11 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
           onChange={(n) => patch({ buyNotionalWeekMax: n })}
           testId="buy-notional-week-max"
         />
+        <p className="text-muted-foreground col-span-full text-xs leading-snug">
+          Cupos en EUR brutos (UTC día / semana ISO). Cuentan compras + reservas
+          vivas; una venta el mismo día no libera el cupo. El ranking consume el
+          remanente en orden (sin reparto por pesos).
+        </p>
         <NumField
           label="Venta min €"
           value={policy.sellNotionalMin}

@@ -88,6 +88,7 @@ class FillPendingOrder:
         broker_adapter: IBrokerAdapter | None = None,
         lifecycle_outbox: Any | None = None,
         portfolio_auto_policy: Any | None = None,
+        reservation_store: Any | None = None,
     ) -> None:
         self._repo = repo
         self._account_repo = account_repo
@@ -108,6 +109,7 @@ class FillPendingOrder:
         self._position_from_exit = position_from_exit
         self._lifecycle_outbox = lifecycle_outbox
         self._portfolio_auto_policy = portfolio_auto_policy
+        self._reservation_store = reservation_store
 
     async def _resolve_broker_venue_for_account(self, account_id: str) -> str:
         account_venue: str | None = None
@@ -259,11 +261,33 @@ class FillPendingOrder:
             executed["paperBroker"] = pb.paper_receipt.to_dict()
         return executed
 
+    async def _load_buy_period_budget(self, account_id: str) -> Any | None:
+        """Snapshot de cupos BUY para ``opening_decision`` (fail-closed si hay cupos)."""
+        from bolsa_application.portfolio_buy_period_budget import (  # noqa: PLC0415
+            load_buy_period_budget_snapshot,
+        )
+
+        store = self._portfolio_auto_policy
+        if store is None or not account_id:
+            return None
+        try:
+            policy = await store.load(account_id)
+        except Exception:  # noqa: BLE001 — opening_decision vetará unavailable
+            return None
+        session = getattr(store, "session", None)
+        return await load_buy_period_budget_snapshot(
+            policy=policy,
+            account_id=account_id,
+            session=session,
+            reservation_store=self._reservation_store,
+        )
+
     async def _opening_veto_reasons(
         self, *, order: PendingOrderRecord, account_id: str
     ) -> tuple[str, ...]:
         """Motivos del veto de apertura (``()`` = permitido)."""
         venue = await self._resolve_broker_venue_for_account(account_id)
+        buy_period_budget = await self._load_buy_period_budget(account_id)
         decision = await opening_decision(
             portfolio_summary=self._portfolio_summary,
             instruments=self._instruments,
@@ -285,5 +309,8 @@ class FillPendingOrder:
             price=float(order.limit_price),
             signal_kind="recommend_long",
             portfolio_auto_policy=self._portfolio_auto_policy,
+            buy_period_budget=buy_period_budget,
+            # Reserva BUY viva ya entra en el snapshot: no sumar qty×price otra vez.
+            period_budget_candidate_notional=0.0,
         )
         return () if decision.allowed else decision.reasons

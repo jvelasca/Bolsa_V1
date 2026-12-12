@@ -57,9 +57,13 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
    - `min_names_target`: preferencia de ranking (nombres nuevos primero), no veto.
    - `risk_budget_pct`: cableado al snapshot del worker en `2.11.207` cuando
      `enabled=True` (Fase 1 micro-slice).
-   - `buyNotionalDayMax` / `buyNotionalWeekMax` (`2.11.210`): cupos EUR fijos
-     UTC día/semana ISO; al techo solo veto BUY; `null` = off; gasto =
-     fills buy + reservas vivas.
+   - `buyNotionalDayMax` / `buyNotionalWeekMax` (`2.11.210` + correctivo S1/S2):
+     cupos EUR fijos UTC día/semana ISO; techo duro
+     `spent + candidate_notional > max`; al techo solo veto BUY; `null` = off;
+     gasto = fills buy brutos (sin comisiones) + reservas BUY vivas; buy+sell
+     el mismo día cuenta como deploy; ranking FIFO consume el cupo (sin
+     reparto por pesos aún). Callers de `opening_decision` cargan el snapshot
+     (HTTP buy / fill); en fill el candidato es 0 si la reserva ya está en spent.
 
 3. **Feedback → motor · Fase 2 slice A (sello `2.11.200`) + correctivo (`2.11.201`):**
    - Rehidratación determinista desde `portfolio_auto_feedback_events` (`applied=True`).

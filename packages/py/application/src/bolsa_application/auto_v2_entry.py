@@ -112,6 +112,7 @@ from bolsa_application.auto_reason_codes import (
     PORTFOLIO_AUTO_FEEDBACK_UNAVAILABLE,
     PORTFOLIO_AUTO_POLICY_DISABLED,
     PORTFOLIO_AUTO_POLICY_UNAVAILABLE,
+    PORTFOLIO_BUY_BUDGET_UNMEASURED,
     PORTFOLIO_BUY_FROZEN,
     PROPOSAL_PRICE_INVALID,
     RESERVATION_FAILED,
@@ -1482,14 +1483,28 @@ def plan_v2_tick(
         else PORTFOLIO_AUTO_POLICY_DISABLED
     )
     from bolsa_application.portfolio_buy_period_budget import (  # noqa: PLC0415
+        BuyPeriodBudgetSnapshot,
         buy_period_budget_reason,
+        period_caps_active,
     )
 
-    period_budget_reason: str | None = (
-        buy_period_budget_reason(portfolio_policy, buy_period_budget)
-        if policy_enabled
-        else None
+    # Cupos: unmeasured fail-closed temprano; techo duro spent+notional por candidata
+    # tras el sizing, descontando las ya aprobadas en este tick.
+    period_budget_unmeasured = bool(
+        policy_enabled
+        and period_caps_active(portfolio_policy)
+        and (
+            buy_period_budget is None
+            or bool(getattr(buy_period_budget, "unmeasured", False))
+        )
     )
+    period_budget_base_day = float(
+        getattr(buy_period_budget, "day_spent", 0.0) or 0.0
+    ) if buy_period_budget is not None and not period_budget_unmeasured else 0.0
+    period_budget_base_week = float(
+        getattr(buy_period_budget, "week_spent", 0.0) or 0.0
+    ) if buy_period_budget is not None and not period_budget_unmeasured else 0.0
+    approved_period_notional = 0.0
     feedback_mode = str(getattr(portfolio_policy, "feedback_mode", "governed") or "governed")
     feedback_active = bool(
         portfolio_feedback is not None
@@ -1880,11 +1895,11 @@ def plan_v2_tick(
                 )
             )
             continue
-        if period_budget_reason is not None:
+        if period_budget_unmeasured:
             journal.append(
                 _rejected_signal_entry(
                     signal,
-                    period_budget_reason,
+                    PORTFOLIO_BUY_BUDGET_UNMEASURED,
                     actor=actor,
                     as_of=as_of,
                     score=entry_score,
@@ -2056,6 +2071,43 @@ def plan_v2_tick(
                 allocation=None,
                 plan_violations=(),
             )
+        candidate_period_notional = 0.0
+        if (
+            decision.approved
+            and policy_enabled
+            and period_caps_active(portfolio_policy)
+            and not period_budget_unmeasured
+        ):
+            allocation = decision.allocation or {}
+            candidate_period_notional = (
+                _finite_or_none(allocation.get("positionValue")) or 0.0
+            )
+            if candidate_period_notional <= 0.0:
+                qty = _finite_or_none(allocation.get("quantity")) or 0.0
+                px = float(entry_price) if entry_price is not None else 0.0
+                candidate_period_notional = max(0.0, qty * px)
+            effective_snap = BuyPeriodBudgetSnapshot(
+                day_spent=period_budget_base_day + approved_period_notional,
+                week_spent=period_budget_base_week + approved_period_notional,
+            )
+            period_reason = buy_period_budget_reason(
+                portfolio_policy,
+                effective_snap,
+                candidate_notional=candidate_period_notional,
+            )
+            if period_reason is not None:
+                decision = replace(
+                    decision,
+                    approved=False,
+                    action="HOLD",
+                    reason_codes=cast(
+                        "tuple[DecisionReasonCode, ...]", (period_reason,)
+                    ),
+                    trade_plan=None,
+                    allocation=None,
+                    plan_violations=(),
+                )
+                candidate_period_notional = 0.0
         decisions.append(decision)
         decision_keys.append(signal_key)
         package = trade_plan_to_decision_package(
@@ -2119,6 +2171,8 @@ def plan_v2_tick(
                 # El ciclo solo se publica para la candidata REALMENTE aprobada: es el que
                 # el worker propagará a la posición durable de ese instrumento.
                 cycles.append((signal.instrument_id, cycle_id))
+                if candidate_period_notional > 0.0:
+                    approved_period_notional += candidate_period_notional
         journal.append(
             _journal_entry(
                 decision,

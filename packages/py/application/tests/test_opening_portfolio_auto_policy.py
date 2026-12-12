@@ -117,3 +117,69 @@ async def test_opening_vetoes_buy_when_day_budget_exceeded() -> None:
     assert decision.allowed is False
     assert any("day_budget_exceeded" in r for r in decision.reasons)
 
+
+@pytest.mark.asyncio
+async def test_opening_vetoes_buy_when_spent_plus_candidate_exceeds() -> None:
+    """S2: gasto bajo el techo pero qty×price lo sobrepasa."""
+    store = InMemoryPortfolioAutoPolicyStore()
+    await store.save(
+        policy_from_dict(
+            "acc",
+            {
+                "enabled": True,
+                "buyNotionalMin": 10,
+                "buyNotionalMax": 50_000,
+                "buyNotionalDayMax": 100,
+            },
+        )
+    )
+    decision = await opening_decision(
+        portfolio_summary=_Summary(),  # type: ignore[arg-type]
+        account_id="acc",
+        instrument_id="inst-1",
+        symbol="SAN.MC",
+        trade_type="buy",
+        quantity=5,
+        price=20.0,  # notional 100; spent 90 ⇒ 190 > 100
+        signal_kind="recommend_long",
+        portfolio_auto_policy=store,
+        buy_period_budget=BuyPeriodBudgetSnapshot(day_spent=90.0, week_spent=90.0),
+    )
+    assert decision.allowed is False
+    assert any("day_budget_exceeded" in r for r in decision.reasons)
+
+
+@pytest.mark.asyncio
+async def test_opening_fill_path_zero_candidate_uses_reserved_spent_only() -> None:
+    """Fill: candidate=0; reserva ya en spent no doble-cuenta el notional."""
+    from policy_metrics_fakes import MeasuredInstruments
+
+    store = InMemoryPortfolioAutoPolicyStore()
+    await store.save(
+        policy_from_dict(
+            "acc",
+            {
+                "enabled": True,
+                "buyNotionalMin": 10,
+                "buyNotionalMax": 50_000,
+                "buyNotionalDayMax": 100,
+            },
+        )
+    )
+    # spent=100 por reserva viva; candidate 0 ⇒ no supera techo (spent+0 no > max).
+    decision = await opening_decision(
+        portfolio_summary=_Summary(),  # type: ignore[arg-type]
+        account_id="acc",
+        instrument_id="inst-1",
+        symbol="SAN.MC",
+        trade_type="buy",
+        quantity=10,
+        price=10.0,
+        signal_kind="recommend_long",
+        instruments=MeasuredInstruments(),  # type: ignore[arg-type]
+        portfolio_auto_policy=store,
+        buy_period_budget=BuyPeriodBudgetSnapshot(day_spent=100.0, week_spent=100.0),
+        period_budget_candidate_notional=0.0,
+    )
+    assert decision.allowed is True
+

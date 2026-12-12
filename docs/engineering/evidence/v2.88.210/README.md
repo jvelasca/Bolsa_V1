@@ -11,8 +11,10 @@ Workers OFF. Migración `072_buy_notional_period_caps`.
 |------|---------|
 | Campos | `buyNotionalDayMax` / `buyNotionalWeekMax` (`null` = off) |
 | Migración | `072` columnas nullable + CHECK `IS NULL OR > 0` |
-| Gate | `plan_v2_tick` + `opening_decision` veto BUY |
+| Gate | `plan_v2_tick` + `opening_decision` veto BUY; techo `spent+notional > max` |
 | Gasto | fills `sim_fill_finance_context` (UTC día / ISO week) + reservas BUY |
+| Callers | worker → `plan_v2_tick`; `execute_gated` / `fill_pending` cargan snapshot |
+| Intra-tick | compras ya aprobadas del tick se descuentan del remanente |
 | Codes | `portfolio_buy_day_budget_exceeded`, `…_week_…`, `…_unmeasured` |
 
 ## Premisas

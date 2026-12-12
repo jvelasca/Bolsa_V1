@@ -828,6 +828,7 @@ def get_execute_gated_portfolio_trade_use_case(session: AsyncSession) -> Any:
         PositionStateStore,
     )
     from bolsa_application.portfolio_auto_policy import PostgresPortfolioAutoPolicyStore
+    from bolsa_application.reservation_store import PostgresReservationStore
     from bolsa_infrastructure.database.repositories.position_state_repository import (
         SqlAlchemyPositionStateRepository,
     )
@@ -853,6 +854,7 @@ def get_execute_gated_portfolio_trade_use_case(session: AsyncSession) -> Any:
         position_from_exit=PersistPositionFromExit(cast(PositionStateExitStore, repo)),
         lifecycle_outbox=PostgresLifecycleOutboxStore(session),
         portfolio_auto_policy=PostgresPortfolioAutoPolicyStore(session),
+        reservation_store=PostgresReservationStore(session),
     )
 
 
@@ -2033,6 +2035,7 @@ async def get_fill_pending_order_use_case(session: AsyncSession) -> FillPendingO
         PositionStateStore,
     )
     from bolsa_application.portfolio_auto_policy import PostgresPortfolioAutoPolicyStore
+    from bolsa_application.reservation_store import PostgresReservationStore
     from bolsa_infrastructure.database.repositories.position_state_repository import (
         SqlAlchemyPositionStateRepository,
     )
@@ -2062,6 +2065,7 @@ async def get_fill_pending_order_use_case(session: AsyncSession) -> FillPendingO
         position_from_exit=PersistPositionFromExit(cast(PositionStateExitStore, repo)),
         lifecycle_outbox=PostgresLifecycleOutboxStore(session),
         portfolio_auto_policy=PostgresPortfolioAutoPolicyStore(session),
+        reservation_store=PostgresReservationStore(session),
     )
 
 

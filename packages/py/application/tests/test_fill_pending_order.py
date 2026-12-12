@@ -325,3 +325,65 @@ async def test_fill_pending_xtb_filled_is_blocked_keeps_order() -> None:
     assert len(fake_trade.calls) == 0
     assert repo.deleted == []
     assert "paperOrder" not in result
+
+
+@pytest.mark.asyncio
+async def test_fill_pending_wires_period_budget_with_zero_candidate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """S1/S2: fill carga snapshot y pasa candidate_notional=0 (sin doble conteo)."""
+    from bolsa_application.portfolio_auto_policy import (
+        InMemoryPortfolioAutoPolicyStore,
+        policy_from_dict,
+    )
+    from bolsa_application.portfolio_buy_period_budget import BuyPeriodBudgetSnapshot
+
+    store = InMemoryPortfolioAutoPolicyStore()
+    await store.save(
+        policy_from_dict(
+            "acc-1",
+            {
+                "enabled": True,
+                "buyNotionalMin": 10,
+                "buyNotionalMax": 50_000,
+                "buyNotionalDayMax": 5_000,
+            },
+        )
+    )
+    captured: dict[str, Any] = {}
+
+    async def _fake_load(**kwargs: Any) -> BuyPeriodBudgetSnapshot:
+        captured["load"] = True
+        return BuyPeriodBudgetSnapshot(day_spent=4_900.0, week_spent=4_900.0)
+
+    from bolsa_application.opening_permission import opening_decision as real_opening
+
+    async def _spy_opening(**kwargs: Any) -> Any:
+        captured["buy_period_budget"] = kwargs.get("buy_period_budget")
+        captured["candidate"] = kwargs.get("period_budget_candidate_notional")
+        return await real_opening(**kwargs)
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_buy_period_budget.load_buy_period_budget_snapshot",
+        _fake_load,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.fill_pending_order.opening_decision",
+        _spy_opening,
+    )
+    fake_trade = _FakeExecuteTrade()
+    repo = _FakePendingRepo(_buy_order())
+    uc = FillPendingOrder(
+        repo,  # type: ignore[arg-type]
+        _FakeAccountRepo(),  # type: ignore[arg-type]
+        execute_trade=fake_trade,
+        portfolio_summary=_AllowSummary(),  # type: ignore[arg-type]
+        instruments=MeasuredInstruments(),
+        portfolio_auto_policy=store,
+    )
+    result = await uc.execute("po-1", account_id="acc-1", idempotency_key="k" * 16)
+    assert captured.get("load") is True
+    assert captured.get("buy_period_budget") is not None
+    assert captured.get("candidate") == 0.0
+    assert result["status"] == "executed"
+    assert len(fake_trade.calls) == 1

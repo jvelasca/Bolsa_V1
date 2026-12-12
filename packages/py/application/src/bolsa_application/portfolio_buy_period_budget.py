@@ -3,10 +3,12 @@
 Contrato: techos fijos en EUR sobre fills ``side=buy`` (+ reservas BUY vivas).
 Al agotarse solo se vetan BUY nuevos. ``None`` en el max = desactivado.
 Calendario UTC (día 00:00–24:00; semana ISO lun→lun).
+Techo duro: ``spent + candidate_notional > max`` (no solo ``spent >= max``).
 """
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Iterable, Protocol
@@ -16,6 +18,8 @@ from bolsa_application.auto_reason_codes import (
     PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED,
     PORTFOLIO_BUY_WEEK_BUDGET_EXCEEDED,
 )
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "BuyFillNotional",
@@ -29,6 +33,7 @@ __all__ = [
     "utc_day_window",
     "utc_iso_week_window",
     "build_buy_period_budget_snapshot",
+    "load_buy_period_budget_snapshot",
     "PostgresBuyPeriodSpendReader",
 ]
 
@@ -108,20 +113,22 @@ def period_budget_gate(
     day_spent: float,
     week_spent: float,
     unmeasured: bool = False,
+    candidate_notional: float = 0.0,
 ) -> str | None:
     """Reason code si el cupo bloquea BUY; ``None`` si pasa.
 
     ``None`` en un max = sin límite en ese periodo (no confundir con ``0``;
     ``0`` no es valor válido de política). ``unmeasured`` con algún max
-    activo ⇒ fail-closed. Techo: ``spent >= max``.
+    activo ⇒ fail-closed. Techo duro: ``spent + candidate_notional > max``.
     """
     if day_max is None and week_max is None:
         return None
     if unmeasured:
         return PORTFOLIO_BUY_BUDGET_UNMEASURED
-    if day_max is not None and float(day_spent) + 1e-9 >= float(day_max):
+    candidate = max(0.0, float(candidate_notional or 0.0))
+    if day_max is not None and float(day_spent) + candidate > float(day_max) + 1e-9:
         return PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED
-    if week_max is not None and float(week_spent) + 1e-9 >= float(week_max):
+    if week_max is not None and float(week_spent) + candidate > float(week_max) + 1e-9:
         return PORTFOLIO_BUY_WEEK_BUDGET_EXCEEDED
     return None
 
@@ -129,11 +136,15 @@ def period_budget_gate(
 def buy_period_budget_reason(
     policy: Any | None,
     snapshot: BuyPeriodBudgetSnapshot | None,
+    *,
+    candidate_notional: float = 0.0,
 ) -> str | None:
     """Única vía de veto para ``plan_v2_tick`` y ``opening_decision``.
 
     Sin cupos activos ⇒ ``None``. Cupos activos y snapshot ausente/unmeasured
     ⇒ unmeasured. En caso contrario delega en ``period_budget_gate``.
+    ``candidate_notional`` es el notional de la compra candidata (0 si ya está
+    contado en reservas del snapshot, p.ej. fill de orden ya reservada).
     """
     if not period_caps_active(policy):
         return None
@@ -144,6 +155,7 @@ def buy_period_budget_reason(
         week_max=getattr(policy, "buy_notional_week_max", None),
         day_spent=float(getattr(snapshot, "day_spent", 0.0) or 0.0),
         week_spent=float(getattr(snapshot, "week_spent", 0.0) or 0.0),
+        candidate_notional=candidate_notional,
     )
 
 
@@ -193,6 +205,48 @@ def build_buy_period_budget_snapshot(
     day = sum_buy_notional(fills, start=day_start, end=day_end) + reserved
     week = sum_buy_notional(fills, start=week_start, end=week_end) + reserved
     return BuyPeriodBudgetSnapshot(day_spent=day, week_spent=week)
+
+
+async def load_buy_period_budget_snapshot(
+    *,
+    policy: Any | None,
+    account_id: str | None,
+    session: Any | None = None,
+    reservation_store: Any | None = None,
+    as_of: datetime | None = None,
+    policy_load_failed: bool = False,
+) -> BuyPeriodBudgetSnapshot | None:
+    """Carga el snapshot de gasto BUY día/semana si hay cupos activos.
+
+    Sin cupos / ``policy_load_failed`` ⇒ ``None`` (Δ = 0, sin gate).
+    Con cupos y sin sesión o fallo de lectura ⇒ ``unmeasured=True`` (fail-closed).
+    """
+    if policy_load_failed or not period_caps_active(policy):
+        return None
+    if session is None or not account_id:
+        return BuyPeriodBudgetSnapshot(unmeasured=True)
+    try:
+        instant = as_of if isinstance(as_of, datetime) else datetime.now(UTC)
+        if getattr(instant, "tzinfo", None) is None:
+            instant = instant.replace(tzinfo=UTC)
+        week_start, week_end = utc_iso_week_window(instant)
+        reader = PostgresBuyPeriodSpendReader(session)
+        fills = await reader.load_buy_fills(
+            str(account_id), start=week_start, end=week_end
+        )
+        reserved = 0.0
+        if reservation_store is not None:
+            live = await reservation_store.list_live(str(account_id))
+            reserved = sum_live_buy_reserved_notional(live)
+        return build_buy_period_budget_snapshot(
+            fills, as_of=instant, reserved_buy_notional=reserved
+        )
+    except Exception:  # noqa: BLE001 — fail-closed
+        logger.exception(
+            "buy_period_budget load failed account=%s",
+            account_id,
+        )
+        return BuyPeriodBudgetSnapshot(unmeasured=True)
 
 
 def _as_utc(value: datetime) -> datetime:

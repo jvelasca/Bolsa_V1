@@ -381,3 +381,32 @@ def test_plan_v2_tick_budget_ok_still_approves() -> None:
         tunables=V2Tunables(top_n=5, min_edge=0.1),
     )
     assert any(d.approved for d in plan.decisions)
+
+
+def test_plan_v2_tick_intra_tick_budget_deducts_approved() -> None:
+    """S2: dos BUY que caben solos; el segundo ve el notional del primero."""
+    policy = PortfolioAutoPolicy(
+        account_id="acc-1",
+        enabled=True,
+        buy_notional_day_max=100.0,
+        buy_notional_min=10.0,
+        buy_notional_max=80.0,
+        min_names_target=1,
+    )
+    plan = plan_v2_tick(
+        snapshot=_snapshot(),
+        signals=[_signal("AAA", edge=0.95), _signal("BBB", edge=0.9)],
+        regime="BULL_TREND",
+        portfolio_policy=policy,
+        buy_period_budget=BuyPeriodBudgetSnapshot(day_spent=0.0, week_spent=0.0),
+        tunables=V2Tunables(top_n=5, min_edge=0.1),
+    )
+    approved = [d for d in plan.decisions if d.approved]
+    # Con cupo 100 y buy_notional_max 80, como máximo una compra cabe en el tick.
+    assert len(approved) == 1
+    reasons = [
+        code
+        for entry in plan.journal_entries
+        for code in (entry.payload or {}).get("reasonCodes", [])
+    ]
+    assert PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED in reasons

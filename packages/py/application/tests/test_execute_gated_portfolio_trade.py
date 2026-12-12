@@ -461,3 +461,102 @@ async def test_gated_http_buy_sanity_gap_only_allows() -> None:
     )
     assert result.transaction.id == "tx-http"
     assert len(trade.calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_gated_http_buy_wires_period_budget_snapshot(monkeypatch: pytest.MonkeyPatch) -> None:
+    """S1: con cupos activos el use-case pasa snapshot (no None → unmeasured)."""
+    from bolsa_application.portfolio_auto_policy import (
+        InMemoryPortfolioAutoPolicyStore,
+        policy_from_dict,
+    )
+    from bolsa_application.portfolio_buy_period_budget import BuyPeriodBudgetSnapshot
+
+    store = InMemoryPortfolioAutoPolicyStore()
+    await store.save(
+        policy_from_dict(
+            "acc-1",
+            {
+                "enabled": True,
+                "buyNotionalMin": 10,
+                "buyNotionalMax": 50_000,
+                "buyNotionalDayMax": 5_000,
+            },
+        )
+    )
+    captured: dict[str, Any] = {}
+
+    async def _fake_load(**kwargs: Any) -> BuyPeriodBudgetSnapshot:
+        captured["called"] = True
+        return BuyPeriodBudgetSnapshot(day_spent=10.0, week_spent=10.0)
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_buy_period_budget.load_buy_period_budget_snapshot",
+        _fake_load,
+    )
+    trade = _FakeExecuteTrade()
+    uc = ExecuteGatedPortfolioTrade(
+        trade,  # type: ignore[arg-type]
+        portfolio_summary=_AllowSummary(),  # type: ignore[arg-type]
+        instruments=MeasuredInstruments(),  # type: ignore[arg-type]
+        portfolio_auto_policy=store,
+    )
+    result = await uc.execute(
+        instrument_id="inst-1",
+        trade_type="buy",
+        quantity=2.0,
+        price=10.0,
+        account_id="acc-1",
+        idempotency_key="k" * 16,
+    )
+    assert captured.get("called") is True
+    assert result.transaction.id == "tx-http"
+    assert len(trade.calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_gated_http_buy_unmeasured_budget_vetoes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """S1 regresión: cupos activos + snapshot unmeasured ⇒ veto (no trade)."""
+    from bolsa_application.portfolio_auto_policy import (
+        InMemoryPortfolioAutoPolicyStore,
+        policy_from_dict,
+    )
+    from bolsa_application.portfolio_buy_period_budget import BuyPeriodBudgetSnapshot
+
+    store = InMemoryPortfolioAutoPolicyStore()
+    await store.save(
+        policy_from_dict(
+            "acc-1",
+            {
+                "enabled": True,
+                "buyNotionalMin": 10,
+                "buyNotionalMax": 50_000,
+                "buyNotionalDayMax": 5_000,
+            },
+        )
+    )
+
+    async def _unmeasured(**kwargs: Any) -> BuyPeriodBudgetSnapshot:
+        return BuyPeriodBudgetSnapshot(unmeasured=True)
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_buy_period_budget.load_buy_period_budget_snapshot",
+        _unmeasured,
+    )
+    trade = _FakeExecuteTrade()
+    uc = ExecuteGatedPortfolioTrade(
+        trade,  # type: ignore[arg-type]
+        portfolio_summary=_AllowSummary(),  # type: ignore[arg-type]
+        instruments=MeasuredInstruments(),  # type: ignore[arg-type]
+        portfolio_auto_policy=store,
+    )
+    with pytest.raises(OpeningVetoedError, match="risk_veto"):
+        await uc.execute(
+            instrument_id="inst-1",
+            trade_type="buy",
+            quantity=2.0,
+            price=10.0,
+            account_id="acc-1",
+            idempotency_key="k" * 16,
+        )
+    assert trade.calls == []

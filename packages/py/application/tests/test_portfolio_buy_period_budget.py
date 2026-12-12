@@ -49,15 +49,30 @@ def test_period_budget_gate_null_off_and_exceeded() -> None:
     assert period_budget_gate(
         day_max=None, week_max=None, day_spent=999, week_spent=999
     ) is None
+    # Techo duro: spent + candidate > max (exacto al techo sin candidato pasa).
     assert (
         period_budget_gate(
             day_max=1000, week_max=None, day_spent=1000, week_spent=0
+        )
+        is None
+    )
+    assert (
+        period_budget_gate(
+            day_max=1000,
+            week_max=None,
+            day_spent=1000,
+            week_spent=0,
+            candidate_notional=1.0,
         )
         == PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED
     )
     assert (
         period_budget_gate(
-            day_max=None, week_max=5000, day_spent=0, week_spent=5000
+            day_max=None,
+            week_max=5000,
+            day_spent=0,
+            week_spent=5000,
+            candidate_notional=1.0,
         )
         == PORTFOLIO_BUY_WEEK_BUDGET_EXCEEDED
     )
@@ -66,6 +81,30 @@ def test_period_budget_gate_null_off_and_exceeded() -> None:
             day_max=1000, week_max=5000, day_spent=10, week_spent=10, unmeasured=True
         )
         == PORTFOLIO_BUY_BUDGET_UNMEASURED
+    )
+
+
+def test_period_budget_gate_candidate_soft_overflow() -> None:
+    """S2: 90 gastados + compra 50 con max 100 debe vetar (antes pasaba)."""
+    assert (
+        period_budget_gate(
+            day_max=100,
+            week_max=None,
+            day_spent=90,
+            week_spent=90,
+            candidate_notional=50,
+        )
+        == PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED
+    )
+    assert (
+        period_budget_gate(
+            day_max=100,
+            week_max=None,
+            day_spent=90,
+            week_spent=90,
+            candidate_notional=10,
+        )
+        is None
     )
 
 
