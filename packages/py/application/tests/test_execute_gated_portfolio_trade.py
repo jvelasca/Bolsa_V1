@@ -560,3 +560,55 @@ async def test_gated_http_buy_unmeasured_budget_vetoes(monkeypatch: pytest.Monke
             idempotency_key="k" * 16,
         )
     assert trade.calls == []
+
+
+@pytest.mark.asyncio
+async def test_gated_http_buy_policy_load_fail_unmeasured_vetoes() -> None:
+    """store.load fallido en _load → unmeasured; opening recarga policy OK ⇒ veto."""
+    from bolsa_application.portfolio_auto_policy import (
+        InMemoryPortfolioAutoPolicyStore,
+        policy_from_dict,
+    )
+
+    inner = InMemoryPortfolioAutoPolicyStore()
+    await inner.save(
+        policy_from_dict(
+            "acc-1",
+            {
+                "enabled": True,
+                "buyNotionalMin": 10,
+                "buyNotionalMax": 50_000,
+                "buyNotionalDayMax": 5_000,
+            },
+        )
+    )
+
+    class _FlakyStore:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        async def load(self, account_id: str) -> Any:
+            self.calls += 1
+            if self.calls == 1:
+                raise RuntimeError("policy store down")
+            return await inner.load(account_id)
+
+    flaky = _FlakyStore()
+    trade = _FakeExecuteTrade()
+    uc = ExecuteGatedPortfolioTrade(
+        trade,  # type: ignore[arg-type]
+        portfolio_summary=_AllowSummary(),  # type: ignore[arg-type]
+        instruments=MeasuredInstruments(),  # type: ignore[arg-type]
+        portfolio_auto_policy=flaky,  # type: ignore[arg-type]
+    )
+    with pytest.raises(OpeningVetoedError, match="risk_veto"):
+        await uc.execute(
+            instrument_id="inst-1",
+            trade_type="buy",
+            quantity=2.0,
+            price=10.0,
+            account_id="acc-1",
+            idempotency_key="k" * 16,
+        )
+    assert trade.calls == []
+    assert flaky.calls >= 2

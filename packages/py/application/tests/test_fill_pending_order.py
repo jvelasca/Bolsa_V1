@@ -328,10 +328,10 @@ async def test_fill_pending_xtb_filled_is_blocked_keeps_order() -> None:
 
 
 @pytest.mark.asyncio
-async def test_fill_pending_wires_period_budget_with_zero_candidate(
+async def test_fill_pending_wires_period_budget_with_qty_price_candidate(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """S1/S2: fill carga snapshot y pasa candidate_notional=0 (sin doble conteo)."""
+    """Pending BUY sin reserva: candidate=None ⇒ qty×price en opening_decision."""
     from bolsa_application.portfolio_auto_policy import (
         InMemoryPortfolioAutoPolicyStore,
         policy_from_dict,
@@ -384,6 +384,105 @@ async def test_fill_pending_wires_period_budget_with_zero_candidate(
     result = await uc.execute("po-1", account_id="acc-1", idempotency_key="k" * 16)
     assert captured.get("load") is True
     assert captured.get("buy_period_budget") is not None
-    assert captured.get("candidate") == 0.0
+    assert captured.get("candidate") is None
     assert result["status"] == "executed"
     assert len(fake_trade.calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_fill_pending_day_budget_vetoes_unreserved_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Sin reserva: qty×price suma al spent y puede superar el techo."""
+    from bolsa_application.portfolio_auto_policy import (
+        InMemoryPortfolioAutoPolicyStore,
+        policy_from_dict,
+    )
+    from bolsa_application.portfolio_buy_period_budget import BuyPeriodBudgetSnapshot
+
+    store = InMemoryPortfolioAutoPolicyStore()
+    await store.save(
+        policy_from_dict(
+            "acc-1",
+            {
+                "enabled": True,
+                "buyNotionalMin": 10,
+                "buyNotionalMax": 50_000,
+                "buyNotionalDayMax": 5_000,
+            },
+        )
+    )
+
+    # Orden 10×5=50; spent 4960 ⇒ 5010 > 5000 ⇒ veto (con candidate=0 habría pasado).
+    async def _near_ceiling(**kwargs: Any) -> BuyPeriodBudgetSnapshot:
+        return BuyPeriodBudgetSnapshot(day_spent=4_960.0, week_spent=4_960.0)
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_buy_period_budget.load_buy_period_budget_snapshot",
+        _near_ceiling,
+    )
+    fake_trade = _FakeExecuteTrade()
+    repo = _FakePendingRepo(_buy_order())
+    uc = FillPendingOrder(
+        repo,  # type: ignore[arg-type]
+        _FakeAccountRepo(),  # type: ignore[arg-type]
+        execute_trade=fake_trade,
+        portfolio_summary=_AllowSummary(),  # type: ignore[arg-type]
+        instruments=MeasuredInstruments(),
+        portfolio_auto_policy=store,
+    )
+    result = await uc.execute("po-1", account_id="acc-1", idempotency_key="k" * 16)
+    assert result["status"] == "rejected_by_gate"
+    assert result["reason"] == "risk_veto"
+    assert any("day_budget_exceeded" in str(r) for r in result["reasons"])
+    assert fake_trade.calls == []
+    assert repo.deleted == []
+
+
+@pytest.mark.asyncio
+async def test_fill_pending_policy_load_fail_returns_unmeasured_veto() -> None:
+    """store.load fallido en _load → unmeasured; opening recarga policy OK ⇒ veto."""
+    from bolsa_application.portfolio_auto_policy import (
+        InMemoryPortfolioAutoPolicyStore,
+        policy_from_dict,
+    )
+
+    inner = InMemoryPortfolioAutoPolicyStore()
+    await inner.save(
+        policy_from_dict(
+            "acc-1",
+            {
+                "enabled": True,
+                "buyNotionalMin": 10,
+                "buyNotionalMax": 50_000,
+                "buyNotionalDayMax": 5_000,
+            },
+        )
+    )
+
+    class _FlakyStore:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        async def load(self, account_id: str) -> Any:
+            self.calls += 1
+            if self.calls == 1:
+                raise RuntimeError("policy store down")
+            return await inner.load(account_id)
+
+    flaky = _FlakyStore()
+    fake_trade = _FakeExecuteTrade()
+    repo = _FakePendingRepo(_buy_order())
+    uc = FillPendingOrder(
+        repo,  # type: ignore[arg-type]
+        _FakeAccountRepo(),  # type: ignore[arg-type]
+        execute_trade=fake_trade,
+        portfolio_summary=_AllowSummary(),  # type: ignore[arg-type]
+        instruments=MeasuredInstruments(),
+        portfolio_auto_policy=flaky,  # type: ignore[arg-type]
+    )
+    result = await uc.execute("po-1", account_id="acc-1", idempotency_key="k" * 16)
+    assert result["status"] == "rejected_by_gate"
+    assert any("budget_unmeasured" in str(r) for r in result["reasons"])
+    assert fake_trade.calls == []
+    assert flaky.calls >= 2

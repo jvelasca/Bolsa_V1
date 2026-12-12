@@ -14,7 +14,8 @@
   `2.11.207-beta` / `v2.88.207-beta` (Fase 1 micro: `risk_budget_pct` → snapshot) ·
   `2.11.208-beta` / `v2.88.208-beta` (correctivo Q1/Q2: gates + anti HoL drain) ·
   `2.11.209-beta` / `v2.88.209-beta` (correctivo R1/R2: clear iff finalista + reset HoL) ·
-  `2.11.210-beta` / `v2.88.210-beta` (Fase 1: cupos BUY día/semana EUR)
+  `2.11.210-beta` / `v2.88.210-beta` (Fase 1: cupos BUY día/semana EUR) ·
+  `2.11.211-beta` / `v2.88.211-beta` (correctivo: fill qty×price + load unmeasured)
 
 ## Contexto
 
@@ -57,13 +58,16 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
    - `min_names_target`: preferencia de ranking (nombres nuevos primero), no veto.
    - `risk_budget_pct`: cableado al snapshot del worker en `2.11.207` cuando
      `enabled=True` (Fase 1 micro-slice).
-   - `buyNotionalDayMax` / `buyNotionalWeekMax` (`2.11.210` + correctivo S1/S2):
+   - `buyNotionalDayMax` / `buyNotionalWeekMax` (`2.11.210` + S1/S2 + `2.11.211`):
      cupos EUR fijos UTC día/semana ISO; techo duro
      `spent + candidate_notional > max`; al techo solo veto BUY; `null` = off;
      gasto = fills buy brutos (sin comisiones) + reservas BUY vivas; buy+sell
      el mismo día cuenta como deploy; ranking FIFO consume el cupo (sin
      reparto por pesos aún). Callers de `opening_decision` cargan el snapshot
-     (HTTP buy / fill); en fill el candidato es 0 si la reserva ya está en spent.
+     (HTTP buy / fill). Pending BUY **no** crea reserva → fill pasa
+     `candidate_notional=None` (`qty×price`). `0.0` solo si el notional ya
+     está en reservas del snapshot. Fallo de `store.load` en el loader →
+     `BuyPeriodBudgetSnapshot(unmeasured=True)` (fail-closed con cupos).
 
 3. **Feedback → motor · Fase 2 slice A (sello `2.11.200`) + correctivo (`2.11.201`):**
    - Rehidratación determinista desde `portfolio_auto_feedback_events` (`applied=True`).
@@ -154,11 +158,22 @@ gate; no es incidente del sello `2.11.200`.
 - UI: aviso si `enabled=false`, freeze activo o feedback ilegible.
 - PAPER demo debe poner `enabled=true` para que AUTO compre con la política.
 
-## Roadmap (no cerrados en el tip `2.11.210`)
+### Decisiones de producto (auditoría inicial · cerradas)
+
+1. **Presupuesto:** día + semana en **EUR fijos**; al techo → **solo no BUY**
+   nuevos (sin freeze/rebalanceo por cupo).
+2. **Pesos:** multiplicador de sizing en BUY nuevos (banda ~0.25–1.5 vía
+   evidencia/DÍA-D); **sin** target-% ni ventas forzadas por composición.
+3. **Simulación (Fase 3):** sobre **cualquier política guardada** + poder
+   **promoverla a activa**.
+4. **Prioridad:** **Fase 1 primero** (cupos + sizing), luego Fase 3
+   (sim + promover).
+
+## Roadmap (no cerrados en el tip `2.11.211`)
 
 | Fase | Contenido |
 |------|-----------|
-| 1 | ~~Presupuesto día/semana EUR~~ `2.11.210`; ~~`risk_budget_pct`~~ `2.11.207`; pesos = multiplicador sizing (contrato); rebalanceo suave / optimizador ON abiertos |
+| 1 | ~~Presupuesto día/semana EUR~~ `2.11.210` (+ S1/S2/`2.11.211`); ~~`risk_budget_pct`~~ `2.11.207`; pesos = multiplicador sizing (contrato); rebalanceo suave / optimizador ON abiertos |
 | 2b | ~~Productores automáticos~~ — cerrado en `2.11.205`; ~~consumidor LAB~~ `2.11.206` + gates/HoL `2.11.208` + R1/R2 `2.11.209` |
 | 3 | Simulador cartera multi-día + comparar/promover políticas guardadas |
 | 4 | UI análisis completa |

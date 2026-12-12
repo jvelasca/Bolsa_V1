@@ -264,6 +264,7 @@ class FillPendingOrder:
     async def _load_buy_period_budget(self, account_id: str) -> Any | None:
         """Snapshot de cupos BUY para ``opening_decision`` (fail-closed si hay cupos)."""
         from bolsa_application.portfolio_buy_period_budget import (  # noqa: PLC0415
+            BuyPeriodBudgetSnapshot,
             load_buy_period_budget_snapshot,
         )
 
@@ -272,8 +273,8 @@ class FillPendingOrder:
             return None
         try:
             policy = await store.load(account_id)
-        except Exception:  # noqa: BLE001 — opening_decision vetará unavailable
-            return None
+        except Exception:  # noqa: BLE001 — fail-closed: cupos activos ⇒ unmeasured
+            return BuyPeriodBudgetSnapshot(unmeasured=True)
         session = getattr(store, "session", None)
         return await load_buy_period_budget_snapshot(
             policy=policy,
@@ -310,7 +311,7 @@ class FillPendingOrder:
             signal_kind="recommend_long",
             portfolio_auto_policy=self._portfolio_auto_policy,
             buy_period_budget=buy_period_budget,
-            # Reserva BUY viva ya entra en el snapshot: no sumar qty×price otra vez.
-            period_budget_candidate_notional=0.0,
+            # Pending BUY no crea reserva: None ⇒ qty×price como candidato.
+            period_budget_candidate_notional=None,
         )
         return () if decision.allowed else decision.reasons

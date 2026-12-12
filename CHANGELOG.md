@@ -4,15 +4,16 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
-### Correctivo cupos BUY S1/S2 (post-`2.11.210`)
+## [2.11.211-beta] — **Correctivo cupos: fill qty×price + load unmeasured (+ S1/S2)**
 
-- **S1:** `execute_gated_portfolio_trade` y `fill_pending_order` cargan el
-  snapshot de cupos (mismo helper que el worker) y lo pasan a
-  `opening_decision` — sin esto, fijar un cupo en UI vetaba todos los BUY
-  HTTP/fill con `unmeasured`.
-- **S2:** techo duro `spent + candidate_notional > max`; `plan_v2_tick`
-  descuenta las compras ya aprobadas del tick. Fill pasa
-  `candidate_notional=0` si la reserva ya cuenta en el gasto.
+**Naturaleza:** remedia hallazgos de auditoría tip post-S1/S2. **Fill:**
+`CreatePendingOrder` no crea reserva → `period_budget_candidate_notional=None`
+(`qty×price`) para no saltarse el techo. **Load:** fallo de
+`portfolio_auto_policy.load` en el loader de cupos →
+`BuyPeriodBudgetSnapshot(unmeasured=True)` (fail-closed con cupos activos).
+Incluye el tip S1/S2 previo: callers HTTP/fill cablean snapshot; techo duro
+`spent + candidate > max` + descuento intra-tick. Sin migración (head `072`).
+Workers OFF. Premisas §7.5. Bump `2.11.210-beta` → `2.11.211-beta`.
 
 ## [2.11.210-beta] — **Fase 1: cupos BUY día/semana EUR (`buyNotionalDay/WeekMax`)**
 
