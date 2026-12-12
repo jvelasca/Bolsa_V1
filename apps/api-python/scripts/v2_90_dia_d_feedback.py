@@ -1,4 +1,4 @@
-"""V2.90 · DÍA-D AUTO — BARRIDO MULTI-DÍA del bucle de realimentación POR VALOR.
+﻿"""V2.90 · DÍA-D AUTO — BARRIDO MULTI-DÍA del bucle de realimentación POR VALOR.
 
 Qué es
 ------
@@ -8,12 +8,21 @@ motor **DECLARÓ**, lo que la ventana PAPER **EJECUTÓ** (hechos durables de cad
 lo que el mercado hizo **después** (OOS real) y las incidencias de software/operativa/dato. El
 resultado es el artefacto que sirve ``GET /api/auto/dia-d-feedback`` y pinta ``/auto-monitor``.
 
-Advisory y read-only
---------------------
-* **NO** cambia el motor, los umbrales, ``TOP_N``, la allocation ni los pesos A/B: es una LECTURA.
-* **NO** escribe en PostgreSQL: el motor corre con stores en memoria (cuarentena). Las únicas
-  lecturas son barras, sectores y los hechos durables de cada ``D``.
+Advisory / motor hermético
+--------------------------
+* **NO** cambia el motor, los umbrales, ``TOP_N``, la allocation ni los pesos A/B: el replay es
+  LECTURA. El motor corre con stores en memoria (cuarentena).
+* Las lecturas del barrido son barras, sectores y los hechos durables de cada ``D``.
 * Un hueco se declara ``NOT_MEASURED`` / ``None``; nunca se rellena con ``0``.
+
+Productor 2b (opcional, post-artefacto)
+---------------------------------------
+Tras escribir el JSON en disco, si ``meta.account`` está presente y se puede abrir una sesión
+PostgreSQL, el script puede appendear eventos de feedback de cartera
+(``dia_d_refuted`` / ``dia_d_confirmed``) sin tocar el motor/replay. Si la BD no está
+disponible o el emit falla, se registra un warning y el exit code sigue siendo 0 (el
+artefacto ya se escribió). Opt-out: ``--no-portfolio-feedback`` o
+``DIA_D_PORTFOLIO_FEEDBACK=0``.
 
 Uso::
 
@@ -429,7 +438,7 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
             errors=errors,
             gate=gate,
             meta={
-                "bump": "2.11.204-beta",
+                "bump": "2.11.205-beta",
                 "phase": "V2.90 DIA-D AUTO FEEDBACK",
                 "nature": "INVESTIGACION",
                 "account": str(args.account_id),
@@ -448,6 +457,101 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
         )
     finally:
         await engine.dispose()
+
+
+def _portfolio_feedback_enabled(args: argparse.Namespace) -> bool:
+    """Default ON; opt-out por flag CLI o ``DIA_D_PORTFOLIO_FEEDBACK=0|false|off``."""
+    if bool(getattr(args, "no_portfolio_feedback", False)):
+        return False
+    raw = str(os.environ.get("DIA_D_PORTFOLIO_FEEDBACK", "1") or "1").strip().lower()
+    return raw not in {"0", "false", "no", "off"}
+
+
+async def _apply_portfolio_feedback_after_write(artifact: dict[str, Any]) -> dict[str, Any] | None:
+    """Abre sesión PG, carga política y emite feedback 2b. Fail-soft (nunca propaga)."""
+    meta = artifact.get("meta") if isinstance(artifact.get("meta"), dict) else {}
+    account_id = str(meta.get("account") or "").strip()
+    if not account_id:
+        logger.info("dia_d_portfolio_feedback_skipped reason=no_account")
+        return None
+
+    from dotenv import load_dotenv
+
+    load_dotenv(_DOTENV, override=False)
+    from bolsa_application.portfolio_auto_feedback import apply_dia_d_artifact_feedback
+    from bolsa_application.portfolio_auto_policy import PostgresPortfolioAutoPolicyStore
+    from bolsa_infrastructure.config import get_settings
+    from bolsa_infrastructure.database.migrations import ensure_migrated
+    from bolsa_infrastructure.database.session import create_engine, create_session_factory
+
+    get_settings.cache_clear()
+    settings = get_settings()
+    await asyncio.to_thread(ensure_migrated)
+    engine = create_engine(settings)
+    factory = create_session_factory(engine)
+    try:
+        async with factory() as session:
+            policy = await PostgresPortfolioAutoPolicyStore(
+                session, autocommit=False
+            ).load(account_id)
+            summary = await apply_dia_d_artifact_feedback(
+                session,
+                account_id=account_id,
+                policy=policy,
+                artifact=artifact,
+                persist=True,
+            )
+            await session.commit()
+        return {
+            "accountId": account_id,
+            "signals": summary.signals,
+            "emitted": summary.emitted,
+            "skipped": summary.skipped,
+            "failed": summary.failed,
+        }
+    finally:
+        await engine.dispose()
+
+
+def _maybe_emit_portfolio_feedback(
+    artifact: dict[str, Any], *, enabled: bool, as_json: bool = False
+) -> None:
+    """Tras el write del artefacto: emit opcional; nunca tumba el script."""
+    if not enabled:
+        logger.info("dia_d_portfolio_feedback_skipped reason=disabled")
+        return
+    meta = artifact.get("meta") if isinstance(artifact.get("meta"), dict) else {}
+    if not str(meta.get("account") or "").strip():
+        logger.info("dia_d_portfolio_feedback_skipped reason=no_account")
+        return
+    try:
+        summary = asyncio.run(_apply_portfolio_feedback_after_write(artifact))
+        if summary is not None:
+            line = (
+                f"portfolio feedback         account={summary['accountId']} "
+                f"signals={summary['signals']} emitted={summary['emitted']} "
+                f"skipped={summary['skipped']} failed={summary['failed']}"
+            )
+            logger.info(
+                "dia_d_portfolio_feedback_ok account=%s signals=%s emitted=%s skipped=%s failed=%s",
+                summary["accountId"],
+                summary["signals"],
+                summary["emitted"],
+                summary["skipped"],
+                summary["failed"],
+            )
+            # Con --json, stdout es solo el artefacto; el resumen va a stderr.
+            print(line, file=sys.stderr if as_json else sys.stdout)
+    except Exception as error:  # noqa: BLE001 — artefacto ya escrito; no fallar el script.
+        logger.warning(
+            "dia_d_portfolio_feedback_unavailable (%s: %s)",
+            type(error).__name__,
+            error,
+        )
+        print(
+            f"# aviso: feedback cartera no emitido ({type(error).__name__}: {error})",
+            file=sys.stderr,
+        )
 
 
 def _print_text(artifact: dict[str, Any]) -> None:
@@ -502,6 +606,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--venue", default="paper", choices=("paper", "simulated"))
     parser.add_argument("--json", action="store_true", help="emite el artefacto como JSON")
     parser.add_argument("--out", default=None, help="ruta del JSON de evidencia")
+    parser.add_argument(
+        "--no-portfolio-feedback",
+        action="store_true",
+        help="no emite eventos dia_d_* a portfolio feedback tras escribir el artefacto",
+    )
     args = parser.parse_args(argv)
 
     if int(args.watch_size) <= 0 or int(args.min_bars) <= 0:
@@ -530,6 +639,13 @@ def main(argv: list[str] | None = None) -> int:
     out_path = pathlib.Path(args.out) if args.out else _REPO_ROOT / _OUT_SUBDIR / default_name
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(payload + "\n", encoding="utf-8")
+
+    # 2b Track C: solo DESPUÉS del write; fail-soft (artefacto ya durable).
+    _maybe_emit_portfolio_feedback(
+        artifact,
+        enabled=_portfolio_feedback_enabled(args),
+        as_json=bool(args.json),
+    )
 
     if args.json:
         print(payload)

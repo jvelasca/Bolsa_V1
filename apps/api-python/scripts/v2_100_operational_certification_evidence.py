@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """V2.100 · OPERATIONAL CERTIFICATION EVIDENCE — bundle diario P1-P4 (read-only).
 
 Qué es
@@ -307,7 +307,7 @@ async def _collect(args: argparse.Namespace) -> dict[str, Any]:
         read_gaps=read.get("readGaps"),
         as_of=captured_at,
         meta={
-            "bump": "2.11.204-beta",
+            "bump": "2.11.205-beta",
             "phase": "V2.100 OPERATIONAL CERTIFICATION EVIDENCE",
             "nature": "INVESTIGACION",
             "account": account_id,
@@ -339,7 +339,7 @@ async def _collect(args: argparse.Namespace) -> dict[str, Any]:
         "readOnly": True,
         "substitutesRealOperation": False,
         "meta": {
-            "bump": "2.11.204-beta",
+            "bump": "2.11.205-beta",
             "phase": "V2.100 OPERATIONAL CERTIFICATION EVIDENCE",
             "nature": "OPERACION",
             "account": account_id,

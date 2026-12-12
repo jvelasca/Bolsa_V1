@@ -1339,3 +1339,269 @@ def test_log_regime_rollout_state_is_pure_observability(
     w.log_regime_rollout_state()
     monkeypatch.setenv(w.AUTO_ORCHESTRATOR_ADAPTIVE_REGIME, "1")
     w.log_regime_rollout_state()
+
+
+# ── 2b Track B: productor vigilance_degraded ───────────────────────────────────
+
+
+@dataclass
+class _VigilanceResult:
+    status: str = "degraded"
+    promoted: bool = False
+    degraded: bool = True
+    stale: bool = False
+    reasons: tuple[str, ...] = ("edge_below",)
+
+
+@dataclass
+class _CommitSession:
+    commits: list[str] = field(default_factory=list)
+
+    async def commit(self) -> None:
+        self.commits.append("commit")
+
+    async def rollback(self) -> None:
+        self.commits.append("rollback")
+
+    async def __aenter__(self) -> _CommitSession:
+        return self
+
+    async def __aexit__(self, *_: Any) -> None:
+        return None
+
+
+def test_feedback_account_id_explicit_wins(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "bolsa_api.background.auto_worker_runtime.SIM_ACCOUNT_ID",
+        "env-acc",
+        raising=False,
+    )
+    assert w._feedback_account_id("explicit-acc") == "explicit-acc"
+
+
+def test_feedback_account_id_falls_back_to_sim_env(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "bolsa_api.background.auto_worker_runtime.SIM_ACCOUNT_ID",
+        "env-acc",
+        raising=False,
+    )
+    assert w._feedback_account_id(None) == "env-acc"
+
+
+def test_feedback_account_id_none_when_unconfigured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "bolsa_api.background.auto_worker_runtime.SIM_ACCOUNT_ID",
+        None,
+        raising=False,
+    )
+    assert w._feedback_account_id(None) is None
+    assert w._feedback_account_id("  ") is None
+
+
+@pytest.mark.asyncio
+async def test_vigilance_emit_skipped_without_account(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Fail-closed: sin account_id no se llama a emit ni se revienta."""
+    monkeypatch.setattr(
+        "bolsa_api.background.auto_worker_runtime.SIM_ACCOUNT_ID",
+        None,
+        raising=False,
+    )
+    emits: list[str] = []
+
+    async def _boom(*_a: Any, **_k: Any) -> Any:
+        emits.append("emit")
+        raise AssertionError("must not emit without account")
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.emit_feedback_for_account",
+        _boom,
+    )
+    await w._maybe_emit_vigilance_degraded(
+        instrument_id="AAA",
+        degraded=True,
+        session_factory=_session_factory,
+        account_id=None,
+    )
+    assert emits == []
+
+
+@pytest.mark.asyncio
+async def test_vigilance_emit_skipped_without_session_factory() -> None:
+    """Fail-closed: sin session_factory no emite (camino hermético)."""
+    await w._maybe_emit_vigilance_degraded(
+        instrument_id="AAA",
+        degraded=True,
+        session_factory=None,
+        account_id="acc-1",
+    )
+
+
+@pytest.mark.asyncio
+async def test_vigilance_emit_once_on_degraded(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Degraded → apply/emit una vez y anota pending_relab."""
+    from bolsa_application.portfolio_auto_feedback import (
+        EmitFeedbackResult,
+        FeedbackAction,
+        PortfolioFeedbackState,
+    )
+    from bolsa_application.portfolio_auto_policy import default_portfolio_auto_policy
+
+    session = _CommitSession()
+    state = PortfolioFeedbackState()
+    emits: list[Any] = []
+
+    class _PolicyStore:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def load(self, account_id: str) -> Any:
+            return default_portfolio_auto_policy(account_id)
+
+    async def _load(
+        _sess: Any, *, account_id: str, for_update: bool = False, **_k: Any
+    ) -> PortfolioFeedbackState:
+        return state
+
+    async def _emit(
+        _sess: Any,
+        *,
+        account_id: str,
+        policy: Any,
+        signal: Any,
+        **_k: Any,
+    ) -> EmitFeedbackResult:
+        emits.append(signal)
+        state.pending_relab.add(signal.instrument_id)
+        return EmitFeedbackResult(
+            actions=[
+                FeedbackAction(
+                    "relab", True, "vigilance_degraded", signal.instrument_id
+                )
+            ],
+            state=state,
+        )
+
+    async def _no_top(*_a: Any, **_k: Any) -> None:
+        return None
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _PolicyStore,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.load_feedback_state",
+        _load,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.emit_feedback_for_account",
+        _emit,
+    )
+    monkeypatch.setattr(w, "_resolve_top_slot_for_rotate", _no_top)
+
+    def _sf() -> _CommitSession:
+        return session
+
+    await w._maybe_emit_vigilance_degraded(
+        instrument_id="AAA",
+        degraded=True,
+        session_factory=_sf,
+        account_id="acc-1",
+    )
+    assert len(emits) == 1
+    assert emits[0].kind == "vigilance_degraded"
+    assert emits[0].instrument_id == "AAA"
+    assert "AAA" in state.pending_relab
+    assert session.commits == ["commit"]
+
+
+@pytest.mark.asyncio
+async def test_vigilance_second_degraded_skips_when_pending_relab(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Idempotencia: pending_relab bloquea un segundo emit."""
+    from bolsa_application.portfolio_auto_feedback import PortfolioFeedbackState
+    from bolsa_application.portfolio_auto_policy import default_portfolio_auto_policy
+
+    state = PortfolioFeedbackState(pending_relab={"AAA"})
+    emits: list[str] = []
+
+    class _PolicyStore:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def load(self, account_id: str) -> Any:
+            return default_portfolio_auto_policy(account_id)
+
+    async def _load(
+        _sess: Any, *, account_id: str, for_update: bool = False, **_k: Any
+    ) -> PortfolioFeedbackState:
+        return state
+
+    async def _emit(*_a: Any, **_k: Any) -> Any:
+        emits.append("emit")
+        raise AssertionError("must not re-emit while pending_relab")
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _PolicyStore,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.load_feedback_state",
+        _load,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.emit_feedback_for_account",
+        _emit,
+    )
+
+    await w._maybe_emit_vigilance_degraded(
+        instrument_id="AAA",
+        degraded=True,
+        session_factory=_session_factory,
+        account_id="acc-1",
+    )
+    assert emits == []
+
+
+@pytest.mark.asyncio
+async def test_loop_degraded_triggers_vigilance_emit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Integración: watch degraded → productor llamado una vez por instrumento."""
+    monkeypatch.setenv(w.AUTO_ORCHESTRATOR_INSTRUMENTS, "AAA")
+    called: list[str] = []
+
+    class _DegradedOrch:
+        async def resolve_universe(self) -> Any:
+            return _Resolution(instrument_ids=["AAA"])
+
+        async def run_cycle(self, *, instrument_id: str, **_: Any) -> _Result:
+            return _Result()
+
+        async def watch_active(self, *, instrument_id: str, **_: Any) -> _VigilanceResult:
+            return _VigilanceResult()
+
+    async def _capture(**kwargs: Any) -> None:
+        called.append(str(kwargs.get("instrument_id")))
+
+    monkeypatch.setattr(w, "_maybe_emit_vigilance_degraded", _capture)
+
+    task = asyncio.create_task(
+        w.auto_orchestrator_loop(
+            _DegradedOrch(),
+            interval_seconds=0.01,
+            session_factory=_session_factory,
+            account_id="acc-1",
+        )
+    )
+    await asyncio.sleep(0.05)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert "AAA" in called

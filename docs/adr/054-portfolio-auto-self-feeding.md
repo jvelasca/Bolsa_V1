@@ -1,6 +1,6 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda correctivo P1/P4, 2026-12-11)
+- **Estado:** Accepted (enmienda Fase 2b productores, 2026-12-12)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
@@ -8,7 +8,8 @@
   `2.11.201-beta` / `v2.88.201-beta` (correctivo: unfreeze + identidad + snapshot) ·
   `2.11.202-beta` / `v2.88.202-beta` (pre-2b: N1–N5 robustez snapshot/autolift) ·
   `2.11.203-beta` / `v2.88.203-beta` (pre-2b: M1–M4 bootstrap/lock/hold/PG) ·
-  `2.11.204-beta` / `v2.88.204-beta` (P1 hold manual en advisory; P4 gate PG)
+  `2.11.204-beta` / `v2.88.204-beta` (P1 hold manual en advisory; P4 gate PG) ·
+  `2.11.205-beta` / `v2.88.205-beta` (Fase 2b: productores vigilancia / DÍA-D / self-eval)
 
 ## Contexto
 
@@ -63,7 +64,8 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
      se autolibera cuando caja/gross vuelven dentro de la política.
    - `feedbackMode=off` o sin estado ⇒ idéntico a Fase 0.
    - Fallo de rehidratación ⇒ `portfolio_auto_feedback_unavailable` (fail-closed).
-   - Productores automáticos (vigilancia / DÍA-D → apply) **diferidos**.
+   - Productores automáticos (vigilancia / DÍA-D → apply) diferidos en el
+     sello `2.11.200` (cerrados en `2.11.205`, §3e).
    - Se adelanta respecto al bloque «sizing Fase 1» porque sin consume el
      self-feeding sigue siendo teatro.
 
@@ -85,6 +87,22 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
     `manual_ignored_feedback_off` (sin mutación). Señales automáticas siguen
     el contrato advisory = solo registro. La suite de concurrencia PG se
     cablea en `lifecycle-pg` con `LIVE_PG_REQUIRED=1` (skip = fallo).
+
+3e. **Fase 2b productores (sello `2.11.205`):** emisores reales →
+    `apply_feedback_signal` + persist, con helper `emit_feedback_for_account`
+    y predicados de transición (anti-spam).
+    - **Self-eval:** `auto_simulation_worker._v2_maybe_self_eval_feedback`
+      (`self_eval_negative` / `recovered`; predicados Adaptive; advisory
+      anti-spam en proceso).
+    - **Vigilancia:** `auto_orchestrator_worker` tras watch degraded →
+      `vigilance_degraded` (`pending_relab` también en advisory;
+      `rotate_mandate` solo con TOP `lab_validated`).
+    - **DÍA-D:** tras write de `v2_90_dia_d_feedback`,
+      `apply_dia_d_artifact_feedback` (`REFUTED` → `dia_d_refuted`,
+      `OOS_SUPPORTED` → `dia_d_confirmed`; opt-out
+      `--no-portfolio-feedback` / `DIA_D_PORTFOLIO_FEEDBACK=0`).
+    - Sin consumidor que lance LAB desde `pending_relab`. Sin productores
+      cash/gross freeze (sigue el autolift). Workers OFF por defecto.
 
 4. **Autonomía manos libres (objetivo):** con política `enabled`, AUTO armado,
    `PAPER_D_EXECUTE=1` y kill-switch OFF, la APP compra/vende sin Confirm.
@@ -109,19 +127,25 @@ gate; no es incidente del sello `2.11.200`.
   `GET/POST /api/portfolio-auto-feedback*`, `GET .../state` (`manualHold`).
 - Worker real: política + snapshot feedback por tick → `plan_v2_tick`;
   autolift de freeze de cartera si límites OK y sin `manual_hold`;
-  sin `FOR UPDATE` si el tick no ve portfolio congelado.
+  sin `FOR UPDATE` si el tick no ve portfolio congelado;
+  self-eval emite freeze/unfreeze en transición; orchestrator emite
+  `vigilance_degraded` si watch degraded; `v2_90` puede emitir reweight
+  tras escribir el artefacto DÍA-D.
 - UI: aviso si `enabled=false`, freeze activo o feedback ilegible.
 - PAPER demo debe poner `enabled=true` para que AUTO compre con la política.
 
-## Roadmap (no cerrados en este sello)
+## Roadmap (no cerrados en el tip `2.11.205`)
 
 | Fase | Contenido |
 |------|-----------|
 | 1 | Pesos por convicción, rebalanceo, optimizador ON, presupuesto día/semana |
-| 2b | Productores automáticos (vigilancia / DÍA-D / self-eval → apply) |
+| 2b | ~~Productores automáticos~~ — cerrado en `2.11.205` |
 | 3 | Simulador cartera multi-día + comparar políticas guardadas |
 | 4 | UI análisis completa |
 | 5 | e2e «política cambia → se ve» + alertas de desconexión |
+
+Deuda 2b residual: consumidor LAB de `pending_relab`; productores
+`cash_below_reserve` / `gross_above_max` (hoy solo autolift); P2/P3/N6/N7.
 
 ## Relacionado
 
@@ -133,5 +157,6 @@ gate; no es incidente del sello `2.11.200`.
 - Órdenes a broker real.
 - Auto-activación LIVE / workers ON por defecto.
 - Mutación silenciosa de umbrales P1 del LAB.
-- Cerrar Fases 1 / 2b / 3–5 en el sello `2.11.200`.
+- Cerrar Fases 1 / 3–5 en el sello `2.11.205` (2b sí cerrado).
 - Hotfix allowlist G1 / cablear sells por `opening_decision`.
+- Lanzar re-LAB desde `pending_relab` ni activar workers por defecto.

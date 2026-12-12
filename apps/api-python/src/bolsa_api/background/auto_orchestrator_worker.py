@@ -1055,18 +1055,210 @@ async def _instruments_for_cycle(
     return ids
 
 
+def _feedback_account_id(account_id: str | None = None) -> str | None:
+    """Cuenta para feedback de cartera. Fail-closed: no inventa UUID.
+
+    El orquestador no es account-scoped como auto-sim. Orden: argumento explícito →
+    ``AUTO_ENGINE_SIM_ACCOUNT_ID`` (misma identidad configurada que el worker SIM).
+    """
+    explicit = str(account_id or "").strip()
+    if explicit:
+        return explicit
+    try:
+        from bolsa_api.background.auto_worker_runtime import (  # noqa: PLC0415
+            SIM_ACCOUNT_ID,
+        )
+    except Exception:  # noqa: BLE001 — import opcional en caminos herméticos
+        return None
+    env_acc = str(SIM_ACCOUNT_ID or "").strip()
+    return env_acc or None
+
+
+async def _resolve_top_slot_for_rotate(
+    session: Any,
+    *,
+    instrument_id: str,
+    policy: Any,
+) -> Any | None:
+    """TOP ``lab_validated`` dentro de ``auto_adopt_top_rank`` → ``TopSlotCandidate``.
+
+    Fail-soft: sin TOP, sin slot usable o error de lectura ⇒ ``None`` (relab-only).
+    """
+    try:
+        from bolsa_application.auto_adopt_mandate import (  # noqa: PLC0415
+            EVIDENCE_LAB,
+            TopSlotCandidate,
+        )
+        from bolsa_application.instrument_strategy_tops import (  # noqa: PLC0415
+            GetInstrumentStrategyTop,
+        )
+        from bolsa_infrastructure.database.repositories.instrument_strategy_top_repository import (  # noqa: PLC0415
+            SqlAlchemyInstrumentStrategyTopRepository,
+        )
+
+        top = await GetInstrumentStrategyTop(
+            SqlAlchemyInstrumentStrategyTopRepository(session)
+        ).execute(instrument_id)
+        if top is None:
+            return None
+        require_lab = bool(getattr(policy, "require_lab_validated", True))
+        top_level = str(getattr(top, "evidence_level", "") or "").strip().lower()
+        if require_lab and top_level not in (EVIDENCE_LAB, "lab"):
+            return None
+        max_rank = int(getattr(policy, "auto_adopt_top_rank", 1) or 1)
+        slots = list(getattr(top, "slots", None) or [])
+        for raw in slots:
+            if not isinstance(raw, dict):
+                continue
+            try:
+                rank = int(raw.get("rank") or 0)
+            except (TypeError, ValueError):
+                continue
+            if rank < 1 or rank > max_rank:
+                continue
+            sid = str(
+                raw.get("strategyDefinitionId")
+                or raw.get("strategy_definition_id")
+                or ""
+            ).strip()
+            if not sid:
+                continue
+            label = raw.get("label") or raw.get("strategyLabel") or raw.get("strategy_label")
+            return TopSlotCandidate(
+                instrument_id=instrument_id,
+                strategy_definition_id=sid,
+                strategy_label=str(label) if label else None,
+                rank=rank,
+                evidence_level=getattr(top, "evidence_level", None),
+                source_top_id=str(getattr(top, "id", "") or "") or None,
+                source_top_version=str(getattr(top, "version", "") or "") or None,
+                timeframe=str(getattr(top, "timeframe", "") or "") or None,
+            )
+    except Exception:  # noqa: BLE001 — lookup opcional; emitir sin rotate
+        logger.exception(
+            "auto_orchestrator vigilance top_slot lookup failed instrument=%s",
+            instrument_id,
+        )
+    return None
+
+
+async def _maybe_emit_vigilance_degraded(
+    *,
+    instrument_id: str,
+    degraded: bool,
+    session_factory: Any = None,
+    account_id: str | None = None,
+) -> None:
+    """Productor 2b: ``vigilance_degraded`` → apply+persist (fail-soft).
+
+    Sin ``account_id`` resuelto o sin ``session_factory`` ⇒ log y skip (fail-closed).
+    Idempotencia: ``pending_relab`` evita re-emitir mientras ACTIVE sigue degraded.
+    """
+    if not degraded:
+        return
+    account = _feedback_account_id(account_id)
+    if not account:
+        logger.info(
+            "auto_orchestrator vigilance feedback skipped instrument=%s "
+            "(no account_id; configure AUTO_ENGINE_SIM_ACCOUNT_ID)",
+            instrument_id,
+        )
+        return
+    if session_factory is None:
+        logger.info(
+            "auto_orchestrator vigilance feedback skipped instrument=%s "
+            "account=%s (no session_factory)",
+            instrument_id,
+            account,
+        )
+        return
+    try:
+        from bolsa_application.auto_adopt_mandate import (  # noqa: PLC0415
+            InMemoryMandateMutator,
+        )
+        from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
+            FeedbackSignalEvent,
+            emit_feedback_for_account,
+            load_feedback_state,
+            should_emit_vigilance_degraded,
+        )
+        from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
+            PostgresPortfolioAutoPolicyStore,
+        )
+
+        async with session_factory() as session:
+            policy = await PostgresPortfolioAutoPolicyStore(session).load(account)
+            # Lectura sin lock para el predicado de transición (anti-spam).
+            unlocked = await load_feedback_state(session, account_id=account)
+            if not should_emit_vigilance_degraded(
+                unlocked, instrument_id, degraded=True
+            ):
+                logger.info(
+                    "auto_orchestrator vigilance feedback skip instrument=%s "
+                    "account=%s (already pending_relab)",
+                    instrument_id,
+                    account,
+                )
+                return
+            top_slot = await _resolve_top_slot_for_rotate(
+                session, instrument_id=instrument_id, policy=policy
+            )
+            sid = (
+                top_slot.strategy_definition_id
+                if top_slot is not None
+                else None
+            )
+            signal = FeedbackSignalEvent(
+                kind="vigilance_degraded",
+                instrument_id=instrument_id,
+                strategy_definition_id=sid,
+                detail="orchestrator_watch_degraded",
+                top_slot=top_slot,
+            )
+            # FOR UPDATE dentro de emit_feedback_for_account (state=None).
+            result = await emit_feedback_for_account(
+                session,
+                account_id=account,
+                policy=policy,
+                signal=signal,
+                mutator=InMemoryMandateMutator(),
+            )
+            await session.commit()
+            applied = any(a.applied for a in result.actions)
+            logger.info(
+                "auto_orchestrator vigilance feedback emitted instrument=%s "
+                "account=%s applied=%s pending_relab=%s top_slot=%s",
+                instrument_id,
+                account,
+                applied,
+                instrument_id in result.state.pending_relab,
+                top_slot is not None,
+            )
+    except Exception:  # noqa: BLE001 — fail-soft: no tumbar el ciclo del orquestador
+        logger.exception(
+            "auto_orchestrator vigilance feedback failed instrument=%s account=%s",
+            instrument_id,
+            account,
+        )
+
+
 async def auto_orchestrator_loop(
     orchestrator: Any,
     *,
     interval_seconds: float | None = None,
     forward_runner: Any = None,
     adaptive_snapshot_provider: Any = None,
+    session_factory: Any = None,
+    account_id: str | None = None,
 ) -> None:
     """Bucle del orquestador: corre el ciclo, mide el forward y vigila la activa.
 
     V2.36 (incremento 1): ``adaptive_snapshot_provider`` (opcional) se consulta **una
     vez por ciclo** para refrescar el snapshot del carril ``adaptive``. Sin provider
     (flag OFF) no se toca la BD y el comportamiento es byte-idéntico a v2.35.1.
+
+    2b: con ``session_factory`` + ``account_id`` (o ``AUTO_ENGINE_SIM_ACCOUNT_ID``)
+    emite ``vigilance_degraded`` al feedback de cartera cuando la vigilancia degrada.
     """
     period = interval_seconds if interval_seconds is not None else _interval_seconds()
     allowlist = instrument_watch()
@@ -1144,6 +1336,14 @@ async def auto_orchestrator_loop(
                         watched.stale,
                         tuple(watched.reasons),
                     )
+                    # 2b Track B: productor vigilance_degraded (fail-soft).
+                    if bool(getattr(watched, "degraded", False)):
+                        await _maybe_emit_vigilance_degraded(
+                            instrument_id=instrument_id,
+                            degraded=True,
+                            session_factory=session_factory,
+                            account_id=account_id,
+                        )
             except Exception:  # noqa: BLE001 — un fallo por instrumento no tumba el bucle.
                 logger.exception("auto_orchestrator cycle failed for %s", instrument_id)
         # V2.35/A15 — resumen agregado por ciclo (observabilidad de la gramática).
@@ -1194,11 +1394,15 @@ def start_auto_orchestrator(
     *,
     orchestrator: Any = None,
     interval_seconds: float | None = None,
+    account_id: str | None = None,
 ) -> asyncio.Task[None] | None:
     """Starter env-gated para ``_event_loop_starters`` (default OFF, SIM).
 
     Con ``session_factory`` compone el store Postgres del lifecycle; sin él permite un
     ``orchestrator`` inyectado (hermético). Sin ninguno de los dos no arranca nada.
+
+    ``account_id`` (opcional) alimenta el productor 2b de vigilancia; si falta se
+    intenta ``AUTO_ENGINE_SIM_ACCOUNT_ID``. Sin cuenta o sin sesión el emit se omite.
     """
     if not orchestrator_enabled():
         logger.info(
@@ -1235,6 +1439,8 @@ def start_auto_orchestrator(
             interval_seconds=interval_seconds,
             forward_runner=forward_runner,
             adaptive_snapshot_provider=adaptive_snapshot_provider,
+            session_factory=session_factory,
+            account_id=account_id,
         )
     )
 

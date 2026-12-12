@@ -1,4 +1,4 @@
-"""Writer gobernado de realimentación cartera AUTO (sello C + correctivo 2.11.204).
+"""Writer gobernado de realimentación cartera AUTO (sello C + productores 2b).
 
 Convierte señales de vigilancia / DÍA-D / self-eval en acciones tipadas y
 auditables. En ``feedbackMode=governed`` aplica un subset fail-closed
@@ -20,13 +20,19 @@ liberación 5% (N4).
 (M3) que el autolift no libera.
 
 ``2.11.204``: hold manual efectivo en ``advisory``; rechazo explícito en ``off``.
+
+``2.11.205``: productores automáticos (2b) — helper ``emit_feedback_for_account``,
+predicados de transición e mapper DÍA-D → señal. ``pending_relab`` se anota
+también en ``advisory`` (idempotencia del productor; ``applied`` sigue
+siendo solo ``governed``).
 """
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Any, Literal, Sequence
 from uuid import uuid4
 
 from bolsa_application.auto_adopt_mandate import (
@@ -35,6 +41,8 @@ from bolsa_application.auto_adopt_mandate import (
     auto_adopt_top_mandate,
 )
 from bolsa_application.portfolio_auto_policy import PortfolioAutoPolicy
+
+logger = logging.getLogger(__name__)
 
 FeedbackSignal = Literal[
     "vigilance_degraded",
@@ -340,8 +348,9 @@ async def apply_feedback_signal(
             applied=governed,
             reason="vigilance_degraded",
         )
-        if governed:
-            state.pending_relab.add(signal.instrument_id)
+        # Idempotencia 2b: anotar pending_relab también en advisory (sin mutar
+        # pesos/freeze). ``applied`` del action sigue siendo solo governed.
+        state.pending_relab.add(signal.instrument_id)
         actions.append(
             FeedbackAction(
                 "relab", governed, "vigilance_degraded", signal.instrument_id, audit_id=aid
@@ -717,11 +726,14 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
         ),
     )
     for row in ordered:
-        if not bool(row.get("applied")):
-            continue
         action = str(row.get("action") or "").strip()
         signal = str(row.get("signal") or "").strip()
         instrument_id = str(row.get("instrumentId") or "").strip() or None
+        # 2b: pending_relab es bookkeeping también con applied=False (advisory).
+        if action == "relab" and instrument_id:
+            state.pending_relab.add(instrument_id)
+        if not bool(row.get("applied")):
+            continue
         strategy_id = str(row.get("strategyDefinitionId") or "").strip() or None
         payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
         strategy_version = (
@@ -770,9 +782,6 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
                 for key in keys:
                     state.weights[key] = weight
             continue
-
-        if action == "relab" and instrument_id:
-            state.pending_relab.add(instrument_id)
 
     return state
 
@@ -1071,6 +1080,323 @@ async def persist_feedback_actions(
             state=state,
             folded_through_event_id=last_id,
         )
+
+
+# ── Productores 2b: predicados de transición + emit/persist ─────────────────
+
+#: Umbrales Adaptive (espejo de ``ADAPTIVE_PROFIT_FACTOR_*``) para no acoplar
+#: el productor self-eval al módulo analytics en el hot path de tests unitarios.
+SELF_EVAL_PF_PAUSE_DEFAULT = 1.0
+SELF_EVAL_PF_REACTIVATE_DEFAULT = 1.10
+
+
+def should_emit_vigilance_degraded(
+    state: PortfolioFeedbackState,
+    instrument_id: str,
+    *,
+    degraded: bool,
+) -> bool:
+    """True si hay degradación y el instrumento aún no está en ``pending_relab``."""
+    key = str(instrument_id or "").strip()
+    if not degraded or not key:
+        return False
+    return key not in state.pending_relab
+
+
+def self_eval_row_is_negative(
+    *,
+    decisive: bool,
+    expectancy_currency: float | None,
+    profit_factor: float | None,
+    pf_pause: float = SELF_EVAL_PF_PAUSE_DEFAULT,
+) -> bool:
+    """Predicado Adaptive de «salud mala» (pause): decisive + expectancy≤0 o PF bajo."""
+    if not decisive:
+        return False
+    expectancy_bad = expectancy_currency is not None and expectancy_currency <= 0.0
+    pf_bad = profit_factor is not None and profit_factor < pf_pause
+    return bool(expectancy_bad or pf_bad)
+
+
+def self_eval_row_is_recovered(
+    *,
+    decisive: bool,
+    expectancy_currency: float | None,
+    profit_factor: float | None,
+    pf_reactivate: float = SELF_EVAL_PF_REACTIVATE_DEFAULT,
+) -> bool:
+    """Predicado Adaptive de reactivación (histéresis): decisive + expectancy>0 + PF ok."""
+    if not decisive:
+        return False
+    expectancy_ok = expectancy_currency is not None and expectancy_currency > 0.0
+    pf_ok = profit_factor is None or profit_factor >= pf_reactivate
+    return bool(expectancy_ok and pf_ok)
+
+
+def should_emit_self_eval_negative(
+    state: PortfolioFeedbackState,
+    keys: Sequence[str],
+    *,
+    unhealthy: bool,
+) -> bool:
+    """Emitir freeze solo si unhealthy y ninguna clave está ya congelada."""
+    clean = [str(k).strip() for k in keys if str(k).strip()]
+    if not unhealthy or not clean:
+        return False
+    return not any(k in state.buy_frozen for k in clean)
+
+
+def should_emit_self_eval_recovered(
+    state: PortfolioFeedbackState,
+    keys: Sequence[str],
+    *,
+    recovered: bool,
+) -> bool:
+    """Emitir unfreeze solo si recovered y alguna clave sigue congelada."""
+    clean = [str(k).strip() for k in keys if str(k).strip()]
+    if not recovered or not clean:
+        return False
+    return any(k in state.buy_frozen for k in clean)
+
+
+def should_emit_dia_d_refuted(state: PortfolioFeedbackState, keys: Sequence[str]) -> bool:
+    """Evita re-step de reweight_down si ya bajó el peso de alguna clave."""
+    clean = [str(k).strip() for k in keys if str(k).strip()]
+    if not clean:
+        return False
+    return all(state.weight_for(k) >= 1.0 - 1e-12 for k in clean)
+
+
+def should_emit_dia_d_confirmed(state: PortfolioFeedbackState, keys: Sequence[str]) -> bool:
+    """Evita re-step de reweight_up si ya subió el peso de alguna clave."""
+    clean = [str(k).strip() for k in keys if str(k).strip()]
+    if not clean:
+        return False
+    return all(state.weight_for(k) <= 1.0 + 1e-12 for k in clean)
+
+
+def dia_d_verdict_to_signal(
+    *,
+    verdict: str,
+    instrument_id: str,
+    evidence_count: int,
+    detail: str | None = None,
+    strategy_definition_id: str | None = None,
+    strategy_version: str | None = None,
+    top_slot: TopSlotCandidate | None = None,
+) -> FeedbackSignalEvent | None:
+    """Mapper puro veredicto DÍA-D → señal. ``CONFIRMED`` PAPER no se emite aquí.
+
+    ``OOS_SUPPORTED`` → ``dia_d_confirmed`` (reweight_up; el nombre del kind es
+    histórico; no afirma evidencia PAPER). ``REFUTED`` → ``dia_d_refuted``.
+    ``MIXED`` / ``NOT_MEASURED`` / desconocidos → ``None``.
+    """
+    symbol = str(instrument_id or "").strip()
+    if not symbol:
+        return None
+    kind: FeedbackSignal | None = None
+    raw = str(verdict or "").strip().upper()
+    if raw == "REFUTED":
+        kind = "dia_d_refuted"
+    elif raw == "OOS_SUPPORTED":
+        kind = "dia_d_confirmed"
+    if kind is None:
+        return None
+    return FeedbackSignalEvent(
+        kind=kind,
+        instrument_id=symbol,
+        strategy_definition_id=strategy_definition_id,
+        strategy_version=strategy_version,
+        evidence_count=max(0, int(evidence_count)),
+        detail=detail,
+        top_slot=top_slot,
+    )
+
+
+def feedback_signals_from_dia_d_artifact(
+    artifact: dict[str, Any],
+) -> list[FeedbackSignalEvent]:
+    """Construye señales desde un artefacto ``dia-d-feedback-v*`` (values + cycles)."""
+    values = artifact.get("values") if isinstance(artifact, dict) else None
+    if not isinstance(values, list):
+        return []
+    cycles = artifact.get("cycles") if isinstance(artifact.get("cycles"), list) else []
+    version_by_symbol: dict[str, str] = {}
+    for row in cycles:
+        if not isinstance(row, dict):
+            continue
+        sym = str(row.get("symbol") or "").strip()
+        ver = str(row.get("strategyVersion") or row.get("strategy_version") or "").strip()
+        if sym and ver and sym not in version_by_symbol:
+            version_by_symbol[sym] = ver
+    out: list[FeedbackSignalEvent] = []
+    for row in values:
+        if not isinstance(row, dict):
+            continue
+        symbol = str(row.get("symbol") or row.get("instrumentId") or "").strip()
+        verdict = str(row.get("verdict") or "").strip()
+        try:
+            n = int(row.get("measuredCycles") if row.get("measuredCycles") is not None else 0)
+        except (TypeError, ValueError):
+            n = 0
+        detail = str(row.get("verdictReason") or row.get("detail") or "").strip() or None
+        quality = str(row.get("evidenceQuality") or "").strip()
+        if detail and quality:
+            detail = f"{detail}|{quality}"
+        elif quality and not detail:
+            detail = quality
+        signal = dia_d_verdict_to_signal(
+            verdict=verdict,
+            instrument_id=symbol,
+            evidence_count=n,
+            detail=detail,
+            strategy_version=version_by_symbol.get(symbol),
+        )
+        if signal is not None:
+            out.append(signal)
+    return out
+
+
+@dataclass(frozen=True, slots=True)
+class EmitFeedbackResult:
+    actions: list[FeedbackAction]
+    state: PortfolioFeedbackState
+
+
+async def emit_feedback_for_account(
+    session: Any,
+    *,
+    account_id: str,
+    policy: PortfolioAutoPolicy,
+    signal: FeedbackSignalEvent,
+    state: PortfolioFeedbackState | None = None,
+    mutator: MandateMutator | None = None,
+    audit: FeedbackAuditLog | None = None,
+    persist: bool = True,
+) -> EmitFeedbackResult:
+    """Carga estado bajo ``FOR UPDATE`` → apply → persist. Helper de productores 2b.
+
+    Si ``state`` es ``None``, lee el snapshot con lock. El caller debe
+    ``commit``/``rollback`` la sesión. Con ``persist=False`` solo muta en memoria
+    (tests sin BD).
+    """
+    locked = state
+    if locked is None:
+        locked = await load_feedback_state(
+            session, account_id=account_id, for_update=True
+        )
+    log = audit if audit is not None else FeedbackAuditLog()
+    actions = await apply_feedback_signal(
+        policy=policy,
+        signal=signal,
+        state=locked,
+        audit=log,
+        mutator=mutator,
+    )
+    if persist and session is not None:
+        await persist_feedback_actions(
+            session,
+            account_id=account_id,
+            signal=signal,
+            actions=actions,
+            state=locked,
+        )
+    return EmitFeedbackResult(actions=actions, state=locked)
+
+
+@dataclass(frozen=True, slots=True)
+class DiaDArtifactFeedbackSummary:
+    """Resumen del productor DÍA-D → cartera (2b Track C)."""
+
+    signals: int
+    emitted: int
+    skipped: int
+    failed: int
+    actions: tuple[FeedbackAction, ...] = ()
+
+
+def _should_emit_dia_d_signal(
+    state: PortfolioFeedbackState, signal: FeedbackSignalEvent
+) -> bool:
+    keys = feedback_entity_keys(
+        strategy_definition_id=signal.strategy_definition_id,
+        strategy_version=signal.strategy_version,
+        instrument_id=signal.instrument_id,
+    )
+    if signal.kind == "dia_d_refuted":
+        return should_emit_dia_d_refuted(state, keys)
+    if signal.kind == "dia_d_confirmed":
+        return should_emit_dia_d_confirmed(state, keys)
+    return False
+
+
+async def apply_dia_d_artifact_feedback(
+    session: Any,
+    *,
+    account_id: str,
+    policy: PortfolioAutoPolicy,
+    artifact: dict[str, Any],
+    state: PortfolioFeedbackState | None = None,
+    mutator: MandateMutator | None = None,
+    audit: FeedbackAuditLog | None = None,
+    persist: bool = True,
+) -> DiaDArtifactFeedbackSummary:
+    """Emite ``dia_d_refuted`` / ``dia_d_confirmed`` desde un artefacto DÍA-D.
+
+    Carga el snapshot ``FOR UPDATE`` una vez, aplica cada señal mapeada con
+    predicados de transición y reutiliza el mismo estado bloqueado. Fail-soft
+    por señal (log + continúa). El caller hace ``commit``/``rollback``.
+    Con ``persist=False`` solo muta en memoria (tests sin BD).
+    """
+    signals = feedback_signals_from_dia_d_artifact(artifact)
+    locked = state
+    if locked is None:
+        if persist and session is not None:
+            locked = await load_feedback_state(
+                session, account_id=account_id, for_update=True
+            )
+        else:
+            locked = PortfolioFeedbackState()
+    log = audit if audit is not None else FeedbackAuditLog()
+    emitted = 0
+    skipped = 0
+    failed = 0
+    all_actions: list[FeedbackAction] = []
+
+    for signal in signals:
+        if not _should_emit_dia_d_signal(locked, signal):
+            skipped += 1
+            continue
+        try:
+            result = await emit_feedback_for_account(
+                session,
+                account_id=account_id,
+                policy=policy,
+                signal=signal,
+                state=locked,
+                mutator=mutator,
+                audit=log,
+                persist=persist,
+            )
+            locked = result.state
+            all_actions.extend(result.actions)
+            emitted += 1
+        except Exception:  # noqa: BLE001 — productor 2b: no tumbar el lote.
+            failed += 1
+            logger.exception(
+                "dia_d_artifact_feedback_signal_failed account=%s signal=%s instrument=%s",
+                account_id,
+                signal.kind,
+                signal.instrument_id,
+            )
+
+    return DiaDArtifactFeedbackSummary(
+        signals=len(signals),
+        emitted=emitted,
+        skipped=skipped,
+        failed=failed,
+        actions=tuple(all_actions),
+    )
 
 
 async def list_feedback_events(

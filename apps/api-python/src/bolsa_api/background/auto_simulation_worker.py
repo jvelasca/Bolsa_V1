@@ -680,6 +680,12 @@ class AutoSimulationWorker(
         self._v2_bar_plan_bar: str = ""
         #: Plan Adaptive del dato de barra (se reutiliza junto con el resto del I/O).
         self._v2_bar_adaptive: AdaptivePlan | None = None
+        #: Filas self-eval de la barra (``report.by_strategy``). Se cachean ANTES del gate
+        #: Adaptive para que el productor 2b de freeze no pierda evidencia si el plan es ``None``.
+        self._v2_bar_self_eval_rows: tuple[Any, ...] | None = None
+        #: Anti-spam advisory: claves ``kind:primary`` ya auditadas en ESTE proceso (buy_frozen
+        #: no cambia en advisory, así que ``should_emit_*`` no basta para idempotencia).
+        self._v2_self_eval_advisory_emitted: set[str] = set()
         #: ``True`` si el plan de la barra dejó entradas aprobadas SIN consumir: mientras
         #: quede algo pendiente NO se salta nada (el reintento dentro de la barra es
         #: observable y hay que preservarlo). Fail-closed: sin poder afirmar que está
@@ -1384,11 +1390,11 @@ class AutoSimulationWorker(
         if reuse_bar_datum:
             adaptive = self._v2_bar_adaptive
         else:
-            adaptive = (
-                await self._v2_build_adaptive_plan(versions, regime)
-                if self._v2_tunables.adaptive_enabled
-                else None
-            )
+            if self._v2_tunables.adaptive_enabled:
+                adaptive = await self._v2_build_adaptive_plan(versions, regime)
+            else:
+                adaptive = None
+                self._v2_bar_self_eval_rows = None
             self._v2_bar_adaptive = adaptive
         snapshot = self._v2_snapshot(regime)
         # V2.88.84 — la evidencia se lee UNA vez y se reusa para el plan y para la foto del
@@ -1407,6 +1413,9 @@ class AutoSimulationWorker(
         ):
             await self._v2_maybe_auto_unfreeze_portfolio(
                 portfolio_policy, portfolio_feedback, snapshot
+            )
+            await self._v2_maybe_self_eval_feedback(
+                portfolio_policy, portfolio_feedback, adaptive=adaptive
             )
         plan = plan_v2_tick(
             snapshot=snapshot,
@@ -1608,6 +1617,201 @@ class AutoSimulationWorker(
                     self._account_id,
                 )
 
+    def _v2_self_eval_rows_for_tick(self, adaptive: Any | None) -> tuple[Any, ...]:
+        """Filas per-strategy del informe self-eval de la barra (sin segundo fill read)."""
+        cached = getattr(self, "_v2_bar_self_eval_rows", None)
+        if cached is not None:
+            return tuple(cached)
+        if adaptive is not None:
+            return tuple(getattr(adaptive, "health", ()) or ())
+        return ()
+
+    @staticmethod
+    def _v2_self_eval_expectancy_float(raw: Any) -> float | None:
+        if raw is None:
+            return None
+        try:
+            return float(raw)
+        except (TypeError, ValueError):
+            return None
+
+    async def _v2_maybe_self_eval_feedback(
+        self,
+        portfolio_policy: Any,
+        portfolio_feedback: Any,
+        *,
+        adaptive: Any | None = None,
+    ) -> None:
+        """Emite ``self_eval_negative`` / ``self_eval_recovered`` en transición (2b).
+
+        M2: sin candidatos ⇒ no ``FOR UPDATE`` ni commit.
+        N2: relee el snapshot con lock antes de mutar.
+        N5: ``assign_from`` solo tras persist/commit OK.
+        Advisory: anti-spam por set de proceso (``buy_frozen`` no cambia).
+        Fail-soft: nunca tumba el tick.
+        """
+        store = self._portfolio_auto_policy_store
+        if store is None or not self._account_id:
+            return
+        session = getattr(store, "session", None)
+        if session is None:
+            return
+        mode = str(getattr(portfolio_policy, "feedback_mode", "governed") or "governed")
+        if mode == "off":
+            return
+
+        from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
+            FeedbackSignalEvent,
+            SELF_EVAL_PF_PAUSE_DEFAULT,
+            SELF_EVAL_PF_REACTIVATE_DEFAULT,
+            emit_feedback_for_account,
+            feedback_entity_keys,
+            load_feedback_state,
+            self_eval_row_is_negative,
+            self_eval_row_is_recovered,
+            should_emit_self_eval_negative,
+            should_emit_self_eval_recovered,
+        )
+
+        rows = self._v2_self_eval_rows_for_tick(adaptive)
+        if not rows:
+            return
+
+        advisory_emitted = getattr(self, "_v2_self_eval_advisory_emitted", None)
+        if advisory_emitted is None:
+            self._v2_self_eval_advisory_emitted = set()
+            advisory_emitted = self._v2_self_eval_advisory_emitted
+
+        # Candidatos contra el estado del tick (barato; sin lock).
+        pending: list[FeedbackSignalEvent] = []
+        for row in rows:
+            version = str(getattr(row, "strategy_version", "") or "").strip()
+            if not version or version == "unversioned":
+                continue
+            # Identidad: definición si el caller la resolvió en la fila; si no, versión.
+            # Nunca inventar símbolo de mercado — ``instrument_id`` = clave de estrategia.
+            definition_id = str(
+                getattr(row, "strategy_definition_id", None)
+                or getattr(row, "strategyDefinitionId", None)
+                or ""
+            ).strip() or None
+            primary = definition_id or version
+            keys = feedback_entity_keys(
+                strategy_definition_id=definition_id,
+                strategy_version=version,
+                instrument_id=primary,
+            )
+            decisive = bool(getattr(row, "decisive", False))
+            expectancy = self._v2_self_eval_expectancy_float(
+                getattr(row, "expectancy_currency", None)
+            )
+            profit_factor = getattr(row, "profit_factor", None)
+            if profit_factor is not None:
+                try:
+                    profit_factor = float(profit_factor)
+                except (TypeError, ValueError):
+                    profit_factor = None
+            unhealthy = self_eval_row_is_negative(
+                decisive=decisive,
+                expectancy_currency=expectancy,
+                profit_factor=profit_factor,
+                pf_pause=SELF_EVAL_PF_PAUSE_DEFAULT,
+            )
+            recovered = self_eval_row_is_recovered(
+                decisive=decisive,
+                expectancy_currency=expectancy,
+                profit_factor=profit_factor,
+                pf_reactivate=SELF_EVAL_PF_REACTIVATE_DEFAULT,
+            )
+            kind: str | None = None
+            if should_emit_self_eval_negative(
+                portfolio_feedback, keys, unhealthy=unhealthy
+            ):
+                kind = "self_eval_negative"
+            elif should_emit_self_eval_recovered(
+                portfolio_feedback, keys, recovered=recovered
+            ):
+                kind = "self_eval_recovered"
+            if kind is None:
+                continue
+            if mode == "advisory":
+                advisory_key = f"{kind}:{primary}"
+                if advisory_key in advisory_emitted:
+                    continue
+            pending.append(
+                FeedbackSignalEvent(
+                    kind=kind,  # type: ignore[arg-type]
+                    instrument_id=primary,
+                    strategy_definition_id=definition_id,
+                    strategy_version=version,
+                    detail=f"auto_self_eval:{kind}:{version}",
+                )
+            )
+
+        if not pending:
+            return
+
+        try:
+            locked = await load_feedback_state(
+                session, account_id=self._account_id, for_update=True
+            )
+            emitted_any = False
+            for signal in pending:
+                primary = str(
+                    signal.strategy_definition_id or signal.instrument_id or ""
+                ).strip()
+                keys = feedback_entity_keys(
+                    strategy_definition_id=signal.strategy_definition_id,
+                    strategy_version=signal.strategy_version,
+                    instrument_id=signal.instrument_id,
+                )
+                if signal.kind == "self_eval_negative":
+                    if not should_emit_self_eval_negative(
+                        locked, keys, unhealthy=True
+                    ):
+                        continue
+                elif signal.kind == "self_eval_recovered":
+                    if not should_emit_self_eval_recovered(
+                        locked, keys, recovered=True
+                    ):
+                        continue
+                else:
+                    continue
+                if mode == "advisory":
+                    advisory_key = f"{signal.kind}:{primary}"
+                    if advisory_key in advisory_emitted:
+                        continue
+                await emit_feedback_for_account(
+                    session,
+                    account_id=self._account_id,
+                    policy=portfolio_policy,
+                    signal=signal,
+                    state=locked,
+                    persist=True,
+                )
+                emitted_any = True
+                if mode == "advisory" and primary:
+                    advisory_emitted.add(f"{signal.kind}:{primary}")
+            if getattr(store, "_autocommit", True):
+                await session.commit()
+            # N5: solo tras commit OK (también alinea si otro actor mutó bajo lock).
+            if hasattr(portfolio_feedback, "assign_from"):
+                portfolio_feedback.assign_from(locked)
+            if not emitted_any:
+                return
+        except Exception:  # noqa: BLE001 — no tumbar el tick por fallo de self-eval
+            logger.exception(
+                "auto_sim portfolio_auto_feedback self-eval failed account=%s",
+                self._account_id,
+            )
+            try:
+                await session.rollback()
+            except Exception:  # noqa: BLE001 — no encadenar fallo de rollback
+                logger.exception(
+                    "auto_sim portfolio_auto_feedback self-eval rollback failed account=%s",
+                    self._account_id,
+                )
+
     async def _v2_load_daily_proposals(self) -> None:
         """Carga las propuestas del parte adoptables para la barra de decisión.
 
@@ -1731,6 +1935,7 @@ class AutoSimulationWorker(
         """
         adaptive_versions = {v for v in versions if v and v != "unversioned"}
         if not adaptive_versions or self._context_store is None:
+            self._v2_bar_self_eval_rows = None
             return None
         fills: list[Any] = []
         for version in adaptive_versions:
@@ -1742,11 +1947,14 @@ class AutoSimulationWorker(
                 )
             except Exception:  # noqa: BLE001 — sin lectura no hay salud; no se inventa.
                 logger.exception("auto_sim v2 adaptive fill read failed version=%s", version)
+                self._v2_bar_self_eval_rows = None
                 return None
         # El riesgo por ciclo se mide UNA vez y alimenta las dos lecturas (informe y confianza):
         # dos llamadas podrían divergir en silencio si la fuente se moviera entre ambas.
         cycle_risk = await self._v2_cycle_risk(fills)
         report = build_auto_self_evaluation(fills=fills, cycle_risk=cycle_risk)
+        # 2b self-eval: cachear filas ANTES del gate (freeze es ortogonal a adaptar).
+        self._v2_bar_self_eval_rows = tuple(getattr(report, "by_strategy", ()) or ())
         confidence = build_adaptive_confidence_from_fills(fills=fills, cycle_risk=cycle_risk)
         if confidence.by_strategy and not confidence.recent_available:
             # Hueco DECLARADO (no hay instantes legibles): la ventana reciente no se inventa.

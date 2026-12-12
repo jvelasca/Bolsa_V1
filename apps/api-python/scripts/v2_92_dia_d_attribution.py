@@ -1,4 +1,4 @@
-"""V2.92 · DÍA-D AUTO — ATRIBUCIÓN del OOS 2022 por dimensión (read-only, sin tocar motor).
+﻿"""V2.92 · DÍA-D AUTO — ATRIBUCIÓN del OOS 2022 por dimensión (read-only, sin tocar motor).
 
 Qué es
 ------
@@ -393,7 +393,7 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
             universe_coverage=universe_coverage,
             probe=probe,
             meta={
-                "bump": "2.11.204-beta",
+                "bump": "2.11.205-beta",
                 "phase": "V2.92 DIA-D AUTO ATTRIBUTION",
                 "nature": "INVESTIGACION",
                 "account": str(args.account_id),

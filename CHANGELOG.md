@@ -4,6 +4,21 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.205-beta] — **Fase 2b: productores automáticos (vigilancia / DÍA-D / self-eval)**
+
+**Naturaleza:** cierra el hueco de productores ADR-054 Fase 2b. Tres emisores
+reales llaman `apply_feedback_signal` + persist (`070`/`071`) vía helper
+compartido `emit_feedback_for_account` y predicados de transición (anti-spam).
+**Self-eval** en `auto_simulation_worker` (`self_eval_negative` /
+`recovered` → freeze/unfreeze; predicados Adaptive; advisory anti-spam en
+proceso). **Vigilancia** en `auto_orchestrator_worker` (`vigilance_degraded` →
+`pending_relab` + rotate opcional con TOP). **DÍA-D** tras write de
+`v2_90_dia_d_feedback` (`REFUTED`/`OOS_SUPPORTED` → reweight; opt-out
+`--no-portfolio-feedback`). `pending_relab` también en advisory (idempotencia).
+Sin migración (head `071`). Workers OFF. P2/P3/N6/N7, Fase 1/3, consumidor
+LAB de `pending_relab` y G1 diferidos. Premisas §7.5. Bump `2.11.204-beta` →
+`2.11.205-beta`.
+
 ## [2.11.204-beta] — **Correctivo P1/P4: hold manual en advisory + gate PG**
 
 **Naturaleza:** cierra hallazgos de la auditoría tip `2.11.203` antes de

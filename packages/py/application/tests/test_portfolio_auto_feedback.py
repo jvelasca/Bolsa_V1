@@ -9,10 +9,21 @@ from bolsa_application.portfolio_auto_feedback import (
     FeedbackAuditLog,
     FeedbackSignalEvent,
     PortfolioFeedbackState,
+    apply_dia_d_artifact_feedback,
     apply_feedback_signal,
+    dia_d_verdict_to_signal,
+    emit_feedback_for_account,
     entry_is_buy_frozen,
+    feedback_signals_from_dia_d_artifact,
     is_buy_frozen,
     rehydrate_feedback_state,
+    self_eval_row_is_negative,
+    self_eval_row_is_recovered,
+    should_emit_dia_d_confirmed,
+    should_emit_dia_d_refuted,
+    should_emit_self_eval_negative,
+    should_emit_self_eval_recovered,
+    should_emit_vigilance_degraded,
 )
 from bolsa_application.portfolio_auto_policy import policy_from_dict
 
@@ -1083,3 +1094,236 @@ def test_rehydrate_manual_hold_sticky() -> None:
     )
     assert cleared.manual_hold is False
     assert "__portfolio__" not in cleared.buy_frozen
+
+
+# ── Productores 2b: predicados / mapper / emit ───────────────────────────────
+
+
+def test_should_emit_vigilance_degraded_transition_only() -> None:
+    state = PortfolioFeedbackState()
+    assert should_emit_vigilance_degraded(state, "AAPL", degraded=True) is True
+    assert should_emit_vigilance_degraded(state, "AAPL", degraded=False) is False
+    state.pending_relab.add("AAPL")
+    assert should_emit_vigilance_degraded(state, "AAPL", degraded=True) is False
+
+
+@pytest.mark.asyncio
+async def test_advisory_vigilance_sets_pending_relab_for_idempotency() -> None:
+    """2b: advisory anota pending_relab; applied=False; segundo emit se corta."""
+    policy = policy_from_dict("acc", {"enabled": True, "feedbackMode": "advisory"})
+    state = PortfolioFeedbackState()
+    first = await apply_feedback_signal(
+        policy=policy,
+        signal=FeedbackSignalEvent(kind="vigilance_degraded", instrument_id="i1"),
+        state=state,
+        audit=FeedbackAuditLog(),
+    )
+    assert first[0].kind == "relab"
+    assert first[0].applied is False
+    assert "i1" in state.pending_relab
+    assert should_emit_vigilance_degraded(state, "i1", degraded=True) is False
+
+
+def test_self_eval_predicates_mirror_adaptive() -> None:
+    assert self_eval_row_is_negative(
+        decisive=True, expectancy_currency=-1.0, profit_factor=1.2
+    )
+    assert self_eval_row_is_negative(
+        decisive=True, expectancy_currency=1.0, profit_factor=0.5
+    )
+    assert not self_eval_row_is_negative(
+        decisive=False, expectancy_currency=-1.0, profit_factor=0.5
+    )
+    assert self_eval_row_is_recovered(
+        decisive=True, expectancy_currency=1.0, profit_factor=1.10
+    )
+    assert not self_eval_row_is_recovered(
+        decisive=True, expectancy_currency=1.0, profit_factor=1.05
+    )
+
+
+def test_should_emit_self_eval_edges() -> None:
+    state = PortfolioFeedbackState()
+    keys = ["st-1", "v1"]
+    assert should_emit_self_eval_negative(state, keys, unhealthy=True) is True
+    assert should_emit_self_eval_recovered(state, keys, recovered=True) is False
+    state.buy_frozen.add("st-1")
+    assert should_emit_self_eval_negative(state, keys, unhealthy=True) is False
+    assert should_emit_self_eval_recovered(state, keys, recovered=True) is True
+
+
+def test_dia_d_verdict_mapper() -> None:
+    refuted = dia_d_verdict_to_signal(
+        verdict="REFUTED", instrument_id="AAPL", evidence_count=5, detail="neg"
+    )
+    assert refuted is not None
+    assert refuted.kind == "dia_d_refuted"
+    supported = dia_d_verdict_to_signal(
+        verdict="OOS_SUPPORTED", instrument_id="AAPL", evidence_count=20
+    )
+    assert supported is not None
+    assert supported.kind == "dia_d_confirmed"
+    assert dia_d_verdict_to_signal(verdict="MIXED", instrument_id="AAPL", evidence_count=10) is None
+    assert (
+        dia_d_verdict_to_signal(verdict="NOT_MEASURED", instrument_id="AAPL", evidence_count=2)
+        is None
+    )
+    assert dia_d_verdict_to_signal(verdict="CONFIRMED", instrument_id="AAPL", evidence_count=5) is None
+
+
+def test_feedback_signals_from_dia_d_artifact() -> None:
+    signals = feedback_signals_from_dia_d_artifact(
+        {
+            "values": [
+                {
+                    "symbol": "AAPL",
+                    "verdict": "REFUTED",
+                    "measuredCycles": 8,
+                    "verdictReason": "negative_expectancy",
+                    "evidenceQuality": "PRELIMINARY",
+                },
+                {"symbol": "MSFT", "verdict": "MIXED", "measuredCycles": 12},
+                {"symbol": "GOOG", "verdict": "OOS_SUPPORTED", "measuredCycles": 22},
+            ],
+            "cycles": [
+                {"symbol": "AAPL", "strategyVersion": "sv-aapl"},
+                {"symbol": "GOOG", "strategyVersion": "sv-goog"},
+            ],
+        }
+    )
+    kinds = {s.instrument_id: s.kind for s in signals}
+    assert kinds == {"AAPL": "dia_d_refuted", "GOOG": "dia_d_confirmed"}
+    aapl = next(s for s in signals if s.instrument_id == "AAPL")
+    assert aapl.strategy_version == "sv-aapl"
+    assert aapl.evidence_count == 8
+    assert aapl.detail and "negative_expectancy" in aapl.detail
+
+
+def test_should_emit_dia_d_weight_gates() -> None:
+    state = PortfolioFeedbackState()
+    assert should_emit_dia_d_refuted(state, ["AAPL"]) is True
+    assert should_emit_dia_d_confirmed(state, ["AAPL"]) is True
+    state.weights["AAPL"] = 0.85
+    assert should_emit_dia_d_refuted(state, ["AAPL"]) is False
+    assert should_emit_dia_d_confirmed(state, ["AAPL"]) is True
+    state.weights["AAPL"] = 1.15
+    assert should_emit_dia_d_confirmed(state, ["AAPL"]) is False
+
+
+@pytest.mark.asyncio
+async def test_emit_feedback_for_account_persist_false() -> None:
+    policy = policy_from_dict("acc", {"enabled": True, "feedbackMode": "governed"})
+    state = PortfolioFeedbackState()
+    result = await emit_feedback_for_account(
+        None,
+        account_id="acc",
+        policy=policy,
+        signal=FeedbackSignalEvent(
+            kind="self_eval_negative",
+            instrument_id="i1",
+            strategy_definition_id="st-1",
+        ),
+        state=state,
+        persist=False,
+    )
+    assert result.actions[0].kind == "buy_freeze"
+    assert result.actions[0].applied is True
+    assert "st-1" in result.state.buy_frozen
+
+
+@pytest.mark.asyncio
+async def test_apply_dia_d_artifact_feedback_persist_false() -> None:
+    """Track C: artefacto REFUTED + OOS_SUPPORTED → reweight en memoria (persist=False)."""
+    policy = policy_from_dict("acc", {"enabled": True, "feedbackMode": "governed"})
+    state = PortfolioFeedbackState()
+    summary = await apply_dia_d_artifact_feedback(
+        None,
+        account_id="acc",
+        policy=policy,
+        artifact={
+            "values": [
+                {"symbol": "AAPL", "verdict": "REFUTED", "measuredCycles": 8},
+                {"symbol": "GOOG", "verdict": "OOS_SUPPORTED", "measuredCycles": 22},
+            ],
+            "cycles": [
+                {"symbol": "AAPL", "strategyVersion": "sv-aapl"},
+                {"symbol": "GOOG", "strategyVersion": "sv-goog"},
+            ],
+        },
+        state=state,
+        persist=False,
+    )
+    assert summary.signals == 2
+    assert summary.emitted == 2
+    assert summary.skipped == 0
+    assert summary.failed == 0
+    kinds = {a.kind for a in summary.actions}
+    assert "reweight_down" in kinds
+    assert "reweight_up" in kinds
+    assert state.weight_for("sv-aapl") < 1.0
+    assert state.weight_for("sv-goog") > 1.0
+
+
+@pytest.mark.asyncio
+async def test_apply_dia_d_artifact_feedback_mixed_does_not_emit() -> None:
+    """MIXED / NOT_MEASURED / CONFIRMED no generan señales ni mutan pesos."""
+    policy = policy_from_dict("acc", {"enabled": True, "feedbackMode": "governed"})
+    state = PortfolioFeedbackState()
+    summary = await apply_dia_d_artifact_feedback(
+        None,
+        account_id="acc",
+        policy=policy,
+        artifact={
+            "values": [
+                {"symbol": "MSFT", "verdict": "MIXED", "measuredCycles": 12},
+                {"symbol": "IBM", "verdict": "NOT_MEASURED", "measuredCycles": 0},
+                {"symbol": "ORCL", "verdict": "CONFIRMED", "measuredCycles": 9},
+            ],
+        },
+        state=state,
+        persist=False,
+    )
+    assert summary.signals == 0
+    assert summary.emitted == 0
+    assert summary.actions == ()
+    assert state.weights == {}
+
+
+@pytest.mark.asyncio
+async def test_apply_dia_d_artifact_feedback_skips_already_reweighted() -> None:
+    """Predicado de transición: peso ya bajado ⇒ skip, no segundo step."""
+    policy = policy_from_dict("acc", {"enabled": True, "feedbackMode": "governed"})
+    state = PortfolioFeedbackState(weights={"AAPL": 0.85})
+    summary = await apply_dia_d_artifact_feedback(
+        None,
+        account_id="acc",
+        policy=policy,
+        artifact={
+            "values": [
+                {"symbol": "AAPL", "verdict": "REFUTED", "measuredCycles": 8},
+            ],
+        },
+        state=state,
+        persist=False,
+    )
+    assert summary.signals == 1
+    assert summary.emitted == 0
+    assert summary.skipped == 1
+    assert state.weight_for("AAPL") == pytest.approx(0.85)
+
+
+def test_rehydrate_advisory_relab_pending() -> None:
+    state = rehydrate_feedback_state(
+        [
+            {
+                "id": "e1",
+                "createdAt": "2026-01-01T10:00:00+00:00",
+                "action": "relab",
+                "applied": False,
+                "signal": "vigilance_degraded",
+                "instrumentId": "i1",
+                "payload": {},
+            }
+        ]
+    )
+    assert "i1" in state.pending_relab
