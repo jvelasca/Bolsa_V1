@@ -29,6 +29,10 @@ siendo solo ``governed``).
 ``2.11.206``: consumidor residual de ``pending_relab`` — ``clear_pending_relab`` /
 ``consume_pending_relab_one`` (señal ``relab_enqueued``) y cableado en el
 orquestador (un instrumento por ciclo → ``run_cycle_once``; sin adopt/rotate).
+
+``2.11.208``: gates del drain (solo ``enabled`` + ``feedbackMode=governed``);
+``max_phase=finalista``; contador durable ``pendingRelabFailures`` anti
+head-of-line (peek omite ids con fallos ≥ N).
 """
 
 from __future__ import annotations
@@ -62,6 +66,7 @@ FeedbackSignal = Literal[
     "manual_portfolio_freeze",
     "manual_portfolio_unfreeze",
     "relab_enqueued",
+    "relab_lab_failed",
 ]
 
 FeedbackActionKind = Literal[
@@ -72,6 +77,7 @@ FeedbackActionKind = Literal[
     "buy_freeze",
     "buy_unfreeze",
     "clear_pending_relab",
+    "relab_lab_failed",
     "noop",
 ]
 
@@ -142,6 +148,8 @@ class PortfolioFeedbackState:
     weights: dict[str, float] = field(default_factory=dict)
     buy_frozen: set[str] = field(default_factory=set)
     pending_relab: set[str] = field(default_factory=set)
+    #: Contador durable de fallos LAB por instrumento (anti head-of-line).
+    pending_relab_failures: dict[str, int] = field(default_factory=dict)
     #: Hold operador: el autolift y unfreeze auto no liberan ``__portfolio__``.
     manual_hold: bool = False
 
@@ -158,6 +166,9 @@ class PortfolioFeedbackState:
             "buyFrozen": sorted(self.buy_frozen),
             "weights": {str(k): float(v) for k, v in self.weights.items()},
             "pendingRelab": sorted(self.pending_relab),
+            "pendingRelabFailures": {
+                str(k): int(v) for k, v in self.pending_relab_failures.items() if int(v) > 0
+            },
             "manualHold": bool(self.manual_hold),
         }
 
@@ -166,6 +177,7 @@ class PortfolioFeedbackState:
         self.weights = dict(other.weights)
         self.buy_frozen = set(other.buy_frozen)
         self.pending_relab = set(other.pending_relab)
+        self.pending_relab_failures = dict(other.pending_relab_failures)
         self.manual_hold = bool(other.manual_hold)
 
     def copy(self) -> PortfolioFeedbackState:
@@ -173,6 +185,7 @@ class PortfolioFeedbackState:
             weights=dict(self.weights),
             buy_frozen=set(self.buy_frozen),
             pending_relab=set(self.pending_relab),
+            pending_relab_failures=dict(self.pending_relab_failures),
             manual_hold=bool(self.manual_hold),
         )
 
@@ -183,6 +196,9 @@ class PortfolioFeedbackState:
         frozen_raw = data.get("buyFrozen") or data.get("buy_frozen") or []
         weights_raw = data.get("weights") or {}
         relab_raw = data.get("pendingRelab") or data.get("pending_relab") or []
+        failures_raw = (
+            data.get("pendingRelabFailures") or data.get("pending_relab_failures") or {}
+        )
         hold_raw = data.get("manualHold")
         if hold_raw is None:
             hold_raw = data.get("manual_hold")
@@ -193,10 +209,23 @@ class PortfolioFeedbackState:
                     weights[str(key)] = float(value)
                 except (TypeError, ValueError):
                     continue
+        failures: dict[str, int] = {}
+        if isinstance(failures_raw, dict):
+            for key, value in failures_raw.items():
+                k = str(key).strip()
+                if not k:
+                    continue
+                try:
+                    n = int(value)
+                except (TypeError, ValueError):
+                    continue
+                if n > 0:
+                    failures[k] = n
         return cls(
             weights=weights,
             buy_frozen={str(x).strip() for x in frozen_raw if str(x).strip()},
             pending_relab={str(x).strip() for x in relab_raw if str(x).strip()},
+            pending_relab_failures=failures,
             manual_hold=bool(hold_raw),
         )
 
@@ -205,12 +234,18 @@ _MIN_EVIDENCE = 3
 _REWEIGHT_STEP = 0.15
 _WEIGHT_FLOOR = 0.25
 _WEIGHT_CEILING = 1.5
+#: Tras N fallos LAB consecutivos el peek omite el id (anti head-of-line).
+PENDING_RELAB_MAX_FAILURES = 3
 
 
 def peek_pending_relab_one(state: PortfolioFeedbackState) -> str | None:
-    """Elige UN instrumento de ``pending_relab`` (menor lexicográfico; determinista)."""
+    """Elige UN instrumento elegible de ``pending_relab`` (menor lex; omitiendo agotados)."""
     pending = sorted(str(x).strip() for x in state.pending_relab if str(x).strip())
-    return pending[0] if pending else None
+    for key in pending:
+        failures = int(state.pending_relab_failures.get(key, 0) or 0)
+        if failures < PENDING_RELAB_MAX_FAILURES:
+            return key
+    return None
 
 
 def clear_pending_relab(state: PortfolioFeedbackState, instrument_id: str) -> bool:
@@ -219,7 +254,20 @@ def clear_pending_relab(state: PortfolioFeedbackState, instrument_id: str) -> bo
     if not key or key not in state.pending_relab:
         return False
     state.pending_relab.discard(key)
+    state.pending_relab_failures.pop(key, None)
     return True
+
+
+def bump_pending_relab_failure(
+    state: PortfolioFeedbackState, instrument_id: str
+) -> int | None:
+    """Incrementa el contador de fallos LAB. ``None`` si el id no está pendiente."""
+    key = str(instrument_id or "").strip()
+    if not key or key not in state.pending_relab:
+        return None
+    n = int(state.pending_relab_failures.get(key, 0) or 0) + 1
+    state.pending_relab_failures[key] = n
+    return n
 
 
 def feedback_entity_keys(
@@ -777,6 +825,12 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
         # 2.11.206: clear durable (también con applied=False por simetría bookkeeping).
         if action == "clear_pending_relab" and instrument_id:
             state.pending_relab.discard(instrument_id)
+            state.pending_relab_failures.pop(instrument_id, None)
+        # 2.11.208: fallos LAB durables (bookkeeping; también con applied=False).
+        if action == "relab_lab_failed" and instrument_id:
+            state.pending_relab_failures[instrument_id] = (
+                int(state.pending_relab_failures.get(instrument_id, 0) or 0) + 1
+            )
         if not bool(row.get("applied")):
             continue
         strategy_id = str(row.get("strategyDefinitionId") or "").strip() or None
@@ -1205,7 +1259,7 @@ def should_emit_self_eval_recovered(
 
 
 def should_emit_dia_d_refuted(state: PortfolioFeedbackState, keys: Sequence[str]) -> bool:
-    """Evita re-step de reweight_down si ya bajó el peso de alguna clave."""
+    """Emitir reweight_down solo si todas las claves siguen en baseline (≥ 1.0)."""
     clean = [str(k).strip() for k in keys if str(k).strip()]
     if not clean:
         return False
@@ -1213,7 +1267,7 @@ def should_emit_dia_d_refuted(state: PortfolioFeedbackState, keys: Sequence[str]
 
 
 def should_emit_dia_d_confirmed(state: PortfolioFeedbackState, keys: Sequence[str]) -> bool:
-    """Evita re-step de reweight_up si ya subió el peso de alguna clave."""
+    """Emitir reweight_up solo si todas las claves siguen en baseline (≤ 1.0)."""
     clean = [str(k).strip() for k in keys if str(k).strip()]
     if not clean:
         return False
@@ -1317,6 +1371,16 @@ class ConsumePendingRelabResult:
     action: FeedbackAction
 
 
+@dataclass(frozen=True, slots=True)
+class RecordPendingRelabFailureResult:
+    """Resultado tras registrar un fallo LAB sin sacar el id de la cola."""
+
+    instrument_id: str
+    failures: int
+    state: PortfolioFeedbackState
+    action: FeedbackAction
+
+
 async def consume_pending_relab_one(
     session: Any,
     *,
@@ -1328,11 +1392,11 @@ async def consume_pending_relab_one(
 ) -> ConsumePendingRelabResult | None:
     """Toma UN id de ``pending_relab``, lo limpia y persiste auditoría.
 
-    Determinista: si ``instrument_id`` es ``None``, elige el menor lexicográfico.
-    Si el set está vacío o el id concreto no está pendiente ⇒ ``None``.
-    No invoca LAB ni adopt/rotate — solo el clear durable (``relab_enqueued``).
-    El caller debe ``commit``/``rollback`` la sesión. Con ``persist=False`` solo
-    muta en memoria (tests sin BD).
+    Determinista: si ``instrument_id`` es ``None``, elige el menor elegible
+    (lex; omite agotados por fallos). Si el set está vacío o el id concreto no
+    está pendiente ⇒ ``None``. No invoca LAB ni adopt/rotate — solo el clear
+    durable (``relab_enqueued``). El caller debe ``commit``/``rollback`` la
+    sesión. Con ``persist=False`` solo muta en memoria (tests sin BD).
     """
     locked = state
     if locked is None:
@@ -1370,6 +1434,69 @@ async def consume_pending_relab_one(
         )
     return ConsumePendingRelabResult(
         instrument_id=target, state=locked, action=action
+    )
+
+
+async def record_pending_relab_failure(
+    session: Any,
+    *,
+    account_id: str,
+    instrument_id: str,
+    state: PortfolioFeedbackState | None = None,
+    audit: FeedbackAuditLog | None = None,
+    persist: bool = True,
+    detail: str | None = None,
+) -> RecordPendingRelabFailureResult | None:
+    """Incrementa fallos LAB del id pendiente y persiste snapshot + auditoría.
+
+    No saca el instrumento de ``pending_relab``. Si el id no está pendiente ⇒
+    ``None``. El caller debe ``commit``/``rollback``. Con ``persist=False`` solo
+    muta en memoria (tests sin BD).
+    """
+    locked = state
+    if locked is None:
+        locked = await load_feedback_state(
+            session, account_id=account_id, for_update=True
+        )
+    target = str(instrument_id or "").strip()
+    failures = bump_pending_relab_failure(locked, target)
+    if failures is None:
+        return None
+
+    log = audit if audit is not None else FeedbackAuditLog()
+    signal = FeedbackSignalEvent(
+        kind="relab_lab_failed",
+        instrument_id=target,
+        detail=detail,
+    )
+    aid = _audit(
+        log,
+        signal=signal,
+        action="relab_lab_failed",
+        applied=True,
+        reason="relab_lab_failed",
+        extra={"failures": failures},
+    )
+    action = FeedbackAction(
+        "relab_lab_failed",
+        True,
+        "relab_lab_failed",
+        target,
+        audit_id=aid,
+    )
+    if persist and session is not None:
+        await persist_feedback_actions(
+            session,
+            account_id=account_id,
+            signal=signal,
+            actions=[action],
+            state=locked,
+        )
+    return RecordPendingRelabFailureResult(
+        instrument_id=target,
+        failures=failures,
+        state=locked,
+        action=action,
     )
 
 

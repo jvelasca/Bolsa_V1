@@ -1151,24 +1151,47 @@ async def _maybe_consume_pending_relab(
 ) -> str | None:
     """Consumidor residual 2b: un ``pending_relab`` → un ``run_cycle_once`` → clear.
 
-    Rate-limit: exactamente un instrumento por llamada. ``watch=False`` (re-LAB
-    sin vigilancia / sin rotate). No llama a ``auto_adopt`` / ``rotate_mandate``.
-    Fail-soft: sin cuenta/sesión o LAB fallido ⇒ no clear (reintento en el
-    siguiente ciclo). Workers siguen OFF por defecto (este helper no enciende nada).
+    Rate-limit: exactamente un instrumento por llamada. Solo drena si la política
+    está ``enabled`` y ``feedbackMode=governed`` (advisory/off conservan la cola).
+    ``watch=False`` + ``max_phase=finalista`` (re-LAB sin vigilancia / sin
+    shadow-ACTIVE / sin adopt-rotate). Fail-soft: LAB fallido ⇒ bump durable de
+    fallos (anti head-of-line) y no clear. Workers OFF por defecto.
     """
     account = _feedback_account_id(account_id)
     if not account:
         return None
     if session_factory is None:
         return None
+    instrument_id: str | None = None
     try:
+        from bolsa_application.auto_orchestrator import (  # noqa: PLC0415
+            PHASE_FINALISTA,
+        )
         from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
             consume_pending_relab_one,
             load_feedback_state,
             peek_pending_relab_one,
+            record_pending_relab_failure,
+        )
+        from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
+            PostgresPortfolioAutoPolicyStore,
         )
 
         async with session_factory() as session:
+            policy = await PostgresPortfolioAutoPolicyStore(session).load(account)
+            if (
+                policy is None
+                or not bool(getattr(policy, "enabled", False))
+                or str(getattr(policy, "feedback_mode", "") or "") != "governed"
+            ):
+                logger.info(
+                    "auto_orchestrator pending_relab skip account=%s "
+                    "(need enabled+governed; enabled=%s mode=%s)",
+                    account,
+                    getattr(policy, "enabled", None) if policy is not None else None,
+                    getattr(policy, "feedback_mode", None) if policy is not None else None,
+                )
+                return None
             unlocked = await load_feedback_state(session, account_id=account)
             instrument_id = peek_pending_relab_one(unlocked)
         if not instrument_id:
@@ -1176,13 +1199,46 @@ async def _maybe_consume_pending_relab(
 
         cid = str(cycle_id or _new_cycle_id()).strip() or _new_cycle_id()
         # Embudo LAB existente (optimize/discovery vía deps del orquestador).
-        # Sin watch: este paso no debe re-emitir vigilancia ni rotar mandato.
-        await run_cycle_once(
-            orchestrator,
-            instrument_id=instrument_id,
-            cycle_id=f"{cid}:relab",
-            watch=False,
-        )
+        # Sin watch / sin ACTIVE: no re-emite vigilancia ni promociona.
+        try:
+            await run_cycle_once(
+                orchestrator,
+                instrument_id=instrument_id,
+                cycle_id=f"{cid}:relab",
+                watch=False,
+                max_phase=PHASE_FINALISTA,
+            )
+        except Exception as lab_exc:  # noqa: BLE001 — fail-soft + bump anti HoL
+            logger.exception(
+                "auto_orchestrator pending_relab LAB failed instrument=%s account=%s",
+                instrument_id,
+                account,
+            )
+            try:
+                async with session_factory() as session:
+                    recorded = await record_pending_relab_failure(
+                        session,
+                        account_id=account,
+                        instrument_id=instrument_id,
+                        detail=str(lab_exc)[:200] or None,
+                    )
+                    await session.commit()
+                    if recorded is not None:
+                        logger.info(
+                            "auto_orchestrator pending_relab failure recorded "
+                            "instrument=%s account=%s failures=%s",
+                            instrument_id,
+                            account,
+                            recorded.failures,
+                        )
+            except Exception:  # noqa: BLE001 — no tumbar el ciclo por el bump
+                logger.exception(
+                    "auto_orchestrator pending_relab failure persist failed "
+                    "instrument=%s account=%s",
+                    instrument_id,
+                    account,
+                )
+            return None
 
         async with session_factory() as session:
             result = await consume_pending_relab_one(
@@ -1209,8 +1265,9 @@ async def _maybe_consume_pending_relab(
         return instrument_id
     except Exception:  # noqa: BLE001 — fail-soft: no tumbar el ciclo del orquestador
         logger.exception(
-            "auto_orchestrator pending_relab consume failed account=%s",
+            "auto_orchestrator pending_relab consume failed account=%s instrument=%s",
             account,
+            instrument_id,
         )
         return None
 
@@ -1332,8 +1389,10 @@ async def auto_orchestrator_loop(
 
     2b: con ``session_factory`` + ``account_id`` (o ``AUTO_ENGINE_SIM_ACCOUNT_ID``)
     emite ``vigilance_degraded`` al feedback de cartera cuando la vigilancia degrada.
-    2.11.206: tras el ciclo, consume a lo sumo un ``pending_relab`` → re-LAB
-    (``run_cycle_once``, ``watch=False``) y clear durable; sin adopt/rotate.
+    2.11.206/208: tras el ciclo, consume a lo sumo un ``pending_relab`` → re-LAB
+    (``run_cycle_once``, ``watch=False``, ``max_phase=finalista``) solo si
+    ``enabled``+``governed``; clear durable o bump de fallos anti HoL; sin
+    adopt/rotate.
     """
     period = interval_seconds if interval_seconds is not None else _interval_seconds()
     allowlist = instrument_watch()

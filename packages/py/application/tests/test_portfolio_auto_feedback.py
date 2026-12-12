@@ -6,11 +6,13 @@ import pytest
 
 from bolsa_application.auto_adopt_mandate import InMemoryMandateMutator, TopSlotCandidate
 from bolsa_application.portfolio_auto_feedback import (
+    PENDING_RELAB_MAX_FAILURES,
     FeedbackAuditLog,
     FeedbackSignalEvent,
     PortfolioFeedbackState,
     apply_dia_d_artifact_feedback,
     apply_feedback_signal,
+    bump_pending_relab_failure,
     clear_pending_relab,
     consume_pending_relab_one,
     dia_d_verdict_to_signal,
@@ -19,6 +21,7 @@ from bolsa_application.portfolio_auto_feedback import (
     feedback_signals_from_dia_d_artifact,
     is_buy_frozen,
     peek_pending_relab_one,
+    record_pending_relab_failure,
     rehydrate_feedback_state,
     self_eval_row_is_negative,
     self_eval_row_is_recovered,
@@ -1346,6 +1349,101 @@ def test_clear_pending_relab_and_peek() -> None:
     assert peek_pending_relab_one(PortfolioFeedbackState()) is None
 
 
+def test_pending_relab_failures_snapshot_round_trip() -> None:
+    src = PortfolioFeedbackState(
+        pending_relab={"AAA", "BBB"},
+        pending_relab_failures={"AAA": 2},
+    )
+    snap = src.to_snapshot()
+    assert snap["pendingRelabFailures"] == {"AAA": 2}
+    restored = PortfolioFeedbackState.from_snapshot(snap)
+    assert restored.pending_relab == {"AAA", "BBB"}
+    assert restored.pending_relab_failures == {"AAA": 2}
+    empty = PortfolioFeedbackState.from_snapshot({"pendingRelab": ["X"]})
+    assert empty.pending_relab_failures == {}
+
+
+def test_peek_skips_exhausted_pending_relab_failures() -> None:
+    state = PortfolioFeedbackState(
+        pending_relab={"AAA", "BBB"},
+        pending_relab_failures={"AAA": PENDING_RELAB_MAX_FAILURES},
+    )
+    assert peek_pending_relab_one(state) == "BBB"
+    state.pending_relab_failures["BBB"] = PENDING_RELAB_MAX_FAILURES
+    assert peek_pending_relab_one(state) is None
+
+
+def test_bump_and_clear_resets_pending_relab_failures() -> None:
+    state = PortfolioFeedbackState(pending_relab={"AAA"})
+    assert bump_pending_relab_failure(state, "AAA") == 1
+    assert bump_pending_relab_failure(state, "missing") is None
+    assert clear_pending_relab(state, "AAA") is True
+    assert state.pending_relab_failures == {}
+
+
+@pytest.mark.asyncio
+async def test_record_pending_relab_failure_increments() -> None:
+    state = PortfolioFeedbackState(pending_relab={"AAA", "BBB"})
+    audit = FeedbackAuditLog()
+    first = await record_pending_relab_failure(
+        None,
+        account_id="acc",
+        instrument_id="AAA",
+        state=state,
+        audit=audit,
+        persist=False,
+    )
+    assert first is not None
+    assert first.failures == 1
+    assert state.pending_relab_failures["AAA"] == 1
+    assert "AAA" in state.pending_relab
+    assert audit.entries[-1]["action"] == "relab_lab_failed"
+    miss = await record_pending_relab_failure(
+        None,
+        account_id="acc",
+        instrument_id="ZZZ",
+        state=state,
+        persist=False,
+    )
+    assert miss is None
+
+
+def test_rehydrate_relab_lab_failed_bumps_failures() -> None:
+    state = rehydrate_feedback_state(
+        [
+            {
+                "id": "e1",
+                "createdAt": "2026-01-01T10:00:00+00:00",
+                "action": "relab",
+                "applied": False,
+                "signal": "vigilance_degraded",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+            {
+                "id": "e2",
+                "createdAt": "2026-01-01T11:00:00+00:00",
+                "action": "relab_lab_failed",
+                "applied": True,
+                "signal": "relab_lab_failed",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+            {
+                "id": "e3",
+                "createdAt": "2026-01-01T12:00:00+00:00",
+                "action": "relab_lab_failed",
+                "applied": False,
+                "signal": "relab_lab_failed",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+        ]
+    )
+    assert "i1" in state.pending_relab
+    assert state.pending_relab_failures["i1"] == 2
+
+
 def test_rehydrate_clear_pending_relab_audit() -> None:
     state = rehydrate_feedback_state(
         [
@@ -1355,6 +1453,15 @@ def test_rehydrate_clear_pending_relab_audit() -> None:
                 "action": "relab",
                 "applied": False,
                 "signal": "vigilance_degraded",
+                "instrumentId": "i1",
+                "payload": {},
+            },
+            {
+                "id": "e1b",
+                "createdAt": "2026-01-01T10:30:00+00:00",
+                "action": "relab_lab_failed",
+                "applied": True,
+                "signal": "relab_lab_failed",
                 "instrumentId": "i1",
                 "payload": {},
             },
@@ -1370,6 +1477,7 @@ def test_rehydrate_clear_pending_relab_audit() -> None:
         ]
     )
     assert state.pending_relab == set()
+    assert state.pending_relab_failures == {}
 
 
 @pytest.mark.asyncio

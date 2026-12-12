@@ -4,6 +4,17 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.208-beta] — **Correctivo Q1/Q2: gates + anti HoL del consumidor `pending_relab`**
+
+**Naturaleza:** remedia hallazgos medios de la auditoría tip `2.11.205`–
+`2.11.207` antes de encender workers. **Q1:** el drain LAB solo corre con
+política `enabled` + `feedbackMode=governed`; `run_cycle_once` usa
+`watch=False` y `max_phase=finalista` (sin shadow/ACTIVE). **Q2:** contador
+durable `pendingRelabFailures` en el snapshot; tras N=3 fallos el peek omite
+la cabeza y rota al siguiente. **Q5:** docstring DÍA-D alineado con `all()`.
+Sin migración (head `071`). Workers OFF. Premisas §7.5. Bump
+`2.11.207-beta` → `2.11.208-beta`.
+
 ## [2.11.207-beta] — **Fase 1 micro-slice: `risk_budget_pct` desde PortfolioAutoPolicy**
 
 **Naturaleza:** primer cableado de sizing Fase 1 ADR-054. Con política

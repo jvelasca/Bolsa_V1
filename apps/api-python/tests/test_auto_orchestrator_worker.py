@@ -1607,11 +1607,30 @@ async def test_loop_degraded_triggers_vigilance_emit(
     assert "AAA" in called
 
 
+def _patch_governed_enabled_policy(monkeypatch: pytest.MonkeyPatch) -> None:
+    from bolsa_application.portfolio_auto_policy import policy_from_dict
+
+    class _PolicyStore:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def load(self, account_id: str) -> Any:
+            return policy_from_dict(
+                account_id, {"enabled": True, "feedbackMode": "governed"}
+            )
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _PolicyStore,
+    )
+
+
 @pytest.mark.asyncio
 async def test_pending_relab_consumer_enqueues_one_lab_no_adopt(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """pending={X} → exactamente un run_cycle_once(X) + clear; sin adopt/rotate."""
+    """pending={X} → exactamente un run_cycle_once(X) FINALISTA + clear; sin adopt."""
+    from bolsa_application.auto_orchestrator import PHASE_FINALISTA
     from bolsa_application.portfolio_auto_feedback import (
         ConsumePendingRelabResult,
         FeedbackAction,
@@ -1622,6 +1641,7 @@ async def test_pending_relab_consumer_enqueues_one_lab_no_adopt(
     lab_calls: list[dict[str, Any]] = []
     clears: list[str] = []
     adopt_calls: list[str] = []
+    _patch_governed_enabled_policy(monkeypatch)
 
     async def _load(
         _sess: Any, *, account_id: str, for_update: bool = False, **_k: Any
@@ -1654,10 +1674,16 @@ async def test_pending_relab_consumer_enqueues_one_lab_no_adopt(
         instrument_id: str,
         cycle_id: str,
         watch: bool = True,
+        max_phase: str = "active",
         **_k: Any,
     ) -> Any:
         lab_calls.append(
-            {"instrument_id": instrument_id, "cycle_id": cycle_id, "watch": watch}
+            {
+                "instrument_id": instrument_id,
+                "cycle_id": cycle_id,
+                "watch": watch,
+                "max_phase": max_phase,
+            }
         )
         return _Result()
 
@@ -1696,6 +1722,7 @@ async def test_pending_relab_consumer_enqueues_one_lab_no_adopt(
     assert len(lab_calls) == 1
     assert lab_calls[0]["instrument_id"] == "XXX"
     assert lab_calls[0]["watch"] is False
+    assert lab_calls[0]["max_phase"] == PHASE_FINALISTA
     assert ":relab" in lab_calls[0]["cycle_id"]
     assert clears == ["XXX"]
     assert "XXX" not in state.pending_relab
@@ -1739,14 +1766,82 @@ async def test_pending_relab_consumer_skips_without_session() -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "policy_kwargs",
+    [
+        {"enabled": False, "feedbackMode": "governed"},
+        {"enabled": True, "feedbackMode": "advisory"},
+        {"enabled": True, "feedbackMode": "off"},
+    ],
+)
+async def test_pending_relab_consumer_skips_unless_governed_enabled(
+    monkeypatch: pytest.MonkeyPatch,
+    policy_kwargs: dict[str, Any],
+) -> None:
+    from bolsa_application.portfolio_auto_feedback import PortfolioFeedbackState
+    from bolsa_application.portfolio_auto_policy import policy_from_dict
+
+    state = PortfolioFeedbackState(pending_relab={"XXX"})
+    lab_calls: list[str] = []
+
+    class _PolicyStore:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def load(self, account_id: str) -> Any:
+            return policy_from_dict(account_id, policy_kwargs)
+
+    async def _load(
+        _sess: Any, *, account_id: str, for_update: bool = False, **_k: Any
+    ) -> PortfolioFeedbackState:
+        return state
+
+    async def _fake_cycle(*_a: Any, **_k: Any) -> Any:
+        lab_calls.append("lab")
+        return _Result()
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _PolicyStore,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.load_feedback_state",
+        _load,
+    )
+    monkeypatch.setattr(w, "run_cycle_once", _fake_cycle)
+
+    session = _CommitSession()
+
+    def _sf() -> _CommitSession:
+        return session
+
+    taken = await w._maybe_consume_pending_relab(
+        orchestrator=_FakeOrchestrator(),
+        session_factory=_sf,
+        account_id="acc-1",
+        cycle_id="c1",
+    )
+    assert taken is None
+    assert lab_calls == []
+    assert "XXX" in state.pending_relab
+
+
+@pytest.mark.asyncio
 async def test_pending_relab_lab_failure_does_not_clear(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Fail-soft: si LAB revienta, no se limpia pending_relab."""
-    from bolsa_application.portfolio_auto_feedback import PortfolioFeedbackState
+    """Fail-soft: si LAB revienta, no se limpia pending_relab; se registra fallo."""
+    from bolsa_application.portfolio_auto_feedback import (
+        PENDING_RELAB_MAX_FAILURES,
+        PortfolioFeedbackState,
+        RecordPendingRelabFailureResult,
+        FeedbackAction,
+    )
 
-    state = PortfolioFeedbackState(pending_relab={"XXX"})
+    state = PortfolioFeedbackState(pending_relab={"XXX", "YYY"})
     clears: list[str] = []
+    fail_records: list[str] = []
+    _patch_governed_enabled_policy(monkeypatch)
 
     async def _load(
         _sess: Any, *, account_id: str, for_update: bool = False, **_k: Any
@@ -1756,6 +1851,25 @@ async def test_pending_relab_lab_failure_does_not_clear(
     async def _consume(*_a: Any, **_k: Any) -> Any:
         clears.append("clear")
         raise AssertionError("must not clear after LAB failure")
+
+    async def _record(
+        _sess: Any,
+        *,
+        account_id: str,
+        instrument_id: str,
+        **_k: Any,
+    ) -> RecordPendingRelabFailureResult:
+        fail_records.append(instrument_id)
+        n = int(state.pending_relab_failures.get(instrument_id, 0) or 0) + 1
+        state.pending_relab_failures[instrument_id] = n
+        return RecordPendingRelabFailureResult(
+            instrument_id=instrument_id,
+            failures=n,
+            state=state,
+            action=FeedbackAction(
+                "relab_lab_failed", True, "relab_lab_failed", instrument_id
+            ),
+        )
 
     async def _boom_cycle(*_a: Any, **_k: Any) -> Any:
         raise RuntimeError("lab boom")
@@ -1768,14 +1882,73 @@ async def test_pending_relab_lab_failure_does_not_clear(
         "bolsa_application.portfolio_auto_feedback.consume_pending_relab_one",
         _consume,
     )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.record_pending_relab_failure",
+        _record,
+    )
     monkeypatch.setattr(w, "run_cycle_once", _boom_cycle)
 
-    taken = await w._maybe_consume_pending_relab(
-        orchestrator=_FakeOrchestrator(),
-        session_factory=_session_factory,
-        account_id="acc-1",
-        cycle_id="c1",
-    )
-    assert taken is None
+    session = _CommitSession()
+
+    def _sf() -> _CommitSession:
+        return session
+
+    # N fallos del head → peek rota a YYY.
+    for _ in range(PENDING_RELAB_MAX_FAILURES):
+        taken = await w._maybe_consume_pending_relab(
+            orchestrator=_FakeOrchestrator(),
+            session_factory=_sf,
+            account_id="acc-1",
+            cycle_id="c1",
+        )
+        assert taken is None
     assert clears == []
+    assert fail_records == ["XXX"] * PENDING_RELAB_MAX_FAILURES
+    assert "XXX" in state.pending_relab
+    assert state.pending_relab_failures["XXX"] == PENDING_RELAB_MAX_FAILURES
+
+    # Siguiente ciclo: LAB sobre YYY (head agotado omitido).
+    lab_targets: list[str] = []
+
+    async def _ok_cycle(
+        _orch: Any, *, instrument_id: str, **_k: Any
+    ) -> Any:
+        lab_targets.append(instrument_id)
+        return _Result()
+
+    async def _consume_ok(
+        _sess: Any,
+        *,
+        account_id: str,
+        instrument_id: str | None = None,
+        **_k: Any,
+    ) -> Any:
+        from bolsa_application.portfolio_auto_feedback import (
+            ConsumePendingRelabResult,
+            FeedbackAction as FA,
+        )
+
+        target = str(instrument_id or "").strip()
+        state.pending_relab.discard(target)
+        clears.append(target)
+        return ConsumePendingRelabResult(
+            instrument_id=target,
+            state=state,
+            action=FA("clear_pending_relab", True, "relab_enqueued", target),
+        )
+
+    monkeypatch.setattr(w, "run_cycle_once", _ok_cycle)
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.consume_pending_relab_one",
+        _consume_ok,
+    )
+    taken_next = await w._maybe_consume_pending_relab(
+        orchestrator=_FakeOrchestrator(),
+        session_factory=_sf,
+        account_id="acc-1",
+        cycle_id="c2",
+    )
+    assert taken_next == "YYY"
+    assert lab_targets == ["YYY"]
+    assert clears == ["YYY"]
     assert "XXX" in state.pending_relab

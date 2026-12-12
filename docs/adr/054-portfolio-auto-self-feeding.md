@@ -1,6 +1,6 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda Fase 2b productores, 2026-12-12)
+- **Estado:** Accepted (enmienda correctivo Q1/Q2 drain `pending_relab`, 2026-12-12)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
@@ -11,7 +11,8 @@
   `2.11.204-beta` / `v2.88.204-beta` (P1 hold manual en advisory; P4 gate PG) ·
   `2.11.205-beta` / `v2.88.205-beta` (Fase 2b: productores vigilancia / DÍA-D / self-eval) ·
   `2.11.206-beta` / `v2.88.206-beta` (consumidor LAB `pending_relab` + P3 Alembic) ·
-  `2.11.207-beta` / `v2.88.207-beta` (Fase 1 micro: `risk_budget_pct` → snapshot)
+  `2.11.207-beta` / `v2.88.207-beta` (Fase 1 micro: `risk_budget_pct` → snapshot) ·
+  `2.11.208-beta` / `v2.88.208-beta` (correctivo Q1/Q2: gates + anti HoL drain)
 
 ## Contexto
 
@@ -104,8 +105,11 @@ leía `buy_frozen` ni pesos. Misma patología «dos mitades».
       `apply_dia_d_artifact_feedback` (`REFUTED` → `dia_d_refuted`,
       `OOS_SUPPORTED` → `dia_d_confirmed`; opt-out
       `--no-portfolio-feedback` / `DIA_D_PORTFOLIO_FEEDBACK=0`).
-    - Sin consumidor que lance LAB desde `pending_relab`. Sin productores
-      cash/gross freeze (sigue el autolift). Workers OFF por defecto.
+    - Consumidor LAB de `pending_relab` (`2.11.206`, gates `2.11.208`): un
+      id/ciclo con `watch=False` + `max_phase=finalista` solo si
+      `enabled`+`governed`; fallos LAB durables (`pendingRelabFailures`,
+      N=3) rotan la cola. Sin productores cash/gross freeze (sigue el
+      autolift). Workers OFF por defecto.
 
 4. **Autonomía manos libres (objetivo):** con política `enabled`, AUTO armado,
    `PAPER_D_EXECUTE=1` y kill-switch OFF, la APP compra/vende sin Confirm.
@@ -132,23 +136,25 @@ gate; no es incidente del sello `2.11.200`.
   autolift de freeze de cartera si límites OK y sin `manual_hold`;
   sin `FOR UPDATE` si el tick no ve portfolio congelado;
   self-eval emite freeze/unfreeze en transición; orchestrator emite
-  `vigilance_degraded` si watch degraded; `v2_90` puede emitir reweight
-  tras escribir el artefacto DÍA-D.
+  `vigilance_degraded` si watch degraded y drena `pending_relab` (governed+
+  enabled, FINALISTA, anti HoL); `v2_90` puede emitir reweight tras escribir
+  el artefacto DÍA-D.
 - UI: aviso si `enabled=false`, freeze activo o feedback ilegible.
 - PAPER demo debe poner `enabled=true` para que AUTO compre con la política.
 
-## Roadmap (no cerrados en el tip `2.11.205`)
+## Roadmap (no cerrados en el tip `2.11.208`)
 
 | Fase | Contenido |
 |------|-----------|
 | 1 | Pesos por convicción, rebalanceo, optimizador ON, presupuesto día/semana (`risk_budget_pct` → snapshot cerrado en `2.11.207`) |
-| 2b | ~~Productores automáticos~~ — cerrado en `2.11.205` |
+| 2b | ~~Productores automáticos~~ — cerrado en `2.11.205`; ~~consumidor LAB~~ `2.11.206` + gates/HoL `2.11.208` |
 | 3 | Simulador cartera multi-día + comparar políticas guardadas |
 | 4 | UI análisis completa |
 | 5 | e2e «política cambia → se ve» + alertas de desconexión |
 
 Deuda residual: productores `cash_below_reserve` / `gross_above_max` (hoy solo
-autolift); P2/N6/N7. Consumidor LAB de `pending_relab` y P3 cerrados en `2.11.206`.
+autolift); P2/N6/N7. Consumidor LAB de `pending_relab` cerrado en `2.11.206`
+(gates governed+enabled, FINALISTA y anti HoL en `2.11.208`); P3 en `2.11.206`.
 
 ## Relacionado
 
@@ -162,4 +168,5 @@ autolift); P2/N6/N7. Consumidor LAB de `pending_relab` y P3 cerrados en `2.11.20
 - Mutación silenciosa de umbrales P1 del LAB.
 - Cerrar Fases 1 / 3–5 en el sello `2.11.205` (2b sí cerrado).
 - Hotfix allowlist G1 / cablear sells por `opening_decision`.
-- Lanzar re-LAB desde `pending_relab` ni activar workers por defecto.
+- Drain LAB de `pending_relab` fuera de `enabled`+`governed`, o workers ON
+  por defecto.
