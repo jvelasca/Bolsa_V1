@@ -4,6 +4,12 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.228-beta] — **CI corrector: ruff I001 S3 harden**
+
+**Naturaleza:** cierra el `python`/ruff rojo de `v2.88.227-beta` — I001
+(orden de imports) en ficheros del harden S3 (`dia_d_sim_run_*`, tests). Sin
+migración (head `074`). Workers OFF. Bump `2.11.227-beta` → `2.11.228-beta`.
+
 ## [2.11.227-beta] — **Sim Walk S3 harden: exhausted / lease / caps / aborted**
 
 **Naturaleza:** cierra obs. 1–4 del veredicto PASS de `v2.88.226-beta` antes de

@@ -141,10 +141,24 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 
 | Campo | Valor |
 | --- | --- |
-| Tip commit | `f33105c4` (= tip del tag); funcional `e052bde7` |
+| Tip commit | `f33105c4` (= tip del tag); funcional `e052bde7`; docs tip `f79fa3bd` |
 | Tag `v2.88.227-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.227-beta |
-| Release tag CI | _citar run cuando termine_ |
-| Resultado | _pendiente CI_ |
+| Release tag CI | [49137368382](https://github.com/jvelasca/Bolsa_V1/actions/runs/49137368382) **FAILURE** (python ruff I001) |
+| Resultado | **ROJO** — tip certificado VERDE = `v2.88.228-beta` (cadena correctora) |
+
+### 7.1 Cadena correctora hasta tip verde
+
+El objeto de producto (harden obs. 1–4) no cambia; el tip **certificado VERDE** para auditar es
+`v2.88.228-beta` / package `2.11.228-beta` (cuando su CI esté verde).
+
+| Sello | CI | Cierre |
+| --- | --- | --- |
+| `v2.88.227-beta` | [49137368382](https://github.com/jvelasca/Bolsa_V1/actions/runs/49137368382) ROJO | ruff I001 en ficheros harden |
+| **`v2.88.228-beta`** | _citar cuando verde_ | ruff I001 |
+
+```bash
+git checkout v2.88.228-beta
+```
 
 ---
 

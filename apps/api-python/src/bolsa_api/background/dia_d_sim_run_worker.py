@@ -15,6 +15,9 @@ import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
 from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_CLIENT,
     BARS_SOURCE_POSTGRES,
@@ -25,8 +28,6 @@ from bolsa_infrastructure.config import get_settings
 from bolsa_infrastructure.database.repositories.dia_d_sim_run_repository import (
     SqlAlchemyDiaDSimRunRepository,
 )
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 __all__ = [
     "lease_heartbeat_interval_seconds",

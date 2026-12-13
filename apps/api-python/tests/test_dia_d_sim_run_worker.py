@@ -6,12 +6,12 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+
+import bolsa_api.background.dia_d_sim_run_worker as worker
 from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_STATUS_RUNNING,
     DiaDSimRun,
 )
-
-import bolsa_api.background.dia_d_sim_run_worker as worker
 
 
 class _FakeSessions:

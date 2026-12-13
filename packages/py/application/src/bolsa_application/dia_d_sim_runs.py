@@ -12,12 +12,6 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any, Protocol
 
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_QUEUED,
-    SIM_RUN_STATUS_RUNNING,
-    DiaDSimRun,
-)
-
 from bolsa_application.dia_d_sim_signal_provider import (
     FrozenExecutableBinding,
     FrozenExecutableSimSignalProvider,
@@ -26,6 +20,11 @@ from bolsa_application.dia_d_sim_walk import (
     SCHEMA_VERSION,
     make_sim_run_inputs,
     run_mode_a,
+)
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_QUEUED,
+    SIM_RUN_STATUS_RUNNING,
+    DiaDSimRun,
 )
 
 __all__ = [
