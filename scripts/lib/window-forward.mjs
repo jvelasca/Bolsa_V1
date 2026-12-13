@@ -1062,7 +1062,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
  * DESPUES de este re-anclaje (o quedarian `STALE`).
  */
  /**
- * RE-ANCLAJE 2026-12-13 — pin del arbol re-anclado a `b50d38ba`
+ * RE-ANCLAJE 2026-12-13 — pin del arbol re-anclado a `b98d99b9`
  * (`apps` `947ab4490f14541e2106dfc9a479a4a0ad33b1ef` / `packages` `f41c0449272f76ddf72ee61de6711535b63319a3`).
  * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
@@ -1070,7 +1070,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
  * DESPUES de este re-anclaje (o quedarian `STALE`).
  */
 export const WINDOW_CONFIG = Object.freeze({
-  commit: 'b50d38ba',
+  commit: 'b98d99b9',
   appsHash: '947ab4490f14541e2106dfc9a479a4a0ad33b1ef',
   packagesHash: 'f41c0449272f76ddf72ee61de6711535b63319a3',
   account: '1484e253d2d54645945a6b1d7',
