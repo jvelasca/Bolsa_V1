@@ -412,7 +412,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-16 — pin del arbol re-anclado a `6f04f5b2`
  * (`apps` `795eb763820203b7397e06c42961288bc95ef4f7` / `packages` `6d006d6c50dc3cddda8731add272db0ee8833e0e`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -420,7 +420,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-16 — pin del arbol re-anclado a `fddd7a85`
  * (`apps` `552e1ddd7466c703325413544358223dcf8db4a7` / `packages` `6d006d6c50dc3cddda8731add272db0ee8833e0e`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -460,7 +460,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-17 — pin del arbol re-anclado a `3485493f`
  * (`apps` `e151cd4329591c24835256082882dfe478107e63` / `packages` `e96a12b80a1606523f422750493274894ff07ef4`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -492,7 +492,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-18 — pin del arbol re-anclado a `396bd205`
  * (`apps` `e1c5e8250e31db2d88138f3826b3deb5eb8e983a` / `packages` `6377a7a24d6c279c84c3b36096c44d8afae82285`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -500,7 +500,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-18 — pin del arbol re-anclado a `fc78565d`
  * (`apps` `0a49a43b76d0b346401d8c7c13ef15b84f69e0f7` / `packages` `5bc5c3eb5b10958e086a6029f88e1f01e2ac2817`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -508,7 +508,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-19 — pin del arbol re-anclado a `ce42fa96`
  * (`apps` `efac219ec84402e9d58375b47675eded4fa1cf06` / `packages` `5bc5c3eb5b10958e086a6029f88e1f01e2ac2817`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -524,7 +524,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-19 — pin del arbol re-anclado a `ce6d817d`
  * (`apps` `2e70dd8051769ce077e9bb850f4b781d58161596` / `packages` `a37f7f759526463db13501d93da5b5b9bde5aff2`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -532,7 +532,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-19 — pin del arbol re-anclado a `a94c60fa`
  * (`apps` `d5464cbb021bf590de91eebeb0c651a7adf6e8c7` / `packages` `a37f7f759526463db13501d93da5b5b9bde5aff2`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -540,7 +540,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-19 — pin del arbol re-anclado a `bb417791`
  * (`apps` `e451c6a5acc757868b821de90b02973c930f6fb9` / `packages` `a37f7f759526463db13501d93da5b5b9bde5aff2`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -548,7 +548,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-19 — pin del arbol re-anclado a `16624d29`
  * (`apps` `e451c6a5acc757868b821de90b02973c930f6fb9` / `packages` `a37f7f759526463db13501d93da5b5b9bde5aff2`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -596,7 +596,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-19 — pin del arbol re-anclado a `5803ac03`
  * (`apps` `f4646c1f76907e2f1c4ba44c8bf3c9e3b5e45b79` / `packages` `5596a42f50ec131a356f784ef5ab603057c3eea0`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -748,7 +748,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-27 — pin del arbol re-anclado a `fb18d729`
  * (`apps` `927c22988d27ff63512f3c3bf6cb150ba0dd5551` / `packages` `41e0afa8c5937c10dd3eaa2c8f3f66e2bc10f925`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -814,7 +814,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-10-30 — pin del arbol re-anclado a `bbc6e9a3`
  * (`apps` `9d3d4356a3a8de4dfb6087a56d1c94d53a2d898c` / `packages` `3df714c51f48bb5f0488af27c7016bd6ac9a2c30`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -976,7 +976,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-12-11 — pin del arbol re-anclado a `73305952`
  * (`apps` `6f4a5986707a951478701976f90ad31650621c64` / `packages` `602506cc9eabbd782d11565f325b75bc68d9dae7`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -984,7 +984,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-12-12 — pin del arbol re-anclado a `64790dc1`
  * (`apps` `5a2b344acca3076e204f3890584dfb7a45f698b3` / `packages` `9113ed82ff0794d562101c701aa9ee5ddae87841`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -992,7 +992,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-12-12 — pin del arbol re-anclado a `86a63b02`
  * (`apps` `d0ecfa47edc82725e6361ab7cc278d91a6d642bd` / `packages` `31b819b20e2633808de4ed922e5dc12ffcae32b3`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -1000,7 +1000,7 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-12-12 — pin del arbol re-anclado a `0a4bc7bd`
  * (`apps` `3a961cede777ae9f50e2c85d3b7b596d81e7355f` / `packages` `d0c9eac9dd6565c709b636d87c083444d1008aae`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
@@ -1061,9 +1061,17 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
  */
- export const WINDOW_CONFIG = Object.freeze({
-  commit: '56f06adb',
-  appsHash: 'd443805b79f7ac18970036b735164ff40a116a88',
+ /**
+ * RE-ANCLAJE 2026-12-13 — pin del arbol re-anclado a `b98d99b9`
+ * (`apps` `947ab4490f14541e2106dfc9a479a4a0ad33b1ef` / `packages` `f41c0449272f76ddf72ee61de6711535b63319a3`).
+ * Motivo: sello 2.11.226-beta tip funcional (corrector censo scheduler)
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
+export const WINDOW_CONFIG = Object.freeze({
+  commit: 'b98d99b9',
+  appsHash: '947ab4490f14541e2106dfc9a479a4a0ad33b1ef',
   packagesHash: 'f41c0449272f76ddf72ee61de6711535b63319a3',
   account: '1484e253d2d54645945a6b1d7',
   versionA: 'v283-window-a',
