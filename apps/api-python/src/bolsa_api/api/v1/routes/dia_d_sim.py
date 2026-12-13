@@ -148,6 +148,16 @@ async def create_dia_d_sim_run(
     scope = await resolve_account_scope_or_default(request, account_id)
     if scope is None:
         raise _no_scope()
+    if body.saved_policy_id:
+        from bolsa_application.portfolio_auto_policy_saved import (  # noqa: PLC0415
+            PostgresSavedPortfolioAutoPolicyStore,
+        )
+
+        saved = await PostgresSavedPortfolioAutoPolicyStore(session).get(
+            scope, body.saved_policy_id
+        )
+        if saved is None:
+            raise HTTPException(status_code=404, detail="saved_policy_not_found")
     repo = SqlAlchemyDiaDSimRunRepository(session)
     try:
         outcome = await EnqueueDiaDSimRun(repo).execute_with_outcome(

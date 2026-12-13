@@ -10,10 +10,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 
 import { SIM_WALK_HONESTY_TITLE } from "@/features/auto-sim-walk/sim-walk-honesty";
+import { ApiError } from "@/lib/api";
 
 const state = vi.hoisted(() => ({
   accountId: "acc-1" as string | null,
   runs: [] as Array<Record<string, unknown>>,
+  savedPolicies: [] as Array<{ id: string; name: string }>,
 }));
 
 vi.mock("@/features/accounts/use-active-account", () => ({
@@ -28,6 +30,10 @@ vi.mock("@/features/accounts/use-active-account", () => ({
 vi.mock("@/lib/api", () => ({
   ApiError: class ApiError extends Error {
     status = 400;
+    constructor(message: string, status = 400) {
+      super(message);
+      this.status = status;
+    }
   },
   api: {
     listDiaDSimRuns: vi.fn(async () => ({
@@ -41,33 +47,8 @@ vi.mock("@/lib/api", () => ({
     }),
     createDiaDSimRun: vi.fn(),
     cancelDiaDSimRun: vi.fn(),
-    getPortfolioAutoPolicy: vi.fn(async () => ({
-      accountId: "acc-1",
-      enabled: false,
-      maxRiskPerTradePct: 1,
-      maxPositionPct: 20,
-      riskBudgetPct: 6,
-      buyNotionalMin: 100,
-      buyNotionalMax: 5000,
-      sellNotionalMin: 100,
-      portfolioGrossMax: null,
-      cashReserveMin: 0,
-      buyNotionalDayMax: null,
-      buyNotionalWeekMax: null,
-      maxOpenPositions: 8,
-      maxSectorExposurePct: 40,
-      maxSingleNamePct: 20,
-      minNamesTarget: 3,
-      autoAdoptTopRank: 3,
-      autoRotateOnDegrade: false,
-      requireLabValidated: true,
-      feedbackMode: "advisory",
-      armedAt: null,
-      updatedAt: null,
-      actor: null,
-      version: 1,
-      isDefault: true,
-    })),
+    listSavedPortfolioAutoPolicies: vi.fn(async () => state.savedPolicies),
+    getPortfolioAutoPolicy: vi.fn(),
   },
 }));
 
@@ -90,8 +71,12 @@ function renderPanel(path = "/auto/sistema?tab=sim-walk") {
 beforeEach(() => {
   state.accountId = "acc-1";
   state.runs = [];
+  state.savedPolicies = [];
   vi.mocked(api.createDiaDSimRun).mockReset();
+  vi.mocked(api.cancelDiaDSimRun).mockReset();
   vi.mocked(api.listDiaDSimRuns).mockClear();
+  vi.mocked(api.listSavedPortfolioAutoPolicies).mockClear();
+  vi.mocked(api.getPortfolioAutoPolicy).mockClear();
 });
 
 afterEach(cleanup);
@@ -196,7 +181,7 @@ describe("SimWalkPanel", () => {
     expect(screen.queryByTestId("sim-walk-worker-off")).toBeNull();
   });
 
-  it("encola con política activa y modo A, sin barsBySymbol", async () => {
+  it("encola sin policy inline: el servidor usa la activa", async () => {
     vi.mocked(api.createDiaDSimRun).mockResolvedValue({
       id: "run-new",
       accountId: "acc-1",
@@ -220,6 +205,76 @@ describe("SimWalkPanel", () => {
     expect(body?.universe).toEqual(["SAN.MC"]);
     expect(body).not.toHaveProperty("barsBySymbol");
     expect(body).not.toHaveProperty("barsSource");
-    expect(body?.policy).toBeTruthy();
+    expect(body?.policy).toBeUndefined();
+    expect(body?.savedPolicyId).toBeNull();
+    expect(api.getPortfolioAutoPolicy).not.toHaveBeenCalled();
+  });
+
+  it("selector de política guardada envía savedPolicyId sin policy", async () => {
+    state.savedPolicies = [{ id: "saved-1", name: "Conservadora" }];
+    vi.mocked(api.createDiaDSimRun).mockResolvedValue({
+      id: "run-saved",
+      accountId: "acc-1",
+      status: "queued",
+      payload: {},
+      progress: {},
+      result: {},
+      attempt: 0,
+      created: true,
+    });
+    renderPanel();
+    await waitFor(() => {
+      expect(api.listSavedPortfolioAutoPolicies).toHaveBeenCalled();
+    });
+    fireEvent.change(screen.getByTestId("sim-walk-universe"), {
+      target: { value: "ITX.MC" },
+    });
+    fireEvent.change(screen.getByTestId("sim-walk-saved-policy"), {
+      target: { value: "saved-1" },
+    });
+    fireEvent.click(screen.getByTestId("sim-walk-submit"));
+    await waitFor(() => {
+      expect(api.createDiaDSimRun).toHaveBeenCalled();
+    });
+    const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
+    expect(body?.savedPolicyId).toBe("saved-1");
+    expect(body?.policy).toBeUndefined();
+  });
+
+  it("cancel fallido muestra error y el botón se deshabilita en pending", async () => {
+    state.runs = [
+      {
+        id: "run-q",
+        accountId: "acc-1",
+        status: "queued",
+        payload: {},
+        progress: {},
+        result: {},
+        attempt: 0,
+      },
+    ];
+    let resolveCancel: ((value: unknown) => void) | undefined;
+    vi.mocked(api.cancelDiaDSimRun).mockImplementation(
+      () =>
+        new Promise((resolve, reject) => {
+          resolveCancel = () => reject(new ApiError("cancel failed", 500));
+        }),
+    );
+    renderPanel("/auto/sistema?tab=sim-walk&run=run-q");
+    await waitFor(() => {
+      expect(screen.getByTestId("sim-walk-cancel")).toBeTruthy();
+    });
+    fireEvent.click(screen.getByTestId("sim-walk-cancel"));
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-cancel") as HTMLButtonElement).disabled,
+      ).toBe(true);
+    });
+    resolveCancel?.(null);
+    await waitFor(() => {
+      expect(screen.getByTestId("sim-walk-cancel-error").textContent).toContain(
+        "cancel failed",
+      );
+    });
   });
 });

@@ -4,7 +4,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -21,10 +21,15 @@ import {
   formatSimWalkProgress,
   honestyLabelOrDefault,
   isSimWalkActive,
+  isSimWalkPollPaused,
   parseSimWalkProgress,
   parseSimWalkResult,
   parseUniverse,
+  SIM_WALK_DETAIL_POLL_MS,
   SIM_WALK_GAP,
+  SIM_WALK_LIST_POLL_MS,
+  SIM_WALK_POLL_PAUSED_QUEUED,
+  simWalkRefetchIntervalMs,
   statusLabel,
   type DiaDSimRunDto,
   type SimWalkDailyRow,
@@ -32,23 +37,7 @@ import {
 import { api, ApiError } from "@/lib/api";
 
 const QUERY_KEY = "dia-d-sim-runs";
-
-function policyPayloadFromActive(
-  policy: Awaited<ReturnType<typeof api.getPortfolioAutoPolicy>>,
-): Record<string, unknown> {
-  const rest: Record<string, unknown> = { ...policy };
-  for (const key of [
-    "accountId",
-    "version",
-    "isDefault",
-    "updatedAt",
-    "actor",
-    "armedAt",
-  ]) {
-    delete rest[key];
-  }
-  return rest;
-}
+const SAVED_POLICIES_KEY = "saved-portfolio-auto-policies";
 
 export function SimWalkPanel() {
   const { account } = useActiveAccount();
@@ -56,6 +45,9 @@ export function SimWalkPanel() {
   const qc = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedId = searchParams.get("run");
+  const listPollStartedAtRef = useRef<number | null>(null);
+  const detailPollStartedAtRef = useRef<number | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const listQ = useQuery({
     queryKey: [QUERY_KEY, accountId],
@@ -63,9 +55,35 @@ export function SimWalkPanel() {
     enabled: Boolean(accountId),
     refetchInterval: (query) => {
       const runs = query.state.data?.runs ?? [];
-      return runs.some((run) => isSimWalkActive(run.status)) ? 2500 : false;
+      const listStatus = runs.some((run) => run.status === "running")
+        ? "running"
+        : runs.some((run) => run.status === "queued")
+          ? "queued"
+          : null;
+      return simWalkRefetchIntervalMs(
+        listStatus,
+        listPollStartedAtRef.current,
+        Date.now(),
+        SIM_WALK_LIST_POLL_MS,
+      );
     },
   });
+
+  const listPollStatus = useMemo(() => {
+    const runs = listQ.data?.runs ?? [];
+    if (runs.some((run) => run.status === "running")) return "running";
+    if (runs.some((run) => run.status === "queued")) return "queued";
+    return null;
+  }, [listQ.data?.runs]);
+  const listHasActive = listPollStatus != null;
+
+  useEffect(() => {
+    if (listHasActive) {
+      listPollStartedAtRef.current ??= Date.now();
+    } else {
+      listPollStartedAtRef.current = null;
+    }
+  }, [listHasActive]);
 
   const selected = useMemo(() => {
     const runs = listQ.data?.runs ?? [];
@@ -80,12 +98,51 @@ export function SimWalkPanel() {
     queryFn: () => api.getDiaDSimRun(selected!.id),
     enabled: Boolean(selected?.id),
     refetchInterval: (query) =>
-      isSimWalkActive(query.state.data?.status) ? 2000 : false,
+      simWalkRefetchIntervalMs(
+        query.state.data?.status,
+        detailPollStartedAtRef.current,
+        Date.now(),
+        SIM_WALK_DETAIL_POLL_MS,
+      ),
   });
 
   const run = detailQ.data ?? selected;
   const result = parseSimWalkResult(run?.result);
   const progress = parseSimWalkProgress(run?.progress);
+  const detailStatus = run?.status;
+  const detailActive = isSimWalkActive(detailStatus);
+
+  useEffect(() => {
+    if (detailActive && selected?.id) {
+      detailPollStartedAtRef.current = Date.now();
+      setNowMs(Date.now());
+    } else {
+      detailPollStartedAtRef.current = null;
+    }
+  }, [detailActive, selected?.id]);
+
+  useEffect(() => {
+    if (!listHasActive && !detailActive) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 15_000);
+    return () => window.clearInterval(id);
+  }, [listHasActive, detailActive]);
+
+  const pollPaused =
+    isSimWalkPollPaused(detailStatus, detailPollStartedAtRef.current, nowMs) ||
+    (listPollStatus === "queued" &&
+      isSimWalkPollPaused(
+        listPollStatus,
+        listPollStartedAtRef.current,
+        nowMs,
+      ) &&
+      detailStatus === "queued");
+
+  const cancelM = useMutation({
+    mutationFn: async (runId: string) => api.cancelDiaDSimRun(runId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [QUERY_KEY] });
+    },
+  });
 
   const selectRun = (id: string) => {
     setSearchParams(
@@ -138,9 +195,19 @@ export function SimWalkPanel() {
               run={run}
               result={result}
               progress={progress}
-              onCancel={async () => {
-                await api.cancelDiaDSimRun(run.id);
-                void qc.invalidateQueries({ queryKey: [QUERY_KEY] });
+              pollPaused={pollPaused}
+              cancelPending={cancelM.isPending}
+              cancelError={
+                cancelM.error instanceof ApiError ||
+                cancelM.error instanceof Error
+                  ? cancelM.error.message
+                  : cancelM.isError
+                    ? "No se pudo cancelar."
+                    : null
+              }
+              onCancel={() => {
+                cancelM.reset();
+                cancelM.mutate(run.id);
               }}
             />
           ) : null}
@@ -170,6 +237,12 @@ function SimWalkLaunchForm({
   const [error, setError] = useState<string | null>(null);
   const [createdNote, setCreatedNote] = useState<string | null>(null);
 
+  const savedQ = useQuery({
+    queryKey: [SAVED_POLICIES_KEY, accountId],
+    queryFn: () => api.listSavedPortfolioAutoPolicies(),
+    enabled: Boolean(accountId),
+  });
+
   const createM = useMutation({
     mutationFn: async () => {
       const symbols = parseUniverse(universe);
@@ -177,18 +250,12 @@ function SimWalkLaunchForm({
         throw new Error("Indica al menos un símbolo en el universo.");
       }
       const saved = savedPolicyId.trim();
-      let policy: Record<string, unknown> | null = null;
-      if (!saved) {
-        const active = await api.getPortfolioAutoPolicy(accountId);
-        policy = policyPayloadFromActive(active);
-      }
       return api.createDiaDSimRun({
         t0,
         t1,
         universe: symbols,
         mode: SIM_WALK_MODE_A,
         computeContrast,
-        policy,
         savedPolicyId: saved || null,
         initialCapital: Number(initialCapital),
         slippageBps: Number(slippageBps),
@@ -226,7 +293,8 @@ function SimWalkLaunchForm({
     >
       <p className="text-sm font-medium">Lanzar run (Modo A)</p>
       <p className="text-xs text-muted-foreground">
-        Modo fijo A. No se envían barras ni origen: el servidor carga OHLCV.
+        Modo fijo A. No se envían barras ni origen: el servidor carga OHLCV. Sin
+        política guardada, el servidor usa la política activa al ejecutar.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">
@@ -264,13 +332,20 @@ function SimWalkLaunchForm({
         />
       </label>
       <label className="block text-sm">
-        Política guardada (opcional). Vacío = política activa de la cuenta.
-        <input
+        Política
+        <select
           className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1"
           value={savedPolicyId}
           onChange={(e) => setSavedPolicyId(e.target.value)}
           data-testid="sim-walk-saved-policy"
-        />
+        >
+          <option value="">Política activa (servidor)</option>
+          {(savedQ.data ?? []).map((row) => (
+            <option key={row.id} value={row.id}>
+              {row.name || row.id}
+            </option>
+          ))}
+        </select>
       </label>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="text-sm">
@@ -414,12 +489,18 @@ function SimWalkRunView({
   run,
   result,
   progress,
+  pollPaused,
+  cancelPending,
+  cancelError,
   onCancel,
 }: {
   run: DiaDSimRunDto;
   result: ReturnType<typeof parseSimWalkResult>;
   progress: ReturnType<typeof parseSimWalkProgress>;
-  onCancel: () => Promise<void>;
+  pollPaused: boolean;
+  cancelPending: boolean;
+  cancelError: string | null;
+  onCancel: () => void;
 }) {
   const queued = run.status === "queued";
   const canCancel = isSimWalkActive(run.status);
@@ -441,10 +522,11 @@ function SimWalkRunView({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => void onCancel()}
+            onClick={onCancel}
+            disabled={cancelPending}
             data-testid="sim-walk-cancel"
           >
-            Cancelar
+            {cancelPending ? "Cancelando…" : "Cancelar"}
           </Button>
         ) : null}
       </div>
@@ -454,6 +536,22 @@ function SimWalkRunView({
           data-testid="sim-walk-worker-off"
         >
           {SIM_WALK_WORKER_OFF}
+        </p>
+      ) : null}
+      {pollPaused && queued ? (
+        <p
+          className="text-sm text-muted-foreground"
+          data-testid="sim-walk-poll-paused"
+        >
+          {SIM_WALK_POLL_PAUSED_QUEUED}
+        </p>
+      ) : null}
+      {cancelError ? (
+        <p
+          className="text-sm text-destructive"
+          data-testid="sim-walk-cancel-error"
+        >
+          {cancelError}
         </p>
       ) : null}
       {run.error ? (

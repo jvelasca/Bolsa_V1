@@ -33,6 +33,18 @@ pnpm --filter @bolsa/web exec vitest run src/features/auto-sim-walk src/features
 → 17 passed
 ```
 
+## CI del tag (certify)
+
+Release tag CI
+[run 49144819441](https://github.com/jvelasca/Bolsa_V1/actions/runs/49144819441)
+(`push` `788f601`, tag `v2.88.230-beta`): **Success** (~15m 2s).
+
+- **frontend** typecheck/lint/test/build + `contract:check`: PASS (incluye tests
+  Sim Walk S4).
+- **certify** (aggregate + artifact): PASS.
+
+Veredicto de código + certify: **PASS** (cierra el provisional del auditor).
+
 ## Deuda conocida (no bloquea 230)
 
 - Worker no se enciende (opt-in local `.env`).

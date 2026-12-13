@@ -4,6 +4,15 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.231-beta] — **Sim Walk S4.1: política servidor, selector, poll, cancel**
+
+**Naturaleza:** cierra hallazgos del veredicto post-`v2.88.230-beta`:
+política activa resuelta en el worker si el cliente no manda `policy`;
+selector de políticas guardadas + 404 fail-fast en POST; tope de polling
+en `queued`/`running`; cancelación con error y botón deshabilitado.
+No usa `simulate_saved_policy`. Worker sigue OFF. Sin migración (head `074`).
+Premisas §7.5. Bump `2.11.230-beta` → `2.11.231-beta`.
+
 ## [2.11.230-beta] — **Sim Walk S4: UI lanzamiento / reproductor / detalle**
 
 **Naturaleza:** cierra S4 (ADR-056) sobre el backend S3 PASS (`v2.88.229`).

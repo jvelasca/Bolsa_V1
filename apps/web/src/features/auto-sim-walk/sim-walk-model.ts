@@ -12,6 +12,18 @@ export const SIM_WALK_GAP = "Sin dato todavía" as const;
 
 export const SIM_WALK_ACTIVE_STATUSES = new Set(["queued", "running"]);
 
+/** Tope de poll con run en cola (worker OFF no avanza). */
+export const SIM_WALK_QUEUED_POLL_CAP_MS = 5 * 60 * 1000;
+
+/** Tope de poll con run en curso. */
+export const SIM_WALK_RUNNING_POLL_CAP_MS = 60 * 60 * 1000;
+
+export const SIM_WALK_LIST_POLL_MS = 2500;
+export const SIM_WALK_DETAIL_POLL_MS = 2000;
+
+export const SIM_WALK_POLL_PAUSED_QUEUED =
+  "Se ha dejado de refrescar: el run sigue en cola (motor apagado o sin avance). Recarga la página si lo enciendes." as const;
+
 export type SimWalkDailyRow = {
   day: string;
   cash: number | null;
@@ -77,6 +89,47 @@ export function isSimWalkActive(status: string | null | undefined): boolean {
       .trim()
       .toLowerCase(),
   );
+}
+
+/**
+ * Intervalo de refetch o `false` si el estado es terminal o se agotó el tope.
+ * `pollStartedAtMs` = instante en que el panel empezó a pollar este run activo.
+ */
+export function simWalkRefetchIntervalMs(
+  status: string | null | undefined,
+  pollStartedAtMs: number | null,
+  nowMs: number,
+  intervalMs: number,
+): number | false {
+  const normalized = String(status ?? "")
+    .trim()
+    .toLowerCase();
+  if (!SIM_WALK_ACTIVE_STATUSES.has(normalized)) return false;
+  if (pollStartedAtMs == null) return intervalMs;
+  const elapsed = Math.max(0, nowMs - pollStartedAtMs);
+  const cap =
+    normalized === "queued"
+      ? SIM_WALK_QUEUED_POLL_CAP_MS
+      : SIM_WALK_RUNNING_POLL_CAP_MS;
+  if (elapsed >= cap) return false;
+  return intervalMs;
+}
+
+export function isSimWalkPollPaused(
+  status: string | null | undefined,
+  pollStartedAtMs: number | null,
+  nowMs: number,
+): boolean {
+  const normalized = String(status ?? "")
+    .trim()
+    .toLowerCase();
+  if (!SIM_WALK_ACTIVE_STATUSES.has(normalized)) return false;
+  if (pollStartedAtMs == null) return false;
+  const cap =
+    normalized === "queued"
+      ? SIM_WALK_QUEUED_POLL_CAP_MS
+      : SIM_WALK_RUNNING_POLL_CAP_MS;
+  return nowMs - pollStartedAtMs >= cap;
 }
 
 export function parseSimWalkProgress(raw: unknown): SimWalkProgress {

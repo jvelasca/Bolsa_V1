@@ -330,6 +330,12 @@ export const api = {
     return (await response.json()) as import("@bolsa/shared").PortfolioAutoPolicy;
   },
 
+  /** Políticas guardadas de cartera AUTO (biblioteca por cuenta). */
+  listSavedPortfolioAutoPolicies: () =>
+    call<import("@/api/schema").components["schemas"]["SavedPolicyDto"][]>(() =>
+      client.GET("/api/portfolio-auto-policy/saved", {}),
+    ),
+
   getPortfolioAutoFeedback: async (accountId: string) => {
     const response = await fetch(`${API_URL}/api/portfolio-auto-feedback`, {
       method: "GET",
@@ -1393,23 +1399,28 @@ export const api = {
     seed?: number | null;
     maxTradingDays?: number | null;
   }) =>
-    call<components["schemas"]["DiaDSimRunDto"]>(() =>
-      client.POST("/api/dia-d-sim/runs", {
-        body: apiBody({
-          t0: body.t0,
-          t1: body.t1,
-          universe: body.universe,
-          mode: body.mode ?? "A",
-          computeContrast: body.computeContrast ?? false,
-          policy: body.policy ?? null,
-          savedPolicyId: body.savedPolicyId ?? null,
-          initialCapital: body.initialCapital ?? null,
-          slippageBps: body.slippageBps ?? null,
-          seed: body.seed ?? null,
-          maxTradingDays: body.maxTradingDays ?? null,
-        }),
-      }),
-    ),
+    call<components["schemas"]["DiaDSimRunDto"]>(() => {
+      const payload: Record<string, unknown> = {
+        t0: body.t0,
+        t1: body.t1,
+        universe: body.universe,
+        mode: body.mode ?? "A",
+        computeContrast: body.computeContrast ?? false,
+        initialCapital: body.initialCapital ?? null,
+        slippageBps: body.slippageBps ?? null,
+        seed: body.seed ?? null,
+        maxTradingDays: body.maxTradingDays ?? null,
+      };
+      if (body.policy != null) {
+        payload.policy = body.policy;
+      }
+      if (body.savedPolicyId) {
+        payload.savedPolicyId = body.savedPolicyId;
+      }
+      return client.POST("/api/dia-d-sim/runs", {
+        body: apiBody(payload),
+      });
+    }),
 
   getDiaDSimRun: (runId: string) =>
     call<components["schemas"]["DiaDSimRunDto"]>(() =>

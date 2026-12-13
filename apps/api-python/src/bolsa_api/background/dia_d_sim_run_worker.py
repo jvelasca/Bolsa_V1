@@ -1,8 +1,8 @@
 """Worker — runs async del Sim Walk (``dia_d_sim_runs``).
 
 OFF por defecto (``DIA_D_SIM_RUN_WORKER_ENABLED=false``). Carga pack hermético
-del payload o resuelve ``savedPolicyId`` + OHLCV desde BD. Cancel cooperativo
-entre días vía ``progress.cancelRequested``.
+del payload o resuelve ``savedPolicyId`` / política activa + OHLCV desde BD.
+Cancel cooperativo entre días vía ``progress.cancelRequested``.
 """
 
 from __future__ import annotations
@@ -57,6 +57,14 @@ def lease_heartbeat_interval_seconds(
     return max(_MIN_LEASE_HEARTBEAT_SECONDS, min(30.0, stale / _LEASE_DIVISOR))
 
 
+def _policy_knobs_from_active(active: Any) -> dict[str, Any]:
+    """Copia knobs de la política activa sin metadatos de cuenta/versión."""
+    payload = dict(active.to_dict())
+    for key in ("accountId", "isDefault", "version"):
+        payload.pop(key, None)
+    return payload
+
+
 async def _resolve_pack(
     run: DiaDSimRun,
     session: AsyncSession,
@@ -79,6 +87,13 @@ async def _resolve_pack(
         if row is None:
             raise RuntimeError(f"savedPolicyId no encontrado: {saved_id}")
         pack["policy"] = dict(row.payload or {})
+    elif not isinstance(pack.get("policy"), dict):
+        from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
+            PostgresPortfolioAutoPolicyStore,
+        )
+
+        active = await PostgresPortfolioAutoPolicyStore(session).load(run.account_id)
+        pack["policy"] = _policy_knobs_from_active(active)
 
     if isinstance(pack.get("barsBySymbol"), dict) and pack["barsBySymbol"]:
         pack["barsSource"] = BARS_SOURCE_CLIENT

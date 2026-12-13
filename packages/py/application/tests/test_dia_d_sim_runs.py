@@ -152,6 +152,19 @@ def test_normalize_rejects_mode_b() -> None:
         )
 
 
+def test_normalize_allows_missing_policy_for_active_resolve() -> None:
+    out = normalize_sim_run_payload(
+        {
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "universe": ["AAA"],
+        }
+    )
+    assert "policy" not in out
+    assert "savedPolicyId" not in out
+    assert out["universe"] == ["AAA"]
+
+
 def test_normalize_rejects_oversized_universe() -> None:
     universe = [f"S{i}" for i in range(MAX_UNIVERSE_SYMBOLS + 1)]
     with pytest.raises(ValueError, match="universe supera"):

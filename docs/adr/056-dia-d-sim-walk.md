@@ -1,8 +1,9 @@
 # ADR-056 — Simulador DÍA-D (Sim Walk)
 
-- **Estado:** Accepted (S0…S3 + **S4 UI**, sello S3 PASS `v2.88.229`)
+- **Estado:** Accepted (S0…S3 + **S4 UI** + **S4.1** harden UI)
 - **Fecha:** 2026-12-13
-- **Sellos:** `2.11.230-beta` / evidence `v2.88.230` (S4 UI);
+- **Sellos:** `2.11.231-beta` / evidence `v2.88.231` (S4.1 política servidor / poll / cancel);
+  `2.11.230-beta` / evidence `v2.88.230` (S4 UI);
   `2.11.229-beta` / evidence `v2.88.229` (S3 barsSource servidor + fencing);
   `2.11.228-beta` / evidence `v2.88.228` (corrector ruff I001 harden);
   `2.11.227-beta` / evidence `v2.88.227` (S3 harden obs. 1–4);
@@ -94,6 +95,7 @@ point-in-time, un libro virtual y contraste con la realidad C.
 | S2.1 | Proveedor PIT prod + métricas reparto/vetos + decision-diff + runner headless | `2.11.219` |
 | S3 | Trabajo async, tabla runs, API create/get/cancel | Cerrado `2.11.229` / evidence `v2.88.229` (PASS) |
 | S4 | UI lanzamiento / reproductor / detalle | `2.11.230` / evidence `v2.88.230` |
+| S4.1 | Política activa en servidor, selector saved, poll cap, cancel | `2.11.231` / evidence `v2.88.231` |
 | S5 | Modo B walk-forward + feedback cerrado | Pendiente |
 | S6 | Comparar políticas + promote con confirmación explícita de enable | Pendiente |
 
@@ -113,7 +115,10 @@ point-in-time, un libro virtual y contraste con la realidad C.
   como evaluación de estrategia.
 - S4: UI AUTO · Sistema `?tab=sim-walk` consume `/dia-d-sim/runs`; banner
   hindsight siempre visible; reproductor sobre `dailyCurve`; worker OFF honesto.
-- Evidence [`v2.88.230`](../engineering/evidence/v2.88.230/README.md) (S4 UI);
+- S4.1: el cliente no copia la política activa; el worker la resuelve; selector
+  de saved + 404 en POST; polling acotado; cancel con error.
+- Evidence [`v2.88.231`](../engineering/evidence/v2.88.231/README.md) (S4.1);
+  [`v2.88.230`](../engineering/evidence/v2.88.230/README.md) (S4 UI);
   [`v2.88.229`](../engineering/evidence/v2.88.229/README.md) (S3 post-228);
   [`v2.88.227`](../engineering/evidence/v2.88.227/README.md) (S3 harden);
   [`v2.88.223`](../engineering/evidence/v2.88.223/README.md) (S3);

@@ -117,8 +117,7 @@ def normalize_sim_run_payload(
 
     policy = data.get("policy")
     saved_id = str(data.get("savedPolicyId") or data.get("saved_policy_id") or "").strip()
-    if not isinstance(policy, Mapping) and not saved_id:
-        raise ValueError("policy o savedPolicyId obligatorio")
+    # Sin policy ni savedPolicyId: el worker resuelve la política activa de la cuenta.
 
     raw_capital = data.get("initialCapital")
     if raw_capital is None:

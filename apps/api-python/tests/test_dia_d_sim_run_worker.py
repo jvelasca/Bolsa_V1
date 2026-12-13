@@ -257,6 +257,58 @@ async def test_process_next_fail_respects_attempt_fencing(
 
 
 @pytest.mark.asyncio
+async def test_resolve_pack_injects_active_policy_when_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_application.portfolio_auto_policy import (
+        default_portfolio_auto_policy,
+    )
+
+    class _Store:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def load(self, account_id: str) -> Any:
+            return default_portfolio_auto_policy(account_id)
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _Store,
+    )
+
+    run = DiaDSimRun(
+        id="run-active",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "t0": "2026-01-01",
+            "t1": "2026-01-02",
+            "universe": ["AAA"],
+            "barsBySymbol": {
+                "AAA": [
+                    {
+                        "timestamp": "2026-01-01T00:00:00Z",
+                        "open": 1,
+                        "high": 1,
+                        "low": 1,
+                        "close": 1,
+                        "volume": 1,
+                    }
+                ]
+            },
+        },
+        attempt=1,
+    )
+    pack = await worker._resolve_pack(run, _FakeSessions())  # type: ignore[arg-type]
+    assert isinstance(pack.get("policy"), dict)
+    assert pack["policy"].get("enabled") is False
+    assert "accountId" not in pack["policy"]
+    assert "version" not in pack["policy"]
+    assert "isDefault" not in pack["policy"]
+    assert pack["barsSource"] == worker.BARS_SOURCE_CLIENT
+
+
+@pytest.mark.asyncio
 async def test_watcher_survives_touch_heartbeat_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

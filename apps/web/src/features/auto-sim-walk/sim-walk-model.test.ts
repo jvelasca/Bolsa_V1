@@ -5,10 +5,15 @@ import {
   formatSimWalkProgress,
   honestyLabelOrDefault,
   isSimWalkActive,
+  isSimWalkPollPaused,
   parseSimWalkProgress,
   parseSimWalkResult,
   parseUniverse,
+  SIM_WALK_DETAIL_POLL_MS,
   SIM_WALK_GAP,
+  SIM_WALK_QUEUED_POLL_CAP_MS,
+  SIM_WALK_RUNNING_POLL_CAP_MS,
+  simWalkRefetchIntervalMs,
 } from "@/features/auto-sim-walk/sim-walk-model";
 
 describe("sim-walk-model", () => {
@@ -54,5 +59,37 @@ describe("sim-walk-model", () => {
     expect(parseUniverse("san.mc, ITX.MC")).toEqual(["SAN.MC", "ITX.MC"]);
     expect(isSimWalkActive("queued")).toBe(true);
     expect(isSimWalkActive("completed")).toBe(false);
+  });
+
+  it("polling se corta tras el tope de queued/running", () => {
+    const t0 = 1_000_000;
+    expect(
+      simWalkRefetchIntervalMs(
+        "queued",
+        t0,
+        t0 + 1_000,
+        SIM_WALK_DETAIL_POLL_MS,
+      ),
+    ).toBe(SIM_WALK_DETAIL_POLL_MS);
+    expect(
+      simWalkRefetchIntervalMs(
+        "queued",
+        t0,
+        t0 + SIM_WALK_QUEUED_POLL_CAP_MS,
+        SIM_WALK_DETAIL_POLL_MS,
+      ),
+    ).toBe(false);
+    expect(
+      isSimWalkPollPaused("queued", t0, t0 + SIM_WALK_QUEUED_POLL_CAP_MS),
+    ).toBe(true);
+    expect(
+      simWalkRefetchIntervalMs(
+        "running",
+        t0,
+        t0 + SIM_WALK_RUNNING_POLL_CAP_MS - 1,
+        SIM_WALK_DETAIL_POLL_MS,
+      ),
+    ).toBe(SIM_WALK_DETAIL_POLL_MS);
+    expect(simWalkRefetchIntervalMs("completed", t0, t0 + 1, 2000)).toBe(false);
   });
 });
