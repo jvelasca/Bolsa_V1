@@ -1,9 +1,10 @@
 # Entrega para auditoría externa — `v2.88.223-beta`
 
-> **Objeto entregado:** tip package `2.11.223-beta` en `main` (tag anotado `v2.88.223-beta` **pendiente** de push/CI verde).
+> **Objeto entregado:** tag anotado `v2.88.223-beta` sobre `main` (package `2.11.223-beta`).
 > **Naturaleza:** Sim Walk **pre-S3** (deuda 219 puntos 3+6) + **S3** API async (ADR-056).
 > **Para quién:** auditor externo desde GitHub sin historia de chat.
 > **Base previa auditada:** tip `2.11.222-beta` / commit `4335126e` (PASS higiene CI; sin API S3).
+> **Tip del tag:** `13321d58` (`chore(window)`); funcional `8ce556d3`.
 
 ---
 
@@ -123,11 +124,11 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 
 ---
 
-## 7. Cita POST-TAG (rellenar tras CI)
+## 7. Cita POST-TAG
 
 | Campo | Valor |
 | --- | --- |
-| Tip commit | _(pendiente push)_ |
-| Tag `v2.88.223-beta` | _(pendiente)_ |
-| Release tag CI | _(pendiente)_ |
-| Resultado | _(pendiente)_ |
+| Tip commit | `13321d58` (window); funcional `8ce556d3` |
+| Tag `v2.88.223-beta` | tip del tag = `git rev-list -n1 v2.88.223-beta` |
+| Release tag CI | _(citar run `certify` cuando GREEN)_ |
+| Resultado | _(pendiente CI)_ |
