@@ -1,6 +1,6 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda Sim Walk S1 + promote aviso `2.11.216`, 2026-12-13)
+- **Estado:** Accepted (enmienda Sim Walk S2 métricas `2.11.218`, 2026-12-13)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
@@ -20,7 +20,9 @@
   `2.11.213-beta` / `v2.88.213-beta` (Fase 3 esqueleto: saved + promote + simulate) ·
   `2.11.214-beta` / `v2.88.214-beta` (S3–S6 contrato + pin CreatePendingOrder) ·
   `2.11.215-beta` / `v2.88.215-beta` (promote `enabled=False` + contrato S0 Sim Walk) ·
-  `2.11.216-beta` / `v2.88.216-beta` (Sim Walk S1 Modo A + promote `armed=false`)
+  `2.11.216-beta` / `v2.88.216-beta` (Sim Walk S1 Modo A + promote `armed=false`) ·
+  `2.11.217-beta` / `v2.88.217-beta` (Sim Walk S1.1 paridad) ·
+  `2.11.218-beta` / `v2.88.218-beta` (Sim Walk S2 métricas + contraste C)
 
 ## Contexto
 
@@ -175,13 +177,13 @@ gate; no es incidente del sello `2.11.200`.
 4. **Prioridad:** **Fase 1 primero** (cupos + sizing), luego Fase 3
    (sim + promover).
 
-## Roadmap (no cerrados en el tip `2.11.216`)
+## Roadmap (no cerrados en el tip `2.11.218`)
 
 | Fase | Contenido |
 |------|-----------|
 | 1 | ~~Presupuesto día/semana EUR~~ `2.11.210` (+ S1/S2/`2.11.211`); ~~`risk_budget_pct`~~ `2.11.207`; ~~pesos = multiplicador sizing~~ `2.11.200`+cert `2.11.212`. **Fuera de Fase 1:** rebalanceo activo / target-% / optimizador ON (flag V2.44 opcional ≠ deliverable) |
 | 2b | ~~Productores automáticos~~ — cerrado en `2.11.205`; ~~consumidor LAB~~ `2.11.206` + gates/HoL `2.11.208` + R1/R2 `2.11.209` |
-| 3 | ~~Biblioteca saved + promote + simulate delgada~~ `2.11.213`; ~~promote fail-closed~~ `2.11.215`; ~~S0+S1 Sim Walk~~ `2.11.215`–`216` / ADR-056; queda: S2–S6 (métricas, API, UI, Modo B, compare) |
+| 3 | ~~Biblioteca saved + promote + simulate delgada~~ `2.11.213`; ~~promote fail-closed~~ `2.11.215`; ~~S0+S1+S1.1+S2 Sim Walk~~ `2.11.215`–`218` / ADR-056; queda: S3–S6 (API, UI, Modo B, compare) |
 | 4 | UI análisis completa |
 | 5 | e2e «política cambia → se ve» + alertas de desconexión |
 

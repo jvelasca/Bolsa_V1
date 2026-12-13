@@ -4,6 +4,18 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.218-beta] — **Sim Walk S2: métricas / B&H / contraste C opcional**
+
+**Naturaleza:** cierra S2 del Sim Walk sobre `run_mode_a` (S1/S1.1): métricas
+de run (retorno neto, max drawdown, Sharpe anualizado), buy & hold del
+universo + exceso vs B&H, y contraste C opcional día a día vs libro real vía
+columnas `dia_d_walk` (ADR-055). Contrato de bases en artefacto:
+`return_basis=gross_slippage_bps_only`, `curve_basis=MTM`. Schema
+`dia-d-sim-walk-v3`. Límites 5–6 siguen abiertos (sin `TradingCost` más allá
+de slippage bps; sin `SimSignalProvider` PIT de producción). Sin API
+`/dia-d-sim`, sin UI. ADR-056. Sin migración (head `073`). Workers OFF.
+Premisas §7.5. Bump `2.11.217-beta` → `2.11.218-beta`.
+
 ## [2.11.217-beta] — **Sim Walk S1.1: paridad cupos / SELL / régimen / artefacto**
 
 **Naturaleza:** cierra huecos de paridad pre-S2 en `run_mode_a`: snapshot de

@@ -550,6 +550,9 @@ def test_run_mode_a_deterministic_curve_and_hash() -> None:
     )
     assert a.input_hash == b.input_hash == input_hash(inputs)
     assert a.daily_curve == b.daily_curve
+    assert a.metrics is not None and b.metrics is not None
+    assert a.metrics == b.metrics
+    assert a.schema_version == b.schema_version == "dia-d-sim-walk-v3"
 
 
 def test_run_mode_a_rejects_mode_b() -> None:
@@ -570,8 +573,8 @@ def test_run_mode_a_rejects_mode_b() -> None:
         )
 
 
-def test_schema_version_is_v2() -> None:
-    assert SCHEMA_VERSION == "dia-d-sim-walk-v2"
+def test_schema_version_is_v3() -> None:
+    assert SCHEMA_VERSION == "dia-d-sim-walk-v3"
 
 
 def test_artifact_honesty_portfolio_feedback_null() -> None:
@@ -592,9 +595,18 @@ def test_artifact_honesty_portfolio_feedback_null() -> None:
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
     )
-    assert art.schema_version == "dia-d-sim-walk-v2"
+    assert art.schema_version == "dia-d-sim-walk-v3"
     assert art.portfolio_feedback is None
     assert art.honesty_label == "hindsight"
+    assert art.metrics is not None
+    assert art.metrics["returnBasis"] == "gross_slippage_bps_only"
+    assert art.metrics["curveBasis"] == "mark_to_market_virtual_book"
+    assert art.metrics["costModel"]["tradingCost"] is False
+    assert art.metrics["costModel"]["commissions"] is False
+    assert art.contrast is None
+    notes_blob = " ".join(art.notes).lower()
+    assert "cost" in notes_blob or "slippage" in notes_blob or "tradingcost" in notes_blob
+    assert "señal" in notes_blob or "signal" in notes_blob
 
 
 def test_run_mode_a_cupo_veto_after_buy_fill_same_utc_day() -> None:

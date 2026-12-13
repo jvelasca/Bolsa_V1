@@ -1,10 +1,12 @@
-"""Simulador DÍA-D (Sim Walk) — S1/S1.1: bucle Modo A + libro virtual + fill D+1.
+"""Simulador DÍA-D (Sim Walk) — S1/S1.1/S2: bucle Modo A + métricas + contraste.
 
 S0 ancla el reloj ``as_of=D``, el hash de entradas y la etiqueta de honestidad.
 S1 añade ``run_mode_a``: decisión en ``close(D)`` con datos ``<= D``, fills en
 ``open(D+1)`` + slippage fijo, libro in-memory y ``daily_curve`` poblada.
 S1.1 cierra paridad: cupos ``buy_period_budget``, SELLs vía PositionManager,
 régimen PIT, reject cash fail-closed y honestidad de artefacto (schema v2).
+S2 adjunta métricas/benchmarks (y contraste C opcional) vía ``attach_s2``
+(schema v3); el bucle permanece delgado.
 
 Ver ADR-056. Distinto del walker observacional ADR-055 (``dia_d_walk``).
 """
@@ -36,6 +38,7 @@ __all__ = [
     "VirtualBook",
     "PendingFill",
     "SimSignalProvider",
+    "SimRunMetrics",
     "honesty_label_for",
     "input_hash",
     "bars_as_of",
@@ -49,9 +52,13 @@ __all__ = [
     "bar_close",
     "trading_calendar",
     "run_mode_a",
+    "equity_points_from_daily_curve",
+    "metrics_from_daily_curve",
+    "contrast_with_real_book",
+    "attach_s2",
 ]
 
-SCHEMA_VERSION = "dia-d-sim-walk-v2"
+SCHEMA_VERSION = "dia-d-sim-walk-v3"
 
 DEFAULT_WINDOW_MONTHS = 12
 DEFAULT_MAX_TRADING_DAYS = 260
@@ -107,7 +114,7 @@ class SimRunInputs:
 
 @dataclass(frozen=True, slots=True)
 class SimRunArtifact:
-    """Artefacto de run (curva diaria poblada desde S1; honestidad S1.1)."""
+    """Artefacto de run (curva S1; honestidad S1.1; métricas/contraste S2)."""
 
     schema_version: str
     inputs: SimRunInputs
@@ -118,6 +125,8 @@ class SimRunArtifact:
     requested_trading_days: int | None = None
     used_trading_days: int | None = None
     portfolio_feedback: None = None
+    metrics: Mapping[str, Any] | None = None
+    contrast: tuple[Mapping[str, Any], ...] | None = None
     notes: tuple[str, ...] = (
         "S1.1 Modo A: cupos + PositionManager SELL + régimen PIT + reject cash.",
         "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
@@ -570,6 +579,8 @@ def run_mode_a(
     regime: str | None = None,
     plan_tick: Callable[..., Any] | None = None,
     build_snapshot: Callable[..., Any] | None = None,
+    real_fills: Sequence[Mapping[str, Any]] | None = None,
+    compute_contrast: bool = False,
 ) -> SimRunArtifact:
     """Bucle headless Modo A: decide en close(D), fill en open(D+1), libro virtual.
 
@@ -579,6 +590,9 @@ def run_mode_a(
     ``regime`` opcional: override de test. Si es ``None``, se clasifica PIT cada día
     (``classify_market_regime`` → ``aggregate_trial_regime`` → ``map_trial_regime``).
     Con override no se pasa ``regime_by_symbol`` (el agregado aplica a todas las entradas).
+
+    S2: al cerrar el bucle se adjunta ``attach_s2`` (métricas siempre;
+    ``compute_contrast`` / ``real_fills`` opcionales).
     """
     validate_sim_run_inputs(inputs)
     if inputs.mode != "A":
@@ -942,7 +956,7 @@ def run_mode_a(
         curve.append(row)
 
     digest = input_hash(normalized)
-    return SimRunArtifact(
+    artifact = SimRunArtifact(
         schema_version=SCHEMA_VERSION,
         inputs=normalized,
         input_hash=digest,
@@ -953,3 +967,22 @@ def run_mode_a(
         used_trading_days=len(calendar),
         portfolio_feedback=None,
     )
+    # S2 post-pass: métricas derivadas (input_hash intacto). Import diferido evita ciclo.
+    from bolsa_application.dia_d_sim_walk_metrics import attach_s2  # noqa: PLC0415
+
+    return attach_s2(
+        artifact,
+        bars_by_symbol=bars_by_symbol,
+        real_fills=real_fills,
+        compute_contrast=compute_contrast,
+    )
+
+
+# Re-export S2 API (definición en ``dia_d_sim_walk_metrics``; import al final evita ciclo).
+from bolsa_application.dia_d_sim_walk_metrics import (  # noqa: E402
+    SimRunMetrics,
+    attach_s2,
+    contrast_with_real_book,
+    equity_points_from_daily_curve,
+    metrics_from_daily_curve,
+)

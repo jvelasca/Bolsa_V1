@@ -1,5 +1,7 @@
 # Evidence pack — `v2.88.217-beta` / package `2.11.217-beta`
 
+> S2 follow-up (métricas / B&H / contraste C): evidence [`v2.88.218`](../v2.88.218/README.md) / package `2.11.218-beta`.
+
 ## Qué sella
 
 1. **Sim Walk S1.1 (paridad pre-S2):** cierra huecos de S1 en `run_mode_a` —
