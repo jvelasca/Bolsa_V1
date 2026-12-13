@@ -205,8 +205,23 @@ def test_normalize_stamps_client_bars_source() -> None:
     assert out["barsSource"] == BARS_SOURCE_CLIENT
 
 
-def test_normalize_preserves_postgres_bars_source() -> None:
+def test_normalize_rejects_forged_postgres_bars_source() -> None:
     rows = [_bar(f"2024-06-{(i % 28) + 1:02d}") for i in range(MAX_BARS_PER_SYMBOL + 50)]
+    with pytest.raises(ValueError, match="barsSource no es un campo"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "universe": ["AAA"],
+                "policy": _policy(),
+                "barsBySymbol": {"AAA": rows},
+                "barsSource": BARS_SOURCE_POSTGRES,
+            }
+        )
+
+
+def test_normalize_execution_postgres_applies_bar_cap_only() -> None:
+    rows = [_bar(f"2024-06-{(i % 28) + 1:02d}") for i in range(MAX_BARS_PER_SYMBOL)]
     out = normalize_sim_run_payload(
         {
             "t0": "2026-01-01",
@@ -214,11 +229,32 @@ def test_normalize_preserves_postgres_bars_source() -> None:
             "universe": ["AAA"],
             "policy": _policy(),
             "barsBySymbol": {"AAA": rows},
-            "barsSource": BARS_SOURCE_POSTGRES,
-        }
+        },
+        execution_bars_source=BARS_SOURCE_POSTGRES,
     )
-    assert out["barsSource"] == BARS_SOURCE_POSTGRES
-    assert len(out["barsBySymbol"]["AAA"]) == MAX_BARS_PER_SYMBOL + 50
+    assert "barsSource" not in out
+    assert len(out["barsBySymbol"]["AAA"]) == MAX_BARS_PER_SYMBOL
+
+
+def test_execute_sim_walk_pack_labels_postgres_bars_source() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 6)]
+    bars = {
+        "SIM": [_bar(day, close=100.0 + i, open_=99.0 + i) for i, day in enumerate(days)]
+    }
+    result = execute_sim_walk_pack(
+        {
+            "t0": days[0],
+            "t1": days[-1],
+            "universe": ["SIM"],
+            "policy": _policy(),
+            "barsBySymbol": bars,
+            "preset": "sma_crossover",
+            "maxTradingDays": 10,
+        },
+        account_id="acc-test",
+        bars_source=BARS_SOURCE_POSTGRES,
+    )
+    assert result["barsSource"] == BARS_SOURCE_POSTGRES
 
 
 @pytest.mark.asyncio

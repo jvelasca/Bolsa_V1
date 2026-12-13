@@ -12,6 +12,12 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any, Protocol
 
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_QUEUED,
+    SIM_RUN_STATUS_RUNNING,
+    DiaDSimRun,
+)
+
 from bolsa_application.dia_d_sim_signal_provider import (
     FrozenExecutableBinding,
     FrozenExecutableSimSignalProvider,
@@ -20,11 +26,6 @@ from bolsa_application.dia_d_sim_walk import (
     SCHEMA_VERSION,
     make_sim_run_inputs,
     run_mode_a,
-)
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_QUEUED,
-    SIM_RUN_STATUS_RUNNING,
-    DiaDSimRun,
 )
 
 __all__ = [
@@ -73,9 +74,21 @@ class DiaDSimRunRepository(Protocol):
     async def request_cancel(self, run_id: str) -> DiaDSimRun | None: ...
 
 
-def normalize_sim_run_payload(raw: Mapping[str, Any] | None) -> dict[str, Any]:
+def _reject_untrusted_bars_source(data: Mapping[str, Any]) -> None:
+    """``barsSource`` lo fija el servidor; el cliente no puede declarar Postgres."""
+    raw = str(data.get("barsSource") or "").strip()
+    if raw and raw != BARS_SOURCE_CLIENT:
+        raise ValueError("barsSource no es un campo aceptado del cliente")
+
+
+def normalize_sim_run_payload(
+    raw: Mapping[str, Any] | None,
+    *,
+    execution_bars_source: str | None = None,
+) -> dict[str, Any]:
     """Valida/normaliza el payload de create. Fail-closed ante ventana inválida."""
     data = dict(raw or {})
+    trusted_pg = execution_bars_source == BARS_SOURCE_POSTGRES
     mode = str(data.get("mode") or "A").strip().upper() or "A"
     if mode != "A":
         raise ValueError("solo mode=A está soportado en S3 (Modo B = S5)")
@@ -169,30 +182,24 @@ def normalize_sim_run_payload(raw: Mapping[str, Any] | None) -> dict[str, Any]:
                 "barsBySymbol contiene símbolos fuera de universe: "
                 + ",".join(extra_bars[:8])
             )
-        incoming_src = str(data.get("barsSource") or "").strip()
-        bars_source = incoming_src or BARS_SOURCE_CLIENT
+        if not trusted_pg:
+            _reject_untrusted_bars_source(data)
         for sym, rows in bars_map.items():
             if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
                 raise ValueError(f"barsBySymbol[{sym}] debe ser una lista de barras")
-            # Topes de volumen solo para packs del cliente (el worker puede cargar más).
-            if (
-                bars_source != BARS_SOURCE_POSTGRES
-                and len(rows) > MAX_BARS_PER_SYMBOL
-            ):
+            if len(rows) > MAX_BARS_PER_SYMBOL:
                 raise ValueError(
                     f"barsBySymbol[{sym}] supera el tope de "
                     f"{MAX_BARS_PER_SYMBOL} barras"
                 )
         out["barsBySymbol"] = bars_map
-        out["barsSource"] = bars_source
+        if not trusted_pg:
+            out["barsSource"] = BARS_SOURCE_CLIENT
     client_blob = {
         "barsBySymbol": out.get("barsBySymbol") or {},
         "executables": out.get("executables") or {},
     }
-    if (
-        out.get("barsSource") != BARS_SOURCE_POSTGRES
-        and (client_blob["barsBySymbol"] or client_blob["executables"])
-    ):
+    if not trusted_pg and (client_blob["barsBySymbol"] or client_blob["executables"]):
         encoded = json.dumps(client_blob, separators=(",", ":"), default=str).encode(
             "utf-8"
         )
@@ -201,8 +208,6 @@ def normalize_sim_run_payload(raw: Mapping[str, Any] | None) -> dict[str, Any]:
                 f"barsBySymbol+executables supera el tope de "
                 f"{MAX_CLIENT_PACK_BYTES} bytes"
             )
-    elif str(data.get("barsSource") or "").strip() and "barsSource" not in out:
-        out["barsSource"] = str(data.get("barsSource")).strip()
     sectors = data.get("sectors") or data.get("sectorBySymbol")
     if isinstance(sectors, Mapping) and sectors:
         out["sectors"] = {str(k): str(v) for k, v in sectors.items() if v}
@@ -283,11 +288,20 @@ def execute_sim_walk_pack(
     pack: Mapping[str, Any],
     *,
     account_id: str = "sim-walk",
+    bars_source: str | None = None,
     should_abort: Callable[[], bool] | None = None,
     on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Ejecuta Modo A desde un pack hermético (policy + barras + executables)."""
-    payload = normalize_sim_run_payload(pack)
+    resolved_source = str(bars_source or "").strip() or BARS_SOURCE_CLIENT
+    payload = normalize_sim_run_payload(
+        pack,
+        execution_bars_source=(
+            BARS_SOURCE_POSTGRES
+            if resolved_source == BARS_SOURCE_POSTGRES
+            else None
+        ),
+    )
     policy = payload.get("policy")
     if not isinstance(policy, Mapping):
         raise ValueError("policy requerida para execute_sim_walk_pack")
@@ -339,8 +353,8 @@ def execute_sim_walk_pack(
         should_abort=should_abort,
         on_day_progress=on_day_progress,
     )
-    bars_source = str(payload.get("barsSource") or "").strip() or BARS_SOURCE_CLIENT
-    return artifact_to_result_dict(artifact, bars_source=bars_source)
+    return artifact_to_result_dict(artifact, bars_source=resolved_source)
+
 
 class EnqueueDiaDSimRun:
     def __init__(self, repo: DiaDSimRunRepository) -> None:

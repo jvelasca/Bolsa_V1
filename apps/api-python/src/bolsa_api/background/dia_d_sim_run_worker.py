@@ -15,12 +15,10 @@ import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-
 from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_CLIENT,
     BARS_SOURCE_POSTGRES,
+    MAX_BARS_PER_SYMBOL,
     execute_sim_walk_pack,
 )
 from bolsa_domain.entities.dia_d_sim_run import DiaDSimRun
@@ -28,6 +26,8 @@ from bolsa_infrastructure.config import get_settings
 from bolsa_infrastructure.database.repositories.dia_d_sim_run_repository import (
     SqlAlchemyDiaDSimRunRepository,
 )
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 __all__ = [
     "lease_heartbeat_interval_seconds",
@@ -80,7 +80,7 @@ async def _resolve_pack(
         pack["policy"] = dict(row.payload or {})
 
     if isinstance(pack.get("barsBySymbol"), dict) and pack["barsBySymbol"]:
-        pack["barsSource"] = str(pack.get("barsSource") or BARS_SOURCE_CLIENT)
+        pack["barsSource"] = BARS_SOURCE_CLIENT
         return pack
 
     from bolsa_infrastructure.database.models.tables import (  # noqa: PLC0415
@@ -133,6 +133,12 @@ async def _resolve_pack(
                 "volume": float(volume or 0),
             }
         )
+    # Defensa en profundidad (ventana t0/t1 ya acota; no sustituye límites de POST).
+    for sym, rows in bars_by_symbol.items():
+        if len(rows) > MAX_BARS_PER_SYMBOL:
+            raise RuntimeError(
+                f"OHLCV {sym} supera tope defensivo de {MAX_BARS_PER_SYMBOL} barras"
+            )
     pack["barsBySymbol"] = bars_by_symbol
     pack["barsSource"] = BARS_SOURCE_POSTGRES
 
@@ -162,32 +168,36 @@ async def run_dia_d_sim_run(
     async def _watch_cancel_and_progress() -> None:
         last_hb = time.monotonic()
         while True:
-            async with session_factory() as session:
-                repo = SqlAlchemyDiaDSimRunRepository(session)
-                if await repo.is_cancel_requested(run.id):
-                    cancel_event.set()
-                drained = False
-                while True:
-                    try:
-                        item = progress_q.get_nowait()
-                    except queue.Empty:
-                        break
-                    drained = True
-                    await repo.set_progress(
-                        run.id,
-                        {
-                            **item,
-                            "cancelRequested": cancel_event.is_set(),
-                        },
-                    )
-                now_m = time.monotonic()
-                need_hb = (now_m - last_hb) >= hb_interval
-                if need_hb and not drained:
-                    await repo.touch_heartbeat(run.id)
-                if drained or cancel_event.is_set() or need_hb:
-                    await session.commit()
-                    if need_hb:
-                        last_hb = now_m
+            try:
+                async with session_factory() as session:
+                    repo = SqlAlchemyDiaDSimRunRepository(session)
+                    if await repo.is_cancel_requested(run.id):
+                        cancel_event.set()
+                    drained = False
+                    while True:
+                        try:
+                            item = progress_q.get_nowait()
+                        except queue.Empty:
+                            break
+                        drained = True
+                        await repo.set_progress(
+                            run.id,
+                            {
+                                **item,
+                                "cancelRequested": cancel_event.is_set(),
+                            },
+                        )
+                    now_m = time.monotonic()
+                    need_hb = (now_m - last_hb) >= hb_interval
+                    if need_hb and not drained:
+                        await repo.touch_heartbeat(run.id)
+                    if drained or cancel_event.is_set() or need_hb:
+                        await session.commit()
+                        if need_hb:
+                            last_hb = now_m
+            except Exception:  # noqa: BLE001
+                logger.exception("dia_d_sim_run watcher error id=%s", run.id)
+                await asyncio.sleep(1.0)
             await asyncio.sleep(0.5)
 
     watcher = asyncio.create_task(_watch_cancel_and_progress())
@@ -206,10 +216,12 @@ async def run_dia_d_sim_run(
             pack = await _resolve_pack(run, session)
             await session.commit()
 
+        bars_source = str(pack.get("barsSource") or BARS_SOURCE_CLIENT)
         result = await asyncio.to_thread(
             execute_sim_walk_pack,
             pack,
             account_id=run.account_id,
+            bars_source=bars_source,
             should_abort=cancel_event.is_set,
             on_day_progress=lambda p: progress_q.put(dict(p)),
         )
@@ -261,13 +273,23 @@ async def process_next_dia_d_sim_run(
         result = await run_dia_d_sim_run(claimed, session_factory)
         async with session_factory() as session:
             repo = SqlAlchemyDiaDSimRunRepository(session)
+            expected = claimed.attempt
             if result.get("aborted"):
-                await repo.mark_cancelled(claimed.id, result=result)
+                applied = await repo.mark_cancelled(
+                    claimed.id, result=result, expected_attempt=expected
+                )
             else:
-                await repo.complete(
+                applied = await repo.complete(
                     claimed.id,
                     result,
                     input_hash=str(result.get("inputHash") or "") or None,
+                    expected_attempt=expected,
+                )
+            if not applied:
+                logger.warning(
+                    "dia_d_sim_run attempt_mismatch id=%s attempt=%s",
+                    claimed.id,
+                    expected,
                 )
             await session.commit()
         logger.info(
@@ -279,7 +301,15 @@ async def process_next_dia_d_sim_run(
         logger.exception("dia_d_sim_run failed id=%s", claimed.id)
         async with session_factory() as session:
             repo = SqlAlchemyDiaDSimRunRepository(session)
-            await repo.fail(claimed.id, str(exc))
+            applied = await repo.fail(
+                claimed.id, str(exc), expected_attempt=claimed.attempt
+            )
+            if not applied:
+                logger.warning(
+                    "dia_d_sim_run attempt_mismatch on fail id=%s attempt=%s",
+                    claimed.id,
+                    claimed.attempt,
+                )
             await session.commit()
     return True
 

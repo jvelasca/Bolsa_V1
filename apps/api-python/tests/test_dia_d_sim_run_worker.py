@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from types import SimpleNamespace
 from typing import Any
 
@@ -34,9 +35,10 @@ class _FakeRunRepo:
     run: DiaDSimRun | None = None
     exhausted_kwargs: dict[str, Any] | None = None
     claim_kwargs: dict[str, Any] | None = None
-    completed: tuple[str, dict[str, Any], str | None] | None = None
-    cancelled: tuple[str, dict[str, Any] | None] | None = None
-    failed: tuple[str, str] | None = None
+    completed: tuple[str, dict[str, Any], str | None, int | None] | None = None
+    cancelled: tuple[str, dict[str, Any] | None, int | None] | None = None
+    failed: tuple[str, str, int | None] | None = None
+    fail_attempt_mismatch = False
     heartbeats: list[str] = []
     cancel_requested = False
 
@@ -67,16 +69,32 @@ class _FakeRunRepo:
         result: dict[str, Any],
         *,
         input_hash: str | None = None,
-    ) -> None:
-        type(self).completed = (run_id, result, input_hash)
+        expected_attempt: int | None = None,
+    ) -> bool:
+        type(self).completed = (run_id, result, input_hash, expected_attempt)
+        return True
 
     async def mark_cancelled(
-        self, run_id: str, *, result: dict[str, Any] | None = None
-    ) -> None:
-        type(self).cancelled = (run_id, result)
+        self,
+        run_id: str,
+        *,
+        result: dict[str, Any] | None = None,
+        expected_attempt: int | None = None,
+    ) -> bool:
+        type(self).cancelled = (run_id, result, expected_attempt)
+        return True
 
-    async def fail(self, run_id: str, error: str) -> None:
-        type(self).failed = (run_id, error)
+    async def fail(
+        self,
+        run_id: str,
+        error: str,
+        *,
+        expected_attempt: int | None = None,
+    ) -> bool:
+        if type(self).fail_attempt_mismatch:
+            return False
+        type(self).failed = (run_id, error, expected_attempt)
+        return True
 
     async def is_cancel_requested(self, _run_id: str) -> bool:
         return type(self).cancel_requested
@@ -136,6 +154,7 @@ def _reset_fake_repo() -> None:
     _FakeRunRepo.failed = None
     _FakeRunRepo.heartbeats = []
     _FakeRunRepo.cancel_requested = False
+    _FakeRunRepo.fail_attempt_mismatch = False
 
 
 def test_lease_heartbeat_interval_clamped() -> None:
@@ -190,6 +209,7 @@ async def test_process_next_completes_when_not_aborted_even_if_cancel_flag(
     assert _FakeRunRepo.completed is not None
     assert _FakeRunRepo.completed[0] == "run-1"
     assert _FakeRunRepo.completed[2] == "abc"
+    assert _FakeRunRepo.completed[3] == 1
 
 
 @pytest.mark.asyncio
@@ -216,3 +236,76 @@ async def test_worker_stays_off_by_default(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(worker, "get_settings", lambda: _settings())
     task = worker.start_dia_d_sim_run_worker(_FakeFactory())  # type: ignore[arg-type]
     assert task is None
+
+
+@pytest.mark.asyncio
+async def test_process_next_fail_respects_attempt_fencing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "get_settings", lambda: _settings())
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+
+    async def _boom(_run: DiaDSimRun, _factory: Any) -> dict[str, Any]:
+        raise RuntimeError("sim blew up")
+
+    monkeypatch.setattr(worker, "run_dia_d_sim_run", _boom)
+    _FakeRunRepo.run = _run()
+    _FakeRunRepo.fail_attempt_mismatch = True
+    worked = await worker.process_next_dia_d_sim_run(_FakeFactory())  # type: ignore[arg-type]
+    assert worked is True
+    assert _FakeRunRepo.failed is None
+
+
+@pytest.mark.asyncio
+async def test_watcher_survives_touch_heartbeat_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    hb_calls = {"n": 0}
+
+    async def _flaky_touch(self: _FakeRunRepo, run_id: str) -> None:
+        hb_calls["n"] += 1
+        if hb_calls["n"] == 1:
+            raise RuntimeError("db blip")
+        type(self).heartbeats.append(run_id)
+
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    monkeypatch.setattr(_FakeRunRepo, "touch_heartbeat", _flaky_touch)
+    monkeypatch.setattr(
+        worker,
+        "lease_heartbeat_interval_seconds",
+        lambda **_: 0.01,
+    )
+
+    async def _fake_resolve(_run: DiaDSimRun, _session: Any) -> dict[str, Any]:
+        return {
+            "t0": "2026-01-01",
+            "t1": "2026-01-02",
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+            "barsBySymbol": {
+                "AAA": [
+                    {
+                        "timestamp": "2026-01-01T00:00:00Z",
+                        "open": 1,
+                        "high": 1,
+                        "low": 1,
+                        "close": 1,
+                        "volume": 1,
+                    }
+                ]
+            },
+            "barsSource": worker.BARS_SOURCE_CLIENT,
+        }
+
+    monkeypatch.setattr(worker, "_resolve_pack", _fake_resolve)
+
+    def _slow_execute(*_a: Any, **_k: Any) -> dict[str, Any]:
+        time.sleep(2.5)
+        return {"aborted": False, "inputHash": "x", "schemaVersion": "dia-d-sim-walk-v5"}
+
+    monkeypatch.setattr(worker, "execute_sim_walk_pack", _slow_execute)
+
+    run = _run()
+    result = await worker.run_dia_d_sim_run(run, _FakeFactory())  # type: ignore[arg-type]
+    assert result.get("inputHash") == "x"
+    assert hb_calls["n"] >= 2

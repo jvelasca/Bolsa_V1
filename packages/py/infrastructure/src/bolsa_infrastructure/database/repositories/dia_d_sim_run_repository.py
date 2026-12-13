@@ -5,10 +5,6 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import and_, desc, or_, select
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from bolsa_application.dia_d_sim_runs import EnqueueSimRunOutcome
 from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_ACTIVE_STATUSES,
@@ -19,6 +15,10 @@ from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_STATUS_RUNNING,
     DiaDSimRun,
 )
+from sqlalchemy import and_, desc, or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from bolsa_infrastructure.database.models import DiaDSimRunRow
 from bolsa_infrastructure.ids import new_id
 
@@ -264,17 +264,29 @@ class SqlAlchemyDiaDSimRunRepository:
         progress = row.progress or {}
         return bool(progress.get("cancelRequested") or progress.get("cancel_requested"))
 
+    def _attempt_fencing_ok(
+        self, row: DiaDSimRunRow, *, expected_attempt: int | None
+    ) -> bool:
+        if expected_attempt is None:
+            return True
+        if int(row.attempt or 0) != int(expected_attempt):
+            return False
+        return row.status == SIM_RUN_STATUS_RUNNING
+
     async def complete(
         self,
         run_id: str,
         result: dict[str, Any],
         *,
         input_hash: str | None = None,
+        expected_attempt: int | None = None,
         now: datetime | None = None,
-    ) -> None:
+    ) -> bool:
         row = await self._row(run_id)
         if row is None:
-            return
+            return False
+        if not self._attempt_fencing_ok(row, expected_attempt=expected_attempt):
+            return False
         moment = now or datetime.now(UTC)
         # Estado final por aborted (no por cancelRequested suelto).
         if bool((result or {}).get("aborted")):
@@ -288,6 +300,7 @@ class SqlAlchemyDiaDSimRunRepository:
         row.heartbeat_at = moment
         row.error = None
         await self._session.flush()
+        return True
 
     async def fail(
         self,
@@ -295,11 +308,14 @@ class SqlAlchemyDiaDSimRunRepository:
         error: str,
         *,
         result: dict[str, Any] | None = None,
+        expected_attempt: int | None = None,
         now: datetime | None = None,
-    ) -> None:
+    ) -> bool:
         row = await self._row(run_id)
         if row is None:
-            return
+            return False
+        if not self._attempt_fencing_ok(row, expected_attempt=expected_attempt):
+            return False
         moment = now or datetime.now(UTC)
         row.status = SIM_RUN_STATUS_FAILED
         row.error = str(error or "failed")[:2000]
@@ -308,17 +324,21 @@ class SqlAlchemyDiaDSimRunRepository:
         row.finished_at = moment
         row.heartbeat_at = moment
         await self._session.flush()
+        return True
 
     async def mark_cancelled(
         self,
         run_id: str,
         *,
         result: dict[str, Any] | None = None,
+        expected_attempt: int | None = None,
         now: datetime | None = None,
-    ) -> None:
+    ) -> bool:
         row = await self._row(run_id)
         if row is None:
-            return
+            return False
+        if not self._attempt_fencing_ok(row, expected_attempt=expected_attempt):
+            return False
         moment = now or datetime.now(UTC)
         row.status = SIM_RUN_STATUS_CANCELLED
         if result is not None:
@@ -326,3 +346,4 @@ class SqlAlchemyDiaDSimRunRepository:
         row.finished_at = moment
         row.heartbeat_at = moment
         await self._session.flush()
+        return True

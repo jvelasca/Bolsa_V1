@@ -62,7 +62,8 @@ Hasta entonces: tip `main` en el commit del sello (citar SHA en §7).
 2. **Obs. 2 — lease vivo:** el latido se renueva sin depender de `on_day_progress`
    (resolve OHLCV / día lento no provocan reclamo cruzado bajo `stale_seconds` por defecto).
 3. **Obs. 3 — POST acotado + honestidad de barras:** fall-closed por símbolos /
-   barras / bytes; `barsSource` distingue cliente vs `postgres:ohlcv_bars`.
+   barras / bytes; `barsSource` distingue cliente vs `postgres:ohlcv_bars` (el
+   servidor fija el origen; no es campo aceptado del POST del cliente).
 4. **Obs. 4 — desenlace honesto:** si el walk termina sin `aborted`, el status es
    `completed` aunque `cancelRequested` llegara tarde; `cancelled` solo con `aborted`.
 5. **Invariantes intactos:** worker OFF; Modo A; dinero VIRTUAL; head `074`; sin writes PAP/ledger.
