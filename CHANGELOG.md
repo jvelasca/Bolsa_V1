@@ -4,6 +4,12 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.225-beta] — **CI corrector: mypy dia_d_sim_runs**
+
+**Naturaleza:** cierra el `python`/mypy rojo de `v2.88.224-beta` (`float`/`int`
+sobre `Any | None` + `type: ignore` sobrante en `dia_d_sim_runs.py`). Sin
+migración (head `074`). Workers OFF. Bump `2.11.224-beta` → `2.11.225-beta`.
+
 ## [2.11.224-beta] — **CI corrector: ruff I001 S3 + flake dia-d-auto-run**
 
 **Naturaleza:** cierra el `Release tag CI` rojo de `v2.88.223-beta`: Ruff I001

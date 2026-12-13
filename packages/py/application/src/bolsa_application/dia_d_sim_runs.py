@@ -92,27 +92,24 @@ def normalize_sim_run_payload(raw: Mapping[str, Any] | None) -> dict[str, Any]:
     if not isinstance(policy, Mapping) and not saved_id:
         raise ValueError("policy o savedPolicyId obligatorio")
 
+    raw_capital = data.get("initialCapital")
+    if raw_capital is None:
+        raw_capital = data.get("initial_capital", 100_000.0)
+    raw_slippage = data.get("slippageBps")
+    if raw_slippage is None:
+        raw_slippage = data.get("slippage_bps", 5.0)
+    raw_max_days = data.get("maxTradingDays")
+    if raw_max_days is None:
+        raw_max_days = data.get("max_trading_days", 260)
     out: dict[str, Any] = {
         "mode": "A",
         "t0": t0,
         "t1": t1,
         "universe": universe,
-        "initialCapital": float(
-            data.get("initialCapital")
-            if data.get("initialCapital") is not None
-            else data.get("initial_capital", 100_000.0)
-        ),
-        "slippageBps": float(
-            data.get("slippageBps")
-            if data.get("slippageBps") is not None
-            else data.get("slippage_bps", 5.0)
-        ),
+        "initialCapital": float(raw_capital),
+        "slippageBps": float(raw_slippage),
         "seed": int(data.get("seed") or 0),
-        "maxTradingDays": int(
-            data.get("maxTradingDays")
-            if data.get("maxTradingDays") is not None
-            else data.get("max_trading_days", 260)
-        ),
+        "maxTradingDays": int(raw_max_days),
         "computeContrast": bool(
             data.get("computeContrast") or data.get("compute_contrast") or False
         ),
@@ -243,7 +240,10 @@ def execute_sim_walk_pack(
         max_trading_days=int(payload["maxTradingDays"]),
         code_version=SCHEMA_VERSION,
     )
-    sectors = payload.get("sectors") if isinstance(payload.get("sectors"), Mapping) else None
+    sectors_raw = payload.get("sectors")
+    sector_by_symbol: dict[str, str] | None = None
+    if isinstance(sectors_raw, Mapping) and sectors_raw:
+        sector_by_symbol = {str(k): str(v) for k, v in sectors_raw.items() if v}
     fills = payload.get("fills") if isinstance(payload.get("fills"), list) else None
     artifact = run_mode_a(
         inputs,
@@ -252,7 +252,7 @@ def execute_sim_walk_pack(
         account_id=account_id,
         real_fills=fills,
         compute_contrast=bool(payload.get("computeContrast")),
-        sector_by_symbol=sectors,  # type: ignore[arg-type]
+        sector_by_symbol=sector_by_symbol,
         should_abort=should_abort,
         on_day_progress=on_day_progress,
     )
