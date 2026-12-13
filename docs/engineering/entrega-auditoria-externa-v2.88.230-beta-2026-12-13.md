@@ -109,9 +109,10 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 
 | Campo | Valor |
 | --- | --- |
-| Tip commit | _citar tras el sello_ |
-| Tag `v2.88.230-beta` | pendiente de CI verde |
-| Resultado | _citar Release tag CI_ |
+| Funcional / sello | `908a325e` — `feat(sim-walk): sello 2.11.230-beta — S4 UI lanzamiento, reproductor y detalle` |
+| Window pin | `c06cde46` |
+| Tag `v2.88.230-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.230-beta |
+| Release tag CI | _citar cuando el run del tag esté verde_ |
 
 ```bash
 git checkout v2.88.230-beta
