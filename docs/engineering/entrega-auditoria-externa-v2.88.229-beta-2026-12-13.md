@@ -1,7 +1,7 @@
 # Entrega para auditoría externa — `v2.88.229-beta`
 
 > **Objeto entregado:** tag anotado `v2.88.229-beta` sobre `main` (package `2.11.229-beta`).
-> **Tip del tag:** `d8a9cd9d` (window); sello `c3038677`; funcional producto `c3fa5680`.
+> **Tip del tag:** `ffaea229` (docs tip); window `d8a9cd9d`; sello `c3038677`; funcional `c3fa5680`.
 > **Naturaleza:** cierre obs. **1–3** post-228 (barsSource servidor, topes Postgres,
 > fencing de intento, watcher) + ruff I001 en el sello.
 > **Para quién:** auditor externo desde GitHub sin historia de chat.
@@ -130,10 +130,11 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 | --- | --- |
 | Funcional producto | `c3fa5680` — `fix(sim-walk): barsSource servidor y cierre obs post-228` |
 | Sello bump/docs | `c3038677` — `feat(sim-walk): sello 2.11.229-beta` |
-| Tip commit | `d8a9cd9d` (= tip del tag window) |
+| Tip commit | `ffaea229` (= tip del tag) |
+| Window pin | `d8a9cd9d` |
 | Tag `v2.88.229-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.229-beta |
-| Release tag CI | _rellenar URL cuando VERDE_ |
-| Resultado | _PENDIENTE hasta CI verde_ |
+| Release tag CI | [49141631458](https://github.com/jvelasca/Bolsa_V1/actions/runs/49141631458) **SUCCESS** (14 jobs + certify) |
+| Resultado | **VERDE** — ruff / mypy / pytest OK en job `python` |
 
 ```bash
 git checkout v2.88.229-beta
