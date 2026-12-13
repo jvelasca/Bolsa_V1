@@ -1,4 +1,4 @@
-"""S2 Sim Walk — métricas, B&H/excess, contraste C, labels de coste."""
+"""S2/S2.1 Sim Walk — métricas, B&H/excess, contraste C, reparto, decision-diff."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from bolsa_application.dia_d_sim_walk_metrics import (
     RETURN_BASIS,
     CURVE_BASIS,
     contrast_with_real_book,
+    decision_contrast_with_real_book,
     metrics_from_daily_curve,
 )
 
@@ -257,7 +258,7 @@ def test_run_mode_a_always_attaches_metrics_labels_contrast_none_without_fills()
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
     )
-    assert art.schema_version == "dia-d-sim-walk-v3"
+    assert art.schema_version == "dia-d-sim-walk-v4"
     assert art.honesty_label == "hindsight"
     assert art.metrics is not None
     assert art.metrics["returnBasis"] == "gross_slippage_bps_only"
@@ -266,10 +267,14 @@ def test_run_mode_a_always_attaches_metrics_labels_contrast_none_without_fills()
     assert art.metrics["costModel"]["commissions"] is False
     assert art.metrics["costModel"]["slippageBps"] == pytest.approx(5.0)
     assert art.contrast is None
+    assert art.decision_contrast is None
+    assert "vetoHistogram" in art.metrics
+    assert "concentration" in art.metrics
+    assert any("rf=0" in n for n in art.metrics["honestyNotes"])
     notes = " ".join(art.notes).lower()
     assert "hindsight" in notes or art.honesty_label == "hindsight"
     assert "tradingcost" in notes.replace(" ", "") or "comision" in notes or "slippage" in notes
-    assert "señal" in notes or "signal" in notes
+    assert "pit" in notes or "frozen" in notes or "executable" in notes
 
 
 def test_contrast_none_without_usable_fills_rows_with_usable() -> None:
@@ -300,6 +305,7 @@ def test_contrast_none_without_usable_fills_rows_with_usable() -> None:
         real_fills=None,
     )
     assert no_fills.contrast is None
+    assert no_fills.decision_contrast is None
     assert any("contraste" in n.lower() or "fills" in n.lower() for n in no_fills.notes)
 
     usable_fills = (
@@ -333,6 +339,11 @@ def test_contrast_none_without_usable_fills_rows_with_usable() -> None:
         assert len(with_fills.contrast) >= 1
         assert all("day" in row for row in with_fills.contrast)
 
+    assert with_fills.decision_contrast is not None
+    assert with_fills.decision_contrast["alignment"] == "fill_day"
+    assert "summary" in with_fills.decision_contrast
+    assert "days" in with_fills.decision_contrast
+
     # Unidad directa: contrast_with_real_book sin fills ⇒ None.
     assert (
         contrast_with_real_book(
@@ -341,6 +352,13 @@ def test_contrast_none_without_usable_fills_rows_with_usable() -> None:
             fills=(),
             bars_by_symbol=bars,
             watch=("SIM",),
+        )
+        is None
+    )
+    assert (
+        decision_contrast_with_real_book(
+            sim_curve=with_fills.daily_curve,
+            fills=(),
         )
         is None
     )
@@ -373,3 +391,124 @@ def test_run_mode_a_metrics_deterministic() -> None:
     assert a.metrics == b.metrics
     assert a.input_hash == b.input_hash
     assert a.contrast is None and b.contrast is None
+
+
+def test_s21_concentration_hhi_and_veto_histogram() -> None:
+    curve = (
+        {
+            "day": "2026-01-01",
+            "equity": 100.0,
+            "cash": 40.0,
+            "positions": {"AAA": 1.0, "BBB": 1.0},
+            "marks": {"AAA": 30.0, "BBB": 30.0},
+            "fills": (),
+            "vetoReasonCodes": ["max_open_positions", "min_edge"],
+        },
+        {
+            "day": "2026-01-02",
+            "equity": 100.0,
+            "cash": 40.0,
+            "positions": {"AAA": 1.0, "BBB": 1.0},
+            "marks": {"AAA": 30.0, "BBB": 30.0},
+            "fills": (
+                {
+                    "symbol": "AAA",
+                    "side": "BUY",
+                    "quantity": 1.0,
+                    "fillPrice": 30.0,
+                    "status": "filled",
+                },
+            ),
+            "vetoReasonCodes": ["min_edge"],
+        },
+        {
+            "day": "2026-01-03",
+            "equity": 110.0,
+            "cash": 50.0,
+            "positions": {},
+            "marks": {},
+            "fills": (
+                {
+                    "symbol": "AAA",
+                    "side": "SELL",
+                    "quantity": 1.0,
+                    "fillPrice": 33.0,
+                    "status": "filled",
+                    "exitReasonCodes": ["stop"],
+                },
+            ),
+            "vetoReasonCodes": [],
+        },
+    )
+    bars = {
+        "AAA": [_bar("2026-01-01", close=30.0), _bar("2026-01-03", close=33.0)],
+        "BBB": [_bar("2026-01-01", close=30.0), _bar("2026-01-03", close=30.0)],
+    }
+    m = metrics_from_daily_curve(
+        curve,
+        initial_capital=100.0,
+        bars_by_symbol=bars,
+        universe=("AAA", "BBB"),
+        t0="2026-01-01",
+        t1="2026-01-03",
+        slippage_bps=0.0,
+        sector_by_symbol={"AAA": "tech", "BBB": "tech"},
+        policy={"buyNotionalDayMax": 100.0},
+    )
+    assert m.concentration is not None
+    assert m.concentration["available"] is True
+    assert m.concentration["assetHhi"] is not None
+    assert m.concentration["sectorHhi"] is not None
+    assert m.veto_histogram == {"max_open_positions": 1, "min_edge": 2}
+    assert m.closed_round_trips is not None
+    assert len(m.closed_round_trips) == 1
+    assert m.closed_round_trips[0]["symbol"] == "AAA"
+    assert m.hit_rate == pytest.approx(1.0)
+    assert m.turnover is not None and m.turnover > 0
+    assert m.avg_exposure is not None
+    assert m.avg_cash_weight is not None
+    dumped = m.to_dict()
+    assert dumped["vetoHistogram"]["min_edge"] == 2
+    assert dumped["closedRoundTrips"][0]["pnlPct"] == pytest.approx(10.0)
+
+
+def test_decision_contrast_fill_day_diff() -> None:
+    curve = (
+        {
+            "day": "2026-06-02",
+            "fills": (
+                {
+                    "symbol": "SIM",
+                    "side": "BUY",
+                    "quantity": 1.0,
+                    "fillPrice": 100.0,
+                    "status": "filled",
+                },
+            ),
+        },
+        {
+            "day": "2026-06-03",
+            "fills": (
+                {
+                    "symbol": "OTHER",
+                    "side": "SELL",
+                    "quantity": 1.0,
+                    "fillPrice": 50.0,
+                    "status": "filled",
+                },
+            ),
+        },
+    )
+    real = (
+        {"day": "2026-06-02", "side": "buy", "quantity": 1.0, "price": 100.0, "instrumentId": "SIM"},
+        {"day": "2026-06-02", "side": "buy", "quantity": 1.0, "price": 90.0, "instrumentId": "REALONLY"},
+        {"day": "2026-06-03", "side": "sell", "quantity": 1.0, "price": 50.0, "instrumentId": "OTHER"},
+    )
+    diff = decision_contrast_with_real_book(sim_curve=curve, fills=real)
+    assert diff is not None
+    assert diff["alignment"] == "fill_day"
+    assert diff["summary"]["inBoth"] >= 1
+    assert diff["summary"]["onlyInReal"] >= 1
+    day0 = next(d for d in diff["days"] if d["day"] == "2026-06-02")
+    assert "SIM" in day0["inBothBuys"]
+    assert "REALONLY" in day0["onlyInRealBuys"]

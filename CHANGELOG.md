@@ -4,6 +4,18 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.219-beta] — **Sim Walk S2.1: PIT / reparto / decision-diff**
+
+**Naturaleza:** cierra el hueco bloqueante del Sim Walk (límite 6 ADR-056):
+`FrozenExecutableSimSignalProvider` (executables congelados Mode A + evaluación
+PIT), métricas de reparto/vetos/actividad (turnover, hit rate, exposición,
+HHI/maxWeight, veto histogram, cupos, round-trips), y `decisionContrast` vs
+fills reales (alineación por día de fill). Schema `dia-d-sim-walk-v4`. Runner
+headless `v2_219_dia_d_sim_walk_s21.py`. Honestidad: `rf=0`; cupos al fill-day;
+stop → `open(D+1)`. Sin `TradingCost` (límite 5). Sin API `/dia-d-sim`, sin UI
+(S3–S4). ADR-056. Sin migración (head `073`). Workers OFF. Premisas §7.5.
+Bump `2.11.218-beta` → `2.11.219-beta`.
+
 ## [2.11.218-beta] — **Sim Walk S2: métricas / B&H / contraste C opcional**
 
 **Naturaleza:** cierra S2 del Sim Walk sobre `run_mode_a` (S1/S1.1): métricas

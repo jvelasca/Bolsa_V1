@@ -1,4 +1,4 @@
-"""Simulador DÍA-D (Sim Walk) — S1/S1.1/S2: bucle Modo A + métricas + contraste.
+"""Simulador DÍA-D (Sim Walk) — S1/S1.1/S2/S2.1: bucle Modo A + métricas + contraste.
 
 S0 ancla el reloj ``as_of=D``, el hash de entradas y la etiqueta de honestidad.
 S1 añade ``run_mode_a``: decisión en ``close(D)`` con datos ``<= D``, fills en
@@ -7,6 +7,8 @@ S1.1 cierra paridad: cupos ``buy_period_budget``, SELLs vía PositionManager,
 régimen PIT, reject cash fail-closed y honestidad de artefacto (schema v2).
 S2 adjunta métricas/benchmarks (y contraste C opcional) vía ``attach_s2``
 (schema v3); el bucle permanece delgado.
+S2.1 añade proveedor PIT de producción, métricas de reparto/vetos y
+``decisionContrast`` (schema v4).
 
 Ver ADR-056. Distinto del walker observacional ADR-055 (``dia_d_walk``).
 """
@@ -55,10 +57,11 @@ __all__ = [
     "equity_points_from_daily_curve",
     "metrics_from_daily_curve",
     "contrast_with_real_book",
+    "decision_contrast_with_real_book",
     "attach_s2",
 ]
 
-SCHEMA_VERSION = "dia-d-sim-walk-v3"
+SCHEMA_VERSION = "dia-d-sim-walk-v4"
 
 DEFAULT_WINDOW_MONTHS = 12
 DEFAULT_MAX_TRADING_DAYS = 260
@@ -114,7 +117,7 @@ class SimRunInputs:
 
 @dataclass(frozen=True, slots=True)
 class SimRunArtifact:
-    """Artefacto de run (curva S1; honestidad S1.1; métricas/contraste S2)."""
+    """Artefacto de run (curva S1; honestidad S1.1; métricas S2; S2.1 reparto/diff)."""
 
     schema_version: str
     inputs: SimRunInputs
@@ -127,11 +130,14 @@ class SimRunArtifact:
     portfolio_feedback: None = None
     metrics: Mapping[str, Any] | None = None
     contrast: tuple[Mapping[str, Any], ...] | None = None
+    decision_contrast: Mapping[str, Any] | None = None
     notes: tuple[str, ...] = (
         "S1.1 Modo A: cupos + PositionManager SELL + régimen PIT + reject cash.",
         "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
         "Modo A = hindsight: estresa cupos/pesos/vetos; no mide calidad de selección.",
         "portfolioFeedback=null intencional (feedback cerrado = S5 / Modo B).",
+        "Cupos: gasto al día de fill; reserved≈0 (pending BUY liquida al open D+1).",
+        "Stop tocado en D ⇒ SELL en open(D+1) (gap), no al precio del stop.",
     )
 
 
@@ -581,6 +587,7 @@ def run_mode_a(
     build_snapshot: Callable[..., Any] | None = None,
     real_fills: Sequence[Mapping[str, Any]] | None = None,
     compute_contrast: bool = False,
+    sector_by_symbol: Mapping[str, str] | None = None,
 ) -> SimRunArtifact:
     """Bucle headless Modo A: decide en close(D), fill en open(D+1), libro virtual.
 
@@ -591,8 +598,8 @@ def run_mode_a(
     (``classify_market_regime`` → ``aggregate_trial_regime`` → ``map_trial_regime``).
     Con override no se pasa ``regime_by_symbol`` (el agregado aplica a todas las entradas).
 
-    S2: al cerrar el bucle se adjunta ``attach_s2`` (métricas siempre;
-    ``compute_contrast`` / ``real_fills`` opcionales).
+    S2/S2.1: al cerrar el bucle se adjunta ``attach_s2`` (métricas siempre;
+    ``compute_contrast`` / ``real_fills`` / ``sector_by_symbol`` opcionales).
     """
     validate_sim_run_inputs(inputs)
     if inputs.mode != "A":
@@ -975,14 +982,16 @@ def run_mode_a(
         bars_by_symbol=bars_by_symbol,
         real_fills=real_fills,
         compute_contrast=compute_contrast,
+        sector_by_symbol=sector_by_symbol,
     )
 
 
-# Re-export S2 API (definición en ``dia_d_sim_walk_metrics``; import al final evita ciclo).
+# Re-export S2/S2.1 API (definición en ``dia_d_sim_walk_metrics``; import al final evita ciclo).
 from bolsa_application.dia_d_sim_walk_metrics import (  # noqa: E402
     SimRunMetrics,
     attach_s2,
     contrast_with_real_book,
+    decision_contrast_with_real_book,
     equity_points_from_daily_curve,
     metrics_from_daily_curve,
 )

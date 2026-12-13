@@ -1,8 +1,9 @@
 # ADR-056 — Simulador DÍA-D (Sim Walk)
 
-- **Estado:** Accepted (S0 + S1 + S1.1 + S2 métricas)
+- **Estado:** Accepted (S0 + S1 + S1.1 + S2 métricas + **S2.1 PIT/reparto/diff**)
 - **Fecha:** 2026-12-13
-- **Sellos:** `2.11.218-beta` / evidence `v2.88.218` (S2);
+- **Sellos:** `2.11.219-beta` / evidence `v2.88.219` (S2.1);
+  `2.11.218-beta` / `v2.88.218` (S2);
   `2.11.217-beta` / `v2.88.217` (S1.1);
   `2.11.216-beta` / `v2.88.216` (S1); S0 en `2.11.215` / `v2.88.215`
 - **Depende de:** [ADR-054](./054-portfolio-auto-self-feeding.md),
@@ -34,7 +35,7 @@ point-in-time, un libro virtual y contraste con la realidad C.
    - Decisión en `close(D)`; señales, indicadores, cupos y universo con datos
      `≤ D` (reusa `clamp_bars_as_of`).
    - Ejecución de fills en **apertura de D+1** + slippage fijo en bps
-     (modelo por liquidez = no-goal S0–S2).
+     (modelo por liquidez = no-goal S0–S2.1).
    - Determinismo: sin `now()`/`random` sin semilla; cada run lleva
      `input_hash` (política canónica, modo, T0/T1, universo, capital, costes,
      seed, versión de esquema).
@@ -52,26 +53,37 @@ point-in-time, un libro virtual y contraste con la realidad C.
      para contraste C.
    - Dinero **VIRTUAL** (PROJECT_PREMISES §7).
 
-7. **Contrato de métricas (S2):**
-   - **Métricas de run:** retorno neto, max drawdown, Sharpe anualizado.
+7. **Contrato de métricas (S2 + S2.1):**
+   - **Métricas de run (S2):** retorno neto, max drawdown, Sharpe anualizado
+     (`rf=0`, √252; muestra acotada por `max_trading_days`).
    - **Benchmarks:** buy & hold del universo + exceso vs B&H.
    - **Bases declaradas en artefacto:**
      - `return_basis = gross_slippage_bps_only` — retorno neto de fricción =
-       slippage fijo en bps; **sin** `TradingCost`/comisiones (límites 5–6).
+       slippage fijo en bps; **sin** `TradingCost`/comisiones (límite 5).
      - `curve_basis = MTM` — curva diaria mark-to-market del libro virtual.
    - **Contraste C (opcional):** día a día vs libro real vía columnas del
      walker ADR-055 (`dia_d_walk` market/book); no muta el walker ni sustituye
      as-run.
-   - **Schema:** `SCHEMA_VERSION=dia-d-sim-walk-v3`.
+   - **S2.1 — reparto / actividad:** turnover, hit rate, exposición media,
+     concentración (HHI + maxWeight por valor y sector), histograma de vetos,
+     utilización de cupos, lista de round-trips cerrados.
+   - **S2.1 — decisionContrast:** diff de fills sim vs fills reales alineado
+     por **día de fill** (el libro real no aporta journal `approved*`).
+   - **Schema:** `SCHEMA_VERSION=dia-d-sim-walk-v4` (S2.1; v3 = S2).
 
-8. **Fases:**
+8. **Proveedor PIT (S2.1):** `FrozenExecutableSimSignalProvider` evalúa
+   executables congelados Mode A con `evaluate_strategy_last_bar` sobre barras
+   `≤ D`. Runner headless `v2_219_dia_d_sim_walk_s21.py` (demo / pack JSON / BD).
+
+9. **Fases:**
 
 | Fase | Contenido | Estado |
 |------|-----------|--------|
 | S0 | Reloj PIT, inputs, hash, etiqueta honestidad, tests no-lookahead | `2.11.215` |
 | S1 | Bucle headless Modo A + libro virtual + fill D+1 | `2.11.216` |
 | S1.1 | Paridad: cupos + SELL PositionManager + régimen PIT + fail-closed parcial + honestidad artefacto | `2.11.217` |
-| S2 | Métricas, benchmarks, contraste libro real día a día | Este tip (`2.11.218`) |
+| S2 | Métricas, benchmarks, contraste libro real día a día | `2.11.218` |
+| S2.1 | Proveedor PIT prod + métricas reparto/vetos + decision-diff + runner headless | Este tip (`2.11.219`) |
 | S3 | Trabajo async, tabla runs, API create/get/cancel | Pendiente |
 | S4 | UI lanzamiento / reproductor / detalle | Pendiente (Fase 4 ADR-054) |
 | S5 | Modo B walk-forward + feedback cerrado | Pendiente |
@@ -79,20 +91,19 @@ point-in-time, un libro virtual y contraste con la realidad C.
 
 ## Consecuencias
 
-- Tipos S0/S1/S1.1/S2 en `dia_d_sim_walk.py` + tests `test_dia_d_sim_walk.py`
-  (paridad `plan_v2_tick`, no-lookahead a decisión, fill open D+1, aislamiento,
-  `code_version` en hash; S1.1: cupos, SELL, régimen, reject cash, `truncated`;
-  S2: métricas + B&H/excess + contraste C opcional, schema v3).
+- Tipos S0–S2.1 en `dia_d_sim_walk.py` + `dia_d_sim_signal_provider.py` +
+  tests (`test_dia_d_sim_walk*.py`, `test_dia_d_sim_signal_provider.py`).
 - `run_mode_a`: libro virtual in-memory; fills en apertura D+1 + slippage bps;
-  `daily_curve` poblada; `SCHEMA_VERSION=dia-d-sim-walk-v3` (S2).
+  `daily_curve` poblada; `SCHEMA_VERSION=dia-d-sim-walk-v4` (S2.1).
 - Promote comunica desarme (`armed=false` + mensaje reactivar PUT).
 - `simulate_saved_policy` permanece smoke de 1 tick; la UI no debe presentarlo
   como evaluación de estrategia.
-- Evidence [`v2.88.218`](../engineering/evidence/v2.88.218/README.md) (S2);
+- Evidence [`v2.88.219`](../engineering/evidence/v2.88.219/README.md) (S2.1);
+  S2 en [`v2.88.218`](../engineering/evidence/v2.88.218/README.md);
   S1.1 en [`v2.88.217`](../engineering/evidence/v2.88.217/README.md);
   S1 en [`v2.88.216`](../engineering/evidence/v2.88.216/README.md).
 
-## Límites conocidos de S1/S1.1/S2
+## Límites conocidos de S1/S1.1/S2/S2.1
 
 Cerrados en S1.1 (`2.11.217`):
 
@@ -105,7 +116,7 @@ Cerrados en S1.1 (`2.11.217`):
 - **Fail-closed parcial:** `apply_buy` rechaza órdenes no asequibles
   (`skipped_insufficient_cash`); no reduce qty en silencio.
 - **Honestidad artefacto:** flag `truncated`, `portfolioFeedback: null`
-  declarado, índice día→barra, schema v2 (S1.1); schema v3 en S2.
+  declarado, índice día→barra, schema v2 (S1.1); schema v3 en S2; v4 en S2.1.
 
 Cerrado en S2 (`2.11.218`):
 
@@ -114,24 +125,37 @@ Cerrado en S2 (`2.11.218`):
   `curve_basis=MTM`.
 - **Contraste C opcional** día a día vía columnas `dia_d_walk` (sin API/UI).
 
-Límites **conocidos y declarados** (no cerrados en S2; siguen abiertos):
+Cerrado en S2.1 (`2.11.219`):
+
+- **`FrozenExecutableSimSignalProvider`** (límite 6 cerrado): executables
+  congelados Mode A + evaluación PIT; runner headless operable.
+- **Métricas de reparto/vetos/actividad** + **decisionContrast** (fill-day).
+- **Notas de honestidad:** `rf=0`; cupos al día de fill + `reserved≈0`;
+  stop → fill en `open(D+1)` (gap).
+
+Límites **conocidos y declarados** (siguen abiertos tras S2.1):
 
 5. **Sin `TradingCost` / comisiones** más allá del slippage fijo en bps
    (modelo de fricción completo = no-goal hasta que se cablee).
-6. **Sin `SimSignalProvider` PIT de producción** — solo protocolo + fixture
-   de test; un proveedor real point-in-time queda fuera de S2.
 9. **`portfolio_feedback=None` intencional** en Modo A (declarado en el
    artefacto); feedback cerrado es S5 / Modo B.
 - **Salidas:** sin gobernador `RISK_OFF` / `HALTED`; sin trail watermark
   completo del worker de producción.
+- **Atribución de cupos:** gasto al **día de fill** (no al de decisión);
+  `reserved_buy_notional` ≈ 0 porque pending BUY se liquida al open D+1 antes
+  del tick (consistente internamente; distinto del sistema real que reserva
+  en la decisión).
+- **Stop gap:** si el low de D toca el stop, el SELL sale a `open(D+1)`, no
+  al precio del stop (conservador).
+- **decisionContrast:** alinea fills (ejecución), no decide-vs-decide (no hay
+  journal `approved*` durable del libro real).
 
 ## No-goals
 
 - Sustituir o mutar el walker ADR-055.
 - Sustituir as-run / replay durable como fuente de verdad del libro real.
-- API `/dia-d-sim` o UI en S0–S2 (entran en S3–S4).
+- API `/dia-d-sim` o UI en S0–S2.1 (entran en S3–S4).
 - Auto-activar workers / LIVE / broker real.
 - Presentar Modo A como prueba de calidad de estrategias sin etiqueta
   `hindsight`.
-- Implementar `TradingCost` completo o proveedor de señales PIT de producción
-  en S2 (solo declarados; ver límites 5–6).
+- Implementar `TradingCost` completo en S2.1 (sigue declarado; ver límite 5).

@@ -552,7 +552,7 @@ def test_run_mode_a_deterministic_curve_and_hash() -> None:
     assert a.daily_curve == b.daily_curve
     assert a.metrics is not None and b.metrics is not None
     assert a.metrics == b.metrics
-    assert a.schema_version == b.schema_version == "dia-d-sim-walk-v3"
+    assert a.schema_version == b.schema_version == "dia-d-sim-walk-v4"
 
 
 def test_run_mode_a_rejects_mode_b() -> None:
@@ -573,8 +573,8 @@ def test_run_mode_a_rejects_mode_b() -> None:
         )
 
 
-def test_schema_version_is_v3() -> None:
-    assert SCHEMA_VERSION == "dia-d-sim-walk-v3"
+def test_schema_version_is_v4() -> None:
+    assert SCHEMA_VERSION == "dia-d-sim-walk-v4"
 
 
 def test_artifact_honesty_portfolio_feedback_null() -> None:
@@ -595,7 +595,7 @@ def test_artifact_honesty_portfolio_feedback_null() -> None:
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
     )
-    assert art.schema_version == "dia-d-sim-walk-v3"
+    assert art.schema_version == "dia-d-sim-walk-v4"
     assert art.portfolio_feedback is None
     assert art.honesty_label == "hindsight"
     assert art.metrics is not None
