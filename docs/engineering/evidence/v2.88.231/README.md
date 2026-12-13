@@ -36,6 +36,14 @@ pytest test_normalize_allows_missing_policy_for_active_resolve
 → 2 passed
 ```
 
+## CI del tag (certify)
+
+Release tag CI
+[run 49163977236](https://github.com/jvelasca/Bolsa_V1/actions/runs/49163977236)
+(`push` `da5c6a6e`, tag `v2.88.231-beta`): **Success**.
+
+- **frontend** + **certify**: PASS.
+
 ## Deuda conocida (no bloquea 231)
 
 - Play/pausa automático del reproductor.

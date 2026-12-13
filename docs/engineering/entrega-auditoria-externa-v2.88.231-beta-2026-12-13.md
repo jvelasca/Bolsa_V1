@@ -122,7 +122,7 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 | Funcional / sello | `1b7da50b` — `feat(sim-walk): sello 2.11.231-beta — S4.1 política servidor, selector, poll y cancel` |
 | Window pin | `1b35a648` |
 | Tag `v2.88.231-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.231-beta |
-| Release tag CI | _citar cuando el run del tag esté verde_ |
+| Release tag CI | [49163977236](https://github.com/jvelasca/Bolsa_V1/actions/runs/49163977236) **Success** (certify verde) |
 
 ```bash
 git checkout v2.88.231-beta
