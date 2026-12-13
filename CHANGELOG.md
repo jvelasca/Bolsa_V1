@@ -4,6 +4,18 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.217-beta] — **Sim Walk S1.1: paridad cupos / SELL / régimen / artefacto**
+
+**Naturaleza:** cierra huecos de paridad pre-S2 en `run_mode_a`: snapshot de
+cupos desde fills virtuales, SELLs vía PositionManager (fill D+1 + ratchet),
+régimen PIT (sin `BULL_TREND` silencioso), reject fail-closed si no hay cash
+(no parcial silencioso), honestidad de artefacto (`dia-d-sim-walk-v2`,
+`truncated`, `portfolioFeedback: null`, índice día→barra). Límites declarados:
+sin `TradingCost` más allá de slippage bps; sin `SimSignalProvider` PIT de
+producción; feedback Modo A = null; salidas sin RISK_OFF/HALTED ni trail
+watermark completo. ADR-056. Sin migración (head `073`). Workers OFF.
+Premisas §7.5. Bump `2.11.216-beta` → `2.11.217-beta`.
+
 ## [2.11.216-beta] — **Sim Walk S1: Modo A + libro virtual + fill D+1**
 
 **Naturaleza:** bucle headless Modo A (`run_mode_a`) con libro virtual in-memory,

@@ -425,6 +425,7 @@ async def simulate_saved_policy(
         bar_timestamp=bar,
         valid_until="2099-01-01T00:00:00Z",
     )
+    # Sin régimen inventado: None ⇒ UNKNOWN (fail-closed). Smoke 1-tick, no evaluación.
     snapshot = build_worker_snapshot(
         account_id=account_id,
         equity=100_000.0,
@@ -432,13 +433,13 @@ async def simulate_saved_policy(
         open_positions={},
         entry_prices={},
         marks={},
-        regime="BULL_TREND",
+        regime=None,
         risk_budget_pct=float(loaded.risk_budget_pct),
     )
     plan = plan_v2_tick(
         snapshot=snapshot,
         signals=[signal],
-        regime="BULL_TREND",
+        regime=None,
         portfolio_policy=loaded,
         portfolio_feedback=None,
         tunables=V2Tunables(top_n=5, min_edge=0.1),

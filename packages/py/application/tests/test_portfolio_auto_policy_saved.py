@@ -116,7 +116,9 @@ async def test_simulate_enabled_vs_disabled_without_touching_active() -> None:
             "maxRiskPerTradePct": 5.0,
         },
     )
-    assert on.approved_buys >= 1
+    # S1.1: simulate_saved_policy no inventa BULL — regime=None ⇒ UNKNOWN / 0 buys.
+    assert on.approved_buys == 0
+    assert "regime_invalid" in on.veto_reason_codes
     assert off.approved_buys == 0 or off.policy_enabled is False
     assert on.policy_enabled is True
     assert off.policy_enabled is False

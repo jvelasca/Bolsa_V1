@@ -1,8 +1,9 @@
 # ADR-056 — Simulador DÍA-D (Sim Walk)
 
-- **Estado:** Accepted (S0 + S1 Modo A)
+- **Estado:** Accepted (S0 + S1 + S1.1 parity)
 - **Fecha:** 2026-12-13
-- **Sellos:** `2.11.216-beta` / evidence `v2.88.216` (S1); S0 en `2.11.215` / `v2.88.215`
+- **Sellos:** `2.11.217-beta` / evidence `v2.88.217` (S1.1);
+  `2.11.216-beta` / `v2.88.216` (S1); S0 en `2.11.215` / `v2.88.215`
 - **Depende de:** [ADR-054](./054-portfolio-auto-self-feeding.md),
   [ADR-055](./055-dia-d-walk-calendario-realidad-c.md),
   [PROJECT_PREMISES §7 / §7.5](../PROJECT_PREMISES.md),
@@ -55,7 +56,8 @@ point-in-time, un libro virtual y contraste con la realidad C.
 | Fase | Contenido | Estado |
 |------|-----------|--------|
 | S0 | Reloj PIT, inputs, hash, etiqueta honestidad, tests no-lookahead | `2.11.215` |
-| S1 | Bucle headless Modo A + libro virtual + fill D+1 | Este tip (`2.11.216`) |
+| S1 | Bucle headless Modo A + libro virtual + fill D+1 | `2.11.216` |
+| S1.1 | Paridad: cupos + SELL PositionManager + régimen PIT + fail-closed parcial + honestidad artefacto | Este tip (`2.11.217`) |
 | S2 | Métricas, benchmarks, contraste libro real día a día | Pendiente |
 | S3 | Trabajo async, tabla runs, API create/get/cancel | Pendiente |
 | S4 | UI lanzamiento / reproductor / detalle | Pendiente (Fase 4 ADR-054) |
@@ -64,22 +66,51 @@ point-in-time, un libro virtual y contraste con la realidad C.
 
 ## Consecuencias
 
-- Tipos S0/S1 en `dia_d_sim_walk.py` + tests `test_dia_d_sim_walk.py`
+- Tipos S0/S1/S1.1 en `dia_d_sim_walk.py` + tests `test_dia_d_sim_walk.py`
   (paridad `plan_v2_tick`, no-lookahead a decisión, fill open D+1, aislamiento,
-  `code_version` en hash).
+  `code_version` en hash; S1.1: cupos, SELL, régimen, reject cash, `truncated`).
 - `run_mode_a`: libro virtual in-memory; fills en apertura D+1 + slippage bps;
-  `daily_curve` poblada; `SCHEMA_VERSION=dia-d-sim-walk-v1`.
+  `daily_curve` poblada; `SCHEMA_VERSION=dia-d-sim-walk-v2` (S1.1).
 - Promote comunica desarme (`armed=false` + mensaje reactivar PUT).
 - `simulate_saved_policy` permanece smoke de 1 tick; la UI no debe presentarlo
   como evaluación de estrategia.
-- Evidence [`v2.88.216`](../engineering/evidence/v2.88.216/README.md).
+- Evidence [`v2.88.217`](../engineering/evidence/v2.88.217/README.md) (S1.1);
+  S1 en [`v2.88.216`](../engineering/evidence/v2.88.216/README.md).
+
+## Límites conocidos de S1/S1.1
+
+Cerrados en S1.1 (`2.11.217`):
+
+- **Cupos:** snapshot `buy_period_budget` desde fills BUY virtuales + pending
+  reserved (fin del veto `unmeasured` silencioso).
+- **PositionManager SELLs:** nacimiento de `PositionState` al fill BUY; salidas
+  vía `plan_v2_position_outcome` / package; fill SELL en D+1 + ratchet de stop.
+- **Régimen PIT:** `classify_market_regime` sobre barras `≤ D` +
+  `regime_by_symbol`; sin default silencioso `BULL_TREND`.
+- **Fail-closed parcial:** `apply_buy` rechaza órdenes no asequibles
+  (`skipped_insufficient_cash`); no reduce qty en silencio.
+- **Honestidad artefacto:** flag `truncated`, `portfolioFeedback: null`
+  declarado, índice día→barra, schema v2.
+
+Límites **conocidos y declarados** (no cerrados en S1.1):
+
+5. **Sin `TradingCost` / comisiones** más allá del slippage fijo en bps
+   (modelo de fricción completo = no-goal hasta que se cablee).
+6. **Sin `SimSignalProvider` PIT de producción** — solo protocolo + fixture
+   de test; un proveedor real point-in-time queda fuera de S1.1.
+9. **`portfolio_feedback=None` intencional** en Modo A (declarado en el
+   artefacto); feedback cerrado es S5 / Modo B.
+- **Salidas:** sin gobernador `RISK_OFF` / `HALTED`; sin trail watermark
+  completo del worker de producción.
 
 ## No-goals
 
 - Sustituir o mutar el walker ADR-055.
 - Sustituir as-run / replay durable como fuente de verdad del libro real.
-- API `/dia-d-sim` o UI en S0–S1 (entran en S3–S4).
+- API `/dia-d-sim` o UI en S0–S1.1 (entran en S3–S4).
 - Auto-activar workers / LIVE / broker real.
 - Presentar Modo A como prueba de calidad de estrategias sin etiqueta
   `hindsight`.
 - Métricas / contraste C (S2) en este tip.
+- Implementar `TradingCost` completo o proveedor de señales PIT de producción
+  en S1.1 (solo declarados; ver límites 5–6).

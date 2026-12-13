@@ -1,12 +1,22 @@
-"""S0/S1 Sim Walk — no-lookahead, hash, Modo A loop, fill D+1, aislamiento."""
+"""S0/S1/S1.1 Sim Walk — no-lookahead, hash, Modo A, cupos, SELL, régimen, cash."""
 
 from __future__ import annotations
 
 from typing import Any
+from types import SimpleNamespace
 
 import pytest
 
-from bolsa_application.auto_v2_entry import V2Signal, V2Tunables, build_worker_snapshot, plan_v2_tick
+from bolsa_application.auto_reason_codes import (
+    PORTFOLIO_BUY_BUDGET_UNMEASURED,
+    PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED,
+)
+from bolsa_application.auto_v2_entry import (
+    V2Signal,
+    V2Tunables,
+    build_worker_snapshot,
+    plan_v2_tick,
+)
 from bolsa_application.dia_d_sim_walk import (
     SCHEMA_VERSION,
     SimClock,
@@ -29,16 +39,28 @@ from bolsa_application.portfolio_auto_policy import (
 )
 
 
-def _bar(day: str, *, close: float = 100.0, open_: float | None = None) -> dict[str, float | str]:
-    return {
+def _bar(
+    day: str,
+    *,
+    close: float = 100.0,
+    open_: float | None = None,
+    low: float | None = None,
+    high: float | None = None,
+) -> dict[str, float | str]:
+    row: dict[str, float | str] = {
         "timestamp": f"{day}T00:00:00Z",
         "open": open_ if open_ is not None else close,
         "close": close,
     }
+    if low is not None:
+        row["low"] = low
+    if high is not None:
+        row["high"] = high
+    return row
 
 
-def _policy_payload(*, enabled: bool = True) -> dict[str, Any]:
-    return {
+def _policy_payload(*, enabled: bool = True, **extra: Any) -> dict[str, Any]:
+    payload: dict[str, Any] = {
         "enabled": enabled,
         "buyNotionalMin": 10,
         "buyNotionalMax": 100_000,
@@ -50,6 +72,15 @@ def _policy_payload(*, enabled: bool = True) -> dict[str, Any]:
         "minNamesTarget": 1,
         "riskBudgetPct": 6.0,
     }
+    payload.update(extra)
+    return payload
+
+
+def _snap_with_sectors(**kwargs: Any) -> Any:
+    """Snapshot con sector conocido para posiciones abiertas (evita sector_unverifiable)."""
+    open_pos = kwargs.get("open_positions") or {}
+    kwargs.setdefault("sectors", {str(sym): "tech" for sym in open_pos})
+    return build_worker_snapshot(**kwargs)
 
 
 class _FixtureSignalProvider:
@@ -282,6 +313,7 @@ def test_empty_artifact_carries_hash_and_hindsight_label() -> None:
     assert art.input_hash == input_hash(inputs)
     assert art.honesty_label == "hindsight"
     assert art.daily_curve == ()
+    assert art.portfolio_feedback is None
 
 
 def test_resolve_code_version_non_empty() -> None:
@@ -291,7 +323,7 @@ def test_resolve_code_version_non_empty() -> None:
 
 def test_virtual_book_buy_sell_equity() -> None:
     book = VirtualBook(cash=10_000.0)
-    book.apply_buy("AAA", 10, 100.0)
+    assert book.apply_buy("AAA", 10, 100.0) is True
     assert book.cash == pytest.approx(9_000.0)
     assert book.positions["AAA"] == 10
     book.mark_to_market({"AAA": 110.0})
@@ -299,6 +331,13 @@ def test_virtual_book_buy_sell_equity() -> None:
     book.apply_sell("AAA", 10, 110.0)
     assert "AAA" not in book.positions
     assert book.cash == pytest.approx(10_100.0)
+
+
+def test_virtual_book_apply_buy_fail_closed_insufficient_cash() -> None:
+    book = VirtualBook(cash=100.0)
+    assert book.apply_buy("AAA", 2, 100.0) is False
+    assert book.cash == pytest.approx(100.0)
+    assert book.positions == {}
 
 
 def test_run_mode_a_parity_with_plan_v2_tick() -> None:
@@ -323,7 +362,12 @@ def test_run_mode_a_parity_with_plan_v2_tick() -> None:
         slippage_bps=0.0,
     )
     provider = _FixtureSignalProvider(symbols=("SIM",))
-    art = run_mode_a(inputs, bars_by_symbol=bars, signal_provider=provider)
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=provider,
+        regime="BULL_TREND",
+    )
     assert art.honesty_label == "hindsight"
     assert len(art.daily_curve) == 2
 
@@ -385,10 +429,16 @@ def test_no_lookahead_future_bar_does_not_change_decision() -> None:
     )
     provider = _FixtureSignalProvider(symbols=("SIM",))
     clean = run_mode_a(
-        inputs, bars_by_symbol={"SIM": past}, signal_provider=provider
+        inputs,
+        bars_by_symbol={"SIM": past},
+        signal_provider=provider,
+        regime="BULL_TREND",
     )
     dirty = run_mode_a(
-        inputs, bars_by_symbol={"SIM": polluted}, signal_provider=provider
+        inputs,
+        bars_by_symbol={"SIM": polluted},
+        signal_provider=provider,
+        regime="BULL_TREND",
     )
     assert clean.daily_curve[0]["approvedBuys"] == dirty.daily_curve[0]["approvedBuys"]
     assert clean.daily_curve[0]["decisions"] == dirty.daily_curve[0]["decisions"]
@@ -420,6 +470,7 @@ def test_fill_at_open_d1_not_close_d() -> None:
         inputs,
         bars_by_symbol=bars,
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
+        regime="BULL_TREND",
     )
     day0, day1 = art.daily_curve[0], art.daily_curve[1]
     # Decisión en D0; sin fill aún → cash intacto, posición vacía.
@@ -467,6 +518,7 @@ async def test_run_mode_a_isolation_active_policy_unchanged() -> None:
         bars_by_symbol=bars,
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         account_id="acc-1",
+        regime="BULL_TREND",
     )
     after = (await active.load("acc-1")).to_dict()
     assert after == before
@@ -490,8 +542,12 @@ def test_run_mode_a_deterministic_curve_and_hash() -> None:
         seed=42,
     )
     provider = _FixtureSignalProvider(symbols=("SIM",))
-    a = run_mode_a(inputs, bars_by_symbol=bars, signal_provider=provider)
-    b = run_mode_a(inputs, bars_by_symbol=bars, signal_provider=provider)
+    a = run_mode_a(
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
+    )
+    b = run_mode_a(
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
+    )
     assert a.input_hash == b.input_hash == input_hash(inputs)
     assert a.daily_curve == b.daily_curve
 
@@ -510,8 +566,342 @@ def test_run_mode_a_rejects_mode_b() -> None:
             inputs,
             bars_by_symbol={"SIM": [_bar("2026-06-01"), _bar("2026-06-02")]},
             signal_provider=_FixtureSignalProvider(),
+            regime="BULL_TREND",
         )
 
 
-def test_schema_version_is_v1() -> None:
-    assert SCHEMA_VERSION == "dia-d-sim-walk-v1"
+def test_schema_version_is_v2() -> None:
+    assert SCHEMA_VERSION == "dia-d-sim-walk-v2"
+
+
+def test_artifact_honesty_portfolio_feedback_null() -> None:
+    d0, d1 = "2026-06-01", "2026-06-02"
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0=d0,
+        t1=d1,
+        universe=("SIM",),
+        code_version="honesty",
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol={
+            "SIM": [_bar(d0, close=100.0, open_=99.0), _bar(d1, close=101.0, open_=100.0)]
+        },
+        signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
+        regime="BULL_TREND",
+    )
+    assert art.schema_version == "dia-d-sim-walk-v2"
+    assert art.portfolio_feedback is None
+    assert art.honesty_label == "hindsight"
+
+
+def test_run_mode_a_cupo_veto_after_buy_fill_same_utc_day() -> None:
+    """Con buyNotionalDayMax bajo: tras un fill BUY, otro BUY el mismo día UTC ⇒ cupo."""
+    payload = _policy_payload(
+        enabled=True,
+        buyNotionalMax=80,
+        buyNotionalDayMax=100,
+    )
+    bars = {
+        "AAA": [
+            _bar("2026-06-01", close=100.0, open_=99.0),
+            _bar("2026-06-02", close=100.0, open_=100.0),
+            _bar("2026-06-03", close=101.0, open_=100.0),
+        ],
+        "BBB": [
+            _bar("2026-06-01", close=100.0, open_=99.0),
+            _bar("2026-06-02", close=100.0, open_=100.0),
+            _bar("2026-06-03", close=101.0, open_=100.0),
+        ],
+    }
+
+    class _SeqProvider:
+        def signals_for_day(
+            self,
+            day: str,
+            *,
+            bars_by_symbol: dict[str, list[Any]],
+            universe: tuple[str, ...],
+            next_day: str | None,
+        ) -> list[V2Signal]:
+            if day == "2026-06-01":
+                symbols: tuple[str, ...] = ("AAA",)
+            elif day == "2026-06-02":
+                symbols = ("BBB",)
+            else:
+                return []
+            return _FixtureSignalProvider(symbols=symbols).signals_for_day(
+                day,
+                bars_by_symbol=bars_by_symbol,
+                universe=universe,
+                next_day=next_day,
+            )
+
+    inputs = make_sim_run_inputs(
+        policy=payload,
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-03",
+        universe=("AAA", "BBB"),
+        code_version="cupo-test",
+        slippage_bps=0.0,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_SeqProvider(),
+        regime="BULL_TREND",
+        build_snapshot=_snap_with_sectors,
+    )
+    day0, day1 = art.daily_curve[0], art.daily_curve[1]
+    assert day0["approvedBuys"] == ["AAA"]
+    assert day1["fills"] and day1["fills"][0]["status"] == "filled"
+    assert day1["approvedBuys"] == []
+    assert PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED in day1["vetoReasonCodes"]
+    assert PORTFOLIO_BUY_BUDGET_UNMEASURED not in day1["vetoReasonCodes"]
+    assert day1.get("daySpent", 0) > 0
+
+
+def test_run_mode_a_without_cupos_no_unmeasured() -> None:
+    """Sin cupos día/semana el veto unmeasured de presupuesto no aparece."""
+    payload = _policy_payload(enabled=True)
+    assert "buyNotionalDayMax" not in payload
+    bars = {
+        "SIM": [
+            _bar("2026-06-01", close=100.0, open_=99.0),
+            _bar("2026-06-02", close=101.0, open_=100.0),
+        ]
+    }
+    inputs = make_sim_run_inputs(
+        policy=payload,
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-02",
+        universe=("SIM",),
+        code_version="no-cupo",
+        slippage_bps=0.0,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
+        regime="BULL_TREND",
+    )
+    for row in art.daily_curve:
+        assert PORTFOLIO_BUY_BUDGET_UNMEASURED not in row["vetoReasonCodes"]
+    assert art.daily_curve[0]["approvedBuys"] == ["SIM"]
+
+
+def test_run_mode_a_sell_on_stop_cross_and_hold_without() -> None:
+    """close(D) cruza stop ⇒ approvedSells + fill open(D+1); sin cruce ⇒ no SELL."""
+    payload = _policy_payload(enabled=True)
+
+    class _BuyOnce(_FixtureSignalProvider):
+        def signals_for_day(
+            self,
+            day: str,
+            *,
+            bars_by_symbol: dict[str, list[Any]],
+            universe: tuple[str, ...],
+            next_day: str | None,
+        ) -> list[V2Signal]:
+            if day != "2026-06-01":
+                return []
+            return super().signals_for_day(
+                day,
+                bars_by_symbol=bars_by_symbol,
+                universe=universe,
+                next_day=next_day,
+            )
+
+    # Stop ~ entry−1.5·ATR = 97 con atr=2; close 90 + low 89 dispara structural_stop.
+    stop_bars = {
+        "SIM": [
+            _bar("2026-06-01", close=100.0, open_=99.0),
+            _bar("2026-06-02", close=100.0, open_=100.0),
+            _bar("2026-06-03", close=90.0, open_=100.0, low=89.0, high=101.0),
+            _bar("2026-06-04", close=91.0, open_=90.0),
+        ]
+    }
+    stop_inputs = make_sim_run_inputs(
+        policy=payload,
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-04",
+        universe=("SIM",),
+        code_version="sell-stop",
+        slippage_bps=0.0,
+    )
+    stop_art = run_mode_a(
+        stop_inputs,
+        bars_by_symbol=stop_bars,
+        signal_provider=_BuyOnce(symbols=("SIM",)),
+        regime="BULL_TREND",
+    )
+    d2, d3 = stop_art.daily_curve[2], stop_art.daily_curve[3]
+    cash_before_sell = stop_art.daily_curve[2]["cash"]
+    qty_before = stop_art.daily_curve[2]["positions"]["SIM"]
+    assert d2["approvedSells"] == ["SIM"]
+    assert "structural_stop" in d2["exitReasonCodes"]
+    assert d3["fills"]
+    sell = d3["fills"][0]
+    assert sell["side"] == "SELL"
+    assert sell["status"] == "filled"
+    assert "SIM" not in d3["positions"]
+    assert d3["cash"] > cash_before_sell
+    assert sell["quantity"] == pytest.approx(qty_before)
+
+    # Hold: marcas cerca de entry, sin extremos que activen stop/T1.
+    hold_bars = {
+        "SIM": [
+            _bar("2026-06-01", close=100.0, open_=99.0),
+            _bar("2026-06-02", close=100.0, open_=100.0, low=99.5, high=100.5),
+            _bar("2026-06-03", close=100.2, open_=100.0, low=99.5, high=100.5),
+            _bar("2026-06-04", close=100.3, open_=100.2, low=99.5, high=100.5),
+        ]
+    }
+    hold_inputs = make_sim_run_inputs(
+        policy=payload,
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-04",
+        universe=("SIM",),
+        code_version="sell-hold",
+        slippage_bps=0.0,
+    )
+    hold_art = run_mode_a(
+        hold_inputs,
+        bars_by_symbol=hold_bars,
+        signal_provider=_BuyOnce(symbols=("SIM",)),
+        regime="BULL_TREND",
+    )
+    for row in hold_art.daily_curve[2:]:
+        assert row["approvedSells"] == []
+        assert not any(f.get("side") == "SELL" for f in row["fills"])
+    assert "SIM" in hold_art.daily_curve[-1]["positions"]
+
+
+def test_run_mode_a_pit_regime_differs_from_forced_bull() -> None:
+    """Sin override, historial corto ⇒ UNKNOWN / regime_invalid; con BULL hay BUY."""
+    bars = {
+        "SIM": [
+            _bar("2026-06-01", close=100.0, open_=99.0),
+            _bar("2026-06-02", close=101.0, open_=100.0),
+        ]
+    }
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-02",
+        universe=("SIM",),
+        code_version="regime-pit",
+        slippage_bps=0.0,
+    )
+    provider = _FixtureSignalProvider(symbols=("SIM",))
+    forced = run_mode_a(
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
+    )
+    pit = run_mode_a(inputs, bars_by_symbol=bars, signal_provider=provider)
+    assert forced.daily_curve[0]["regime"] == "BULL_TREND"
+    assert forced.daily_curve[0]["approvedBuys"] == ["SIM"]
+    assert pit.daily_curve[0]["regime"] != "BULL_TREND"
+    assert pit.daily_curve[0]["regime"] == "UNKNOWN"
+    assert pit.daily_curve[0]["approvedBuys"] == []
+    assert "regime_invalid" in pit.daily_curve[0]["vetoReasonCodes"]
+
+
+def test_run_mode_a_fill_skipped_insufficient_cash() -> None:
+    """Fill path: qty inasequible ⇒ skipped_insufficient_cash; cash/qty intactos."""
+    emitted = {"once": False}
+
+    def _oversized_plan(**_kwargs: Any) -> Any:
+        class _Plan:
+            def __init__(self, decisions: list[Any]) -> None:
+                self.decisions = decisions
+                self.journal_entries: list[Any] = []
+
+        if emitted["once"]:
+            return _Plan([])
+        emitted["once"] = True
+        trade_plan = SimpleNamespace(
+            quantity=50.0,
+            entry=100.0,
+            to_dict=lambda: {
+                "quantity": 50.0,
+                "entry": 100.0,
+                "structuralStop": 97.0,
+                "direction": "long",
+                "instrumentId": "SIM",
+                "status": "TRIGGERED",
+            },
+        )
+        decision = SimpleNamespace(
+            approved=True,
+            instrument_id="SIM",
+            reason_codes=(),
+            trade_plan=trade_plan,
+            allocation={"quantity": 50.0},
+        )
+        return _Plan([decision])
+
+    class _SilentProvider:
+        def signals_for_day(self, day: str, **_kwargs: Any) -> list[V2Signal]:
+            return []
+
+    bars = {
+        "SIM": [
+            _bar("2026-06-01", close=100.0, open_=99.0),
+            _bar("2026-06-02", close=100.0, open_=100.0),
+        ]
+    }
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-02",
+        universe=("SIM",),
+        code_version="cash-skip",
+        initial_capital=1_000.0,
+        slippage_bps=0.0,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_SilentProvider(),
+        regime="BULL_TREND",
+        plan_tick=_oversized_plan,
+    )
+    day1 = art.daily_curve[1]
+    assert day1["fills"]
+    assert day1["fills"][0]["status"] == "skipped_insufficient_cash"
+    assert day1["cash"] == pytest.approx(1_000.0)
+    assert day1["positions"] == {}
+
+
+def test_run_mode_a_truncates_when_max_trading_days_smaller() -> None:
+    bars = {
+        "SIM": [_bar(f"2026-06-{day:02d}") for day in range(1, 8)]
+    }
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-07",
+        universe=("SIM",),
+        code_version="trunc",
+        max_trading_days=3,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
+        regime="BULL_TREND",
+    )
+    assert art.truncated is True
+    assert art.requested_trading_days == 7
+    assert art.used_trading_days == 3
+    assert len(art.daily_curve) == 3
+    assert art.portfolio_feedback is None

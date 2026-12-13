@@ -1,5 +1,7 @@
 # Evidence pack — `v2.88.216-beta` / package `2.11.216-beta`
 
+> S1.1 follow-up (límites de paridad cerrados): evidence [`v2.88.217`](../v2.88.217/README.md) / package `2.11.217-beta`.
+
 ## Qué sella
 
 1. **Sim Walk S1 (Modo A):** `run_mode_a` — bucle headless, libro virtual,

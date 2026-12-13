@@ -1,8 +1,10 @@
-"""Simulador DÍA-D (Sim Walk) — S1: bucle Modo A + libro virtual + fill D+1.
+"""Simulador DÍA-D (Sim Walk) — S1/S1.1: bucle Modo A + libro virtual + fill D+1.
 
 S0 ancla el reloj ``as_of=D``, el hash de entradas y la etiqueta de honestidad.
 S1 añade ``run_mode_a``: decisión en ``close(D)`` con datos ``<= D``, fills en
 ``open(D+1)`` + slippage fijo, libro in-memory y ``daily_curve`` poblada.
+S1.1 cierra paridad: cupos ``buy_period_budget``, SELLs vía PositionManager,
+régimen PIT, reject cash fail-closed y honestidad de artefacto (schema v2).
 
 Ver ADR-056. Distinto del walker observacional ADR-055 (``dia_d_walk``).
 """
@@ -13,7 +15,7 @@ import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal, Protocol, runtime_checkable
 
@@ -49,7 +51,7 @@ __all__ = [
     "run_mode_a",
 ]
 
-SCHEMA_VERSION = "dia-d-sim-walk-v1"
+SCHEMA_VERSION = "dia-d-sim-walk-v2"
 
 DEFAULT_WINDOW_MONTHS = 12
 DEFAULT_MAX_TRADING_DAYS = 260
@@ -105,17 +107,22 @@ class SimRunInputs:
 
 @dataclass(frozen=True, slots=True)
 class SimRunArtifact:
-    """Artefacto de run (curva diaria poblada desde S1)."""
+    """Artefacto de run (curva diaria poblada desde S1; honestidad S1.1)."""
 
     schema_version: str
     inputs: SimRunInputs
     input_hash: str
     honesty_label: HonestyLabel
     daily_curve: tuple[Mapping[str, Any], ...] = field(default_factory=tuple)
+    truncated: bool = False
+    requested_trading_days: int | None = None
+    used_trading_days: int | None = None
+    portfolio_feedback: None = None
     notes: tuple[str, ...] = (
-        "S1 Modo A: bucle headless + libro virtual + fill open(D+1).",
+        "S1.1 Modo A: cupos + PositionManager SELL + régimen PIT + reject cash.",
         "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
         "Modo A = hindsight: estresa cupos/pesos/vetos; no mide calidad de selección.",
+        "portfolioFeedback=null intencional (feedback cerrado = S5 / Modo B).",
     )
 
 
@@ -142,19 +149,16 @@ class VirtualBook:
             if symbol in self.positions and self.positions[symbol] > 0:
                 self.marks[symbol] = float(price)
 
-    def apply_buy(self, symbol: str, quantity: float, price: float) -> None:
+    def apply_buy(self, symbol: str, quantity: float, price: float) -> bool:
+        """Aplica BUY completo. Fail-closed: si ``cost > cash`` no reduce qty ni muta."""
         qty = float(quantity)
         px = float(price)
         if qty <= 0 or px <= 0:
-            return
+            return False
         cost = qty * px
         if cost > self.cash + 1e-9:
-            # Fail-closed: no fill parcial silencioso; el bucle ya dimensionó vía motor.
-            affordable = self.cash / px if px > 0 else 0.0
-            if affordable <= 0:
-                return
-            qty = affordable
-            cost = qty * px
+            # Fail-closed: no fill parcial; el llamante registra skipped_insufficient_cash.
+            return False
         prev = float(self.positions.get(symbol, 0.0))
         prev_entry = float(self.entry_prices.get(symbol, px))
         new_qty = prev + qty
@@ -165,6 +169,7 @@ class VirtualBook:
         self.positions[symbol] = new_qty
         self.marks[symbol] = px
         self.cash -= cost
+        return True
 
     def apply_sell(self, symbol: str, quantity: float, price: float) -> None:
         qty = min(float(quantity), float(self.positions.get(symbol, 0.0)))
@@ -199,6 +204,8 @@ class PendingFill:
     fill_day: str
     decision_day: str
     decision_price: float
+    trade_plan: Mapping[str, Any] | None = None
+    exit_reason_codes: tuple[str, ...] = ()
 
 
 @runtime_checkable
@@ -343,9 +350,11 @@ def empty_artifact(inputs: SimRunInputs) -> SimRunArtifact:
         inputs=inputs,
         input_hash=digest,
         honesty_label=inputs.honesty_label(),
+        portfolio_feedback=None,
         notes=(
             "Contrato vacío: sin bucle diario; daily_curve vacío.",
             "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
+            "portfolioFeedback=null intencional (feedback cerrado = S5 / Modo B).",
         ),
     )
 
@@ -370,6 +379,32 @@ def bar_close(bar: Any) -> float | None:
     return value if value == value and value > 0 else None  # noqa: PLR0124
 
 
+def _bar_extreme(bar: Any, key: str) -> float | None:
+    raw = bar.get(key) if isinstance(bar, Mapping) else getattr(bar, key, None)
+    try:
+        value = float(raw)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    return value if value == value and value > 0 else None  # noqa: PLR0124
+
+
+def _collect_trading_days(
+    bars_by_symbol: Mapping[str, Sequence[Any]],
+    *,
+    t0: str,
+    t1: str,
+    universe: Sequence[str],
+) -> tuple[str, ...]:
+    """Unión ordenada de días bursátiles en ``[t0, t1]`` (sin tope)."""
+    days: set[str] = set()
+    for symbol in universe:
+        for bar in bars_by_symbol.get(symbol, ()) or ():
+            day = bar_day(bar)
+            if day and t0 <= day <= t1:
+                days.add(day)
+    return tuple(sorted(days))
+
+
 def trading_calendar(
     bars_by_symbol: Mapping[str, Sequence[Any]],
     *,
@@ -379,16 +414,27 @@ def trading_calendar(
     max_trading_days: int,
 ) -> tuple[str, ...]:
     """Unión ordenada de días bursátiles en ``[t0, t1]`` acotada a ``max_trading_days``."""
-    days: set[str] = set()
-    for symbol in universe:
-        for bar in bars_by_symbol.get(symbol, ()) or ():
-            day = bar_day(bar)
-            if day and t0 <= day <= t1:
-                days.add(day)
-    ordered = tuple(sorted(days))
+    ordered = _collect_trading_days(
+        bars_by_symbol, t0=t0, t1=t1, universe=universe
+    )
     if len(ordered) > int(max_trading_days):
         return ordered[: int(max_trading_days)]
     return ordered
+
+
+def _index_bars_by_day(
+    bars_by_symbol: Mapping[str, Sequence[Any]],
+) -> dict[str, dict[str, Any]]:
+    """Índice ``symbol → day → bar`` para lookup O(1) en el bucle."""
+    index: dict[str, dict[str, Any]] = {}
+    for symbol, bars in bars_by_symbol.items():
+        by_day: dict[str, Any] = {}
+        for bar in bars or ():
+            day = bar_day(bar)
+            if day:
+                by_day[day] = bar
+        index[str(symbol)] = by_day
+    return index
 
 
 def _slippage_price(side: Literal["BUY", "SELL"], open_px: float, slippage_bps: float) -> float:
@@ -398,21 +444,28 @@ def _slippage_price(side: Literal["BUY", "SELL"], open_px: float, slippage_bps: 
     return open_px * (1.0 - frac)
 
 
-def _bar_on_day(bars: Sequence[Any], day: str) -> Any | None:
-    for bar in bars:
+def _bar_on_day(
+    bars: Sequence[Any] | None,
+    day: str,
+    *,
+    index: Mapping[str, Any] | None = None,
+) -> Any | None:
+    if index is not None:
+        return index.get(day)
+    for bar in bars or ():
         if bar_day(bar) == day:
             return bar
     return None
 
 
 def _close_marks(
-    bars_by_symbol: Mapping[str, Sequence[Any]],
+    bars_index: Mapping[str, Mapping[str, Any]],
     day: str,
     symbols: Sequence[str],
 ) -> dict[str, float]:
     marks: dict[str, float] = {}
     for symbol in symbols:
-        bar = _bar_on_day(bars_by_symbol.get(symbol, ()), day)
+        bar = bars_index.get(symbol, {}).get(day)
         if bar is None:
             continue
         close = bar_close(bar)
@@ -440,6 +493,73 @@ def _quantity_from_decision(decision: Any) -> float:
     return 0.0
 
 
+def _trade_plan_dict(decision: Any) -> dict[str, Any] | None:
+    plan = getattr(decision, "trade_plan", None)
+    if plan is None:
+        return None
+    to_dict = getattr(plan, "to_dict", None)
+    if callable(to_dict):
+        raw = to_dict()
+        return dict(raw) if isinstance(raw, Mapping) else None
+    if isinstance(plan, Mapping):
+        return dict(plan)
+    return None
+
+
+def _utc_day_start(day: str) -> datetime:
+    y, m, d = (int(part) for part in day.split("-", 2))
+    return datetime(y, m, d, tzinfo=UTC)
+
+
+def _utc_day_end(day: str) -> datetime:
+    y, m, d = (int(part) for part in day.split("-", 2))
+    return datetime(y, m, d, 23, 59, 59, tzinfo=UTC)
+
+
+def _reserved_buy_notional(pending: Sequence[PendingFill]) -> float:
+    total = 0.0
+    for order in pending:
+        if order.side != "BUY":
+            continue
+        qty = float(order.quantity)
+        px = float(order.decision_price)
+        if qty > 0 and px > 0:
+            total += qty * px
+    return total
+
+
+def _compute_pit_regimes(
+    pit_bars: Mapping[str, Sequence[Any]],
+) -> tuple[str, dict[str, str]]:
+    """Clasifica régimen por símbolo (PIT) y agrega al eje operativo."""
+    from bolsa_analytics.cognitive.market_regime_gate import map_trial_regime  # noqa: PLC0415
+    from bolsa_application.auto_v2_entry import aggregate_trial_regime  # noqa: PLC0415
+    from bolsa_application.discovery_market_regime import classify_market_regime  # noqa: PLC0415
+
+    trial_by_symbol = {
+        str(symbol): classify_market_regime(list(bars or []))
+        for symbol, bars in pit_bars.items()
+    }
+    trial_agg = aggregate_trial_regime(trial_by_symbol.values())
+    return map_trial_regime(trial_agg), trial_by_symbol
+
+
+def _stops_from_positions(positions_state: Mapping[str, Any]) -> dict[str, float]:
+    stops: dict[str, float] = {}
+    for symbol, pos in positions_state.items():
+        stop = getattr(pos, "current_stop", None)
+        remaining = float(getattr(pos, "remaining_quantity", 0.0) or 0.0)
+        if stop is None or remaining <= 0:
+            continue
+        try:
+            value = float(stop)
+        except (TypeError, ValueError):
+            continue
+        if value == value and value > 0:  # noqa: PLR0124
+            stops[str(symbol)] = value
+    return stops
+
+
 def run_mode_a(
     inputs: SimRunInputs,
     *,
@@ -447,7 +567,7 @@ def run_mode_a(
     signal_provider: SimSignalProvider,
     account_id: str = "sim-walk",
     tunables: Any | None = None,
-    regime: str = "BULL_TREND",
+    regime: str | None = None,
     plan_tick: Callable[..., Any] | None = None,
     build_snapshot: Callable[..., Any] | None = None,
 ) -> SimRunArtifact:
@@ -455,24 +575,45 @@ def run_mode_a(
 
     Aislamiento: no escribe stores operativos ni política activa. El motor se
     invoca vía ``plan_v2_tick`` / ``build_worker_snapshot`` (inyectables para tests).
+
+    ``regime`` opcional: override de test. Si es ``None``, se clasifica PIT cada día
+    (``classify_market_regime`` → ``aggregate_trial_regime`` → ``map_trial_regime``).
+    Con override no se pasa ``regime_by_symbol`` (el agregado aplica a todas las entradas).
     """
     validate_sim_run_inputs(inputs)
     if inputs.mode != "A":
         raise ValueError("run_mode_a: only mode A is supported in S1 (use Mode B in S5)")
 
+    from bolsa_analytics.cognitive.position_state import (  # noqa: PLC0415
+        apply_position_current_stop,
+        apply_position_reduce,
+        build_position_state_from_fill,
+    )
     from bolsa_application.auto_v2_entry import (  # noqa: PLC0415
         V2Tunables,
         build_worker_snapshot,
+        plan_v2_position_outcome,
         plan_v2_tick,
+        position_manager_package,
+        position_manager_stop_update,
     )
     from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
         policy_from_dict,
         risk_budget_pct_for_snapshot,
     )
+    from bolsa_application.portfolio_buy_period_budget import (  # noqa: PLC0415
+        BuyFillNotional,
+        build_buy_period_budget_snapshot,
+        period_caps_active,
+    )
+    from bolsa_application.position_manager import PositionManagerSkip  # noqa: PLC0415
 
     plan_fn = plan_tick or plan_v2_tick
     snap_fn = build_snapshot or build_worker_snapshot
     effective_tunables = tunables if tunables is not None else V2Tunables(top_n=5, min_edge=0.1)
+    regime_override = str(regime).strip() if regime is not None else None
+    if regime_override == "":
+        regime_override = None
 
     normalized = replace(
         inputs,
@@ -480,21 +621,33 @@ def run_mode_a(
         code_version=inputs.code_version or resolve_code_version(),
     )
     policy = policy_from_dict(account_id, dict(normalized.policy))
-    calendar = trading_calendar(
+    caps_on = period_caps_active(policy)
+
+    full_calendar = _collect_trading_days(
         bars_by_symbol,
         t0=normalized.t0,
         t1=normalized.t1,
         universe=normalized.universe,
-        max_trading_days=normalized.max_trading_days,
     )
+    requested_days = len(full_calendar)
+    truncated = requested_days > int(normalized.max_trading_days)
+    calendar = (
+        full_calendar[: int(normalized.max_trading_days)]
+        if truncated
+        else full_calendar
+    )
+    bars_index = _index_bars_by_day(bars_by_symbol)
 
     book = VirtualBook(cash=float(normalized.initial_capital))
     pending: list[PendingFill] = []
+    positions_state: dict[str, Any] = {}
+    buy_fill_ledger: list[Any] = []
     curve: list[dict[str, Any]] = []
 
     for index, day in enumerate(calendar):
         next_day = calendar[index + 1] if index + 1 < len(calendar) else None
         clock = SimClock.from_day(day)
+        as_of_iso = f"{day}T23:59:59Z"
 
         # (a) Fills programados para open(D).
         fills_today: list[dict[str, Any]] = []
@@ -503,7 +656,11 @@ def run_mode_a(
             if order.fill_day != day:
                 still_pending.append(order)
                 continue
-            bar = _bar_on_day(bars_by_symbol.get(order.symbol, ()), day)
+            bar = _bar_on_day(
+                None,
+                day,
+                index=bars_index.get(order.symbol),
+            )
             open_px = bar_open(bar) if bar is not None else None
             if open_px is None:
                 # Sin open medible: no fill (fail-closed); se descarta el pending.
@@ -519,9 +676,61 @@ def run_mode_a(
             fill_px = _slippage_price(order.side, open_px, normalized.slippage_bps)
             cash_before = book.cash
             if order.side == "BUY":
-                book.apply_buy(order.symbol, order.quantity, fill_px)
+                filled = book.apply_buy(order.symbol, order.quantity, fill_px)
+                if not filled:
+                    fills_today.append(
+                        {
+                            "symbol": order.symbol,
+                            "side": order.side,
+                            "quantity": order.quantity,
+                            "open": open_px,
+                            "fillPrice": fill_px,
+                            "decisionDay": order.decision_day,
+                            "decisionPrice": order.decision_price,
+                            "status": "skipped_insufficient_cash",
+                        }
+                    )
+                    continue
+                buy_fill_ledger.append(
+                    BuyFillNotional(
+                        side="buy",
+                        quantity=float(order.quantity),
+                        price=float(fill_px),
+                        created_at=_utc_day_start(day),
+                    )
+                )
+                born = build_position_state_from_fill(
+                    dict(order.trade_plan) if order.trade_plan else None,
+                    fill_price=fill_px,
+                    fill_quantity=float(order.quantity),
+                    filled_at=f"{day}T00:00:00Z",
+                )
+                if born is not None:
+                    positions_state[order.symbol] = born
             else:
                 book.apply_sell(order.symbol, order.quantity, fill_px)
+                pos = positions_state.get(order.symbol)
+                if pos is not None:
+                    reduced = apply_position_reduce(
+                        pos,
+                        float(order.quantity),
+                        exit_price=fill_px,
+                        at=f"{day}T00:00:00Z",
+                        reason=(
+                            order.exit_reason_codes[0]
+                            if order.exit_reason_codes
+                            else "sim_walk_sell"
+                        ),
+                    )
+                    if (
+                        reduced is None
+                        or getattr(reduced, "status", None) == "CLOSED"
+                        or float(getattr(reduced, "remaining_quantity", 0.0) or 0.0)
+                        <= 1e-12
+                    ):
+                        positions_state.pop(order.symbol, None)
+                    else:
+                        positions_state[order.symbol] = reduced
             fills_today.append(
                 {
                     "symbol": order.symbol,
@@ -533,23 +742,93 @@ def run_mode_a(
                     "decisionPrice": order.decision_price,
                     "cashDelta": book.cash - cash_before,
                     "status": "filled",
+                    "exitReasonCodes": list(order.exit_reason_codes),
                 }
             )
         pending = still_pending
 
-        # Marks a close(D) para el snapshot / curva.
+        # Marks a close(D) para el snapshot / curva / PositionManager.
         marks = _close_marks(
-            bars_by_symbol,
+            bars_index,
             day,
-            list({*normalized.universe, *book.positions.keys()}),
+            list({*normalized.universe, *book.positions.keys(), *positions_state.keys()}),
         )
         book.mark_to_market(marks)
 
-        # (b–d) Señales PIT + plan_v2_tick.
+        # Señales PIT + régimen (antes del tick de entrada).
         pit_bars: dict[str, list[Any]] = {
             symbol: bars_as_of(bars_by_symbol.get(symbol, ()), clock)
             for symbol in normalized.universe
         }
+        if regime_override is not None:
+            day_regime = regime_override
+            day_regime_by_symbol: dict[str, str] | None = None
+        else:
+            day_regime, day_regime_by_symbol = _compute_pit_regimes(pit_bars)
+
+        # PositionManager: AFTER marks, BEFORE entry tick.
+        approved_sells: list[str] = []
+        exit_reason_codes: list[str] = []
+        pending_sell_symbols = {
+            order.symbol for order in pending if order.side == "SELL"
+        }
+        for symbol, pos in list(positions_state.items()):
+            remaining = float(getattr(pos, "remaining_quantity", 0.0) or 0.0)
+            if remaining <= 0 or getattr(pos, "status", None) == "CLOSED":
+                positions_state.pop(symbol, None)
+                continue
+            mark = marks.get(symbol)
+            if mark is None:
+                continue
+            bar = bars_index.get(symbol, {}).get(day)
+            outcome = plan_v2_position_outcome(
+                pos,
+                mark_price=float(mark),
+                regime=day_regime,
+                now=as_of_iso,
+                at=as_of_iso,
+                bar_low=_bar_extreme(bar, "low") if bar is not None else None,
+                bar_high=_bar_extreme(bar, "high") if bar is not None else None,
+            )
+            if outcome is None or isinstance(outcome, PositionManagerSkip):
+                continue
+            new_stop = position_manager_stop_update(outcome)
+            if new_stop is not None:
+                updated = apply_position_current_stop(
+                    positions_state.get(symbol, pos),
+                    new_stop,
+                    at=as_of_iso,
+                    origin="trail",
+                )
+                if updated is not None:
+                    positions_state[symbol] = updated
+            pkg = position_manager_package(outcome)
+            if pkg is None or next_day is None:
+                continue
+            if symbol in pending_sell_symbols:
+                continue
+            qty = float(getattr(pkg, "quantity", 0.0) or 0.0)
+            if qty <= 0:
+                continue
+            reasons = tuple(
+                str(code) for code in (getattr(outcome, "exit_reasons", ()) or ())
+            )
+            pending.append(
+                PendingFill(
+                    symbol=symbol,
+                    side="SELL",
+                    quantity=qty,
+                    fill_day=next_day,
+                    decision_day=day,
+                    decision_price=float(mark),
+                    exit_reason_codes=reasons,
+                )
+            )
+            pending_sell_symbols.add(symbol)
+            approved_sells.append(symbol)
+            exit_reason_codes.extend(reasons)
+
+        # (b–d) Señales PIT + plan_v2_tick (entradas) con cupos.
         signals = list(
             signal_provider.signals_for_day(
                 day,
@@ -560,6 +839,13 @@ def run_mode_a(
         )
         open_pos, entries, mark_dict = book.snapshot_dicts()
         risk_pct = risk_budget_pct_for_snapshot(6.0, policy)
+        buy_period_budget = None
+        if caps_on:
+            buy_period_budget = build_buy_period_budget_snapshot(
+                buy_fill_ledger,
+                as_of=_utc_day_end(day),
+                reserved_buy_notional=_reserved_buy_notional(pending),
+            )
         snapshot = snap_fn(
             account_id=account_id,
             equity=book.equity(),
@@ -567,19 +853,24 @@ def run_mode_a(
             open_positions=open_pos,
             entry_prices=entries,
             marks=mark_dict,
-            regime=regime,
+            stops=_stops_from_positions(positions_state),
+            regime=day_regime,
             risk_budget_pct=risk_pct,
         )
-        plan = plan_fn(
-            snapshot=snapshot,
-            signals=signals,
-            regime=regime,
-            as_of=f"{day}T23:59:59Z",
-            actor="sim-walk-mode-a",
-            portfolio_policy=policy,
-            portfolio_feedback=None,
-            tunables=effective_tunables,
-        )
+        plan_kwargs: dict[str, Any] = {
+            "snapshot": snapshot,
+            "signals": signals,
+            "regime": day_regime,
+            "as_of": as_of_iso,
+            "actor": "sim-walk-mode-a",
+            "portfolio_policy": policy,
+            "portfolio_feedback": None,
+            "tunables": effective_tunables,
+            "buy_period_budget": buy_period_budget,
+        }
+        if day_regime_by_symbol is not None:
+            plan_kwargs["regime_by_symbol"] = day_regime_by_symbol
+        plan = plan_fn(**plan_kwargs)
 
         approved_symbols: list[str] = []
         veto_codes: list[str] = []
@@ -616,6 +907,7 @@ def run_mode_a(
                     fill_day=next_day,
                     decision_day=day,
                     decision_price=decision_price,
+                    trade_plan=_trade_plan_dict(decision),
                 )
             )
             queued.append(
@@ -629,20 +921,25 @@ def run_mode_a(
                 }
             )
 
-        curve.append(
-            {
-                "day": day,
-                "cash": round(book.cash, 6),
-                "equity": round(book.equity(), 6),
-                "positions": {k: round(v, 6) for k, v in book.positions.items()},
-                "marks": {k: round(v, 6) for k, v in book.marks.items()},
-                "fills": fills_today,
-                "approvedBuys": list(approved_symbols),
-                "queuedFills": queued,
-                "vetoReasonCodes": sorted(set(veto_codes)),
-                "decisions": len(getattr(plan, "decisions", ()) or ()),
-            }
-        )
+        row: dict[str, Any] = {
+            "day": day,
+            "cash": round(book.cash, 6),
+            "equity": round(book.equity(), 6),
+            "positions": {k: round(v, 6) for k, v in book.positions.items()},
+            "marks": {k: round(v, 6) for k, v in book.marks.items()},
+            "fills": fills_today,
+            "approvedBuys": list(approved_symbols),
+            "approvedSells": list(approved_sells),
+            "exitReasonCodes": sorted(set(exit_reason_codes)),
+            "queuedFills": queued,
+            "vetoReasonCodes": sorted(set(veto_codes)),
+            "decisions": len(getattr(plan, "decisions", ()) or ()),
+            "regime": day_regime,
+        }
+        if caps_on and buy_period_budget is not None:
+            row["daySpent"] = float(getattr(buy_period_budget, "day_spent", 0.0) or 0.0)
+            row["weekSpent"] = float(getattr(buy_period_budget, "week_spent", 0.0) or 0.0)
+        curve.append(row)
 
     digest = input_hash(normalized)
     return SimRunArtifact(
@@ -651,4 +948,8 @@ def run_mode_a(
         input_hash=digest,
         honesty_label="hindsight",
         daily_curve=tuple(curve),
+        truncated=truncated,
+        requested_trading_days=requested_days,
+        used_trading_days=len(calendar),
+        portfolio_feedback=None,
     )
