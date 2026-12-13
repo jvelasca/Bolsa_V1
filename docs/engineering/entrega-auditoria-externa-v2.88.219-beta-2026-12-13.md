@@ -116,6 +116,6 @@ Devuelve: PASS / PASS con observaciones / FAIL, con hallazgos priorizados.
 | Paso | Valor |
 | --- | --- |
 | Tag anotado | `v2.88.219-beta` |
-| Commit | _(rellenar tras push)_ |
+| Commit | `cd303f25` |
 | GitHub Release | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.219-beta |
 | Release tag CI | _(citar run `certify` cuando GREEN)_ |
