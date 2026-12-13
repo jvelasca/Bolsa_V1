@@ -4,7 +4,7 @@
 > **Naturaleza:** Sim Walk **pre-S3** (deuda 219 puntos 3+6) + **S3** API async (ADR-056).
 > **Para quién:** auditor externo desde GitHub sin historia de chat.
 > **Base previa auditada:** tip `2.11.222-beta` / commit `4335126e` (PASS higiene CI; sin API S3).
-> **Tip del tag:** `13321d58` (`chore(window)`); funcional `8ce556d3`.
+> **Tip del tag:** `54174bfa` (docs + window); funcional `8ce556d3`; window `13321d58`.
 
 ---
 
@@ -128,7 +128,7 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 
 | Campo | Valor |
 | --- | --- |
-| Tip commit | `13321d58` (window); funcional `8ce556d3` |
-| Tag `v2.88.223-beta` | tip del tag = `git rev-list -n1 v2.88.223-beta` |
-| Release tag CI | _(citar run `certify` cuando GREEN)_ |
+| Tip commit | `54174bfa` (= tip del tag); funcional `8ce556d3`; window `13321d58` |
+| Tag `v2.88.223-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.223-beta |
+| Release tag CI | [49107960202](https://github.com/jvelasca/Bolsa_V1/actions/runs/49107960202) _(en curso)_ |
 | Resultado | _(pendiente CI)_ |
