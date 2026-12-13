@@ -11,26 +11,48 @@ import asyncio
 import logging
 import queue
 import threading
+import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-
-from bolsa_application.dia_d_sim_runs import execute_sim_walk_pack
+from bolsa_application.dia_d_sim_runs import (
+    BARS_SOURCE_CLIENT,
+    BARS_SOURCE_POSTGRES,
+    execute_sim_walk_pack,
+)
 from bolsa_domain.entities.dia_d_sim_run import DiaDSimRun
 from bolsa_infrastructure.config import get_settings
 from bolsa_infrastructure.database.repositories.dia_d_sim_run_repository import (
     SqlAlchemyDiaDSimRunRepository,
 )
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 __all__ = [
+    "lease_heartbeat_interval_seconds",
     "process_next_dia_d_sim_run",
     "run_dia_d_sim_run",
     "start_dia_d_sim_run_worker",
 ]
 
 logger = logging.getLogger(__name__)
+
+_MIN_LEASE_HEARTBEAT_SECONDS = 15.0
+_LEASE_DIVISOR = 4.0
+
+
+def lease_heartbeat_interval_seconds(
+    *,
+    stale_after_seconds: float | None = None,
+) -> float:
+    """Cadencia del latido: al menos 15s, como máximo 30s, acotada por stale/4."""
+    settings = get_settings()
+    stale = (
+        float(stale_after_seconds)
+        if stale_after_seconds is not None
+        else float(settings.dia_d_sim_run_stale_seconds)
+    )
+    return max(_MIN_LEASE_HEARTBEAT_SECONDS, min(30.0, stale / _LEASE_DIVISOR))
 
 
 async def _resolve_pack(
@@ -57,6 +79,7 @@ async def _resolve_pack(
         pack["policy"] = dict(row.payload or {})
 
     if isinstance(pack.get("barsBySymbol"), dict) and pack["barsBySymbol"]:
+        pack["barsSource"] = str(pack.get("barsSource") or BARS_SOURCE_CLIENT)
         return pack
 
     from bolsa_infrastructure.database.models.tables import (  # noqa: PLC0415
@@ -110,6 +133,7 @@ async def _resolve_pack(
             }
         )
     pack["barsBySymbol"] = bars_by_symbol
+    pack["barsSource"] = BARS_SOURCE_POSTGRES
 
     sector_rows = (
         await session.execute(
@@ -130,14 +154,12 @@ async def run_dia_d_sim_run(
     run: DiaDSimRun,
     session_factory: async_sessionmaker[AsyncSession],
 ) -> dict[str, Any]:
-    async with session_factory() as session:
-        pack = await _resolve_pack(run, session)
-        await session.commit()
-
     cancel_event = threading.Event()
     progress_q: queue.Queue[dict[str, Any]] = queue.Queue()
+    hb_interval = lease_heartbeat_interval_seconds()
 
     async def _watch_cancel_and_progress() -> None:
+        last_hb = time.monotonic()
         while True:
             async with session_factory() as session:
                 repo = SqlAlchemyDiaDSimRunRepository(session)
@@ -157,8 +179,14 @@ async def run_dia_d_sim_run(
                             "cancelRequested": cancel_event.is_set(),
                         },
                     )
-                if drained or cancel_event.is_set():
+                now_m = time.monotonic()
+                need_hb = (now_m - last_hb) >= hb_interval
+                if need_hb and not drained:
+                    await repo.touch_heartbeat(run.id)
+                if drained or cancel_event.is_set() or need_hb:
                     await session.commit()
+                    if need_hb:
+                        last_hb = now_m
             await asyncio.sleep(0.5)
 
     watcher = asyncio.create_task(_watch_cancel_and_progress())
@@ -171,6 +199,11 @@ async def run_dia_d_sim_run(
                     "schemaVersion": None,
                     "notes": ["cancelled_before_start"],
                 }
+
+        # Latido activo durante resolve OHLCV (puede superar un día de sim).
+        async with session_factory() as session:
+            pack = await _resolve_pack(run, session)
+            await session.commit()
 
         result = await asyncio.to_thread(
             execute_sim_walk_pack,
@@ -205,11 +238,18 @@ async def process_next_dia_d_sim_run(
     session_factory: async_sessionmaker[AsyncSession],
 ) -> bool:
     settings = get_settings()
+    stale = int(settings.dia_d_sim_run_stale_seconds)
+    attempts = int(settings.dia_d_sim_run_max_attempts)
     async with session_factory() as session:
         repo = SqlAlchemyDiaDSimRunRepository(session)
+        # Antes de reclamar: cerrar abandonados que agotaron el tope (libera índice activo).
+        await repo.fail_exhausted(
+            max_attempts=attempts,
+            stale_after_seconds=stale,
+        )
         claimed = await repo.claim_next(
-            stale_after_seconds=int(settings.dia_d_sim_run_stale_seconds),
-            max_attempts=int(settings.dia_d_sim_run_max_attempts),
+            stale_after_seconds=stale,
+            max_attempts=attempts,
         )
         await session.commit()
     if claimed is None:
@@ -220,7 +260,7 @@ async def process_next_dia_d_sim_run(
         result = await run_dia_d_sim_run(claimed, session_factory)
         async with session_factory() as session:
             repo = SqlAlchemyDiaDSimRunRepository(session)
-            if result.get("aborted") or await repo.is_cancel_requested(claimed.id):
+            if result.get("aborted"):
                 await repo.mark_cancelled(claimed.id, result=result)
             else:
                 await repo.complete(

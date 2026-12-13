@@ -4,6 +4,15 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.227-beta] — **Sim Walk S3 harden: exhausted / lease / caps / aborted**
+
+**Naturaleza:** cierra obs. 1–4 del veredicto PASS de `v2.88.226-beta` antes de
+activar el worker: `fail_exhausted` (libera índice activo), latido de lease
+periódico (`touch_heartbeat`), topes del POST + `barsSource`
+(`client_supplied` | `postgres:ohlcv_bars`), y status final por `aborted`.
+Sin migración (head `074`). Worker sigue OFF. Bump `2.11.226-beta` →
+`2.11.227-beta`.
+
 ## [2.11.226-beta] — **CI corrector: censo scheduler Sim Walk**
 
 **Naturaleza:** cierra el `python` rojo de `v2.88.225-beta` — el censo

@@ -5,10 +5,6 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import and_, desc, or_, select
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from bolsa_application.dia_d_sim_runs import EnqueueSimRunOutcome
 from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_ACTIVE_STATUSES,
@@ -19,6 +15,10 @@ from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_STATUS_RUNNING,
     DiaDSimRun,
 )
+from sqlalchemy import and_, desc, or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from bolsa_infrastructure.database.models import DiaDSimRunRow
 from bolsa_infrastructure.ids import new_id
 
@@ -180,6 +180,50 @@ class SqlAlchemyDiaDSimRunRepository:
         await self._session.flush()
         return self._map(row)
 
+    async def fail_exhausted(
+        self,
+        *,
+        max_attempts: int = 5,
+        stale_after_seconds: int = 1800,
+        now: datetime | None = None,
+    ) -> int:
+        """Cierra runs abandonados que agotaron ``max_attempts``.
+
+        Solo toca ``queued`` o ``running`` con latido obsoleto: un ``running`` con
+        latido vivo sigue trabajando y no se interrumpe. Libera el índice único
+        parcial de run activo por cuenta.
+        """
+        limit = max(1, int(max_attempts))
+        moment = now or datetime.now(UTC)
+        stale_before = moment - timedelta(seconds=max(60, int(stale_after_seconds)))
+        stmt = (
+            select(DiaDSimRunRow)
+            .where(
+                DiaDSimRunRow.attempt >= limit,
+                or_(
+                    DiaDSimRunRow.status == SIM_RUN_STATUS_QUEUED,
+                    and_(
+                        DiaDSimRunRow.status == SIM_RUN_STATUS_RUNNING,
+                        or_(
+                            DiaDSimRunRow.heartbeat_at.is_(None),
+                            DiaDSimRunRow.heartbeat_at < stale_before,
+                        ),
+                    ),
+                ),
+            )
+            .order_by(DiaDSimRunRow.created_at)
+            .with_for_update(skip_locked=True)
+        )
+        rows = (await self._session.execute(stmt)).scalars().all()
+        for row in rows:
+            row.status = SIM_RUN_STATUS_FAILED
+            row.error = f"max_attempts_exceeded:{int(row.attempt or 0)}"[:2000]
+            row.finished_at = moment
+            row.heartbeat_at = moment
+        if rows:
+            await self._session.flush()
+        return len(rows)
+
     async def set_progress(
         self,
         run_id: str,
@@ -198,6 +242,18 @@ class SqlAlchemyDiaDSimRunRepository:
         ):
             merged["cancelRequested"] = True
         row.progress = merged
+        row.heartbeat_at = now or datetime.now(UTC)
+        await self._session.flush()
+
+    async def touch_heartbeat(
+        self, run_id: str, *, now: datetime | None = None
+    ) -> None:
+        """Renueva el lease sin mutar ``progress`` (días lentos / resolve OHLCV)."""
+        row = await self._row(run_id)
+        if row is None:
+            return
+        if row.status != SIM_RUN_STATUS_RUNNING:
+            return
         row.heartbeat_at = now or datetime.now(UTC)
         await self._session.flush()
 
@@ -220,15 +276,9 @@ class SqlAlchemyDiaDSimRunRepository:
         if row is None:
             return
         moment = now or datetime.now(UTC)
-        # If cancel won the race, keep cancelled.
-        if row.progress and (
-            row.progress.get("cancelRequested") or row.progress.get("cancel_requested")
-        ):
-            aborted = bool((result or {}).get("aborted"))
-            if aborted or row.status == SIM_RUN_STATUS_RUNNING:
-                row.status = SIM_RUN_STATUS_CANCELLED
-            else:
-                row.status = SIM_RUN_STATUS_COMPLETED
+        # Estado final por aborted (no por cancelRequested suelto).
+        if bool((result or {}).get("aborted")):
+            row.status = SIM_RUN_STATUS_CANCELLED
         else:
             row.status = SIM_RUN_STATUS_COMPLETED
         row.result = dict(result or {})

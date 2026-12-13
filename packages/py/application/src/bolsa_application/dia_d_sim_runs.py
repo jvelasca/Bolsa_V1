@@ -6,10 +6,17 @@ expone ``execute_sim_walk_pack`` (pack hermético → artefacto) para tests y wo
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any, Protocol
+
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_QUEUED,
+    SIM_RUN_STATUS_RUNNING,
+    DiaDSimRun,
+)
 
 from bolsa_application.dia_d_sim_signal_provider import (
     FrozenExecutableBinding,
@@ -20,13 +27,13 @@ from bolsa_application.dia_d_sim_walk import (
     make_sim_run_inputs,
     run_mode_a,
 )
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_QUEUED,
-    SIM_RUN_STATUS_RUNNING,
-    DiaDSimRun,
-)
 
 __all__ = [
+    "BARS_SOURCE_CLIENT",
+    "BARS_SOURCE_POSTGRES",
+    "MAX_BARS_PER_SYMBOL",
+    "MAX_CLIENT_PACK_BYTES",
+    "MAX_UNIVERSE_SYMBOLS",
     "CancelDiaDSimRun",
     "DiaDSimRunRepository",
     "EnqueueDiaDSimRun",
@@ -37,6 +44,12 @@ __all__ = [
     "execute_sim_walk_pack",
     "normalize_sim_run_payload",
 ]
+
+BARS_SOURCE_CLIENT = "client_supplied"
+BARS_SOURCE_POSTGRES = "postgres:ohlcv_bars"
+MAX_UNIVERSE_SYMBOLS = 64
+MAX_BARS_PER_SYMBOL = 800
+MAX_CLIENT_PACK_BYTES = 2_000_000
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +99,10 @@ def normalize_sim_run_payload(raw: Mapping[str, Any] | None) -> dict[str, Any]:
         universe = [str(s).strip().upper() for s in universe_raw if str(s).strip()]
     if not universe:
         raise ValueError("universe obligatorio (al menos un símbolo)")
+    if len(universe) > MAX_UNIVERSE_SYMBOLS:
+        raise ValueError(
+            f"universe supera el tope de {MAX_UNIVERSE_SYMBOLS} símbolos"
+        )
 
     policy = data.get("policy")
     saved_id = str(data.get("savedPolicyId") or data.get("saved_policy_id") or "").strip()
@@ -119,12 +136,74 @@ def normalize_sim_run_payload(raw: Mapping[str, Any] | None) -> dict[str, Any]:
         out["savedPolicyId"] = saved_id
     if isinstance(policy, Mapping):
         out["policy"] = dict(policy)
+    universe_set = {str(s).strip().upper() for s in universe}
     executables = data.get("executables") or data.get("executablesBySymbol")
     if isinstance(executables, Mapping) and executables:
-        out["executables"] = dict(executables)
+        exec_map = {
+            str(k).strip().upper(): v
+            for k, v in executables.items()
+            if str(k).strip()
+        }
+        if len(exec_map) > MAX_UNIVERSE_SYMBOLS:
+            raise ValueError(
+                f"executables supera el tope de {MAX_UNIVERSE_SYMBOLS} símbolos"
+            )
+        extra_exec = sorted(sym for sym in exec_map if sym not in universe_set)
+        if extra_exec:
+            raise ValueError(
+                "executables contiene símbolos fuera de universe: "
+                + ",".join(extra_exec[:8])
+            )
+        out["executables"] = exec_map
     bars = data.get("barsBySymbol") or data.get("bars_by_symbol")
     if isinstance(bars, Mapping) and bars:
-        out["barsBySymbol"] = dict(bars)
+        bars_map: dict[str, Any] = {
+            str(k).strip().upper(): v for k, v in bars.items() if str(k).strip()
+        }
+        if len(bars_map) > MAX_UNIVERSE_SYMBOLS:
+            raise ValueError(
+                f"barsBySymbol supera el tope de {MAX_UNIVERSE_SYMBOLS} símbolos"
+            )
+        extra_bars = sorted(sym for sym in bars_map if sym not in universe_set)
+        if extra_bars:
+            raise ValueError(
+                "barsBySymbol contiene símbolos fuera de universe: "
+                + ",".join(extra_bars[:8])
+            )
+        incoming_src = str(data.get("barsSource") or "").strip()
+        bars_source = incoming_src or BARS_SOURCE_CLIENT
+        for sym, rows in bars_map.items():
+            if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
+                raise ValueError(f"barsBySymbol[{sym}] debe ser una lista de barras")
+            # Topes de volumen solo para packs del cliente (el worker puede cargar más).
+            if (
+                bars_source != BARS_SOURCE_POSTGRES
+                and len(rows) > MAX_BARS_PER_SYMBOL
+            ):
+                raise ValueError(
+                    f"barsBySymbol[{sym}] supera el tope de "
+                    f"{MAX_BARS_PER_SYMBOL} barras"
+                )
+        out["barsBySymbol"] = bars_map
+        out["barsSource"] = bars_source
+    client_blob = {
+        "barsBySymbol": out.get("barsBySymbol") or {},
+        "executables": out.get("executables") or {},
+    }
+    if (
+        out.get("barsSource") != BARS_SOURCE_POSTGRES
+        and (client_blob["barsBySymbol"] or client_blob["executables"])
+    ):
+        encoded = json.dumps(client_blob, separators=(",", ":"), default=str).encode(
+            "utf-8"
+        )
+        if len(encoded) > MAX_CLIENT_PACK_BYTES:
+            raise ValueError(
+                f"barsBySymbol+executables supera el tope de "
+                f"{MAX_CLIENT_PACK_BYTES} bytes"
+            )
+    elif str(data.get("barsSource") or "").strip() and "barsSource" not in out:
+        out["barsSource"] = str(data.get("barsSource")).strip()
     sectors = data.get("sectors") or data.get("sectorBySymbol")
     if isinstance(sectors, Mapping) and sectors:
         out["sectors"] = {str(k): str(v) for k, v in sectors.items() if v}
@@ -134,10 +213,12 @@ def normalize_sim_run_payload(raw: Mapping[str, Any] | None) -> dict[str, Any]:
     return out
 
 
-def artifact_to_result_dict(artifact: Any) -> dict[str, Any]:
+def artifact_to_result_dict(
+    artifact: Any, *, bars_source: str | None = None
+) -> dict[str, Any]:
     """Serializa ``SimRunArtifact`` para ``result`` JSONB."""
     inputs = artifact.inputs
-    return {
+    out: dict[str, Any] = {
         "schemaVersion": artifact.schema_version,
         "honestyLabel": artifact.honesty_label,
         "inputHash": artifact.input_hash,
@@ -173,6 +254,9 @@ def artifact_to_result_dict(artifact: Any) -> dict[str, Any]:
         ),
         "notes": list(artifact.notes),
     }
+    if bars_source:
+        out["barsSource"] = str(bars_source)
+    return out
 
 
 def _bindings_from_executables(
@@ -256,8 +340,8 @@ def execute_sim_walk_pack(
         should_abort=should_abort,
         on_day_progress=on_day_progress,
     )
-    return artifact_to_result_dict(artifact)
-
+    bars_source = str(payload.get("barsSource") or "").strip() or BARS_SOURCE_CLIENT
+    return artifact_to_result_dict(artifact, bars_source=bars_source)
 
 class EnqueueDiaDSimRun:
     def __init__(self, repo: DiaDSimRunRepository) -> None:

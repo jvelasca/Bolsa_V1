@@ -5,8 +5,17 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_CANCELLED,
+    SIM_RUN_STATUS_QUEUED,
+    DiaDSimRun,
+)
 
 from bolsa_application.dia_d_sim_runs import (
+    BARS_SOURCE_CLIENT,
+    BARS_SOURCE_POSTGRES,
+    MAX_BARS_PER_SYMBOL,
+    MAX_UNIVERSE_SYMBOLS,
     CancelDiaDSimRun,
     EnqueueDiaDSimRun,
     EnqueueSimRunOutcome,
@@ -16,11 +25,6 @@ from bolsa_application.dia_d_sim_runs import (
     normalize_sim_run_payload,
 )
 from bolsa_application.dia_d_sim_walk import EDGE_BASIS_NOTE, SCHEMA_VERSION
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_CANCELLED,
-    SIM_RUN_STATUS_QUEUED,
-    DiaDSimRun,
-)
 
 
 def _bar(day: str, close: float = 100.0, *, open_: float | None = None) -> dict[str, Any]:
@@ -148,6 +152,75 @@ def test_normalize_rejects_mode_b() -> None:
         )
 
 
+def test_normalize_rejects_oversized_universe() -> None:
+    universe = [f"S{i}" for i in range(MAX_UNIVERSE_SYMBOLS + 1)]
+    with pytest.raises(ValueError, match="universe supera"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "universe": universe,
+                "policy": _policy(),
+            }
+        )
+
+
+def test_normalize_rejects_bars_outside_universe() -> None:
+    with pytest.raises(ValueError, match="fuera de universe"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "universe": ["AAA"],
+                "policy": _policy(),
+                "barsBySymbol": {"BBB": [_bar("2026-01-01")]},
+            }
+        )
+
+
+def test_normalize_rejects_too_many_client_bars() -> None:
+    rows = [_bar(f"2024-01-{(i % 28) + 1:02d}") for i in range(MAX_BARS_PER_SYMBOL + 1)]
+    with pytest.raises(ValueError, match="supera el tope"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "universe": ["AAA"],
+                "policy": _policy(),
+                "barsBySymbol": {"AAA": rows},
+            }
+        )
+
+
+def test_normalize_stamps_client_bars_source() -> None:
+    out = normalize_sim_run_payload(
+        {
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "universe": ["AAA"],
+            "policy": _policy(),
+            "barsBySymbol": {"AAA": [_bar("2026-01-01")]},
+        }
+    )
+    assert out["barsSource"] == BARS_SOURCE_CLIENT
+
+
+def test_normalize_preserves_postgres_bars_source() -> None:
+    rows = [_bar(f"2024-06-{(i % 28) + 1:02d}") for i in range(MAX_BARS_PER_SYMBOL + 50)]
+    out = normalize_sim_run_payload(
+        {
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "universe": ["AAA"],
+            "policy": _policy(),
+            "barsBySymbol": {"AAA": rows},
+            "barsSource": BARS_SOURCE_POSTGRES,
+        }
+    )
+    assert out["barsSource"] == BARS_SOURCE_POSTGRES
+    assert len(out["barsBySymbol"]["AAA"]) == MAX_BARS_PER_SYMBOL + 50
+
+
 @pytest.mark.asyncio
 async def test_enqueue_idempotent_active() -> None:
     repo = InMemoryDiaDSimRunRepository()
@@ -227,6 +300,7 @@ def test_execute_sim_walk_pack_hermetic_v5() -> None:
     assert result["signalEvalStats"]["edgeBasis"] == "constant_binding"
     assert EDGE_BASIS_NOTE.split(":")[0] in " ".join(result["notes"])
     assert result["aborted"] is False
+    assert result["barsSource"] == BARS_SOURCE_CLIENT
 
 
 def test_execute_sim_walk_pack_abort() -> None:
