@@ -132,3 +132,35 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 | Tag `v2.88.223-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.223-beta |
 | Release tag CI | [49107960202](https://github.com/jvelasca/Bolsa_V1/actions/runs/49107960202) **FAILURE** |
 | Resultado | **ROJO** — `python` ruff I001 (8) en ficheros S3; `frontend` timeout flake `dia-d-auto-run.test.tsx` (ajeno) |
+
+### 7.1 Cadena correctora hasta tip verde
+
+El objeto de producto (pre-S3+S3) no cambia; el tip **certificado VERDE** para auditar es
+`v2.88.226-beta` / package `2.11.226-beta`.
+
+| Sello | CI | Cierre |
+| --- | --- | --- |
+| `v2.88.223-beta` | [49107960202](https://github.com/jvelasca/Bolsa_V1/actions/runs/49107960202) ROJO | ruff I001 S3 + flake frontend |
+| `v2.88.224-beta` | [49111064690](https://github.com/jvelasca/Bolsa_V1/actions/runs/49111064690) ROJO | mypy `dia_d_sim_runs` |
+| `v2.88.225-beta` | [49112974463](https://github.com/jvelasca/Bolsa_V1/actions/runs/49112974463) ROJO | censo scheduler sin `start_dia_d_sim_run_worker` |
+| **`v2.88.226-beta`** | [49116564643](https://github.com/jvelasca/Bolsa_V1/actions/runs/49116564643) **VERDE** | tip funcional `b98d99b9` · tip tag `11dd4ade` · certify success |
+
+```bash
+git checkout v2.88.226-beta
+```
+
+### 7.1 Cadena correctora hasta tip verde
+
+El objeto de producto (pre-S3+S3) no cambia; el tip **certificado VERDE** para auditar es
+`v2.88.226-beta` / package `2.11.226-beta`.
+
+| Sello | CI | Cierre |
+| --- | --- | --- |
+| `v2.88.223-beta` | [49107960202](https://github.com/jvelasca/Bolsa_V1/actions/runs/49107960202) ROJO | ruff I001 S3 + flake frontend |
+| `v2.88.224-beta` | [49111064690](https://github.com/jvelasca/Bolsa_V1/actions/runs/49111064690) ROJO | mypy `dia_d_sim_runs` |
+| `v2.88.225-beta` | [49112974463](https://github.com/jvelasca/Bolsa_V1/actions/runs/49112974463) ROJO | censo scheduler sin `start_dia_d_sim_run_worker` |
+| **`v2.88.226-beta`** | [49116564643](https://github.com/jvelasca/Bolsa_V1/actions/runs/49116564643) **VERDE** | tip funcional `b98d99b9` · tip tag `11dd4ade` · certify success |
+
+```bash
+git checkout v2.88.226-beta
+```
