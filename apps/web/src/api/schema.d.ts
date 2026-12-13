@@ -3688,6 +3688,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portfolio-auto-policy/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Saved Policies */
+        get: operations["list_saved_policies_api_portfolio_auto_policy_saved_get"];
+        put?: never;
+        /** Create Saved Policy */
+        post: operations["create_saved_policy_api_portfolio_auto_policy_saved_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolio-auto-policy/saved/{saved_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Saved Policy */
+        get: operations["get_saved_policy_api_portfolio_auto_policy_saved__saved_id__get"];
+        /** Update Saved Policy */
+        put: operations["update_saved_policy_api_portfolio_auto_policy_saved__saved_id__put"];
+        post?: never;
+        /** Delete Saved Policy */
+        delete: operations["delete_saved_policy_api_portfolio_auto_policy_saved__saved_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolio-auto-policy/saved/{saved_id}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Promote Saved Policy Route */
+        post: operations["promote_saved_policy_route_api_portfolio_auto_policy_saved__saved_id__promote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolio-auto-policy/saved/{saved_id}/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simulate Saved Policy Route */
+        post: operations["simulate_saved_policy_route_api_portfolio_auto_policy_saved__saved_id__simulate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portfolio/trade": {
         parameters: {
             query?: never;
@@ -5219,7 +5290,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "vigilance_degraded" | "dia_d_refuted" | "dia_d_confirmed" | "self_eval_negative" | "self_eval_recovered" | "cash_below_reserve" | "cash_restored" | "gross_above_max" | "gross_restored" | "portfolio_limits_ok" | "manual_portfolio_freeze" | "manual_portfolio_unfreeze";
+            kind: "vigilance_degraded" | "dia_d_refuted" | "dia_d_confirmed" | "self_eval_negative" | "self_eval_recovered" | "cash_below_reserve" | "cash_restored" | "gross_above_max" | "gross_restored" | "portfolio_limits_ok" | "manual_portfolio_freeze" | "manual_portfolio_unfreeze" | "relab_enqueued";
             /** Strategydefinitionid */
             strategyDefinitionId?: string | null;
             /** Strategyversion */
@@ -9249,8 +9320,11 @@ export interface components {
         FeedbackStateDto: {
             /** Buyfrozen */
             buyFrozen: string[];
-            /** Manualhold */
-            manualHold?: boolean;
+            /**
+             * Manualhold
+             * @default false
+             */
+            manualHold: boolean;
             /** Pendingrelab */
             pendingRelab: string[];
             /** Portfoliofrozen */
@@ -12165,12 +12239,12 @@ export interface components {
             autoAdoptTopRank?: number | null;
             /** Autorotateondegrade */
             autoRotateOnDegrade?: boolean | null;
+            /** Buynotionaldaymax */
+            buyNotionalDayMax?: number | null;
             /** Buynotionalmax */
             buyNotionalMax?: number | null;
             /** Buynotionalmin */
             buyNotionalMin?: number | null;
-            /** Buynotionaldaymax */
-            buyNotionalDayMax?: number | null;
             /** Buynotionalweekmax */
             buyNotionalWeekMax?: number | null;
             /** Cashreservemin */
@@ -12212,12 +12286,12 @@ export interface components {
             autoAdoptTopRank: number;
             /** Autorotateondegrade */
             autoRotateOnDegrade: boolean;
+            /** Buynotionaldaymax */
+            buyNotionalDayMax?: number | null;
             /** Buynotionalmax */
             buyNotionalMax: number;
             /** Buynotionalmin */
             buyNotionalMin: number;
-            /** Buynotionaldaymax */
-            buyNotionalDayMax?: number | null;
             /** Buynotionalweekmax */
             buyNotionalWeekMax?: number | null;
             /** Cashreservemin */
@@ -12452,6 +12526,74 @@ export interface components {
         ProcessAlertDeliveriesResponseDto: {
             /** Dispatches */
             dispatches?: components["schemas"]["AlertChannelDispatchDto"][];
+        };
+        /** PromoteBody */
+        PromoteBody: {
+            /** Actor */
+            actor?: string | null;
+        };
+        /**
+         * PromoteSavedPolicyDto
+         * @description Política activa tras promote + aviso de desarme (fail-closed).
+         */
+        PromoteSavedPolicyDto: {
+            /** Accountid */
+            accountId: string;
+            /** Actor */
+            actor?: string | null;
+            /**
+             * Armed
+             * @default false
+             */
+            armed: boolean;
+            /** Armedat */
+            armedAt?: string | null;
+            /** Autoadopttoprank */
+            autoAdoptTopRank: number;
+            /** Autorotateondegrade */
+            autoRotateOnDegrade: boolean;
+            /** Buynotionaldaymax */
+            buyNotionalDayMax?: number | null;
+            /** Buynotionalmax */
+            buyNotionalMax: number;
+            /** Buynotionalmin */
+            buyNotionalMin: number;
+            /** Buynotionalweekmax */
+            buyNotionalWeekMax?: number | null;
+            /** Cashreservemin */
+            cashReserveMin: number;
+            /** Enabled */
+            enabled: boolean;
+            /** Feedbackmode */
+            feedbackMode: string;
+            /** Isdefault */
+            isDefault: boolean;
+            /** Maxopenpositions */
+            maxOpenPositions: number;
+            /** Maxpositionpct */
+            maxPositionPct: number;
+            /** Maxriskpertradepct */
+            maxRiskPerTradePct: number;
+            /** Maxsectorexposurepct */
+            maxSectorExposurePct: number;
+            /** Maxsinglenamepct */
+            maxSingleNamePct: number;
+            /** Message */
+            message: string;
+            /** Minnamestarget */
+            minNamesTarget: number;
+            /** Portfoliogrossmax */
+            portfolioGrossMax?: number | null;
+            /** Requirelabvalidated */
+            requireLabValidated: boolean;
+            /** Riskbudgetpct */
+            riskBudgetPct: number;
+            /** Sellnotionalmin */
+            sellNotionalMin: number;
+            /** Updatedat */
+            updatedAt?: string | null;
+            /** Version */
+            version: number;
         };
         /** ProposeRecommendationRequest */
         ProposeRecommendationRequest: {
@@ -13051,6 +13193,58 @@ export interface components {
              */
             notifyEmailEnabled?: boolean | null;
         };
+        /** SavedPolicyCreateBody */
+        SavedPolicyCreateBody: {
+            /** Actor */
+            actor?: string | null;
+            /**
+             * Cloneactive
+             * @default false
+             */
+            cloneActive: boolean;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        /** SavedPolicyDto */
+        SavedPolicyDto: {
+            /** Accountid */
+            accountId: string;
+            /** Actor */
+            actor?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Updatedat */
+            updatedAt?: string | null;
+        };
+        /** SavedPolicyUpdateBody */
+        SavedPolicyUpdateBody: {
+            /** Actor */
+            actor?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            } | null;
+        };
         /** ScanHitDto */
         ScanHitDto: {
             /** Instrumentid */
@@ -13331,6 +13525,19 @@ export interface components {
             strategyVersion: number;
             /** Timestamp */
             timestamp: string;
+        };
+        /** SimulateSummaryDto */
+        SimulateSummaryDto: {
+            /** Approvedbuys */
+            approvedBuys: number;
+            /** Decisions */
+            decisions: number;
+            /** Policyenabled */
+            policyEnabled: boolean;
+            /** Policyversion */
+            policyVersion: number;
+            /** Vetoreasoncodes */
+            vetoReasonCodes: string[];
         };
         /**
          * SmaGridTrialDto
@@ -21952,6 +22159,243 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortfolioAutoPolicyDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_saved_policies_api_portfolio_auto_policy_saved_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPolicyDto"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_saved_policy_api_portfolio_auto_policy_saved_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedPolicyCreateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPolicyDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_saved_policy_api_portfolio_auto_policy_saved__saved_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path: {
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPolicyDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_saved_policy_api_portfolio_auto_policy_saved__saved_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path: {
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedPolicyUpdateBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPolicyDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_saved_policy_api_portfolio_auto_policy_saved__saved_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path: {
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    promote_saved_policy_route_api_portfolio_auto_policy_saved__saved_id__promote_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path: {
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoteBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromoteSavedPolicyDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    simulate_saved_policy_route_api_portfolio_auto_policy_saved__saved_id__simulate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path: {
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulateSummaryDto"];
                 };
             };
             /** @description Validation Error */

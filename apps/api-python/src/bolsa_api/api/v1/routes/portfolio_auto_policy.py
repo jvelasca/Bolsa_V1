@@ -185,6 +185,13 @@ class PromoteBody(BaseModel):
     actor: str | None = Field(default=None, max_length=200)
 
 
+class PromoteSavedPolicyDto(PortfolioAutoPolicyDto):
+    """Política activa tras promote + aviso de desarme (fail-closed)."""
+
+    armed: bool = False
+    message: str
+
+
 @router.get("/portfolio-auto-policy/saved", response_model=list[SavedPolicyDto])
 async def list_saved_policies(
     request: Request,
@@ -280,7 +287,7 @@ async def delete_saved_policy(
 
 @router.post(
     "/portfolio-auto-policy/saved/{saved_id}/promote",
-    response_model=PortfolioAutoPolicyDto,
+    response_model=PromoteSavedPolicyDto,
 )
 async def promote_saved_policy_route(
     saved_id: str,
@@ -288,7 +295,7 @@ async def promote_saved_policy_route(
     request: Request,
     session: Annotated[AsyncSession, Depends(get_db_session)],
     account_id: Annotated[str | None, Depends(get_account_id_header)] = None,
-) -> PortfolioAutoPolicyDto:
+) -> PromoteSavedPolicyDto:
     account = await _scope(request, account_id)
     saved_store = PostgresSavedPortfolioAutoPolicyStore(session)
     saved = await saved_store.get(account, saved_id)
@@ -296,12 +303,12 @@ async def promote_saved_policy_route(
         raise HTTPException(status_code=404, detail="saved_policy_not_found")
     active = PostgresPortfolioAutoPolicyStore(session)
     try:
-        policy = await promote_saved_policy(
+        result = await promote_saved_policy(
             saved=saved, active_store=active, actor=body.actor
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return PortfolioAutoPolicyDto(**policy.to_dict())
+    return PromoteSavedPolicyDto(**result.to_dict())
 
 
 @router.post(

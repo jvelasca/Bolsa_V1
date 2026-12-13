@@ -742,7 +742,10 @@
               "cash_restored",
               "gross_above_max",
               "gross_restored",
-              "portfolio_limits_ok"
+              "portfolio_limits_ok",
+              "manual_portfolio_freeze",
+              "manual_portfolio_unfreeze",
+              "relab_enqueued"
             ],
             "title": "Kind",
             "type": "string"
@@ -12052,6 +12055,11 @@
             "title": "Buyfrozen",
             "type": "array"
           },
+          "manualHold": {
+            "default": false,
+            "title": "Manualhold",
+            "type": "boolean"
+          },
           "pendingRelab": {
             "items": {
               "type": "string"
@@ -21243,6 +21251,17 @@
             ],
             "title": "Autorotateondegrade"
           },
+          "buyNotionalDayMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionaldaymax"
+          },
           "buyNotionalMax": {
             "anyOf": [
               {
@@ -21264,6 +21283,17 @@
               }
             ],
             "title": "Buynotionalmin"
+          },
+          "buyNotionalWeekMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionalweekmax"
           },
           "cashReserveMin": {
             "anyOf": [
@@ -21412,28 +21442,6 @@
               }
             ],
             "title": "Sellnotionalmin"
-          },
-          "buyNotionalDayMax": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Buynotionaldaymax"
-          },
-          "buyNotionalWeekMax": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Buynotionalweekmax"
           }
         },
         "title": "PortfolioAutoPolicyBody",
@@ -21475,6 +21483,17 @@
             "title": "Autorotateondegrade",
             "type": "boolean"
           },
+          "buyNotionalDayMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionaldaymax"
+          },
           "buyNotionalMax": {
             "title": "Buynotionalmax",
             "type": "number"
@@ -21482,6 +21501,17 @@
           "buyNotionalMin": {
             "title": "Buynotionalmin",
             "type": "number"
+          },
+          "buyNotionalWeekMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionalweekmax"
           },
           "cashReserveMin": {
             "title": "Cashreservemin",
@@ -21560,28 +21590,6 @@
           "version": {
             "title": "Version",
             "type": "integer"
-          },
-          "buyNotionalDayMax": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Buynotionaldaymax"
-          },
-          "buyNotionalWeekMax": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Buynotionalweekmax"
           }
         },
         "required": [
@@ -22188,6 +22196,205 @@
           }
         },
         "title": "ProcessAlertDeliveriesResponseDto",
+        "type": "object"
+      },
+      "PromoteBody": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          }
+        },
+        "title": "PromoteBody",
+        "type": "object"
+      },
+      "PromoteSavedPolicyDto": {
+        "description": "Política activa tras promote + aviso de desarme (fail-closed).",
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "armed": {
+            "default": false,
+            "title": "Armed",
+            "type": "boolean"
+          },
+          "armedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Armedat"
+          },
+          "autoAdoptTopRank": {
+            "title": "Autoadopttoprank",
+            "type": "integer"
+          },
+          "autoRotateOnDegrade": {
+            "title": "Autorotateondegrade",
+            "type": "boolean"
+          },
+          "buyNotionalDayMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionaldaymax"
+          },
+          "buyNotionalMax": {
+            "title": "Buynotionalmax",
+            "type": "number"
+          },
+          "buyNotionalMin": {
+            "title": "Buynotionalmin",
+            "type": "number"
+          },
+          "buyNotionalWeekMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buynotionalweekmax"
+          },
+          "cashReserveMin": {
+            "title": "Cashreservemin",
+            "type": "number"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "feedbackMode": {
+            "title": "Feedbackmode",
+            "type": "string"
+          },
+          "isDefault": {
+            "title": "Isdefault",
+            "type": "boolean"
+          },
+          "maxOpenPositions": {
+            "title": "Maxopenpositions",
+            "type": "integer"
+          },
+          "maxPositionPct": {
+            "title": "Maxpositionpct",
+            "type": "number"
+          },
+          "maxRiskPerTradePct": {
+            "title": "Maxriskpertradepct",
+            "type": "number"
+          },
+          "maxSectorExposurePct": {
+            "title": "Maxsectorexposurepct",
+            "type": "number"
+          },
+          "maxSingleNamePct": {
+            "title": "Maxsinglenamepct",
+            "type": "number"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "minNamesTarget": {
+            "title": "Minnamestarget",
+            "type": "integer"
+          },
+          "portfolioGrossMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portfoliogrossmax"
+          },
+          "requireLabValidated": {
+            "title": "Requirelabvalidated",
+            "type": "boolean"
+          },
+          "riskBudgetPct": {
+            "title": "Riskbudgetpct",
+            "type": "number"
+          },
+          "sellNotionalMin": {
+            "title": "Sellnotionalmin",
+            "type": "number"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accountId",
+          "enabled",
+          "maxRiskPerTradePct",
+          "maxPositionPct",
+          "riskBudgetPct",
+          "buyNotionalMin",
+          "buyNotionalMax",
+          "sellNotionalMin",
+          "cashReserveMin",
+          "maxOpenPositions",
+          "maxSectorExposurePct",
+          "maxSingleNamePct",
+          "minNamesTarget",
+          "autoAdoptTopRank",
+          "autoRotateOnDegrade",
+          "requireLabValidated",
+          "feedbackMode",
+          "version",
+          "isDefault",
+          "message"
+        ],
+        "title": "PromoteSavedPolicyDto",
         "type": "object"
       },
       "ProposeRecommendationRequest": {
@@ -23785,6 +23992,180 @@
         "title": "RunEstudioEodOpinionBatchDto",
         "type": "object"
       },
+      "SavedPolicyCreateBody": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "cloneActive": {
+            "default": false,
+            "title": "Cloneactive",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "payload"
+        ],
+        "title": "SavedPolicyCreateBody",
+        "type": "object"
+      },
+      "SavedPolicyDto": {
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "name",
+          "payload",
+          "createdAt"
+        ],
+        "title": "SavedPolicyDto",
+        "type": "object"
+      },
+      "SavedPolicyUpdateBody": {
+        "additionalProperties": false,
+        "properties": {
+          "actor": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payload"
+          }
+        },
+        "title": "SavedPolicyUpdateBody",
+        "type": "object"
+      },
       "ScanHitDto": {
         "properties": {
           "instrumentId": {
@@ -24691,6 +25072,42 @@
           "price"
         ],
         "title": "SignalEventV1Dto",
+        "type": "object"
+      },
+      "SimulateSummaryDto": {
+        "properties": {
+          "approvedBuys": {
+            "title": "Approvedbuys",
+            "type": "integer"
+          },
+          "decisions": {
+            "title": "Decisions",
+            "type": "integer"
+          },
+          "policyEnabled": {
+            "title": "Policyenabled",
+            "type": "boolean"
+          },
+          "policyVersion": {
+            "title": "Policyversion",
+            "type": "integer"
+          },
+          "vetoReasonCodes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Vetoreasoncodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "approvedBuys",
+          "vetoReasonCodes",
+          "policyEnabled",
+          "policyVersion",
+          "decisions"
+        ],
+        "title": "SimulateSummaryDto",
         "type": "object"
       },
       "SmaGridTrialDto": {
@@ -40364,6 +40781,415 @@
           }
         },
         "summary": "Put Portfolio Auto Policy",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/portfolio-auto-policy/saved": {
+      "get": {
+        "operationId": "list_saved_policies_api_portfolio_auto_policy_saved_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SavedPolicyDto"
+                  },
+                  "title": "Response List Saved Policies Api Portfolio Auto Policy Saved Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Saved Policies",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "post": {
+        "operationId": "create_saved_policy_api_portfolio_auto_policy_saved_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedPolicyCreateBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPolicyDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Saved Policy",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/portfolio-auto-policy/saved/{saved_id}": {
+      "delete": {
+        "operationId": "delete_saved_policy_api_portfolio_auto_policy_saved__saved_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "saved_id",
+            "required": true,
+            "schema": {
+              "title": "Saved Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Saved Policy",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "get": {
+        "operationId": "get_saved_policy_api_portfolio_auto_policy_saved__saved_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "saved_id",
+            "required": true,
+            "schema": {
+              "title": "Saved Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPolicyDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Saved Policy",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "put": {
+        "operationId": "update_saved_policy_api_portfolio_auto_policy_saved__saved_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "saved_id",
+            "required": true,
+            "schema": {
+              "title": "Saved Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedPolicyUpdateBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPolicyDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Saved Policy",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/portfolio-auto-policy/saved/{saved_id}/promote": {
+      "post": {
+        "operationId": "promote_saved_policy_route_api_portfolio_auto_policy_saved__saved_id__promote_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "saved_id",
+            "required": true,
+            "schema": {
+              "title": "Saved Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromoteBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoteSavedPolicyDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Promote Saved Policy Route",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/portfolio-auto-policy/saved/{saved_id}/simulate": {
+      "post": {
+        "operationId": "simulate_saved_policy_route_api_portfolio_auto_policy_saved__saved_id__simulate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "saved_id",
+            "required": true,
+            "schema": {
+              "title": "Saved Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulateSummaryDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Saved Policy Route",
         "tags": [
           "accounts"
         ]

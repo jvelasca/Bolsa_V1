@@ -1,8 +1,8 @@
 # ADR-056 — Simulador DÍA-D (Sim Walk)
 
-- **Estado:** Accepted (contrato S0)
+- **Estado:** Accepted (S0 + S1 Modo A)
 - **Fecha:** 2026-12-13
-- **Sellos:** `2.11.215-beta` / evidence `v2.88.215`
+- **Sellos:** `2.11.216-beta` / evidence `v2.88.216` (S1); S0 en `2.11.215` / `v2.88.215`
 - **Depende de:** [ADR-054](./054-portfolio-auto-self-feeding.md),
   [ADR-055](./055-dia-d-walk-calendario-realidad-c.md),
   [PROJECT_PREMISES §7 / §7.5](../PROJECT_PREMISES.md),
@@ -54,8 +54,8 @@ point-in-time, un libro virtual y contraste con la realidad C.
 
 | Fase | Contenido | Estado |
 |------|-----------|--------|
-| S0 | Reloj PIT, inputs, hash, etiqueta honestidad, tests no-lookahead | Este tip |
-| S1 | Bucle headless Modo A + libro virtual + fill D+1 | Pendiente |
+| S0 | Reloj PIT, inputs, hash, etiqueta honestidad, tests no-lookahead | `2.11.215` |
+| S1 | Bucle headless Modo A + libro virtual + fill D+1 | Este tip (`2.11.216`) |
 | S2 | Métricas, benchmarks, contraste libro real día a día | Pendiente |
 | S3 | Trabajo async, tabla runs, API create/get/cancel | Pendiente |
 | S4 | UI lanzamiento / reproductor / detalle | Pendiente (Fase 4 ADR-054) |
@@ -64,16 +64,22 @@ point-in-time, un libro virtual y contraste con la realidad C.
 
 ## Consecuencias
 
-- Tipos S0 en `dia_d_sim_walk.py` + tests `test_dia_d_sim_walk.py`.
+- Tipos S0/S1 en `dia_d_sim_walk.py` + tests `test_dia_d_sim_walk.py`
+  (paridad `plan_v2_tick`, no-lookahead a decisión, fill open D+1, aislamiento,
+  `code_version` en hash).
+- `run_mode_a`: libro virtual in-memory; fills en apertura D+1 + slippage bps;
+  `daily_curve` poblada; `SCHEMA_VERSION=dia-d-sim-walk-v1`.
+- Promote comunica desarme (`armed=false` + mensaje reactivar PUT).
 - `simulate_saved_policy` permanece smoke de 1 tick; la UI no debe presentarlo
   como evaluación de estrategia.
-- Evidence [`v2.88.215`](../engineering/evidence/v2.88.215/README.md).
+- Evidence [`v2.88.216`](../engineering/evidence/v2.88.216/README.md).
 
 ## No-goals
 
 - Sustituir o mutar el walker ADR-055.
 - Sustituir as-run / replay durable como fuente de verdad del libro real.
-- API `/dia-d-sim` o UI en S0.
+- API `/dia-d-sim` o UI en S0–S1 (entran en S3–S4).
 - Auto-activar workers / LIVE / broker real.
 - Presentar Modo A como prueba de calidad de estrategias sin etiqueta
   `hindsight`.
+- Métricas / contraste C (S2) en este tip.

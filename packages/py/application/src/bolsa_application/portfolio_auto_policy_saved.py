@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
+from bolsa_application.dia_d_sim_walk import PROMOTE_DISARM_MESSAGE
 from bolsa_application.portfolio_auto_policy import (
     InMemoryPortfolioAutoPolicyStore,
     PortfolioAutoPolicy,
@@ -28,6 +29,8 @@ __all__ = [
     "promote_saved_policy",
     "simulate_saved_policy",
     "SimulateSummary",
+    "PromoteResult",
+    "PROMOTE_DISARM_MESSAGE",
 ]
 
 
@@ -71,6 +74,21 @@ class SimulateSummary:
             "policyVersion": self.policy_version,
             "decisions": self.decisions,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class PromoteResult:
+    """Resultado de promote: política activa + aviso de desarme (fail-closed)."""
+
+    policy: PortfolioAutoPolicy
+    armed: bool = False
+    message: str = PROMOTE_DISARM_MESSAGE
+
+    def to_dict(self) -> dict[str, Any]:
+        payload = self.policy.to_dict()
+        payload["armed"] = bool(self.armed)
+        payload["message"] = self.message
+        return payload
 
 
 class SavedPortfolioAutoPolicyStore(Protocol):
@@ -348,11 +366,12 @@ async def promote_saved_policy(
     saved: SavedPortfolioAutoPolicy,
     active_store: PortfolioAutoPolicyStore,
     actor: str | None = None,
-) -> PortfolioAutoPolicy:
+) -> PromoteResult:
     """Copia el payload guardado sobre la política activa (bump version).
 
     Fail-closed: siempre escribe ``enabled=False``. Armar AUTO es un PUT
     explícito sobre la política activa; promote nunca enciende el motor.
+    La respuesta declara ``armed=False`` y un mensaje para reactivar.
     """
     policy = _payload_as_policy(saved.account_id, saved.payload)
     await active_store.save(
@@ -364,7 +383,12 @@ async def promote_saved_policy(
             is_default=False,
         )
     )
-    return await active_store.load(saved.account_id)
+    loaded = await active_store.load(saved.account_id)
+    return PromoteResult(
+        policy=loaded,
+        armed=False,
+        message=PROMOTE_DISARM_MESSAGE,
+    )
 
 
 async def simulate_saved_policy(

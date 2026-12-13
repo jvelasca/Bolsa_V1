@@ -6,6 +6,7 @@ import pytest
 
 from bolsa_application.portfolio_auto_policy import InMemoryPortfolioAutoPolicyStore
 from bolsa_application.portfolio_auto_policy_saved import (
+    PROMOTE_DISARM_MESSAGE,
     InMemorySavedPortfolioAutoPolicyStore,
     promote_saved_policy,
     simulate_saved_policy,
@@ -45,12 +46,20 @@ async def test_promote_overwrites_active_policy() -> None:
         name="agresiva",
         payload={"enabled": True, "buyNotionalMax": 2500, "maxRiskPerTradePct": 2.0},
     )
-    promoted = await promote_saved_policy(saved=saved, active_store=active, actor="op")
+    result = await promote_saved_policy(saved=saved, active_store=active, actor="op")
+    promoted = result.policy
     # Fail-closed: payload enabled=true never arms AUTO on promote.
     assert promoted.enabled is False
+    assert result.armed is False
+    assert result.message == PROMOTE_DISARM_MESSAGE
+    assert "activar" in result.message.lower() or "PUT" in result.message
     assert promoted.buy_notional_max == 2500
     assert promoted.version == before.version + 1
     assert promoted.actor == "op"
+    payload = result.to_dict()
+    assert payload["armed"] is False
+    assert payload["enabled"] is False
+    assert payload["message"] == PROMOTE_DISARM_MESSAGE
 
 
 @pytest.mark.asyncio
@@ -67,8 +76,10 @@ async def test_promote_keeps_enabled_false_when_payload_disabled() -> None:
         name="conservadora",
         payload={"enabled": False, "buyNotionalMax": 1200},
     )
-    promoted = await promote_saved_policy(saved=saved, active_store=active, actor="op")
+    result = await promote_saved_policy(saved=saved, active_store=active, actor="op")
+    promoted = result.policy
     assert promoted.enabled is False
+    assert result.armed is False
     assert promoted.buy_notional_max == 1200
 
 

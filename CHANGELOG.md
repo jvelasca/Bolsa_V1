@@ -4,6 +4,18 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.216-beta] — **Sim Walk S1: Modo A + libro virtual + fill D+1**
+
+**Naturaleza:** bucle headless Modo A (`run_mode_a`) con libro virtual in-memory,
+decisión en `close(D)`, fills en `open(D+1)` + slippage bps, paridad
+`plan_v2_tick` / `build_worker_snapshot`. Contrato endurecido: `SCHEMA_VERSION`
+v1, `code_version` inyectable en hash, universo normalizado, validación de
+inputs. Promote declara `armed=false` + mensaje de reactivar (PUT). Tests de
+no-lookahead a decisión, fill D+1, aislamiento y determinismo. Sin API
+`/dia-d-sim`, sin UI, sin métricas S2. `simulate_saved_policy` sigue smoke
+1-tick. ADR-056. Sin migración (head `073`). Workers OFF. Premisas §7.5.
+Bump `2.11.215-beta` → `2.11.216-beta`.
+
 ## [2.11.215-beta] — **Promote fail-closed + contrato S0 Sim Walk**
 
 **Naturaleza:** `promote_saved_policy` escribe siempre `enabled=False` (armar
