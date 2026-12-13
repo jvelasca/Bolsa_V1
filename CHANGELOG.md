@@ -4,6 +4,13 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.221-beta] — **CI: mypy + mock E2E residuales**
+
+**Naturaleza:** cierra el `python`/mypy (25 errores latentes: Mapping narrowing,
+`resolve_as_of(date)`, PAP feedback, lifecycle kinds) y 3 fallos mock E2E
+(floor dock tablet 220px; estrellas `★★★★☆`; coherente con `formatDictamenStars`).
+Sin migración (head `073`). Workers OFF. Bump `2.11.220-beta` → `2.11.221-beta`.
+
 ## [2.11.220-beta] — **CI corrector + Sim Walk sizing PIT sin lookahead**
 
 **Naturaleza:** sello corrector pre-S3. Estabiliza el CI rojo de `v2.88.219-beta`

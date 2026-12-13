@@ -501,7 +501,7 @@ describe("EstudioDailyOpsPanel", () => {
       aaa?.querySelector('[data-testid="estudio-daily-value-plan"]')
         ?.textContent,
     ).toContain("Sin dato todavía");
-    expect(aaa?.textContent).toContain("4★");
+    expect(aaa?.textContent).toContain("★★★★☆");
 
     const bbb = bySymbol("BBB");
     expect(bbb?.textContent).toContain("Sin plan");

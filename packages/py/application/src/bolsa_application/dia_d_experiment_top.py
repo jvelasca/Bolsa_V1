@@ -32,7 +32,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from bolsa_application.instrument_strategy_tops import (
     TopProvenanceError,
@@ -227,7 +227,9 @@ class SaveDiaDExperimentTop:
                 for slot in provenance.slots
             ],
         }
-        level = _experiment_level(provenance_payload["slots"])
+        level = _experiment_level(
+            cast("list[dict[str, Any]]", provenance_payload["slots"])
+        )
         summary = build_dia_d_experiment_summary(
             payload={**payload, "timeframe": timeframe, "asOfDiaD": as_of, "slots": slots},
             provenance=provenance_payload,

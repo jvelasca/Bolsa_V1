@@ -131,7 +131,10 @@ def planned_from_dia_d_artifact(artifact: Mapping[str, Any] | None) -> dict[str,
             "steps": [],
             "reason": "artifact_not_found",
         }
-    summary = artifact.get("summary") if isinstance(artifact.get("summary"), Mapping) else {}
+    raw_summary = artifact.get("summary")
+    summary: Mapping[str, Any] = (
+        raw_summary if isinstance(raw_summary, Mapping) else {}
+    )
     steps_raw = artifact.get("comparison") or artifact.get("steps") or []
     steps: list[dict[str, Any]] = []
     if isinstance(steps_raw, Sequence):

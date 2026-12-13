@@ -29,7 +29,7 @@ outbox ``applied`` **sin** evento: el drift volvía a aparecer.
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, Literal, cast
 
 from bolsa_application.lifecycle_from_fill import (
     build_lifecycle_fill_mapping,
@@ -40,6 +40,17 @@ from bolsa_application.persist_position_from_fill import ledger_position_id_from
 
 logger = logging.getLogger(__name__)
 
+LifecycleKind = Literal[
+    "POSITION_OPENED",
+    "T1_TRIGGERED",
+    "T1_EXECUTED",
+    "T2_TRIGGERED",
+    "T2_EXECUTED",
+    "TRAIL_APPLIED",
+    "EXIT_REQUIRED",
+    "POSITION_CLOSED",
+]
+
 _CLOSED_STATUS = "CLOSED"
 
 #: Acción del mapa compartido (``map_confirm_fill_action``) que cierra posición.
@@ -47,7 +58,7 @@ _EXIT_ACTION = "exit_hint"
 _REDUCE_ACTION = "reduce"
 _OPEN_ACTION = "recommend_long"
 
-_KIND_BY_ACTION = {
+_KIND_BY_ACTION: dict[str, LifecycleKind] = {
     _OPEN_ACTION: "POSITION_OPENED",
     _EXIT_ACTION: "POSITION_CLOSED",
     _REDUCE_ACTION: "T1_EXECUTED",
@@ -143,8 +154,9 @@ async def enqueue_manual_fill_lifecycle(
         open_position_id=position_id.strip(),
         filled_at=at,
     )
+    kind: LifecycleKind
     if mapping is not None:
-        kind = mapping.kind
+        kind = cast(LifecycleKind, str(mapping.kind))
         at = mapping.at or at
     else:
         # Fallback explícito: la fila del outbox debe seguir siendo aplicable.

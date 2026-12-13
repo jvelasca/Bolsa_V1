@@ -211,7 +211,10 @@ class PortfolioFeedbackState:
         weights: dict[str, float] = {}
         if isinstance(weights_raw, dict):
             for key, value in weights_raw.items():
-                clipped = clip_feedback_weight(value)  # type: ignore[arg-type]
+                try:
+                    clipped = clip_feedback_weight(float(value))
+                except (TypeError, ValueError):
+                    clipped = None
                 if clipped is not None:
                     weights[str(key)] = clipped
         failures: dict[str, int] = {}
@@ -859,7 +862,8 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
         if not bool(row.get("applied")):
             continue
         strategy_id = str(row.get("strategyDefinitionId") or "").strip() or None
-        payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
+        raw_payload = row.get("payload")
+        payload: dict[str, Any] = raw_payload if isinstance(raw_payload, dict) else {}
         strategy_version = (
             str(payload.get("strategyVersion") or row.get("strategyVersion") or "").strip()
             or None
@@ -898,7 +902,12 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
 
         if action in ("reweight_down", "reweight_up") and keys:
             raw = payload.get("weightMultiplier")
-            weight = clip_feedback_weight(raw) if raw is not None else None  # type: ignore[arg-type]
+            try:
+                weight = (
+                    clip_feedback_weight(float(raw)) if raw is not None else None
+                )
+            except (TypeError, ValueError):
+                weight = None
             if weight is not None:
                 for key in keys:
                     state.weights[key] = weight
@@ -945,7 +954,8 @@ async def list_feedback_events_chronological(
                 PortfolioAutoFeedbackEventRow.created_at,
                 PortfolioAutoFeedbackEventRow.id,
             )
-            > sa.tuple_(after_created_at, after_id)
+            > sa.tuple_(after_created_at, after_id)  # type: ignore[arg-type]
+
         )
     stmt = stmt.order_by(
         PortfolioAutoFeedbackEventRow.created_at.asc(),
@@ -1347,7 +1357,8 @@ def feedback_signals_from_dia_d_artifact(
     values = artifact.get("values") if isinstance(artifact, dict) else None
     if not isinstance(values, list):
         return []
-    cycles = artifact.get("cycles") if isinstance(artifact.get("cycles"), list) else []
+    raw_cycles = artifact.get("cycles")
+    cycles: list[Any] = raw_cycles if isinstance(raw_cycles, list) else []
     version_by_symbol: dict[str, str] = {}
     for row in cycles:
         if not isinstance(row, dict):
@@ -1363,7 +1374,8 @@ def feedback_signals_from_dia_d_artifact(
         symbol = str(row.get("symbol") or row.get("instrumentId") or "").strip()
         verdict = str(row.get("verdict") or "").strip()
         try:
-            n = int(row.get("measuredCycles") if row.get("measuredCycles") is not None else 0)
+            raw_n = row.get("measuredCycles")
+            n = int(raw_n) if raw_n is not None else 0
         except (TypeError, ValueError):
             n = 0
         detail = str(row.get("verdictReason") or row.get("detail") or "").strip() or None

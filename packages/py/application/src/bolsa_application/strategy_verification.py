@@ -35,7 +35,7 @@ import random
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Any
+from typing import Any, cast
 
 from bolsa_application.dia_d_as_run import (
     ARM_AS_RUN,
@@ -209,12 +209,15 @@ def epoch_measurement_from_artifact(
                 if isinstance(row, Mapping):
                     ledger_rows.append(row)
 
-    audit = artifact.get("audit") if isinstance(artifact.get("audit"), Mapping) else {}
-    versions = audit.get("versions") if isinstance(audit.get("versions"), Mapping) else {}
-    candidate = (
-        artifact.get("candidateForward")
-        if isinstance(artifact.get("candidateForward"), Mapping)
-        else None
+    raw_audit = artifact.get("audit")
+    audit: Mapping[str, Any] = raw_audit if isinstance(raw_audit, Mapping) else {}
+    raw_versions = audit.get("versions")
+    versions: Mapping[str, Any] = (
+        raw_versions if isinstance(raw_versions, Mapping) else {}
+    )
+    raw_candidate = artifact.get("candidateForward")
+    candidate: Mapping[str, Any] | None = (
+        raw_candidate if isinstance(raw_candidate, Mapping) else None
     )
     certification = certify_artifact(artifact)
     checks = {
@@ -556,8 +559,8 @@ def evaluate_verification(
         profile_id=profile.profile_id,
         profile_hash=profile.hash(),
         gates=tuple(gates),
-        samples=sample_gate["samples"],
-        required_samples=sample_gate["required"],
+        samples=int(cast("Any", sample_gate["samples"])),
+        required_samples=int(cast("Any", sample_gate["required"])),
         as_run_mean_r=as_run_mean,
         best_arm=best_arm,
         best_arm_mean_r=best_mean,

@@ -115,7 +115,7 @@ test.describe("GP-E2E-V290 — operativa diaria AUTO por valor (mock)", () => {
     await expect(aapl).toHaveAttribute("data-status", "ok");
     // 1 · señal calculada.
     await expect(aapl.getByTestId("estudio-daily-value-signal")).toContainText(
-      "4★",
+      "★★★★☆",
     );
     // 2 · decisión tomada: SOLO niveles del TradePlan.
     await expect(aapl.getByTestId("estudio-daily-value-plan")).toContainText(

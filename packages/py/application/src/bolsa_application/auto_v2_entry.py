@@ -391,13 +391,15 @@ class V2Tunables:
         risk_pct = cfg.max_risk_per_trade_pct
         if risk_pct is not None:
             risk_pct = float(risk_pct) * scale
+        sector_raw = getattr(policy, "max_sector_exposure_pct", base.max_sector_pct)
+        max_sector_pct = float(
+            cast("Any", base.max_sector_pct if sector_raw is None else sector_raw)
+        )
         return PortfolioDecisionConfig(
             min_edge=base.min_edge,
             min_risk_reward=base.min_risk_reward,
             max_correlation=base.max_correlation,
-            max_sector_pct=float(
-                getattr(policy, "max_sector_exposure_pct", base.max_sector_pct)
-            ),
+            max_sector_pct=max_sector_pct,
             atr_multiplier=base.atr_multiplier,
             target1_r=base.target1_r,
             target2_r=base.target2_r,
@@ -1879,11 +1881,15 @@ def plan_v2_tick(
             continue
         definition_key = str(signal.strategy_definition_id or "").strip() or None
         strategy_key = str(signal.strategy_version or "").strip() or None
-        if feedback_active and entry_is_buy_frozen(
-            portfolio_feedback,
-            strategy_definition_id=definition_key,
-            strategy_version=strategy_key,
-            instrument_id=signal.instrument_id,
+        if (
+            feedback_active
+            and portfolio_feedback is not None
+            and entry_is_buy_frozen(
+                portfolio_feedback,
+                strategy_definition_id=definition_key,
+                strategy_version=strategy_key,
+                instrument_id=signal.instrument_id,
+            )
         ):
             journal.append(
                 _rejected_signal_entry(
@@ -1920,7 +1926,7 @@ def plan_v2_tick(
                 decision_config = replace(
                     decision_config, adaptive_risk_multiplier=multiplier
                 )
-        if feedback_active:
+        if feedback_active and portfolio_feedback is not None:
             weight = float(
                 portfolio_feedback.weight_for(
                     definition_key,

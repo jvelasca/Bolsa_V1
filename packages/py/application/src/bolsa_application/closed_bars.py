@@ -38,7 +38,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from bolsa_analytics.cognitive.signal_identity import bar_window, timeframe_seconds
@@ -70,8 +70,8 @@ def bar_day(bar: Any) -> str:
     return text[:10] if text else ""
 
 
-def resolve_as_of(as_of: str | datetime | Callable[[], Any] | None) -> str:
-    """Normaliza ``as_of`` (str/datetime/provider) al día ISO ``YYYY-MM-DD``.
+def resolve_as_of(as_of: str | date | datetime | Callable[[], Any] | None) -> str:
+    """Normaliza ``as_of`` (str/date/datetime/provider) al día ISO ``YYYY-MM-DD``.
 
     Acepta un **provider** (``Callable[[], ...]``) para que el llamante pueda mover la
     frontera entre ticks sin recomponer el cargador (misma disciplina que el replay).
@@ -79,6 +79,8 @@ def resolve_as_of(as_of: str | datetime | Callable[[], Any] | None) -> str:
     value = as_of() if callable(as_of) else as_of
     if isinstance(value, datetime):
         return value.strftime("%Y-%m-%d")
+    if isinstance(value, date):
+        return value.isoformat()
     return str(value or "").strip()[:10]
 
 
