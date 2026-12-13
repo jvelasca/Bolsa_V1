@@ -4,6 +4,15 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.215-beta] — **Promote fail-closed + contrato S0 Sim Walk**
+
+**Naturaleza:** `promote_saved_policy` escribe siempre `enabled=False` (armar
+AUTO = PUT activo aparte). Contrato técnico S0 del **Simulador DÍA-D (Sim Walk)**:
+reloj point-in-time, `SimRunInputs` + `input_hash`, etiqueta `hindsight` /
+`walk-forward`, tests de no-lookahead y determinismo. Sin bucle diario (S1),
+sin API `/dia-d-sim`, sin UI. ADR-056. Sin migración (head `073`). Workers OFF.
+Premisas §7.5. Bump `2.11.214-beta` → `2.11.215-beta`.
+
 ## [2.11.214-beta] — **Anclar S3–S6 cupos + pin CreatePendingOrder sin reserva**
 
 **Naturaleza:** documenta S3–S6 como contrato (FIFO, bruto, UTC, reserved

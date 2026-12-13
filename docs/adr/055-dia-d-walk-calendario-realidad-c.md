@@ -42,9 +42,14 @@ contrafactual.
 - UI `DiaDWalkPanel` · pestaña «Walker DÍA-D».
 - Evidence [`v2.88.198`](../engineering/evidence/v2.88.198/README.md).
 
+## Relacionado
+
+- Simulador DÍA-D (motor, no observacional): [ADR-056](./056-dia-d-sim-walk.md).
+
 ## No-goals
 
 - Sustituir as-run / replay del motor.
 - Órdenes a broker real.
 - Auto-activar workers o `PAPER_D_EXECUTE`.
 - Mutar política de cartera desde el walker.
+- Implementar el bucle Sim Walk (eso es ADR-056).

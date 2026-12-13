@@ -6,6 +6,7 @@ Sin fila, ``GET`` devuelve defaults conservadores con ``isDefault=true``.
 ``PUT`` valida rangos y responde 422 con violaciones (nunca corrige en silencio).
 
 Fase 3 esqueleto (``2.11.213``): biblioteca ``/saved`` + promote + simulate.
+Promote (``2.11.215``): siempre deja la política activa con ``enabled=False``.
 """
 
 from __future__ import annotations

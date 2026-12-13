@@ -1,6 +1,6 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda S3–S6 contrato + pin pending `2.11.214`, 2026-12-13)
+- **Estado:** Accepted (enmienda promote fail-closed + S0 Sim Walk `2.11.215`, 2026-12-13)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
@@ -18,7 +18,8 @@
   `2.11.211-beta` / `v2.88.211-beta` (correctivo: fill qty×price + load unmeasured) ·
   `2.11.212-beta` / `v2.88.212-beta` (Fase 1: pesos multiplicador certificados) ·
   `2.11.213-beta` / `v2.88.213-beta` (Fase 3 esqueleto: saved + promote + simulate) ·
-  `2.11.214-beta` / `v2.88.214-beta` (S3–S6 contrato + pin CreatePendingOrder)
+  `2.11.214-beta` / `v2.88.214-beta` (S3–S6 contrato + pin CreatePendingOrder) ·
+  `2.11.215-beta` / `v2.88.215-beta` (promote `enabled=False` + contrato S0 Sim Walk)
 
 ## Contexto
 
@@ -168,17 +169,18 @@ gate; no es incidente del sello `2.11.200`.
 2. **Pesos:** multiplicador de sizing en BUY nuevos (banda ~0.25–1.5 vía
    evidencia/DÍA-D); **sin** target-% ni ventas forzadas por composición.
 3. **Simulación (Fase 3):** sobre **cualquier política guardada** + poder
-   **promoverla a activa**.
+   **promoverla a activa** sin armar AUTO (`promote` → `enabled=False`;
+   activar = PUT activo). Sim multi-día = [ADR-056](./056-dia-d-sim-walk.md).
 4. **Prioridad:** **Fase 1 primero** (cupos + sizing), luego Fase 3
    (sim + promover).
 
-## Roadmap (no cerrados en el tip `2.11.214`)
+## Roadmap (no cerrados en el tip `2.11.215`)
 
 | Fase | Contenido |
 |------|-----------|
 | 1 | ~~Presupuesto día/semana EUR~~ `2.11.210` (+ S1/S2/`2.11.211`); ~~`risk_budget_pct`~~ `2.11.207`; ~~pesos = multiplicador sizing~~ `2.11.200`+cert `2.11.212`. **Fuera de Fase 1:** rebalanceo activo / target-% / optimizador ON (flag V2.44 opcional ≠ deliverable) |
 | 2b | ~~Productores automáticos~~ — cerrado en `2.11.205`; ~~consumidor LAB~~ `2.11.206` + gates/HoL `2.11.208` + R1/R2 `2.11.209` |
-| 3 | ~~Biblioteca saved + promote + simulate delgada~~ `2.11.213`; queda: sim multi-día rica + comparar políticas (UI = Fase 4) |
+| 3 | ~~Biblioteca saved + promote + simulate delgada~~ `2.11.213`; ~~promote fail-closed~~ `2.11.215`; ~~contrato S0 Sim Walk~~ `2.11.215` / ADR-056; queda: S1–S6 sim multi-día + comparar políticas (UI = Fase 4) |
 | 4 | UI análisis completa |
 | 5 | e2e «política cambia → se ve» + alertas de desconexión |
 
@@ -200,11 +202,13 @@ autolift); P2/N6/N7. Consumidor LAB de `pending_relab` cerrado en `2.11.206`
 
 - Premisa monetaria: [PROJECT_PREMISES §7 / §7.5](../PROJECT_PREMISES.md).
 - Walker calendario T0→Di: [ADR-055](./055-dia-d-walk-calendario-realidad-c.md).
+- Simulador DÍA-D (Sim Walk): [ADR-056](./056-dia-d-sim-walk.md).
 
 ## No-goals
 
 - Órdenes a broker real.
 - Auto-activación LIVE / workers ON por defecto.
+- `promote` que copie `enabled=True` del payload guardado (cerrado en `2.11.215`).
 - Mutación silenciosa de umbrales P1 del LAB.
 - Cerrar Fases 1 / 3–5 en el sello `2.11.205` (2b sí cerrado).
 - Hotfix allowlist G1 / cablear sells por `opening_decision`.

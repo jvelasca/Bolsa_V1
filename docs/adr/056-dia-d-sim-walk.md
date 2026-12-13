@@ -1,0 +1,79 @@
+# ADR-056 — Simulador DÍA-D (Sim Walk)
+
+- **Estado:** Accepted (contrato S0)
+- **Fecha:** 2026-12-13
+- **Sellos:** `2.11.215-beta` / evidence `v2.88.215`
+- **Depende de:** [ADR-054](./054-portfolio-auto-self-feeding.md),
+  [ADR-055](./055-dia-d-walk-calendario-realidad-c.md),
+  [PROJECT_PREMISES §7 / §7.5](../PROJECT_PREMISES.md),
+  frontera `closed_bars.clamp_bars_as_of`
+
+## Contexto
+
+El walker ADR-055 es **observacional**: planificado vs mercado vs libro AUTO real.
+`simulate_saved_policy` (`2.11.213`) es un único `plan_v2_tick` sintético (smoke).
+Falta un simulador que, desde T0, haga avanzar el motor AUTO día a día con datos
+point-in-time, un libro virtual y contraste con la realidad C.
+
+## Decisión
+
+1. **Nombre:** Simulador DÍA-D (**Sim Walk**). Módulo
+   `bolsa_application.dia_d_sim_walk`. **No** extiende `dia_d_walk` (ADR-055
+   no-goal: no sustituir replay del motor).
+
+2. **Modos y honestidad:**
+   - **Modo A** (`hindsight`): política y conjunto de estrategias congelados.
+     Sirve para estresar cupos/pesos/vetos; no mide calidad de selección.
+   - **Modo B** (`walk-forward`, fase S5): reselección LAB con datos `≤ D`
+     (frecuencia semanal). Único modo que mide el proceso AUTO sin sesgo de
+     selección.
+
+3. **Reloj point-in-time (S0):**
+   - Decisión en `close(D)`; señales, indicadores, cupos y universo con datos
+     `≤ D` (reusa `clamp_bars_as_of`).
+   - Ejecución de fills en **apertura de D+1** + slippage fijo en bps
+     (modelo por liquidez = no-goal S0–S2).
+   - Determinismo: sin `now()`/`random` sin semilla; cada run lleva
+     `input_hash` (política canónica, modo, T0/T1, universo, capital, costes,
+     seed, versión de esquema).
+
+4. **Aislamiento:** stores in-memory / tabla de runs propia (S3). **Cero**
+   escritura a política activa ni libro durable. `promote` sigue fail-closed
+   (`enabled=False`, tip `2.11.215`).
+
+5. **Motor:** reutilizar `plan_v2_tick` / `build_worker_snapshot` (paridad =
+   criterio S1). Contraste C vía walker ADR-055 solo como vista.
+
+6. **Defaults de producto:**
+   - Ventana por defecto: 12 meses; tope ~260 días bursátiles por run.
+   - Capital inicial **fijo** para comparar políticas; equity real en T0 solo
+     para contraste C.
+   - Dinero **VIRTUAL** (PROJECT_PREMISES §7).
+
+7. **Fases:**
+
+| Fase | Contenido | Estado |
+|------|-----------|--------|
+| S0 | Reloj PIT, inputs, hash, etiqueta honestidad, tests no-lookahead | Este tip |
+| S1 | Bucle headless Modo A + libro virtual + fill D+1 | Pendiente |
+| S2 | Métricas, benchmarks, contraste libro real día a día | Pendiente |
+| S3 | Trabajo async, tabla runs, API create/get/cancel | Pendiente |
+| S4 | UI lanzamiento / reproductor / detalle | Pendiente (Fase 4 ADR-054) |
+| S5 | Modo B walk-forward + feedback cerrado | Pendiente |
+| S6 | Comparar políticas + promote con confirmación explícita de enable | Pendiente |
+
+## Consecuencias
+
+- Tipos S0 en `dia_d_sim_walk.py` + tests `test_dia_d_sim_walk.py`.
+- `simulate_saved_policy` permanece smoke de 1 tick; la UI no debe presentarlo
+  como evaluación de estrategia.
+- Evidence [`v2.88.215`](../engineering/evidence/v2.88.215/README.md).
+
+## No-goals
+
+- Sustituir o mutar el walker ADR-055.
+- Sustituir as-run / replay durable como fuente de verdad del libro real.
+- API `/dia-d-sim` o UI en S0.
+- Auto-activar workers / LIVE / broker real.
+- Presentar Modo A como prueba de calidad de estrategias sin etiqueta
+  `hindsight`.

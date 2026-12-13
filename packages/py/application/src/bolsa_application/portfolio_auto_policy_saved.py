@@ -349,11 +349,16 @@ async def promote_saved_policy(
     active_store: PortfolioAutoPolicyStore,
     actor: str | None = None,
 ) -> PortfolioAutoPolicy:
-    """Copia el payload guardado sobre la política activa (bump version)."""
+    """Copia el payload guardado sobre la política activa (bump version).
+
+    Fail-closed: siempre escribe ``enabled=False``. Armar AUTO es un PUT
+    explícito sobre la política activa; promote nunca enciende el motor.
+    """
     policy = _payload_as_policy(saved.account_id, saved.payload)
     await active_store.save(
         replace(
             policy,
+            enabled=False,
             actor=actor or saved.actor,
             updated_at=_now_iso(),
             is_default=False,

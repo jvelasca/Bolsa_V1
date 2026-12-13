@@ -46,10 +46,30 @@ async def test_promote_overwrites_active_policy() -> None:
         payload={"enabled": True, "buyNotionalMax": 2500, "maxRiskPerTradePct": 2.0},
     )
     promoted = await promote_saved_policy(saved=saved, active_store=active, actor="op")
-    assert promoted.enabled is True
+    # Fail-closed: payload enabled=true never arms AUTO on promote.
+    assert promoted.enabled is False
     assert promoted.buy_notional_max == 2500
     assert promoted.version == before.version + 1
     assert promoted.actor == "op"
+
+
+@pytest.mark.asyncio
+async def test_promote_keeps_enabled_false_when_payload_disabled() -> None:
+    from bolsa_application.portfolio_auto_policy import policy_from_dict
+
+    saved_store = InMemorySavedPortfolioAutoPolicyStore()
+    active = InMemoryPortfolioAutoPolicyStore()
+    await active.save(
+        policy_from_dict("acc-1", {"enabled": True, "buyNotionalMax": 500})
+    )
+    saved = await saved_store.create(
+        account_id="acc-1",
+        name="conservadora",
+        payload={"enabled": False, "buyNotionalMax": 1200},
+    )
+    promoted = await promote_saved_policy(saved=saved, active_store=active, actor="op")
+    assert promoted.enabled is False
+    assert promoted.buy_notional_max == 1200
 
 
 @pytest.mark.asyncio

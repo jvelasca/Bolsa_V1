@@ -54,7 +54,7 @@ LIVE capital **cerrado**. LIVE de estudio = **VIRTUAL** hasta APP 100% probada. 
 
 **Cartera AUTO (2026-12, ADR-054):** política durable en servidor (bandas € + %), auto-adopción de mandatos y feedback gobernado; workers **OFF** por defecto. Config en cuenta / API `/api/portfolio-auto-policy`.
 
-**Walker DÍA-D (2026-12, ADR-055):** en **Monitor AUTO** → pestaña **Walker DÍA-D** (`?mode=walk`). Anclas T0 y avanzas D0, D1,… comparando **planificado** vs **mercado** (OHLCV/B&H) y **libro AUTO** (histórico vs contrafactual). Read-only; no ejecuta órdenes.
+**Walker DÍA-D (2026-12, ADR-055):** en **Monitor AUTO** → pestaña **Walker DÍA-D** (`?mode=walk`). Anclas T0 y avanzas D0, D1,… comparando **planificado** vs **mercado** (OHLCV/B&H) y **libro AUTO** (histórico vs contrafactual). Read-only; no ejecuta órdenes. El **Simulador DÍA-D (Sim Walk)** (ADR-056, tip `2.11.215`) es otro producto: contrato S0 point-in-time; aún sin UI ni bucle multi-día.
 
 ## Nomenclatura de producto
 
