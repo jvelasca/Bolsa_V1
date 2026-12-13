@@ -91,8 +91,39 @@ DINERO VIRTUAL · [PROJECT_PREMISES §7.5](../PROJECT_PREMISES.md).
 
 ---
 
-## 7. CI del tag (rellenar tras publicar)
+## 6b. Prompt copiable para el auditor
 
-- Tag: `v2.88.231-beta`
-- Release tag CI run: _(pendiente)_
-- SHA tip: _(pendiente)_
+```
+Audita el tag v2.88.231-beta (package 2.11.231-beta) de Bolsa_V1
+cuando el Release tag CI esté VERDE.
+Base previa PASS: v2.88.230-beta (certify 49144819441).
+
+Alcance: Sim Walk S4.1 (política activa en servidor, selector saved,
+tope de polling, cancel con error). Sin migración (head 074). Worker OFF.
+
+Verifica:
+1) POST sin policy/savedPolicyId válido; worker resuelve política activa.
+2) Selector de políticas guardadas; ID desconocido → 404 en POST.
+3) Polling de queued/running acotado; aviso si se pausa en cola.
+4) Cancel con error visible y botón disabled en pending.
+5) Cliente no copia DTO de política activa; no usa simulate_saved_policy.
+
+Expediente: docs/engineering/entrega-auditoria-externa-v2.88.231-beta-2026-12-13.md
+Evidence: docs/engineering/evidence/v2.88.231/README.md
+ADR: docs/adr/056-dia-d-sim-walk.md
+```
+
+---
+
+## 7. Cita POST-TAG
+
+| Campo | Valor |
+| --- | --- |
+| Funcional / sello | `1b7da50b` — `feat(sim-walk): sello 2.11.231-beta — S4.1 política servidor, selector, poll y cancel` |
+| Window pin | `1b35a648` |
+| Tag `v2.88.231-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.231-beta |
+| Release tag CI | _citar cuando el run del tag esté verde_ |
+
+```bash
+git checkout v2.88.231-beta
+```
