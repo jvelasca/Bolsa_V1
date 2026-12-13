@@ -138,6 +138,7 @@ class SimRunArtifact:
         "portfolioFeedback=null intencional (feedback cerrado = S5 / Modo B).",
         "Cupos: gasto al día de fill; reserved≈0 (pending BUY liquida al open D+1).",
         "Stop tocado en D ⇒ SELL en open(D+1) (gap), no al precio del stop.",
+        "Sizing PIT a close(D) (execution_price=None); fill a open(D+1)+slippage bps.",
     )
 
 

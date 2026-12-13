@@ -1,6 +1,6 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda Sim Walk S2.1 PIT/reparto `2.11.219`, 2026-12-13)
+- **Estado:** Accepted (enmienda CI/sizing PIT `2.11.220` sobre S2.1 `2.11.219`, 2026-12-13)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
@@ -23,7 +23,8 @@
   `2.11.216-beta` / `v2.88.216-beta` (Sim Walk S1 Modo A + promote `armed=false`) ·
   `2.11.217-beta` / `v2.88.217-beta` (Sim Walk S1.1 paridad) ·
   `2.11.218-beta` / `v2.88.218-beta` (Sim Walk S2 métricas + contraste C) ·
-  `2.11.219-beta` / `v2.88.219-beta` (Sim Walk S2.1 PIT + reparto + decision-diff)
+  `2.11.219-beta` / `v2.88.219-beta` (Sim Walk S2.1 PIT + reparto + decision-diff) ·
+  `2.11.220-beta` / `v2.88.220-beta` (CI corrector + sizing PIT sin lookahead)
 
 ## Contexto
 

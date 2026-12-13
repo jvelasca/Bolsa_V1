@@ -18,8 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from bolsa_application.auto_v2_entry import V2Signal
-from bolsa_application.closed_bars import bar_day
-from bolsa_application.dia_d_sim_walk import bar_close, bar_open
+from bolsa_application.dia_d_sim_walk import bar_close
 from bolsa_application.signal_feature_context import (
     build_signal_indicator_context,
     feature_source,
@@ -50,9 +49,10 @@ class FrozenExecutableBinding:
 class FrozenExecutableSimSignalProvider:
     """``SimSignalProvider`` de producción: mapa instrumento → executable Mode A.
 
-    ``execution_bars_by_symbol`` (opcional) es el libro OHLCV completo solo para
-    declarar ``execution_price = open(next_day)``. La decisión usa exclusivamente
-    ``bars_by_symbol`` PIT que pasa el bucle.
+    La decisión usa exclusivamente ``bars_by_symbol`` PIT que pasa el bucle.
+    ``execution_price`` queda ``None`` a propósito: ``plan_v2_tick`` ancla sizing
+    a ``close(D)``; el fill en ``open(D+1)`` lo aplica el bucle (sin lookahead
+    de un día en la decisión). ``execution_bars_by_symbol`` se ignora (compat).
     """
 
     bindings: Mapping[str, FrozenExecutableBinding]
@@ -67,6 +67,7 @@ class FrozenExecutableSimSignalProvider:
         universe: Sequence[str],
         next_day: str | None,
     ) -> list[V2Signal]:
+        del next_day  # fill D+1 lo resuelve el bucle; no se declara en la señal
         out: list[V2Signal] = []
         day_key = str(day or "").strip()[:10]
         for symbol in universe:
@@ -87,10 +88,6 @@ class FrozenExecutableSimSignalProvider:
             close = bar_close(last)
             if close is None:
                 continue
-            exec_px = _open_on_day(
-                self.execution_bars_by_symbol.get(symbol, ()),
-                next_day,
-            )
             preset = binding.strategy_preset_key or _preset_from_executable(
                 binding.executable
             )
@@ -123,7 +120,7 @@ class FrozenExecutableSimSignalProvider:
                     signal_id=f"sim-pit-{symbol}-{day_key}",
                     bar_timestamp=bar_ts,
                     valid_until="2099-01-01T00:00:00Z",
-                    execution_price=exec_px,
+                    execution_price=None,
                 )
             )
         return out
@@ -133,16 +130,6 @@ def _preset_from_executable(executable: Mapping[str, Any]) -> str | None:
     raw = executable.get("presetKey") or executable.get("preset_key")
     text = str(raw or "").strip()
     return text or None
-
-
-def _open_on_day(bars: Sequence[Any] | None, day: str | None) -> float | None:
-    target = str(day or "").strip()[:10]
-    if not target or not bars:
-        return None
-    for bar in bars:
-        if bar_day(bar) == target:
-            return bar_open(bar)
-    return None
 
 
 def _evaluate_entry_kind(

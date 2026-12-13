@@ -22,16 +22,16 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from bolsa_application.cycle_pnl_policy import CYCLE_PNL_POLICY
-from bolsa_application.sim_durable_store import (
-    InMemorySimFillFinanceContextStore,
-    SimFillFinanceContext,
-)
 
 from bolsa_api.background.auto_simulation_worker import (
     AutoSimulationWorker,
     settlement_snapshot_from_fills,
     step_minute_clock,
+)
+from bolsa_application.cycle_pnl_policy import CYCLE_PNL_POLICY
+from bolsa_application.sim_durable_store import (
+    InMemorySimFillFinanceContextStore,
+    SimFillFinanceContext,
 )
 
 _ACCOUNT = "acc-rec"

@@ -46,7 +46,6 @@ from bolsa_application.risk_runtime import effective_kill_switch
 from bolsa_domain.entities.investor_profile import InvestorProfileRecord
 from bolsa_domain.numeric import finite_positive
 
-
 #: Salidas que NO deben bloquearse por ``sell_notional_min`` (protección / cierre forzado).
 _SELL_NOTIONAL_MIN_EXEMPT: frozenset[str] = frozenset(
     {

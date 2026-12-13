@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from bolsa_analytics.cognitive.opportunity_ranker import OpportunityScore
 from bolsa_application.auto_reason_codes import (
     PORTFOLIO_AUTO_POLICY_DISABLED,
     PORTFOLIO_AUTO_POLICY_UNAVAILABLE,
@@ -25,7 +26,6 @@ from bolsa_application.portfolio_auto_policy import (
     risk_budget_pct_for_snapshot,
 )
 from bolsa_application.portfolio_buy_period_budget import BuyPeriodBudgetSnapshot
-from bolsa_analytics.cognitive.opportunity_ranker import OpportunityScore
 
 
 def _snapshot(*, open_positions: dict[str, float] | None = None):
@@ -42,8 +42,9 @@ def _snapshot(*, open_positions: dict[str, float] | None = None):
 
 
 def _signal(symbol: str, *, edge: float = 0.9, sector: str = "tech"):
-    from bolsa_application.auto_v2_entry import V2Signal
     from datetime import UTC, datetime
+
+    from bolsa_application.auto_v2_entry import V2Signal
 
     now = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
     bar = now.strftime("%Y-%m-%dT%H:%M:%SZ")

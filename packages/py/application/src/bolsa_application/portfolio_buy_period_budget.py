@@ -12,9 +12,10 @@ S3–S6 (anclados, no-goal de cambio): FIFO sin reparto por pesos; gasto bruto
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any, Iterable, Protocol
+from typing import Any, Protocol
 
 from bolsa_application.auto_reason_codes import (
     PORTFOLIO_BUY_BUDGET_UNMEASURED,

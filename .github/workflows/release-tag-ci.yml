@@ -2259,11 +2259,24 @@ jobs:
           enable-cache: true
 
       # Los runners ubuntu-latest NO traen psql/pg_dump; los necesitamos en modo
-      # TCP (clientes de host). Instalamos el cliente oficial PostgreSQL.
-      - name: Install PostgreSQL client (psql/pg_dump)
+      # TCP (clientes de host). Pin a cliente **16** alineado con el service
+      # `postgres:16-alpine`: el metapaquete `postgresql-client` del runner ya
+      # trae 18 y emite `SET transaction_timeout=0`, que PG16 rechaza → restore
+      # vacío (dr-verify rojo en v2.88.219).
+      - name: Install PostgreSQL client 16 (psql/pg_dump)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends postgresql-client
+          sudo apt-get install -y --no-install-recommends curl ca-certificates gnupg
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            | sudo gpg --dearmor -o /usr/share/keyrings/postgresql.gpg
+          echo "deb [signed-by=/usr/share/keyrings/postgresql.gpg] http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client-16
+          sudo ln -sfn /usr/lib/postgresql/16/bin/pg_dump /usr/local/bin/pg_dump
+          sudo ln -sfn /usr/lib/postgresql/16/bin/psql /usr/local/bin/psql
+          pg_dump --version
+          psql --version
 
       - name: Install Python dependencies
         run: uv sync

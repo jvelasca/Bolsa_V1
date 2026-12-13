@@ -11,8 +11,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from bolsa_domain.errors import IdempotencyKeyReused
-
 from bolsa_application.account_mandate_gate import AccountMandateLookup
 from bolsa_application.accounts import ExecuteTrade, GetPortfolioSummary
 from bolsa_application.accounts.idempotency import _trade_payload_matches
@@ -37,6 +35,7 @@ from bolsa_application.reconciliation_opening_gate import (
     LiveReconLookup,
     PortfolioReconLookup,
 )
+from bolsa_domain.errors import IdempotencyKeyReused
 
 #: V2.88.85 (H1) — origen del snapshot de una posición nacida por el canal HTTP manual.
 HUMAN_MANUAL_ORIGIN = "HUMAN_MANUAL"

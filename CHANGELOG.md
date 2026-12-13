@@ -4,6 +4,17 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.220-beta] — **CI corrector + Sim Walk sizing PIT sin lookahead**
+
+**Naturaleza:** sello corrector pre-S3. Estabiliza el CI rojo de `v2.88.219-beta`
+(typecheck `effectiveAccountId`, Ruff I001, pins Alembic `068→073`, cliente
+`postgresql-client-16` alineado con `postgres:16` en `dr-verify`, PAP
+`is_default` ⇒ Δ=0 en el worker) y cierra el lookahead de un día en
+`FrozenExecutableSimSignalProvider` (`execution_price=None`; sizing a
+`close(D)`; fill sigue en `open(D+1)`+bps). Sin API `/dia-d-sim` (S3). Sin
+migración (head `073`). Workers OFF. Premisas §7.5. Bump `2.11.219-beta` →
+`2.11.220-beta`.
+
 ## [2.11.219-beta] — **Sim Walk S2.1: PIT / reparto / decision-diff**
 
 **Naturaleza:** cierra el hueco bloqueante del Sim Walk (límite 6 ADR-056):

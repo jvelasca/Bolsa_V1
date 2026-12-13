@@ -19,6 +19,12 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
+from tests.conftest import purge_accounts
+from tests.opening_gate_seed import seed_http_opening_allow
+
+from bolsa_api.main import create_app, lifespan
 from bolsa_application.lifecycle_event_store import (
     AppendLifecycleEvent,
     GetLifecycleSnapshot,
@@ -37,12 +43,6 @@ from bolsa_infrastructure.database.models.tables import LifecycleOutboxRow
 from bolsa_infrastructure.database.repositories.position_state_repository import (
     SqlAlchemyPositionStateRepository,
 )
-from httpx import ASGITransport, AsyncClient
-from sqlalchemy import select
-
-from bolsa_api.main import create_app, lifespan
-from tests.conftest import purge_accounts
-from tests.opening_gate_seed import seed_http_opening_allow
 
 
 async def _drain(factory: Any) -> dict[str, Any]:

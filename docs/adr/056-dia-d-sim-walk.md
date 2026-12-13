@@ -2,7 +2,8 @@
 
 - **Estado:** Accepted (S0 + S1 + S1.1 + S2 métricas + **S2.1 PIT/reparto/diff**)
 - **Fecha:** 2026-12-13
-- **Sellos:** `2.11.219-beta` / evidence `v2.88.219` (S2.1);
+- **Sellos:** `2.11.220-beta` / evidence `v2.88.220` (CI + sizing PIT);
+  `2.11.219-beta` / evidence `v2.88.219` (S2.1);
   `2.11.218-beta` / `v2.88.218` (S2);
   `2.11.217-beta` / `v2.88.217` (S1.1);
   `2.11.216-beta` / `v2.88.216` (S1); S0 en `2.11.215` / `v2.88.215`
@@ -149,6 +150,10 @@ Límites **conocidos y declarados** (siguen abiertos tras S2.1):
   al precio del stop (conservador).
 - **decisionContrast:** alinea fills (ejecución), no decide-vs-decide (no hay
   journal `approved*` durable del libro real).
+- **Sizing PIT:** el proveedor no declara `execution_price` (`open(D+1)`);
+  `plan_v2_tick` dimensiona a `close(D)`. El fill sigue en `open(D+1)` +
+  slippage bps en el bucle (cierre de lookahead de un día en la decisión;
+  tip corrector `2.11.220`).
 
 ## No-goals
 

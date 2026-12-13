@@ -1497,12 +1497,20 @@ class AutoSimulationWorker(
         Devuelve ``(policy, load_failed)``. Sin store (camino hermético) ⇒
         ``(None, False)`` y el tick sigue con tunables de entorno (Δ = 0). Un fallo
         de lectura ⇒ ``load_failed=True`` y el plan veta nuevas entradas.
+
+        Sin fila en BD el store sintetiza ``is_default=True`` (enabled=False):
+        eso NO es una política explícita desarmeada — se trata como ausencia
+        (``None``) para no romper Δ = 0 del camino real / tests PG. Una fila
+        guardada con ``enabled=False`` (promote fail-closed) sí veta BUY.
         """
         store = self._portfolio_auto_policy_store
         if store is None or not self._account_id:
             return None, False
         try:
-            return await store.load(self._account_id), False
+            policy = await store.load(self._account_id)
+            if policy is not None and bool(getattr(policy, "is_default", False)):
+                return None, False
+            return policy, False
         except Exception:  # noqa: BLE001 — fail-closed: no abrir con política ilegible
             logger.exception(
                 "auto_sim portfolio_auto_policy load failed account=%s",
@@ -1695,9 +1703,9 @@ class AutoSimulationWorker(
             return
 
         from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
-            FeedbackSignalEvent,
             SELF_EVAL_PF_PAUSE_DEFAULT,
             SELF_EVAL_PF_REACTIVATE_DEFAULT,
+            FeedbackSignalEvent,
             emit_feedback_for_account,
             feedback_entity_keys,
             load_feedback_state,

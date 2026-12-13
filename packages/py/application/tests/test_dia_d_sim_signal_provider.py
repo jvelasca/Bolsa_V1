@@ -96,9 +96,38 @@ def test_emits_buy_on_bullish_cross_last_bar() -> None:
     assert signals[0].action == "BUY"
     assert signals[0].instrument_id == "AAA"
     assert signals[0].price == 20.0
-    assert signals[0].execution_price == 20.5
+    # Sin lookahead: sizing a close(D); fill open(D+1) lo hace el bucle.
+    assert signals[0].execution_price is None
     assert signals[0].sector == "tech"
     assert signals[0].strategy_definition_id == "st-aaa"
+
+
+def test_execution_open_d1_does_not_change_decision_signal() -> None:
+    """Mutar open(D+1) en el libro de ejecución no altera precio ni edge de la señal."""
+    bars = [_bar(f"2026-01-{i:02d}", 10.0) for i in range(1, 8)] + [
+        _bar("2026-01-08", 20.0)
+    ]
+    baseline = _provider(
+        execution_bars={"AAA": [*bars, _bar("2026-01-09", 21.0, open_=20.5)]}
+    ).signals_for_day(
+        "2026-01-08",
+        bars_by_symbol={"AAA": bars},
+        universe=("AAA",),
+        next_day="2026-01-09",
+    )
+    polluted = _provider(
+        execution_bars={"AAA": [*bars, _bar("2026-01-09", 999.0, open_=500.0)]}
+    ).signals_for_day(
+        "2026-01-08",
+        bars_by_symbol={"AAA": bars},
+        universe=("AAA",),
+        next_day="2026-01-09",
+    )
+    assert len(baseline) == 1 and len(polluted) == 1
+    assert baseline[0].price == polluted[0].price == 20.0
+    assert baseline[0].execution_price is None
+    assert polluted[0].execution_price is None
+    assert baseline[0].edge == polluted[0].edge
 
 
 def test_flat_series_emits_no_buy() -> None:

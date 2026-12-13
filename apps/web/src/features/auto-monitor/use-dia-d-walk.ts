@@ -125,9 +125,9 @@ function toStep(raw: RawStep): DiaDWalkStepV1 {
 }
 
 export function useAutoDiaDWalkDays(t0: string | null, symbols?: string) {
-  const { accountId } = useActiveAccount();
+  const { effectiveAccountId } = useActiveAccount();
   return useQuery({
-    queryKey: ["auto-dia-d-walk-days", accountId, t0, symbols ?? ""],
+    queryKey: ["auto-dia-d-walk-days", effectiveAccountId, t0, symbols ?? ""],
     queryFn: async () =>
       toList(
         await api.getAutoDiaDWalkDays({
@@ -135,7 +135,7 @@ export function useAutoDiaDWalkDays(t0: string | null, symbols?: string) {
           symbols: symbols || undefined,
         }),
       ),
-    enabled: Boolean(accountId),
+    enabled: Boolean(effectiveAccountId),
   });
 }
 
@@ -144,9 +144,15 @@ export function useAutoDiaDWalkStep(
   cursor: string | null,
   symbols?: string,
 ) {
-  const { accountId } = useActiveAccount();
+  const { effectiveAccountId } = useActiveAccount();
   return useQuery({
-    queryKey: ["auto-dia-d-walk-step", accountId, t0, cursor, symbols ?? ""],
+    queryKey: [
+      "auto-dia-d-walk-step",
+      effectiveAccountId,
+      t0,
+      cursor,
+      symbols ?? "",
+    ],
     queryFn: async () =>
       toStep(
         await api.getAutoDiaDWalkStep({
@@ -155,6 +161,6 @@ export function useAutoDiaDWalkStep(
           symbols: symbols || undefined,
         }),
       ),
-    enabled: Boolean(accountId && t0 && cursor),
+    enabled: Boolean(effectiveAccountId && t0 && cursor),
   });
 }

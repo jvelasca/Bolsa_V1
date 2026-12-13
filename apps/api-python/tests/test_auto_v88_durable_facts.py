@@ -20,6 +20,13 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+
+import bolsa_api.background.auto_simulation_worker as worker_module
+from bolsa_api.background.auto_simulation_worker import (
+    AutoSimulationWorker,
+    flat_price_script,
+    step_minute_clock,
+)
 from bolsa_application.applied_fills import (
     DEFAULT_APPLIED_LIMIT,
     build_canonical_positions,
@@ -45,13 +52,6 @@ from bolsa_application.simulated_settlement import (
     apply_simulated_order_once,
     auto_venue_order_id,
     submit_simulated_order,
-)
-
-import bolsa_api.background.auto_simulation_worker as worker_module
-from bolsa_api.background.auto_simulation_worker import (
-    AutoSimulationWorker,
-    flat_price_script,
-    step_minute_clock,
 )
 
 _ACCOUNT = "acc-v88"

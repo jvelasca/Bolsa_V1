@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
-import math
 import pytest
 
 from bolsa_application.auto_v2_entry import V2Signal
@@ -14,8 +14,8 @@ from bolsa_application.dia_d_sim_walk import (
     run_mode_a,
 )
 from bolsa_application.dia_d_sim_walk_metrics import (
-    RETURN_BASIS,
     CURVE_BASIS,
+    RETURN_BASIS,
     contrast_with_real_book,
     decision_contrast_with_real_book,
     metrics_from_daily_curve,

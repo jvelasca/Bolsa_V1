@@ -42,9 +42,10 @@ ids agotados (≥ N fallos) pueden reabrirse con nueva ``vigilance_degraded``
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Literal, Sequence
+from typing import Any, Literal
 from uuid import uuid4
 
 from bolsa_application.auto_adopt_mandate import (
@@ -1065,7 +1066,6 @@ async def upsert_feedback_state_snapshot(
     folded_through_event_id: str | None = None,
 ) -> None:
     """Upsert del estado plegado (una fila por cuenta)."""
-    import sqlalchemy as sa
     from sqlalchemy.dialects.postgresql import insert as pg_insert
 
     from bolsa_infrastructure.database.models.tables import PortfolioAutoFeedbackStateRow

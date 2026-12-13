@@ -1844,9 +1844,9 @@ async def test_pending_relab_lab_failure_does_not_clear(
     """Fail-soft: si LAB revienta, no se limpia pending_relab; se registra fallo."""
     from bolsa_application.portfolio_auto_feedback import (
         PENDING_RELAB_MAX_FAILURES,
+        FeedbackAction,
         PortfolioFeedbackState,
         RecordPendingRelabFailureResult,
-        FeedbackAction,
     )
 
     state = PortfolioFeedbackState(pending_relab={"XXX", "YYY"})
@@ -1936,6 +1936,8 @@ async def test_pending_relab_lab_failure_does_not_clear(
     ) -> Any:
         from bolsa_application.portfolio_auto_feedback import (
             ConsumePendingRelabResult,
+        )
+        from bolsa_application.portfolio_auto_feedback import (
             FeedbackAction as FA,
         )
 

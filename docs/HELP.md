@@ -54,7 +54,7 @@ LIVE capital **cerrado**. LIVE de estudio = **VIRTUAL** hasta APP 100% probada. 
 
 **Cartera AUTO (2026-12, ADR-054):** política durable en servidor (bandas € + %), auto-adopción de mandatos y feedback gobernado; workers **OFF** por defecto. Config en cuenta / API `/api/portfolio-auto-policy`.
 
-**Walker DÍA-D (2026-12, ADR-055):** en **Monitor AUTO** → pestaña **Walker DÍA-D** (`?mode=walk`). Anclas T0 y avanzas D0, D1,… comparando **planificado** vs **mercado** (OHLCV/B&H) y **libro AUTO** (histórico vs contrafactual). Read-only; no ejecuta órdenes. El **Simulador DÍA-D (Sim Walk)** (ADR-056, tip `2.11.219`) es otro producto: bucle headless Modo A (libro virtual, fill D+1, proveedor PIT, métricas de reparto y decision-diff); aún sin UI ni API async (S3–S4). Runner: `v2_219_dia_d_sim_walk_s21.py`.
+**Walker DÍA-D (2026-12, ADR-055):** en **Monitor AUTO** → pestaña **Walker DÍA-D** (`?mode=walk`). Anclas T0 y avanzas D0, D1,… comparando **planificado** vs **mercado** (OHLCV/B&H) y **libro AUTO** (histórico vs contrafactual). Read-only; no ejecuta órdenes. El **Simulador DÍA-D (Sim Walk)** (ADR-056, tip `2.11.220`) es otro producto: bucle headless Modo A (libro virtual, fill D+1, proveedor PIT, métricas de reparto y decision-diff); sizing a `close(D)` sin lookahead de `open(D+1)` en la señal; aún sin UI ni API async (S3–S4). Runner: `v2_219_dia_d_sim_walk_s21.py`.
 
 ## Nomenclatura de producto
 

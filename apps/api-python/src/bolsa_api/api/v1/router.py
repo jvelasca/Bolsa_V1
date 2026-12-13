@@ -3,8 +3,6 @@ from fastapi import APIRouter
 from bolsa_api.api.v1.routes import (
     account_evidence_policy,
     accounts,
-    portfolio_auto_feedback,
-    portfolio_auto_policy,
     ai_governance,
     alerts,
     auth,
@@ -46,6 +44,8 @@ from bolsa_api.api.v1.routes import (
     pending_orders,
     platform_events,
     portfolio,
+    portfolio_auto_feedback,
+    portfolio_auto_policy,
     position_automation,
     position_policies,
     predictions,
