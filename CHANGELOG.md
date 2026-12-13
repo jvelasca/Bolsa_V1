@@ -4,6 +4,15 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.229-beta] — **Sim Walk S3: barsSource servidor, fencing post-228**
+
+**Naturaleza:** cierre obs. 1–3 del veredicto post-`v2.88.228-beta`:
+`barsSource` no falsificable en POST (`_reject_untrusted_bars_source`);
+worker/Postgres vía `execution_bars_source`; topes de barras también en OHLCV;
+fencing `expected_attempt` en `complete`/`fail`/`mark_cancelled`; watcher con
+log+retry. Incluye corrector **ruff I001** (imports) alineado con CI. Sin
+migración (head `074`). Workers OFF. Bump `2.11.228-beta` → `2.11.229-beta`.
+
 ## [2.11.228-beta] — **CI corrector: ruff I001 S3 harden**
 
 **Naturaleza:** cierra el `python`/ruff rojo de `v2.88.227-beta` — I001
