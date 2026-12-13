@@ -4,6 +4,13 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.222-beta] — **CI: pytest offline + schema drift residuales**
+
+**Naturaleza:** cierra el `python` rojo de `v2.88.221-beta` (3 pytest offline:
+pin Alembic `073`, `portfolio_feedback_weight_noop` no-veto, opinions query
+sin TOP stale por reloj; + drift ORM vs 070/072 en lifecycle-pg). Sin
+migración (head `073`). Workers OFF. Bump `2.11.221-beta` → `2.11.222-beta`.
+
 ## [2.11.221-beta] — **CI: mypy + mock E2E residuales**
 
 **Naturaleza:** cierra el `python`/mypy (25 errores latentes: Mapping narrowing,

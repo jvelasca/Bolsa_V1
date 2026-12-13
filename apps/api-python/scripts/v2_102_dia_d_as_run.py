@@ -47,7 +47,7 @@ _DOTENV = _REPO_ROOT / ".env"
 logger = logging.getLogger("v2_102_dia_d_as_run")
 
 _PHASE = "V2.102 DIA-D AS-RUN"
-_BUMP = "2.11.221-beta"
+_BUMP = "2.11.222-beta"
 
 
 class _JsonlProgress:

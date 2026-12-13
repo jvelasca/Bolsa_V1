@@ -47,6 +47,7 @@ from bolsa_application.auto_reason_codes import (
     OPTIMIZER_NOT_SELECTED,
     OPTIMIZER_REASONS,
     OPTIMIZER_SECTOR_UNMEASURED,
+    PORTFOLIO_FEEDBACK_WEIGHT_NOOP,
     POSITION_ATTRIBUTION_REASONS,
     POSITION_SKIP_REASONS,
     RESERVATION_ALREADY_LIVE,
@@ -214,7 +215,14 @@ VETO_BUCKET_BY_REASON: dict[str, str] = {
 #: MISMO array de motivos y, sin esta separación, caen en ``other`` y se contarían como vetos. Los
 #: literales se leen de su dueño (``auto_reason_codes``): aquí no se duplica ninguno.
 NON_VETO_REASON_CODES: frozenset[str] = frozenset(
-    {"approved", *DAY_EXIT_REASONS, *POSITION_SKIP_REASONS, *POSITION_ATTRIBUTION_REASONS}
+    {
+        "approved",
+        # Atribución de sizing (peso de feedback sin base): viaja con ``approved``, no es veto.
+        PORTFOLIO_FEEDBACK_WEIGHT_NOOP,
+        *DAY_EXIT_REASONS,
+        *POSITION_SKIP_REASONS,
+        *POSITION_ATTRIBUTION_REASONS,
+    }
 )
 
 #: Catálogo DECLARADO completo: todo código de motivo con dueño, sea veto (con familia) o

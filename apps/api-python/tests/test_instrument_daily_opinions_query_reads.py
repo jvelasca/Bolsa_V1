@@ -30,8 +30,11 @@ from bolsa_infrastructure.database.repositories.position_state_repository import
     SqlAlchemyPositionStateRepository,
 )
 
-AS_OF = date(2026, 11, 10)
-NOW = datetime(2026, 11, 10, 18, 0, tzinfo=UTC)
+# Anclado al reloj del test: ``compute_stance`` usa ``datetime.now(UTC)`` si la ruta
+# no pasa ``now``, y un TOP con ``updated_at`` fijo (p.ej. 2026-11-10) acaba
+# ``stale_top`` → ``review_strategy`` cuando el CI corre >30 días después.
+NOW = datetime.now(UTC).replace(hour=18, minute=0, second=0, microsecond=0)
+AS_OF = NOW.date()
 ACCOUNT = "acc-1"
 
 

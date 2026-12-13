@@ -3148,6 +3148,15 @@ class PortfolioAutoPolicyRow(Base):
             "feedback_mode IN ('off', 'advisory', 'governed')",
             name="portfolio_auto_policy_feedback_mode_ck",
         ),
+        # 072 — cupos BUY día/semana (NULL = desactivado).
+        CheckConstraint(
+            "buy_notional_day_max IS NULL OR buy_notional_day_max > 0",
+            name="portfolio_auto_policy_buy_notional_day_max_ck",
+        ),
+        CheckConstraint(
+            "buy_notional_week_max IS NULL OR buy_notional_week_max > 0",
+            name="portfolio_auto_policy_buy_notional_week_max_ck",
+        ),
     )
 
     account_id: Mapped[str] = mapped_column(
@@ -3262,6 +3271,14 @@ class PortfolioAutoFeedbackEventRow(Base):
     """Auditoría append-only del bucle de realimentación cartera AUTO (migración 070)."""
 
     __tablename__ = "portfolio_auto_feedback_events"
+    __table_args__ = (
+        # Coincide con 070: índice compuesto (account_id, created_at), no solo account_id.
+        Index(
+            "ix_portfolio_auto_feedback_events_account_created",
+            "account_id",
+            "created_at",
+        ),
+    )
 
     id: Mapped[str] = mapped_column("id", String, primary_key=True)
     account_id: Mapped[str] = mapped_column(
@@ -3273,7 +3290,6 @@ class PortfolioAutoFeedbackEventRow(Base):
             name="portfolio_auto_feedback_events_account_fkey",
         ),
         nullable=False,
-        index=True,
     )
     signal: Mapped[str] = mapped_column("signal", String, nullable=False)
     action: Mapped[str] = mapped_column("action", String, nullable=False)
