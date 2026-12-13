@@ -39,6 +39,9 @@ from bolsa_api.background.daily_alert_evaluator import (  # type: ignore[import-
 from bolsa_api.background.dia_d_as_run_scheduler import (  # type: ignore[import-untyped]
     start_dia_d_as_run_scheduler,
 )
+from bolsa_api.background.dia_d_sim_run_worker import (  # type: ignore[import-untyped]
+    start_dia_d_sim_run_worker,
+)
 from bolsa_api.background.estudio_eod_opinion_worker import (  # type: ignore[import-untyped]
     start_estudio_eod_opinion_worker,
 )
@@ -128,6 +131,8 @@ def test_event_loop_starters_reunen_todos_los_workers_periodicos() -> None:
         start_dia_d_as_run_scheduler,
         # ADR-050: enqueue periódico de la verificación de estrategia (OFF por defecto).
         start_strategy_verification_scheduler,
+        # ADR-056 S3: cola async Sim Walk (gateado OFF por defecto).
+        start_dia_d_sim_run_worker,
     }
     assert set(starters) == expected
 

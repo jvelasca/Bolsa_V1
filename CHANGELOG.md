@@ -4,6 +4,13 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.226-beta] — **CI corrector: censo scheduler Sim Walk**
+
+**Naturaleza:** cierra el `python` rojo de `v2.88.225-beta` — el censo
+`test_event_loop_starters_reunen_todos_los_workers_periodicos` no listaba
+`start_dia_d_sim_run_worker` (S3, OFF). Sin migración (head `074`). Workers OFF.
+Bump `2.11.225-beta` → `2.11.226-beta`.
+
 ## [2.11.225-beta] — **CI corrector: mypy dia_d_sim_runs**
 
 **Naturaleza:** cierra el `python`/mypy rojo de `v2.88.224-beta` (`float`/`int`
