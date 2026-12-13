@@ -217,4 +217,10 @@ describe("AutoSistemaPage", () => {
       screen.getByTestId("auto-sistema-recon-plain-label").textContent,
     ).toBe("Revisar");
   });
+
+  it("la pestaña Simulador DÍA-D vive en ?tab=sim-walk", () => {
+    renderPage();
+    expect(screen.getByTestId("auto-sistema-tab-sim-walk")).toBeTruthy();
+    expect(screen.getByTestId("auto-sistema-recon-plain")).toBeTruthy();
+  });
 });

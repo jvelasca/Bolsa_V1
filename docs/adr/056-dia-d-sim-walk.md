@@ -1,8 +1,9 @@
 # ADR-056 — Simulador DÍA-D (Sim Walk)
 
-- **Estado:** Accepted (S0…S2.1 + **pre-S3 stats/edge** + **S3 API async** + **S3 harden**)
+- **Estado:** Accepted (S0…S3 + **S4 UI**, sello S3 PASS `v2.88.229`)
 - **Fecha:** 2026-12-13
-- **Sellos:** `2.11.229-beta` / evidence `v2.88.229` (S3 barsSource servidor + fencing);
+- **Sellos:** `2.11.230-beta` / evidence `v2.88.230` (S4 UI);
+  `2.11.229-beta` / evidence `v2.88.229` (S3 barsSource servidor + fencing);
   `2.11.228-beta` / evidence `v2.88.228` (corrector ruff I001 harden);
   `2.11.227-beta` / evidence `v2.88.227` (S3 harden obs. 1–4);
   `2.11.223-beta` / evidence `v2.88.223` (pre-S3 + S3);
@@ -91,8 +92,8 @@ point-in-time, un libro virtual y contraste con la realidad C.
 | S1.1 | Paridad: cupos + SELL PositionManager + régimen PIT + fail-closed parcial + honestidad artefacto | `2.11.217` |
 | S2 | Métricas, benchmarks, contraste libro real día a día | `2.11.218` |
 | S2.1 | Proveedor PIT prod + métricas reparto/vetos + decision-diff + runner headless | `2.11.219` |
-| S3 | Trabajo async, tabla runs, API create/get/cancel | `2.11.223` (+ harden `2.11.227`, post-228 `2.11.229`) |
-| S4 | UI lanzamiento / reproductor / detalle | Pendiente (Fase 4 ADR-054) |
+| S3 | Trabajo async, tabla runs, API create/get/cancel | Cerrado `2.11.229` / evidence `v2.88.229` (PASS) |
+| S4 | UI lanzamiento / reproductor / detalle | `2.11.230` / evidence `v2.88.230` |
 | S5 | Modo B walk-forward + feedback cerrado | Pendiente |
 | S6 | Comparar políticas + promote con confirmación explícita de enable | Pendiente |
 
@@ -110,7 +111,10 @@ point-in-time, un libro virtual y contraste con la realidad C.
 - Promote comunica desarme (`armed=false` + mensaje reactivar PUT).
 - `simulate_saved_policy` permanece smoke de 1 tick; la UI no debe presentarlo
   como evaluación de estrategia.
-- Evidence [`v2.88.229`](../engineering/evidence/v2.88.229/README.md) (S3 post-228);
+- S4: UI AUTO · Sistema `?tab=sim-walk` consume `/dia-d-sim/runs`; banner
+  hindsight siempre visible; reproductor sobre `dailyCurve`; worker OFF honesto.
+- Evidence [`v2.88.230`](../engineering/evidence/v2.88.230/README.md) (S4 UI);
+  [`v2.88.229`](../engineering/evidence/v2.88.229/README.md) (S3 post-228);
   [`v2.88.227`](../engineering/evidence/v2.88.227/README.md) (S3 harden);
   [`v2.88.223`](../engineering/evidence/v2.88.223/README.md) (S3);
   S2.1 en [`v2.88.219`](../engineering/evidence/v2.88.219/README.md).
@@ -187,7 +191,7 @@ Endurecido en S3 (`2.11.227`, obs. 1–4 del veredicto `v2.88.226`):
 
 - Sustituir o mutar el walker ADR-055.
 - Sustituir as-run / replay durable como fuente de verdad del libro real.
-- UI del Sim Walk (entra en S4).
+- UI del Sim Walk (cerrado en S4 / `2.11.230`; no sustituye el walker ADR-055).
 - Auto-activar workers / LIVE / broker real.
 - Presentar Modo A como prueba de calidad de estrategias sin etiqueta
   `hindsight`.

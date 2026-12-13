@@ -134,7 +134,7 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 | Window pin | `d8a9cd9d` |
 | Tag `v2.88.229-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.229-beta |
 | Release tag CI | [49141631458](https://github.com/jvelasca/Bolsa_V1/actions/runs/49141631458) **SUCCESS** (14 jobs + certify) |
-| Resultado | **VERDE** — ruff / mypy / pytest OK en job `python` |
+| Resultado | **PASS** (sello cerrado) — ruff / mypy / pytest OK en job `python`; diff post-`c3fa5680` = I001 |
 
 ```bash
 git checkout v2.88.229-beta
@@ -144,7 +144,10 @@ git checkout v2.88.229-beta
 
 ## 8. Tras PASS → siguiente acto (S4)
 
-1. **Este tip (229):** obs. post-228 + CI verde.
+Sello **229 cerrado** (veredicto PASS). Orden:
+
+1. **Este tip (229):** obs. post-228 + CI verde + I001. Cerrado.
 2. **S4 (ADR-056):** UI de lanzamiento, reproductor día a día y detalle del run.
+   Etiqueta **Modo A = retrospectiva (hindsight)** visible siempre.
 3. **No** encender el worker sin criterio operativo explícito.
-4. Más adelante: S5, S6, deudas `TradingCost` / edge / cupos / P2 / N6 / N7 / G1.
+4. Más adelante: S5, S6, deudas `TradingCost` / edge / fencing de progreso / cupos / P2 / N6 / N7 / G1.

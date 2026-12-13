@@ -38,11 +38,24 @@ uv run pytest packages/py/application/tests/test_dia_d_sim_runs.py \
 
 Commit funcional de producto: `c3fa5680` (incluido en el árbol del sello).
 
+## Veredicto PASS (auditoría externa, 2026-12-13)
+
+**PASS.** Tag `v2.88.229-beta` en `ffaea229`. Release tag CI
+[49141631458](https://github.com/jvelasca/Bolsa_V1/actions/runs/49141631458)
+verde (14 jobs, incl. `python` y `certify`). Diff funcional `c3fa5680` → tag:
+reordenación I001 en `dia_d_sim_run_worker.py`, `dia_d_sim_runs.py` y
+`dia_d_sim_run_repository.py` (producto) + el mismo patrón en scripts `v2_*`.
+Playwright integrado opt-in, no ejecutado (habitual).
+
+El sello **queda cerrado**. Siguiente acto de producto: **S4** (UI).
+
 ## Deuda conocida (no bloquea 229)
 
 - `set_progress` / `touch_heartbeat` sin fencing de intento.
 - `expected_attempt=None` salta el fencing (solo el worker pasa valor hoy).
+- Vigilante reintenta sin tope ante excepción persistente.
 - `edge` constante, sin `TradingCost`, sin recuento fallos proveedor (219).
+- Cada sello re-ancla el pin de ventana (`chore(window)` extra; no bloquea).
 
 ## Refs
 

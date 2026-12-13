@@ -1370,6 +1370,62 @@ export const api = {
     ),
 
   /**
+   * Sim Walk S3/S4 — lista runs async de la cuenta (más recientes primero).
+   * No envía `barsSource` ni `barsBySymbol`: el servidor carga OHLCV.
+   */
+  listDiaDSimRuns: (input?: { limit?: number }) =>
+    call<components["schemas"]["DiaDSimRunListDto"]>(() =>
+      client.GET("/api/dia-d-sim/runs", {
+        params: { query: { limit: input?.limit } },
+      }),
+    ),
+
+  createDiaDSimRun: (body: {
+    t0: string;
+    t1: string;
+    universe: string[];
+    mode?: string;
+    computeContrast?: boolean;
+    policy?: Record<string, unknown> | null;
+    savedPolicyId?: string | null;
+    initialCapital?: number | null;
+    slippageBps?: number | null;
+    seed?: number | null;
+    maxTradingDays?: number | null;
+  }) =>
+    call<components["schemas"]["DiaDSimRunDto"]>(() =>
+      client.POST("/api/dia-d-sim/runs", {
+        body: apiBody({
+          t0: body.t0,
+          t1: body.t1,
+          universe: body.universe,
+          mode: body.mode ?? "A",
+          computeContrast: body.computeContrast ?? false,
+          policy: body.policy ?? null,
+          savedPolicyId: body.savedPolicyId ?? null,
+          initialCapital: body.initialCapital ?? null,
+          slippageBps: body.slippageBps ?? null,
+          seed: body.seed ?? null,
+          maxTradingDays: body.maxTradingDays ?? null,
+        }),
+      }),
+    ),
+
+  getDiaDSimRun: (runId: string) =>
+    call<components["schemas"]["DiaDSimRunDto"]>(() =>
+      client.GET("/api/dia-d-sim/runs/{run_id}", {
+        params: { path: { run_id: runId } },
+      }),
+    ),
+
+  cancelDiaDSimRun: (runId: string) =>
+    call<components["schemas"]["DiaDSimRunDto"]>(() =>
+      client.POST("/api/dia-d-sim/runs/{run_id}/cancel", {
+        params: { path: { run_id: runId } },
+      }),
+    ),
+
+  /**
    * DÍA-D retrospectivo as-run (ADR-049) — días con artefacto disponible para la cuenta.
    * Árbol propio (`operability_runs/dia-d-as-run`), separado del replay del motor.
    */

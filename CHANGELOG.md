@@ -4,6 +4,15 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.230-beta] — **Sim Walk S4: UI lanzamiento / reproductor / detalle**
+
+**Naturaleza:** cierra S4 (ADR-056) sobre el backend S3 PASS (`v2.88.229`).
+UI en AUTO · Sistema (`?tab=sim-walk`): lanzamiento Modo A, lista y poll,
+reproductor de `dailyCurve`, detalle de métricas/notas. Banner
+**Modo A = retrospectiva (hindsight)** siempre visible. No usa
+`simulate_saved_policy`. Worker sigue OFF. Sin migración (head `074`).
+Premisas §7.5. Bump `2.11.229-beta` → `2.11.230-beta`.
+
 ## [2.11.229-beta] — **Sim Walk S3: barsSource servidor, fencing post-228**
 
 **Naturaleza:** cierre obs. 1–3 del veredicto post-`v2.88.228-beta`:
