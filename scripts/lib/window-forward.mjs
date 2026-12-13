@@ -1093,9 +1093,17 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
  */
+/**
+ * RE-ANCLAJE 2026-12-13 — pin del arbol re-anclado a `908a325e`
+ * (`apps` `41fe0ebc34e229cca25096f94cd3707c1f025952` / `packages` `b24712ef1025969759c318a35574995be112b478`).
+ * Motivo: sello 2.11.230-beta tip funcional (Sim Walk S4 UI)
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
 export const WINDOW_CONFIG = Object.freeze({
-  commit: 'c3038677',
-  appsHash: '78b72882f32e62ddcbec80c15bd521a9bfb86cee',
+  commit: '908a325e',
+  appsHash: '41fe0ebc34e229cca25096f94cd3707c1f025952',
   packagesHash: 'b24712ef1025969759c318a35574995be112b478',
   account: '1484e253d2d54645945a6b1d7',
   versionA: 'v283-window-a',
