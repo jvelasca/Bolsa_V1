@@ -1,6 +1,6 @@
 # ADR-054 — Cartera AUTO self-feeding (virtual)
 
-- **Estado:** Accepted (enmienda Fase 1 cupos BUY día/semana, 2026-12-12)
+- **Estado:** Accepted (enmienda S3–S6 contrato + pin pending `2.11.214`, 2026-12-13)
 - **Fecha:** 2026-12-11
 - **Sellos:** `2.11.195`–`2.11.197` / `v2.88.197-beta` (superficie política) ·
   `2.11.199-beta` / `v2.88.199-beta` (motor lee la política) ·
@@ -15,7 +15,10 @@
   `2.11.208-beta` / `v2.88.208-beta` (correctivo Q1/Q2: gates + anti HoL drain) ·
   `2.11.209-beta` / `v2.88.209-beta` (correctivo R1/R2: clear iff finalista + reset HoL) ·
   `2.11.210-beta` / `v2.88.210-beta` (Fase 1: cupos BUY día/semana EUR) ·
-  `2.11.211-beta` / `v2.88.211-beta` (correctivo: fill qty×price + load unmeasured)
+  `2.11.211-beta` / `v2.88.211-beta` (correctivo: fill qty×price + load unmeasured) ·
+  `2.11.212-beta` / `v2.88.212-beta` (Fase 1: pesos multiplicador certificados) ·
+  `2.11.213-beta` / `v2.88.213-beta` (Fase 3 esqueleto: saved + promote + simulate) ·
+  `2.11.214-beta` / `v2.88.214-beta` (S3–S6 contrato + pin CreatePendingOrder)
 
 ## Contexto
 
@@ -169,15 +172,25 @@ gate; no es incidente del sello `2.11.200`.
 4. **Prioridad:** **Fase 1 primero** (cupos + sizing), luego Fase 3
    (sim + promover).
 
-## Roadmap (no cerrados en el tip `2.11.211`)
+## Roadmap (no cerrados en el tip `2.11.214`)
 
 | Fase | Contenido |
 |------|-----------|
-| 1 | ~~Presupuesto día/semana EUR~~ `2.11.210` (+ S1/S2/`2.11.211`); ~~`risk_budget_pct`~~ `2.11.207`; pesos = multiplicador sizing (contrato); rebalanceo suave / optimizador ON abiertos |
+| 1 | ~~Presupuesto día/semana EUR~~ `2.11.210` (+ S1/S2/`2.11.211`); ~~`risk_budget_pct`~~ `2.11.207`; ~~pesos = multiplicador sizing~~ `2.11.200`+cert `2.11.212`. **Fuera de Fase 1:** rebalanceo activo / target-% / optimizador ON (flag V2.44 opcional ≠ deliverable) |
 | 2b | ~~Productores automáticos~~ — cerrado en `2.11.205`; ~~consumidor LAB~~ `2.11.206` + gates/HoL `2.11.208` + R1/R2 `2.11.209` |
-| 3 | Simulador cartera multi-día + comparar/promover políticas guardadas |
+| 3 | ~~Biblioteca saved + promote + simulate delgada~~ `2.11.213`; queda: sim multi-día rica + comparar políticas (UI = Fase 4) |
 | 4 | UI análisis completa |
 | 5 | e2e «política cambia → se ve» + alertas de desconexión |
+
+### Deuda residual S3–S6 (cupos BUY · contrato anclado `2.11.214`)
+
+| Id | Contrato | Estado |
+|----|----------|--------|
+| S3 | Ranking FIFO consume el cupo; **sin** reparto por pesos/instrumento | Intencional (pesos = sizing, no target-%) |
+| S4 | Gasto = nocional **bruto** `qty×price` (sin comisiones) | Contrato |
+| S5 | Calendario **UTC** día / semana ISO lun→lun | Contrato |
+| S6 | `reserved_cash` = bruto; comisiones vía `TradingCost` | Contrato |
+| Pin | `CreatePendingOrder` **no** crea reserva; fill usa `candidate=None` | Test ancla |
 
 Deuda residual: productores `cash_below_reserve` / `gross_above_max` (hoy solo
 autolift); P2/N6/N7. Consumidor LAB de `pending_relab` cerrado en `2.11.206`

@@ -14,6 +14,8 @@ git fetch --tags && git checkout v2.88.211-beta
 - [`evidence/v2.88.211/README.md`](./evidence/v2.88.211/README.md)
 - CHANGELOG §`2.11.211-beta`
 - ADR-054
+- **Respuesta post-PASS (4 decisiones + alcance Fase 1):**
+  [`respuesta-auditor-fase1-decisiones-2026-12-13.md`](./respuesta-auditor-fase1-decisiones-2026-12-13.md)
 
 ## Certifica
 

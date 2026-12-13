@@ -1,9 +1,12 @@
-"""Cupos BUY día/semana (EUR) — Fase 1 · ADR-054 · sello ``2.11.210``.
+"""Cupos BUY día/semana (EUR) — Fase 1 · ADR-054 · sello ``2.11.210`` (+S3–S6 ``2.11.214``).
 
 Contrato: techos fijos en EUR sobre fills ``side=buy`` (+ reservas BUY vivas).
 Al agotarse solo se vetan BUY nuevos. ``None`` en el max = desactivado.
 Calendario UTC (día 00:00–24:00; semana ISO lun→lun).
 Techo duro: ``spent + candidate_notional > max`` (no solo ``spent >= max``).
+
+S3–S6 (anclados, no-goal de cambio): FIFO sin reparto por pesos; gasto bruto
+``qty×price`` sin comisiones; UTC; ``reserved_cash`` bruto (fees vía TradingCost).
 """
 
 from __future__ import annotations

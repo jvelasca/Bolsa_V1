@@ -4,6 +4,29 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.214-beta] — **Anclar S3–S6 cupos + pin CreatePendingOrder sin reserva**
+
+**Naturaleza:** documenta S3–S6 como contrato (FIFO, bruto, UTC, reserved
+bruto); test pin de que `CreatePendingOrder` no crea reserva (cierra obs.
+baja del PASS `2.11.211`). Sin cambio de fórmula de gasto. Sin migración
+(head `073`). Workers OFF. Premisas §7.5. Bump `2.11.213-beta` → `2.11.214-beta`.
+
+## [2.11.213-beta] — **Fase 3 esqueleto: políticas guardadas + promote + simulate**
+
+**Naturaleza:** biblioteca `portfolio_auto_policy_saved` (migración `073`),
+API CRUD `/saved`, `promote` → política activa, `simulate` hermético vía
+`plan_v2_tick` + `InMemoryPortfolioAutoPolicyStore` (no muta activa).
+Sin UI. Workers OFF. Premisas §7.5. Bump `2.11.212-beta` → `2.11.213-beta`.
+
+## [2.11.212-beta] — **Fase 1: certificar pesos (multiplicador) + clip rehydrate**
+
+**Naturaleza:** cierra el contrato de pesos de Fase 1 (ADR-054 decisión 2):
+multiplicador de sizing en BUY nuevos (banda 0.25–1.5), sin target-% ni
+rebalanceo activo. Clip también en `from_snapshot` / rehydrate / consume.
+Tests: weight-up, suelo/techo por applies, snapshot envenenado. Retira
+«rebalanceo / optimizador» del roadmap Fase 1. Sin migración (head `072`).
+Workers OFF. Premisas §7.5. Bump `2.11.211-beta` → `2.11.212-beta`.
+
 ## [2.11.211-beta] — **Correctivo cupos: fill qty×price + load unmeasured (+ S1/S2)**
 
 **Naturaleza:** remedia hallazgos de auditoría tip post-S1/S2. **Fill:**

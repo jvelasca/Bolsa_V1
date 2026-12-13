@@ -27,7 +27,13 @@ class ListPendingOrders:
 
 
 class CreatePendingOrder:
-    """Crea Pending Order."""
+    """Crea Pending Order.
+
+    Contrato cupos (ADR-054 / ``2.11.211``+): **no** crea reserva BUY.
+    Por eso ``FillPendingOrder`` pasa ``period_budget_candidate_notional=None``
+    (qty×price). Si en el futuro se reservara aquí, habría que pasar ``0.0``
+    en el fill para no doble-contar.
+    """
     def __init__(
         self,
         repo: SqlAlchemyPendingOrderRepository,

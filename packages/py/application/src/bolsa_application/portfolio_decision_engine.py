@@ -666,13 +666,12 @@ def decide_portfolio(
     # bandas EUR de la política recortan después.
     feedback_weight_noop = False
     if cfg.feedback_weight_multiplier is not None:
-        weight = cfg.feedback_weight_multiplier
-        if (
-            weight == weight
-            and weight not in (float("inf"), float("-inf"))
-            and weight > 0.0
-            and abs(weight - 1.0) > 1e-12
-        ):
+        from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
+            clip_feedback_weight,
+        )
+
+        weight = clip_feedback_weight(cfg.feedback_weight_multiplier)
+        if weight is not None and abs(weight - 1.0) > 1e-12:
             base_pct = allocator_config.max_risk_per_trade_pct
             if base_pct is None:
                 feedback_weight_noop = True

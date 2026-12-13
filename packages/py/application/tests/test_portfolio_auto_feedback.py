@@ -134,6 +134,62 @@ async def test_confirmed_below_threshold_noop() -> None:
     assert actions[0].kind == "noop"
 
 
+@pytest.mark.asyncio
+async def test_repeated_reweight_hits_floor_and_ceiling() -> None:
+    """Applies sucesivos de dia_d tocan suelo 0.25 y techo 1.5."""
+    policy = policy_from_dict(
+        "acc",
+        {"enabled": True, "feedbackMode": "governed", "autoRotateOnDegrade": False},
+    )
+    down_state = PortfolioFeedbackState()
+    for _ in range(12):
+        await apply_feedback_signal(
+            policy=policy,
+            signal=FeedbackSignalEvent(
+                kind="dia_d_refuted",
+                instrument_id="i1",
+                strategy_definition_id="st-1",
+                evidence_count=5,
+            ),
+            state=down_state,
+            audit=FeedbackAuditLog(),
+        )
+    assert down_state.weight_for("st-1") == 0.25
+
+    up_state = PortfolioFeedbackState()
+    for _ in range(12):
+        await apply_feedback_signal(
+            policy=policy,
+            signal=FeedbackSignalEvent(
+                kind="dia_d_confirmed",
+                instrument_id="i1",
+                strategy_definition_id="st-1",
+                evidence_count=5,
+            ),
+            state=up_state,
+            audit=FeedbackAuditLog(),
+        )
+    assert up_state.weight_for("st-1") == 1.5
+
+
+def test_rehydrate_clips_poisoned_weight_multiplier() -> None:
+    state = rehydrate_feedback_state(
+        [
+            {
+                "id": "e1",
+                "createdAt": "2026-01-01T10:00:00+00:00",
+                "action": "reweight_up",
+                "applied": True,
+                "signal": "dia_d_confirmed",
+                "instrumentId": "i1",
+                "strategyDefinitionId": "st-1",
+                "payload": {"weightMultiplier": 9.9},
+            },
+        ]
+    )
+    assert state.weights["st-1"] == 1.5
+
+
 def test_rehydrate_folds_freeze_weights_and_relab() -> None:
     state = rehydrate_feedback_state(
         [

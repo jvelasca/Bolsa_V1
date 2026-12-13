@@ -259,3 +259,58 @@ def test_plan_v2_tick_weight_scales_notional_down() -> None:
     weight_val = float((weight_approved[0].allocation or {}).get("positionValue") or 0)
     assert base_val > 0
     assert weight_val < base_val * 0.75
+
+
+def _sizing_policy() -> PortfolioAutoPolicy:
+    return PortfolioAutoPolicy(
+        account_id="acc-1",
+        enabled=True,
+        feedback_mode="governed",
+        buy_notional_min=10.0,
+        buy_notional_max=100_000.0,
+        max_risk_per_trade_pct=1.0,
+        max_position_pct=50.0,
+        max_single_name_pct=50.0,
+        max_sector_exposure_pct=100.0,
+        max_open_positions=10,
+        min_names_target=1,
+    )
+
+
+def test_plan_v2_tick_weight_scales_notional_up() -> None:
+    """Peso > 1 aumenta el notional frente a peso 1.0 (techo € holgado)."""
+    policy = _sizing_policy()
+    baseline = plan_v2_tick(
+        snapshot=_snapshot(),
+        signals=[_signal("AAA")],
+        regime="BULL_TREND",
+        portfolio_policy=policy,
+        portfolio_feedback=None,
+        tunables=V2Tunables(top_n=5, min_edge=0.1),
+    )
+    weighted = plan_v2_tick(
+        snapshot=_snapshot(),
+        signals=[_signal("AAA")],
+        regime="BULL_TREND",
+        portfolio_policy=policy,
+        portfolio_feedback=PortfolioFeedbackState(weights={"st-1": 1.5}),
+        tunables=V2Tunables(top_n=5, min_edge=0.1),
+    )
+    base_approved = [d for d in baseline.decisions if d.approved]
+    weight_approved = [d for d in weighted.decisions if d.approved]
+    assert base_approved and weight_approved
+    base_val = float((base_approved[0].allocation or {}).get("positionValue") or 0)
+    weight_val = float((weight_approved[0].allocation or {}).get("positionValue") or 0)
+    assert base_val > 0
+    assert weight_val > base_val * 1.25
+
+
+def test_from_snapshot_clips_weight_floor_and_ceiling() -> None:
+    state = PortfolioFeedbackState.from_snapshot(
+        {"weights": {"lo": 0.01, "hi": 9.0, "ok": 1.0}}
+    )
+    assert state.weights["lo"] == 0.25
+    assert state.weights["hi"] == 1.5
+    assert state.weights["ok"] == 1.0
+    assert state.weight_for("lo") == 0.25
+    assert state.weight_for("hi") == 1.5

@@ -158,11 +158,12 @@ class PortfolioFeedbackState:
     manual_hold: bool = False
 
     def weight_for(self, *candidates: str | None) -> float:
-        """Primera clave presente en ``weights``; default 1.0."""
+        """Primera clave presente en ``weights``; default 1.0 (clip 0.25–1.5)."""
         for raw in candidates:
             key = str(raw or "").strip()
             if key and key in self.weights:
-                return float(self.weights[key])
+                clipped = clip_feedback_weight(self.weights[key])
+                return clipped if clipped is not None else 1.0
         return 1.0
 
     def to_snapshot(self) -> dict[str, Any]:
@@ -209,10 +210,9 @@ class PortfolioFeedbackState:
         weights: dict[str, float] = {}
         if isinstance(weights_raw, dict):
             for key, value in weights_raw.items():
-                try:
-                    weights[str(key)] = float(value)
-                except (TypeError, ValueError):
-                    continue
+                clipped = clip_feedback_weight(value)  # type: ignore[arg-type]
+                if clipped is not None:
+                    weights[str(key)] = clipped
         failures: dict[str, int] = {}
         if isinstance(failures_raw, dict):
             for key, value in failures_raw.items():
@@ -240,6 +240,21 @@ _WEIGHT_FLOOR = 0.25
 _WEIGHT_CEILING = 1.5
 #: Tras N fallos LAB consecutivos el peek omite el id (anti head-of-line).
 PENDING_RELAB_MAX_FAILURES = 3
+
+
+def clip_feedback_weight(value: float) -> float | None:
+    """Clip a banda 0.25–1.5; ``None`` si no es un peso finito usable."""
+    try:
+        w = float(value)
+    except (TypeError, ValueError):
+        return None
+    if w != w or w in (float("inf"), float("-inf")) or w <= 0.0:
+        return None
+    if w < _WEIGHT_FLOOR:
+        return _WEIGHT_FLOOR
+    if w > _WEIGHT_CEILING:
+        return _WEIGHT_CEILING
+    return w
 
 
 def peek_pending_relab_one(state: PortfolioFeedbackState) -> str | None:
@@ -882,11 +897,8 @@ def rehydrate_feedback_state(events: list[dict[str, Any]]) -> PortfolioFeedbackS
 
         if action in ("reweight_down", "reweight_up") and keys:
             raw = payload.get("weightMultiplier")
-            try:
-                weight = float(raw) if raw is not None else None
-            except (TypeError, ValueError):
-                weight = None
-            if weight is not None and weight == weight and weight > 0:
+            weight = clip_feedback_weight(raw) if raw is not None else None  # type: ignore[arg-type]
+            if weight is not None:
                 for key in keys:
                     state.weights[key] = weight
             continue

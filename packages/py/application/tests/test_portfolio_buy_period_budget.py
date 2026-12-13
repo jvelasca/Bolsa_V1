@@ -194,3 +194,49 @@ def test_sum_live_buy_reserved_skips_sells_and_dead() -> None:
 
 def test_unmeasured_snapshot_factory() -> None:
     assert BuyPeriodBudgetSnapshot(unmeasured=True).unmeasured is True
+
+
+def test_s4_sum_buy_notional_is_gross_qty_times_price_only() -> None:
+    """S4: el cupo cuenta nocional bruto; BuyFillNotional no tiene comisión."""
+    start = datetime(2026, 12, 9, tzinfo=UTC)
+    end = start + timedelta(days=1)
+    # Aunque el fill real llevara fee en otro ledger, el lector de cupo solo
+    # ve qty×price → 10×100 = 1000 (sin sumar comisiones).
+    fills = [BuyFillNotional("buy", 10, 100, start + timedelta(hours=1))]
+    assert sum_buy_notional(fills, start=start, end=end) == 1000.0
+    assert not hasattr(BuyFillNotional, "commission")
+
+
+def test_s3_fifo_second_candidate_hits_day_cap() -> None:
+    """S3: ranking FIFO — tras consumir el cupo, el siguiente candidato veta."""
+    # Primer BUY 600 aprobado deja spent efectivo 600; segundo 500 con max 1000 veta.
+    assert (
+        period_budget_gate(
+            day_max=1000,
+            week_max=None,
+            day_spent=600,
+            week_spent=600,
+            candidate_notional=500,
+        )
+        == PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED
+    )
+
+
+def test_s6_reserved_cash_gross_not_fee_adjusted() -> None:
+    """S6: reserved_cash entra tal cual (bruto); no hay campo commission."""
+    from types import SimpleNamespace
+
+    from bolsa_application.portfolio_buy_period_budget import (
+        sum_live_buy_reserved_notional,
+    )
+
+    rows = [
+        SimpleNamespace(
+            side="buy",
+            remaining_qty=1.0,
+            reserved_cash=1000.0,  # bruto qty×entry
+            is_live=True,
+            commission=15.0,  # ignorado por el sumatorio de cupo
+        )
+    ]
+    assert sum_live_buy_reserved_notional(rows) == 1000.0

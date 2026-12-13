@@ -3224,6 +3224,40 @@ class PortfolioAutoPolicyRow(Base):
     )
 
 
+class PortfolioAutoPolicySavedRow(Base):
+    """Biblioteca de políticas AUTO guardadas (migración 073 · Fase 3 esqueleto).
+
+    Distinta de la política activa (``portfolio_auto_policy``).
+    """
+
+    __tablename__ = "portfolio_auto_policy_saved"
+    __table_args__ = (
+        Index("ix_portfolio_auto_policy_saved_account_id", "account_id"),
+    )
+
+    id: Mapped[str] = mapped_column("id", String, primary_key=True)
+    account_id: Mapped[str] = mapped_column(
+        "account_id",
+        String,
+        ForeignKey(
+            "investment_accounts.id",
+            ondelete="CASCADE",
+            name="portfolio_auto_policy_saved_account_fkey",
+        ),
+        nullable=False,
+    )
+    name: Mapped[str] = mapped_column("name", String, nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column("payload", JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+    updated_at: Mapped[datetime | None] = mapped_column(
+        "updated_at", DateTime(timezone=True), nullable=True
+    )
+    actor: Mapped[str | None] = mapped_column("actor", String, nullable=True)
+    notes: Mapped[str | None] = mapped_column("notes", Text, nullable=True)
+
+
 class PortfolioAutoFeedbackEventRow(Base):
     """Auditoría append-only del bucle de realimentación cartera AUTO (migración 070)."""
 
