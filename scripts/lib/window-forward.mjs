@@ -1056,12 +1056,12 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
 /**
  * RE-ANCLAJE 2026-12-13 — pin del arbol re-anclado a `56f06adb`
  * (`apps` `d443805b79f7ac18970036b735164ff40a116a88` / `packages` `f41c0449272f76ddf72ee61de6711535b63319a3`).
- * Motivo: (no declarado).
+ * Motivo: sello 2.11.225-beta tip funcional (corrector mypy)
  * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
  */
-export const WINDOW_CONFIG = Object.freeze({
+ export const WINDOW_CONFIG = Object.freeze({
   commit: '56f06adb',
   appsHash: 'd443805b79f7ac18970036b735164ff40a116a88',
   packagesHash: 'f41c0449272f76ddf72ee61de6711535b63319a3',
