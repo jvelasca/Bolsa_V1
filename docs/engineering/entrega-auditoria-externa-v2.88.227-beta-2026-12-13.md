@@ -1,6 +1,7 @@
 # Entrega para auditoría externa — `v2.88.227-beta`
 
-> **Objeto entregado:** tag anotado `v2.88.227-beta` sobre `main` (package `2.11.227-beta`) — **pendiente de publicar** hasta commit funcional + bump + CI verde.
+> **Objeto entregado:** tag anotado `v2.88.227-beta` sobre `main` (package `2.11.227-beta`).
+> **Tip del tag:** `f33105c4` (window); funcional `e052bde7`.
 > **Naturaleza:** endurecimiento S3 Sim Walk (obs. **1–4** del veredicto PASS de `v2.88.226-beta`).
 > **Para quién:** auditor externo desde GitHub sin historia de chat.
 > **Base previa auditada (verde):** tip `2.11.226-beta` / tag `v2.88.226-beta` · CI [49116564643](https://github.com/jvelasca/Bolsa_V1/actions/runs/49116564643).
@@ -140,10 +141,10 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 
 | Campo | Valor |
 | --- | --- |
-| Tip commit | _pendiente sello_ |
-| Tag `v2.88.227-beta` | _pendiente_ |
-| Release tag CI | _pendiente_ |
-| Resultado | _pendiente_ |
+| Tip commit | `f33105c4` (= tip del tag); funcional `e052bde7` |
+| Tag `v2.88.227-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.227-beta |
+| Release tag CI | _citar run cuando termine_ |
+| Resultado | _pendiente CI_ |
 
 ---
 
