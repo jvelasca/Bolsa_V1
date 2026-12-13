@@ -191,6 +191,8 @@ describe("DiaDAutoPanel — ejecutar DÍA-D ahora", () => {
     expect(screen.getByTestId("dia-d-auto-steps")).toBeTruthy();
   });
 
+  // Vitest default = 5s; en CI paralelo la cadena enqueue→poll→error supera ese techo
+  // aunque waitFor ya use SLOW_CI (10s). Sin esto el job frontend cae en falso rojo.
   it("declara el fallo de transporte sin confundirlo con «sin artefacto»", async () => {
     vi.mocked(api.getAutoOpsJob).mockRejectedValue(new Error("api caída"));
 
@@ -211,7 +213,7 @@ describe("DiaDAutoPanel — ejecutar DÍA-D ahora", () => {
     const transport = await findByTestIdSlow("dia-d-auto-job-transport-error");
     expect(transport.getAttribute("role")).toBe("alert");
     expect(transport.textContent).toContain("api caída");
-  });
+  }, 15_000);
 
   it("rehidrata un job durable ya lanzado (recarga / otra pestaña)", async () => {
     vi.mocked(api.listAutoOpsJobs).mockResolvedValueOnce({

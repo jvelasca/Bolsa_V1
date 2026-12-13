@@ -10,9 +10,8 @@ Cadena: ``073_pap_policy_saved``. Id ≤32 chars.
 from __future__ import annotations
 
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
-
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 revision = "074_dia_d_sim_runs"
 down_revision = "073_pap_policy_saved"

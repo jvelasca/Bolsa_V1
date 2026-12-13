@@ -574,7 +574,6 @@ def _compute_pit_regimes(
 ) -> tuple[str, dict[str, str]]:
     """Clasifica régimen por símbolo (PIT) y agrega al eje operativo."""
     from bolsa_analytics.cognitive.market_regime_gate import map_trial_regime  # noqa: PLC0415
-
     from bolsa_application.auto_v2_entry import aggregate_trial_regime  # noqa: PLC0415
     from bolsa_application.discovery_market_regime import classify_market_regime  # noqa: PLC0415
 
@@ -642,7 +641,6 @@ def run_mode_a(
         apply_position_reduce,
         build_position_state_from_fill,
     )
-
     from bolsa_application.auto_v2_entry import (  # noqa: PLC0415
         V2Tunables,
         build_worker_snapshot,

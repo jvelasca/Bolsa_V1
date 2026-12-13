@@ -130,5 +130,5 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 | --- | --- |
 | Tip commit | `54174bfa` (= tip del tag); funcional `8ce556d3`; window `13321d58` |
 | Tag `v2.88.223-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.223-beta |
-| Release tag CI | [49107960202](https://github.com/jvelasca/Bolsa_V1/actions/runs/49107960202) _(en curso)_ |
-| Resultado | _(pendiente CI)_ |
+| Release tag CI | [49107960202](https://github.com/jvelasca/Bolsa_V1/actions/runs/49107960202) **FAILURE** |
+| Resultado | **ROJO** — `python` ruff I001 (8) en ficheros S3; `frontend` timeout flake `dia-d-auto-run.test.tsx` (ajeno) |

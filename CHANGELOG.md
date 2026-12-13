@@ -4,6 +4,13 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.224-beta] — **CI corrector: ruff I001 S3 + flake dia-d-auto-run**
+
+**Naturaleza:** cierra el `Release tag CI` rojo de `v2.88.223-beta`: Ruff I001
+(orden de imports) en ficheros S3/pre-S3, y timeout vitest 5s→15s en el test
+de transporte de `dia-d-auto-run.test.tsx` (falso rojo bajo carga CI). Sin
+migración (head `074`). Workers OFF. Bump `2.11.223-beta` → `2.11.224-beta`.
+
 ## [2.11.223-beta] — **Sim Walk pre-S3 + S3: signal stats + API async**
 
 **Naturaleza:** cierra deuda 219 del proveedor PIT (`edge_basis=constant_binding`,

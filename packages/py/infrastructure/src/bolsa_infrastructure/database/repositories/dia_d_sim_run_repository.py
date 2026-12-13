@@ -5,6 +5,10 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from sqlalchemy import and_, desc, or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from bolsa_application.dia_d_sim_runs import EnqueueSimRunOutcome
 from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_ACTIVE_STATUSES,
@@ -15,10 +19,6 @@ from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_STATUS_RUNNING,
     DiaDSimRun,
 )
-from sqlalchemy import and_, desc, or_, select
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from bolsa_infrastructure.database.models import DiaDSimRunRow
 from bolsa_infrastructure.ids import new_id
 
