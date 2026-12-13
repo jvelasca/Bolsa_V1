@@ -4,6 +4,15 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.223-beta] — **Sim Walk pre-S3 + S3: signal stats + API async**
+
+**Naturaleza:** cierra deuda 219 del proveedor PIT (`edge_basis=constant_binding`,
+`signal_eval_stats` / fallos por símbolo; schema `dia-d-sim-walk-v5`) y entrega
+**S3** (ADR-056): tabla `dia_d_sim_runs` (migración `074`), worker OFF por
+defecto, API `/dia-d-sim/runs` create/get/list/cancel. Cero writes a política
+activa / libro durable. Modo A only. Premisas §7.5. Bump `2.11.222-beta` →
+`2.11.223-beta`.
+
 ## [2.11.222-beta] — **CI: pytest offline + schema drift residuales**
 
 **Naturaleza:** cierra el `python` rojo de `v2.88.221-beta` (3 pytest offline:

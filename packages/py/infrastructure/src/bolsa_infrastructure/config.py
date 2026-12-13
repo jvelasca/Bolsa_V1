@@ -261,6 +261,19 @@ class Settings(BaseSettings):
     auto_ops_dia_d_timeout_seconds: float = Field(
         default=1800.0, validation_alias="AUTO_OPS_DIA_D_TIMEOUT_SECONDS"
     )
+    #: ADR-056 S3 — worker de runs Sim Walk. OFF por defecto (igual que workers AUTO).
+    dia_d_sim_run_worker_enabled: bool = Field(
+        default=False, validation_alias="DIA_D_SIM_RUN_WORKER_ENABLED"
+    )
+    dia_d_sim_run_interval_seconds: float = Field(
+        default=3.0, validation_alias="DIA_D_SIM_RUN_INTERVAL_SECONDS"
+    )
+    dia_d_sim_run_stale_seconds: float = Field(
+        default=900.0, validation_alias="DIA_D_SIM_RUN_STALE_SECONDS"
+    )
+    dia_d_sim_run_max_attempts: int = Field(
+        default=5, ge=1, validation_alias="DIA_D_SIM_RUN_MAX_ATTEMPTS"
+    )
     #: ADR-049 — encolado diario del DÍA-D **as-run**. OFF por defecto: el método es de
     #: investigación y no debe añadir trabajo a un despliegue que no lo haya pedido.
     dia_d_as_run_scheduled: bool = Field(

@@ -2,7 +2,7 @@
 """V2.219 · Sim Walk S2.1 headless (PIT + métricas de reparto + decision-diff).
 
 Lanza ``run_mode_a`` con ``FrozenExecutableSimSignalProvider``, escribe el
-artefacto JSON (schema ``dia-d-sim-walk-v4``). Sin API async ni UI (S3–S4).
+artefacto JSON (schema ``dia-d-sim-walk-v5``). API async = S3; UI = S4.
 
 Modos
 -----
@@ -36,7 +36,7 @@ from typing import Any
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _DOTENV = _REPO_ROOT / ".env"
-_BUMP = "2.11.222-beta"
+_BUMP = "2.11.223-beta"
 
 logger = logging.getLogger("v2_219_dia_d_sim_walk_s21")
 
@@ -161,6 +161,12 @@ def _artifact_to_dict(artifact: Any) -> dict[str, Any]:
         "decisionContrast": (
             dict(artifact.decision_contrast) if artifact.decision_contrast else None
         ),
+        "signalEvalStats": (
+            dict(artifact.signal_eval_stats)
+            if getattr(artifact, "signal_eval_stats", None)
+            else None
+        ),
+        "aborted": bool(getattr(artifact, "aborted", False)),
         "notes": list(artifact.notes),
         "bump": _BUMP,
     }

@@ -1,8 +1,9 @@
 # ADR-056 — Simulador DÍA-D (Sim Walk)
 
-- **Estado:** Accepted (S0 + S1 + S1.1 + S2 métricas + **S2.1 PIT/reparto/diff**)
+- **Estado:** Accepted (S0…S2.1 + **pre-S3 stats/edge** + **S3 API async**)
 - **Fecha:** 2026-12-13
-- **Sellos:** `2.11.220-beta` / evidence `v2.88.220` (CI + sizing PIT);
+- **Sellos:** `2.11.223-beta` / evidence `v2.88.223` (pre-S3 + S3);
+  `2.11.220-beta` / evidence `v2.88.220` (CI + sizing PIT);
   `2.11.219-beta` / evidence `v2.88.219` (S2.1);
   `2.11.218-beta` / `v2.88.218` (S2);
   `2.11.217-beta` / `v2.88.217` (S1.1);
@@ -70,11 +71,13 @@ point-in-time, un libro virtual y contraste con la realidad C.
      utilización de cupos, lista de round-trips cerrados.
    - **S2.1 — decisionContrast:** diff de fills sim vs fills reales alineado
      por **día de fill** (el libro real no aporta journal `approved*`).
-   - **Schema:** `SCHEMA_VERSION=dia-d-sim-walk-v4` (S2.1; v3 = S2).
+   - **Schema:** `SCHEMA_VERSION=dia-d-sim-walk-v5` (pre-S3/S3; v4 = S2.1; v3 = S2).
 
 8. **Proveedor PIT (S2.1):** `FrozenExecutableSimSignalProvider` evalúa
    executables congelados Mode A con `evaluate_strategy_last_bar` sobre barras
    `≤ D`. Runner headless `v2_219_dia_d_sim_walk_s21.py` (demo / pack JSON / BD).
+   Pre-S3 (`2.11.223`): `edge_basis=constant_binding` declarado; `signal_eval_stats`
+   acumula motivos de skip/fallo por símbolo (fail-closed sin BUY inventado).
 
 9. **Fases:**
 
@@ -84,25 +87,26 @@ point-in-time, un libro virtual y contraste con la realidad C.
 | S1 | Bucle headless Modo A + libro virtual + fill D+1 | `2.11.216` |
 | S1.1 | Paridad: cupos + SELL PositionManager + régimen PIT + fail-closed parcial + honestidad artefacto | `2.11.217` |
 | S2 | Métricas, benchmarks, contraste libro real día a día | `2.11.218` |
-| S2.1 | Proveedor PIT prod + métricas reparto/vetos + decision-diff + runner headless | Este tip (`2.11.219`) |
-| S3 | Trabajo async, tabla runs, API create/get/cancel | Pendiente |
+| S2.1 | Proveedor PIT prod + métricas reparto/vetos + decision-diff + runner headless | `2.11.219` |
+| S3 | Trabajo async, tabla runs, API create/get/cancel | Este tip (`2.11.223`) |
 | S4 | UI lanzamiento / reproductor / detalle | Pendiente (Fase 4 ADR-054) |
 | S5 | Modo B walk-forward + feedback cerrado | Pendiente |
 | S6 | Comparar políticas + promote con confirmación explícita de enable | Pendiente |
 
 ## Consecuencias
 
-- Tipos S0–S2.1 en `dia_d_sim_walk.py` + `dia_d_sim_signal_provider.py` +
-  tests (`test_dia_d_sim_walk*.py`, `test_dia_d_sim_signal_provider.py`).
+- Tipos S0–S3 en `dia_d_sim_walk.py` + `dia_d_sim_signal_provider.py` +
+  `dia_d_sim_runs.py` + tests.
 - `run_mode_a`: libro virtual in-memory; fills en apertura D+1 + slippage bps;
-  `daily_curve` poblada; `SCHEMA_VERSION=dia-d-sim-walk-v4` (S2.1).
+  `daily_curve` poblada; `SCHEMA_VERSION=dia-d-sim-walk-v5`; `should_abort` /
+  `signal_eval_stats`.
+- S3: migración `074_dia_d_sim_runs`; API `/dia-d-sim/runs`; worker
+  `DIA_D_SIM_RUN_WORKER_ENABLED` OFF por defecto.
 - Promote comunica desarme (`armed=false` + mensaje reactivar PUT).
 - `simulate_saved_policy` permanece smoke de 1 tick; la UI no debe presentarlo
   como evaluación de estrategia.
-- Evidence [`v2.88.219`](../engineering/evidence/v2.88.219/README.md) (S2.1);
-  S2 en [`v2.88.218`](../engineering/evidence/v2.88.218/README.md);
-  S1.1 en [`v2.88.217`](../engineering/evidence/v2.88.217/README.md);
-  S1 en [`v2.88.216`](../engineering/evidence/v2.88.216/README.md).
+- Evidence [`v2.88.223`](../engineering/evidence/v2.88.223/README.md) (S3);
+  S2.1 en [`v2.88.219`](../engineering/evidence/v2.88.219/README.md).
 
 ## Límites conocidos de S1/S1.1/S2/S2.1
 
@@ -154,12 +158,21 @@ Límites **conocidos y declarados** (siguen abiertos tras S2.1):
   `plan_v2_tick` dimensiona a `close(D)`. El fill sigue en `open(D+1)` +
   slippage bps en el bucle (cierre de lookahead de un día en la decisión;
   tip corrector `2.11.220`).
+- **Edge constant (declarado):** `edge_basis=constant_binding` — el edge del
+  proveedor PIT es del binding (default 0.5); no mide ranking (Modo A).
+- **signal_eval_stats:** fallos/skips por símbolo visibles en el artefacto;
+  fail-closed sin inventar BUY.
+
+Cerrado en S3 (`2.11.223`):
+
+- Tabla `dia_d_sim_runs` + API create/get/list/cancel + cancel cooperativo
+  entre días; worker gated OFF.
 
 ## No-goals
 
 - Sustituir o mutar el walker ADR-055.
 - Sustituir as-run / replay durable como fuente de verdad del libro real.
-- API `/dia-d-sim` o UI en S0–S2.1 (entran en S3–S4).
+- UI del Sim Walk (entra en S4).
 - Auto-activar workers / LIVE / broker real.
 - Presentar Modo A como prueba de calidad de estrategias sin etiqueta
   `hindsight`.

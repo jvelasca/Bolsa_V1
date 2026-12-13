@@ -40,6 +40,7 @@ from bolsa_api.background.daily_alert_evaluator import start_daily_alert_evaluat
 from bolsa_api.background.dia_d_as_run_scheduler import (
     start_dia_d_as_run_scheduler,
 )
+from bolsa_api.background.dia_d_sim_run_worker import start_dia_d_sim_run_worker
 from bolsa_api.background.estudio_eod_opinion_worker import start_estudio_eod_opinion_worker
 from bolsa_api.background.execution_event_reaper_worker import (
     start_execution_event_reaper_worker,
@@ -93,6 +94,8 @@ def _event_loop_starters() -> list[Any]:
         # v2.89 — ejecuta la cola durable ``auto_ops_jobs`` (estudio_daily · dia_d_replay).
         # El encolado diario sale de ESTUDIO_EOD_OPINION (arriba); la UI encola manual.
         start_auto_ops_job_worker,
+        # ADR-056 S3 — runs Sim Walk async. OFF por defecto.
+        start_dia_d_sim_run_worker,
         start_opportunity_daily_scan_worker,
         start_auto_sync_worker,
         start_index_subscribe_worker,

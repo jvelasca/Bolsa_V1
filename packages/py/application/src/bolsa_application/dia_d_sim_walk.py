@@ -9,6 +9,8 @@ S2 adjunta métricas/benchmarks (y contraste C opcional) vía ``attach_s2``
 (schema v3); el bucle permanece delgado.
 S2.1 añade proveedor PIT de producción, métricas de reparto/vetos y
 ``decisionContrast`` (schema v4).
+Pre-S3 (v5): ``signal_eval_stats`` + honestidad ``edge_basis=constant_binding``;
+S3 añade ``should_abort`` cooperativo para cancel de runs async.
 
 Ver ADR-056. Distinto del walker observacional ADR-055 (``dia_d_walk``).
 """
@@ -61,7 +63,12 @@ __all__ = [
     "attach_s2",
 ]
 
-SCHEMA_VERSION = "dia-d-sim-walk-v4"
+SCHEMA_VERSION = "dia-d-sim-walk-v5"
+
+EDGE_BASIS_NOTE = (
+    "edge_basis=constant_binding: edge del proveedor PIT es del binding "
+    "(default 0.5); no mide ranking ni calidad de selección (Modo A)."
+)
 
 DEFAULT_WINDOW_MONTHS = 12
 DEFAULT_MAX_TRADING_DAYS = 260
@@ -117,7 +124,7 @@ class SimRunInputs:
 
 @dataclass(frozen=True, slots=True)
 class SimRunArtifact:
-    """Artefacto de run (curva S1; honestidad S1.1; métricas S2; S2.1 reparto/diff)."""
+    """Artefacto de run (curva S1; honestidad S1.1; métricas S2; S2.1 reparto/diff; v5 stats)."""
 
     schema_version: str
     inputs: SimRunInputs
@@ -131,6 +138,8 @@ class SimRunArtifact:
     metrics: Mapping[str, Any] | None = None
     contrast: tuple[Mapping[str, Any], ...] | None = None
     decision_contrast: Mapping[str, Any] | None = None
+    signal_eval_stats: Mapping[str, Any] | None = None
+    aborted: bool = False
     notes: tuple[str, ...] = (
         "S1.1 Modo A: cupos + PositionManager SELL + régimen PIT + reject cash.",
         "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
@@ -139,6 +148,7 @@ class SimRunArtifact:
         "Cupos: gasto al día de fill; reserved≈0 (pending BUY liquida al open D+1).",
         "Stop tocado en D ⇒ SELL en open(D+1) (gap), no al precio del stop.",
         "Sizing PIT a close(D) (execution_price=None); fill a open(D+1)+slippage bps.",
+        EDGE_BASIS_NOTE,
     )
 
 
@@ -371,8 +381,23 @@ def empty_artifact(inputs: SimRunInputs) -> SimRunArtifact:
             "Contrato vacío: sin bucle diario; daily_curve vacío.",
             "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
             "portfolioFeedback=null intencional (feedback cerrado = S5 / Modo B).",
+            EDGE_BASIS_NOTE,
         ),
     )
+
+
+def _signal_eval_stats_from_provider(signal_provider: Any) -> Mapping[str, Any] | None:
+    """Extrae stats del proveedor PIT si expone ``snapshot_eval_stats`` / ``eval_stats``."""
+    snapshot = getattr(signal_provider, "snapshot_eval_stats", None)
+    if callable(snapshot):
+        raw = snapshot()
+        return dict(raw) if isinstance(raw, Mapping) else None
+    stats = getattr(signal_provider, "eval_stats", None)
+    snap = getattr(stats, "snapshot", None)
+    if callable(snap):
+        raw = snap()
+        return dict(raw) if isinstance(raw, Mapping) else None
+    return None
 
 
 def bar_open(bar: Any) -> float | None:
@@ -549,6 +574,7 @@ def _compute_pit_regimes(
 ) -> tuple[str, dict[str, str]]:
     """Clasifica régimen por símbolo (PIT) y agrega al eje operativo."""
     from bolsa_analytics.cognitive.market_regime_gate import map_trial_regime  # noqa: PLC0415
+
     from bolsa_application.auto_v2_entry import aggregate_trial_regime  # noqa: PLC0415
     from bolsa_application.discovery_market_regime import classify_market_regime  # noqa: PLC0415
 
@@ -589,6 +615,8 @@ def run_mode_a(
     real_fills: Sequence[Mapping[str, Any]] | None = None,
     compute_contrast: bool = False,
     sector_by_symbol: Mapping[str, str] | None = None,
+    should_abort: Callable[[], bool] | None = None,
+    on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
 ) -> SimRunArtifact:
     """Bucle headless Modo A: decide en close(D), fill en open(D+1), libro virtual.
 
@@ -601,6 +629,9 @@ def run_mode_a(
 
     S2/S2.1: al cerrar el bucle se adjunta ``attach_s2`` (métricas siempre;
     ``compute_contrast`` / ``real_fills`` / ``sector_by_symbol`` opcionales).
+
+    S3: ``should_abort`` se consulta entre días (cancel cooperativo); ``on_day_progress``
+    notifica tras cada fila de curva (worker async).
     """
     validate_sim_run_inputs(inputs)
     if inputs.mode != "A":
@@ -611,6 +642,7 @@ def run_mode_a(
         apply_position_reduce,
         build_position_state_from_fill,
     )
+
     from bolsa_application.auto_v2_entry import (  # noqa: PLC0415
         V2Tunables,
         build_worker_snapshot,
@@ -665,8 +697,12 @@ def run_mode_a(
     positions_state: dict[str, Any] = {}
     buy_fill_ledger: list[Any] = []
     curve: list[dict[str, Any]] = []
+    aborted = False
 
     for index, day in enumerate(calendar):
+        if should_abort is not None and bool(should_abort()):
+            aborted = True
+            break
         next_day = calendar[index + 1] if index + 1 < len(calendar) else None
         clock = SimClock.from_day(day)
         as_of_iso = f"{day}T23:59:59Z"
@@ -962,8 +998,30 @@ def run_mode_a(
             row["daySpent"] = float(getattr(buy_period_budget, "day_spent", 0.0) or 0.0)
             row["weekSpent"] = float(getattr(buy_period_budget, "week_spent", 0.0) or 0.0)
         curve.append(row)
+        if on_day_progress is not None:
+            on_day_progress(
+                {
+                    "day": day,
+                    "index": index,
+                    "usedTradingDays": len(curve),
+                    "requestedTradingDays": requested_days,
+                    "aborted": False,
+                }
+            )
 
     digest = input_hash(normalized)
+    artifact_notes: tuple[str, ...] = (
+        "S1.1 Modo A: cupos + PositionManager SELL + régimen PIT + reject cash.",
+        "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
+        "Modo A = hindsight: estresa cupos/pesos/vetos; no mide calidad de selección.",
+        "portfolioFeedback=null intencional (feedback cerrado = S5 / Modo B).",
+        "Cupos: gasto al día de fill; reserved≈0 (pending BUY liquida al open D+1).",
+        "Stop tocado en D ⇒ SELL en open(D+1) (gap), no al precio del stop.",
+        "Sizing PIT a close(D) (execution_price=None); fill a open(D+1)+slippage bps.",
+        EDGE_BASIS_NOTE,
+    )
+    if aborted:
+        artifact_notes = (*artifact_notes, "Run abortado cooperativamente (should_abort).")
     artifact = SimRunArtifact(
         schema_version=SCHEMA_VERSION,
         inputs=normalized,
@@ -972,8 +1030,11 @@ def run_mode_a(
         daily_curve=tuple(curve),
         truncated=truncated,
         requested_trading_days=requested_days,
-        used_trading_days=len(calendar),
+        used_trading_days=len(curve),
         portfolio_feedback=None,
+        signal_eval_stats=_signal_eval_stats_from_provider(signal_provider),
+        aborted=aborted,
+        notes=artifact_notes,
     )
     # S2 post-pass: métricas derivadas (input_hash intacto). Import diferido evita ciclo.
     from bolsa_application.dia_d_sim_walk_metrics import attach_s2  # noqa: PLC0415

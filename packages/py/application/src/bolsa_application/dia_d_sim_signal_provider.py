@@ -1,4 +1,4 @@
-"""Sim Walk S2.1 — proveedor PIT de señales con executables congelados (Mode A).
+"""Sim Walk S2.1/S3 — proveedor PIT de señales con executables congelados (Mode A).
 
 ``FrozenExecutableSimSignalProvider`` implementa ``SimSignalProvider`` evaluando
 cada símbolo con el mismo camino de producción (``evaluate_strategy_last_bar`` +
@@ -6,6 +6,9 @@ contexto OHLCV + warmup). Las definiciones no se reseleccionan en el run
 (hindsight de selección = Mode A).
 
 Fail-closed: sin executable / warmup insuficiente / error → no emite BUY.
+Los motivos se acumulan en ``eval_stats`` (artefacto ``signal_eval_stats``).
+``edge`` es del binding (``edge_basis=constant_binding``); no mide ranking.
+
 HOLDs y exits no alimentan el tick de entradas (las salidas las gestiona el
 PositionManager del bucle). Ver ADR-056.
 """
@@ -25,11 +28,62 @@ from bolsa_application.signal_feature_context import (
 )
 
 __all__ = [
+    "EDGE_BASIS",
     "FrozenExecutableBinding",
     "FrozenExecutableSimSignalProvider",
+    "SignalEvalStats",
 ]
 
 logger = logging.getLogger(__name__)
+
+EDGE_BASIS = "constant_binding"
+_MAX_FAILED_SYMBOLS = 64
+
+
+@dataclass(slots=True)
+class SignalEvalStats:
+    """Acumulador mutable de motivos de skip/fallo del proveedor PIT."""
+
+    by_reason: dict[str, int] = field(default_factory=dict)
+    failed_symbols: list[dict[str, str]] = field(default_factory=list)
+    emitted_buys: int = 0
+    symbols_considered: int = 0
+    last_day: str | None = None
+    last_day_by_reason: dict[str, int] = field(default_factory=dict)
+
+    def begin_day(self, day: str) -> None:
+        self.last_day = str(day or "").strip()[:10] or None
+        self.last_day_by_reason = {}
+
+    def record_considered(self) -> None:
+        self.symbols_considered += 1
+
+    def record_buy(self) -> None:
+        self.emitted_buys += 1
+
+    def record_skip(self, symbol: str, reason: str) -> None:
+        key = str(reason or "unknown").strip() or "unknown"
+        self.by_reason[key] = int(self.by_reason.get(key, 0)) + 1
+        self.last_day_by_reason[key] = int(self.last_day_by_reason.get(key, 0)) + 1
+        if len(self.failed_symbols) < _MAX_FAILED_SYMBOLS:
+            self.failed_symbols.append(
+                {
+                    "symbol": str(symbol),
+                    "reason": key,
+                    "day": self.last_day or "",
+                }
+            )
+
+    def snapshot(self) -> dict[str, Any]:
+        return {
+            "edgeBasis": EDGE_BASIS,
+            "byReason": dict(sorted(self.by_reason.items())),
+            "failedSymbols": list(self.failed_symbols),
+            "emittedBuys": int(self.emitted_buys),
+            "symbolsConsidered": int(self.symbols_considered),
+            "lastDay": self.last_day,
+            "lastDayByReason": dict(sorted(self.last_day_by_reason.items())),
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,11 +107,14 @@ class FrozenExecutableSimSignalProvider:
     ``execution_price`` queda ``None`` a propósito: ``plan_v2_tick`` ancla sizing
     a ``close(D)``; el fill en ``open(D+1)`` lo aplica el bucle (sin lookahead
     de un día en la decisión). ``execution_bars_by_symbol`` se ignora (compat).
+
+    ``eval_stats`` es un acumulador mutable (contenedor bajo dataclass frozen).
     """
 
     bindings: Mapping[str, FrozenExecutableBinding]
     execution_bars_by_symbol: Mapping[str, Sequence[Any]] = field(default_factory=dict)
     default_edge: float = 0.5
+    eval_stats: SignalEvalStats = field(default_factory=SignalEvalStats)
 
     def signals_for_day(
         self,
@@ -70,23 +127,30 @@ class FrozenExecutableSimSignalProvider:
         del next_day  # fill D+1 lo resuelve el bucle; no se declara en la señal
         out: list[V2Signal] = []
         day_key = str(day or "").strip()[:10]
+        self.eval_stats.begin_day(day_key)
         for symbol in universe:
+            self.eval_stats.record_considered()
             binding = self.bindings.get(str(symbol))
             if binding is None:
+                self.eval_stats.record_skip(str(symbol), "no_binding")
                 continue
             bars = list(bars_by_symbol.get(symbol, ()) or ())
             if not bars:
+                self.eval_stats.record_skip(str(symbol), "no_bars")
                 continue
-            kind, _reason = _evaluate_entry_kind(
+            kind, reason = _evaluate_entry_kind(
                 dict(binding.executable),
                 bars,
                 str(symbol),
             )
             if kind != "entry_long":
+                if reason:
+                    self.eval_stats.record_skip(str(symbol), reason)
                 continue
             last = bars[-1]
             close = bar_close(last)
             if close is None:
+                self.eval_stats.record_skip(str(symbol), "no_close")
                 continue
             preset = binding.strategy_preset_key or _preset_from_executable(
                 binding.executable
@@ -109,7 +173,9 @@ class FrozenExecutableSimSignalProvider:
                     str(symbol),
                     "BUY",
                     price=float(close),
-                    edge=float(binding.edge if binding.edge is not None else self.default_edge),
+                    edge=float(
+                        binding.edge if binding.edge is not None else self.default_edge
+                    ),
                     sector=binding.sector,
                     liquidity_notional=binding.liquidity_notional,
                     strategy_version=version,
@@ -123,7 +189,12 @@ class FrozenExecutableSimSignalProvider:
                     execution_price=None,
                 )
             )
+            self.eval_stats.record_buy()
         return out
+
+    def snapshot_eval_stats(self) -> dict[str, Any]:
+        """Foto del acumulador para el artefacto de run."""
+        return self.eval_stats.snapshot()
 
 
 def _preset_from_executable(executable: Mapping[str, Any]) -> str | None:
@@ -161,7 +232,7 @@ def _evaluate_entry_kind(
             StrategyBarInput(timestamp=str(ts or ""), close=float(close))
         )
     if not bar_inputs:
-        return None, None
+        return None, "no_bar_inputs"
 
     try:
         indicator_context = build_signal_indicator_context(bars, executable)

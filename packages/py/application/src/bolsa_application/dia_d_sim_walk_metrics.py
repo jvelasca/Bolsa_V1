@@ -56,7 +56,7 @@ DEFAULT_HONESTY_NOTES: tuple[str, ...] = (
 )
 
 _S2_ARTIFACT_NOTES: tuple[str, ...] = (
-    "S2.1: métricas de reparto/vetos + decisionContrast; schema v4.",
+    "S2.1/pre-S3: métricas de reparto/vetos + decisionContrast + signal_eval_stats; schema v5.",
     "S2: métricas derivadas (returnBasis gross_slippage_bps_only; curveBasis MTM).",
     "Sin TradingCost / comisiones más allá de slippage bps.",
     "Proveedor PIT: FrozenExecutableSimSignalProvider (executables congelados) "

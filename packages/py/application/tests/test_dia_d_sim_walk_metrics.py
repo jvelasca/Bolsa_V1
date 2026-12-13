@@ -258,7 +258,7 @@ def test_run_mode_a_always_attaches_metrics_labels_contrast_none_without_fills()
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
     )
-    assert art.schema_version == "dia-d-sim-walk-v4"
+    assert art.schema_version == "dia-d-sim-walk-v5"
     assert art.honesty_label == "hindsight"
     assert art.metrics is not None
     assert art.metrics["returnBasis"] == "gross_slippage_bps_only"

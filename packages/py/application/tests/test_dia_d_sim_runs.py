@@ -1,0 +1,255 @@
+"""S3 / pre-S3 — use cases Sim Walk runs + pack hermético + abort."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_CANCELLED,
+    SIM_RUN_STATUS_QUEUED,
+    DiaDSimRun,
+)
+
+from bolsa_application.dia_d_sim_runs import (
+    CancelDiaDSimRun,
+    EnqueueDiaDSimRun,
+    EnqueueSimRunOutcome,
+    GetDiaDSimRun,
+    ListDiaDSimRuns,
+    execute_sim_walk_pack,
+    normalize_sim_run_payload,
+)
+from bolsa_application.dia_d_sim_walk import EDGE_BASIS_NOTE, SCHEMA_VERSION
+
+
+def _bar(day: str, close: float = 100.0, *, open_: float | None = None) -> dict[str, Any]:
+    return {
+        "timestamp": f"{day}T00:00:00Z",
+        "open": open_ if open_ is not None else close,
+        "high": close,
+        "low": close,
+        "close": close,
+        "volume": 1_000.0,
+    }
+
+
+def _policy() -> dict[str, Any]:
+    return {
+        "enabled": True,
+        "buyNotionalMin": 10,
+        "buyNotionalMax": 100_000,
+        "maxRiskPerTradePct": 5.0,
+        "maxPositionPct": 50,
+        "maxSingleNamePct": 50,
+        "maxSectorExposurePct": 100,
+        "maxOpenPositions": 10,
+        "minNamesTarget": 1,
+        "riskBudgetPct": 6.0,
+    }
+
+
+class InMemoryDiaDSimRunRepository:
+    def __init__(self) -> None:
+        self.rows: dict[str, DiaDSimRun] = {}
+        self._seq = 0
+
+    def _new_id(self) -> str:
+        self._seq += 1
+        return f"run-{self._seq}"
+
+    async def get(self, run_id: str) -> DiaDSimRun | None:
+        return self.rows.get(run_id)
+
+    async def find_active(self, *, account_id: str) -> DiaDSimRun | None:
+        for run in self.rows.values():
+            if run.account_id == account_id and run.is_active:
+                return run
+        return None
+
+    async def enqueue_with_outcome(
+        self, *, account_id: str, payload: dict[str, Any]
+    ) -> EnqueueSimRunOutcome:
+        existing = await self.find_active(account_id=account_id)
+        if existing is not None:
+            return EnqueueSimRunOutcome(run=existing, created=False)
+        run = DiaDSimRun(
+            id=self._new_id(),
+            account_id=account_id,
+            status=SIM_RUN_STATUS_QUEUED,
+            payload=dict(payload),
+        )
+        self.rows[run.id] = run
+        return EnqueueSimRunOutcome(run=run, created=True)
+
+    async def list_for_account(
+        self, *, account_id: str, limit: int = 20
+    ) -> list[DiaDSimRun]:
+        rows = [r for r in self.rows.values() if r.account_id == account_id]
+        return rows[:limit]
+
+    async def request_cancel(self, run_id: str) -> DiaDSimRun | None:
+        run = self.rows.get(run_id)
+        if run is None:
+            return None
+        progress = dict(run.progress or {})
+        progress["cancelRequested"] = True
+        if run.status == SIM_RUN_STATUS_QUEUED:
+            updated = DiaDSimRun(
+                id=run.id,
+                account_id=run.account_id,
+                status=SIM_RUN_STATUS_CANCELLED,
+                payload=dict(run.payload),
+                progress=progress,
+                result=dict(run.result),
+                error=run.error,
+                input_hash=run.input_hash,
+                attempt=run.attempt,
+                created_at=run.created_at,
+                finished_at="2026-01-01T00:00:00+00:00",
+            )
+        else:
+            updated = DiaDSimRun(
+                id=run.id,
+                account_id=run.account_id,
+                status=run.status,
+                payload=dict(run.payload),
+                progress=progress,
+                result=dict(run.result),
+                error=run.error,
+                input_hash=run.input_hash,
+                attempt=run.attempt,
+                created_at=run.created_at,
+                started_at=run.started_at,
+            )
+        self.rows[run_id] = updated
+        return updated
+
+
+def test_normalize_requires_window_and_universe() -> None:
+    with pytest.raises(ValueError, match="t0"):
+        normalize_sim_run_payload({"universe": ["AAA"], "policy": _policy()})
+    with pytest.raises(ValueError, match="universe"):
+        normalize_sim_run_payload(
+            {"t0": "2026-01-01", "t1": "2026-01-10", "policy": _policy()}
+        )
+
+
+def test_normalize_rejects_mode_b() -> None:
+    with pytest.raises(ValueError, match="mode=A"):
+        normalize_sim_run_payload(
+            {
+                "mode": "B",
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "universe": ["AAA"],
+                "policy": _policy(),
+            }
+        )
+
+
+@pytest.mark.asyncio
+async def test_enqueue_idempotent_active() -> None:
+    repo = InMemoryDiaDSimRunRepository()
+    payload = {
+        "t0": "2026-01-01",
+        "t1": "2026-01-05",
+        "universe": ["AAA"],
+        "policy": _policy(),
+    }
+    first = await EnqueueDiaDSimRun(repo).execute_with_outcome(
+        account_id="acc-1", payload=payload
+    )
+    second = await EnqueueDiaDSimRun(repo).execute_with_outcome(
+        account_id="acc-1", payload=payload
+    )
+    assert first.created is True
+    assert second.created is False
+    assert first.run.id == second.run.id
+
+
+@pytest.mark.asyncio
+async def test_cancel_queued() -> None:
+    repo = InMemoryDiaDSimRunRepository()
+    outcome = await EnqueueDiaDSimRun(repo).execute_with_outcome(
+        account_id="acc-1",
+        payload={
+            "t0": "2026-01-01",
+            "t1": "2026-01-05",
+            "universe": ["AAA"],
+            "policy": _policy(),
+        },
+    )
+    cancelled = await CancelDiaDSimRun(repo).execute(
+        outcome.run.id, account_id="acc-1"
+    )
+    assert cancelled is not None
+    assert cancelled.status == SIM_RUN_STATUS_CANCELLED
+    assert cancelled.cancel_requested is True
+
+
+@pytest.mark.asyncio
+async def test_get_cross_account_hidden() -> None:
+    repo = InMemoryDiaDSimRunRepository()
+    outcome = await EnqueueDiaDSimRun(repo).execute_with_outcome(
+        account_id="acc-1",
+        payload={
+            "t0": "2026-01-01",
+            "t1": "2026-01-05",
+            "universe": ["AAA"],
+            "policy": _policy(),
+        },
+    )
+    assert await GetDiaDSimRun(repo).execute(outcome.run.id, account_id="acc-2") is None
+    listed = await ListDiaDSimRuns(repo).execute(account_id="acc-2")
+    assert listed == []
+
+
+def test_execute_sim_walk_pack_hermetic_v5() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 6)]
+    bars = {
+        "SIM": [_bar(day, close=100.0 + i, open_=99.0 + i) for i, day in enumerate(days)]
+    }
+    result = execute_sim_walk_pack(
+        {
+            "t0": days[0],
+            "t1": days[-1],
+            "universe": ["SIM"],
+            "policy": _policy(),
+            "barsBySymbol": bars,
+            "preset": "sma_crossover",
+            "maxTradingDays": 10,
+        },
+        account_id="acc-test",
+    )
+    assert result["schemaVersion"] == SCHEMA_VERSION == "dia-d-sim-walk-v5"
+    assert result["signalEvalStats"] is not None
+    assert result["signalEvalStats"]["edgeBasis"] == "constant_binding"
+    assert EDGE_BASIS_NOTE.split(":")[0] in " ".join(result["notes"])
+    assert result["aborted"] is False
+
+
+def test_execute_sim_walk_pack_abort() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 8)]
+    bars = {
+        "SIM": [_bar(day, close=100.0 + i, open_=99.0 + i) for i, day in enumerate(days)]
+    }
+    calls = {"n": 0}
+
+    def _abort() -> bool:
+        calls["n"] += 1
+        return calls["n"] > 2
+
+    result = execute_sim_walk_pack(
+        {
+            "t0": days[0],
+            "t1": days[-1],
+            "universe": ["SIM"],
+            "policy": _policy(),
+            "barsBySymbol": bars,
+            "preset": "sma_crossover",
+        },
+        should_abort=_abort,
+    )
+    assert result["aborted"] is True
+    assert (result.get("usedTradingDays") or 0) < 7

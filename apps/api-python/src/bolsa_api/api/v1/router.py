@@ -23,6 +23,7 @@ from bolsa_api.api.v1.routes import (
     backtests,
     core_r,
     database,
+    dia_d_sim,
     drawing_replay,
     execution_policies,
     features,
@@ -100,6 +101,7 @@ api_v1_router.include_router(auto_strategy_verification.router, tags=["auto"])
 api_v1_router.include_router(auto_estudio_audit.router, tags=["auto"])
 api_v1_router.include_router(auto_estudio_chain.router, tags=["auto"])
 api_v1_router.include_router(auto_ops_jobs.router, tags=["auto"])
+api_v1_router.include_router(dia_d_sim.router, tags=["dia-d-sim"])
 # R2 (auditoría LAB 2026-11-16): disparador gobernado del embudo (techo FINALISTA).
 api_v1_router.include_router(auto_orchestrator.router, tags=["auto"])
 api_v1_router.include_router(auto_estudio_daily.router, tags=["auto"])

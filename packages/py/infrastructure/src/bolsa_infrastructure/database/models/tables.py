@@ -3477,6 +3477,46 @@ class AutoOpsJobRow(Base):
     )
 
 
+class DiaDSimRunRow(Base):
+    """Cola de runs async del Sim Walk (ADR-056 S3 · migración 074).
+
+    Una corrida activa por ``account_id`` (índice único parcial). Dinero VIRTUAL;
+    no escribe política activa ni libro durable.
+    """
+
+    __tablename__ = "dia_d_sim_runs"
+    __table_args__ = (
+        Index("dia_d_sim_runs_account_created_idx", "account_id", "created_at"),
+        Index("dia_d_sim_runs_status_idx", "status"),
+        Index(
+            "dia_d_sim_runs_active_account_key",
+            "account_id",
+            unique=True,
+            postgresql_where=text("status IN ('queued', 'running')"),
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    account_id: Mapped[str] = mapped_column("account_id", String, nullable=False)
+    status: Mapped[str] = mapped_column("status", String, nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    progress: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    result: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    error: Mapped[str | None] = mapped_column("error", String, nullable=True)
+    input_hash: Mapped[str | None] = mapped_column("input_hash", String, nullable=True)
+    attempt: Mapped[int] = mapped_column("attempt", Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column("created_at", DateTime(timezone=True))
+    started_at: Mapped[datetime | None] = mapped_column(
+        "started_at", DateTime(timezone=True), nullable=True
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(
+        "finished_at", DateTime(timezone=True), nullable=True
+    )
+    heartbeat_at: Mapped[datetime | None] = mapped_column(
+        "heartbeat_at", DateTime(timezone=True), nullable=True
+    )
+
+
 class Top3OpportunityRow(Base):
     """Un slot del TOP3 cross-asset (activo) con sus componentes explicables."""
 

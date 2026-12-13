@@ -185,7 +185,7 @@ gate; no es incidente del sello `2.11.200`.
 |------|-----------|
 | 1 | ~~Presupuesto día/semana EUR~~ `2.11.210` (+ S1/S2/`2.11.211`); ~~`risk_budget_pct`~~ `2.11.207`; ~~pesos = multiplicador sizing~~ `2.11.200`+cert `2.11.212`. **Fuera de Fase 1:** rebalanceo activo / target-% / optimizador ON (flag V2.44 opcional ≠ deliverable) |
 | 2b | ~~Productores automáticos~~ — cerrado en `2.11.205`; ~~consumidor LAB~~ `2.11.206` + gates/HoL `2.11.208` + R1/R2 `2.11.209` |
-| 3 | ~~Biblioteca saved + promote + simulate delgada~~ `2.11.213`; ~~promote fail-closed~~ `2.11.215`; ~~S0+S1+S1.1+S2+S2.1 Sim Walk~~ `2.11.215`–`219` / ADR-056; queda: S3–S6 (API, UI, Modo B, compare) |
+| 3 | ~~Biblioteca saved + promote + simulate delgada~~ `2.11.213`; ~~promote fail-closed~~ `2.11.215`; ~~S0+S1+S1.1+S2+S2.1+S3 Sim Walk~~ `2.11.215`–`223` / ADR-056; queda: S4–S6 (UI, Modo B, compare) |
 | 4 | UI análisis completa |
 | 5 | e2e «política cambia → se ve» + alertas de desconexión |
 

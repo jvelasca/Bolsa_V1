@@ -2069,6 +2069,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dia-d-sim/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Dia D Sim Runs */
+        get: operations["list_dia_d_sim_runs_api_dia_d_sim_runs_get"];
+        put?: never;
+        /** Create Dia D Sim Run */
+        post: operations["create_dia_d_sim_run_api_dia_d_sim_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dia-d-sim/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dia D Sim Run */
+        get: operations["get_dia_d_sim_run_api_dia_d_sim_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dia-d-sim/runs/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Dia D Sim Run */
+        post: operations["cancel_dia_d_sim_run_api_dia_d_sim_runs__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/drawings/replay": {
         parameters: {
             query?: never;
@@ -8396,6 +8448,104 @@ export interface components {
             strategyLabel: string;
             /** Symbol */
             symbol: string;
+        };
+        /** DiaDSimRunCreateDto */
+        DiaDSimRunCreateDto: {
+            /** Barsbysymbol */
+            barsBySymbol?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Computecontrast
+             * @default false
+             */
+            computeContrast: boolean;
+            /** Executables */
+            executables?: {
+                [key: string]: unknown;
+            } | null;
+            /** Fills */
+            fills?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Initialcapital */
+            initialCapital?: number | null;
+            /** Maxtradingdays */
+            maxTradingDays?: number | null;
+            /**
+             * Mode
+             * @default A
+             */
+            mode: string;
+            /** Policy */
+            policy?: {
+                [key: string]: unknown;
+            } | null;
+            /** Preset */
+            preset?: string | null;
+            /** Savedpolicyid */
+            savedPolicyId?: string | null;
+            /** Sectors */
+            sectors?: {
+                [key: string]: string;
+            } | null;
+            /** Seed */
+            seed?: number | null;
+            /** Slippagebps */
+            slippageBps?: number | null;
+            /** T0 */
+            t0: string;
+            /** T1 */
+            t1: string;
+            /** Universe */
+            universe?: string[];
+        };
+        /** DiaDSimRunDto */
+        DiaDSimRunDto: {
+            /** Accountid */
+            accountId: string;
+            /**
+             * Attempt
+             * @default 0
+             */
+            attempt: number;
+            /** Created */
+            created?: boolean | null;
+            /** Createdat */
+            createdAt?: string | null;
+            /** Error */
+            error?: string | null;
+            /** Finishedat */
+            finishedAt?: string | null;
+            /** Heartbeatat */
+            heartbeatAt?: string | null;
+            /** Id */
+            id: string;
+            /** Inputhash */
+            inputHash?: string | null;
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            };
+            /** Progress */
+            progress?: {
+                [key: string]: unknown;
+            };
+            /** Result */
+            result?: {
+                [key: string]: unknown;
+            };
+            /** Startedat */
+            startedAt?: string | null;
+            /** Status */
+            status: string;
+        };
+        /** DiaDSimRunListDto */
+        DiaDSimRunListDto: {
+            /** Notes */
+            notes?: string[];
+            /** Runs */
+            runs?: components["schemas"]["DiaDSimRunDto"][];
         };
         /** DiaDWalkListDto */
         DiaDWalkListDto: {
@@ -18895,6 +19045,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DatabaseSummaryResponseDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_dia_d_sim_runs_api_dia_d_sim_runs_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaDSimRunListDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_dia_d_sim_run_api_dia_d_sim_runs_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiaDSimRunCreateDto"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaDSimRunDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dia_d_sim_run_api_dia_d_sim_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaDSimRunDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_dia_d_sim_run_api_dia_d_sim_runs__run_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaDSimRunDto"];
                 };
             };
             /** @description Validation Error */

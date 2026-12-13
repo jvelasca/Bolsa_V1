@@ -1,14 +1,16 @@
-"""S2.1 — FrozenExecutableSimSignalProvider: PIT, warmup, no-lookahead."""
+"""S2.1/pre-S3 — FrozenExecutableSimSignalProvider: PIT, warmup, stats, no-lookahead."""
 
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import patch
 
 from bolsa_application.dia_d_sim_signal_provider import (
+    EDGE_BASIS,
     FrozenExecutableBinding,
     FrozenExecutableSimSignalProvider,
 )
-from bolsa_application.dia_d_sim_walk import bars_as_of
+from bolsa_application.dia_d_sim_walk import EDGE_BASIS_NOTE, bars_as_of
 
 
 def _bar(day: str, close: float, *, open_: float | None = None) -> dict[str, float | str]:
@@ -143,27 +145,47 @@ def test_flat_series_emits_no_buy() -> None:
 
 
 def test_warmup_insufficient_emits_nothing() -> None:
-    # SMA200 de catálogo por defecto exige muchas barras; con 3 → warmup.
-    heavy = {
-        "id": "preset:sma_crossover",
-        "version": 1,
-        "presetKey": "sma_crossover",
-        "indicatorSpecs": [
-            {"definitionId": "sma", "parameters": {"period": 20}},
-            {"definitionId": "sma", "parameters": {"period": 50}},
-        ],
-    }
+    # SMA 2/4 con solo 2 barras ⇒ warmup_insufficient (motivo contado).
     provider = FrozenExecutableSimSignalProvider(
-        bindings={"AAA": FrozenExecutableBinding(executable=heavy)}
+        bindings={"AAA": FrozenExecutableBinding(executable=_short_sma_executable())}
     )
-    bars = [_bar(f"2026-01-{i:02d}", 10.0 + i) for i in range(1, 4)]
+    bars = [_bar(f"2026-01-{i:02d}", 10.0 + i) for i in range(1, 3)]
     signals = provider.signals_for_day(
-        "2026-01-03",
+        "2026-01-02",
         bars_by_symbol={"AAA": bars},
         universe=("AAA",),
         next_day=None,
     )
     assert signals == []
+    stats = provider.snapshot_eval_stats()
+    assert stats["edgeBasis"] == EDGE_BASIS
+    assert stats["emittedBuys"] == 0
+    assert any(reason.startswith("warmup") for reason in stats["byReason"])
+    assert stats["failedSymbols"][0]["symbol"] == "AAA"
+
+
+def test_evaluation_failed_is_counted() -> None:
+    provider = _provider()
+    bars = [_bar(f"2026-01-{i:02d}", 10.0) for i in range(1, 8)] + [
+        _bar("2026-01-08", 20.0)
+    ]
+    with patch(
+        "bolsa_analytics.signals.strategy.evaluate_strategy_last_bar",
+        side_effect=RuntimeError("boom"),
+    ):
+        signals = provider.signals_for_day(
+            "2026-01-08",
+            bars_by_symbol={"AAA": bars},
+            universe=("AAA",),
+            next_day="2026-01-09",
+        )
+    assert signals == []
+    stats = provider.snapshot_eval_stats()
+    assert stats["byReason"].get("evaluation_failed", 0) >= 1
+    assert any(
+        row["symbol"] == "AAA" and row["reason"] == "evaluation_failed"
+        for row in stats["failedSymbols"]
+    )
 
 
 def test_no_executable_for_symbol_skips() -> None:
@@ -178,6 +200,12 @@ def test_no_executable_for_symbol_skips() -> None:
         next_day=None,
     )
     assert signals == []
+    assert provider.snapshot_eval_stats()["byReason"].get("no_binding", 0) == 1
+
+
+def test_edge_basis_honesty_constant() -> None:
+    assert EDGE_BASIS == "constant_binding"
+    assert "edge_basis=constant_binding" in EDGE_BASIS_NOTE
 
 
 def test_no_lookahead_future_bar_does_not_change_signal() -> None:

@@ -18,6 +18,7 @@ from bolsa_application.auto_v2_entry import (
     plan_v2_tick,
 )
 from bolsa_application.dia_d_sim_walk import (
+    EDGE_BASIS_NOTE,
     SCHEMA_VERSION,
     SimClock,
     SimRunInputs,
@@ -552,7 +553,7 @@ def test_run_mode_a_deterministic_curve_and_hash() -> None:
     assert a.daily_curve == b.daily_curve
     assert a.metrics is not None and b.metrics is not None
     assert a.metrics == b.metrics
-    assert a.schema_version == b.schema_version == "dia-d-sim-walk-v4"
+    assert a.schema_version == b.schema_version == "dia-d-sim-walk-v5"
 
 
 def test_run_mode_a_rejects_mode_b() -> None:
@@ -573,8 +574,8 @@ def test_run_mode_a_rejects_mode_b() -> None:
         )
 
 
-def test_schema_version_is_v4() -> None:
-    assert SCHEMA_VERSION == "dia-d-sim-walk-v4"
+def test_schema_version_is_v5() -> None:
+    assert SCHEMA_VERSION == "dia-d-sim-walk-v5"
 
 
 def test_artifact_honesty_portfolio_feedback_null() -> None:
@@ -595,7 +596,7 @@ def test_artifact_honesty_portfolio_feedback_null() -> None:
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
     )
-    assert art.schema_version == "dia-d-sim-walk-v4"
+    assert art.schema_version == "dia-d-sim-walk-v5"
     assert art.portfolio_feedback is None
     assert art.honesty_label == "hindsight"
     assert art.metrics is not None
@@ -607,6 +608,42 @@ def test_artifact_honesty_portfolio_feedback_null() -> None:
     notes_blob = " ".join(art.notes).lower()
     assert "cost" in notes_blob or "slippage" in notes_blob or "tradingcost" in notes_blob
     assert "señal" in notes_blob or "signal" in notes_blob
+    assert EDGE_BASIS_NOTE in art.notes
+    assert "edge_basis=constant_binding" in " ".join(art.notes)
+
+
+def test_run_mode_a_should_abort_stops_between_days() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 6)]
+    bars = {
+        "SIM": [
+            _bar(day, close=100.0 + i, open_=99.0 + i) for i, day in enumerate(days)
+        ]
+    }
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0=days[0],
+        t1=days[-1],
+        universe=("SIM",),
+        code_version="abort",
+    )
+    calls = {"n": 0}
+
+    def _abort() -> bool:
+        calls["n"] += 1
+        return calls["n"] > 2
+
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
+        regime="BULL_TREND",
+        should_abort=_abort,
+    )
+    assert art.aborted is True
+    assert art.used_trading_days is not None
+    assert art.used_trading_days < 5
+    assert any("abortado" in note.lower() for note in art.notes)
 
 
 def test_run_mode_a_cupo_veto_after_buy_fill_same_utc_day() -> None:
