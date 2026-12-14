@@ -1141,10 +1141,18 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
  */
+/**
+ * RE-ANCLAJE 2026-12-14 — pin del arbol re-anclado a `d2dbb11f`
+ * (`apps` `4accb68a4ed0a5930ac145fddf4e5de4ce2ac86b` / `packages` `fd50d81d8543c23209c030bc2919ba8fb574e35b`).
+ * Motivo: sello 2.11.235-beta corrector CI ruff/mypy
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
 export const WINDOW_CONFIG = Object.freeze({
-  commit: '20403ebf',
-  appsHash: 'c293e77161d5f49ea6b748f66572723535e3ba17',
-  packagesHash: '700d6d8b0943b21c6cba4df46f43ee87679cf77c',
+  commit: 'd2dbb11f',
+  appsHash: '4accb68a4ed0a5930ac145fddf4e5de4ce2ac86b',
+  packagesHash: 'fd50d81d8543c23209c030bc2919ba8fb574e35b',
   account: '1484e253d2d54645945a6b1d7',
   versionA: 'v283-window-a',
   versionB: 'v283-window-b',
