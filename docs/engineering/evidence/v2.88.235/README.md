@@ -1,6 +1,11 @@
 # Evidence pack — `v2.88.235-beta` / package `2.11.235-beta`
 
 **Fecha:** 2026-12-14  
+**Estado del tag:** **ROJO citado** — Release tag CI
+[49246059269](https://github.com/jvelasca/Bolsa_V1/actions/runs/49246059269)
+pasó Ruff/Import-linter y falló Mypy (`from_url` untyped en CI). Corrector:
+[`v2.88.236`](../v2.88.236/README.md).
+
 **Ámbito:** corrector del rojo de `v2.88.234-beta`
 ([run 49243994333](https://github.com/jvelasca/Bolsa_V1/actions/runs/49243994333)).
 Producto S5.1 intacto ([`v2.88.234`](../v2.88.234/README.md)).

@@ -9,7 +9,8 @@ SCAN_JOBS_QUEUE_KEY = "bolsa:scan_jobs:pending"
 
 class ScanJobRedisQueue:
     def __init__(self, redis_url: str) -> None:
-        self._redis = aioredis.from_url(redis_url, decode_responses=True)
+        # unused-ignore: CI (types-redis) vs local (redis tipado) divergen en from_url.
+        self._redis = aioredis.from_url(redis_url, decode_responses=True)  # type: ignore[no-untyped-call,unused-ignore]
 
     async def push(self, job_id: str) -> None:
         await self._redis.lpush(SCAN_JOBS_QUEUE_KEY, job_id)

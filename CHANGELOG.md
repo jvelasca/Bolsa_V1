@@ -4,6 +4,16 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.236-beta] — **CI corrector: mypy Redis from_url (CI↔local)**
+
+**Naturaleza:** cierra el `python`/mypy rojo de `v2.88.235-beta`
+([run 49246059269](https://github.com/jvelasca/Bolsa_V1/actions/runs/49246059269))
+— `no-untyped-call` en `redis.from_url` / `aioredis.from_url` en CI
+(`types-redis`) mientras local tipa `from_url` (ignore muerto). Restore con
+`type: ignore[no-untyped-call,unused-ignore]`. Ruff del `.235` ya verde.
+Semántica S5.1 intacta; worker OFF; sin migración (head `074`). Bump
+`2.11.235-beta` → `2.11.236-beta`.
+
 ## [2.11.235-beta] — **CI corrector: ruff F401 + mypy S5.1 / Redis**
 
 **Naturaleza:** cierra el `python`/ruff rojo de `v2.88.234-beta`
@@ -11,10 +21,10 @@ All notable releases of Bolsa V1.
 — F401 (`PortfolioFeedbackState` sin usar en
 `test_dia_d_sim_mode_b_s51.py`). Además desbloquea mypy que el job no llegó a
 correr: tipado `honesty_notes`/`hash_extra` en `run_mode_b`, y paridad
-`types-redis` (`from_url` tipado / `close()` en lugar de `aclose()`). Gates
-pre-tag obligatorios: `pnpm lint:py` + `pnpm types:py`. Semántica S5.1 intacta;
-API/UI Mode A; worker OFF; sin migración (head `074`). Bump `2.11.234-beta` →
-`2.11.235-beta`.
+`types-redis` (`close()` en lugar de `aclose()`). **Tag ROJO citado** (mypy
+`from_url` CI↔local). Gates pre-tag: `pnpm lint:py` + `pnpm types:py`.
+Semántica S5.1 intacta; API/UI Mode A; worker OFF; sin migración (head `074`).
+Bump `2.11.234-beta` → `2.11.235-beta`.
 
 ## [2.11.234-beta] — **Sim Walk S5.1: Modo B LAB PIT + feedback cerrado**
 
