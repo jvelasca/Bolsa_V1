@@ -85,5 +85,5 @@ Evidence: evidence/v2.88.240/README.md
 | Campo | Valor |
 | --- | --- |
 | Funcional | `79251503` — productor score PIT headless + closed-loop obs. bajas |
-| Sello / bump | (este commit) — `feat(s5.1): sello 2.11.240-beta — productor score PIT` |
+| Sello / bump | `e995ceee` — `feat(s5.1): sello 2.11.240-beta — productor score PIT headless` |
 | Tag `v2.88.240-beta` | (pendiente push + Release tag CI) |
