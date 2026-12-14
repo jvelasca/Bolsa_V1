@@ -23,7 +23,10 @@ Producto ya en `30138217`; este sello ancla bump + expediente.
 - Worker Sim Walk **OFF**. Workers AUTO **OFF**.
 - Sin migración (head `074`). Schema `dia-d-sim-walk-v5`.
 - DINERO VIRTUAL · cero writes PG de feedback/política.
-- **Sin productor real de `score`** (obs. 1 del PASS `.238` → S5.2+).
+- Al sello: **sin productor real de `score`** (obs. 1 del PASS `.238`).
+  Post-sello en árbol: builder headless
+  `build_sim_lab_candidates_scored_on_pit_bars` (`trial_score` PIT ≠ CPCV);
+  aún no cableado a pack/API.
 
 ## Gates locales (pre-sello)
 
@@ -41,7 +44,7 @@ uv run pytest <comando job python offline del release-tag-ci>
 
 ## Deuda conocida (fuera de este sello)
 
-- Productor real de `SimLabCandidate.score` / CPCV-LAB semanal (S5.2+).
+- Cablear el builder PIT a pack/API Mode B; CPCV-LAB semanal completo (S5.2+).
 - API+UI `mode=B` + banner walk-forward (S5.2).
 - S6 compare/promote; cupos S3–S6; `TradingCost`; fencing
   `set_progress` / `touch_heartbeat`; sanear `policy` del POST.

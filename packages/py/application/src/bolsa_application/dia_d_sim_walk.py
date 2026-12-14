@@ -1303,9 +1303,12 @@ def _apply_closed_loop_on_sell(
 
     ``evidence_counts`` es walk-local: ``sid → {veredicto → n}``. Solo acumula
     evidencia del mismo signo (REFUTED vs OOS_SUPPORTED no se mezclan). Sin
-    ``strategy_definition_id`` no se cuenta ni se emite señal. El umbral
-    ``_MIN_EVIDENCE=3`` en portfolio_auto_feedback noopea hasta 3 del mismo
-    veredicto.
+    ``strategy_definition_id`` no se cuenta evidencia ni se emite señal; se
+    registra ``skipped`` / ``no_strategy_id`` y se sigue consumiendo el lote.
+    El umbral ``_MIN_EVIDENCE=3`` en portfolio_auto_feedback noopea hasta 3 del
+    mismo veredicto. Tras un ``reweight_down`` / ``reweight_up`` aplicado se
+    resetea ``by_verdict[veredicto] = 0`` (no el signo opuesto): el siguiente
+    reweight exige otra racha completa de 3.
     """
     remaining = float(quantity)
     open_lots = lots.get(symbol) or []
@@ -1314,6 +1317,7 @@ def _apply_closed_loop_on_sell(
         take = min(remaining, float(lot["quantity"]))
         entry_px = float(lot["entryPrice"])
         pnl_pct = ((exit_price / entry_px) - 1.0) * 100.0 if entry_px > 0 else 0.0
+        verdict: Literal["REFUTED", "OOS_SUPPORTED"] | None
         if pnl_pct < 0:
             verdict = "REFUTED"
         elif pnl_pct > 0:
@@ -1340,11 +1344,28 @@ def _apply_closed_loop_on_sell(
                     state=state,
                     audit=audit,
                 )
+                reweighted = False
                 for action in actions:
                     if hasattr(action, "to_dict"):
-                        action_rows.append(dict(action.to_dict()))
+                        row = dict(action.to_dict())
                     else:
-                        action_rows.append({"kind": str(getattr(action, "kind", ""))})
+                        row = {"kind": str(getattr(action, "kind", ""))}
+                    action_rows.append(row)
+                    if row.get("kind") in ("reweight_down", "reweight_up"):
+                        reweighted = True
+                if reweighted:
+                    by_verdict[verdict] = 0
+        elif verdict is not None and not sid_key:
+            action_rows.append(
+                {
+                    "kind": "skipped",
+                    "applied": False,
+                    "reason": "no_strategy_id",
+                    "instrumentId": symbol,
+                    "weightMultiplier": None,
+                    "auditId": None,
+                }
+            )
         lot["quantity"] = float(lot["quantity"]) - take
         remaining -= take
         if float(lot["quantity"]) <= 1e-12:

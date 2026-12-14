@@ -86,6 +86,9 @@ FeedbackActionKind = Literal[
     "noop",
 ]
 
+#: Veredictos DÍA-D que el closed-loop sim-walk mapea a señales (strings, no Enum).
+ClosedLoopVerdict = Literal["REFUTED", "OOS_SUPPORTED"]
+
 _PORTFOLIO_KEY = "__portfolio__"
 _PORTFOLIO_FREEZE_SIGNALS = frozenset({"cash_below_reserve", "gross_above_max"})
 _PORTFOLIO_UNFREEZE_SIGNALS = frozenset(
@@ -1339,7 +1342,7 @@ def should_emit_dia_d_confirmed(state: PortfolioFeedbackState, keys: Sequence[st
 
 def dia_d_verdict_to_signal(
     *,
-    verdict: str,
+    verdict: ClosedLoopVerdict | str,
     instrument_id: str,
     evidence_count: int,
     detail: str | None = None,

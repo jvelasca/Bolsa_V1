@@ -135,8 +135,16 @@ point-in-time, un libro virtual y contraste con la realidad C.
 - S5.1: rebind semanal LAB PIT (`dia_d_sim_lab_reselect`) + feedback cerrado
   (round-trip → `apply_feedback_signal_sync`); stub solo legacy; API/UI Mode A.
   Ranking solo por `SimLabCandidate.score` (fail-closed sin score; edge del
-  binding no rankea; ≠ CPCV prod). Feedback cerrado acumula evidencia walk-local
-  por `strategy_definition_id` (umbral `_MIN_EVIDENCE=3`; un trip no reweight).
+  binding no rankea; ≠ CPCV prod). Productor headless v1:
+  `build_sim_lab_candidates_scored_on_pit_bars` (`dia_d_sim_lab_score`) —
+  `trial_score` single-window sobre barras PIT (`clamp_bars_as_of` +
+  `_simulate_rules_strategy`/`REFERENCE_COSTS`); callers pasan el pool
+  scored a `run_mode_b` (no auto-fill si `lab_candidates` vacío). Feedback
+  cerrado acumula evidencia walk-local por `strategy_definition_id`
+  (umbral `_MIN_EVIDENCE=3`; un trip no reweight; tras `reweight_*` se
+  resetea el contador de ese veredicto, no el opuesto). Sid vacío → fila
+  `skipped`/`no_strategy_id` en `feedback_actions` (sin pool bajo `""`).
+  Veredictos tipados `ClosedLoopVerdict = Literal["REFUTED","OOS_SUPPORTED"]`.
 - Evidence [`v2.88.234`](../engineering/evidence/v2.88.234/README.md) (S5.1);
   [`v2.88.233`](../engineering/evidence/v2.88.233/README.md) (S5.0);
   [`v2.88.232`](../engineering/evidence/v2.88.232/README.md) (S4.2);

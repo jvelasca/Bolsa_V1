@@ -502,9 +502,67 @@ def test_closed_loop_accumulates_evidence_reweights_after_three_trips() -> None:
     assert action_rows[-1].get("kind") == "noop"
 
     _losing_sell()
-    assert evidence_counts.get(sid, {}).get("REFUTED") == 3
+    assert evidence_counts.get(sid, {}).get("REFUTED") == 0
     assert state.weight_for(sid) < 1.0
     assert any(a.get("kind") == "reweight_down" for a in action_rows)
+
+
+def test_closed_loop_refuted_counter_resets_after_reweight() -> None:
+    """Tras reweight_down el contador REFUTED vuelve a 0; hace falta otra racha de 3."""
+    policy = policy_from_dict("sim-walk", _policy())
+    state = PortfolioFeedbackState()
+    audit = FeedbackAuditLog()
+    action_rows: list[dict[str, Any]] = []
+    evidence_counts: dict[str, dict[str, int]] = {}
+    sid = "st-sim"
+
+    def _losing_sell(*, qty: float = 1.0) -> None:
+        lots: dict[str, list[dict[str, Any]]] = {
+            "SIM": [
+                {
+                    "quantity": qty,
+                    "entryPrice": 100.0,
+                    "strategyDefinitionId": sid,
+                }
+            ]
+        }
+        _apply_closed_loop_on_sell(
+            symbol="SIM",
+            quantity=qty,
+            exit_price=90.0,
+            lots=lots,
+            policy=policy,
+            state=state,
+            audit=audit,
+            action_rows=action_rows,
+            apply_sync=apply_feedback_signal_sync,
+            verdict_to_signal=dia_d_verdict_to_signal,
+            evidence_counts=evidence_counts,
+        )
+
+    for _ in range(3):
+        _losing_sell()
+    first_reweights = [a for a in action_rows if a.get("kind") == "reweight_down"]
+    assert len(first_reweights) == 1
+    assert evidence_counts.get(sid, {}).get("REFUTED") == 0
+    weight_after_first = state.weight_for(sid)
+    assert weight_after_first < 1.0
+
+    action_rows.clear()
+    _losing_sell()
+    assert evidence_counts.get(sid, {}).get("REFUTED") == 1
+    assert action_rows[-1].get("kind") == "noop"
+    assert not any(a.get("kind") == "reweight_down" for a in action_rows)
+
+    _losing_sell()
+    assert evidence_counts.get(sid, {}).get("REFUTED") == 2
+    assert action_rows[-1].get("kind") == "noop"
+    assert not any(a.get("kind") == "reweight_down" for a in action_rows)
+
+    _losing_sell()
+    assert evidence_counts.get(sid, {}).get("REFUTED") == 0
+    assert any(a.get("kind") == "reweight_down" for a in action_rows)
+    assert state.weight_for(sid) < weight_after_first
 
 
 def test_closed_loop_evidence_is_per_verdict_not_mixed() -> None:
@@ -583,7 +641,9 @@ def test_closed_loop_skips_evidence_without_strategy_id() -> None:
         )
 
     assert evidence_counts == {}
-    assert action_rows == []
+    assert len(action_rows) == 3
+    assert all(a.get("kind") == "skipped" for a in action_rows)
+    assert all(a.get("reason") == "no_strategy_id" for a in action_rows)
     assert state.weight_for("st-sim") == 1.0
     assert state.weight_for("SIM") == 1.0
 

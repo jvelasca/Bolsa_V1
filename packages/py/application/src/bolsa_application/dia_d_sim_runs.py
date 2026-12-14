@@ -284,6 +284,9 @@ def artifact_to_result_dict(
         ),
         "notes": list(artifact.notes),
     }
+    feedback_actions = getattr(artifact, "feedback_actions", None)
+    if feedback_actions is not None:
+        out["feedbackActions"] = [dict(row) for row in feedback_actions]
     if bars_source:
         out["barsSource"] = str(bars_source)
     return out
