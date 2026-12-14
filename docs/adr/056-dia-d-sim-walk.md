@@ -2,7 +2,8 @@
 
 - **Estado:** Accepted (S0…S4.2 + S5.0 + **S5.1** Modo B LAB PIT + feedback cerrado)
 - **Fecha:** 2026-12-14
-- **Sellos:** `2.11.239-beta` / evidence `v2.88.239` (S5.1 evidencia por veredicto + skip sid vacío);
+- **Sellos:** `2.11.240-beta` / evidence `v2.88.240` (S5.1 productor score PIT headless; sin cable pack/API);
+  `2.11.239-beta` / evidence `v2.88.239` (S5.1 evidencia por veredicto + skip sid vacío);
   `2.11.238-beta` / evidence `v2.88.238` (S5.1 honesty score+evidencia + Redis aclose);
   `2.11.237-beta` / evidence `v2.88.237` (corrector pytest Redis close);
   `2.11.236-beta` / evidence `v2.88.236` (corrector mypy Redis from_url; tag ROJO citado pytest);

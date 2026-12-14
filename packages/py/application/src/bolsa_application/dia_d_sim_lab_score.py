@@ -41,7 +41,7 @@ def build_sim_lab_candidates_scored_on_pit_bars(
     scored: list[SimLabCandidate] = []
     for cand in pool:
         sym = str(cand.symbol or "").strip().upper()
-        raw_bars = ()
+        raw_bars: Sequence[Any] = ()
         if sym:
             raw_bars = (
                 bars_by_symbol.get(sym)

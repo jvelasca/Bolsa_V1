@@ -24,9 +24,8 @@ Producto ya en `30138217`; este sello ancla bump + expediente.
 - Sin migración (head `074`). Schema `dia-d-sim-walk-v5`.
 - DINERO VIRTUAL · cero writes PG de feedback/política.
 - Al sello: **sin productor real de `score`** (obs. 1 del PASS `.238`).
-  Post-sello en árbol: builder headless
-  `build_sim_lab_candidates_scored_on_pit_bars` (`trial_score` PIT ≠ CPCV);
-  aún no cableado a pack/API.
+  Cerrado en hijo [`v2.88.240`](../v2.88.240/README.md) (builder headless;
+  aún sin cable pack/API → S5.2).
 
 ## Gates locales (pre-sello)
 

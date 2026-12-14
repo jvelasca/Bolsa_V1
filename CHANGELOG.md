@@ -4,6 +4,19 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.240-beta] — **S5.1: productor score PIT headless**
+
+**Naturaleza:** cierra la obs. 1 del PASS `v2.88.238` / tip `.239`
+(certify [49314413235](https://github.com/jvelasca/Bolsa_V1/actions/runs/49314413235)):
+builder headless `build_sim_lab_candidates_scored_on_pit_bars` puntúa
+candidatos con `trial_score` sobre barras PIT (`clamp_bars_as_of` ≤ as_of;
+fail-closed → `score=None`; ≠ CPCV). Closed-loop: reset evidencia solo del
+veredicto aplicado tras reweight; lote sin sid → `skipped`/`no_strategy_id`;
+`ClosedLoopVerdict` tipado; `feedbackActions` aditivo en API. Corrector
+mypy (`raw_bars: Sequence[Any]`). **Aún no cableado a pack/API** — Mode B
+con pool vacío no selecciona (S5.2). API/UI Mode A; worker OFF; sin
+migración (head `074`). Bump `2.11.239-beta` → `2.11.240-beta`.
+
 ## [2.11.239-beta] — **S5.1: evidencia por veredicto; skip sid vacío**
 
 **Naturaleza:** cierra observaciones 2–3 (y test digest) del PASS
