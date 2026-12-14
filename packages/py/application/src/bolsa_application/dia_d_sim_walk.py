@@ -864,8 +864,8 @@ def _run_sim_walk_loop(
     feedback_action_rows: list[dict[str, Any]] = []
     #: Lotes BUY abiertos para feedback cerrado (FIFO, sid por lote).
     feedback_lots: dict[str, list[dict[str, Any]]] = {}
-    #: Contador walk-local de round-trips PnL≠0 por strategy_definition_id.
-    feedback_evidence_counts: dict[str, int] = {}
+    #: Contadores walk-local por sid → veredicto (REFUTED / OOS_SUPPORTED).
+    feedback_evidence_counts: dict[str, dict[str, int]] = {}
 
     full_calendar = _collect_trading_days(
         bars_by_symbol,
@@ -1297,14 +1297,15 @@ def _apply_closed_loop_on_sell(
     action_rows: list[dict[str, Any]],
     apply_sync: Callable[..., Any],
     verdict_to_signal: Callable[..., Any],
-    evidence_counts: dict[str, int],
+    evidence_counts: dict[str, dict[str, int]],
 ) -> None:
     """Cierra lotes FIFO y aplica reweight in-memory (REFUTED / OOS_SUPPORTED).
 
-    ``evidence_counts`` es un contador walk-local por ``strategy_definition_id``
-    (no forma parte de ``PortfolioFeedbackState``). Cada round-trip con PnL≠0
-    incrementa el contador y se pasa a ``dia_d_verdict_to_signal``; el umbral
-    ``_MIN_EVIDENCE=3`` en portfolio_auto_feedback noopea hasta acumular 3.
+    ``evidence_counts`` es walk-local: ``sid → {veredicto → n}``. Solo acumula
+    evidencia del mismo signo (REFUTED vs OOS_SUPPORTED no se mezclan). Sin
+    ``strategy_definition_id`` no se cuenta ni se emite señal. El umbral
+    ``_MIN_EVIDENCE=3`` en portfolio_auto_feedback noopea hasta 3 del mismo
+    veredicto.
     """
     remaining = float(quantity)
     open_lots = lots.get(symbol) or []
@@ -1320,16 +1321,17 @@ def _apply_closed_loop_on_sell(
         else:
             verdict = None
         sid = lot.get("strategyDefinitionId")
-        if verdict is not None:
-            sid_key = str(sid).strip() if sid else ""
-            evidence_counts[sid_key] = int(evidence_counts.get(sid_key, 0)) + 1
-            accumulated = evidence_counts[sid_key]
+        sid_key = str(sid).strip() if sid is not None else ""
+        if verdict is not None and sid_key:
+            by_verdict = evidence_counts.setdefault(sid_key, {})
+            by_verdict[verdict] = int(by_verdict.get(verdict, 0)) + 1
+            accumulated = by_verdict[verdict]
             signal = verdict_to_signal(
                 verdict=verdict,
                 instrument_id=symbol,
                 evidence_count=accumulated,
                 detail=f"sim_walk_round_trip pnlPct={pnl_pct:.4f}",
-                strategy_definition_id=str(sid) if sid else None,
+                strategy_definition_id=sid_key,
             )
             if signal is not None:
                 actions = apply_sync(

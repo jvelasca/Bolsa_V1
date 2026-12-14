@@ -459,12 +459,12 @@ def test_run_mode_b_closed_loop_feedback_after_losing_round_trip() -> None:
 
 
 def test_closed_loop_accumulates_evidence_reweights_after_three_trips() -> None:
-    """≥3 round-trips PnL≠0 mismo sid → reweight_down; el 1.º no basta."""
+    """≥3 round-trips REFUTED mismo sid → reweight_down; el 1.º no basta."""
     policy = policy_from_dict("sim-walk", _policy())
     state = PortfolioFeedbackState()
     audit = FeedbackAuditLog()
     action_rows: list[dict[str, Any]] = []
-    evidence_counts: dict[str, int] = {}
+    evidence_counts: dict[str, dict[str, int]] = {}
     sid = "st-sim"
 
     def _losing_sell(*, qty: float = 1.0) -> None:
@@ -492,19 +492,130 @@ def test_closed_loop_accumulates_evidence_reweights_after_three_trips() -> None:
         )
 
     _losing_sell()
-    assert evidence_counts.get(sid) == 1
+    assert evidence_counts.get(sid, {}).get("REFUTED") == 1
     assert state.weight_for(sid) == 1.0
     assert action_rows[-1].get("kind") == "noop"
 
     _losing_sell()
-    assert evidence_counts.get(sid) == 2
+    assert evidence_counts.get(sid, {}).get("REFUTED") == 2
     assert state.weight_for(sid) == 1.0
     assert action_rows[-1].get("kind") == "noop"
 
     _losing_sell()
-    assert evidence_counts.get(sid) == 3
+    assert evidence_counts.get(sid, {}).get("REFUTED") == 3
     assert state.weight_for(sid) < 1.0
     assert any(a.get("kind") == "reweight_down" for a in action_rows)
+
+
+def test_closed_loop_evidence_is_per_verdict_not_mixed() -> None:
+    """2 wins + 1 loss no dispara REFUTED: el umbral es por signo."""
+    policy = policy_from_dict("sim-walk", _policy())
+    state = PortfolioFeedbackState()
+    audit = FeedbackAuditLog()
+    action_rows: list[dict[str, Any]] = []
+    evidence_counts: dict[str, dict[str, int]] = {}
+    sid = "st-sim"
+
+    def _sell(*, exit_price: float) -> None:
+        lots: dict[str, list[dict[str, Any]]] = {
+            "SIM": [
+                {
+                    "quantity": 1.0,
+                    "entryPrice": 100.0,
+                    "strategyDefinitionId": sid,
+                }
+            ]
+        }
+        _apply_closed_loop_on_sell(
+            symbol="SIM",
+            quantity=1.0,
+            exit_price=exit_price,
+            lots=lots,
+            policy=policy,
+            state=state,
+            audit=audit,
+            action_rows=action_rows,
+            apply_sync=apply_feedback_signal_sync,
+            verdict_to_signal=dia_d_verdict_to_signal,
+            evidence_counts=evidence_counts,
+        )
+
+    _sell(exit_price=110.0)
+    _sell(exit_price=120.0)
+    _sell(exit_price=90.0)
+    assert evidence_counts[sid]["OOS_SUPPORTED"] == 2
+    assert evidence_counts[sid]["REFUTED"] == 1
+    assert state.weight_for(sid) == 1.0
+    assert not any(a.get("kind") == "reweight_down" for a in action_rows)
+    assert action_rows[-1].get("kind") == "noop"
+
+
+def test_closed_loop_skips_evidence_without_strategy_id() -> None:
+    """sid vacío/ausente: no comparte clave '' ni acumula evidencia."""
+    policy = policy_from_dict("sim-walk", _policy())
+    state = PortfolioFeedbackState()
+    audit = FeedbackAuditLog()
+    action_rows: list[dict[str, Any]] = []
+    evidence_counts: dict[str, dict[str, int]] = {}
+
+    for _ in range(3):
+        lots: dict[str, list[dict[str, Any]]] = {
+            "SIM": [
+                {
+                    "quantity": 1.0,
+                    "entryPrice": 100.0,
+                    "strategyDefinitionId": "",
+                }
+            ]
+        }
+        _apply_closed_loop_on_sell(
+            symbol="SIM",
+            quantity=1.0,
+            exit_price=90.0,
+            lots=lots,
+            policy=policy,
+            state=state,
+            audit=audit,
+            action_rows=action_rows,
+            apply_sync=apply_feedback_signal_sync,
+            verdict_to_signal=dia_d_verdict_to_signal,
+            evidence_counts=evidence_counts,
+        )
+
+    assert evidence_counts == {}
+    assert action_rows == []
+    assert state.weight_for("st-sim") == 1.0
+    assert state.weight_for("SIM") == 1.0
+
+
+def test_reselector_id_and_lab_candidates_digest_locked() -> None:
+    """Fija reselector id + digest canónico frente a cambios accidentales de ranking."""
+    assert RESELECTOR_ID_SCORE_ON_PIT == "score-on-pit-bars-v2"
+    candidates = (
+        SimLabCandidate(
+            symbol="SIM",
+            binding=_binding(def_id="w1", edge=0.99),
+            score=0.4,
+            min_close=50.0,
+        ),
+        SimLabCandidate(
+            symbol="SIM",
+            binding=_binding(def_id="w2", edge=0.1),
+            score=0.9,
+            min_close=150.0,
+        ),
+    )
+    digest = lab_candidates_digest(candidates)
+    # Golden: score entra en canonical; edge/version también. No regenerar a la ligera.
+    assert digest == (
+        "f0218f7461b5bf764b2e65faf4db50517dc1f81a3eec7e5be9e552da40afc1bb"
+    )
+    honesty = (
+        "S5.1 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "
+        f"(≠ CPCV) (reselector={RESELECTOR_ID_SCORE_ON_PIT}; no stub)."
+    )
+    assert "score-on-pit-bars-v2" in honesty
+    assert "≠ CPCV" in honesty
 
 
 def test_run_mode_a_unchanged_null_feedback() -> None:
