@@ -336,6 +336,19 @@ export const api = {
       client.GET("/api/portfolio-auto-policy/saved", {}),
     ),
 
+  /** Promote saved → activa (fail-closed: always armed=false / enabled=false). */
+  promoteSavedPortfolioAutoPolicy: (
+    savedId: string,
+    body?: { actor?: string | null },
+  ) =>
+    call<import("@/api/schema").components["schemas"]["PromoteSavedPolicyDto"]>(
+      () =>
+        client.POST("/api/portfolio-auto-policy/saved/{saved_id}/promote", {
+          params: { path: { saved_id: savedId } },
+          body: apiBody({ actor: body?.actor ?? null }),
+        }),
+    ),
+
   getPortfolioAutoFeedback: async (accountId: string) => {
     const response = await fetch(`${API_URL}/api/portfolio-auto-feedback`, {
       method: "GET",

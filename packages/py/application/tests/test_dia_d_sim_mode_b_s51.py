@@ -706,16 +706,14 @@ def test_run_mode_a_unchanged_null_feedback() -> None:
     assert artifact.feedback_actions is None
 
 
-def test_normalize_still_rejects_mode_b() -> None:
-    import pytest
-
-    with pytest.raises(ValueError, match="mode=A"):
-        normalize_sim_run_payload(
-            {
-                "mode": "B",
-                "t0": "2026-01-01",
-                "t1": "2026-01-10",
-                "universe": ["AAA"],
-                "policy": _policy(),
-            }
-        )
+def test_normalize_accepts_mode_b_s52() -> None:
+    out = normalize_sim_run_payload(
+        {
+            "mode": "B",
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "universe": ["AAA"],
+            "policy": _policy(),
+        }
+    )
+    assert out["mode"] == "B"

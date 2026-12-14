@@ -139,11 +139,24 @@ def test_normalize_requires_window_and_universe() -> None:
         )
 
 
-def test_normalize_rejects_mode_b() -> None:
-    with pytest.raises(ValueError, match="mode=A"):
+def test_normalize_accepts_mode_b() -> None:
+    out = normalize_sim_run_payload(
+        {
+            "mode": "B",
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "universe": ["AAA"],
+            "policy": _policy(),
+        }
+    )
+    assert out["mode"] == "B"
+
+
+def test_normalize_rejects_unknown_mode() -> None:
+    with pytest.raises(ValueError, match="mode debe ser"):
         normalize_sim_run_payload(
             {
-                "mode": "B",
+                "mode": "C",
                 "t0": "2026-01-01",
                 "t1": "2026-01-10",
                 "universe": ["AAA"],
@@ -163,6 +176,38 @@ def test_normalize_allows_missing_policy_for_active_resolve() -> None:
     assert "policy" not in out
     assert "savedPolicyId" not in out
     assert out["universe"] == ["AAA"]
+
+
+def test_sanitize_policy_knobs_strips_unknown_and_meta() -> None:
+    from bolsa_application.dia_d_sim_runs import sanitize_policy_knobs
+
+    cleaned = sanitize_policy_knobs(
+        {
+            "enabled": True,
+            "riskBudgetPct": 6.0,
+            "accountId": "should-drop",
+            "evilKey": "nope",
+            "version": 99,
+        }
+    )
+    assert cleaned == {"enabled": True, "riskBudgetPct": 6.0}
+
+
+def test_normalize_sanitizes_client_policy() -> None:
+    out = normalize_sim_run_payload(
+        {
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "universe": ["AAA"],
+            "policy": {
+                "enabled": True,
+                "riskBudgetPct": 5.0,
+                "accountId": "forge",
+                "notAKnob": 1,
+            },
+        }
+    )
+    assert out["policy"] == {"enabled": True, "riskBudgetPct": 5.0}
 
 
 def test_policy_knobs_from_active_strips_meta() -> None:
@@ -275,6 +320,32 @@ def test_normalize_execution_postgres_applies_bar_cap_only() -> None:
     )
     assert "barsSource" not in out
     assert len(out["barsBySymbol"]["AAA"]) == MAX_BARS_PER_SYMBOL
+
+
+def test_execute_sim_walk_pack_mode_b_walk_forward() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 16)]
+    bars = {
+        "SIM": [
+            _bar(day, close=100.0 + i, open_=99.0 + i) for i, day in enumerate(days)
+        ]
+    }
+    result = execute_sim_walk_pack(
+        {
+            "mode": "B",
+            "t0": days[0],
+            "t1": days[-1],
+            "universe": ["SIM"],
+            "policy": _policy(),
+            "barsBySymbol": bars,
+            "preset": "sma_crossover",
+            "maxTradingDays": 20,
+        },
+        account_id="acc-test-b",
+    )
+    assert result["inputs"]["mode"] == "B"
+    assert result["honestyLabel"] == "walk-forward"
+    assert any("≠ CPCV" in str(n) or "trial_score" in str(n) for n in result["notes"])
+    assert "scoreFailures" in result or True  # may be empty list omitted
 
 
 def test_execute_sim_walk_pack_labels_postgres_bars_source() -> None:

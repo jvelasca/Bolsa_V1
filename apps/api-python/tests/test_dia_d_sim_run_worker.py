@@ -39,7 +39,8 @@ class _FakeRunRepo:
     cancelled: tuple[str, dict[str, Any] | None, int | None] | None = None
     failed: tuple[str, str, int | None] | None = None
     fail_attempt_mismatch = False
-    heartbeats: list[str] = []
+    heartbeats: list[tuple[str, int]] = []
+    progress_calls: list[tuple[str, dict[str, Any], int]] = []
     cancel_requested = False
 
     def __init__(self, _session: Any = None) -> None:
@@ -99,11 +100,19 @@ class _FakeRunRepo:
     async def is_cancel_requested(self, _run_id: str) -> bool:
         return type(self).cancel_requested
 
-    async def set_progress(self, _run_id: str, _progress: dict[str, Any]) -> None:
-        return None
+    async def set_progress(
+        self,
+        run_id: str,
+        progress: dict[str, Any],
+        *,
+        expected_attempt: int,
+    ) -> bool:
+        type(self).progress_calls.append((run_id, dict(progress), expected_attempt))
+        return True
 
-    async def touch_heartbeat(self, run_id: str) -> None:
-        type(self).heartbeats.append(run_id)
+    async def touch_heartbeat(self, run_id: str, *, expected_attempt: int) -> bool:
+        type(self).heartbeats.append((run_id, expected_attempt))
+        return True
 
 
 def _run() -> DiaDSimRun:
@@ -153,6 +162,7 @@ def _reset_fake_repo() -> None:
     _FakeRunRepo.cancelled = None
     _FakeRunRepo.failed = None
     _FakeRunRepo.heartbeats = []
+    _FakeRunRepo.progress_calls = []
     _FakeRunRepo.cancel_requested = False
     _FakeRunRepo.fail_attempt_mismatch = False
 
@@ -357,11 +367,14 @@ async def test_watcher_survives_touch_heartbeat_error(
 ) -> None:
     hb_calls = {"n": 0}
 
-    async def _flaky_touch(self: _FakeRunRepo, run_id: str) -> None:
+    async def _flaky_touch(
+        self: _FakeRunRepo, run_id: str, *, expected_attempt: int
+    ) -> bool:
         hb_calls["n"] += 1
         if hb_calls["n"] == 1:
             raise RuntimeError("db blip")
-        type(self).heartbeats.append(run_id)
+        type(self).heartbeats.append((run_id, expected_attempt))
+        return True
 
     monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
     monkeypatch.setattr(_FakeRunRepo, "touch_heartbeat", _flaky_touch)
@@ -404,3 +417,57 @@ async def test_watcher_survives_touch_heartbeat_error(
     result = await worker.run_dia_d_sim_run(run, _FakeFactory())  # type: ignore[arg-type]
     assert result.get("inputHash") == "x"
     assert hb_calls["n"] >= 2
+    assert all(attempt == run.attempt for _, attempt in _FakeRunRepo.heartbeats)
+
+
+@pytest.mark.asyncio
+async def test_watcher_passes_attempt_to_progress_and_heartbeat(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    monkeypatch.setattr(
+        worker,
+        "lease_heartbeat_interval_seconds",
+        lambda **_: 0.01,
+    )
+
+    async def _fake_resolve(_run: DiaDSimRun, _session: Any) -> dict[str, Any]:
+        return {
+            "t0": "2026-01-01",
+            "t1": "2026-01-02",
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+            "barsBySymbol": {
+                "AAA": [
+                    {
+                        "timestamp": "2026-01-01T00:00:00Z",
+                        "open": 1,
+                        "high": 1,
+                        "low": 1,
+                        "close": 1,
+                        "volume": 1,
+                    }
+                ]
+            },
+            "barsSource": worker.BARS_SOURCE_CLIENT,
+        }
+
+    monkeypatch.setattr(worker, "_resolve_pack", _fake_resolve)
+
+    def _execute(
+        *_a: Any, on_day_progress: Any = None, **_k: Any
+    ) -> dict[str, Any]:
+        if on_day_progress is not None:
+            on_day_progress({"dayIndex": 0, "tradingDay": "2026-01-01"})
+        time.sleep(0.8)
+        return {"aborted": False, "inputHash": "y", "schemaVersion": "dia-d-sim-walk-v5"}
+
+    monkeypatch.setattr(worker, "execute_sim_walk_pack", _execute)
+
+    run = _run()
+    result = await worker.run_dia_d_sim_run(run, _FakeFactory())  # type: ignore[arg-type]
+    assert result.get("inputHash") == "y"
+    assert _FakeRunRepo.progress_calls
+    assert all(attempt == run.attempt for _, _, attempt in _FakeRunRepo.progress_calls)
+    assert _FakeRunRepo.heartbeats
+    assert all(attempt == run.attempt for _, attempt in _FakeRunRepo.heartbeats)

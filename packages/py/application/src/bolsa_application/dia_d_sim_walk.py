@@ -133,6 +133,7 @@ class SimRunArtifact:
     decision_contrast: Mapping[str, Any] | None = None
     signal_eval_stats: Mapping[str, Any] | None = None
     feedback_actions: tuple[Mapping[str, Any], ...] | None = None
+    score_failures: tuple[Mapping[str, Any], ...] | None = None
     aborted: bool = False
     notes: tuple[str, ...] = (
         "S1.1 Modo A: cupos + PositionManager SELL + régimen PIT + reject cash.",
@@ -679,11 +680,14 @@ def run_mode_b(
     on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
     initial_feedback: Any | None = None,
     closed_loop_feedback: bool = True,
+    rescore_on_rebind: bool = False,
+    lab_score_initial_cash: float | None = None,
 ) -> SimRunArtifact:
-    """Bucle headless Modo B (S5.1): LAB PIT semanal + feedback cerrado in-memory.
+    """Bucle headless Modo B (S5.1/S5.2): LAB PIT semanal + feedback cerrado.
 
     Camino nominal: ``lab_candidates`` + reselección PIT en frontera ISO.
-    ``rebind_schedule`` queda legacy/tests (stub). API/UI siguen Mode A.
+    Con ``rescore_on_rebind=True`` (pack/API S5.2) se puntúa el pool en cada
+    frontera con barras ``<= D`` antes de reseleccionar.
     """
     validate_sim_run_inputs(inputs)
     if inputs.mode != "B":
@@ -694,8 +698,15 @@ def run_mode_b(
         apply_weekly_lab_rebind,
         lab_candidates_digest,
     )
+    from bolsa_application.dia_d_sim_lab_score import (  # noqa: PLC0415
+        LAB_SCORE_INITIAL_CASH_DEFAULT,
+        lab_score_cost_notes,
+        lab_score_digest_fields,
+        score_sim_lab_candidates_on_pit_bars,
+    )
     from bolsa_application.dia_d_sim_signal_provider import (  # noqa: PLC0415
         apply_weekly_rebind_stub,
+        iso_week_key,
         rebind_schedule_digest,
     )
     from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
@@ -716,8 +727,14 @@ def run_mode_b(
         else (initial_feedback or PortfolioFeedbackState())
     )
     week_state: dict[str, str | None] = {"key": None}
+    score_failure_rows: list[dict[str, Any]] = []
     honesty_notes: tuple[str, ...]
     hash_extra: dict[str, Any]
+    score_cash = (
+        float(lab_score_initial_cash)
+        if lab_score_initial_cash is not None
+        else LAB_SCORE_INITIAL_CASH_DEFAULT
+    )
 
     if use_lab:
         reselector = lab_reselector or ScoreOnPitBarsReselector()
@@ -728,10 +745,21 @@ def run_mode_b(
         universe = tuple(inputs.universe)
 
         def _before_day(day: str) -> None:
+            week_key = iso_week_key(day)
+            pool = candidates
+            if rescore_on_rebind and week_state["key"] != week_key:
+                batch = score_sim_lab_candidates_on_pit_bars(
+                    candidates,
+                    bars_by_symbol=bars_by_symbol,
+                    as_of=day,
+                    initial_cash=score_cash,
+                )
+                pool = batch.candidates
+                score_failure_rows.extend(batch.score_failures_payload())
             week_state["key"], _rebound = apply_weekly_lab_rebind(
                 signal_provider,
                 reselector,
-                candidates,
+                pool,
                 day=day,
                 last_week_key=week_state["key"],
                 bars_by_symbol=bars_by_symbol,
@@ -741,11 +769,13 @@ def run_mode_b(
         hash_extra = {
             "labCandidatesDigest": cand_digest,
             "reselectorId": reselector_id,
+            **lab_score_digest_fields(initial_cash=score_cash),
         }
         honesty_notes = (
-            "S5.1 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "
+            "S5.2 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "
             f"(≠ CPCV) (reselector={reselector_id}; no stub).",
             f"labCandidatesDigest={cand_digest}",
+            *lab_score_cost_notes(initial_cash=score_cash),
             "Week key avanza en frontera ISO aunque no haya elegible LAB.",
             "portfolioFeedback in-memory cerrado (persist=False); cero writes PG.",
             "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
@@ -791,6 +821,7 @@ def run_mode_b(
         hash_extra=hash_extra,
         honesty_notes=honesty_notes,
         closed_loop_feedback=bool(closed_loop_feedback),
+        score_failures=score_failure_rows,
     )
 
 
@@ -815,6 +846,7 @@ def _run_sim_walk_loop(
     hash_extra: Mapping[str, Any] | None,
     honesty_notes: tuple[str, ...] | None,
     closed_loop_feedback: bool = False,
+    score_failures: Sequence[Mapping[str, Any]] | list[Mapping[str, Any]] | None = None,
 ) -> SimRunArtifact:
 
     from bolsa_analytics.cognitive.position_state import (  # noqa: PLC0415
@@ -1253,6 +1285,11 @@ def _run_sim_walk_loop(
             *artifact_notes,
             f"closedLoopFeedbackActions={len(feedback_action_rows)}",
         )
+    if score_failures:
+        artifact_notes = (
+            *artifact_notes,
+            f"scoreFailures={len(score_failures)}",
+        )
     feedback_snapshot: Mapping[str, Any] | None = None
     if portfolio_feedback_state is not None and hasattr(
         portfolio_feedback_state, "to_snapshot"
@@ -1270,6 +1307,9 @@ def _run_sim_walk_loop(
         portfolio_feedback=feedback_snapshot,
         signal_eval_stats=_signal_eval_stats_from_provider(signal_provider),
         feedback_actions=tuple(feedback_action_rows) if feedback_action_rows else None,
+        score_failures=(
+            tuple(dict(row) for row in score_failures) if score_failures else None
+        ),
         aborted=aborted,
         notes=artifact_notes,
     )

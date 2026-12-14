@@ -1,8 +1,9 @@
 # ADR-056 — Simulador DÍA-D (Sim Walk)
 
-- **Estado:** Accepted (S0…S4.2 + S5.0 + **S5.1** Modo B LAB PIT + feedback cerrado)
+- **Estado:** Accepted (S0…S4.2 + S5.0 + S5.1 + **S5.2** Mode B producto + **S6** compare/promote)
 - **Fecha:** 2026-12-14
-- **Sellos:** `2.11.240-beta` / evidence `v2.88.240` (S5.1 productor score PIT headless; sin cable pack/API);
+- **Sellos:** `2.11.241-beta` / evidence `v2.88.241` (cierre ADR-056: S5.2+S6+deuda fencing/policy);
+  `2.11.240-beta` / evidence `v2.88.240` (S5.1 productor score PIT headless);
   `2.11.239-beta` / evidence `v2.88.239` (S5.1 evidencia por veredicto + skip sid vacío);
   `2.11.238-beta` / evidence `v2.88.238` (S5.1 honesty score+evidencia + Redis aclose);
   `2.11.237-beta` / evidence `v2.88.237` (corrector pytest Redis close);
@@ -108,8 +109,8 @@ point-in-time, un libro virtual y contraste con la realidad C.
 | S4.2 | Congelar política activa/saved en el POST (reproducibilidad) | `2.11.232` / evidence `v2.88.232` |
 | S5.0 | Modo B skeleton headless (rebind stub + feedback in-memory) | `2.11.233` / evidence `v2.88.233` |
 | S5.1 | Modo B LAB PIT semanal + feedback cerrado mid-walk (headless) | `2.11.234` / evidence `v2.88.234` |
-| S5.2 | API/UI `mode=B` + banner walk-forward | Pendiente |
-| S6 | Comparar políticas + promote con confirmación explícita de enable | Pendiente |
+| S5.2 | API/UI `mode=B` + banner walk-forward + pack PIT | Cerrado `2.11.241` / evidence `v2.88.241` |
+| S6 | Comparar políticas + promote con confirmación explícita de enable | Cerrado `2.11.241` / evidence `v2.88.241` |
 
 ## Consecuencias
 

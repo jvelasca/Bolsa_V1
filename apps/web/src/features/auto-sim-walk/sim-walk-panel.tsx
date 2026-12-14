@@ -9,10 +9,14 @@ import { useSearchParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { useActiveAccount } from "@/features/accounts/use-active-account";
+import { SimWalkCompare } from "@/features/auto-sim-walk/sim-walk-compare";
 import { SimWalkHonestyBanner } from "@/features/auto-sim-walk/sim-walk-honesty-banner";
 import {
   SIM_WALK_MODE_A,
+  SIM_WALK_MODE_B,
+  SIM_WALK_MODE_B_SCORE_NOTE,
   SIM_WALK_WORKER_OFF,
+  type SimWalkMode,
 } from "@/features/auto-sim-walk/sim-walk-honesty";
 import {
   defaultSimWalkWindow,
@@ -34,6 +38,7 @@ import {
   type DiaDSimRunDto,
   type SimWalkDailyRow,
 } from "@/features/auto-sim-walk/sim-walk-model";
+import { SimWalkPromote } from "@/features/auto-sim-walk/sim-walk-promote";
 import { api, ApiError } from "@/lib/api";
 
 const QUERY_KEY = "dia-d-sim-runs";
@@ -48,6 +53,7 @@ export function SimWalkPanel() {
   const listPollStartedAtRef = useRef<number | null>(null);
   const detailPollStartedAtRef = useRef<number | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [mode, setMode] = useState<SimWalkMode>(SIM_WALK_MODE_A);
 
   const listQ = useQuery({
     queryKey: [QUERY_KEY, accountId],
@@ -165,7 +171,11 @@ export function SimWalkPanel() {
       <h2 id="sim-walk-heading" className="text-lg font-semibold">
         Simulador DÍA-D
       </h2>
-      <SimWalkHonestyBanner barsSource={result.barsSource} />
+      <SimWalkHonestyBanner
+        barsSource={result.barsSource}
+        mode={mode}
+        honestyLabel={result.honestyLabel}
+      />
 
       {!accountId ? (
         <p
@@ -178,6 +188,8 @@ export function SimWalkPanel() {
         <>
           <SimWalkLaunchForm
             accountId={accountId}
+            mode={mode}
+            onModeChange={setMode}
             onCreated={(created) => {
               void qc.invalidateQueries({ queryKey: [QUERY_KEY, accountId] });
               selectRun(created.id);
@@ -190,26 +202,30 @@ export function SimWalkPanel() {
             selectedId={run?.id ?? null}
             onSelect={selectRun}
           />
+          <SimWalkCompare runs={listQ.data?.runs ?? []} />
           {run ? (
-            <SimWalkRunView
-              run={run}
-              result={result}
-              progress={progress}
-              pollPaused={pollPaused}
-              cancelPending={cancelM.isPending}
-              cancelError={
-                cancelM.error instanceof ApiError ||
-                cancelM.error instanceof Error
-                  ? cancelM.error.message
-                  : cancelM.isError
-                    ? "No se pudo cancelar."
-                    : null
-              }
-              onCancel={() => {
-                cancelM.reset();
-                cancelM.mutate(run.id);
-              }}
-            />
+            <>
+              <SimWalkRunView
+                run={run}
+                result={result}
+                progress={progress}
+                pollPaused={pollPaused}
+                cancelPending={cancelM.isPending}
+                cancelError={
+                  cancelM.error instanceof ApiError ||
+                  cancelM.error instanceof Error
+                    ? cancelM.error.message
+                    : cancelM.isError
+                      ? "No se pudo cancelar."
+                      : null
+                }
+                onCancel={() => {
+                  cancelM.reset();
+                  cancelM.mutate(run.id);
+                }}
+              />
+              {run.status === "completed" ? <SimWalkPromote run={run} /> : null}
+            </>
           ) : null}
         </>
       )}
@@ -219,9 +235,13 @@ export function SimWalkPanel() {
 
 function SimWalkLaunchForm({
   accountId,
+  mode,
+  onModeChange,
   onCreated,
 }: {
   accountId: string;
+  mode: SimWalkMode;
+  onModeChange: (mode: SimWalkMode) => void;
   onCreated: (run: DiaDSimRunDto) => void;
 }) {
   const window = defaultSimWalkWindow();
@@ -254,7 +274,7 @@ function SimWalkLaunchForm({
         t0,
         t1,
         universe: symbols,
-        mode: SIM_WALK_MODE_A,
+        mode,
         computeContrast,
         savedPolicyId: saved || null,
         initialCapital: Number(initialCapital),
@@ -291,10 +311,45 @@ function SimWalkLaunchForm({
         createM.mutate();
       }}
     >
-      <p className="text-sm font-medium">Lanzar run (Modo A)</p>
+      <p className="text-sm font-medium">Lanzar run (Modo {mode})</p>
+      <fieldset className="space-y-1" data-testid="sim-walk-mode">
+        <legend className="text-sm">Modo</legend>
+        <div className="flex flex-wrap gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="sim-walk-mode"
+              value={SIM_WALK_MODE_A}
+              checked={mode === SIM_WALK_MODE_A}
+              onChange={() => onModeChange(SIM_WALK_MODE_A)}
+              data-testid="sim-walk-mode-a"
+            />
+            A (hindsight)
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="sim-walk-mode"
+              value={SIM_WALK_MODE_B}
+              checked={mode === SIM_WALK_MODE_B}
+              onChange={() => onModeChange(SIM_WALK_MODE_B)}
+              data-testid="sim-walk-mode-b"
+            />
+            B (walk-forward)
+          </label>
+        </div>
+      </fieldset>
+      {mode === SIM_WALK_MODE_B ? (
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid="sim-walk-mode-b-note"
+        >
+          {SIM_WALK_MODE_B_SCORE_NOTE}
+        </p>
+      ) : null}
       <p className="text-xs text-muted-foreground">
-        Modo fijo A. No se envían barras ni origen: el servidor carga OHLCV. Sin
-        política guardada, el servidor usa la política activa al ejecutar.
+        No se envían barras ni origen: el servidor carga OHLCV. Sin política
+        guardada, el servidor usa la política activa al ejecutar.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">
@@ -570,9 +625,25 @@ function SimWalkRunView({
 
 function SimWalkPlayer({ curve }: { curve: SimWalkDailyRow[] }) {
   const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
   useEffect(() => {
     setIndex(0);
+    setPlaying(false);
   }, [curve]);
+
+  useEffect(() => {
+    if (!playing || curve.length === 0) return;
+    const id = window.setInterval(() => {
+      setIndex((i) => {
+        if (i >= curve.length - 1) {
+          setPlaying(false);
+          return i;
+        }
+        return i + 1;
+      });
+    }, 600);
+    return () => window.clearInterval(id);
+  }, [playing, curve.length]);
 
   if (curve.length === 0) {
     return (
@@ -611,12 +682,24 @@ function SimWalkPlayer({ curve }: { curve: SimWalkDailyRow[] }) {
         >
           Anterior
         </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setPlaying((p) => !p)}
+          data-testid="sim-walk-player-play"
+        >
+          {playing ? "Pausa" : "Play"}
+        </Button>
         <input
           type="range"
           min={0}
           max={curve.length - 1}
           value={clamped}
-          onChange={(e) => setIndex(Number(e.target.value))}
+          onChange={(e) => {
+            setPlaying(false);
+            setIndex(Number(e.target.value));
+          }}
           data-testid="sim-walk-player-slider"
           className="min-w-[12rem] flex-1"
         />
@@ -724,6 +807,13 @@ function SimWalkDetail({
       </dl>
       <div>
         <p className="text-sm text-muted-foreground">Métricas</p>
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid="sim-walk-metrics-honesty"
+        >
+          Sharpe rf=0 · returnBasis=gross_slippage_bps_only (sin TradingCost /
+          comisiones).
+        </p>
         {metricEntries.length === 0 ? (
           <p className="text-sm" data-testid="sim-walk-metrics-gap">
             {SIM_WALK_GAP}
@@ -738,6 +828,16 @@ function SimWalkDetail({
           </ul>
         )}
       </div>
+      {result.decisionContrast ? (
+        <div data-testid="sim-walk-decision-contrast">
+          <p className="text-sm text-muted-foreground">
+            Contraste de decisiones (fill-day)
+          </p>
+          <pre className="overflow-x-auto text-xs">
+            {JSON.stringify(result.decisionContrast, null, 2)}
+          </pre>
+        </div>
+      ) : null}
       {result.signalEvalStats ? (
         <pre
           className="overflow-x-auto text-xs"

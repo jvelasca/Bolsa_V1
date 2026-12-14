@@ -4,6 +4,19 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.241-beta] — **ADR-056 cierre: S5.2 Mode B + S6 + deuda**
+
+**Naturaleza:** cierra el producto Sim Walk pendiente tras
+`v2.88.240-beta` ([run 49323724066](https://github.com/jvelasca/Bolsa_V1/actions/runs/49323724066)):
+API/UI `mode=B` + pack/worker con productor PIT (`rescore_on_rebind`,
+`scoreFailures`, notes cash/costes ≠ CPCV); S6 compare side-by-side +
+promote con doble confirmación (armed=false); fencing
+`set_progress`/`touch_heartbeat`; sanitize `policy` POST; UI
+decisionContrast + play/pause; honesty Sharpe rf=0 /
+`returnBasis=gross_slippage_bps_only` (TradingCost = no-goal etapa).
+Worker sigue OFF por defecto. Sin migración (head `074`). Bump
+`2.11.240-beta` → `2.11.241-beta`.
+
 ## [2.11.240-beta] — **S5.1: productor score PIT headless**
 
 **Naturaleza:** cierra la obs. 1 del PASS `v2.88.238` / tip `.239`

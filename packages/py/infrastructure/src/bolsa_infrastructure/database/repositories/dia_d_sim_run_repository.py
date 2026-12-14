@@ -229,11 +229,14 @@ class SqlAlchemyDiaDSimRunRepository:
         run_id: str,
         progress: dict[str, Any],
         *,
+        expected_attempt: int,
         now: datetime | None = None,
-    ) -> None:
+    ) -> bool:
         row = await self._row(run_id)
         if row is None:
-            return
+            return False
+        if not self._attempt_fencing_ok(row, expected_attempt=expected_attempt):
+            return False
         merged = dict(row.progress or {})
         merged.update(dict(progress or {}))
         # Preserve cancel flag if already set.
@@ -244,18 +247,24 @@ class SqlAlchemyDiaDSimRunRepository:
         row.progress = merged
         row.heartbeat_at = now or datetime.now(UTC)
         await self._session.flush()
+        return True
 
     async def touch_heartbeat(
-        self, run_id: str, *, now: datetime | None = None
-    ) -> None:
+        self,
+        run_id: str,
+        *,
+        expected_attempt: int,
+        now: datetime | None = None,
+    ) -> bool:
         """Renueva el lease sin mutar ``progress`` (días lentos / resolve OHLCV)."""
         row = await self._row(run_id)
         if row is None:
-            return
-        if row.status != SIM_RUN_STATUS_RUNNING:
-            return
+            return False
+        if not self._attempt_fencing_ok(row, expected_attempt=expected_attempt):
+            return False
         row.heartbeat_at = now or datetime.now(UTC)
         await self._session.flush()
+        return True
 
     async def is_cancel_requested(self, run_id: str) -> bool:
         row = await self._row(run_id)

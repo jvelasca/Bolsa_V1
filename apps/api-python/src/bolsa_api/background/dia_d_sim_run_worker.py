@@ -195,11 +195,14 @@ async def run_dia_d_sim_run(
                                 **item,
                                 "cancelRequested": cancel_event.is_set(),
                             },
+                            expected_attempt=run.attempt,
                         )
                     now_m = time.monotonic()
                     need_hb = (now_m - last_hb) >= hb_interval
                     if need_hb and not drained:
-                        await repo.touch_heartbeat(run.id)
+                        await repo.touch_heartbeat(
+                            run.id, expected_attempt=run.attempt
+                        )
                     if drained or cancel_event.is_set() or need_hb:
                         await session.commit()
                         if need_hb:
@@ -245,6 +248,7 @@ async def run_dia_d_sim_run(
                 await repo.set_progress(
                     run.id,
                     {**item, "cancelRequested": cancel_event.is_set()},
+                    expected_attempt=run.attempt,
                 )
             await session.commit()
         return result

@@ -9,7 +9,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 
-import { SIM_WALK_HONESTY_TITLE } from "@/features/auto-sim-walk/sim-walk-honesty";
+import {
+  SIM_WALK_HONESTY_TITLE,
+  SIM_WALK_HONESTY_TITLE_B,
+  SIM_WALK_MODE_B_SCORE_NOTE,
+} from "@/features/auto-sim-walk/sim-walk-honesty";
 import { ApiError } from "@/lib/api";
 
 const state = vi.hoisted(() => ({
@@ -208,6 +212,69 @@ describe("SimWalkPanel", () => {
     expect(body?.policy).toBeUndefined();
     expect(body?.savedPolicyId).toBeNull();
     expect(api.getPortfolioAutoPolicy).not.toHaveBeenCalled();
+  });
+
+  it("Modo B: banner walk-forward, nota score ≠ CPCV/OOS y POST mode B", async () => {
+    vi.mocked(api.createDiaDSimRun).mockResolvedValue({
+      id: "run-b",
+      accountId: "acc-1",
+      status: "queued",
+      payload: {},
+      progress: {},
+      result: {},
+      attempt: 0,
+      created: true,
+    });
+    renderPanel();
+    fireEvent.click(screen.getByTestId("sim-walk-mode-b"));
+    await waitFor(() => {
+      expect(screen.getByTestId("sim-walk-honesty-title").textContent).toBe(
+        SIM_WALK_HONESTY_TITLE_B,
+      );
+    });
+    expect(screen.getByTestId("sim-walk-mode-b-note").textContent).toBe(
+      SIM_WALK_MODE_B_SCORE_NOTE,
+    );
+    fireEvent.change(screen.getByTestId("sim-walk-universe"), {
+      target: { value: "SAN.MC" },
+    });
+    fireEvent.click(screen.getByTestId("sim-walk-submit"));
+    await waitFor(() => {
+      expect(api.createDiaDSimRun).toHaveBeenCalled();
+    });
+    const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
+    expect(body?.mode).toBe("B");
+    expect(body?.universe).toEqual(["SAN.MC"]);
+  });
+
+  it("resultado walk-forward muestra banner Modo B aunque el selector sea A", async () => {
+    state.runs = [
+      {
+        id: "run-wf",
+        accountId: "acc-1",
+        status: "completed",
+        payload: {},
+        progress: { usedTradingDays: 1, requestedTradingDays: 1 },
+        result: {
+          honestyLabel: "walk-forward",
+          barsSource: "postgres:ohlcv_bars",
+          dailyCurve: [],
+          metrics: {},
+          notes: [],
+        },
+        attempt: 1,
+      },
+    ];
+    renderPanel("/auto/sistema?tab=sim-walk&run=run-wf");
+    await waitFor(() => {
+      expect(screen.getByTestId("sim-walk-detail-honesty").textContent).toBe(
+        "walk-forward",
+      );
+    });
+    expect(screen.getByTestId("sim-walk-honesty-title").textContent).toBe(
+      SIM_WALK_HONESTY_TITLE_B,
+    );
+    expect(screen.queryByTestId("sim-walk-worker-off")).toBeNull();
   });
 
   it("selector de política guardada envía savedPolicyId sin policy", async () => {

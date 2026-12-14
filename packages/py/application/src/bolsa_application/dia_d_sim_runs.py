@@ -10,16 +10,19 @@ import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
+from bolsa_application.dia_d_sim_lab_reselect import SimLabCandidate
 from bolsa_application.dia_d_sim_signal_provider import (
     FrozenExecutableBinding,
     FrozenExecutableSimSignalProvider,
+    RebindingExecutableSimSignalProvider,
 )
 from bolsa_application.dia_d_sim_walk import (
     SCHEMA_VERSION,
     make_sim_run_inputs,
     run_mode_a,
+    run_mode_b,
 )
 from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_STATUS_QUEUED,
@@ -43,6 +46,7 @@ __all__ = [
     "execute_sim_walk_pack",
     "normalize_sim_run_payload",
     "policy_knobs_from_active",
+    "sanitize_policy_knobs",
 ]
 
 _POLICY_META_KEYS = (
@@ -53,6 +57,46 @@ _POLICY_META_KEYS = (
     "updatedAt",
     "actor",
 )
+
+# Whitelist de knobs aceptados del cliente (misma familia que PortfolioAutoPolicy.to_dict).
+_POLICY_KNOB_KEYS = frozenset(
+    {
+        "enabled",
+        "maxRiskPerTradePct",
+        "maxPositionPct",
+        "riskBudgetPct",
+        "buyNotionalMin",
+        "buyNotionalMax",
+        "sellNotionalMin",
+        "portfolioGrossMax",
+        "cashReserveMin",
+        "buyNotionalDayMax",
+        "buyNotionalWeekMax",
+        "maxOpenPositions",
+        "maxSectorExposurePct",
+        "maxSingleNamePct",
+        "minNamesTarget",
+        "autoAdoptTopRank",
+        "autoRotateOnDegrade",
+        "requireLabValidated",
+        "feedbackMode",
+    }
+)
+
+
+def sanitize_policy_knobs(raw: Mapping[str, Any] | None) -> dict[str, Any]:
+    """Conserva solo knobs conocidos; elimina meta y claves desconocidas (fail-closed)."""
+    if not isinstance(raw, Mapping):
+        return {}
+    out: dict[str, Any] = {}
+    for key, value in raw.items():
+        name = str(key)
+        if name in _POLICY_META_KEYS:
+            continue
+        if name not in _POLICY_KNOB_KEYS:
+            continue
+        out[name] = value
+    return out
 
 
 def policy_knobs_from_active(active: Any) -> dict[str, Any]:
@@ -66,9 +110,7 @@ def policy_knobs_from_active(active: Any) -> dict[str, Any]:
         payload = dict(active)
     else:
         payload = dict(active or {})
-    for key in _POLICY_META_KEYS:
-        payload.pop(key, None)
-    return payload
+    return sanitize_policy_knobs(payload)
 
 BARS_SOURCE_CLIENT = "client_supplied"
 BARS_SOURCE_POSTGRES = "postgres:ohlcv_bars"
@@ -115,10 +157,8 @@ def normalize_sim_run_payload(
     data = dict(raw or {})
     trusted_pg = execution_bars_source == BARS_SOURCE_POSTGRES
     mode = str(data.get("mode") or "A").strip().upper() or "A"
-    if mode != "A":
-        raise ValueError(
-            "solo mode=A está soportado en API/UI (Modo B headless = S5.1; producto = S5.2+)"
-        )
+    if mode not in ("A", "B"):
+        raise ValueError("mode debe ser A (hindsight) o B (walk-forward)")
     t0 = str(data.get("t0") or data.get("T0") or "").strip()[:10]
     t1 = str(data.get("t1") or data.get("T1") or "").strip()[:10]
     if not t0 or not t1:
@@ -157,7 +197,7 @@ def normalize_sim_run_payload(
     if raw_max_days is None:
         raw_max_days = data.get("max_trading_days", 260)
     out: dict[str, Any] = {
-        "mode": "A",
+        "mode": mode,
         "t0": t0,
         "t1": t1,
         "universe": universe,
@@ -173,7 +213,7 @@ def normalize_sim_run_payload(
     if saved_id:
         out["savedPolicyId"] = saved_id
     if isinstance(policy, Mapping):
-        out["policy"] = dict(policy)
+        out["policy"] = sanitize_policy_knobs(policy)
     universe_set = {str(s).strip().upper() for s in universe}
     executables = data.get("executables") or data.get("executablesBySymbol")
     if isinstance(executables, Mapping) and executables:
@@ -287,6 +327,9 @@ def artifact_to_result_dict(
     feedback_actions = getattr(artifact, "feedback_actions", None)
     if feedback_actions is not None:
         out["feedbackActions"] = [dict(row) for row in feedback_actions]
+    score_failures = getattr(artifact, "score_failures", None)
+    if score_failures is not None:
+        out["scoreFailures"] = [dict(row) for row in score_failures]
     if bars_source:
         out["barsSource"] = str(bars_source)
     return out
@@ -313,6 +356,16 @@ def _bindings_from_executables(
     return out
 
 
+def _lab_pool_from_executables(
+    executables: Mapping[str, Any],
+) -> tuple[SimLabCandidate, ...]:
+    """Pool Mode B: un candidato por símbolo a partir de executables (score=None)."""
+    pool: list[SimLabCandidate] = []
+    for symbol, binding in _bindings_from_executables(executables).items():
+        pool.append(SimLabCandidate(symbol=symbol, binding=binding, score=None))
+    return tuple(pool)
+
+
 def execute_sim_walk_pack(
     pack: Mapping[str, Any],
     *,
@@ -321,7 +374,7 @@ def execute_sim_walk_pack(
     should_abort: Callable[[], bool] | None = None,
     on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
-    """Ejecuta Modo A desde un pack hermético (policy + barras + executables)."""
+    """Ejecuta Modo A o B desde un pack hermético (policy + barras + executables)."""
     resolved_source = str(bars_source or "").strip() or BARS_SOURCE_CLIENT
     payload = normalize_sim_run_payload(
         pack,
@@ -351,12 +404,12 @@ def execute_sim_walk_pack(
             symbol: strategy_definition_from_preset(key, [symbol])
             for symbol in payload["universe"]
         }
-    provider = FrozenExecutableSimSignalProvider(
-        bindings=_bindings_from_executables(executables)
-    )
+    mode_raw = str(payload.get("mode") or "A").strip().upper() or "A"
+    mode: Literal["A", "B"] = "B" if mode_raw == "B" else "A"
+    bindings = _bindings_from_executables(executables)
     inputs = make_sim_run_inputs(
         policy=dict(policy),
-        mode="A",
+        mode=mode,
         t0=payload["t0"],
         t1=payload["t1"],
         universe=tuple(payload["universe"]),
@@ -371,17 +424,35 @@ def execute_sim_walk_pack(
     if isinstance(sectors_raw, Mapping) and sectors_raw:
         sector_by_symbol = {str(k): str(v) for k, v in sectors_raw.items() if v}
     fills = payload.get("fills") if isinstance(payload.get("fills"), list) else None
-    artifact = run_mode_a(
-        inputs,
-        bars_by_symbol=bars_by_symbol,
-        signal_provider=provider,
-        account_id=account_id,
-        real_fills=fills,
-        compute_contrast=bool(payload.get("computeContrast")),
-        sector_by_symbol=sector_by_symbol,
-        should_abort=should_abort,
-        on_day_progress=on_day_progress,
-    )
+    compute_contrast = bool(payload.get("computeContrast"))
+    if mode == "B":
+        provider_b = RebindingExecutableSimSignalProvider(bindings=dict(bindings))
+        artifact = run_mode_b(
+            inputs,
+            bars_by_symbol=bars_by_symbol,
+            signal_provider=provider_b,
+            lab_candidates=_lab_pool_from_executables(executables),
+            rescore_on_rebind=True,
+            account_id=account_id,
+            real_fills=fills,
+            compute_contrast=compute_contrast,
+            sector_by_symbol=sector_by_symbol,
+            should_abort=should_abort,
+            on_day_progress=on_day_progress,
+        )
+    else:
+        provider_a = FrozenExecutableSimSignalProvider(bindings=bindings)
+        artifact = run_mode_a(
+            inputs,
+            bars_by_symbol=bars_by_symbol,
+            signal_provider=provider_a,
+            account_id=account_id,
+            real_fills=fills,
+            compute_contrast=compute_contrast,
+            sector_by_symbol=sector_by_symbol,
+            should_abort=should_abort,
+            on_day_progress=on_day_progress,
+        )
     return artifact_to_result_dict(artifact, bars_source=resolved_source)
 
 
