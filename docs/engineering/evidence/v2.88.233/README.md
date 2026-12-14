@@ -33,6 +33,15 @@ pytest test_normalize_rejects_mode_b
 → passed (API sigue Mode A only)
 ```
 
+## CI del tag (certify)
+
+Release tag CI
+[run 49237380576](https://github.com/jvelasca/Bolsa_V1/actions/runs/49237380576)
+(`push` `40e68618`, tag `v2.88.233-beta`): **Success**.
+
+- Corrector incluido: BOM UTF-8 en `package.json`/scripts + ruff UP037/I001
+  (`36b24ae2`). Primer intento del tag [49236387358](https://github.com/jvelasca/Bolsa_V1/actions/runs/49236387358) rojo por BOM.
+
 ## Deuda conocida (S5.1+)
 
 - LAB real / `select_top3` / `auto_adopt` en el hook semanal.

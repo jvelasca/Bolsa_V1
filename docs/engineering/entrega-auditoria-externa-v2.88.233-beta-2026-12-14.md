@@ -129,9 +129,10 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 | Campo | Valor |
 | --- | --- |
 | Funcional / sello | `c9167496` — `feat(sim-walk): sello 2.11.233-beta — S4.2 freeze + S5.0 Modo B skeleton` |
-| Window pin | `28a40ba7` |
-| Tag `v2.88.233-beta` | _tras push del tag_ |
-| Release tag CI | _citar cuando el run del tag esté verde_ |
+| Corrector CI | `36b24ae2` — BOM UTF-8 + ruff UP037/I001 |
+| Window pin | `40e68618` |
+| Tag `v2.88.233-beta` | https://github.com/jvelasca/Bolsa_V1/releases/tag/v2.88.233-beta |
+| Release tag CI | [49237380576](https://github.com/jvelasca/Bolsa_V1/actions/runs/49237380576) **Success** (certify verde) |
 
 ```bash
 git checkout v2.88.233-beta
