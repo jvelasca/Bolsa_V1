@@ -743,8 +743,8 @@ def run_mode_b(
             "reselectorId": reselector_id,
         }
         honesty_notes = (
-            "S5.1 Modo B: walk-forward honesty; rebind semanal LAB PIT "
-            f"(reselector={reselector_id}; no stub).",
+            "S5.1 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "
+            f"(≠ CPCV) (reselector={reselector_id}; no stub).",
             f"labCandidatesDigest={cand_digest}",
             "Week key avanza en frontera ISO aunque no haya elegible LAB.",
             "portfolioFeedback in-memory cerrado (persist=False); cero writes PG.",
@@ -864,6 +864,8 @@ def _run_sim_walk_loop(
     feedback_action_rows: list[dict[str, Any]] = []
     #: Lotes BUY abiertos para feedback cerrado (FIFO, sid por lote).
     feedback_lots: dict[str, list[dict[str, Any]]] = {}
+    #: Contador walk-local de round-trips PnL≠0 por strategy_definition_id.
+    feedback_evidence_counts: dict[str, int] = {}
 
     full_calendar = _collect_trading_days(
         bars_by_symbol,
@@ -997,6 +999,7 @@ def _run_sim_walk_loop(
                         action_rows=feedback_action_rows,
                         apply_sync=apply_feedback_signal_sync,
                         verdict_to_signal=dia_d_verdict_to_signal,
+                        evidence_counts=feedback_evidence_counts,
                     )
             fills_today.append(
                 {
@@ -1294,8 +1297,15 @@ def _apply_closed_loop_on_sell(
     action_rows: list[dict[str, Any]],
     apply_sync: Callable[..., Any],
     verdict_to_signal: Callable[..., Any],
+    evidence_counts: dict[str, int],
 ) -> None:
-    """Cierra lotes FIFO y aplica reweight in-memory (REFUTED / OOS_SUPPORTED)."""
+    """Cierra lotes FIFO y aplica reweight in-memory (REFUTED / OOS_SUPPORTED).
+
+    ``evidence_counts`` es un contador walk-local por ``strategy_definition_id``
+    (no forma parte de ``PortfolioFeedbackState``). Cada round-trip con PnL≠0
+    incrementa el contador y se pasa a ``dia_d_verdict_to_signal``; el umbral
+    ``_MIN_EVIDENCE=3`` en portfolio_auto_feedback noopea hasta acumular 3.
+    """
     remaining = float(quantity)
     open_lots = lots.get(symbol) or []
     while remaining > 1e-12 and open_lots:
@@ -1311,10 +1321,13 @@ def _apply_closed_loop_on_sell(
             verdict = None
         sid = lot.get("strategyDefinitionId")
         if verdict is not None:
+            sid_key = str(sid).strip() if sid else ""
+            evidence_counts[sid_key] = int(evidence_counts.get(sid_key, 0)) + 1
+            accumulated = evidence_counts[sid_key]
             signal = verdict_to_signal(
                 verdict=verdict,
                 instrument_id=symbol,
-                evidence_count=3,
+                evidence_count=accumulated,
                 detail=f"sim_walk_round_trip pnlPct={pnl_pct:.4f}",
                 strategy_definition_id=str(sid) if sid else None,
             )

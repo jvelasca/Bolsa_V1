@@ -2,7 +2,8 @@
 
 - **Estado:** Accepted (S0…S4.2 + S5.0 + **S5.1** Modo B LAB PIT + feedback cerrado)
 - **Fecha:** 2026-12-14
-- **Sellos:** `2.11.237-beta` / evidence `v2.88.237` (corrector pytest Redis close);
+- **Sellos:** `2.11.238-beta` / evidence `v2.88.238` (S5.1 honesty score+evidencia + Redis aclose);
+  `2.11.237-beta` / evidence `v2.88.237` (corrector pytest Redis close);
   `2.11.236-beta` / evidence `v2.88.236` (corrector mypy Redis from_url; tag ROJO citado pytest);
   `2.11.235-beta` / evidence `v2.88.235` (corrector ruff F401; tag ROJO citado mypy);
   `2.11.234-beta` / evidence `v2.88.234` (S5.1 LAB PIT + closed-loop; tag ROJO citado);
@@ -132,6 +133,9 @@ point-in-time, un libro virtual y contraste con la realidad C.
   in-memory; API/UI siguen Mode A; notas declaran stub (no LAB real).
 - S5.1: rebind semanal LAB PIT (`dia_d_sim_lab_reselect`) + feedback cerrado
   (round-trip → `apply_feedback_signal_sync`); stub solo legacy; API/UI Mode A.
+  Ranking solo por `SimLabCandidate.score` (fail-closed sin score; edge del
+  binding no rankea; ≠ CPCV prod). Feedback cerrado acumula evidencia walk-local
+  por `strategy_definition_id` (umbral `_MIN_EVIDENCE=3`; un trip no reweight).
 - Evidence [`v2.88.234`](../engineering/evidence/v2.88.234/README.md) (S5.1);
   [`v2.88.233`](../engineering/evidence/v2.88.233/README.md) (S5.0);
   [`v2.88.232`](../engineering/evidence/v2.88.232/README.md) (S4.2);

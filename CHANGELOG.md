@@ -4,6 +4,16 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.238-beta] — **S5.1 honesty: score LAB + evidencia; Redis aclose**
+
+**Naturaleza:** cierra los hallazgos 2–3 del veredicto post-`.234`/`.237`
+(antes de API/UI Mode B): ranking LAB solo por `SimLabCandidate.score`
+(`score-on-pit-bars-v2`; fail-closed sin score; sin `edge`×momentum; ≠ CPCV)
+y feedback cerrado con evidencia acumulada walk-local (1 trip no reweight;
+`_MIN_EVIDENCE=3`). Además tipado Redis canónico: quita `types-redis`,
+restaura `aclose()` asyncio, `Redis.from_url` tipado. API/UI Mode A;
+worker OFF; sin migración (head `074`). Bump `2.11.237-beta` → `2.11.238-beta`.
+
 ## [2.11.237-beta] — **CI corrector: pytest scan_job_redis close()**
 
 **Naturaleza:** cierra el `python`/pytest rojo de `v2.88.236-beta`

@@ -60,8 +60,8 @@ class RedisFeatureCache:
         *,
         ttl_seconds: float = 3600.0,
     ) -> None:
-        # unused-ignore: CI (types-redis) vs local (redis tipado) divergen en from_url.
-        self._redis = redis.from_url(redis_url, decode_responses=True)  # type: ignore[no-untyped-call,unused-ignore]
+        # redis 5.x tipa get/scan como Awaitable|Any; Any aquí evita ruido sin types-redis.
+        self._redis: Any = redis.Redis.from_url(redis_url, decode_responses=True)
         self.ttl_seconds = ttl_seconds
         self.hits = 0
         self.misses = 0

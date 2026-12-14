@@ -19,10 +19,18 @@ from bolsa_application.dia_d_sim_signal_provider import (
     iso_week_key,
 )
 from bolsa_application.dia_d_sim_walk import (
+    _apply_closed_loop_on_sell,
     make_sim_run_inputs,
     run_mode_a,
     run_mode_b,
 )
+from bolsa_application.portfolio_auto_feedback import (
+    FeedbackAuditLog,
+    PortfolioFeedbackState,
+    apply_feedback_signal_sync,
+    dia_d_verdict_to_signal,
+)
+from bolsa_application.portfolio_auto_policy import policy_from_dict
 
 
 def _bar(
@@ -177,16 +185,19 @@ class _BuyOnceProvider:
 
 
 def test_score_on_pit_min_close_fail_closed_and_week_flip() -> None:
-    """min_close PIT: W1 solo A; W2 close alto → B gana por edge."""
+    """min_close PIT: W1 solo A; W2 close alto → B gana por score (no por edge)."""
     reselector = ScoreOnPitBarsReselector()
+    # W1: edge alto pero score bajo; W2: edge bajo pero score alto.
     cand_a = SimLabCandidate(
         symbol="SIM",
-        binding=_binding(def_id="w1", edge=0.4),
+        binding=_binding(def_id="w1", edge=0.99),
+        score=0.4,
         min_close=50.0,
     )
     cand_b = SimLabCandidate(
         symbol="SIM",
-        binding=_binding(def_id="w2", edge=0.9),
+        binding=_binding(def_id="w2", edge=0.1),
+        score=0.9,
         min_close=150.0,
     )
     candidates = (cand_a, cand_b)
@@ -245,6 +256,34 @@ def test_score_on_pit_min_close_fail_closed_and_week_flip() -> None:
     assert provider.bindings["SIM"].strategy_definition_id == "w2"
 
 
+def test_score_missing_fail_closed_like_min_close() -> None:
+    """Sin score explícito → no elegible (fail-closed); edge no rankea."""
+    reselector = ScoreOnPitBarsReselector()
+    candidates = (
+        SimLabCandidate(
+            symbol="SIM",
+            binding=_binding(def_id="edge-only", edge=0.99),
+            score=None,
+            min_close=50.0,
+        ),
+    )
+    provider = RebindingExecutableSimSignalProvider(
+        bindings={"SIM": _binding(def_id="seed", edge=0.1)}
+    )
+    week, rebound = apply_weekly_lab_rebind(
+        provider,
+        reselector,
+        candidates,
+        day="2026-01-05",
+        last_week_key=None,
+        bars_by_symbol={"SIM": [_bar("2026-01-05", close=100.0)]},
+        universe=("SIM",),
+    )
+    assert week == iso_week_key("2026-01-05")
+    assert rebound is False
+    assert provider.bindings["SIM"].strategy_definition_id == "seed"
+
+
 def test_lab_lookahead_bars_ignored_by_clamp() -> None:
     """Barras con asOf > D no hacen elegible un min_close futuro."""
     reselector = ScoreOnPitBarsReselector()
@@ -252,6 +291,7 @@ def test_lab_lookahead_bars_ignored_by_clamp() -> None:
         SimLabCandidate(
             symbol="SIM",
             binding=_binding(def_id="future-only", edge=0.99),
+            score=0.99,
             min_close=500.0,
         ),
     )
@@ -287,12 +327,14 @@ def test_run_mode_b_lab_rebind_across_weeks() -> None:
     candidates = (
         SimLabCandidate(
             symbol="SIM",
-            binding=_binding(def_id="w1", edge=0.4),
+            binding=_binding(def_id="w1", edge=0.99),
+            score=0.4,
             min_close=50.0,
         ),
         SimLabCandidate(
             symbol="SIM",
-            binding=_binding(def_id="w2", edge=0.9),
+            binding=_binding(def_id="w2", edge=0.1),
+            score=0.9,
             min_close=150.0,
         ),
     )
@@ -315,8 +357,9 @@ def test_run_mode_b_lab_rebind_across_weeks() -> None:
         closed_loop_feedback=False,
     )
     assert artifact.honesty_label == "walk-forward"
-    assert any("LAB PIT" in n for n in artifact.notes)
+    assert any("LAB PIT scores" in n and "≠ CPCV" in n for n in artifact.notes)
     assert not any("STUB" in n for n in artifact.notes)
+    assert RESELECTOR_ID_SCORE_ON_PIT == "score-on-pit-bars-v2"
     assert RESELECTOR_ID_SCORE_ON_PIT in "".join(artifact.notes)
     digest = lab_candidates_digest(candidates)
     assert digest in "".join(artifact.notes)
@@ -328,8 +371,12 @@ def test_run_mode_b_lab_determinism() -> None:
     days = [f"2026-01-{d:02d}" for d in range(5, 12)]
     bars = {"SIM": [_bar(d, close=100.0 + i) for i, d in enumerate(days)]}
     candidates = (
-        SimLabCandidate(symbol="SIM", binding=_binding(def_id="w1", edge=0.8)),
-        SimLabCandidate(symbol="sim", binding=_binding(def_id="w2", edge=0.2)),
+        SimLabCandidate(
+            symbol="SIM", binding=_binding(def_id="w1", edge=0.2), score=0.8
+        ),
+        SimLabCandidate(
+            symbol="sim", binding=_binding(def_id="w2", edge=0.9), score=0.2
+        ),
     )
     inputs = make_sim_run_inputs(
         policy=_policy(),
@@ -358,7 +405,7 @@ def test_run_mode_b_lab_determinism() -> None:
 
 
 def test_run_mode_b_closed_loop_feedback_after_losing_round_trip() -> None:
-    """SELL perdedor → reweight_down in-memory; acciones en el artefacto."""
+    """1 SELL perdedor → noop (evidence < 3); peso permanece 1.0."""
     stop_bars = {
         "SIM": [
             _bar("2026-06-01", close=100.0, open_=99.0),
@@ -400,14 +447,64 @@ def test_run_mode_b_closed_loop_feedback_after_losing_round_trip() -> None:
         row.get("approvedSells") == ["SIM"] for row in on.daily_curve
     ), "necesita SELL por stop para cerrar el round-trip"
     assert on.feedback_actions is not None
-    assert any(a.get("kind") == "reweight_down" for a in on.feedback_actions)
+    assert any(a.get("kind") == "noop" for a in on.feedback_actions)
+    assert not any(a.get("kind") == "reweight_down" for a in on.feedback_actions)
     assert on.portfolio_feedback is not None
     weights = on.portfolio_feedback.get("weights") or {}
-    assert weights.get("st-sim", 1.0) < 1.0
+    assert weights.get("st-sim", 1.0) == 1.0
     assert off.feedback_actions is None
     assert (off.portfolio_feedback or {}).get("weights") in ({}, None) or (
         (off.portfolio_feedback or {}).get("weights") or {}
     ).get("st-sim", 1.0) == 1.0
+
+
+def test_closed_loop_accumulates_evidence_reweights_after_three_trips() -> None:
+    """≥3 round-trips PnL≠0 mismo sid → reweight_down; el 1.º no basta."""
+    policy = policy_from_dict("sim-walk", _policy())
+    state = PortfolioFeedbackState()
+    audit = FeedbackAuditLog()
+    action_rows: list[dict[str, Any]] = []
+    evidence_counts: dict[str, int] = {}
+    sid = "st-sim"
+
+    def _losing_sell(*, qty: float = 1.0) -> None:
+        lots: dict[str, list[dict[str, Any]]] = {
+            "SIM": [
+                {
+                    "quantity": qty,
+                    "entryPrice": 100.0,
+                    "strategyDefinitionId": sid,
+                }
+            ]
+        }
+        _apply_closed_loop_on_sell(
+            symbol="SIM",
+            quantity=qty,
+            exit_price=90.0,
+            lots=lots,
+            policy=policy,
+            state=state,
+            audit=audit,
+            action_rows=action_rows,
+            apply_sync=apply_feedback_signal_sync,
+            verdict_to_signal=dia_d_verdict_to_signal,
+            evidence_counts=evidence_counts,
+        )
+
+    _losing_sell()
+    assert evidence_counts.get(sid) == 1
+    assert state.weight_for(sid) == 1.0
+    assert action_rows[-1].get("kind") == "noop"
+
+    _losing_sell()
+    assert evidence_counts.get(sid) == 2
+    assert state.weight_for(sid) == 1.0
+    assert action_rows[-1].get("kind") == "noop"
+
+    _losing_sell()
+    assert evidence_counts.get(sid) == 3
+    assert state.weight_for(sid) < 1.0
+    assert any(a.get("kind") == "reweight_down" for a in action_rows)
 
 
 def test_run_mode_a_unchanged_null_feedback() -> None:

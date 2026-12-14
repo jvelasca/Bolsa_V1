@@ -185,7 +185,7 @@ async def _redis_component() -> ComponentHealthDto:
         try:
             pong = await client.ping()
         finally:
-            await client.close()
+            await client.aclose()
         if pong:
             # P2.5: no exponer host/URL de Redis; solo el estado.
             return ComponentHealthDto(status="ok", message="Redis ping ok")

@@ -5,6 +5,9 @@ elige 1 binding por símbolo a partir de candidatos y barras ``<= D``.
 Cero writes PG; el «adopt» es ``provider.rebind`` in-memory.
 
 Fail-closed: sin barras PIT / sin elegibles → no rebind (sí avanza la week key).
+
+``SimLabCandidate.score`` es la calidad de selección (ranking). El ``edge`` del
+binding **no** rankea. Esto ≠ CPCV/LAB completo de producción.
 """
 
 from __future__ import annotations
@@ -31,16 +34,20 @@ __all__ = [
     "lab_candidates_digest",
 ]
 
-RESELECTOR_ID_SCORE_ON_PIT = "score-on-pit-bars-v1"
+RESELECTOR_ID_SCORE_ON_PIT = "score-on-pit-bars-v2"
 
 
 @dataclass(frozen=True, slots=True)
 class SimLabCandidate:
-    """Candidato LAB para un símbolo (binding + ranking PIT opcional)."""
+    """Candidato LAB para un símbolo (binding + ranking PIT por ``score``).
+
+    ``score`` = calidad de selección (obligatorio para elegibilidad). El
+    ``binding.edge`` no rankea y no es fallback. ≠ CPCV prod completo.
+    """
 
     symbol: str
     binding: FrozenExecutableBinding
-    #: Si se fija, desempata / rankea sin eval de estrategia (tests herméticos).
+    #: Ranking explícito LAB; sin ``score`` → no elegible (fail-closed).
     score: float | None = None
     #: Elegible solo si el último close PIT es ``>= min_close`` (fail-closed).
     min_close: float | None = None
@@ -80,10 +87,12 @@ class SimLabReselector(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class ScoreOnPitBarsReselector:
-    """Ranking PIT ligero: ``min_close`` + score explícito o ``edge``.
+    """Ranking PIT: ``min_close`` + ``score`` explícito (único criterio).
 
-    No ejecuta CPCV/LAB completo de producción (S5.1 acotado). Usa solo barras
-    ya clampeadas por el llamante. Empate: ``strategy_definition_id`` asc.
+    Sin ``score`` → no elegible (fail-closed, igual que fallos de
+    ``min_close``). El ``binding.edge`` **no** rankea. No ejecuta CPCV/LAB
+    completo de producción (S5.1 acotado). Usa solo barras ya clampeadas por
+    el llamante. Empate: ``strategy_definition_id`` asc.
     """
 
     @property
@@ -122,19 +131,12 @@ class ScoreOnPitBarsReselector:
             last_close = _last_close(bars)
             ranked: list[tuple[float, str, FrozenExecutableBinding]] = []
             for cand in pool:
+                if cand.score is None:
+                    continue
                 if cand.min_close is not None:
                     if last_close is None or float(last_close) < float(cand.min_close):
                         continue
-                score = (
-                    float(cand.score)
-                    if cand.score is not None
-                    else float(cand.binding.edge)
-                )
-                if last_close is not None and cand.score is None:
-                    # Ligero sesgo PIT: edge × (1 + retorno vs primera barra).
-                    first = _first_close(bars)
-                    if first is not None and first > 0:
-                        score = score * (1.0 + (float(last_close) / float(first) - 1.0))
+                score = float(cand.score)
                 def_id = str(cand.binding.strategy_definition_id or "")
                 ranked.append((score, def_id, cand.binding))
             if not ranked:
@@ -206,14 +208,6 @@ def _bar_close(bar: Any) -> float | None:
     if value != value or value in (float("inf"), float("-inf")):
         return None
     return value
-
-
-def _first_close(bars: Sequence[Any]) -> float | None:
-    for bar in bars:
-        close = _bar_close(bar)
-        if close is not None:
-            return float(close)
-    return None
 
 
 def _last_close(bars: Sequence[Any]) -> float | None:

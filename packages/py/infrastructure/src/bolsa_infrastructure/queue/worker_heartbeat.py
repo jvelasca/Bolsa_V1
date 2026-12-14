@@ -30,7 +30,7 @@ async def touch_arq_heartbeat() -> None:
                 ex=WORKER_HEARTBEAT_TTL_SEC,
             )
         finally:
-            await client.close()
+            await client.aclose()
     except Exception:
         logger.debug("arq heartbeat touch failed", exc_info=True)
 
@@ -50,7 +50,7 @@ async def read_arq_heartbeat() -> str | None:
         try:
             raw = await client.get(WORKER_ARQ_HEARTBEAT_KEY)
         finally:
-            await client.close()
+            await client.aclose()
         if raw is None:
             return None
         if isinstance(raw, bytes):
