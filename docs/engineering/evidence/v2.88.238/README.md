@@ -37,12 +37,18 @@ uv run pytest packages/py/infrastructure/tests/test_scan_job_redis.py
 → 17 passed
 ```
 
+## Hijo
+
+Obs. 2–3 del PASS de este sello (evidencia por veredicto; sid vacío; digest
+test) → [`v2.88.239`](../v2.88.239/README.md).
+
 ## Deuda conocida (fuera de este sello)
 
 - CPCV/LAB completo de producción por semana (S5.2+).
 - API+UI `mode=B` + banner walk-forward (S5.2).
 - Play/pausa, `decisionContrast` UI, cupos S3–S6, `TradingCost`, fencing
   `set_progress` / `touch_heartbeat`.
+- Productor real de `SimLabCandidate.score` (sigue abierto tras `.239`).
 
 ## Refs
 

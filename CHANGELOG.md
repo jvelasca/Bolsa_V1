@@ -4,6 +4,17 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.239-beta] — **S5.1: evidencia por veredicto; skip sid vacío**
+
+**Naturaleza:** cierra observaciones 2–3 (y test digest) del PASS
+`v2.88.238-beta` ([run 49278200925](https://github.com/jvelasca/Bolsa_V1/actions/runs/49278200925)):
+feedback closed-loop acumula `_MIN_EVIDENCE` por signo
+(REFUTED / OOS_SUPPORTED no se mezclan); sin `strategy_definition_id` no
+cuenta ni emite señal; tests de mixed wins/loss, sid vacío y digest LAB
+fijado (`score-on-pit-bars-v2`). Sin productor real de `score` (S5.2+).
+API/UI Mode A; worker OFF; sin migración (head `074`). Bump
+`2.11.238-beta` → `2.11.239-beta`.
+
 ## [2.11.238-beta] — **S5.1 honesty: score LAB + evidencia; Redis aclose**
 
 **Naturaleza:** cierra los hallazgos 2–3 del veredicto post-`.234`/`.237`
