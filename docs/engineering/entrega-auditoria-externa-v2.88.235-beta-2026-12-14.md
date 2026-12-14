@@ -120,8 +120,8 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 
 | Campo | Valor |
 | --- | --- |
-| Funcional / sello | (pendiente commit) |
-| Window pin | (pendiente) |
+| Funcional / sello | `d2dbb11f` — `fix(ci): sello 2.11.235-beta — ruff F401 + mypy S5.1/Redis` |
+| Window pin | `d3fbbdba` |
 | Tag `v2.88.235-beta` | (pendiente push + Release tag CI) |
 
 ```bash
