@@ -716,6 +716,8 @@ def run_mode_b(
         else (initial_feedback or PortfolioFeedbackState())
     )
     week_state: dict[str, str | None] = {"key": None}
+    honesty_notes: tuple[str, ...]
+    hash_extra: dict[str, Any]
 
     if use_lab:
         reselector = lab_reselector or ScoreOnPitBarsReselector()
@@ -736,7 +738,7 @@ def run_mode_b(
                 universe=universe,
             )
 
-        hash_extra: dict[str, Any] = {
+        hash_extra = {
             "labCandidatesDigest": cand_digest,
             "reselectorId": reselector_id,
         }

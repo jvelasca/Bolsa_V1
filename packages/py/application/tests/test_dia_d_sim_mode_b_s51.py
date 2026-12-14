@@ -23,7 +23,6 @@ from bolsa_application.dia_d_sim_walk import (
     run_mode_a,
     run_mode_b,
 )
-from bolsa_application.portfolio_auto_feedback import PortfolioFeedbackState
 
 
 def _bar(

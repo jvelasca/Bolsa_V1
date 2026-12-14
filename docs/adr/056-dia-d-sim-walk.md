@@ -2,7 +2,8 @@
 
 - **Estado:** Accepted (S0…S4.2 + S5.0 + **S5.1** Modo B LAB PIT + feedback cerrado)
 - **Fecha:** 2026-12-14
-- **Sellos:** `2.11.234-beta` / evidence `v2.88.234` (S5.1 LAB PIT + closed-loop);
+- **Sellos:** `2.11.235-beta` / evidence `v2.88.235` (corrector CI ruff/mypy sobre S5.1);
+  `2.11.234-beta` / evidence `v2.88.234` (S5.1 LAB PIT + closed-loop; tag ROJO citado);
   `2.11.233-beta` / evidence `v2.88.233` (S5.0 Mode B skeleton);
   `2.11.232-beta` / evidence `v2.88.232` (S4.2 freeze política al encolar);
   `2.11.231-beta` / evidence `v2.88.231` (S4.1 política servidor / poll / cancel);

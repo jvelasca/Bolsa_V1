@@ -1,6 +1,11 @@
 # Evidence pack — `v2.88.234-beta` / package `2.11.234-beta`
 
 **Fecha:** 2026-12-14  
+**Estado del tag:** **ROJO citado** — Release tag CI
+[49243994333](https://github.com/jvelasca/Bolsa_V1/actions/runs/49243994333)
+falló en Ruff F401 (`test_dia_d_sim_mode_b_s51.py`); no certificable.
+Corrector: [`v2.88.235`](../v2.88.235/README.md).
+
 **Ámbito:** Sim Walk **S5.1** — Modo B headless con LAB PIT semanal + feedback
 cerrado mid-walk. Padre **S5.0** [`v2.88.233`](../v2.88.233/README.md).
 

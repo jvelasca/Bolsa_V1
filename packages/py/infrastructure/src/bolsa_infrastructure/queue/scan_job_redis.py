@@ -9,7 +9,7 @@ SCAN_JOBS_QUEUE_KEY = "bolsa:scan_jobs:pending"
 
 class ScanJobRedisQueue:
     def __init__(self, redis_url: str) -> None:
-        self._redis = aioredis.from_url(redis_url, decode_responses=True)  # type: ignore[no-untyped-call]
+        self._redis = aioredis.from_url(redis_url, decode_responses=True)
 
     async def push(self, job_id: str) -> None:
         await self._redis.lpush(SCAN_JOBS_QUEUE_KEY, job_id)
@@ -28,4 +28,4 @@ class ScanJobRedisQueue:
             return False
 
     async def close(self) -> None:
-        await self._redis.aclose()
+        await self._redis.close()

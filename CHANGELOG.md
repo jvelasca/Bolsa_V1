@@ -4,6 +4,18 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.235-beta] — **CI corrector: ruff F401 + mypy S5.1 / Redis**
+
+**Naturaleza:** cierra el `python`/ruff rojo de `v2.88.234-beta`
+([run 49243994333](https://github.com/jvelasca/Bolsa_V1/actions/runs/49243994333))
+— F401 (`PortfolioFeedbackState` sin usar en
+`test_dia_d_sim_mode_b_s51.py`). Además desbloquea mypy que el job no llegó a
+correr: tipado `honesty_notes`/`hash_extra` en `run_mode_b`, y paridad
+`types-redis` (`from_url` tipado / `close()` en lugar de `aclose()`). Gates
+pre-tag obligatorios: `pnpm lint:py` + `pnpm types:py`. Semántica S5.1 intacta;
+API/UI Mode A; worker OFF; sin migración (head `074`). Bump `2.11.234-beta` →
+`2.11.235-beta`.
+
 ## [2.11.234-beta] — **Sim Walk S5.1: Modo B LAB PIT + feedback cerrado**
 
 **Naturaleza:** cierra S5.1 (ADR-056): reselección semanal LAB point-in-time
