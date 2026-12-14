@@ -1,4 +1,4 @@
-﻿"""V2.91 · DÍA-D AUTO — ventana LONGITUDINAL OOS sobre el universo point-in-time.
+"""V2.91 · DÍA-D AUTO — ventana LONGITUDINAL OOS sobre el universo point-in-time.
 
 Qué es
 ------

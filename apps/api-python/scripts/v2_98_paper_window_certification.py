@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """V2.98 · PAPER WINDOW CERTIFICATION — certificador EJECUTABLE de la ventana PAPER (P3-2/P3-3).
 
 Qué es

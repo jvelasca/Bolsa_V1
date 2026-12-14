@@ -169,7 +169,7 @@ def rebind_schedule_digest(schedule: Sequence[RebindScheduleEntry]) -> str:
 
 
 def apply_weekly_rebind_stub(
-    provider: "RebindingExecutableSimSignalProvider",
+    provider: RebindingExecutableSimSignalProvider,
     schedule: Sequence[RebindScheduleEntry],
     *,
     day: str,

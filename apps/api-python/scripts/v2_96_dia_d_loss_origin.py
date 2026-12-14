@@ -1,4 +1,4 @@
-﻿"""V2.96 · DÍA-D AUTO — DIAGNÓSTICO DE DÓNDE NACE LA PÉRDIDA (read-only).
+"""V2.96 · DÍA-D AUTO — DIAGNÓSTICO DE DÓNDE NACE LA PÉRDIDA (read-only).
 
 Qué es
 ------

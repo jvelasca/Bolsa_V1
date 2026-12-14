@@ -1,4 +1,4 @@
-﻿"""V2.93 · DÍA-D AUTO — ATRIBUCIÓN MULTIRREGIMEN por año (read-only, sin tocar motor).
+"""V2.93 · DÍA-D AUTO — ATRIBUCIÓN MULTIRREGIMEN por año (read-only, sin tocar motor).
 
 Qué es
 ------

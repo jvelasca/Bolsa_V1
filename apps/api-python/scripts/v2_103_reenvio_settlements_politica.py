@@ -1,4 +1,4 @@
-﻿"""V2.103 · Re-emisión de los settlements con la política de cuantización del dinero (ADR-051).
+"""V2.103 · Re-emisión de los settlements con la política de cuantización del dinero (ADR-051).
 
 Qué hace
 --------

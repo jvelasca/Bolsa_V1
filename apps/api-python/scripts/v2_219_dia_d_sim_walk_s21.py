@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """V2.219 · Sim Walk S2.1 headless (PIT + métricas de reparto + decision-diff).
 
 Lanza ``run_mode_a`` con ``FrozenExecutableSimSignalProvider``, escribe el

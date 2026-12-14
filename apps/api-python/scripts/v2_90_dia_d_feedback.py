@@ -1,4 +1,4 @@
-﻿"""V2.90 · DÍA-D AUTO — BARRIDO MULTI-DÍA del bucle de realimentación POR VALOR.
+"""V2.90 · DÍA-D AUTO — BARRIDO MULTI-DÍA del bucle de realimentación POR VALOR.
 
 Qué es
 ------

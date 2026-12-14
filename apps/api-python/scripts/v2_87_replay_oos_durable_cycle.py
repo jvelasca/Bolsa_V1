@@ -1,4 +1,4 @@
-﻿"""V2.87 · AUTO-MATERIAL-15 — Replay OOS con CICLO DURABLE de reserva→fill→liberación.
+"""V2.87 · AUTO-MATERIAL-15 — Replay OOS con CICLO DURABLE de reserva→fill→liberación.
 
 Continúa la fase de INVESTIGACIÓN de ``v2.86``. Su hallazgo principal fue que el replay se
 **truncaba** tras el primer episodio (``2022-05-06``): el motor dejaba de proponer con

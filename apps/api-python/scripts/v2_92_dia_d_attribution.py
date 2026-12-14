@@ -1,4 +1,4 @@
-﻿"""V2.92 · DÍA-D AUTO — ATRIBUCIÓN del OOS 2022 por dimensión (read-only, sin tocar motor).
+"""V2.92 · DÍA-D AUTO — ATRIBUCIÓN del OOS 2022 por dimensión (read-only, sin tocar motor).
 
 Qué es
 ------

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """V2.100 · OPERATIONAL CERTIFICATION EVIDENCE — bundle diario P1-P4 (read-only).
 
 Qué es

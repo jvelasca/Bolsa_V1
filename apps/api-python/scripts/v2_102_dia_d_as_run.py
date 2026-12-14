@@ -1,4 +1,4 @@
-﻿"""V2.102 · DÍA-D retrospectivo **as-run** (ADR-049).
+"""V2.102 · DÍA-D retrospectivo **as-run** (ADR-049).
 
 Qué es
 ------

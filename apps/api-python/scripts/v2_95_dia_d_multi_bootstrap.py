@@ -1,4 +1,4 @@
-﻿"""V2.95 · DÍA-D AUTO — BOOTSTRAP DE CICLOS: la banda TOTAL (venue × sampling) (read-only).
+"""V2.95 · DÍA-D AUTO — BOOTSTRAP DE CICLOS: la banda TOTAL (venue × sampling) (read-only).
 
 Qué es
 ------

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """V2.99 · AUTO ESTUDIO CHAIN EVIDENCE — evidencia POR VALOR de ESTUDIO de la cadena AUTO.
 
 Qué es

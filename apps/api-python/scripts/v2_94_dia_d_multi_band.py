@@ -1,4 +1,4 @@
-﻿"""V2.94 · DÍA-D AUTO — DE PUNTO A BANDA: la incertidumbre del SORTEO del venue (read-only).
+"""V2.94 · DÍA-D AUTO — DE PUNTO A BANDA: la incertidumbre del SORTEO del venue (read-only).
 
 Qué es
 ------

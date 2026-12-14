@@ -1,4 +1,4 @@
-﻿"""V2.97 · DÍA-D AUTO — QUIRÓFANO DEL ``THESIS_EXIT`` (read-only).
+"""V2.97 · DÍA-D AUTO — QUIRÓFANO DEL ``THESIS_EXIT`` (read-only).
 
 Qué es
 ------
