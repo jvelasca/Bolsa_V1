@@ -4,6 +4,24 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.233-beta] — **Sim Walk S5.0: Modo B skeleton headless**
+
+**Naturaleza:** abre S5.0 (ADR-056): `run_mode_b` con honesty `walk-forward`,
+rebind semanal stub (`RebindingExecutableSimSignalProvider`, fail-closed
+`asOf≤D`) y `portfolioFeedback` in-memory cableado a `plan_v2_tick`. Artefacto
+declara stub (no mide LAB). API/`normalize`/UI siguen Mode A only. Sin
+migración (head `074`). Workers OFF. Premisas §7.5.
+Bump `2.11.232-beta` → `2.11.233-beta`.
+
+## [2.11.232-beta] — **Sim Walk S4.2: congelar política al encolar**
+
+**Naturaleza:** cierra el hallazgo de reproducibilidad del veredicto
+post-`v2.88.231-beta`: la política activa (o saved) se resuelve y se persiste
+en el payload del POST, no al ejecutar el worker. Strip de metadatos
+(`armedAt`/`updatedAt`/`actor` además de cuenta/versión). Worker fallback
+para filas legacy. Sin migración (head `074`). Workers OFF. Premisas §7.5.
+Bump `2.11.231-beta` → `2.11.232-beta`.
+
 ## [2.11.231-beta] — **Sim Walk S4.1: política servidor, selector, poll, cancel**
 
 **Naturaleza:** cierra hallazgos del veredicto post-`v2.88.230-beta`:

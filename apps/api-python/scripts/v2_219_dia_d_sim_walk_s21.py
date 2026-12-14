@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """V2.219 · Sim Walk S2.1 headless (PIT + métricas de reparto + decision-diff).
 
 Lanza ``run_mode_a`` con ``FrozenExecutableSimSignalProvider``, escribe el
@@ -36,7 +36,7 @@ from typing import Any
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _DOTENV = _REPO_ROOT / ".env"
-_BUMP = "2.11.231-beta"
+_BUMP = "2.11.233-beta"
 
 logger = logging.getLogger("v2_219_dia_d_sim_walk_s21")
 

@@ -305,7 +305,50 @@ async def test_resolve_pack_injects_active_policy_when_missing(
     assert "accountId" not in pack["policy"]
     assert "version" not in pack["policy"]
     assert "isDefault" not in pack["policy"]
+    assert "armedAt" not in pack["policy"]
+    assert "updatedAt" not in pack["policy"]
+    assert "actor" not in pack["policy"]
     assert pack["barsSource"] == worker.BARS_SOURCE_CLIENT
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_skips_active_load_when_policy_frozen(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _boom(_session: Any) -> Any:
+        raise AssertionError("no debe cargar política activa si ya está congelada")
+
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _boom,
+    )
+    run = DiaDSimRun(
+        id="run-frozen",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "t0": "2026-01-01",
+            "t1": "2026-01-02",
+            "universe": ["AAA"],
+            "policy": {"enabled": True, "maxRiskPerTradePct": 1.0},
+            "barsBySymbol": {
+                "AAA": [
+                    {
+                        "timestamp": "2026-01-01T00:00:00Z",
+                        "open": 1,
+                        "high": 1,
+                        "low": 1,
+                        "close": 1,
+                        "volume": 1,
+                    }
+                ]
+            },
+        },
+        attempt=1,
+    )
+    pack = await worker._resolve_pack(run, _FakeSessions())  # type: ignore[arg-type]
+    assert pack["policy"]["enabled"] is True
+    assert pack["policy"]["maxRiskPerTradePct"] == 1.0
 
 
 @pytest.mark.asyncio

@@ -23,6 +23,7 @@ from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_POSTGRES,
     MAX_BARS_PER_SYMBOL,
     execute_sim_walk_pack,
+    policy_knobs_from_active,
 )
 from bolsa_domain.entities.dia_d_sim_run import DiaDSimRun
 from bolsa_infrastructure.config import get_settings
@@ -57,14 +58,6 @@ def lease_heartbeat_interval_seconds(
     return max(_MIN_LEASE_HEARTBEAT_SECONDS, min(30.0, stale / _LEASE_DIVISOR))
 
 
-def _policy_knobs_from_active(active: Any) -> dict[str, Any]:
-    """Copia knobs de la política activa sin metadatos de cuenta/versión."""
-    payload = dict(active.to_dict())
-    for key in ("accountId", "isDefault", "version"):
-        payload.pop(key, None)
-    return payload
-
-
 async def _resolve_pack(
     run: DiaDSimRun,
     session: AsyncSession,
@@ -86,14 +79,14 @@ async def _resolve_pack(
         ).scalar_one_or_none()
         if row is None:
             raise RuntimeError(f"savedPolicyId no encontrado: {saved_id}")
-        pack["policy"] = dict(row.payload or {})
+        pack["policy"] = policy_knobs_from_active(dict(row.payload or {}))
     elif not isinstance(pack.get("policy"), dict):
         from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
             PostgresPortfolioAutoPolicyStore,
         )
 
         active = await PostgresPortfolioAutoPolicyStore(session).load(run.account_id)
-        pack["policy"] = _policy_knobs_from_active(active)
+        pack["policy"] = policy_knobs_from_active(active)
 
     if isinstance(pack.get("barsBySymbol"), dict) and pack["barsBySymbol"]:
         pack["barsSource"] = BARS_SOURCE_CLIENT

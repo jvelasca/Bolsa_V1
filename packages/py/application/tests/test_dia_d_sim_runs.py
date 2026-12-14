@@ -165,6 +165,34 @@ def test_normalize_allows_missing_policy_for_active_resolve() -> None:
     assert out["universe"] == ["AAA"]
 
 
+def test_policy_knobs_from_active_strips_meta() -> None:
+    from bolsa_application.dia_d_sim_runs import policy_knobs_from_active
+    from bolsa_application.portfolio_auto_policy import PortfolioAutoPolicy
+
+    active = PortfolioAutoPolicy(
+        account_id="acc-1",
+        enabled=True,
+        max_risk_per_trade_pct=1.5,
+        armed_at="2026-01-01T00:00:00Z",
+        updated_at="2026-01-02T00:00:00Z",
+        actor="ops",
+        version=9,
+        is_default=False,
+    )
+    knobs = policy_knobs_from_active(active)
+    assert knobs["enabled"] is True
+    assert knobs["maxRiskPerTradePct"] == 1.5
+    for key in (
+        "accountId",
+        "isDefault",
+        "version",
+        "armedAt",
+        "updatedAt",
+        "actor",
+    ):
+        assert key not in knobs
+
+
 def test_normalize_rejects_oversized_universe() -> None:
     universe = [f"S{i}" for i in range(MAX_UNIVERSE_SYMBOLS + 1)]
     with pytest.raises(ValueError, match="universe supera"):

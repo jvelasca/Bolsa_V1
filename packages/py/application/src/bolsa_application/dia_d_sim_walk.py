@@ -56,6 +56,7 @@ __all__ = [
     "bar_close",
     "trading_calendar",
     "run_mode_a",
+    "run_mode_b",
     "equity_points_from_daily_curve",
     "metrics_from_daily_curve",
     "contrast_with_real_book",
@@ -134,7 +135,7 @@ class SimRunArtifact:
     truncated: bool = False
     requested_trading_days: int | None = None
     used_trading_days: int | None = None
-    portfolio_feedback: None = None
+    portfolio_feedback: Mapping[str, Any] | None = None
     metrics: Mapping[str, Any] | None = None
     contrast: tuple[Mapping[str, Any], ...] | None = None
     decision_contrast: Mapping[str, Any] | None = None
@@ -336,9 +337,13 @@ def _canonical_policy(policy: Mapping[str, Any]) -> dict[str, Any]:
     return {str(k): policy[k] for k in sorted(policy.keys(), key=str)}
 
 
-def input_hash(inputs: SimRunInputs) -> str:
+def input_hash(
+    inputs: SimRunInputs,
+    *,
+    extra: Mapping[str, Any] | None = None,
+) -> str:
     """Hash estable de entradas (mismas entradas ⇒ mismo digest)."""
-    payload = {
+    payload: dict[str, Any] = {
         "schema": SCHEMA_VERSION,
         "code_version": inputs.code_version,
         "mode": inputs.mode,
@@ -352,6 +357,8 @@ def input_hash(inputs: SimRunInputs) -> str:
         "max_trading_days": int(inputs.max_trading_days),
         "policy": _canonical_policy(dict(inputs.policy)),
     }
+    if extra:
+        payload["extra"] = dict(extra)
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -635,6 +642,135 @@ def run_mode_a(
     validate_sim_run_inputs(inputs)
     if inputs.mode != "A":
         raise ValueError("run_mode_a: only mode A is supported in S1 (use Mode B in S5)")
+    return _run_sim_walk_loop(
+        inputs,
+        bars_by_symbol=bars_by_symbol,
+        signal_provider=signal_provider,
+        account_id=account_id,
+        tunables=tunables,
+        regime=regime,
+        plan_tick=plan_tick,
+        build_snapshot=build_snapshot,
+        real_fills=real_fills,
+        compute_contrast=compute_contrast,
+        sector_by_symbol=sector_by_symbol,
+        should_abort=should_abort,
+        on_day_progress=on_day_progress,
+        actor="sim-walk-mode-a",
+        portfolio_feedback_state=None,
+        before_day_signals=None,
+        hash_extra=None,
+        honesty_notes=None,
+    )
+
+
+def run_mode_b(
+    inputs: SimRunInputs,
+    *,
+    bars_by_symbol: Mapping[str, Sequence[Any]],
+    signal_provider: Any,
+    rebind_schedule: Sequence[Any],
+    account_id: str = "sim-walk",
+    tunables: Any | None = None,
+    regime: str | None = None,
+    plan_tick: Callable[..., Any] | None = None,
+    build_snapshot: Callable[..., Any] | None = None,
+    real_fills: Sequence[Mapping[str, Any]] | None = None,
+    compute_contrast: bool = False,
+    sector_by_symbol: Mapping[str, str] | None = None,
+    should_abort: Callable[[], bool] | None = None,
+    on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
+    initial_feedback: Any | None = None,
+) -> SimRunArtifact:
+    """Bucle headless Modo B (S5.0): walk-forward stub + feedback in-memory.
+
+    Rebind semanal vía schedule stub (``asOf <= D``); LAB real = S5.1+.
+    ``portfolioFeedback`` no null; cero writes durables. API/UI siguen Mode A.
+    """
+    validate_sim_run_inputs(inputs)
+    if inputs.mode != "B":
+        raise ValueError("run_mode_b: only mode B is supported (Mode A → run_mode_a)")
+
+    from bolsa_application.dia_d_sim_signal_provider import (  # noqa: PLC0415
+        apply_weekly_rebind_stub,
+        rebind_schedule_digest,
+    )
+    from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
+        PortfolioFeedbackState,
+    )
+
+    if not hasattr(signal_provider, "rebind"):
+        raise TypeError(
+            "run_mode_b requiere RebindingExecutableSimSignalProvider (método rebind)"
+        )
+
+    schedule = tuple(rebind_schedule or ())
+    digest = rebind_schedule_digest(schedule)
+    feedback_state = (
+        initial_feedback.copy()
+        if initial_feedback is not None and hasattr(initial_feedback, "copy")
+        else (initial_feedback or PortfolioFeedbackState())
+    )
+    week_state: dict[str, str | None] = {"key": None}
+
+    def _before_day(day: str) -> None:
+        week_state["key"], _rebound = apply_weekly_rebind_stub(
+            signal_provider,
+            schedule,
+            day=day,
+            last_week_key=week_state["key"],
+        )
+
+    return _run_sim_walk_loop(
+        inputs,
+        bars_by_symbol=bars_by_symbol,
+        signal_provider=signal_provider,
+        account_id=account_id,
+        tunables=tunables,
+        regime=regime,
+        plan_tick=plan_tick,
+        build_snapshot=build_snapshot,
+        real_fills=real_fills,
+        compute_contrast=compute_contrast,
+        sector_by_symbol=sector_by_symbol,
+        should_abort=should_abort,
+        on_day_progress=on_day_progress,
+        actor="sim-walk-mode-b",
+        portfolio_feedback_state=feedback_state,
+        before_day_signals=_before_day,
+        hash_extra={"rebindDigest": digest},
+        honesty_notes=(
+            "S5.0 Modo B skeleton: walk-forward honesty; rebind semanal STUB "
+            "(no LAB real; no mide aún calidad de selección).",
+            f"rebindDigest={digest}",
+            "portfolioFeedback in-memory (persist=False); cero writes PG.",
+            "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
+            EDGE_BASIS_NOTE,
+        ),
+    )
+
+
+def _run_sim_walk_loop(
+    inputs: SimRunInputs,
+    *,
+    bars_by_symbol: Mapping[str, Sequence[Any]],
+    signal_provider: SimSignalProvider,
+    account_id: str,
+    tunables: Any | None,
+    regime: str | None,
+    plan_tick: Callable[..., Any] | None,
+    build_snapshot: Callable[..., Any] | None,
+    real_fills: Sequence[Mapping[str, Any]] | None,
+    compute_contrast: bool,
+    sector_by_symbol: Mapping[str, str] | None,
+    should_abort: Callable[[], bool] | None,
+    on_day_progress: Callable[[Mapping[str, Any]], None] | None,
+    actor: str,
+    portfolio_feedback_state: Any | None,
+    before_day_signals: Callable[[str], None] | None,
+    hash_extra: Mapping[str, Any] | None,
+    honesty_notes: tuple[str, ...] | None,
+) -> SimRunArtifact:
 
     from bolsa_analytics.cognitive.position_state import (  # noqa: PLC0415
         apply_position_current_stop,
@@ -884,7 +1020,9 @@ def run_mode_a(
             approved_sells.append(symbol)
             exit_reason_codes.extend(reasons)
 
-        # (b–d) Señales PIT + plan_v2_tick (entradas) con cupos.
+        # (b–d) Rebind stub (Mode B) + señales PIT + plan_v2_tick (entradas).
+        if before_day_signals is not None:
+            before_day_signals(day)
         signals = list(
             signal_provider.signals_for_day(
                 day,
@@ -918,9 +1056,9 @@ def run_mode_a(
             "signals": signals,
             "regime": day_regime,
             "as_of": as_of_iso,
-            "actor": "sim-walk-mode-a",
+            "actor": actor,
             "portfolio_policy": policy,
-            "portfolio_feedback": None,
+            "portfolio_feedback": portfolio_feedback_state,
             "tunables": effective_tunables,
             "buy_period_budget": buy_period_budget,
         }
@@ -1007,29 +1145,37 @@ def run_mode_a(
                 }
             )
 
-    digest = input_hash(normalized)
-    artifact_notes: tuple[str, ...] = (
-        "S1.1 Modo A: cupos + PositionManager SELL + régimen PIT + reject cash.",
-        "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
-        "Modo A = hindsight: estresa cupos/pesos/vetos; no mide calidad de selección.",
-        "portfolioFeedback=null intencional (feedback cerrado = S5 / Modo B).",
-        "Cupos: gasto al día de fill; reserved≈0 (pending BUY liquida al open D+1).",
-        "Stop tocado en D ⇒ SELL en open(D+1) (gap), no al precio del stop.",
-        "Sizing PIT a close(D) (execution_price=None); fill a open(D+1)+slippage bps.",
-        EDGE_BASIS_NOTE,
-    )
+    digest = input_hash(normalized, extra=hash_extra)
+    if honesty_notes is not None:
+        artifact_notes = honesty_notes
+    else:
+        artifact_notes = (
+            "S1.1 Modo A: cupos + PositionManager SELL + régimen PIT + reject cash.",
+            "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
+            "Modo A = hindsight: estresa cupos/pesos/vetos; no mide calidad de selección.",
+            "portfolioFeedback=null intencional (feedback cerrado = S5 / Modo B).",
+            "Cupos: gasto al día de fill; reserved≈0 (pending BUY liquida al open D+1).",
+            "Stop tocado en D ⇒ SELL en open(D+1) (gap), no al precio del stop.",
+            "Sizing PIT a close(D) (execution_price=None); fill a open(D+1)+slippage bps.",
+            EDGE_BASIS_NOTE,
+        )
     if aborted:
         artifact_notes = (*artifact_notes, "Run abortado cooperativamente (should_abort).")
+    feedback_snapshot: Mapping[str, Any] | None = None
+    if portfolio_feedback_state is not None and hasattr(
+        portfolio_feedback_state, "to_snapshot"
+    ):
+        feedback_snapshot = dict(portfolio_feedback_state.to_snapshot())
     artifact = SimRunArtifact(
         schema_version=SCHEMA_VERSION,
         inputs=normalized,
         input_hash=digest,
-        honesty_label="hindsight",
+        honesty_label=honesty_label_for(normalized.mode),
         daily_curve=tuple(curve),
         truncated=truncated,
         requested_trading_days=requested_days,
         used_trading_days=len(curve),
-        portfolio_feedback=None,
+        portfolio_feedback=feedback_snapshot,
         signal_eval_stats=_signal_eval_stats_from_provider(signal_provider),
         aborted=aborted,
         notes=artifact_notes,

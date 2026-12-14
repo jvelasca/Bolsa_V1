@@ -1,8 +1,10 @@
 # ADR-056 — Simulador DÍA-D (Sim Walk)
 
-- **Estado:** Accepted (S0…S3 + **S4 UI** + **S4.1** harden UI)
-- **Fecha:** 2026-12-13
-- **Sellos:** `2.11.231-beta` / evidence `v2.88.231` (S4.1 política servidor / poll / cancel);
+- **Estado:** Accepted (S0…S4.2 + **S5.0** Modo B skeleton headless)
+- **Fecha:** 2026-12-14
+- **Sellos:** `2.11.233-beta` / evidence `v2.88.233` (S5.0 Mode B skeleton);
+  `2.11.232-beta` / evidence `v2.88.232` (S4.2 freeze política al encolar);
+  `2.11.231-beta` / evidence `v2.88.231` (S4.1 política servidor / poll / cancel);
   `2.11.230-beta` / evidence `v2.88.230` (S4 UI);
   `2.11.229-beta` / evidence `v2.88.229` (S3 barsSource servidor + fencing);
   `2.11.228-beta` / evidence `v2.88.228` (corrector ruff I001 harden);
@@ -96,7 +98,9 @@ point-in-time, un libro virtual y contraste con la realidad C.
 | S3 | Trabajo async, tabla runs, API create/get/cancel | Cerrado `2.11.229` / evidence `v2.88.229` (PASS) |
 | S4 | UI lanzamiento / reproductor / detalle | `2.11.230` / evidence `v2.88.230` |
 | S4.1 | Política activa en servidor, selector saved, poll cap, cancel | `2.11.231` / evidence `v2.88.231` |
-| S5 | Modo B walk-forward + feedback cerrado | Pendiente |
+| S4.2 | Congelar política activa/saved en el POST (reproducibilidad) | `2.11.232` / evidence `v2.88.232` |
+| S5.0 | Modo B skeleton headless (rebind stub + feedback in-memory) | `2.11.233` / evidence `v2.88.233` |
+| S5.1+ | Modo B LAB real + feedback cerrado + API/UI | Pendiente |
 | S6 | Comparar políticas + promote con confirmación explícita de enable | Pendiente |
 
 ## Consecuencias
@@ -117,7 +121,13 @@ point-in-time, un libro virtual y contraste con la realidad C.
   hindsight siempre visible; reproductor sobre `dailyCurve`; worker OFF honesto.
 - S4.1: el cliente no copia la política activa; el worker la resuelve; selector
   de saved + 404 en POST; polling acotado; cancel con error.
-- Evidence [`v2.88.231`](../engineering/evidence/v2.88.231/README.md) (S4.1);
+- S4.2: el POST congela knobs de la activa (o saved) en el payload; el worker
+  solo actúa de respaldo para filas legacy sin `policy`.
+- S5.0: `run_mode_b` headless con rebind semanal stub + `portfolioFeedback`
+  in-memory; API/UI siguen Mode A; notas declaran stub (no LAB real).
+- Evidence [`v2.88.233`](../engineering/evidence/v2.88.233/README.md) (S5.0);
+  [`v2.88.232`](../engineering/evidence/v2.88.232/README.md) (S4.2);
+  [`v2.88.231`](../engineering/evidence/v2.88.231/README.md) (S4.1);
   [`v2.88.230`](../engineering/evidence/v2.88.230/README.md) (S4 UI);
   [`v2.88.229`](../engineering/evidence/v2.88.229/README.md) (S3 post-228);
   [`v2.88.227`](../engineering/evidence/v2.88.227/README.md) (S3 harden);

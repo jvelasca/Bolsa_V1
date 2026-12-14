@@ -42,7 +42,33 @@ __all__ = [
     "artifact_to_result_dict",
     "execute_sim_walk_pack",
     "normalize_sim_run_payload",
+    "policy_knobs_from_active",
 ]
+
+_POLICY_META_KEYS = (
+    "accountId",
+    "isDefault",
+    "version",
+    "armedAt",
+    "updatedAt",
+    "actor",
+)
+
+
+def policy_knobs_from_active(active: Any) -> dict[str, Any]:
+    """Copia knobs de la política activa sin metadatos de cuenta/versión/auditoría.
+
+    Usado en el POST (congelar al encolar) y como fallback del worker.
+    """
+    if hasattr(active, "to_dict") and callable(active.to_dict):
+        payload = dict(active.to_dict())
+    elif isinstance(active, Mapping):
+        payload = dict(active)
+    else:
+        payload = dict(active or {})
+    for key in _POLICY_META_KEYS:
+        payload.pop(key, None)
+    return payload
 
 BARS_SOURCE_CLIENT = "client_supplied"
 BARS_SOURCE_POSTGRES = "postgres:ohlcv_bars"
@@ -90,7 +116,9 @@ def normalize_sim_run_payload(
     trusted_pg = execution_bars_source == BARS_SOURCE_POSTGRES
     mode = str(data.get("mode") or "A").strip().upper() or "A"
     if mode != "A":
-        raise ValueError("solo mode=A está soportado en S3 (Modo B = S5)")
+        raise ValueError(
+            "solo mode=A está soportado en API/UI (Modo B headless = S5.0; producto = S5.1+)"
+        )
     t0 = str(data.get("t0") or data.get("T0") or "").strip()[:10]
     t1 = str(data.get("t1") or data.get("T1") or "").strip()[:10]
     if not t0 or not t1:

@@ -23,6 +23,7 @@ from bolsa_application.dia_d_sim_runs import (
     EnqueueDiaDSimRun,
     GetDiaDSimRun,
     ListDiaDSimRuns,
+    policy_knobs_from_active,
 )
 from bolsa_domain.entities.dia_d_sim_run import DiaDSimRun
 from bolsa_infrastructure.database.repositories.dia_d_sim_run_repository import (
@@ -148,6 +149,7 @@ async def create_dia_d_sim_run(
     scope = await resolve_account_scope_or_default(request, account_id)
     if scope is None:
         raise _no_scope()
+    payload = _create_payload(body)
     if body.saved_policy_id:
         from bolsa_application.portfolio_auto_policy_saved import (  # noqa: PLC0415
             PostgresSavedPortfolioAutoPolicyStore,
@@ -158,11 +160,21 @@ async def create_dia_d_sim_run(
         )
         if saved is None:
             raise HTTPException(status_code=404, detail="saved_policy_not_found")
+        # Congela knobs al encolar (no relee el saved al ejecutar).
+        if not isinstance(payload.get("policy"), dict):
+            payload["policy"] = policy_knobs_from_active(dict(saved.payload or {}))
+    elif not isinstance(payload.get("policy"), dict):
+        from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
+            PostgresPortfolioAutoPolicyStore,
+        )
+
+        active = await PostgresPortfolioAutoPolicyStore(session).load(scope)
+        payload["policy"] = policy_knobs_from_active(active)
     repo = SqlAlchemyDiaDSimRunRepository(session)
     try:
         outcome = await EnqueueDiaDSimRun(repo).execute_with_outcome(
             account_id=scope,
-            payload=_create_payload(body),
+            payload=payload,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

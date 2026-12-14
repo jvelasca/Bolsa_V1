@@ -1,9 +1,13 @@
-"""Sim Walk S2.1/S3 — proveedor PIT de señales con executables congelados (Mode A).
+"""Sim Walk S2.1/S3/S5.0 — proveedor PIT de señales (Mode A congelado / Mode B rebind).
 
 ``FrozenExecutableSimSignalProvider`` implementa ``SimSignalProvider`` evaluando
 cada símbolo con el mismo camino de producción (``evaluate_strategy_last_bar`` +
 contexto OHLCV + warmup). Las definiciones no se reseleccionan en el run
 (hindsight de selección = Mode A).
+
+``RebindingExecutableSimSignalProvider`` (S5.0) mantiene un mapa mutable de
+bindings y acepta ``rebind`` en frontera de semana ISO (schedule stub; LAB real
+= S5.1+). Fail-closed: entradas de schedule con ``asOf > D`` no aplican.
 
 Fail-closed: sin executable / warmup insuficiente / error → no emite BUY.
 Los motivos se acumulan en ``eval_stats`` (artefacto ``signal_eval_stats``).
@@ -15,9 +19,12 @@ PositionManager del bucle). Ver ADR-056.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 from bolsa_application.auto_v2_entry import V2Signal
@@ -31,7 +38,13 @@ __all__ = [
     "EDGE_BASIS",
     "FrozenExecutableBinding",
     "FrozenExecutableSimSignalProvider",
+    "RebindScheduleEntry",
+    "RebindingExecutableSimSignalProvider",
     "SignalEvalStats",
+    "apply_weekly_rebind_stub",
+    "iso_week_key",
+    "rebind_schedule_digest",
+    "select_rebind_entry",
 ]
 
 logger = logging.getLogger(__name__)
@@ -100,6 +113,83 @@ class FrozenExecutableBinding:
 
 
 @dataclass(frozen=True, slots=True)
+class RebindScheduleEntry:
+    """Entrada de reselección stub (S5.0): bindings vigentes desde ``as_of``."""
+
+    as_of: str
+    bindings: Mapping[str, FrozenExecutableBinding]
+
+    def canonical(self) -> dict[str, Any]:
+        day = str(self.as_of or "").strip()[:10]
+        payload: dict[str, Any] = {"asOf": day, "bindings": {}}
+        for symbol in sorted(self.bindings.keys(), key=str):
+            binding = self.bindings[symbol]
+            payload["bindings"][str(symbol)] = {
+                "executableId": str(binding.executable.get("id") or ""),
+                "strategyDefinitionId": binding.strategy_definition_id,
+                "strategyVersion": binding.strategy_version,
+                "strategyPresetKey": binding.strategy_preset_key,
+                "edge": float(binding.edge),
+            }
+        return payload
+
+
+def iso_week_key(day: str) -> str:
+    """Clave estable de semana ISO (``YYYY-Www``) para frontera de rebind."""
+    d = date.fromisoformat(str(day or "").strip()[:10])
+    year, week, _ = d.isocalendar()
+    return f"{year}-W{week:02d}"
+
+
+def select_rebind_entry(
+    schedule: Sequence[RebindScheduleEntry],
+    *,
+    day: str,
+) -> RebindScheduleEntry | None:
+    """Última entrada con ``asOf <= day`` (fail-closed: ignora lookahead)."""
+    day_key = str(day or "").strip()[:10]
+    if not day_key:
+        return None
+    eligible: list[RebindScheduleEntry] = []
+    for entry in schedule:
+        as_of = str(entry.as_of or "").strip()[:10]
+        if as_of and as_of <= day_key:
+            eligible.append(entry)
+    if not eligible:
+        return None
+    eligible.sort(key=lambda e: str(e.as_of or "").strip()[:10])
+    return eligible[-1]
+
+
+def rebind_schedule_digest(schedule: Sequence[RebindScheduleEntry]) -> str:
+    """Digest estable del schedule stub (entra en el hash Mode B)."""
+    payload = [entry.canonical() for entry in schedule]
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def apply_weekly_rebind_stub(
+    provider: "RebindingExecutableSimSignalProvider",
+    schedule: Sequence[RebindScheduleEntry],
+    *,
+    day: str,
+    last_week_key: str | None,
+) -> tuple[str | None, bool]:
+    """Rebind solo al cambiar de semana ISO; usa schedule con ``asOf <= D``.
+
+    Returns ``(week_key, rebound)``.
+    """
+    week_key = iso_week_key(day)
+    if last_week_key == week_key:
+        return week_key, False
+    entry = select_rebind_entry(schedule, day=day)
+    if entry is None:
+        return week_key, False
+    provider.rebind(entry.bindings)
+    return week_key, True
+
+
+@dataclass(frozen=True, slots=True)
 class FrozenExecutableSimSignalProvider:
     """``SimSignalProvider`` de producción: mapa instrumento → executable Mode A.
 
@@ -124,77 +214,136 @@ class FrozenExecutableSimSignalProvider:
         universe: Sequence[str],
         next_day: str | None,
     ) -> list[V2Signal]:
-        del next_day  # fill D+1 lo resuelve el bucle; no se declara en la señal
-        out: list[V2Signal] = []
-        day_key = str(day or "").strip()[:10]
-        self.eval_stats.begin_day(day_key)
-        for symbol in universe:
-            self.eval_stats.record_considered()
-            binding = self.bindings.get(str(symbol))
-            if binding is None:
-                self.eval_stats.record_skip(str(symbol), "no_binding")
-                continue
-            bars = list(bars_by_symbol.get(symbol, ()) or ())
-            if not bars:
-                self.eval_stats.record_skip(str(symbol), "no_bars")
-                continue
-            kind, reason = _evaluate_entry_kind(
-                dict(binding.executable),
-                bars,
-                str(symbol),
-            )
-            if kind != "entry_long":
-                if reason:
-                    self.eval_stats.record_skip(str(symbol), reason)
-                continue
-            last = bars[-1]
-            close = bar_close(last)
-            if close is None:
-                self.eval_stats.record_skip(str(symbol), "no_close")
-                continue
-            preset = binding.strategy_preset_key or _preset_from_executable(
-                binding.executable
-            )
-            def_id = (
-                binding.strategy_definition_id
-                or str(binding.executable.get("id") or "").strip()
-                or None
-            )
-            version = binding.strategy_version or (
-                str(binding.executable.get("version") or "").strip() or None
-            )
-            bar_ts = str(
-                last.get("timestamp")
-                if isinstance(last, Mapping)
-                else getattr(last, "timestamp", "") or f"{day_key}T00:00:00Z"
-            )
-            out.append(
-                V2Signal(
-                    str(symbol),
-                    "BUY",
-                    price=float(close),
-                    edge=float(
-                        binding.edge if binding.edge is not None else self.default_edge
-                    ),
-                    sector=binding.sector,
-                    liquidity_notional=binding.liquidity_notional,
-                    strategy_version=version,
-                    strategy_definition_id=def_id,
-                    strategy_preset_key=preset,
-                    feature_source=feature_source(bars),
-                    signal_window_bars=len(bars),
-                    signal_id=f"sim-pit-{symbol}-{day_key}",
-                    bar_timestamp=bar_ts,
-                    valid_until="2099-01-01T00:00:00Z",
-                    execution_price=None,
-                )
-            )
-            self.eval_stats.record_buy()
-        return out
+        return _signals_for_day_from_bindings(
+            self.bindings,
+            day,
+            bars_by_symbol=bars_by_symbol,
+            universe=universe,
+            next_day=next_day,
+            default_edge=self.default_edge,
+            eval_stats=self.eval_stats,
+        )
 
     def snapshot_eval_stats(self) -> dict[str, Any]:
         """Foto del acumulador para el artefacto de run."""
         return self.eval_stats.snapshot()
+
+
+@dataclass(slots=True)
+class RebindingExecutableSimSignalProvider:
+    """Mode B (S5.0): mismos evals que Frozen, bindings mutables por rebind stub."""
+
+    bindings: dict[str, FrozenExecutableBinding] = field(default_factory=dict)
+    execution_bars_by_symbol: Mapping[str, Sequence[Any]] = field(default_factory=dict)
+    default_edge: float = 0.5
+    eval_stats: SignalEvalStats = field(default_factory=SignalEvalStats)
+
+    def rebind(self, bindings: Mapping[str, FrozenExecutableBinding]) -> None:
+        self.bindings = {
+            str(symbol).strip().upper(): binding
+            for symbol, binding in bindings.items()
+            if str(symbol).strip()
+        }
+
+    def signals_for_day(
+        self,
+        day: str,
+        *,
+        bars_by_symbol: Mapping[str, Sequence[Any]],
+        universe: Sequence[str],
+        next_day: str | None,
+    ) -> list[V2Signal]:
+        return _signals_for_day_from_bindings(
+            self.bindings,
+            day,
+            bars_by_symbol=bars_by_symbol,
+            universe=universe,
+            next_day=next_day,
+            default_edge=self.default_edge,
+            eval_stats=self.eval_stats,
+        )
+
+    def snapshot_eval_stats(self) -> dict[str, Any]:
+        return self.eval_stats.snapshot()
+
+
+def _signals_for_day_from_bindings(
+    bindings: Mapping[str, FrozenExecutableBinding],
+    day: str,
+    *,
+    bars_by_symbol: Mapping[str, Sequence[Any]],
+    universe: Sequence[str],
+    next_day: str | None,
+    default_edge: float,
+    eval_stats: SignalEvalStats,
+) -> list[V2Signal]:
+    del next_day  # fill D+1 lo resuelve el bucle; no se declara en la señal
+    out: list[V2Signal] = []
+    day_key = str(day or "").strip()[:10]
+    eval_stats.begin_day(day_key)
+    for symbol in universe:
+        eval_stats.record_considered()
+        binding = bindings.get(str(symbol))
+        if binding is None:
+            eval_stats.record_skip(str(symbol), "no_binding")
+            continue
+        bars = list(bars_by_symbol.get(symbol, ()) or ())
+        if not bars:
+            eval_stats.record_skip(str(symbol), "no_bars")
+            continue
+        kind, reason = _evaluate_entry_kind(
+            dict(binding.executable),
+            bars,
+            str(symbol),
+        )
+        if kind != "entry_long":
+            if reason:
+                eval_stats.record_skip(str(symbol), reason)
+            continue
+        last = bars[-1]
+        close = bar_close(last)
+        if close is None:
+            eval_stats.record_skip(str(symbol), "no_close")
+            continue
+        preset = binding.strategy_preset_key or _preset_from_executable(
+            binding.executable
+        )
+        def_id = (
+            binding.strategy_definition_id
+            or str(binding.executable.get("id") or "").strip()
+            or None
+        )
+        version = binding.strategy_version or (
+            str(binding.executable.get("version") or "").strip() or None
+        )
+        bar_ts = str(
+            last.get("timestamp")
+            if isinstance(last, Mapping)
+            else getattr(last, "timestamp", "") or f"{day_key}T00:00:00Z"
+        )
+        out.append(
+            V2Signal(
+                str(symbol),
+                "BUY",
+                price=float(close),
+                edge=float(
+                    binding.edge if binding.edge is not None else default_edge
+                ),
+                sector=binding.sector,
+                liquidity_notional=binding.liquidity_notional,
+                strategy_version=version,
+                strategy_definition_id=def_id,
+                strategy_preset_key=preset,
+                feature_source=feature_source(bars),
+                signal_window_bars=len(bars),
+                signal_id=f"sim-pit-{symbol}-{day_key}",
+                bar_timestamp=bar_ts,
+                valid_until="2099-01-01T00:00:00Z",
+                execution_price=None,
+            )
+        )
+        eval_stats.record_buy()
+    return out
 
 
 def _preset_from_executable(executable: Mapping[str, Any]) -> str | None:
