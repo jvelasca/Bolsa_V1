@@ -45,6 +45,6 @@ Evidence: evidence/v2.88.237/README.md
 
 | Campo | Valor |
 | --- | --- |
-| Funcional / sello | (pendiente) |
-| Window pin | (pendiente) |
+| Funcional / sello | `a8aa521d` — `fix(ci): sello 2.11.237-beta — pytest scan_job_redis close()` |
+| Window pin | `1d66e3b2` |
 | Tag `v2.88.237-beta` | (pendiente push + Release tag CI) |
