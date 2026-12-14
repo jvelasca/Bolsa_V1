@@ -4,6 +4,13 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.242-beta] — **CI corrector: tsc SimWalkCompare modeLabel**
+
+**Naturaleza:** cierra el `frontend`/typecheck rojo de `v2.88.241-beta`
+([run 49335603221](https://github.com/jvelasca/Bolsa_V1/actions/runs/49335603221))
+— `payload.mode` tipado `{}` no es `ReactNode`. Helper `modeLabel`.
+Semántica S5.2/S6 intacta. Bump `2.11.241-beta` → `2.11.242-beta`.
+
 ## [2.11.241-beta] — **ADR-056 cierre: S5.2 Mode B + S6 + deuda**
 
 **Naturaleza:** cierra el producto Sim Walk pendiente tras

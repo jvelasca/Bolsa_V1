@@ -20,6 +20,11 @@ const COMPARE_KEYS = [
   "curveBasis",
 ] as const;
 
+function modeLabel(run: DiaDSimRunDto): string {
+  const raw = run.payload?.mode;
+  return typeof raw === "string" && raw.trim() ? raw.trim() : "?";
+}
+
 export function SimWalkCompare({ runs }: { runs: DiaDSimRunDto[] }) {
   const completed = useMemo(
     () => runs.filter((run) => run.status === "completed"),
@@ -69,7 +74,7 @@ export function SimWalkCompare({ runs }: { runs: DiaDSimRunDto[] }) {
             <option value="">—</option>
             {completed.map((run) => (
               <option key={run.id} value={run.id}>
-                {run.id.slice(0, 8)} · {run.payload?.mode ?? "?"}
+                {run.id.slice(0, 8)} · {modeLabel(run)}
               </option>
             ))}
           </select>
@@ -85,7 +90,7 @@ export function SimWalkCompare({ runs }: { runs: DiaDSimRunDto[] }) {
             <option value="">—</option>
             {completed.map((run) => (
               <option key={run.id} value={run.id}>
-                {run.id.slice(0, 8)} · {run.payload?.mode ?? "?"}
+                {run.id.slice(0, 8)} · {modeLabel(run)}
               </option>
             ))}
           </select>

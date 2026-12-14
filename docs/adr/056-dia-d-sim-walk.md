@@ -2,7 +2,8 @@
 
 - **Estado:** Accepted (S0…S4.2 + S5.0 + S5.1 + **S5.2** Mode B producto + **S6** compare/promote)
 - **Fecha:** 2026-12-14
-- **Sellos:** `2.11.241-beta` / evidence `v2.88.241` (cierre ADR-056: S5.2+S6+deuda fencing/policy);
+- **Sellos:** `2.11.242-beta` / evidence `v2.88.242` (corrector tsc SimWalkCompare; `.241` ROJO citado);
+  `2.11.241-beta` / evidence `v2.88.241` (cierre ADR-056: S5.2+S6+deuda fencing/policy);
   `2.11.240-beta` / evidence `v2.88.240` (S5.1 productor score PIT headless);
   `2.11.239-beta` / evidence `v2.88.239` (S5.1 evidencia por veredicto + skip sid vacío);
   `2.11.238-beta` / evidence `v2.88.238` (S5.1 honesty score+evidencia + Redis aclose);
