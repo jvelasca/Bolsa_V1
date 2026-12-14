@@ -76,5 +76,5 @@ Evidence: evidence/v2.88.241/README.md
 
 | Campo | Valor |
 | --- | --- |
-| Funcional + sello | (commits de este cierre) |
+| Funcional + sello | `913c86f3` — `feat(s5.2+s6): cierre ADR-056…` |
 | Tag `v2.88.241-beta` | (pendiente push + Release tag CI) |
