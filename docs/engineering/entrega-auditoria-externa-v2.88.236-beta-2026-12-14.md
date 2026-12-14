@@ -97,8 +97,8 @@ Evidence: docs/engineering/evidence/v2.88.236/README.md
 
 | Campo | Valor |
 | --- | --- |
-| Funcional / sello | (pendiente commit) |
-| Window pin | (pendiente) |
+| Funcional / sello | `a818c0cd` — `fix(ci): sello 2.11.236-beta — mypy Redis from_url CI↔local` |
+| Window pin | `69d46f94` |
 | Tag `v2.88.236-beta` | (pendiente push + Release tag CI) |
 
 ```bash
