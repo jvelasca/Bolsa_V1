@@ -81,5 +81,5 @@ Evidence: evidence/v2.88.239/README.md
 
 | Campo | Valor |
 | --- | --- |
-| Funcional / sello | `(pendiente SHA sello)` — `feat(s5.1): sello 2.11.239-beta — evidencia por veredicto` |
+| Funcional / sello | `8f06e6ed` — `feat(s5.1): sello 2.11.239-beta — evidencia por veredicto` |
 | Tag `v2.88.239-beta` | (pendiente push + Release tag CI) |
