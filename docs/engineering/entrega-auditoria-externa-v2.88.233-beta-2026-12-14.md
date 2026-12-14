@@ -128,9 +128,9 @@ ADR: docs/adr/056-dia-d-sim-walk.md
 
 | Campo | Valor |
 | --- | --- |
-| Funcional / sello | _citar SHA del commit feat tras push_ |
-| Window pin | _citar SHA del re-anclaje_ |
-| Tag `v2.88.233-beta` | _cuando exista_ |
+| Funcional / sello | `c9167496` — `feat(sim-walk): sello 2.11.233-beta — S4.2 freeze + S5.0 Modo B skeleton` |
+| Window pin | `28a40ba7` |
+| Tag `v2.88.233-beta` | _tras push del tag_ |
 | Release tag CI | _citar cuando el run del tag esté verde_ |
 
 ```bash
