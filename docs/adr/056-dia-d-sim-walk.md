@@ -1,8 +1,9 @@
 # ADR-056 — Simulador DÍA-D (Sim Walk)
 
-- **Estado:** Accepted (S0…S4.2 + **S5.0** Modo B skeleton headless)
+- **Estado:** Accepted (S0…S4.2 + S5.0 + **S5.1** Modo B LAB PIT + feedback cerrado)
 - **Fecha:** 2026-12-14
-- **Sellos:** `2.11.233-beta` / evidence `v2.88.233` (S5.0 Mode B skeleton);
+- **Sellos:** `2.11.234-beta` / evidence `v2.88.234` (S5.1 LAB PIT + closed-loop);
+  `2.11.233-beta` / evidence `v2.88.233` (S5.0 Mode B skeleton);
   `2.11.232-beta` / evidence `v2.88.232` (S4.2 freeze política al encolar);
   `2.11.231-beta` / evidence `v2.88.231` (S4.1 política servidor / poll / cancel);
   `2.11.230-beta` / evidence `v2.88.230` (S4 UI);
@@ -100,7 +101,8 @@ point-in-time, un libro virtual y contraste con la realidad C.
 | S4.1 | Política activa en servidor, selector saved, poll cap, cancel | `2.11.231` / evidence `v2.88.231` |
 | S4.2 | Congelar política activa/saved en el POST (reproducibilidad) | `2.11.232` / evidence `v2.88.232` |
 | S5.0 | Modo B skeleton headless (rebind stub + feedback in-memory) | `2.11.233` / evidence `v2.88.233` |
-| S5.1+ | Modo B LAB real + feedback cerrado + API/UI | Pendiente |
+| S5.1 | Modo B LAB PIT semanal + feedback cerrado mid-walk (headless) | `2.11.234` / evidence `v2.88.234` |
+| S5.2 | API/UI `mode=B` + banner walk-forward | Pendiente |
 | S6 | Comparar políticas + promote con confirmación explícita de enable | Pendiente |
 
 ## Consecuencias
@@ -125,7 +127,10 @@ point-in-time, un libro virtual y contraste con la realidad C.
   solo actúa de respaldo para filas legacy sin `policy`.
 - S5.0: `run_mode_b` headless con rebind semanal stub + `portfolioFeedback`
   in-memory; API/UI siguen Mode A; notas declaran stub (no LAB real).
-- Evidence [`v2.88.233`](../engineering/evidence/v2.88.233/README.md) (S5.0);
+- S5.1: rebind semanal LAB PIT (`dia_d_sim_lab_reselect`) + feedback cerrado
+  (round-trip → `apply_feedback_signal_sync`); stub solo legacy; API/UI Mode A.
+- Evidence [`v2.88.234`](../engineering/evidence/v2.88.234/README.md) (S5.1);
+  [`v2.88.233`](../engineering/evidence/v2.88.233/README.md) (S5.0);
   [`v2.88.232`](../engineering/evidence/v2.88.232/README.md) (S4.2);
   [`v2.88.231`](../engineering/evidence/v2.88.231/README.md) (S4.1);
   [`v2.88.230`](../engineering/evidence/v2.88.230/README.md) (S4 UI);

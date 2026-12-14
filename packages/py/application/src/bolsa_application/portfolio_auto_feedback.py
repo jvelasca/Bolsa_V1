@@ -343,6 +343,31 @@ def _audit(
     )
 
 
+def apply_feedback_signal_sync(
+    *,
+    policy: PortfolioAutoPolicy,
+    signal: FeedbackSignalEvent,
+    state: PortfolioFeedbackState,
+    audit: FeedbackAuditLog | None = None,
+) -> list[FeedbackAction]:
+    """Apply in-memory sync (Sim Walk S5.1). Sin mutator / sin persist PG.
+
+    Envuelve :func:`apply_feedback_signal` con ``mutator=None`` vía ``asyncio.run``.
+    """
+    import asyncio
+
+    log = audit if audit is not None else FeedbackAuditLog()
+    return asyncio.run(
+        apply_feedback_signal(
+            policy=policy,
+            signal=signal,
+            state=state,
+            audit=log,
+            mutator=None,
+        )
+    )
+
+
 async def apply_feedback_signal(
     *,
     policy: PortfolioAutoPolicy,

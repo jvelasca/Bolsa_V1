@@ -42,12 +42,12 @@ Release tag CI
 - Corrector incluido: BOM UTF-8 en `package.json`/scripts + ruff UP037/I001
   (`36b24ae2`). Primer intento del tag [49236387358](https://github.com/jvelasca/Bolsa_V1/actions/runs/49236387358) rojo por BOM.
 
-## Deuda conocida (S5.1+)
+## Deuda conocida
 
-- LAB real / `select_top3` / `auto_adopt` en el hook semanal.
-- API+UI `mode=B` + banner walk-forward.
-- Round-trip virtual → veredicto DÍA-D → `apply_feedback_signal` completo.
-- decisionContrast UI, play/pausa, S6.
+- S5.1 (LAB PIT + feedback cerrado headless) → cerrado en tip siguiente
+  [`v2.88.234`](../v2.88.234/README.md).
+- S5.2+: API+UI `mode=B`, `auto_adopt` PG, CPCV prod, decisionContrast UI,
+  play/pausa, S6.
 
 ## Refs
 

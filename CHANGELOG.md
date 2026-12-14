@@ -4,6 +4,17 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.234-beta] — **Sim Walk S5.1: Modo B LAB PIT + feedback cerrado**
+
+**Naturaleza:** cierra S5.1 (ADR-056): reselección semanal LAB point-in-time
+(`ScoreOnPitBarsReselector` / `apply_weekly_lab_rebind`) como camino nominal de
+`run_mode_b`; schedule stub queda legacy/tests. Feedback cerrado mid-walk:
+round-trip virtual → `REFUTED`/`OOS_SUPPORTED` → `apply_feedback_signal_sync`
+(cero PG). Lookup de bindings UPPER (hallazgo 4). API/`normalize`/UI siguen
+Mode A. Sin migración (head `074`). Workers OFF. Premisas §7.5.
+Incluye gate pre-S5.1: test de pesos Mode B (`queuedFills` escala).
+Bump `2.11.233-beta` → `2.11.234-beta`.
+
 ## [2.11.233-beta] — **Sim Walk S5.0: Modo B skeleton headless**
 
 **Naturaleza:** abre S5.0 (ADR-056): `run_mode_b` con honesty `walk-forward`,

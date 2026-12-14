@@ -1,16 +1,8 @@
-"""Simulador DÍA-D (Sim Walk) — S1/S1.1/S2/S2.1: bucle Modo A + métricas + contraste.
+"""Simulador DÍA-D (Sim Walk) — Modo A + Modo B (S5.1 LAB PIT + feedback cerrado).
 
-S0 ancla el reloj ``as_of=D``, el hash de entradas y la etiqueta de honestidad.
-S1 añade ``run_mode_a``: decisión en ``close(D)`` con datos ``<= D``, fills en
-``open(D+1)`` + slippage fijo, libro in-memory y ``daily_curve`` poblada.
-S1.1 cierra paridad: cupos ``buy_period_budget``, SELLs vía PositionManager,
-régimen PIT, reject cash fail-closed y honestidad de artefacto (schema v2).
-S2 adjunta métricas/benchmarks (y contraste C opcional) vía ``attach_s2``
-(schema v3); el bucle permanece delgado.
-S2.1 añade proveedor PIT de producción, métricas de reparto/vetos y
-``decisionContrast`` (schema v4).
-Pre-S3 (v5): ``signal_eval_stats`` + honestidad ``edge_basis=constant_binding``;
-S3 añade ``should_abort`` cooperativo para cancel de runs async.
+S0–S2.1 / S3–S4.2: ver ADR-056. S5.0 abrió ``run_mode_b`` (stub + feedback
+in-memory). S5.1: reselección LAB PIT semanal + feedback cerrado mid-walk
+(round-trip → ``apply_feedback_signal_sync``); API/UI siguen Mode A.
 
 Ver ADR-056. Distinto del walker observacional ADR-055 (``dia_d_walk``).
 """
@@ -140,6 +132,7 @@ class SimRunArtifact:
     contrast: tuple[Mapping[str, Any], ...] | None = None
     decision_contrast: Mapping[str, Any] | None = None
     signal_eval_stats: Mapping[str, Any] | None = None
+    feedback_actions: tuple[Mapping[str, Any], ...] | None = None
     aborted: bool = False
     notes: tuple[str, ...] = (
         "S1.1 Modo A: cupos + PositionManager SELL + régimen PIT + reject cash.",
@@ -233,6 +226,7 @@ class PendingFill:
     decision_price: float
     trade_plan: Mapping[str, Any] | None = None
     exit_reason_codes: tuple[str, ...] = ()
+    strategy_definition_id: str | None = None
 
 
 @runtime_checkable
@@ -661,6 +655,7 @@ def run_mode_a(
         before_day_signals=None,
         hash_extra=None,
         honesty_notes=None,
+        closed_loop_feedback=False,
     )
 
 
@@ -669,7 +664,9 @@ def run_mode_b(
     *,
     bars_by_symbol: Mapping[str, Sequence[Any]],
     signal_provider: Any,
-    rebind_schedule: Sequence[Any],
+    rebind_schedule: Sequence[Any] = (),
+    lab_candidates: Sequence[Any] | None = None,
+    lab_reselector: Any | None = None,
     account_id: str = "sim-walk",
     tunables: Any | None = None,
     regime: str | None = None,
@@ -681,16 +678,22 @@ def run_mode_b(
     should_abort: Callable[[], bool] | None = None,
     on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
     initial_feedback: Any | None = None,
+    closed_loop_feedback: bool = True,
 ) -> SimRunArtifact:
-    """Bucle headless Modo B (S5.0): walk-forward stub + feedback in-memory.
+    """Bucle headless Modo B (S5.1): LAB PIT semanal + feedback cerrado in-memory.
 
-    Rebind semanal vía schedule stub (``asOf <= D``); LAB real = S5.1+.
-    ``portfolioFeedback`` no null; cero writes durables. API/UI siguen Mode A.
+    Camino nominal: ``lab_candidates`` + reselección PIT en frontera ISO.
+    ``rebind_schedule`` queda legacy/tests (stub). API/UI siguen Mode A.
     """
     validate_sim_run_inputs(inputs)
     if inputs.mode != "B":
         raise ValueError("run_mode_b: only mode B is supported (Mode A → run_mode_a)")
 
+    from bolsa_application.dia_d_sim_lab_reselect import (  # noqa: PLC0415
+        ScoreOnPitBarsReselector,
+        apply_weekly_lab_rebind,
+        lab_candidates_digest,
+    )
     from bolsa_application.dia_d_sim_signal_provider import (  # noqa: PLC0415
         apply_weekly_rebind_stub,
         rebind_schedule_digest,
@@ -704,8 +707,9 @@ def run_mode_b(
             "run_mode_b requiere RebindingExecutableSimSignalProvider (método rebind)"
         )
 
+    candidates = tuple(lab_candidates or ())
     schedule = tuple(rebind_schedule or ())
-    digest = rebind_schedule_digest(schedule)
+    use_lab = len(candidates) > 0
     feedback_state = (
         initial_feedback.copy()
         if initial_feedback is not None and hasattr(initial_feedback, "copy")
@@ -713,12 +717,56 @@ def run_mode_b(
     )
     week_state: dict[str, str | None] = {"key": None}
 
-    def _before_day(day: str) -> None:
-        week_state["key"], _rebound = apply_weekly_rebind_stub(
-            signal_provider,
-            schedule,
-            day=day,
-            last_week_key=week_state["key"],
+    if use_lab:
+        reselector = lab_reselector or ScoreOnPitBarsReselector()
+        cand_digest = lab_candidates_digest(candidates)
+        reselector_id = str(
+            getattr(reselector, "reselector_id", None) or type(reselector).__name__
+        )
+        universe = tuple(inputs.universe)
+
+        def _before_day(day: str) -> None:
+            week_state["key"], _rebound = apply_weekly_lab_rebind(
+                signal_provider,
+                reselector,
+                candidates,
+                day=day,
+                last_week_key=week_state["key"],
+                bars_by_symbol=bars_by_symbol,
+                universe=universe,
+            )
+
+        hash_extra: dict[str, Any] = {
+            "labCandidatesDigest": cand_digest,
+            "reselectorId": reselector_id,
+        }
+        honesty_notes = (
+            "S5.1 Modo B: walk-forward honesty; rebind semanal LAB PIT "
+            f"(reselector={reselector_id}; no stub).",
+            f"labCandidatesDigest={cand_digest}",
+            "Week key avanza en frontera ISO aunque no haya elegible LAB.",
+            "portfolioFeedback in-memory cerrado (persist=False); cero writes PG.",
+            "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
+            EDGE_BASIS_NOTE,
+        )
+    else:
+        digest = rebind_schedule_digest(schedule)
+
+        def _before_day(day: str) -> None:
+            week_state["key"], _rebound = apply_weekly_rebind_stub(
+                signal_provider,
+                schedule,
+                day=day,
+                last_week_key=week_state["key"],
+            )
+
+        hash_extra = {"rebindDigest": digest}
+        honesty_notes = (
+            "S5.1 Modo B legacy stubSchedule (tests); preferir lab_candidates.",
+            f"rebindDigest={digest}",
+            "portfolioFeedback in-memory (persist=False); cero writes PG.",
+            "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
+            EDGE_BASIS_NOTE,
         )
 
     return _run_sim_walk_loop(
@@ -738,15 +786,9 @@ def run_mode_b(
         actor="sim-walk-mode-b",
         portfolio_feedback_state=feedback_state,
         before_day_signals=_before_day,
-        hash_extra={"rebindDigest": digest},
-        honesty_notes=(
-            "S5.0 Modo B skeleton: walk-forward honesty; rebind semanal STUB "
-            "(no LAB real; no mide aún calidad de selección).",
-            f"rebindDigest={digest}",
-            "portfolioFeedback in-memory (persist=False); cero writes PG.",
-            "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
-            EDGE_BASIS_NOTE,
-        ),
+        hash_extra=hash_extra,
+        honesty_notes=honesty_notes,
+        closed_loop_feedback=bool(closed_loop_feedback),
     )
 
 
@@ -770,6 +812,7 @@ def _run_sim_walk_loop(
     before_day_signals: Callable[[str], None] | None,
     hash_extra: Mapping[str, Any] | None,
     honesty_notes: tuple[str, ...] | None,
+    closed_loop_feedback: bool = False,
 ) -> SimRunArtifact:
 
     from bolsa_analytics.cognitive.position_state import (  # noqa: PLC0415
@@ -784,6 +827,11 @@ def _run_sim_walk_loop(
         plan_v2_tick,
         position_manager_package,
         position_manager_stop_update,
+    )
+    from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
+        FeedbackAuditLog,
+        apply_feedback_signal_sync,
+        dia_d_verdict_to_signal,
     )
     from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
         policy_from_dict,
@@ -810,6 +858,10 @@ def _run_sim_walk_loop(
     )
     policy = policy_from_dict(account_id, dict(normalized.policy))
     caps_on = period_caps_active(policy)
+    feedback_audit = FeedbackAuditLog()
+    feedback_action_rows: list[dict[str, Any]] = []
+    #: Lotes BUY abiertos para feedback cerrado (FIFO, sid por lote).
+    feedback_lots: dict[str, list[dict[str, Any]]] = {}
 
     full_calendar = _collect_trading_days(
         bars_by_symbol,
@@ -899,6 +951,14 @@ def _run_sim_walk_loop(
                 )
                 if born is not None:
                     positions_state[order.symbol] = born
+                if closed_loop_feedback and portfolio_feedback_state is not None:
+                    feedback_lots.setdefault(order.symbol, []).append(
+                        {
+                            "quantity": float(order.quantity),
+                            "entryPrice": float(fill_px),
+                            "strategyDefinitionId": order.strategy_definition_id,
+                        }
+                    )
             else:
                 book.apply_sell(order.symbol, order.quantity, fill_px)
                 pos = positions_state.get(order.symbol)
@@ -923,6 +983,19 @@ def _run_sim_walk_loop(
                         positions_state.pop(order.symbol, None)
                     else:
                         positions_state[order.symbol] = reduced
+                if closed_loop_feedback and portfolio_feedback_state is not None:
+                    _apply_closed_loop_on_sell(
+                        symbol=order.symbol,
+                        quantity=float(order.quantity),
+                        exit_price=float(fill_px),
+                        lots=feedback_lots,
+                        policy=policy,
+                        state=portfolio_feedback_state,
+                        audit=feedback_audit,
+                        action_rows=feedback_action_rows,
+                        apply_sync=apply_feedback_signal_sync,
+                        verdict_to_signal=dia_d_verdict_to_signal,
+                    )
             fills_today.append(
                 {
                     "symbol": order.symbol,
@@ -1069,6 +1142,14 @@ def _run_sim_walk_loop(
         approved_symbols: list[str] = []
         veto_codes: list[str] = []
         queued: list[dict[str, Any]] = []
+        sid_by_symbol: dict[str, str | None] = {}
+        for sig in signals:
+            sym = str(getattr(sig, "instrument_id", "") or "").strip()
+            if not sym:
+                continue
+            sid_by_symbol[sym] = (
+                str(getattr(sig, "strategy_definition_id", None) or "").strip() or None
+            )
         for decision in getattr(plan, "decisions", ()) or ():
             if not getattr(decision, "approved", False):
                 for code in getattr(decision, "reason_codes", ()) or ():
@@ -1102,6 +1183,7 @@ def _run_sim_walk_loop(
                     decision_day=day,
                     decision_price=decision_price,
                     trade_plan=_trade_plan_dict(decision),
+                    strategy_definition_id=sid_by_symbol.get(symbol),
                 )
             )
             queued.append(
@@ -1161,6 +1243,11 @@ def _run_sim_walk_loop(
         )
     if aborted:
         artifact_notes = (*artifact_notes, "Run abortado cooperativamente (should_abort).")
+    if feedback_action_rows:
+        artifact_notes = (
+            *artifact_notes,
+            f"closedLoopFeedbackActions={len(feedback_action_rows)}",
+        )
     feedback_snapshot: Mapping[str, Any] | None = None
     if portfolio_feedback_state is not None and hasattr(
         portfolio_feedback_state, "to_snapshot"
@@ -1177,6 +1264,7 @@ def _run_sim_walk_loop(
         used_trading_days=len(curve),
         portfolio_feedback=feedback_snapshot,
         signal_eval_stats=_signal_eval_stats_from_provider(signal_provider),
+        feedback_actions=tuple(feedback_action_rows) if feedback_action_rows else None,
         aborted=aborted,
         notes=artifact_notes,
     )
@@ -1190,6 +1278,62 @@ def _run_sim_walk_loop(
         compute_contrast=compute_contrast,
         sector_by_symbol=sector_by_symbol,
     )
+
+
+def _apply_closed_loop_on_sell(
+    *,
+    symbol: str,
+    quantity: float,
+    exit_price: float,
+    lots: dict[str, list[dict[str, Any]]],
+    policy: Any,
+    state: Any,
+    audit: Any,
+    action_rows: list[dict[str, Any]],
+    apply_sync: Callable[..., Any],
+    verdict_to_signal: Callable[..., Any],
+) -> None:
+    """Cierra lotes FIFO y aplica reweight in-memory (REFUTED / OOS_SUPPORTED)."""
+    remaining = float(quantity)
+    open_lots = lots.get(symbol) or []
+    while remaining > 1e-12 and open_lots:
+        lot = open_lots[0]
+        take = min(remaining, float(lot["quantity"]))
+        entry_px = float(lot["entryPrice"])
+        pnl_pct = ((exit_price / entry_px) - 1.0) * 100.0 if entry_px > 0 else 0.0
+        if pnl_pct < 0:
+            verdict = "REFUTED"
+        elif pnl_pct > 0:
+            verdict = "OOS_SUPPORTED"
+        else:
+            verdict = None
+        sid = lot.get("strategyDefinitionId")
+        if verdict is not None:
+            signal = verdict_to_signal(
+                verdict=verdict,
+                instrument_id=symbol,
+                evidence_count=3,
+                detail=f"sim_walk_round_trip pnlPct={pnl_pct:.4f}",
+                strategy_definition_id=str(sid) if sid else None,
+            )
+            if signal is not None:
+                actions = apply_sync(
+                    policy=policy,
+                    signal=signal,
+                    state=state,
+                    audit=audit,
+                )
+                for action in actions:
+                    if hasattr(action, "to_dict"):
+                        action_rows.append(dict(action.to_dict()))
+                    else:
+                        action_rows.append({"kind": str(getattr(action, "kind", ""))})
+        lot["quantity"] = float(lot["quantity"]) - take
+        remaining -= take
+        if float(lot["quantity"]) <= 1e-12:
+            open_lots.pop(0)
+    if not open_lots:
+        lots.pop(symbol, None)
 
 
 # Re-export S2/S2.1 API (definición en ``dia_d_sim_walk_metrics``; import al final evita ciclo).

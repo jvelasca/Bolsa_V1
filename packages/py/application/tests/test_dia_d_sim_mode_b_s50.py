@@ -210,6 +210,76 @@ def test_run_mode_b_honesty_and_feedback_freeze() -> None:
     assert frozen_buys == 0, "buy_freeze in-memory debe bloquear approvedBuys"
 
 
+def _first_queued_buy_qty(artifact: Any) -> float:
+    for row in artifact.daily_curve:
+        for fill in row.get("queuedFills") or []:
+            if str(fill.get("side") or "").upper() != "BUY":
+                continue
+            if str(fill.get("status") or "") != "queued_open_d1":
+                continue
+            qty = float(fill.get("quantity") or 0.0)
+            if qty > 0:
+                return qty
+    return 0.0
+
+
+def test_run_mode_b_feedback_weights_scale_queued_qty() -> None:
+    """Hallazgo 2: pesos in-memory cambian sizing vía plan_v2_tick en el walk."""
+    days = [f"2026-01-{d:02d}" for d in range(5, 10)]
+    bars = {"SIM": [_bar(d) for d in days]}
+    # Riesgo/op moderado + techo € holgado: el multiplicador de feedback es visible.
+    inputs = make_sim_run_inputs(
+        policy=_policy(maxRiskPerTradePct=1.0),
+        mode="B",
+        t0="2026-01-05",
+        t1="2026-01-09",
+        universe=["SIM"],
+        seed=11,
+    )
+    sid = "st-sim"  # strategy_definition_id de _AlwaysBuyProvider
+
+    control = run_mode_b(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_AlwaysBuyProvider(),
+        rebind_schedule=(),
+        initial_feedback=PortfolioFeedbackState(),
+        build_snapshot=_snap,
+        regime="BULL_TREND",
+    )
+    down = run_mode_b(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_AlwaysBuyProvider(),
+        rebind_schedule=(),
+        initial_feedback=PortfolioFeedbackState(weights={sid: 0.5}),
+        build_snapshot=_snap,
+        regime="BULL_TREND",
+    )
+    up = run_mode_b(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_AlwaysBuyProvider(),
+        rebind_schedule=(),
+        initial_feedback=PortfolioFeedbackState(weights={sid: 1.5}),
+        build_snapshot=_snap,
+        regime="BULL_TREND",
+    )
+
+    qty_control = _first_queued_buy_qty(control)
+    qty_down = _first_queued_buy_qty(down)
+    qty_up = _first_queued_buy_qty(up)
+    assert qty_control > 0
+    assert qty_down > 0
+    assert qty_up > 0
+    assert qty_down < qty_control * 0.75
+    assert qty_up > qty_control * 1.25
+    assert down.portfolio_feedback is not None
+    assert down.portfolio_feedback["weights"].get(sid) == 0.5
+    assert up.portfolio_feedback is not None
+    assert up.portfolio_feedback["weights"].get(sid) == 1.5
+
+
 class _RebindAwareBuyProvider:
     """BUY hermético que refleja el binding activo tras rebind stub."""
 

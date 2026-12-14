@@ -5,9 +5,10 @@ cada símbolo con el mismo camino de producción (``evaluate_strategy_last_bar``
 contexto OHLCV + warmup). Las definiciones no se reseleccionan en el run
 (hindsight de selección = Mode A).
 
-``RebindingExecutableSimSignalProvider`` (S5.0) mantiene un mapa mutable de
-bindings y acepta ``rebind`` en frontera de semana ISO (schedule stub; LAB real
-= S5.1+). Fail-closed: entradas de schedule con ``asOf > D`` no aplican.
+``RebindingExecutableSimSignalProvider`` (S5.0/S5.1) mantiene un mapa mutable
+de bindings y acepta ``rebind`` en frontera de semana ISO. Camino nominal S5.1
+= LAB PIT (``dia_d_sim_lab_reselect``); schedule stub queda legacy/tests.
+Fail-closed: entradas de schedule con ``asOf > D`` no aplican.
 
 Fail-closed: sin executable / warmup insuficiente / error → no emite BUY.
 Los motivos se acumulan en ``eval_stats`` (artefacto ``signal_eval_stats``).
@@ -283,18 +284,24 @@ def _signals_for_day_from_bindings(
     eval_stats.begin_day(day_key)
     for symbol in universe:
         eval_stats.record_considered()
-        binding = bindings.get(str(symbol))
+        sym = str(symbol or "").strip()
+        sym_key = sym.upper()
+        binding = bindings.get(sym) or bindings.get(sym_key)
         if binding is None:
-            eval_stats.record_skip(str(symbol), "no_binding")
+            eval_stats.record_skip(sym or str(symbol), "no_binding")
             continue
-        bars = list(bars_by_symbol.get(symbol, ()) or ())
+        bars = list(
+            bars_by_symbol.get(sym, ())
+            or bars_by_symbol.get(sym_key, ())
+            or ()
+        )
         if not bars:
-            eval_stats.record_skip(str(symbol), "no_bars")
+            eval_stats.record_skip(sym or str(symbol), "no_bars")
             continue
         kind, reason = _evaluate_entry_kind(
             dict(binding.executable),
             bars,
-            str(symbol),
+            sym_key or sym,
         )
         if kind != "entry_long":
             if reason:

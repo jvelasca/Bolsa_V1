@@ -117,7 +117,7 @@ def normalize_sim_run_payload(
     mode = str(data.get("mode") or "A").strip().upper() or "A"
     if mode != "A":
         raise ValueError(
-            "solo mode=A está soportado en API/UI (Modo B headless = S5.0; producto = S5.1+)"
+            "solo mode=A está soportado en API/UI (Modo B headless = S5.1; producto = S5.2+)"
         )
     t0 = str(data.get("t0") or data.get("T0") or "").strip()[:10]
     t1 = str(data.get("t1") or data.get("T1") or "").strip()[:10]
