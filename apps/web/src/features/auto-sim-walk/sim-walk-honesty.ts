@@ -12,10 +12,10 @@ export const SIM_WALK_HONESTY_BODY =
 export const SIM_WALK_HONESTY_TITLE_B = "Modo B = walk-forward" as const;
 
 export const SIM_WALK_HONESTY_BODY_B =
-  "Política y estrategias se reseleccionan semanalmente con datos ≤ D. El score LAB es trial_score in-sample PIT: no mide calidad de selección CPCV/OOS." as const;
+  "Política y un pool top-K de research_trials se reseleccionan semanalmente con datos ≤ D (competencia entre candidatos cuando N>1). El score LAB es trial_score in-sample PIT: no mide calidad de selección CPCV/OOS. Si el pool queda en N=1, es solo filtro de elegibilidad." as const;
 
 export const SIM_WALK_MODE_B_SCORE_NOTE =
-  "Modo B: el score LAB (trial_score PIT in-sample) no es calidad de selección CPCV/OOS." as const;
+  "Modo B: pool LAB top-K (research_trials) + score trial_score PIT in-sample ≠ CPCV/OOS. Con N=1 no hay competencia entre estrategias." as const;
 
 export const SIM_WALK_VIRTUAL_MONEY =
   "Dinero virtual: no utiliza dinero real ni envía órdenes al broker." as const;

@@ -12,6 +12,15 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any, Literal, Protocol
 
+from bolsa_application.dia_d_sim_lab_pool import (
+    DEFAULT_LAB_POOL_TOP_K,
+    HARD_MAX_LAB_POOL_TOP_K,
+    LAB_POOL_SOURCE_CLIENT,
+    LAB_POOL_SOURCE_EXECUTABLES_FALLBACK,
+    clamp_lab_pool_top_k,
+    max_lab_pool_cardinality_per_symbol,
+    parse_lab_candidates_payload,
+)
 from bolsa_application.dia_d_sim_lab_reselect import SimLabCandidate
 from bolsa_application.dia_d_sim_signal_provider import (
     FrozenExecutableBinding,
@@ -46,6 +55,7 @@ __all__ = [
     "execute_sim_walk_pack",
     "normalize_sim_run_payload",
     "policy_knobs_from_active",
+    "resolve_mode_b_lab_pool",
     "sanitize_policy_knobs",
 ]
 
@@ -213,7 +223,15 @@ def normalize_sim_run_payload(
     if saved_id:
         out["savedPolicyId"] = saved_id
     if isinstance(policy, Mapping):
-        out["policy"] = sanitize_policy_knobs(policy)
+        knobs = sanitize_policy_knobs(policy)
+        if knobs:
+            # Fail-closed: tipos/rangos vía policy_from_dict (cuenta placeholder).
+            from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
+                policy_from_dict,
+            )
+
+            policy_from_dict("__sim_run_validate__", knobs)
+        out["policy"] = knobs
     universe_set = {str(s).strip().upper() for s in universe}
     executables = data.get("executables") or data.get("executablesBySymbol")
     if isinstance(executables, Mapping) and executables:
@@ -280,6 +298,36 @@ def normalize_sim_run_payload(
     fills = data.get("fills") or data.get("realFills")
     if isinstance(fills, Sequence) and not isinstance(fills, (str, bytes)):
         out["fills"] = [dict(row) for row in fills if isinstance(row, Mapping)]
+
+    top_k_raw = data.get("labPoolTopK")
+    if top_k_raw is None:
+        top_k_raw = data.get("lab_pool_top_k")
+    if top_k_raw is not None:
+        out["labPoolTopK"] = clamp_lab_pool_top_k(
+            top_k_raw, default=DEFAULT_LAB_POOL_TOP_K
+        )
+    elif mode == "B":
+        out["labPoolTopK"] = DEFAULT_LAB_POOL_TOP_K
+
+    lab_raw = data.get("labCandidates")
+    if lab_raw is None:
+        lab_raw = data.get("lab_candidates")
+    if isinstance(lab_raw, Sequence) and not isinstance(lab_raw, (str, bytes)):
+        parsed = parse_lab_candidates_payload(lab_raw, universe=universe)
+        if parsed:
+            # Cap total rows: HARD_MAX × universe size (fail-closed truncate).
+            max_rows = HARD_MAX_LAB_POOL_TOP_K * max(1, len(universe))
+            kept = parsed[:max_rows]
+            from bolsa_application.dia_d_sim_lab_pool import (  # noqa: PLC0415
+                lab_candidates_to_payload,
+            )
+
+            out["labCandidates"] = lab_candidates_to_payload(kept)
+            out["labPoolSource"] = str(
+                data.get("labPoolSource") or LAB_POOL_SOURCE_CLIENT
+            ).strip() or LAB_POOL_SOURCE_CLIENT
+    elif data.get("labPoolSource"):
+        out["labPoolSource"] = str(data.get("labPoolSource")).strip()
     return out
 
 
@@ -359,11 +407,41 @@ def _bindings_from_executables(
 def _lab_pool_from_executables(
     executables: Mapping[str, Any],
 ) -> tuple[SimLabCandidate, ...]:
-    """Pool Mode B: un candidato por símbolo a partir de executables (score=None)."""
+    """Último fallback Mode B: un candidato por símbolo (score=None; sin competencia)."""
     pool: list[SimLabCandidate] = []
     for symbol, binding in _bindings_from_executables(executables).items():
         pool.append(SimLabCandidate(symbol=symbol, binding=binding, score=None))
     return tuple(pool)
+
+
+def resolve_mode_b_lab_pool(
+    pack: Mapping[str, Any],
+    *,
+    executables: Mapping[str, Any],
+    universe: Sequence[str],
+) -> tuple[tuple[SimLabCandidate, ...], str, int]:
+    """Resuelve pool Mode B: client/prebuilt multi → fallback executables N=1.
+
+    Returns ``(candidates, lab_pool_source, top_k)``.
+    """
+    top_k = clamp_lab_pool_top_k(
+        pack.get("labPoolTopK"), default=DEFAULT_LAB_POOL_TOP_K
+    )
+    parsed = parse_lab_candidates_payload(
+        pack.get("labCandidates"), universe=universe
+    )
+    if parsed and max_lab_pool_cardinality_per_symbol(parsed) > 1:
+        source = str(pack.get("labPoolSource") or LAB_POOL_SOURCE_CLIENT).strip()
+        return parsed, source or LAB_POOL_SOURCE_CLIENT, top_k
+    if parsed:
+        source = str(pack.get("labPoolSource") or LAB_POOL_SOURCE_CLIENT).strip()
+        return parsed, source or LAB_POOL_SOURCE_CLIENT, top_k
+    # LAST FALLBACK — singleton / eligibility-only.
+    return (
+        _lab_pool_from_executables(executables),
+        LAB_POOL_SOURCE_EXECUTABLES_FALLBACK,
+        top_k,
+    )
 
 
 def execute_sim_walk_pack(
@@ -426,13 +504,21 @@ def execute_sim_walk_pack(
     fills = payload.get("fills") if isinstance(payload.get("fills"), list) else None
     compute_contrast = bool(payload.get("computeContrast"))
     if mode == "B":
+        lab_pool, lab_source, lab_top_k = resolve_mode_b_lab_pool(
+            payload,
+            executables=executables,
+            universe=tuple(payload["universe"]),
+        )
+        # Seed bindings 1/symbol; first weekly rebind overwrites from the pool.
         provider_b = RebindingExecutableSimSignalProvider(bindings=dict(bindings))
         artifact = run_mode_b(
             inputs,
             bars_by_symbol=bars_by_symbol,
             signal_provider=provider_b,
-            lab_candidates=_lab_pool_from_executables(executables),
+            lab_candidates=lab_pool,
             rescore_on_rebind=True,
+            lab_pool_source=lab_source,
+            lab_pool_top_k=lab_top_k,
             account_id=account_id,
             real_fills=fills,
             compute_contrast=compute_contrast,

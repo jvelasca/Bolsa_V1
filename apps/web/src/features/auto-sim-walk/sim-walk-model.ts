@@ -22,7 +22,7 @@ export const SIM_WALK_LIST_POLL_MS = 2500;
 export const SIM_WALK_DETAIL_POLL_MS = 2000;
 
 export const SIM_WALK_POLL_PAUSED_QUEUED =
-  "Se ha dejado de refrescar: el run sigue en cola (motor apagado o sin avance). Recarga la página si lo enciendes." as const;
+  "Se ha dejado de refrescar: el run sigue en cola (motor apagado o sin avance). Pulsa Reanudar para volver a consultar." as const;
 
 export type SimWalkDailyRow = {
   day: string;

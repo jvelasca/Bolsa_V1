@@ -4,6 +4,19 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.243-beta] — **Mode B pool top-K + cert hardening**
+
+**Naturaleza:** cierra el hallazgo Alta de honestidad Mode B del PASS
+`v2.88.242-beta` y las obs. 2–7 accionables. Pool real desde
+`research_trials` top-K (default 5 / max 10) vía worker +
+`dia_d_sim_lab_pool`; fallback N=1 etiquetado como eligibility filter.
+Score semanal sigue siendo `trial_score` PIT ≠ CPCV/OOS. Hardening:
+cap/dedupe `scoreFailures`, `policy_from_dict` en POST, stop worker si
+fencing falla, `expected_attempt` obligatorio, resume poll UI, vitest
+S6 promote `armed=false`, checklist pre-tag con `pnpm typecheck`.
+CPCV/TradingCost/Sharpe-caps = deuda. Worker OFF. Sin migración
+(head `074`). Bump `2.11.242-beta` → `2.11.243-beta`.
+
 ## [2.11.242-beta] — **CI corrector: tsc SimWalkCompare modeLabel**
 
 **Naturaleza:** cierra el `frontend`/typecheck rojo de `v2.88.241-beta`

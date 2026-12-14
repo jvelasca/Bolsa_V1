@@ -90,6 +90,7 @@ async def _resolve_pack(
 
     if isinstance(pack.get("barsBySymbol"), dict) and pack["barsBySymbol"]:
         pack["barsSource"] = BARS_SOURCE_CLIENT
+        await _maybe_attach_mode_b_lab_pool(pack, session)
         return pack
 
     from bolsa_infrastructure.database.models.tables import (  # noqa: PLC0415
@@ -163,7 +164,96 @@ async def _resolve_pack(
         for iid, sector in sector_rows
         if sector is not None and str(sector).strip()
     }
+    await _maybe_attach_mode_b_lab_pool(pack, session)
     return pack
+
+
+def _pack_has_multi_lab_candidates(pack: dict[str, Any]) -> bool:
+    from bolsa_application.dia_d_sim_lab_pool import (  # noqa: PLC0415
+        max_lab_pool_cardinality_per_symbol,
+        parse_lab_candidates_payload,
+    )
+
+    parsed = parse_lab_candidates_payload(
+        pack.get("labCandidates"),
+        universe=pack.get("universe") or (),
+    )
+    return max_lab_pool_cardinality_per_symbol(parsed) > 1
+
+
+async def _maybe_attach_mode_b_lab_pool(
+    pack: dict[str, Any],
+    session: AsyncSession,
+) -> None:
+    """Mode B: resuelve top-K research_trials server-side si el pack no trae multi-pool."""
+    mode = str(pack.get("mode") or "A").strip().upper()
+    if mode != "B":
+        return
+    if _pack_has_multi_lab_candidates(pack):
+        return
+
+    from bolsa_application.dia_d_sim_lab_pool import (  # noqa: PLC0415
+        DEFAULT_LAB_POOL_TOP_K,
+        LAB_POOL_SOURCE_RESEARCH_TRIALS,
+        build_sim_lab_pool_from_research_trials,
+        clamp_lab_pool_top_k,
+        lab_candidates_to_payload,
+    )
+    from bolsa_infrastructure.database.repositories.research_trial_repository import (  # noqa: PLC0415
+        SqlAlchemyResearchTrialRepository,
+    )
+
+    universe = [
+        str(s).strip().upper() for s in (pack.get("universe") or []) if str(s).strip()
+    ]
+    if not universe:
+        return
+    as_of = str(pack.get("t0") or "")[:10]
+    if not as_of:
+        return
+    top_k = clamp_lab_pool_top_k(
+        pack.get("labPoolTopK"), default=DEFAULT_LAB_POOL_TOP_K
+    )
+    repo = SqlAlchemyResearchTrialRepository(session)
+    date_to_iso = f"{as_of}T23:59:59+00:00"
+    fetch_limit = min(30, max(top_k * 3, top_k))
+    # Prefetch async (application builder is sync + DI callable).
+    listed: dict[str, list[Any]] = {}
+    for sym in universe:
+        trials, _total = await repo.list_trials(
+            instrument_id=sym,
+            date_to=date_to_iso,
+            sort="created_at",
+            sort_dir="desc",
+            limit=fetch_limit,
+            offset=0,
+        )
+        listed[sym] = list(trials)
+
+    def list_trials_for_symbol(
+        instrument_id: str, *, date_to: str, limit: int
+    ) -> list[Any]:
+        del date_to, limit
+        return list(listed.get(str(instrument_id).strip().upper()) or ())
+
+    built = build_sim_lab_pool_from_research_trials(
+        universe,
+        list_trials_for_symbol=list_trials_for_symbol,
+        date_to=as_of,
+        top_k=top_k,
+    )
+    if not built.candidates:
+        return
+    pack["labCandidates"] = lab_candidates_to_payload(built.candidates)
+    pack["labPoolSource"] = LAB_POOL_SOURCE_RESEARCH_TRIALS
+    pack["labPoolTopK"] = built.top_k
+    logger.info(
+        "dia_d_sim_run Mode B lab pool attached symbols=%s candidates=%s topK=%s skipped=%s",
+        len(universe),
+        len(built.candidates),
+        built.top_k,
+        built.skipped,
+    )
 
 
 async def run_dia_d_sim_run(
@@ -189,7 +279,7 @@ async def run_dia_d_sim_run(
                         except queue.Empty:
                             break
                         drained = True
-                        await repo.set_progress(
+                        applied = await repo.set_progress(
                             run.id,
                             {
                                 **item,
@@ -197,12 +287,21 @@ async def run_dia_d_sim_run(
                             },
                             expected_attempt=run.attempt,
                         )
+                        if not applied:
+                            # Lease stale / attempt fence: stop work.
+                            cancel_event.set()
+                            await session.commit()
+                            return
                     now_m = time.monotonic()
                     need_hb = (now_m - last_hb) >= hb_interval
                     if need_hb and not drained:
-                        await repo.touch_heartbeat(
+                        hb_ok = await repo.touch_heartbeat(
                             run.id, expected_attempt=run.attempt
                         )
+                        if not hb_ok:
+                            cancel_event.set()
+                            await session.commit()
+                            return
                     if drained or cancel_event.is_set() or need_hb:
                         await session.commit()
                         if need_hb:
@@ -245,11 +344,14 @@ async def run_dia_d_sim_run(
                     item = progress_q.get_nowait()
                 except queue.Empty:
                     break
-                await repo.set_progress(
+                applied = await repo.set_progress(
                     run.id,
                     {**item, "cancelRequested": cancel_event.is_set()},
                     expected_attempt=run.attempt,
                 )
+                if not applied:
+                    cancel_event.set()
+                    break
             await session.commit()
         return result
     finally:

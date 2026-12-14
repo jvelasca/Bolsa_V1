@@ -210,6 +210,18 @@ def test_normalize_sanitizes_client_policy() -> None:
     assert out["policy"] == {"enabled": True, "riskBudgetPct": 5.0}
 
 
+def test_normalize_rejects_invalid_policy_knobs() -> None:
+    with pytest.raises(ValueError, match="invalid portfolio auto policy"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "universe": ["AAA"],
+                "policy": {"buyNotionalMax": -1},
+            }
+        )
+
+
 def test_policy_knobs_from_active_strips_meta() -> None:
     from bolsa_application.dia_d_sim_runs import policy_knobs_from_active
     from bolsa_application.portfolio_auto_policy import PortfolioAutoPolicy

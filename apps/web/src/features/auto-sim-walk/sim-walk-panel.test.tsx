@@ -308,6 +308,39 @@ describe("SimWalkPanel", () => {
     expect(body?.policy).toBeUndefined();
   });
 
+  it("poll pausado muestra Reanudar y al pulsar vuelve a consultar", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    state.runs = [
+      {
+        id: "run-q",
+        accountId: "acc-1",
+        status: "queued",
+        payload: {},
+        progress: { usedTradingDays: 0, requestedTradingDays: 12 },
+        result: {},
+        attempt: 0,
+      },
+    ];
+    renderPanel("/auto/sistema?tab=sim-walk&run=run-q");
+    await waitFor(() => {
+      expect(screen.getByTestId("sim-walk-worker-off")).toBeTruthy();
+    });
+    // Cap de poll en cola = 5 min.
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000 + 20_000);
+    await waitFor(() => {
+      expect(screen.getByTestId("sim-walk-poll-resume")).toBeTruthy();
+    });
+    const listCallsBefore = vi.mocked(api.listDiaDSimRuns).mock.calls.length;
+    fireEvent.click(screen.getByTestId("sim-walk-poll-resume"));
+    await waitFor(() => {
+      expect(vi.mocked(api.listDiaDSimRuns).mock.calls.length).toBeGreaterThan(
+        listCallsBefore,
+      );
+    });
+    expect(screen.queryByTestId("sim-walk-poll-resume")).toBeNull();
+    vi.useRealTimers();
+  });
+
   it("cancel fallido muestra error y el botón se deshabilita en pending", async () => {
     state.runs = [
       {

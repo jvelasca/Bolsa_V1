@@ -717,3 +717,27 @@ def test_normalize_accepts_mode_b_s52() -> None:
         }
     )
     assert out["mode"] == "B"
+    assert out["labPoolTopK"] == 5
+
+
+def test_normalize_lab_pool_top_k_bounds() -> None:
+    out = normalize_sim_run_payload(
+        {
+            "mode": "B",
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "universe": ["AAA"],
+            "labPoolTopK": 3,
+        }
+    )
+    assert out["labPoolTopK"] == 3
+    hi = normalize_sim_run_payload(
+        {
+            "mode": "B",
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "universe": ["AAA"],
+            "labPoolTopK": 50,
+        }
+    )
+    assert hi["labPoolTopK"] == 10

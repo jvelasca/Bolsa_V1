@@ -2,7 +2,8 @@
 
 - **Estado:** Accepted (S0…S4.2 + S5.0 + S5.1 + **S5.2** Mode B producto + **S6** compare/promote)
 - **Fecha:** 2026-12-14
-- **Sellos:** `2.11.242-beta` / evidence `v2.88.242` (corrector tsc SimWalkCompare; `.241` ROJO citado);
+- **Sellos:** `2.11.243-beta` / evidence `v2.88.243` (Mode B pool research_trials top-K + cert hardening obs 2–7);
+  `2.11.242-beta` / evidence `v2.88.242` (corrector tsc SimWalkCompare; `.241` ROJO citado);
   `2.11.241-beta` / evidence `v2.88.241` (cierre ADR-056: S5.2+S6+deuda fencing/policy);
   `2.11.240-beta` / evidence `v2.88.240` (S5.1 productor score PIT headless);
   `2.11.239-beta` / evidence `v2.88.239` (S5.1 evidencia por veredicto + skip sid vacío);
@@ -45,9 +46,12 @@ point-in-time, un libro virtual y contraste con la realidad C.
 2. **Modos y honestidad:**
    - **Modo A** (`hindsight`): política y conjunto de estrategias congelados.
      Sirve para estresar cupos/pesos/vetos; no mide calidad de selección.
-   - **Modo B** (`walk-forward`, fase S5): reselección LAB con datos `≤ D`
-     (frecuencia semanal). Único modo que mide el proceso AUTO sin sesgo de
-     selección.
+   - **Modo B** (`walk-forward`, fase S5): reselección LAB semanal con datos
+     `≤ D` sobre un **pool top-K de `research_trials`** por símbolo (pack /
+     worker). El score semanal es `trial_score` PIT in-sample
+     (`score_sim_lab_candidates_on_pit_bars`) — **≠ CPCV/OOS**. Con N=1
+     (fallback executables) es solo filtro de elegibilidad, no competencia
+     entre estrategias.
 
 3. **Reloj point-in-time (S0):**
    - Decisión en `close(D)`; señales, indicadores, cupos y universo con datos
@@ -111,6 +115,7 @@ point-in-time, un libro virtual y contraste con la realidad C.
 | S5.0 | Modo B skeleton headless (rebind stub + feedback in-memory) | `2.11.233` / evidence `v2.88.233` |
 | S5.1 | Modo B LAB PIT semanal + feedback cerrado mid-walk (headless) | `2.11.234` / evidence `v2.88.234` |
 | S5.2 | API/UI `mode=B` + banner walk-forward + pack PIT | Cerrado `2.11.241` / evidence `v2.88.241` |
+| S5.2+ | Pool Mode B multi-candidato (`research_trials` top-K) | Workstream A (post-`.242`) |
 | S6 | Comparar políticas + promote con confirmación explícita de enable | Cerrado `2.11.241` / evidence `v2.88.241` |
 
 ## Consecuencias
@@ -142,7 +147,10 @@ point-in-time, un libro virtual y contraste con la realidad C.
   `build_sim_lab_candidates_scored_on_pit_bars` (`dia_d_sim_lab_score`) —
   `trial_score` single-window sobre barras PIT (`clamp_bars_as_of` +
   `_simulate_rules_strategy`/`REFERENCE_COSTS`); callers pasan el pool
-  scored a `run_mode_b` (no auto-fill si `lab_candidates` vacío). Feedback
+  scored a `run_mode_b` (no auto-fill si `lab_candidates` vacío). Producto
+  Mode B: el worker/pack construye pool top-K desde `research_trials`
+  (`dia_d_sim_lab_pool`; `labPoolTopK` 1–10, default 5); fallback
+  executables N=1 queda marcado en honesty como singleton. Feedback
   cerrado acumula evidencia walk-local por `strategy_definition_id`
   (umbral `_MIN_EVIDENCE=3`; un trip no reweight; tras `reweight_*` se
   resetea el contador de ese veredicto, no el opuesto). Sid vacío → fila

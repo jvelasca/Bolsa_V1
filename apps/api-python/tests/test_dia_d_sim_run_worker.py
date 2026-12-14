@@ -35,10 +35,12 @@ class _FakeRunRepo:
     run: DiaDSimRun | None = None
     exhausted_kwargs: dict[str, Any] | None = None
     claim_kwargs: dict[str, Any] | None = None
-    completed: tuple[str, dict[str, Any], str | None, int | None] | None = None
-    cancelled: tuple[str, dict[str, Any] | None, int | None] | None = None
-    failed: tuple[str, str, int | None] | None = None
+    completed: tuple[str, dict[str, Any], str | None, int] | None = None
+    cancelled: tuple[str, dict[str, Any] | None, int] | None = None
+    failed: tuple[str, str, int] | None = None
     fail_attempt_mismatch = False
+    progress_fence_false = False
+    heartbeat_fence_false = False
     heartbeats: list[tuple[str, int]] = []
     progress_calls: list[tuple[str, dict[str, Any], int]] = []
     cancel_requested = False
@@ -69,8 +71,8 @@ class _FakeRunRepo:
         run_id: str,
         result: dict[str, Any],
         *,
+        expected_attempt: int,
         input_hash: str | None = None,
-        expected_attempt: int | None = None,
     ) -> bool:
         type(self).completed = (run_id, result, input_hash, expected_attempt)
         return True
@@ -79,8 +81,8 @@ class _FakeRunRepo:
         self,
         run_id: str,
         *,
+        expected_attempt: int,
         result: dict[str, Any] | None = None,
-        expected_attempt: int | None = None,
     ) -> bool:
         type(self).cancelled = (run_id, result, expected_attempt)
         return True
@@ -90,7 +92,7 @@ class _FakeRunRepo:
         run_id: str,
         error: str,
         *,
-        expected_attempt: int | None = None,
+        expected_attempt: int,
     ) -> bool:
         if type(self).fail_attempt_mismatch:
             return False
@@ -108,11 +110,11 @@ class _FakeRunRepo:
         expected_attempt: int,
     ) -> bool:
         type(self).progress_calls.append((run_id, dict(progress), expected_attempt))
-        return True
+        return not type(self).progress_fence_false
 
     async def touch_heartbeat(self, run_id: str, *, expected_attempt: int) -> bool:
         type(self).heartbeats.append((run_id, expected_attempt))
-        return True
+        return not type(self).heartbeat_fence_false
 
 
 def _run() -> DiaDSimRun:
@@ -165,6 +167,8 @@ def _reset_fake_repo() -> None:
     _FakeRunRepo.progress_calls = []
     _FakeRunRepo.cancel_requested = False
     _FakeRunRepo.fail_attempt_mismatch = False
+    _FakeRunRepo.progress_fence_false = False
+    _FakeRunRepo.heartbeat_fence_false = False
 
 
 def test_lease_heartbeat_interval_clamped() -> None:
@@ -471,3 +475,147 @@ async def test_watcher_passes_attempt_to_progress_and_heartbeat(
     assert all(attempt == run.attempt for _, _, attempt in _FakeRunRepo.progress_calls)
     assert _FakeRunRepo.heartbeats
     assert all(attempt == run.attempt for _, attempt in _FakeRunRepo.heartbeats)
+
+
+@pytest.mark.asyncio
+async def test_watcher_cancels_when_progress_fencing_false(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    monkeypatch.setattr(
+        worker,
+        "lease_heartbeat_interval_seconds",
+        lambda **_: 60.0,
+    )
+    abort_seen: list[bool] = []
+
+    async def _fake_resolve(_run: DiaDSimRun, _session: Any) -> dict[str, Any]:
+        return {
+            "t0": "2026-01-01",
+            "t1": "2026-01-02",
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+            "barsBySymbol": {
+                "AAA": [
+                    {
+                        "timestamp": "2026-01-01T00:00:00Z",
+                        "open": 1,
+                        "high": 1,
+                        "low": 1,
+                        "close": 1,
+                        "volume": 1,
+                    }
+                ]
+            },
+            "barsSource": worker.BARS_SOURCE_CLIENT,
+        }
+
+    monkeypatch.setattr(worker, "_resolve_pack", _fake_resolve)
+
+    def _execute(
+        *_a: Any, should_abort: Any = None, on_day_progress: Any = None, **_k: Any
+    ) -> dict[str, Any]:
+        if on_day_progress is not None:
+            on_day_progress({"dayIndex": 0, "tradingDay": "2026-01-01"})
+        # Allow watcher to drain progress and hit fencing false.
+        time.sleep(0.8)
+        abort_seen.append(bool(should_abort and should_abort()))
+        return {
+            "aborted": bool(should_abort and should_abort()),
+            "inputHash": "fence",
+            "schemaVersion": "dia-d-sim-walk-v5",
+        }
+
+    monkeypatch.setattr(worker, "execute_sim_walk_pack", _execute)
+    _FakeRunRepo.progress_fence_false = True
+
+    run = _run()
+    result = await worker.run_dia_d_sim_run(run, _FakeFactory())  # type: ignore[arg-type]
+    assert _FakeRunRepo.progress_calls
+    assert abort_seen and abort_seen[0] is True
+    assert result.get("aborted") is True
+
+
+@pytest.mark.asyncio
+async def test_maybe_attach_mode_b_lab_pool_from_trials(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mode B without multi candidates: worker attaches research_trials top-K."""
+    from types import SimpleNamespace
+
+    trials = [
+        SimpleNamespace(
+            id="t-hi",
+            instrument_id="AAA",
+            params={"fastPeriod": 5, "slowPeriod": 20},
+            preset_key="sma_crossover",
+            strategy_name=None,
+            strategy_definition_id="def-hi",
+            is_score=2.0,
+            fail_code=None,
+        ),
+        SimpleNamespace(
+            id="t-lo",
+            instrument_id="AAA",
+            params={"fastPeriod": 8, "slowPeriod": 30},
+            preset_key="sma_crossover",
+            strategy_name=None,
+            strategy_definition_id="def-lo",
+            is_score=0.5,
+            fail_code=None,
+        ),
+    ]
+
+    class _TrialRepo:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def list_trials(self, **_kwargs: Any) -> tuple[list[Any], int]:
+            return list(trials), len(trials)
+
+    monkeypatch.setattr(
+        "bolsa_infrastructure.database.repositories.research_trial_repository"
+        ".SqlAlchemyResearchTrialRepository",
+        _TrialRepo,
+    )
+
+    pack: dict[str, Any] = {
+        "mode": "B",
+        "t0": "2026-01-15",
+        "t1": "2026-02-15",
+        "universe": ["AAA"],
+        "labPoolTopK": 2,
+        "barsBySymbol": {"AAA": []},
+    }
+    await worker._maybe_attach_mode_b_lab_pool(pack, session=object())  # type: ignore[arg-type]
+    assert pack.get("labPoolSource") == "research_trials_top_k"
+    assert pack.get("labPoolTopK") == 2
+    cands = pack.get("labCandidates") or []
+    assert len(cands) == 2
+    assert {c["strategyDefinitionId"] for c in cands} == {"def-hi", "def-lo"}
+
+
+@pytest.mark.asyncio
+async def test_maybe_attach_skips_when_multi_candidates_present() -> None:
+    pack: dict[str, Any] = {
+        "mode": "B",
+        "t0": "2026-01-15",
+        "universe": ["AAA"],
+        "labCandidates": [
+            {
+                "symbol": "AAA",
+                "executable": {"id": "a", "presetKey": "sma_crossover"},
+                "strategyDefinitionId": "a",
+            },
+            {
+                "symbol": "AAA",
+                "executable": {"id": "b", "presetKey": "sma_crossover"},
+                "strategyDefinitionId": "b",
+            },
+        ],
+        "labPoolSource": "client_lab_candidates",
+    }
+    before = list(pack["labCandidates"])
+    await worker._maybe_attach_mode_b_lab_pool(pack, session=object())  # type: ignore[arg-type]
+    assert pack["labCandidates"] == before
+    assert pack["labPoolSource"] == "client_lab_candidates"

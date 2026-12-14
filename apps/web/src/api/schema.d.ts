@@ -8470,6 +8470,12 @@ export interface components {
             }[] | null;
             /** Initialcapital */
             initialCapital?: number | null;
+            /** Labcandidates */
+            labCandidates?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Labpooltopk */
+            labPoolTopK?: number | null;
             /** Maxtradingdays */
             maxTradingDays?: number | null;
             /**

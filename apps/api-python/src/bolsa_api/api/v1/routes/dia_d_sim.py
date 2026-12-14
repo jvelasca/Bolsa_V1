@@ -79,6 +79,10 @@ class DiaDSimRunCreateDto(BaseModel):
     compute_contrast: bool = Field(default=False, alias="computeContrast")
     sectors: dict[str, str] | None = None
     fills: list[dict[str, Any]] | None = None
+    lab_pool_top_k: int | None = Field(default=None, alias="labPoolTopK")
+    lab_candidates: list[dict[str, Any]] | None = Field(
+        default=None, alias="labCandidates"
+    )
 
 
 def run_to_dto(run: DiaDSimRun, *, created: bool | None = None) -> DiaDSimRunDto:
@@ -136,6 +140,10 @@ def _create_payload(body: DiaDSimRunCreateDto) -> dict[str, Any]:
         payload["sectors"] = body.sectors
     if body.fills:
         payload["fills"] = body.fills
+    if body.lab_pool_top_k is not None:
+        payload["labPoolTopK"] = body.lab_pool_top_k
+    if body.lab_candidates:
+        payload["labCandidates"] = body.lab_candidates
     return payload
 
 

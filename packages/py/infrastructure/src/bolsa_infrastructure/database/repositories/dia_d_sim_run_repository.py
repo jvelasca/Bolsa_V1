@@ -274,10 +274,8 @@ class SqlAlchemyDiaDSimRunRepository:
         return bool(progress.get("cancelRequested") or progress.get("cancel_requested"))
 
     def _attempt_fencing_ok(
-        self, row: DiaDSimRunRow, *, expected_attempt: int | None
+        self, row: DiaDSimRunRow, *, expected_attempt: int
     ) -> bool:
-        if expected_attempt is None:
-            return True
         if int(row.attempt or 0) != int(expected_attempt):
             return False
         return row.status == SIM_RUN_STATUS_RUNNING
@@ -287,8 +285,8 @@ class SqlAlchemyDiaDSimRunRepository:
         run_id: str,
         result: dict[str, Any],
         *,
+        expected_attempt: int,
         input_hash: str | None = None,
-        expected_attempt: int | None = None,
         now: datetime | None = None,
     ) -> bool:
         row = await self._row(run_id)
@@ -316,8 +314,8 @@ class SqlAlchemyDiaDSimRunRepository:
         run_id: str,
         error: str,
         *,
+        expected_attempt: int,
         result: dict[str, Any] | None = None,
-        expected_attempt: int | None = None,
         now: datetime | None = None,
     ) -> bool:
         row = await self._row(run_id)
@@ -339,8 +337,8 @@ class SqlAlchemyDiaDSimRunRepository:
         self,
         run_id: str,
         *,
+        expected_attempt: int,
         result: dict[str, Any] | None = None,
-        expected_attempt: int | None = None,
         now: datetime | None = None,
     ) -> bool:
         row = await self._row(run_id)

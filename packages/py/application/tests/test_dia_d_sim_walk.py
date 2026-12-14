@@ -20,9 +20,11 @@ from bolsa_application.auto_v2_entry import (
 from bolsa_application.dia_d_sim_walk import (
     EDGE_BASIS_NOTE,
     SCHEMA_VERSION,
+    SCORE_FAILURES_MAX,
     SimClock,
     SimRunInputs,
     VirtualBook,
+    accumulate_score_failures,
     bars_as_of,
     empty_artifact,
     honesty_label_for,
@@ -954,3 +956,42 @@ def test_run_mode_a_truncates_when_max_trading_days_smaller() -> None:
     assert art.used_trading_days == 3
     assert len(art.daily_curve) == 3
     assert art.portfolio_feedback is None
+
+
+def test_accumulate_score_failures_dedupes_and_caps() -> None:
+    dest: list[dict[str, Any]] = []
+    seen: set[tuple[str, str, str]] = set()
+    counters: dict[str, int] = {"total": 0, "truncated": 0}
+    row_a = {
+        "symbol": "AAA",
+        "strategyDefinitionId": "st-1",
+        "reason": "no_bars",
+    }
+    row_b = {
+        "symbol": "BBB",
+        "strategyDefinitionId": "st-2",
+        "reason": "score_error",
+    }
+    accumulate_score_failures(
+        dest,
+        seen,
+        [row_a, row_a, row_b],
+        max_rows=1,
+        counters=counters,
+    )
+    assert counters["total"] == 3
+    assert len(dest) == 1
+    assert dest[0]["symbol"] == "AAA"
+    assert counters["truncated"] == 1
+    # Second batch: duplicate of kept + new unique beyond cap.
+    accumulate_score_failures(
+        dest,
+        seen,
+        [row_a, {"symbol": "CCC", "strategyDefinitionId": "st-3", "reason": "x"}],
+        max_rows=1,
+        counters=counters,
+    )
+    assert counters["total"] == 5
+    assert len(dest) == 1
+    assert counters["truncated"] == 2
+    assert SCORE_FAILURES_MAX >= 1

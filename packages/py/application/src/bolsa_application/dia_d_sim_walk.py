@@ -49,6 +49,8 @@ __all__ = [
     "trading_calendar",
     "run_mode_a",
     "run_mode_b",
+    "SCORE_FAILURES_MAX",
+    "accumulate_score_failures",
     "equity_points_from_daily_curve",
     "metrics_from_daily_curve",
     "contrast_with_real_book",
@@ -57,6 +59,44 @@ __all__ = [
 ]
 
 SCHEMA_VERSION = "dia-d-sim-walk-v5"
+
+# Cap de filas ``scoreFailures`` en Mode B (dedupe + tope duro).
+SCORE_FAILURES_MAX = 100
+
+
+def _score_failure_dedupe_key(row: Mapping[str, Any]) -> tuple[str, str, str]:
+    return (
+        str(row.get("symbol") or ""),
+        str(row.get("strategyDefinitionId") or ""),
+        str(row.get("reason") or ""),
+    )
+
+
+def accumulate_score_failures(
+    dest: list[dict[str, Any]],
+    seen: set[tuple[str, str, str]],
+    incoming: Sequence[Mapping[str, Any]],
+    *,
+    max_rows: int = SCORE_FAILURES_MAX,
+    counters: dict[str, int] | None = None,
+) -> None:
+    """Acumula fallos de score con dedupe ``(symbol, strategyDefinitionId, reason)`` y tope.
+
+    ``counters`` (opcional) recibe ``total`` (eventos vistos) y ``truncated``
+    (únicos descartados por el tope).
+    """
+    tallies = counters if counters is not None else {}
+    for raw in incoming:
+        tallies["total"] = int(tallies.get("total", 0)) + 1
+        row = dict(raw)
+        key = _score_failure_dedupe_key(row)
+        if key in seen:
+            continue
+        seen.add(key)
+        if len(dest) >= max_rows:
+            tallies["truncated"] = int(tallies.get("truncated", 0)) + 1
+            continue
+        dest.append(row)
 
 EDGE_BASIS_NOTE = (
     "edge_basis=constant_binding: edge del proveedor PIT es del binding "
@@ -682,6 +722,8 @@ def run_mode_b(
     closed_loop_feedback: bool = True,
     rescore_on_rebind: bool = False,
     lab_score_initial_cash: float | None = None,
+    lab_pool_source: str | None = None,
+    lab_pool_top_k: int | None = None,
 ) -> SimRunArtifact:
     """Bucle headless Modo B (S5.1/S5.2): LAB PIT semanal + feedback cerrado.
 
@@ -728,6 +770,8 @@ def run_mode_b(
     )
     week_state: dict[str, str | None] = {"key": None}
     score_failure_rows: list[dict[str, Any]] = []
+    score_failure_seen: set[tuple[str, str, str]] = set()
+    score_failure_counters: dict[str, int] = {"total": 0, "truncated": 0}
     honesty_notes: tuple[str, ...]
     hash_extra: dict[str, Any]
     score_cash = (
@@ -737,12 +781,19 @@ def run_mode_b(
     )
 
     if use_lab:
+        from bolsa_application.dia_d_sim_lab_pool import (  # noqa: PLC0415
+            max_lab_pool_cardinality_per_symbol,
+        )
+
         reselector = lab_reselector or ScoreOnPitBarsReselector()
         cand_digest = lab_candidates_digest(candidates)
         reselector_id = str(
             getattr(reselector, "reselector_id", None) or type(reselector).__name__
         )
         universe = tuple(inputs.universe)
+        max_per_sym = max_lab_pool_cardinality_per_symbol(candidates)
+        pool_source = str(lab_pool_source or "").strip() or "unspecified"
+        pool_top_k = int(lab_pool_top_k) if lab_pool_top_k is not None else max_per_sym
 
         def _before_day(day: str) -> None:
             week_key = iso_week_key(day)
@@ -755,7 +806,12 @@ def run_mode_b(
                     initial_cash=score_cash,
                 )
                 pool = batch.candidates
-                score_failure_rows.extend(batch.score_failures_payload())
+                accumulate_score_failures(
+                    score_failure_rows,
+                    score_failure_seen,
+                    batch.score_failures_payload(),
+                    counters=score_failure_counters,
+                )
             week_state["key"], _rebound = apply_weekly_lab_rebind(
                 signal_provider,
                 reselector,
@@ -769,11 +825,27 @@ def run_mode_b(
         hash_extra = {
             "labCandidatesDigest": cand_digest,
             "reselectorId": reselector_id,
+            "labPoolSource": pool_source,
+            "labPoolTopK": pool_top_k,
+            "labPoolMaxPerSymbol": max_per_sym,
             **lab_score_digest_fields(initial_cash=score_cash),
         }
+        if max_per_sym <= 1:
+            pool_honesty = (
+                "S5.2 Modo B LAB pool: singleton / eligibility filter, "
+                f"no strategy competition (source={pool_source}; "
+                f"maxPerSymbol={max_per_sym}; ≠ CPCV/OOS)."
+            )
+        else:
+            pool_honesty = (
+                "S5.2 Modo B: multi-candidate LAB PIT pool "
+                f"(source={pool_source}, topK={pool_top_k}, "
+                f"maxPerSymbol={max_per_sym}) ≠ CPCV/OOS."
+            )
         honesty_notes = (
             "S5.2 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "
             f"(≠ CPCV) (reselector={reselector_id}; no stub).",
+            pool_honesty,
             f"labCandidatesDigest={cand_digest}",
             *lab_score_cost_notes(initial_cash=score_cash),
             "Week key avanza en frontera ISO aunque no haya elegible LAB.",
@@ -801,7 +873,7 @@ def run_mode_b(
             EDGE_BASIS_NOTE,
         )
 
-    return _run_sim_walk_loop(
+    artifact = _run_sim_walk_loop(
         inputs,
         bars_by_symbol=bars_by_symbol,
         signal_provider=signal_provider,
@@ -822,6 +894,18 @@ def run_mode_b(
         honesty_notes=honesty_notes,
         closed_loop_feedback=bool(closed_loop_feedback),
         score_failures=score_failure_rows,
+    )
+    total_sf = int(score_failure_counters.get("total", 0))
+    truncated_sf = int(score_failure_counters.get("truncated", 0))
+    if total_sf <= 0:
+        return artifact
+    return replace(
+        artifact,
+        notes=(
+            *artifact.notes,
+            f"scoreFailuresTotal={total_sf}",
+            f"scoreFailuresTruncated={truncated_sf}",
+        ),
     )
 
 

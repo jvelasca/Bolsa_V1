@@ -143,6 +143,18 @@ export function SimWalkPanel() {
       ) &&
       detailStatus === "queued");
 
+  const resumePolling = () => {
+    const now = Date.now();
+    if (listHasActive) {
+      listPollStartedAtRef.current = now;
+    }
+    if (detailActive) {
+      detailPollStartedAtRef.current = now;
+    }
+    setNowMs(now);
+    void qc.invalidateQueries({ queryKey: [QUERY_KEY] });
+  };
+
   const cancelM = useMutation({
     mutationFn: async (runId: string) => api.cancelDiaDSimRun(runId),
     onSuccess: () => {
@@ -223,6 +235,7 @@ export function SimWalkPanel() {
                   cancelM.reset();
                   cancelM.mutate(run.id);
                 }}
+                onResumePoll={resumePolling}
               />
               {run.status === "completed" ? <SimWalkPromote run={run} /> : null}
             </>
@@ -548,6 +561,7 @@ function SimWalkRunView({
   cancelPending,
   cancelError,
   onCancel,
+  onResumePoll,
 }: {
   run: DiaDSimRunDto;
   result: ReturnType<typeof parseSimWalkResult>;
@@ -556,6 +570,7 @@ function SimWalkRunView({
   cancelPending: boolean;
   cancelError: string | null;
   onCancel: () => void;
+  onResumePoll: () => void;
 }) {
   const queued = run.status === "queued";
   const canCancel = isSimWalkActive(run.status);
@@ -593,13 +608,26 @@ function SimWalkRunView({
           {SIM_WALK_WORKER_OFF}
         </p>
       ) : null}
-      {pollPaused && queued ? (
-        <p
-          className="text-sm text-muted-foreground"
+      {pollPaused ? (
+        <div
+          className="flex flex-wrap items-center gap-2"
           data-testid="sim-walk-poll-paused"
         >
-          {SIM_WALK_POLL_PAUSED_QUEUED}
-        </p>
+          <p className="text-sm text-muted-foreground">
+            {queued
+              ? SIM_WALK_POLL_PAUSED_QUEUED
+              : "Se ha dejado de refrescar el run en curso. Pulsa Reanudar para volver a consultar."}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onResumePoll}
+            data-testid="sim-walk-poll-resume"
+          >
+            Reanudar
+          </Button>
+        </div>
       ) : null}
       {cancelError ? (
         <p
