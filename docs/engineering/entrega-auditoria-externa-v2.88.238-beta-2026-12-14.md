@@ -84,5 +84,5 @@ Evidence: evidence/v2.88.238/README.md
 
 | Campo | Valor |
 | --- | --- |
-| Funcional / sello | (rellenar SHA tras commit) — `feat(s5.1): sello 2.11.238-beta — Redis aclose + score/evidence honesty` |
+| Funcional / sello | `e357fd9c` — `feat(s5.1): sello 2.11.238-beta — Redis aclose + score/evidence honesty` |
 | Tag `v2.88.238-beta` | (pendiente push + Release tag CI) |
