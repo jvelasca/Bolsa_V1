@@ -102,4 +102,19 @@ Checklist:
 
 Expediente: docs/engineering/entrega-auditoria-externa-v2.88.234-beta-2026-12-14.md
 Evidence: docs/engineering/evidence/v2.88.234/README.md
+ADR: docs/adr/056-dia-d-sim-walk.md
+```
+
+---
+
+## 7. Cita tip (pre-CI)
+
+| Campo | Valor |
+| --- | --- |
+| Funcional / sello | `5aa43f52` — `feat(sim-walk): sello 2.11.234-beta — S5.1 Modo B LAB PIT + feedback cerrado` |
+| Window pin | `40b570ea` |
+| Tag `v2.88.234-beta` | (pendiente push + Release tag CI) |
+
+```bash
+git checkout v2.88.234-beta
 ```
