@@ -1181,8 +1181,16 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
  */
+/**
+ * RE-ANCLAJE 2026-12-14 — pin del arbol re-anclado a `7eb56b2c`
+ * (`apps` `cb87b3e7b4a02b9987b1d2ede2d2df8657dfea8c` / `packages` `e96e77fb356469df5d5ada1a6e61db2f006f6d15`).
+ * Motivo: sello 2.11.237-beta tip docs
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
 export const WINDOW_CONFIG = Object.freeze({
-  commit: 'a8aa521d',
+  commit: '7eb56b2c',
   appsHash: 'cb87b3e7b4a02b9987b1d2ede2d2df8657dfea8c',
   packagesHash: 'e96e77fb356469df5d5ada1a6e61db2f006f6d15',
   account: '1484e253d2d54645945a6b1d7',
