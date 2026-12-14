@@ -1411,6 +1411,7 @@ export const api = {
     slippageBps?: number | null;
     seed?: number | null;
     maxTradingDays?: number | null;
+    labPoolTopK?: number | null;
   }) =>
     call<components["schemas"]["DiaDSimRunDto"]>(() => {
       const payload: Record<string, unknown> = {
@@ -1429,6 +1430,9 @@ export const api = {
       }
       if (body.savedPolicyId) {
         payload.savedPolicyId = body.savedPolicyId;
+      }
+      if (body.labPoolTopK != null) {
+        payload.labPoolTopK = body.labPoolTopK;
       }
       return client.POST("/api/dia-d-sim/runs", {
         body: apiBody(payload),

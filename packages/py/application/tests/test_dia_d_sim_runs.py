@@ -438,7 +438,7 @@ async def test_get_cross_account_hidden() -> None:
     assert listed == []
 
 
-def test_execute_sim_walk_pack_hermetic_v5() -> None:
+def test_execute_sim_walk_pack_hermetic_v6() -> None:
     days = [f"2026-06-{i:02d}" for i in range(1, 6)]
     bars = {
         "SIM": [_bar(day, close=100.0 + i, open_=99.0 + i) for i, day in enumerate(days)]
@@ -455,7 +455,7 @@ def test_execute_sim_walk_pack_hermetic_v5() -> None:
         },
         account_id="acc-test",
     )
-    assert result["schemaVersion"] == SCHEMA_VERSION == "dia-d-sim-walk-v5"
+    assert result["schemaVersion"] == SCHEMA_VERSION == "dia-d-sim-walk-v6"
     assert result["signalEvalStats"] is not None
     assert result["signalEvalStats"]["edgeBasis"] == "constant_binding"
     assert EDGE_BASIS_NOTE.split(":")[0] in " ".join(result["notes"])

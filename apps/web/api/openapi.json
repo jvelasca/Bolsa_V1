@@ -9643,6 +9643,32 @@
             ],
             "title": "Initialcapital"
           },
+          "labCandidates": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labcandidates"
+          },
+          "labPoolTopK": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labpooltopk"
+          },
           "maxTradingDays": {
             "anyOf": [
               {
@@ -44077,7 +44103,8 @@
                 "sharpe",
                 "pnl",
                 "commission",
-                "k_contribution"
+                "k_contribution",
+                "is_score"
               ],
               "title": "Sort",
               "type": "string"

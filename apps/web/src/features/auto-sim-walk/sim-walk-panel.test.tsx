@@ -235,6 +235,13 @@ describe("SimWalkPanel", () => {
     expect(screen.getByTestId("sim-walk-mode-b-note").textContent).toBe(
       SIM_WALK_MODE_B_SCORE_NOTE,
     );
+    expect(screen.getByTestId("sim-walk-lab-pool-top-k")).toBeTruthy();
+    expect(
+      (screen.getByTestId("sim-walk-lab-pool-top-k") as HTMLInputElement).value,
+    ).toBe("5");
+    fireEvent.change(screen.getByTestId("sim-walk-lab-pool-top-k"), {
+      target: { value: "3" },
+    });
     fireEvent.change(screen.getByTestId("sim-walk-universe"), {
       target: { value: "SAN.MC" },
     });
@@ -245,6 +252,32 @@ describe("SimWalkPanel", () => {
     const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
     expect(body?.mode).toBe("B");
     expect(body?.universe).toEqual(["SAN.MC"]);
+    expect(body?.labPoolTopK).toBe(3);
+  });
+
+  it("Modo A no muestra ni envía labPoolTopK", async () => {
+    vi.mocked(api.createDiaDSimRun).mockResolvedValue({
+      id: "run-a",
+      accountId: "acc-1",
+      status: "queued",
+      payload: {},
+      progress: {},
+      result: {},
+      attempt: 0,
+      created: true,
+    });
+    renderPanel();
+    expect(screen.queryByTestId("sim-walk-lab-pool-top-k")).toBeNull();
+    fireEvent.change(screen.getByTestId("sim-walk-universe"), {
+      target: { value: "SAN.MC" },
+    });
+    fireEvent.click(screen.getByTestId("sim-walk-submit"));
+    await waitFor(() => {
+      expect(api.createDiaDSimRun).toHaveBeenCalled();
+    });
+    const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
+    expect(body?.mode).toBe("A");
+    expect(body).not.toHaveProperty("labPoolTopK");
   });
 
   it("resultado walk-forward muestra banner Modo B aunque el selector sea A", async () => {

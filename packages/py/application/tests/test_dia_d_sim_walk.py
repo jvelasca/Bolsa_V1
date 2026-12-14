@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+from bolsa_analytics.backtest import REFERENCE_COSTS, buy_fill_price, commission_for
 from bolsa_application.auto_reason_codes import (
     PORTFOLIO_BUY_BUDGET_UNMEASURED,
     PORTFOLIO_BUY_DAY_BUDGET_EXCEEDED,
@@ -449,10 +450,9 @@ def test_no_lookahead_future_bar_does_not_change_decision() -> None:
 
 
 def test_fill_at_open_d1_not_close_d() -> None:
-    """Cash/posición cambian en D+1 open, no en close D; slippage aplicado."""
+    """Cash/posición cambian en D+1 open, no en close D; REFERENCE_COSTS aplicado."""
     d0, d1 = "2026-06-01", "2026-06-02"
     open_d1 = 100.0
-    slippage_bps = 10.0  # 0.1%
     bars = {
         "SIM": [
             _bar(d0, close=100.0, open_=99.0),
@@ -467,7 +467,7 @@ def test_fill_at_open_d1_not_close_d() -> None:
         universe=("SIM",),
         code_version="fill-test",
         initial_capital=100_000.0,
-        slippage_bps=slippage_bps,
+        slippage_bps=float(REFERENCE_COSTS.slippage_bps),
     )
     art = run_mode_a(
         inputs,
@@ -483,15 +483,20 @@ def test_fill_at_open_d1_not_close_d() -> None:
     assert day0["queuedFills"]
     assert day0["queuedFills"][0]["fillDay"] == d1
     assert day0["queuedFills"][0]["status"] == "queued_open_d1"
-    # Fill en open D1.
+    # Fill en open D1 con REFERENCE_COSTS (slip+spread/2 + comisión).
     assert day1["fills"]
     fill = day1["fills"][0]
     assert fill["status"] == "filled"
     assert fill["open"] == pytest.approx(open_d1)
-    expected_fill = open_d1 * (1.0 + slippage_bps / 10_000.0)
+    expected_fill = buy_fill_price(open_d1, REFERENCE_COSTS)
     assert fill["fillPrice"] == pytest.approx(expected_fill)
+    qty = float(fill["quantity"])
+    expected_commission = commission_for(qty * expected_fill, REFERENCE_COSTS)
+    assert fill["commission"] == pytest.approx(expected_commission)
     assert "SIM" in day1["positions"]
-    assert day1["cash"] < 100_000.0
+    assert day1["cash"] == pytest.approx(
+        100_000.0 - qty * expected_fill - expected_commission
+    )
 
 
 @pytest.mark.asyncio
@@ -555,7 +560,7 @@ def test_run_mode_a_deterministic_curve_and_hash() -> None:
     assert a.daily_curve == b.daily_curve
     assert a.metrics is not None and b.metrics is not None
     assert a.metrics == b.metrics
-    assert a.schema_version == b.schema_version == "dia-d-sim-walk-v5"
+    assert a.schema_version == b.schema_version == "dia-d-sim-walk-v6"
 
 
 def test_run_mode_a_rejects_mode_b() -> None:
@@ -576,8 +581,8 @@ def test_run_mode_a_rejects_mode_b() -> None:
         )
 
 
-def test_schema_version_is_v5() -> None:
-    assert SCHEMA_VERSION == "dia-d-sim-walk-v5"
+def test_schema_version_is_v6() -> None:
+    assert SCHEMA_VERSION == "dia-d-sim-walk-v6"
 
 
 def test_artifact_honesty_portfolio_feedback_null() -> None:
@@ -598,17 +603,18 @@ def test_artifact_honesty_portfolio_feedback_null() -> None:
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
     )
-    assert art.schema_version == "dia-d-sim-walk-v5"
+    assert art.schema_version == "dia-d-sim-walk-v6"
     assert art.portfolio_feedback is None
     assert art.honesty_label == "hindsight"
     assert art.metrics is not None
-    assert art.metrics["returnBasis"] == "gross_slippage_bps_only"
+    assert art.metrics["returnBasis"] == "net_reference_costs"
     assert art.metrics["curveBasis"] == "mark_to_market_virtual_book"
-    assert art.metrics["costModel"]["tradingCost"] is False
-    assert art.metrics["costModel"]["commissions"] is False
+    assert art.metrics["costModel"]["tradingCost"] is True
+    assert art.metrics["costModel"]["commissions"] is True
+    assert art.metrics["costModel"]["model"] == "REFERENCE_COSTS"
     assert art.contrast is None
     notes_blob = " ".join(art.notes).lower()
-    assert "cost" in notes_blob or "slippage" in notes_blob or "tradingcost" in notes_blob
+    assert "cost" in notes_blob or "slippage" in notes_blob or "reference_costs" in notes_blob
     assert "señal" in notes_blob or "signal" in notes_blob
     assert EDGE_BASIS_NOTE in art.notes
     assert "edge_basis=constant_binding" in " ".join(art.notes)

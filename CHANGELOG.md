@@ -4,6 +4,14 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.245-beta] — **contract:gen + Mode B honesty roadmap**
+
+**Naturaleza:** corrector `contract:check` rojo de `v2.88.244-beta`
+(ResearchTrialSort `is_score`) + roadmap honesty: walk=`REFERENCE_COSTS`
+(schema v6 / `net_reference_costs`); score holdout OOS + K penalty;
+`SHARPE_RF=0` + notas S3–S6; UI `labPoolTopK`; score cache. Worker OFF.
+Sin migración (head `074`). Bump `2.11.244-beta` → `2.11.245-beta`.
+
 ## [2.11.244-beta] — **Mode B labPoolSource anti-spoof + top-K is_score**
 
 **Naturaleza:** cierra las observaciones del review provisional de

@@ -37,5 +37,6 @@ describe("sim-walk-honesty", () => {
     expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/trial_score PIT/);
     expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/N=1/);
     expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/t0/);
+    expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/REFERENCE_COSTS/);
   });
 });

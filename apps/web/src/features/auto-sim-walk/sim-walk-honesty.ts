@@ -15,7 +15,7 @@ export const SIM_WALK_HONESTY_BODY_B =
   "Política y un pool top-K de research_trials se reseleccionan semanalmente con datos ≤ D (competencia entre candidatos cuando N>1). El pool de membresía se fija en t0 (sesgo de selección del ledger; no se amplía mid-walk). El score LAB es trial_score in-sample PIT: no mide calidad de selección CPCV/OOS. Si el pool queda en N=1, es solo filtro de elegibilidad." as const;
 
 export const SIM_WALK_MODE_B_SCORE_NOTE =
-  "Modo B: pool LAB top-K fijado en t0 (membresía con sesgo de ledger) + score trial_score PIT in-sample ≠ CPCV/OOS. Con N=1 no hay competencia entre estrategias." as const;
+  "Modo B: pool LAB top-K fijado en t0 (membresía con sesgo de ledger) + score trial_score PIT in-sample ≠ CPCV/OOS. Walk y score comparten REFERENCE_COSTS. Con N=1 no hay competencia entre estrategias." as const;
 
 export const SIM_WALK_LAB_POOL_SOURCE_LABEL = "Origen del pool LAB" as const;
 

@@ -4,9 +4,10 @@ Puro y determinista: deriva ``SimRunMetrics`` de la ``daily_curve`` MTM del libr
 virtual y, si se aportan fills reales, contraste equity (S2) + decision-diff (S2.1)
 vía columnas ADR-055 sin mutar el walker.
 
-Contrato de honestidad: retornos ``gross_slippage_bps_only`` (sin TradingCost /
-comisiones); curva ``mark_to_market_virtual_book``; huecos → ``None`` /
-``available=false``, nunca ceros inventados. Ver ADR-056.
+Contrato de honestidad: retornos ``net_reference_costs`` (REFERENCE_COSTS:
+commission + slippage + spread, alineado con score LAB); curva
+``mark_to_market_virtual_book``; huecos → ``None`` / ``available=false``,
+nunca ceros inventados. Ver ADR-056.
 """
 
 from __future__ import annotations
@@ -38,27 +39,31 @@ __all__ = [
     "contrast_with_real_book",
     "decision_contrast_with_real_book",
     "attach_s2",
+    "SHARPE_RF",
 ]
 
-RETURN_BASIS: Literal["gross_slippage_bps_only"] = "gross_slippage_bps_only"
+RETURN_BASIS: Literal["net_reference_costs"] = "net_reference_costs"
 CURVE_BASIS: Literal["mark_to_market_virtual_book"] = "mark_to_market_virtual_book"
+SHARPE_RF: float = 0.0
 
 DEFAULT_HONESTY_NOTES: tuple[str, ...] = (
-    "returnBasis=gross_slippage_bps_only: sin TradingCost ni comisiones.",
+    "returnBasis=net_reference_costs: walk fills = REFERENCE_COSTS "
+    "(commission+slippage+spread), misma fricción que score LAB.",
     "curveBasis=mark_to_market_virtual_book: equity MTM del libro virtual.",
     "SimSignalProvider PIT: executables congelados Mode A + barras ≤ D "
     "(o fixture inyectado).",
-    "Sharpe anualizado √252 sobre retornos diarios; rf=0; None si n<2 o vol=0; "
-    "muestra acotada por max_trading_days (default 260).",
-    "Cupos: gasto atribuido al día de fill (no al de decisión); "
-    "reserved_buy_notional≈0 porque pending BUY se liquida al open D+1 antes del tick.",
+    "Sharpe anualizado √252 sobre retornos diarios; rf=0 (contrato SHARPE_RF); "
+    "None si n<2 o vol=0; muestra acotada por max_trading_days (default 260).",
+    "Cupos S3–S6 (contrato residual): gasto atribuido al día de fill "
+    "(no al de decisión); reserved_buy_notional≈0 porque pending BUY se "
+    "liquida al open D+1 antes del tick.",
     "Stop tocado en D ⇒ SELL fill en open(D+1) (gap), no al precio del stop.",
 )
 
 _S2_ARTIFACT_NOTES: tuple[str, ...] = (
-    "S2.1/pre-S3: métricas de reparto/vetos + decisionContrast + signal_eval_stats; schema v5.",
-    "S2: métricas derivadas (returnBasis gross_slippage_bps_only; curveBasis MTM).",
-    "Sin TradingCost / comisiones más allá de slippage bps.",
+    "S2.1/pre-S3: métricas de reparto/vetos + decisionContrast + signal_eval_stats; schema v6.",
+    "S2: métricas derivadas (returnBasis net_reference_costs; curveBasis MTM).",
+    "Walk fricción = REFERENCE_COSTS (alineado con LAB score).",
     "Proveedor PIT: FrozenExecutableSimSignalProvider (executables congelados) "
     "o fixture inyectado.",
     "Modo A = hindsight: estresa cupos/pesos/vetos; no mide calidad de selección.",
@@ -101,13 +106,17 @@ class SimRunMetrics:
     trading_days: int
     buy_hold_return_pct: float | None
     excess_vs_buy_hold_pct: float | None
-    return_basis: Literal["gross_slippage_bps_only"] = RETURN_BASIS
+    return_basis: Literal["net_reference_costs"] = RETURN_BASIS
     curve_basis: Literal["mark_to_market_virtual_book"] = CURVE_BASIS
     cost_model: Mapping[str, Any] = field(
         default_factory=lambda: {
-            "slippageBps": 0.0,
-            "tradingCost": False,
-            "commissions": False,
+            "slippageBps": 5.0,
+            "commissionBps": 10.0,
+            "spreadBps": 2.0,
+            "tradingCost": True,
+            "commissions": True,
+            "model": "REFERENCE_COSTS",
+            "sharpeRf": SHARPE_RF,
         }
     )
     honesty_notes: tuple[str, ...] = DEFAULT_HONESTY_NOTES
@@ -546,8 +555,12 @@ def metrics_from_daily_curve(
         curve_basis=CURVE_BASIS,
         cost_model={
             "slippageBps": float(slippage_bps),
-            "tradingCost": False,
-            "commissions": False,
+            "commissionBps": 10.0,
+            "spreadBps": 2.0,
+            "tradingCost": True,
+            "commissions": True,
+            "model": "REFERENCE_COSTS",
+            "sharpeRf": SHARPE_RF,
         },
         honesty_notes=tuple(notes),
         turnover=turnover,

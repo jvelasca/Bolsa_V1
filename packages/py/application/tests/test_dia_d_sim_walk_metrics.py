@@ -122,9 +122,11 @@ def test_metrics_from_known_equity_curve_net_and_max_dd() -> None:
     assert m.max_drawdown_pct == pytest.approx(25.0)
     assert m.trading_days == 4
     assert m.return_basis == RETURN_BASIS
+    assert m.return_basis == "net_reference_costs"
     assert m.curve_basis == CURVE_BASIS
-    assert m.cost_model["tradingCost"] is False
-    assert m.cost_model["commissions"] is False
+    assert m.cost_model["tradingCost"] is True
+    assert m.cost_model["commissions"] is True
+    assert m.cost_model["model"] == "REFERENCE_COSTS"
 
 
 def test_metrics_net_and_dd_none_with_fewer_than_two_points() -> None:
@@ -258,13 +260,14 @@ def test_run_mode_a_always_attaches_metrics_labels_contrast_none_without_fills()
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
     )
-    assert art.schema_version == "dia-d-sim-walk-v5"
+    assert art.schema_version == "dia-d-sim-walk-v6"
     assert art.honesty_label == "hindsight"
     assert art.metrics is not None
-    assert art.metrics["returnBasis"] == "gross_slippage_bps_only"
+    assert art.metrics["returnBasis"] == "net_reference_costs"
     assert art.metrics["curveBasis"] == "mark_to_market_virtual_book"
-    assert art.metrics["costModel"]["tradingCost"] is False
-    assert art.metrics["costModel"]["commissions"] is False
+    assert art.metrics["costModel"]["tradingCost"] is True
+    assert art.metrics["costModel"]["commissions"] is True
+    assert art.metrics["costModel"]["model"] == "REFERENCE_COSTS"
     assert art.metrics["costModel"]["slippageBps"] == pytest.approx(5.0)
     assert art.contrast is None
     assert art.decision_contrast is None
@@ -273,7 +276,12 @@ def test_run_mode_a_always_attaches_metrics_labels_contrast_none_without_fills()
     assert any("rf=0" in n for n in art.metrics["honestyNotes"])
     notes = " ".join(art.notes).lower()
     assert "hindsight" in notes or art.honesty_label == "hindsight"
-    assert "tradingcost" in notes.replace(" ", "") or "comision" in notes or "slippage" in notes
+    assert (
+        "reference_costs" in notes
+        or "net_reference" in notes
+        or "slippage" in notes
+        or "commission" in notes
+    )
     assert "pit" in notes or "frozen" in notes or "executable" in notes
 
 

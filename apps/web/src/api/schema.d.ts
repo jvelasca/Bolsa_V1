@@ -23982,7 +23982,7 @@ export interface operations {
                 failCode?: string | null;
                 dateFrom?: string | null;
                 dateTo?: string | null;
-                sort?: "created_at" | "sharpe" | "pnl" | "commission" | "k_contribution";
+                sort?: "created_at" | "sharpe" | "pnl" | "commission" | "k_contribution" | "is_score";
                 sortDir?: "asc" | "desc";
                 limit?: number;
                 offset?: number;

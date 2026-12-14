@@ -17,6 +17,13 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal, Protocol, runtime_checkable
 
+from bolsa_analytics.backtest import (
+    REFERENCE_COSTS,
+    BacktestCostModel,
+    buy_fill_price,
+    commission_for,
+    sell_fill_price,
+)
 from bolsa_application.closed_bars import bar_day, clamp_bars_as_of, resolve_as_of
 
 __all__ = [
@@ -58,7 +65,7 @@ __all__ = [
     "attach_s2",
 ]
 
-SCHEMA_VERSION = "dia-d-sim-walk-v5"
+SCHEMA_VERSION = "dia-d-sim-walk-v6"
 
 # Cap de filas ``scoreFailures`` en Mode B (dedupe + tope duro).
 SCORE_FAILURES_MAX = 100
@@ -100,7 +107,8 @@ def accumulate_score_failures(
 
 EDGE_BASIS_NOTE = (
     "edge_basis=constant_binding: edge del proveedor PIT es del binding "
-    "(default 0.5); no mide ranking ni calidad de selección (Modo A)."
+    "(default 0.5); no mide ranking ni calidad de selección "
+    "(walk fricción = REFERENCE_COSTS; ranking Mode B ≠ edge)."
 )
 
 DEFAULT_WINDOW_MONTHS = 12
@@ -210,13 +218,21 @@ class VirtualBook:
             if symbol in self.positions and self.positions[symbol] > 0:
                 self.marks[symbol] = float(price)
 
-    def apply_buy(self, symbol: str, quantity: float, price: float) -> bool:
+    def apply_buy(
+        self,
+        symbol: str,
+        quantity: float,
+        price: float,
+        *,
+        commission: float = 0.0,
+    ) -> bool:
         """Aplica BUY completo. Fail-closed: si ``cost > cash`` no reduce qty ni muta."""
         qty = float(quantity)
         px = float(price)
+        fee = max(0.0, float(commission))
         if qty <= 0 or px <= 0:
             return False
-        cost = qty * px
+        cost = qty * px + fee
         if cost > self.cash + 1e-9:
             # Fail-closed: no fill parcial; el llamante registra skipped_insufficient_cash.
             return False
@@ -232,12 +248,20 @@ class VirtualBook:
         self.cash -= cost
         return True
 
-    def apply_sell(self, symbol: str, quantity: float, price: float) -> None:
+    def apply_sell(
+        self,
+        symbol: str,
+        quantity: float,
+        price: float,
+        *,
+        commission: float = 0.0,
+    ) -> None:
         qty = min(float(quantity), float(self.positions.get(symbol, 0.0)))
         px = float(price)
+        fee = max(0.0, float(commission))
         if qty <= 0 or px <= 0:
             return
-        self.cash += qty * px
+        self.cash += qty * px - fee
         remaining = float(self.positions.get(symbol, 0.0)) - qty
         if remaining <= 1e-12:
             self.positions.pop(symbol, None)
@@ -391,6 +415,11 @@ def input_hash(
         "seed": int(inputs.seed),
         "max_trading_days": int(inputs.max_trading_days),
         "policy": _canonical_policy(dict(inputs.policy)),
+        "walkCosts": {
+            "commissionBps": float(REFERENCE_COSTS.commission_bps),
+            "slippageBps": float(REFERENCE_COSTS.slippage_bps),
+            "spreadBps": float(REFERENCE_COSTS.spread_bps),
+        },
     }
     if extra:
         payload["extra"] = dict(extra)
@@ -521,10 +550,28 @@ def _index_bars_by_day(
 
 
 def _slippage_price(side: Literal["BUY", "SELL"], open_px: float, slippage_bps: float) -> float:
+    """Legacy helper (slippage only). Prefer ``_walk_fill_price`` + REFERENCE_COSTS."""
     frac = float(slippage_bps) / 10_000.0
     if side == "BUY":
         return open_px * (1.0 + frac)
     return open_px * (1.0 - frac)
+
+
+def _walk_cost_model() -> BacktestCostModel:
+    """Fricción del walk = misma referencia LAB (commission + slip + spread)."""
+    return REFERENCE_COSTS
+
+
+def _walk_fill_price(
+    side: Literal["BUY", "SELL"],
+    open_px: float,
+    *,
+    costs: BacktestCostModel | None = None,
+) -> float:
+    model = costs if costs is not None else _walk_cost_model()
+    if side == "BUY":
+        return float(buy_fill_price(open_px, model))
+    return float(sell_fill_price(open_px, model))
 
 
 def _bar_on_day(
@@ -804,6 +851,7 @@ def run_mode_b(
                     bars_by_symbol=bars_by_symbol,
                     as_of=day,
                     initial_cash=score_cash,
+                    pool_k=pool_top_k,
                 )
                 pool = batch.candidates
                 accumulate_score_failures(
@@ -836,16 +884,26 @@ def run_mode_b(
                 f"no strategy competition (source={pool_source}; "
                 f"maxPerSymbol={max_per_sym}; ≠ CPCV/OOS)."
             )
+            k_penalty_honesty = (
+                "S5.2 Modo B: selection K penalty N/A (pool K≤1); "
+                "PIT IS base still ≠ CPCV folds."
+            )
         else:
             pool_honesty = (
                 "S5.2 Modo B: multi-candidate LAB PIT pool "
                 f"(source={pool_source}, topK={pool_top_k}, "
                 f"maxPerSymbol={max_per_sym}) ≠ CPCV/OOS."
             )
+            k_penalty_honesty = (
+                "S5.2 Modo B: ranking applies selection K penalty "
+                f"(alpha=0.25*log K, K={pool_top_k}); "
+                "still PIT IS base ≠ CPCV folds."
+            )
         honesty_notes = (
             "S5.2 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "
             f"(≠ CPCV) (reselector={reselector_id}; no stub).",
             pool_honesty,
+            k_penalty_honesty,
             "S5.2 Modo B: lab pool membership fixed at t0 "
             "(research_trials ledger / is_score); weekly path rescores only "
             "— no mid-walk pool growth.",
@@ -1042,10 +1100,19 @@ def _run_sim_walk_loop(
                     }
                 )
                 continue
-            fill_px = _slippage_price(order.side, open_px, normalized.slippage_bps)
+            walk_costs = _walk_cost_model()
+            fill_px = _walk_fill_price(order.side, open_px, costs=walk_costs)
+            commission = float(
+                commission_for(float(order.quantity) * float(fill_px), walk_costs)
+            )
             cash_before = book.cash
             if order.side == "BUY":
-                filled = book.apply_buy(order.symbol, order.quantity, fill_px)
+                filled = book.apply_buy(
+                    order.symbol,
+                    order.quantity,
+                    fill_px,
+                    commission=commission,
+                )
                 if not filled:
                     fills_today.append(
                         {
@@ -1054,6 +1121,7 @@ def _run_sim_walk_loop(
                             "quantity": order.quantity,
                             "open": open_px,
                             "fillPrice": fill_px,
+                            "commission": commission,
                             "decisionDay": order.decision_day,
                             "decisionPrice": order.decision_price,
                             "status": "skipped_insufficient_cash",
@@ -1085,7 +1153,12 @@ def _run_sim_walk_loop(
                         }
                     )
             else:
-                book.apply_sell(order.symbol, order.quantity, fill_px)
+                book.apply_sell(
+                    order.symbol,
+                    order.quantity,
+                    fill_px,
+                    commission=commission,
+                )
                 pos = positions_state.get(order.symbol)
                 if pos is not None:
                     reduced = apply_position_reduce(
@@ -1129,6 +1202,7 @@ def _run_sim_walk_loop(
                     "quantity": order.quantity,
                     "open": open_px,
                     "fillPrice": fill_px,
+                    "commission": commission,
                     "decisionDay": order.decision_day,
                     "decisionPrice": order.decision_price,
                     "cashDelta": book.cash - cash_before,

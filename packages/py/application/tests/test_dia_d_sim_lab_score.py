@@ -5,17 +5,33 @@ from __future__ import annotations
 import math
 from typing import Any
 
+import pytest
+
 from bolsa_application.auto_v2_entry import V2Signal, build_worker_snapshot
 from bolsa_application.dia_d_sim_lab_reselect import (
     RESELECTOR_ID_SCORE_ON_PIT,
     ScoreOnPitBarsReselector,
     SimLabCandidate,
 )
-from bolsa_application.dia_d_sim_lab_score import build_sim_lab_candidates_scored_on_pit_bars
+from bolsa_application.dia_d_sim_lab_score import (
+    SELECTION_K_PENALTY_ALPHA,
+    apply_selection_k_penalty,
+    build_sim_lab_candidates_scored_on_pit_bars,
+    clear_lab_score_cache,
+    lab_score_digest_fields,
+    score_sim_lab_candidates_on_pit_bars,
+)
 from bolsa_application.dia_d_sim_signal_provider import FrozenExecutableBinding
 from bolsa_application.dia_d_sim_walk import make_sim_run_inputs, run_mode_b
 
 # Helpers alineados con test_dia_d_sim_mode_b_s51 (copiados mínimos para no acoplar ediciones).
+
+
+@pytest.fixture(autouse=True)
+def _clear_lab_score_cache() -> None:
+    clear_lab_score_cache()
+    yield
+    clear_lab_score_cache()
 
 
 def _bar(
@@ -162,6 +178,62 @@ class _QuietProvider:
     ) -> list[V2Signal]:
         del day, bars_by_symbol, universe, next_day
         return []
+
+
+def test_apply_selection_k_penalty_math() -> None:
+    """score - alpha * log(max(k, 1)); finite-safe; k<=1 is no-op vs log(1)=0."""
+    assert apply_selection_k_penalty(1.0, 1) == 1.0
+    assert apply_selection_k_penalty(1.0, 0) == 1.0
+    expected = 2.5 - SELECTION_K_PENALTY_ALPHA * math.log(5)
+    assert apply_selection_k_penalty(2.5, 5) == expected
+    assert apply_selection_k_penalty(2.5, 5, alpha=0.5) == 2.5 - 0.5 * math.log(5)
+    assert math.isnan(apply_selection_k_penalty(float("nan"), 3))
+    assert math.isinf(apply_selection_k_penalty(float("inf"), 3))
+
+
+def test_pool_k_penalty_reduces_successful_scores() -> None:
+    """pool_k>1 aplica K penalty a scores finitos; pool_k None/1 deja raw score."""
+    clear_lab_score_cache()
+    bars = _cycle_bars(n=70, start="2026-01-01")
+    as_of = str(bars[-1]["timestamp"])[:10]
+    pool = (
+        SimLabCandidate(
+            symbol="SIM",
+            binding=_binding(executable=_sma_executable(2, 5, def_id="w1"), def_id="w1"),
+            score=None,
+        ),
+    )
+    raw = score_sim_lab_candidates_on_pit_bars(
+        pool,
+        bars_by_symbol={"SIM": bars},
+        as_of=as_of,
+    )
+    clear_lab_score_cache()
+    penalized = score_sim_lab_candidates_on_pit_bars(
+        pool,
+        bars_by_symbol={"SIM": bars},
+        as_of=as_of,
+        pool_k=5,
+    )
+    clear_lab_score_cache()
+    singleton = score_sim_lab_candidates_on_pit_bars(
+        pool,
+        bars_by_symbol={"SIM": bars},
+        as_of=as_of,
+        pool_k=1,
+    )
+    assert raw.candidates[0].score is not None
+    assert penalized.candidates[0].score is not None
+    assert singleton.candidates[0].score is not None
+    assert float(penalized.candidates[0].score) < float(raw.candidates[0].score)
+    assert float(penalized.candidates[0].score) == apply_selection_k_penalty(
+        float(raw.candidates[0].score), 5
+    )
+    assert float(singleton.candidates[0].score) == float(raw.candidates[0].score)
+
+    digest = lab_score_digest_fields(initial_cash=10_000.0)
+    assert digest["labScoreMethod"] == "trial_score_holdout_oos_v1"
+    assert digest["selectionKPenaltyAlpha"] == SELECTION_K_PENALTY_ALPHA
 
 
 def test_pit_clamp_future_bars_do_not_affect_score() -> None:

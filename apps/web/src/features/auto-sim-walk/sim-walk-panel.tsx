@@ -268,6 +268,7 @@ function SimWalkLaunchForm({
   const [slippageBps, setSlippageBps] = useState("5");
   const [seed, setSeed] = useState("0");
   const [maxTradingDays, setMaxTradingDays] = useState("260");
+  const [labPoolTopK, setLabPoolTopK] = useState("5");
   const [computeContrast, setComputeContrast] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdNote, setCreatedNote] = useState<string | null>(null);
@@ -285,6 +286,7 @@ function SimWalkLaunchForm({
         throw new Error("Indica al menos un símbolo en el universo.");
       }
       const saved = savedPolicyId.trim();
+      const topK = Number(labPoolTopK);
       return api.createDiaDSimRun({
         t0,
         t1,
@@ -296,6 +298,13 @@ function SimWalkLaunchForm({
         slippageBps: Number(slippageBps),
         seed: Number(seed),
         maxTradingDays: Number(maxTradingDays),
+        ...(mode === SIM_WALK_MODE_B
+          ? {
+              labPoolTopK: Number.isFinite(topK)
+                ? Math.min(10, Math.max(1, Math.round(topK)))
+                : 5,
+            }
+          : {}),
       });
     },
     onSuccess: (run) => {
@@ -355,12 +364,26 @@ function SimWalkLaunchForm({
         </div>
       </fieldset>
       {mode === SIM_WALK_MODE_B ? (
-        <p
-          className="text-xs text-muted-foreground"
-          data-testid="sim-walk-mode-b-note"
-        >
-          {SIM_WALK_MODE_B_SCORE_NOTE}
-        </p>
+        <>
+          <p
+            className="text-xs text-muted-foreground"
+            data-testid="sim-walk-mode-b-note"
+          >
+            {SIM_WALK_MODE_B_SCORE_NOTE}
+          </p>
+          <label className="block text-sm">
+            Pool LAB top-K (1–10)
+            <input
+              type="number"
+              min={1}
+              max={10}
+              className="mt-1 w-full max-w-[8rem] rounded-md border border-border bg-background px-2 py-1"
+              value={labPoolTopK}
+              onChange={(e) => setLabPoolTopK(e.target.value)}
+              data-testid="sim-walk-lab-pool-top-k"
+            />
+          </label>
+        </>
       ) : null}
       <p className="text-xs text-muted-foreground">
         No se envían barras ni origen: el servidor carga OHLCV. Sin política
@@ -841,8 +864,8 @@ function SimWalkDetail({
           className="text-xs text-muted-foreground"
           data-testid="sim-walk-metrics-honesty"
         >
-          Sharpe rf=0 · returnBasis=gross_slippage_bps_only (sin TradingCost /
-          comisiones).
+          Sharpe rf=0 · returnBasis=net_reference_costs (REFERENCE_COSTS:
+          commission + slippage + spread).
         </p>
         {metricEntries.length === 0 ? (
           <p className="text-sm" data-testid="sim-walk-metrics-gap">
