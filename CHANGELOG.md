@@ -4,6 +4,14 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.237-beta] — **CI corrector: pytest scan_job_redis close()**
+
+**Naturaleza:** cierra el `python`/pytest rojo de `v2.88.236-beta`
+([run 49249874929](https://github.com/jvelasca/Bolsa_V1/actions/runs/49249874929))
+— tras el cambio `aclose()`→`close()` el test mockeaba `aclose` y fallaba al
+await. Ruff/Import-linter/Mypy del `.236` ya verdes. Semántica S5.1 intacta;
+worker OFF; sin migración (head `074`). Bump `2.11.236-beta` → `2.11.237-beta`.
+
 ## [2.11.236-beta] — **CI corrector: mypy Redis from_url (CI↔local)**
 
 **Naturaleza:** cierra el `python`/mypy rojo de `v2.88.235-beta`

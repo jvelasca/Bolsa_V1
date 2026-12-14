@@ -12,7 +12,7 @@ async def test_scan_job_redis_push_and_pop() -> None:
     mock_redis.lpush = AsyncMock()
     mock_redis.brpop = AsyncMock(return_value=(SCAN_JOBS_QUEUE_KEY, "job-123"))
     mock_redis.ping = AsyncMock(return_value=True)
-    mock_redis.aclose = AsyncMock()
+    mock_redis.close = AsyncMock()
     queue._redis = mock_redis
 
     await queue.push("job-123")
@@ -24,7 +24,7 @@ async def test_scan_job_redis_push_and_pop() -> None:
 
     assert await queue.ping() is True
     await queue.close()
-    mock_redis.aclose.assert_awaited_once()
+    mock_redis.close.assert_awaited_once()
 
 
 @pytest.mark.asyncio

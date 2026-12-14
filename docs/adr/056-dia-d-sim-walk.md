@@ -2,7 +2,8 @@
 
 - **Estado:** Accepted (S0…S4.2 + S5.0 + **S5.1** Modo B LAB PIT + feedback cerrado)
 - **Fecha:** 2026-12-14
-- **Sellos:** `2.11.236-beta` / evidence `v2.88.236` (corrector mypy Redis from_url CI↔local);
+- **Sellos:** `2.11.237-beta` / evidence `v2.88.237` (corrector pytest Redis close);
+  `2.11.236-beta` / evidence `v2.88.236` (corrector mypy Redis from_url; tag ROJO citado pytest);
   `2.11.235-beta` / evidence `v2.88.235` (corrector ruff F401; tag ROJO citado mypy);
   `2.11.234-beta` / evidence `v2.88.234` (S5.1 LAB PIT + closed-loop; tag ROJO citado);
   `2.11.233-beta` / evidence `v2.88.233` (S5.0 Mode B skeleton);
