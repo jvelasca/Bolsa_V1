@@ -32,7 +32,10 @@ describe("sim-walk-honesty", () => {
     expect(SIM_WALK_HONESTY_BODY_B).toMatch(/top-K|research_trials/i);
     expect(SIM_WALK_HONESTY_BODY_B).toMatch(/CPCV\/OOS/);
     expect(SIM_WALK_HONESTY_BODY_B).toMatch(/N=1/);
+    expect(SIM_WALK_HONESTY_BODY_B).toMatch(/t0/);
+    expect(SIM_WALK_HONESTY_BODY_B).toMatch(/sesgo/i);
     expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/trial_score PIT/);
     expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/N=1/);
+    expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/t0/);
   });
 });

@@ -21,6 +21,7 @@ ResearchTrialSort = Literal[
     "pnl",
     "commission",
     "k_contribution",
+    "is_score",
 ]
 
 
@@ -210,6 +211,10 @@ class SqlAlchemyResearchTrialRepository:
             metric_sort = True
         elif sort == "k_contribution":
             order_col = ResearchTrialRow.k_contribution
+        elif sort == "is_score":
+            # Column is_score (not JSON is_metrics); NULLS LAST like other metrics.
+            order_col = ResearchTrialRow.is_score
+            metric_sort = True
         else:
             order_col = ResearchTrialRow.created_at
 

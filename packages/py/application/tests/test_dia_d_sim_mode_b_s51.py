@@ -666,9 +666,10 @@ def test_reselector_id_and_lab_candidates_digest_locked() -> None:
         ),
     )
     digest = lab_candidates_digest(candidates)
-    # Golden: score entra en canonical; edge/version también. No regenerar a la ligera.
+    # Golden: score + edge/version + paramsHash (presetKey/specs/entries/exits).
+    # No regenerar a la ligera.
     assert digest == (
-        "f0218f7461b5bf764b2e65faf4db50517dc1f81a3eec7e5be9e552da40afc1bb"
+        "450c6217835f6553e3dc7d1c11653d91da80c342d42631381d8d46dbb438b676"
     )
     honesty = (
         "S5.1 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "

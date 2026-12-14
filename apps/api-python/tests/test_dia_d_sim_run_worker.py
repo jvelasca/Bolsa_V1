@@ -566,11 +566,14 @@ async def test_maybe_attach_mode_b_lab_pool_from_trials(
         ),
     ]
 
+    list_kwargs: list[dict[str, Any]] = []
+
     class _TrialRepo:
         def __init__(self, _session: Any) -> None:
             pass
 
-        async def list_trials(self, **_kwargs: Any) -> tuple[list[Any], int]:
+        async def list_trials(self, **kwargs: Any) -> tuple[list[Any], int]:
+            list_kwargs.append(dict(kwargs))
             return list(trials), len(trials)
 
     monkeypatch.setattr(
@@ -593,6 +596,7 @@ async def test_maybe_attach_mode_b_lab_pool_from_trials(
     cands = pack.get("labCandidates") or []
     assert len(cands) == 2
     assert {c["strategyDefinitionId"] for c in cands} == {"def-hi", "def-lo"}
+    assert list_kwargs and list_kwargs[0].get("sort") == "is_score"
 
 
 @pytest.mark.asyncio
@@ -618,4 +622,28 @@ async def test_maybe_attach_skips_when_multi_candidates_present() -> None:
     before = list(pack["labCandidates"])
     await worker._maybe_attach_mode_b_lab_pool(pack, session=object())  # type: ignore[arg-type]
     assert pack["labCandidates"] == before
+    assert pack["labPoolSource"] == "client_lab_candidates"
+
+
+@pytest.mark.asyncio
+async def test_maybe_attach_skips_overwrites_forged_research_trials_source() -> None:
+    pack: dict[str, Any] = {
+        "mode": "B",
+        "t0": "2026-01-15",
+        "universe": ["AAA"],
+        "labCandidates": [
+            {
+                "symbol": "AAA",
+                "executable": {"id": "a", "presetKey": "sma_crossover"},
+                "strategyDefinitionId": "a",
+            },
+            {
+                "symbol": "AAA",
+                "executable": {"id": "b", "presetKey": "sma_crossover"},
+                "strategyDefinitionId": "b",
+            },
+        ],
+        "labPoolSource": "research_trials_top_k",
+    }
+    await worker._maybe_attach_mode_b_lab_pool(pack, session=object())  # type: ignore[arg-type]
     assert pack["labPoolSource"] == "client_lab_candidates"

@@ -5,6 +5,8 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
+
 from bolsa_application.dia_d_sim_lab_pool import (
     DEFAULT_LAB_POOL_TOP_K,
     HARD_MAX_LAB_POOL_TOP_K,
@@ -68,8 +70,13 @@ def test_build_pool_n_gt_1_and_top_k_cap() -> None:
         _trial(trial_id="t4", fast=6, slow=18, is_score=0.1),
     ]
 
-    def list_trials(instrument_id: str, *, date_to: str, limit: int) -> list[Any]:
+    seen_sort: list[str] = []
+
+    def list_trials(
+        instrument_id: str, *, date_to: str, limit: int, sort: str = "is_score"
+    ) -> list[Any]:
         del instrument_id, date_to
+        seen_sort.append(sort)
         return list(trials)[:limit]
 
     built = build_sim_lab_pool_from_research_trials(
@@ -78,6 +85,7 @@ def test_build_pool_n_gt_1_and_top_k_cap() -> None:
         date_to="2026-01-15",
         top_k=2,
     )
+    assert seen_sort == ["is_score"]
     assert built.source == LAB_POOL_SOURCE_RESEARCH_TRIALS
     assert built.top_k == 2
     assert built.max_per_symbol == 2
@@ -96,8 +104,10 @@ def test_build_pool_skips_bad_and_failed_trials() -> None:
         _trial(trial_id="ok2", fast=7, slow=21, is_score=0.5),
     ]
 
-    def list_trials(instrument_id: str, *, date_to: str, limit: int) -> list[Any]:
-        del instrument_id, date_to, limit
+    def list_trials(
+        instrument_id: str, *, date_to: str, limit: int, sort: str = "is_score"
+    ) -> list[Any]:
+        del instrument_id, date_to, limit, sort
         return trials
 
     built = build_sim_lab_pool_from_research_trials(
@@ -197,6 +207,60 @@ def test_normalize_lab_pool_top_k_and_candidates() -> None:
         }
     )
     assert capped["labPoolTopK"] == HARD_MAX_LAB_POOL_TOP_K
+
+
+def test_normalize_rejects_forged_research_trials_lab_pool_source() -> None:
+    with pytest.raises(ValueError, match="labPoolSource"):
+        normalize_sim_run_payload(
+            {
+                "mode": "B",
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "universe": ["AAA"],
+                "policy": {"enabled": True},
+                "labCandidates": [
+                    {
+                        "symbol": "AAA",
+                        "executable": {"id": "a", "presetKey": "sma_crossover"},
+                    }
+                ],
+                "labPoolSource": LAB_POOL_SOURCE_RESEARCH_TRIALS,
+            }
+        )
+
+
+def test_normalize_rejects_bare_forged_lab_pool_source() -> None:
+    with pytest.raises(ValueError, match="labPoolSource"):
+        normalize_sim_run_payload(
+            {
+                "mode": "B",
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "universe": ["AAA"],
+                "labPoolSource": LAB_POOL_SOURCE_RESEARCH_TRIALS,
+            }
+        )
+
+
+def test_normalize_execution_research_trials_preserves_source() -> None:
+    out = normalize_sim_run_payload(
+        {
+            "mode": "B",
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+            "labCandidates": [
+                {
+                    "symbol": "AAA",
+                    "executable": {"id": "a", "presetKey": "sma_crossover"},
+                }
+            ],
+            "labPoolSource": LAB_POOL_SOURCE_RESEARCH_TRIALS,
+        },
+        execution_lab_pool_source=LAB_POOL_SOURCE_RESEARCH_TRIALS,
+    )
+    assert out["labPoolSource"] == LAB_POOL_SOURCE_RESEARCH_TRIALS
 
 
 def test_resolve_mode_b_lab_pool_fallback_singleton() -> None:
@@ -307,7 +371,6 @@ def test_execute_pack_multi_candidates_honesty_and_selection() -> None:
             "barsBySymbol": {"SIM": bars},
             "executables": {"SIM": _sma_executable(2, 5, def_id="seed")},
             "labCandidates": candidates,
-            "labPoolSource": LAB_POOL_SOURCE_RESEARCH_TRIALS,
             "labPoolTopK": 5,
             "maxTradingDays": 20,
         },
@@ -315,10 +378,60 @@ def test_execute_pack_multi_candidates_honesty_and_selection() -> None:
     )
     notes = " ".join(str(n) for n in result["notes"])
     assert result["honestyLabel"] == "walk-forward"
+    assert result["labPoolSource"] == LAB_POOL_SOURCE_CLIENT
     assert "multi-candidate LAB PIT pool" in notes
-    assert LAB_POOL_SOURCE_RESEARCH_TRIALS in notes
+    assert LAB_POOL_SOURCE_CLIENT in notes
+    assert LAB_POOL_SOURCE_RESEARCH_TRIALS not in notes
     assert "≠ CPCV" in notes
+    assert "fixed at t0" in notes
+    assert "selection bias" in notes
     assert "singleton" not in notes
+
+
+def test_execute_pack_multi_candidates_cannot_forge_research_trials_source() -> None:
+    """Hermetic execute without trusted kwarg cannot claim research_trials_top_k."""
+    import math
+    from datetime import date, timedelta
+
+    day0 = date.fromisoformat("2026-01-01")
+    bars: list[dict[str, Any]] = []
+    for i in range(40):
+        price = 100.0 + 15.0 * math.sin(i / 8.0) + i * 0.15
+        day = (day0 + timedelta(days=i)).isoformat()
+        bars.append(_bar(day, close=price))
+
+    candidates = [
+        {
+            "symbol": "SIM",
+            "executable": _sma_executable(2, 5, def_id="w-high"),
+            "strategyDefinitionId": "w-high",
+            "edge": 0.1,
+        },
+        {
+            "symbol": "SIM",
+            "executable": _sma_executable(3, 8, def_id="w-low"),
+            "strategyDefinitionId": "w-low",
+            "edge": 0.99,
+        },
+    ]
+    # Forged claim must be rejected at normalize inside execute (no trusted kwarg).
+    with pytest.raises(ValueError, match="labPoolSource"):
+        execute_sim_walk_pack(
+            {
+                "mode": "B",
+                "t0": bars[10]["timestamp"][:10],
+                "t1": bars[25]["timestamp"][:10],
+                "universe": ["SIM"],
+                "policy": _policy(),
+                "barsBySymbol": {"SIM": bars},
+                "executables": {"SIM": _sma_executable(2, 5, def_id="seed")},
+                "labCandidates": candidates,
+                "labPoolSource": LAB_POOL_SOURCE_RESEARCH_TRIALS,
+                "labPoolTopK": 5,
+                "maxTradingDays": 20,
+            },
+            account_id="acc-forge",
+        )
 
 
 def test_execute_pack_fallback_singleton_honesty() -> None:
@@ -340,3 +453,5 @@ def test_execute_pack_fallback_singleton_honesty() -> None:
     notes = " ".join(str(n) for n in result["notes"])
     assert "singleton" in notes or "eligibility filter" in notes
     assert LAB_POOL_SOURCE_EXECUTABLES_FALLBACK in notes or "executables_fallback" in notes
+    assert result["labPoolSource"] == LAB_POOL_SOURCE_EXECUTABLES_FALLBACK
+    assert result.get("labPoolMaxPerSymbol") == 1

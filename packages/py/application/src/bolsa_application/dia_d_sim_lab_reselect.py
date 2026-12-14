@@ -53,6 +53,12 @@ class SimLabCandidate:
     min_close: float | None = None
 
     def canonical(self) -> dict[str, Any]:
+        """Identity for ``labCandidatesDigest``.
+
+        Covers ``executableId``, ``strategyVersion``, and a stable
+        ``paramsHash`` of behavioral executable fields (presetKey /
+        indicatorSpecs / entries / exits) — not the full raw body.
+        """
         sym = str(self.symbol or "").strip().upper()
         binding = self.binding
         payload: dict[str, Any] = {
@@ -61,12 +67,26 @@ class SimLabCandidate:
             "strategyDefinitionId": binding.strategy_definition_id,
             "strategyVersion": binding.strategy_version,
             "edge": float(binding.edge),
+            "paramsHash": _executable_params_hash(binding.executable),
         }
         if self.score is not None:
             payload["score"] = float(self.score)
         if self.min_close is not None:
             payload["minClose"] = float(self.min_close)
         return payload
+
+
+def _executable_params_hash(executable: Mapping[str, Any] | None) -> str:
+    """SHA-256 of stable behavioral subset of an executable definition."""
+    raw = executable if isinstance(executable, Mapping) else {}
+    subset = {
+        "presetKey": raw.get("presetKey") or raw.get("preset_key"),
+        "indicatorSpecs": raw.get("indicatorSpecs") or raw.get("indicator_specs"),
+        "entries": raw.get("entries"),
+        "exits": raw.get("exits"),
+    }
+    encoded = json.dumps(subset, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 class SimLabReselector(Protocol):

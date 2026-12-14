@@ -18,6 +18,10 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from bolsa_application.dia_d_sim_lab_pool import (
+    LAB_POOL_SOURCE_CLIENT,
+    LAB_POOL_SOURCE_RESEARCH_TRIALS,
+)
 from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_CLIENT,
     BARS_SOURCE_POSTGRES,
@@ -190,11 +194,12 @@ async def _maybe_attach_mode_b_lab_pool(
     if mode != "B":
         return
     if _pack_has_multi_lab_candidates(pack):
+        # Client / hermetic multi-pool: never claim research_trials.
+        pack["labPoolSource"] = LAB_POOL_SOURCE_CLIENT
         return
 
     from bolsa_application.dia_d_sim_lab_pool import (  # noqa: PLC0415
         DEFAULT_LAB_POOL_TOP_K,
-        LAB_POOL_SOURCE_RESEARCH_TRIALS,
         build_sim_lab_pool_from_research_trials,
         clamp_lab_pool_top_k,
         lab_candidates_to_payload,
@@ -218,12 +223,13 @@ async def _maybe_attach_mode_b_lab_pool(
     date_to_iso = f"{as_of}T23:59:59+00:00"
     fetch_limit = min(30, max(top_k * 3, top_k))
     # Prefetch async (application builder is sync + DI callable).
+    # Rank by is_score in SQL (top-K membership); buffer for fail/conversion skips.
     listed: dict[str, list[Any]] = {}
     for sym in universe:
         trials, _total = await repo.list_trials(
             instrument_id=sym,
             date_to=date_to_iso,
-            sort="created_at",
+            sort="is_score",
             sort_dir="desc",
             limit=fetch_limit,
             offset=0,
@@ -231,9 +237,13 @@ async def _maybe_attach_mode_b_lab_pool(
         listed[sym] = list(trials)
 
     def list_trials_for_symbol(
-        instrument_id: str, *, date_to: str, limit: int
+        instrument_id: str,
+        *,
+        date_to: str,
+        limit: int,
+        sort: str = "is_score",
     ) -> list[Any]:
-        del date_to, limit
+        del date_to, limit, sort
         return list(listed.get(str(instrument_id).strip().upper()) or ())
 
     built = build_sim_lab_pool_from_research_trials(
@@ -328,11 +338,15 @@ async def run_dia_d_sim_run(
             await session.commit()
 
         bars_source = str(pack.get("barsSource") or BARS_SOURCE_CLIENT)
+        pack_lab = str(pack.get("labPoolSource") or "").strip()
         result = await asyncio.to_thread(
             execute_sim_walk_pack,
             pack,
             account_id=run.account_id,
             bars_source=bars_source,
+            lab_pool_source=(
+                pack_lab if pack_lab == LAB_POOL_SOURCE_RESEARCH_TRIALS else None
+            ),
             should_abort=cancel_event.is_set,
             on_day_progress=lambda p: progress_q.put(dict(p)),
         )

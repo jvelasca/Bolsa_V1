@@ -115,7 +115,7 @@ point-in-time, un libro virtual y contraste con la realidad C.
 | S5.0 | Modo B skeleton headless (rebind stub + feedback in-memory) | `2.11.233` / evidence `v2.88.233` |
 | S5.1 | Modo B LAB PIT semanal + feedback cerrado mid-walk (headless) | `2.11.234` / evidence `v2.88.234` |
 | S5.2 | API/UI `mode=B` + banner walk-forward + pack PIT | Cerrado `2.11.241` / evidence `v2.88.241` |
-| S5.2+ | Pool Mode B multi-candidato (`research_trials` top-K) | Workstream A (post-`.242`) |
+| S5.2+ | Pool Mode B multi-candidato (`research_trials` top-K) | Workstream A (`.243`) + anti-spoof/`is_score` SQL (post-`.243` / evidence `v2.88.244`) |
 | S6 | Comparar políticas + promote con confirmación explícita de enable | Cerrado `2.11.241` / evidence `v2.88.241` |
 
 ## Consecuencias
@@ -149,8 +149,13 @@ point-in-time, un libro virtual y contraste con la realidad C.
   `_simulate_rules_strategy`/`REFERENCE_COSTS`); callers pasan el pool
   scored a `run_mode_b` (no auto-fill si `lab_candidates` vacío). Producto
   Mode B: el worker/pack construye pool top-K desde `research_trials`
-  (`dia_d_sim_lab_pool`; `labPoolTopK` 1–10, default 5); fallback
-  executables N=1 queda marcado en honesty como singleton. Feedback
+  (`dia_d_sim_lab_pool`; `labPoolTopK` 1–10, default 5; membresía por
+  `is_score` SQL as-of t0); fallback executables N=1 queda marcado en
+  honesty como singleton. `labPoolSource` lo fija el servidor (espejo
+  `barsSource`): cliente → `client_lab_candidates`; worker →
+  `research_trials_top_k`. Pool de membresía fijo en t0 (sesgo ledger;
+  ≠ CPCV/OOS). `labCandidatesDigest` cubre `executableId` /
+  `strategyVersion` / `paramsHash`. Feedback
   cerrado acumula evidencia walk-local por `strategy_definition_id`
   (umbral `_MIN_EVIDENCE=3`; un trip no reweight; tras `reweight_*` se
   resetea el contador de ese veredicto, no el opuesto). Sid vacío → fila

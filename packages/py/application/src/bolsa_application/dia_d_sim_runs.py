@@ -17,6 +17,7 @@ from bolsa_application.dia_d_sim_lab_pool import (
     HARD_MAX_LAB_POOL_TOP_K,
     LAB_POOL_SOURCE_CLIENT,
     LAB_POOL_SOURCE_EXECUTABLES_FALLBACK,
+    LAB_POOL_SOURCE_RESEARCH_TRIALS,
     clamp_lab_pool_top_k,
     max_lab_pool_cardinality_per_symbol,
     parse_lab_candidates_payload,
@@ -158,14 +159,23 @@ def _reject_untrusted_bars_source(data: Mapping[str, Any]) -> None:
         raise ValueError("barsSource no es un campo aceptado del cliente")
 
 
+def _reject_untrusted_lab_pool_source(data: Mapping[str, Any]) -> None:
+    """``labPoolSource`` lo fija el servidor; el cliente no puede declarar research_trials."""
+    raw = str(data.get("labPoolSource") or "").strip()
+    if raw and raw != LAB_POOL_SOURCE_CLIENT:
+        raise ValueError("labPoolSource no es un campo aceptado del cliente")
+
+
 def normalize_sim_run_payload(
     raw: Mapping[str, Any] | None,
     *,
     execution_bars_source: str | None = None,
+    execution_lab_pool_source: str | None = None,
 ) -> dict[str, Any]:
     """Valida/normaliza el payload de create. Fail-closed ante ventana inválida."""
     data = dict(raw or {})
     trusted_pg = execution_bars_source == BARS_SOURCE_POSTGRES
+    trusted_lab = execution_lab_pool_source == LAB_POOL_SOURCE_RESEARCH_TRIALS
     mode = str(data.get("mode") or "A").strip().upper() or "A"
     if mode not in ("A", "B"):
         raise ValueError("mode debe ser A (hindsight) o B (walk-forward)")
@@ -323,16 +333,28 @@ def normalize_sim_run_payload(
             )
 
             out["labCandidates"] = lab_candidates_to_payload(kept)
-            out["labPoolSource"] = str(
-                data.get("labPoolSource") or LAB_POOL_SOURCE_CLIENT
-            ).strip() or LAB_POOL_SOURCE_CLIENT
+            if not trusted_lab:
+                _reject_untrusted_lab_pool_source(data)
+                out["labPoolSource"] = LAB_POOL_SOURCE_CLIENT
+            else:
+                out["labPoolSource"] = LAB_POOL_SOURCE_RESEARCH_TRIALS
     elif data.get("labPoolSource"):
-        out["labPoolSource"] = str(data.get("labPoolSource")).strip()
+        if not trusted_lab:
+            _reject_untrusted_lab_pool_source(data)
+            # Bare CLIENT without candidates is a no-op stamp (mirror barsSource).
+            out["labPoolSource"] = LAB_POOL_SOURCE_CLIENT
+        else:
+            out["labPoolSource"] = LAB_POOL_SOURCE_RESEARCH_TRIALS
     return out
 
 
 def artifact_to_result_dict(
-    artifact: Any, *, bars_source: str | None = None
+    artifact: Any,
+    *,
+    bars_source: str | None = None,
+    lab_pool_source: str | None = None,
+    lab_pool_top_k: int | None = None,
+    lab_pool_max_per_symbol: int | None = None,
 ) -> dict[str, Any]:
     """Serializa ``SimRunArtifact`` para ``result`` JSONB."""
     inputs = artifact.inputs
@@ -380,6 +402,12 @@ def artifact_to_result_dict(
         out["scoreFailures"] = [dict(row) for row in score_failures]
     if bars_source:
         out["barsSource"] = str(bars_source)
+    if lab_pool_source:
+        out["labPoolSource"] = str(lab_pool_source)
+    if lab_pool_top_k is not None:
+        out["labPoolTopK"] = int(lab_pool_top_k)
+    if lab_pool_max_per_symbol is not None:
+        out["labPoolMaxPerSymbol"] = int(lab_pool_max_per_symbol)
     return out
 
 
@@ -430,11 +458,13 @@ def resolve_mode_b_lab_pool(
     parsed = parse_lab_candidates_payload(
         pack.get("labCandidates"), universe=universe
     )
-    if parsed and max_lab_pool_cardinality_per_symbol(parsed) > 1:
-        source = str(pack.get("labPoolSource") or LAB_POOL_SOURCE_CLIENT).strip()
-        return parsed, source or LAB_POOL_SOURCE_CLIENT, top_k
     if parsed:
         source = str(pack.get("labPoolSource") or LAB_POOL_SOURCE_CLIENT).strip()
+        if source not in (
+            LAB_POOL_SOURCE_CLIENT,
+            LAB_POOL_SOURCE_RESEARCH_TRIALS,
+        ):
+            source = LAB_POOL_SOURCE_CLIENT
         return parsed, source or LAB_POOL_SOURCE_CLIENT, top_k
     # LAST FALLBACK — singleton / eligibility-only.
     return (
@@ -449,16 +479,23 @@ def execute_sim_walk_pack(
     *,
     account_id: str = "sim-walk",
     bars_source: str | None = None,
+    lab_pool_source: str | None = None,
     should_abort: Callable[[], bool] | None = None,
     on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Ejecuta Modo A o B desde un pack hermético (policy + barras + executables)."""
     resolved_source = str(bars_source or "").strip() or BARS_SOURCE_CLIENT
+    resolved_lab = str(lab_pool_source or "").strip() or None
     payload = normalize_sim_run_payload(
         pack,
         execution_bars_source=(
             BARS_SOURCE_POSTGRES
             if resolved_source == BARS_SOURCE_POSTGRES
+            else None
+        ),
+        execution_lab_pool_source=(
+            LAB_POOL_SOURCE_RESEARCH_TRIALS
+            if resolved_lab == LAB_POOL_SOURCE_RESEARCH_TRIALS
             else None
         ),
     )
@@ -503,12 +540,18 @@ def execute_sim_walk_pack(
         sector_by_symbol = {str(k): str(v) for k, v in sectors_raw.items() if v}
     fills = payload.get("fills") if isinstance(payload.get("fills"), list) else None
     compute_contrast = bool(payload.get("computeContrast"))
+    result_lab_source: str | None = None
+    result_lab_top_k: int | None = None
+    result_lab_max: int | None = None
     if mode == "B":
         lab_pool, lab_source, lab_top_k = resolve_mode_b_lab_pool(
             payload,
             executables=executables,
             universe=tuple(payload["universe"]),
         )
+        result_lab_source = lab_source
+        result_lab_top_k = lab_top_k
+        result_lab_max = max_lab_pool_cardinality_per_symbol(lab_pool)
         # Seed bindings 1/symbol; first weekly rebind overwrites from the pool.
         provider_b = RebindingExecutableSimSignalProvider(bindings=dict(bindings))
         artifact = run_mode_b(
@@ -539,7 +582,13 @@ def execute_sim_walk_pack(
             should_abort=should_abort,
             on_day_progress=on_day_progress,
         )
-    return artifact_to_result_dict(artifact, bars_source=resolved_source)
+    return artifact_to_result_dict(
+        artifact,
+        bars_source=resolved_source,
+        lab_pool_source=result_lab_source,
+        lab_pool_top_k=result_lab_top_k,
+        lab_pool_max_per_symbol=result_lab_max,
+    )
 
 
 class EnqueueDiaDSimRun:

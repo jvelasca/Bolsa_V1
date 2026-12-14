@@ -185,6 +185,8 @@ export function SimWalkPanel() {
       </h2>
       <SimWalkHonestyBanner
         barsSource={result.barsSource}
+        labPoolSource={result.labPoolSource}
+        labPoolMaxPerSymbol={result.labPoolMaxPerSymbol}
         mode={mode}
         honestyLabel={result.honestyLabel}
       />

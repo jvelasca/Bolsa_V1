@@ -188,6 +188,7 @@ ResearchTrialSortParam = Literal[
     "pnl",
     "commission",
     "k_contribution",
+    "is_score",
 ]
 
 EvidenceLevelParam = Literal["A", "B", "C", "D"]

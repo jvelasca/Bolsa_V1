@@ -846,6 +846,11 @@ def run_mode_b(
             "S5.2 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "
             f"(≠ CPCV) (reselector={reselector_id}; no stub).",
             pool_honesty,
+            "S5.2 Modo B: lab pool membership fixed at t0 "
+            "(research_trials ledger / is_score); weekly path rescores only "
+            "— no mid-walk pool growth.",
+            "S5.2 Modo B: membership ranking inherits selection bias of "
+            "research_trials; ≠ CPCV/OOS selection quality.",
             f"labCandidatesDigest={cand_digest}",
             *lab_score_cost_notes(initial_cash=score_cash),
             "Week key avanza en frontera ISO aunque no haya elegible LAB.",

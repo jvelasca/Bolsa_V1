@@ -11,6 +11,7 @@ ResearchTrialSort = Literal[
     "pnl",
     "commission",
     "k_contribution",
+    "is_score",
 ]
 
 

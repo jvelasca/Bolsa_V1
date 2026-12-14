@@ -4,6 +4,14 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.244-beta] — **Mode B labPoolSource anti-spoof + top-K is_score**
+
+**Naturaleza:** cierra las observaciones del review provisional de
+`v2.88.243-beta`. `labPoolSource` server-authoritative (espejo `barsSource`);
+top-K por `is_score` SQL; honesty pool fijo en t0 + sesgo ledger; banner
+fallback N=1; digest con `paramsHash`. Worker OFF. Sin migración (head `074`).
+Bump `2.11.243-beta` → `2.11.244-beta`.
+
 ## [2.11.243-beta] — **Mode B pool top-K + cert hardening**
 
 **Naturaleza:** cierra el hallazgo Alta de honestidad Mode B del PASS

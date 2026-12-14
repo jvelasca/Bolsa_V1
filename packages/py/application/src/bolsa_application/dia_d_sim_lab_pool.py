@@ -65,9 +65,11 @@ class TrialLike(Protocol):
 
 
 ListTrialsForSymbol = Callable[..., Sequence[Any]]
-"""``(instrument_id, *, date_to, limit) -> Sequence[trial-like]``.
+"""``(instrument_id, *, date_to, limit, sort=\"is_score\") -> Sequence[trial-like]``.
 
-Inyectado por el worker (puerto); la capa application no importa SQLAlchemy.
+Callers must list with ``sort=\"is_score\"`` (SQL rank). In-memory
+``_rank_trials_for_pool`` remains a safety net for stubs. Injected by the
+worker (port); application layer does not import SQLAlchemy.
 """
 
 
@@ -196,6 +198,7 @@ def build_sim_lab_pool_from_research_trials(
                 sym,
                 date_to=as_of,
                 limit=fetch_limit,
+                sort="is_score",
             )
             or ()
         )

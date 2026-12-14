@@ -47,6 +47,18 @@ describe("sim-walk-model", () => {
     expect(result.metrics?.netReturn).toBe(0.12);
   });
 
+  it("parsea labPoolSource y labPoolMaxPerSymbol del resultado", () => {
+    const result = parseSimWalkResult({
+      labPoolSource: "executables_fallback",
+      labPoolMaxPerSymbol: 1,
+    });
+    expect(result.labPoolSource).toBe("executables_fallback");
+    expect(result.labPoolMaxPerSymbol).toBe(1);
+    const empty = parseSimWalkResult({});
+    expect(empty.labPoolSource).toBeNull();
+    expect(empty.labPoolMaxPerSymbol).toBeNull();
+  });
+
   it("métricas ausentes quedan hueco, no cero", () => {
     const empty = parseSimWalkResult({});
     expect(empty.metrics).toBeNull();

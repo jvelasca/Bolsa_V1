@@ -47,6 +47,8 @@ export type SimWalkProgress = {
 export type SimWalkResultView = {
   honestyLabel: string | null;
   barsSource: string | null;
+  labPoolSource: string | null;
+  labPoolMaxPerSymbol: number | null;
   schemaVersion: string | null;
   truncated: boolean | null;
   aborted: boolean | null;
@@ -197,6 +199,8 @@ export function parseSimWalkResult(raw: unknown): SimWalkResultView {
     return {
       honestyLabel: null,
       barsSource: null,
+      labPoolSource: null,
+      labPoolMaxPerSymbol: null,
       schemaVersion: null,
       truncated: null,
       aborted: null,
@@ -219,6 +223,8 @@ export function parseSimWalkResult(raw: unknown): SimWalkResultView {
   return {
     honestyLabel: asString(rec.honestyLabel),
     barsSource: asString(rec.barsSource),
+    labPoolSource: asString(rec.labPoolSource),
+    labPoolMaxPerSymbol: asNumber(rec.labPoolMaxPerSymbol),
     schemaVersion: asString(rec.schemaVersion),
     truncated: typeof rec.truncated === "boolean" ? rec.truncated : null,
     aborted: typeof rec.aborted === "boolean" ? rec.aborted : null,
