@@ -240,7 +240,7 @@ Fase 1.
 | `PortfolioPlan` | `targetPortfolio`, `buyOrders`, `sellOrders`, `vetoes`, `cashAfter`, `riskAfter`, `allocationTrace`, `orderMode` (`normalized`/`priority_not_normalized`), `policyVersion`, `inputHash` | Salida determinista del asignador y del rebalanceo; base de reservas y journal. |
 | `RebalanceDecision` | `positionId`, acción (`keep`/`add`/`reduce`/`rotate`/`do_nothing`), `currentWeight`, `targetWeight`, `notional`, `estimatedCost`, `expectedEdgeBps`, `hurdleBps`, `category`, `reasonCodes` | Explica cada ajuste de cartera y por qué se ejecuta o se descarta. |
 | `SellIntent` | `positionId`, `category` (`mandatory_protection`/`discretionary_rebalance`), `reasonCode`, `signalKind`, `quantity`, `priceRef`, `exemptFromEconomicLimits` | Entrada única al gate común de ventas; la categoría desconocida no se exime. |
-| `PortfolioVerdict` | `verdict` (`robusta`/`en_observacion`/`no_validada`/`refutada`/`pendiente_paper`), muestras, épocas, evidencia independiente, diagnóstico de dependencia (`rho1_neto`, `rho1_exceso`, `rho+`, `n`, `n_eff`), motivos y `activationAllowed=false` | Veredicto de cartera separado del veredicto por estrategia; no autoriza promoción ni dinero real. |
+| `PortfolioVerdict` | `verdict` (`robusta`/`en_observacion`/`no_validada`/`refutada`/`pendiente_paper`), muestras, épocas, evidencia independiente, diagnóstico de dependencia multi-retardo (`rho_neto[1..K]`, `rho_exceso[1..K]`, `vif_neto`, `vif_exceso`, `lag_max`, `n`, `n_eff`), parámetros del bootstrap por bloques de época (`blockSize`, `resamples`, `seed`), motivos y `activationAllowed=false` | Veredicto de cartera separado del veredicto por estrategia; no autoriza promoción ni dinero real. |
 
 ## 6. Flujo diario de decisión
 
@@ -583,7 +583,7 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
 | Drawdown máximo | Drawdown porcentual pico-a-valle de la curva diaria de equity neta, con `C_ref` como primer pico | `MDD <= 0,20` (`20 %`) propuesto |
 | Expectancy y profit factor | Sobre operaciones cerradas netas de costes | Expectancy `> 0` y profit factor `>= 1.25` propuesto |
 | Número mínimo de operaciones | Operaciones cerradas computables (mínimo de actividad y cobertura, no unidad de inferencia) | `>= 30` propuesto |
-| Épocas independientes | Épocas cerradas y no solapadas pre-ancladas, con independencia de diseño acreditada y control de dependencia residual | `>= 12` épocas válidas y `n_eff >= 12` propuestos, reutilizando la semántica de `strategy_verification` |
+| Épocas independientes | Épocas cerradas y no solapadas pre-ancladas, con independencia de diseño acreditada y control de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `VIF`, `n_eff`) | `>= 12` épocas válidas y `n_eff >= 12` propuestos, reutilizando la semántica de épocas de `strategy_verification` y el bootstrap por bloques de época especificado en §10.4 |
 | Consistencia entre periodos y regímenes | Proporción de épocas cerradas planificadas con resultado no negativo y exceso positivo | Al menos `60 %` propuesto; desglose obligatorio por régimen y sector |
 | Muestra fuera de muestra | Ventana OOS/DÍA-D separada de cualquier ajuste o selección | Evidencia OOS independiente suficiente y declarada; si no hay OOS, no es `robusta` |
 | Precedencia y degradación | Reglas deterministas de paso de estado | Ver «Precedencia del veredicto»: `no_validada` si falta muestra o independencia; `refutada` prevalece sobre `en_observacion`; `pendiente_paper` si el replay es favorable pero falta confirmación longitudinal PAPER |
@@ -603,7 +603,8 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
   multiplican la muestra**: son medidas de actividad y cobertura, no réplicas
   independientes. La inferencia y los intervalos de confianza se calculan con
   **bootstrap de bloques a nivel de época completa** (remuestreando épocas, no
-  operaciones), nunca con bootstrap iid de operaciones.
+  operaciones), nunca con bootstrap iid de operaciones, conforme a la
+  especificación reproducible siguiente.
 - **Operación cerrada computable:** ciclo completo de una posición desde su
   primera entrada hasta su salida final. Las salidas parciales se consolidan en
   una sola operación y se contabilizan en la fecha de su cierre final; una
@@ -636,15 +637,35 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
   Si se incumple alguna, el run **no acredita muestra independiente** y no puede
   ser `robusta` ni `pendiente_paper`; se motiva `no_validada` con reason code de
   independencia o versión.
-- **Control de dependencia residual:** con `n` épocas válidas se calcula la
-  autocorrelación lag-1 de los retornos netos por época y de los excesos por
-  época; se toma `rho+ = max(0, rho1_neto, rho1_exceso)` y
-  `n_eff = min(n, floor(n * (1 - rho+) / (1 + rho+)))`. Se exige
+- **Control de dependencia residual multi-retardo:** con `n` épocas válidas se
+  fija antes del run `K = min(n - 2, floor(n / 2))` y se calculan las
+  autocorrelaciones `rho_neto[k]` y `rho_exceso[k]` para `k = 1..K` de las
+  series de retornos netos por época y de excesos por época. Se calculan los
+  factores de inflación de varianza con ponderación de Bartlett/Newey-West:
+  `VIF_s = max(1, 1 + 2 * sum_{k=1..K}(1 - k/(K+1)) * rho_s[k])` para
+  `s ∈ {neto, exceso}`, y
+  `n_eff = min(n, floor(n / VIF_neto), floor(n / VIF_exceso))`. Se exige
   `n_eff >= 12` para muestra independiente suficiente; si no, `no_validada`.
-  El diagnóstico (`rho1_neto`, `rho1_exceso`, `rho+`, `n`, `n_eff`) se reporta
-  en el artefacto y la inferencia usa bootstrap de bloques de época. Varianza
-  cero o autocorrelación indefinida se tratan fail-closed como dependencia no
-  medida (`no_validada`).
+  El diagnóstico (`rho_neto[1..K]`, `rho_exceso[1..K]`, `vif_neto`,
+  `vif_exceso`, `lag_max`, `n`, `n_eff`) se reporta en el artefacto. Varianza
+  cero o autocorrelación indefinida (incluido `K < 1`) se tratan fail-closed
+  como dependencia no medida (`no_validada`). El control de lags `1..K` con
+  ponderación de Bartlett no demuestra independencia matemática: es un control
+  conservador que acota la dependencia residual detectable dentro de la muestra
+  disponible.
+- **Bootstrap por bloques de época (reproducible):** la unidad de remuestreo
+  son las `n` épocas válidas ordenadas cronológicamente, y cada remuestreo
+  aplica los mismos índices a todas las métricas (retorno neto, exceso,
+  expectancy y demás estadísticos inferidos). Se usa bootstrap circular por
+  bloques con tamaño `b = max(2, ceil(n^(1/3)))` dependiente solo de `n`:
+  cada bloque toma un índice de inicio uniforme en `0..n-1` y una secuencia
+  `(inicio + j) mod n` para `j = 0..b-1`; se concatenan bloques hasta alcanzar
+  longitud `n` y se trunca el último bloque. Se fijan `B = 2000` remuestreos,
+  semilla determinista `20260101` y generador `random.Random(20260101)` con
+  orden de extracción fijo; los intervalos son percentiles 5 y 95 de la
+  distribución bootstrap. El artefacto registra `blockSize`, `resamples`,
+  `seed`, `lagMax` y los parámetros del intervalo. Toda regla de confianza de
+  §10.4 debe usar este intervalo y nunca un bootstrap iid de operaciones.
 - **Consistencia del 60 %:** la unidad de cómputo es la época cerrada
   planificada, con peso igualitario de 1 por época, sin ponderar por días ni
   por operaciones. Una época es consistente cuando su retorno neto es `>= 0` y
@@ -663,8 +684,8 @@ primera regla que aplica:
 1. `no_validada` si faltan datos; la ventana OOS declarada está ausente o
    incompleta; se incumple cualquier condición de independencia de diseño; hay
    menos de 30 operaciones cerradas computables; hay menos de 12 épocas válidas;
-   o el control de dependencia residual da `n_eff < 12` (incluida la
-   autocorrelación indefinida o varianza cero).
+   o el control de dependencia residual multi-retardo da `n_eff < 12`, `K < 1`,
+   autocorrelación indefinida o varianza cero.
 2. `refutada` si la muestra es válida y concurre `(retorno neto < 0 y MDD >
    0,20)` o `expectancy neta <= 0` en al menos el 60 % de las **épocas válidas
    con operaciones** (las épocas `sin_muestra` no aportan evidencia adversa a
@@ -850,7 +871,7 @@ El artefacto diario de Sim Walk ya emite las claves necesarias:
 | Mercado | Resultados por régimen y sector |
 | Decisiones | Compras, ventas, vetos y oportunidades descartadas |
 | Calidad | Gaps de datos, fills, costes y trazabilidad |
-| Robustez | Independencia de diseño acreditada, diagnóstico de dependencia residual (`rho+`, `n`, `n_eff`) e intervalos de confianza por bootstrap de bloques de época |
+| Robustez | Independencia de diseño acreditada, diagnóstico de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `vif_neto`, `vif_exceso`, `lag_max`, `n`, `n_eff`) e intervalos de confianza por bootstrap circular de bloques de época con parámetros registrados |
 | Cobertura | Modo A/B, `benchmarkBasis` (`total_return`/`price_return`), snapshot de datos y limitación estructural del Modo B (pool top-K fijado en T0, solo candidatas conocidas en T0) |
 
 El informe debe separar el veredicto de cartera del veredicto por estrategia y
@@ -942,8 +963,10 @@ Sin implementar aún, cada fase deberá demostrar:
   computables como mínimo de actividad (no réplicas), épocas cerradas
   no solapadas pre-ancladas como unidad primaria de inferencia, condiciones de
   independencia de diseño verificables en el artefacto, control de dependencia
-  residual con `rho+`/`n_eff >= 12` y bootstrap por bloques de época; sin ellos
-  el run no puede ser `robusta` ni `pendiente_paper`.
+  residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `VIF` y
+  `n_eff >= 12`) y bootstrap circular por bloques de época con `blockSize`,
+  `resamples`, `seed`, `lagMax` e intervalo percentil registrados; sin ellos el
+  run no puede ser `robusta` ni `pendiente_paper`.
 - PAPER como comprobación forward independiente; nunca dinero real.
 
 ## 14. Decisiones para aprobación del propietario
@@ -966,7 +989,7 @@ que el propietario las confirme):
 | Número de posiciones objetivo | `targetPositions=6` (con `maxOpenPositions` existente como techo), como objetivo no obligatorio | Propuesto; aprobar/ajustar |
 | Política de correlación | `maxPairwiseCorrelation=0.80`, 60 sesiones PIT, mínimo 40 retornos coincidentes, solo correlación positiva; grupos por componentes conexas transitivas con pares `>= 0.60` (una conexión indirecta A-B-C incluye A y C en el mismo grupo) y tope `maxCorrelationClusterExposurePct=40 %` de `D_t`; sin dato ⇒ veto `correlation_unmeasured` | Propuesto; aprobar/ajustar |
 | Banda y umbral de rebalanceo/rotación | `rebalanceBandPct=5 pp`; `rotationMinEdgeBps=20 bps`; `maxRotationsPerDay=2` | Propuesto; aprobar/ajustar |
-| Criterios de veredicto de cartera y promoción gobernada | Criterios numéricos propuestos en §10.4 (no en §10.3, que solo define estados semánticos), con definiciones operativas: independencia como propiedad de diseño verificable más control de dependencia residual (`rho+`, `n_eff >= 12`), época cerrada no solapada pre-anclada como unidad primaria de inferencia con bootstrap por bloques de época, `>= 30` operaciones cerradas computables como mínimo de actividad (no réplicas independientes), consistencia del 60 % sobre épocas cerradas planificadas, drawdown porcentual pico-a-valle y precedencia cerrada del veredicto; pendientes de aprobación antes de habilitar promoción gobernada | Propuesto; aprobar/ajustar |
+| Criterios de veredicto de cartera y promoción gobernada | Criterios numéricos propuestos en §10.4 (no en §10.3, que solo define estados semánticos), con definiciones operativas: independencia como propiedad de diseño verificable más control de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `VIF`, `n_eff >= 12`), época cerrada no solapada pre-anclada como unidad primaria de inferencia con bootstrap circular por bloques de época reproducible (`b = max(2, ceil(n^(1/3)))`, `B = 2000`, semilla `20260101`, intervalos percentil 5–95 y parámetros registrados), `>= 30` operaciones cerradas computables como mínimo de actividad (no réplicas independientes), consistencia del 60 % sobre épocas cerradas planificadas, drawdown porcentual pico-a-valle y precedencia cerrada del veredicto; pendientes de aprobación antes de habilitar promoción gobernada | Propuesto; aprobar/ajustar |
 
 **Contratos de aceptación por fase (dejados como gates explícitos):**
 
@@ -980,6 +1003,14 @@ que el propietario las confirme):
 - **Modo B:** limitación de cobertura visible en UI e informe (pool top-K fijado
   en T0, solo reselección entre candidatas conocidas en T0).
 - **Reproducibilidad:** `inputHash` ampliado y snapshot inmutable por hash.
+
+**Estado de la revisión documental de O-2 y O-4:** O-2 queda resuelto en la
+revisión documental. O-4 queda sustancialmente corregido e incorpora en §10.4
+la precisión metodológica pendiente: control de autocorrelación multi-retardo
+con ponderación de Bartlett/Newey-West y especificación reproducible del
+bootstrap circular por bloques de época. Ninguna de estas precisiones aprueba
+los umbrales de §10.4 ni abre Fase 1: Fase 0 sigue pendiente de aprobación
+expresa de las propuestas de esta sección y Fase 1 permanece bloqueada.
 
 Fase 0 **no queda aprobada** hasta resolver expresamente las propuestas
 pendientes de esta sección; no se abre la implementación de Fase 1.
