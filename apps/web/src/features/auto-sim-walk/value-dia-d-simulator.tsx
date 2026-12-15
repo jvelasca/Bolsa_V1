@@ -61,13 +61,92 @@ function isIsoDate(value: string | null | undefined): value is string {
   return Number.isFinite(parsed);
 }
 
-function defaultDiaDDate(today: string): string {
-  const base = new Date(`${today}T00:00:00Z`);
+function shiftIsoDate(date: string, days: number): string {
+  const base = new Date(`${date}T00:00:00Z`);
   if (!Number.isFinite(base.getTime())) {
     return new Date().toISOString().slice(0, 10);
   }
-  base.setUTCDate(base.getUTCDate() - FALLBACK_DIA_D_DAYS);
+  base.setUTCDate(base.getUTCDate() + days);
   return base.toISOString().slice(0, 10);
+}
+
+function defaultDiaDDate(today: string): string {
+  return shiftIsoDate(today, -FALLBACK_DIA_D_DAYS);
+}
+
+function previousIsoDate(today: string): string {
+  return shiftIsoDate(today, -1);
+}
+
+type FrozenLaunch = {
+  runId: string;
+  symbol: string;
+  diaD: string;
+  today: string;
+};
+
+type SymbolConflict = {
+  runId: string;
+  symbol: string | null;
+};
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+function normalizeRunSymbol(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().toUpperCase();
+  return trimmed ? trimmed : null;
+}
+
+function declaredRunSymbols(run: DiaDSimRunDto): {
+  payloadSymbol: string | null;
+  resultSymbol: string | null;
+} {
+  const payload = asRecord(run.payload);
+  const result = asRecord(run.result);
+  return {
+    payloadSymbol: normalizeRunSymbol(payload?.valueSymbol),
+    resultSymbol: normalizeRunSymbol(result?.valueSymbol),
+  };
+}
+
+function runBelongsToSymbol(run: DiaDSimRunDto, requested: string): boolean {
+  const { payloadSymbol, resultSymbol } = declaredRunSymbols(run);
+  const declared = [payloadSymbol, resultSymbol].filter(
+    (value): value is string => value != null,
+  );
+  if (declared.length === 0) return false;
+  return declared.every((value) => value === requested);
+}
+
+function conflictForRun(
+  run: DiaDSimRunDto,
+  requested: string,
+): SymbolConflict | null {
+  if (runBelongsToSymbol(run, requested)) return null;
+  const { payloadSymbol, resultSymbol } = declaredRunSymbols(run);
+  const mismatchSymbol =
+    payloadSymbol && payloadSymbol !== requested
+      ? payloadSymbol
+      : resultSymbol && resultSymbol !== requested
+        ? resultSymbol
+        : (payloadSymbol ?? resultSymbol ?? null);
+  return {
+    runId: run.id,
+    symbol: mismatchSymbol,
+  };
+}
+
+function readRunPayloadDate(
+  run: DiaDSimRunDto | null,
+  field: "t0" | "t1",
+): string | null {
+  const payload = run ? asRecord(run.payload) : null;
+  const raw = payload?.[field];
+  return typeof raw === "string" && isIsoDate(raw) ? raw : null;
 }
 
 function fmtPctMetric(value: number | null): string {
@@ -133,6 +212,9 @@ export function ValueDiaDSimulator({
     ? defaultDiaD
     : defaultDiaDDate(today);
 
+  const usingDefaultDiaD = !isIsoDate(defaultDiaD);
+  const maxDiaD = useMemo(() => previousIsoDate(today), [today]);
+
   const [diaD, setDiaD] = useState(initialDiaD);
   const [mode, setMode] = useState<SimWalkMode>(SIM_WALK_MODE_B);
   const [savedPolicyId, setSavedPolicyId] = useState("");
@@ -140,6 +222,10 @@ export function ValueDiaDSimulator({
   const [createdNote, setCreatedNote] = useState<string | null>(null);
   const [runId, setRunId] = useState<string | null>(null);
   const [immediateRun, setImmediateRun] = useState<DiaDSimRunDto | null>(null);
+  const [frozenLaunch, setFrozenLaunch] = useState<FrozenLaunch | null>(null);
+  const [symbolConflict, setSymbolConflict] = useState<SymbolConflict | null>(
+    null,
+  );
   const detailPollStartedRef = useRef<number | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -152,6 +238,9 @@ export function ValueDiaDSimulator({
     setImmediateRun(null);
     setCreatedNote(null);
     setError(null);
+    setSavedPolicyId("");
+    setFrozenLaunch(null);
+    setSymbolConflict(null);
     detailPollStartedRef.current = null;
   }, [normalizedSymbol, accountId]);
 
@@ -163,6 +252,19 @@ export function ValueDiaDSimulator({
     },
     enabled: Boolean(accountId),
   });
+
+  useEffect(() => {
+    if (!savedPolicyId) return;
+    if (savedQ.isError) {
+      setSavedPolicyId("");
+      return;
+    }
+    if (!savedQ.isSuccess) return;
+    const policies = savedQ.data ?? [];
+    if (!policies.some((row) => row.id === savedPolicyId)) {
+      setSavedPolicyId("");
+    }
+  }, [savedPolicyId, savedQ.isError, savedQ.isSuccess, savedQ.data]);
 
   const detailQ = useQuery({
     queryKey: [VALUE_RUN_KEY, accountId, runId],
@@ -177,7 +279,16 @@ export function ValueDiaDSimulator({
       ),
   });
 
-  const run = detailQ.data ?? immediateRun;
+  const rawRun = detailQ.data ?? immediateRun;
+  const derivedConflict =
+    rawRun && !runBelongsToSymbol(rawRun, normalizedSymbol)
+      ? conflictForRun(rawRun, normalizedSymbol)
+      : null;
+  const activeConflict = symbolConflict ?? derivedConflict;
+  const run =
+    rawRun && !activeConflict && runBelongsToSymbol(rawRun, normalizedSymbol)
+      ? rawRun
+      : null;
   const status = run?.status ?? null;
   const active = isSimWalkActive(status);
 
@@ -201,6 +312,11 @@ export function ValueDiaDSimulator({
 
   const result = useMemo(() => parseSimWalkResult(run?.result), [run?.result]);
   const progress = parseSimWalkProgress(run?.progress);
+  const runDiaD = readRunPayloadDate(run, "t0") ?? frozenLaunch?.diaD ?? null;
+  const runToday =
+    readRunPayloadDate(run, "t1") ?? frozenLaunch?.today ?? today;
+  const evidenceSymbol = frozenLaunch?.symbol ?? normalizedSymbol;
+  const evidenceRunId = frozenLaunch?.runId ?? run?.id ?? null;
 
   const createM = useMutation({
     mutationFn: async () => {
@@ -216,7 +332,28 @@ export function ValueDiaDSimulator({
         );
       }
       const saved = savedPolicyId.trim();
-      return api.createDiaDSimRun({
+      if (saved) {
+        if (!savedQ.isSuccess || savedQ.isError) {
+          setSavedPolicyId("");
+          throw new Error(
+            "No se pudo verificar la política guardada para la cuenta actual. Elige la política activa o recarga las políticas.",
+          );
+        }
+        const policies = savedQ.data ?? [];
+        if (!policies.some((row) => row.id === saved)) {
+          setSavedPolicyId("");
+          throw new Error(
+            "La política guardada seleccionada no pertenece a la cuenta actual.",
+          );
+        }
+      }
+      const launch: FrozenLaunch = {
+        runId: "",
+        symbol: normalizedSymbol,
+        diaD,
+        today,
+      };
+      const created = await api.createDiaDSimRun({
         t0: diaD,
         t1: today,
         universe: [normalizedSymbol],
@@ -228,18 +365,24 @@ export function ValueDiaDSimulator({
         maxTradingDays: 260,
         ...(mode === SIM_WALK_MODE_B ? { labPoolTopK: 5 } : {}),
       });
+      return { created, launch };
     },
-    onSuccess: (created) => {
+    onSuccess: ({ created, launch }) => {
       setError(null);
-      const payloadSymbol =
-        typeof created.payload?.valueSymbol === "string"
-          ? created.payload.valueSymbol.trim().toUpperCase()
-          : null;
+      setSymbolConflict(null);
+      const conflict = conflictForRun(created, launch.symbol);
+      if (conflict) {
+        setRunId(null);
+        setImmediateRun(null);
+        setFrozenLaunch(null);
+        setCreatedNote(null);
+        setSymbolConflict(conflict);
+        detailPollStartedRef.current = null;
+        return;
+      }
       if (created.created === false) {
         setCreatedNote(
-          payloadSymbol && payloadSymbol !== normalizedSymbol
-            ? `Hueco ocupado: la cuenta ya tiene un run activo${payloadSymbol ? ` (${payloadSymbol})` : ""}. Se muestra ese; vuelve a intentar cuando termine.`
-            : "Ya hay un run activo en esta cuenta: se muestra ese, no se ha creado otro.",
+          "Ya hay un run activo en esta cuenta: se muestra ese, no se ha creado otro.",
         );
       } else {
         setCreatedNote(
@@ -248,6 +391,7 @@ export function ValueDiaDSimulator({
       }
       setRunId(created.id);
       setImmediateRun(created);
+      setFrozenLaunch({ ...launch, runId: created.id });
       detailPollStartedRef.current = null;
       void qc.invalidateQueries({ queryKey: [VALUE_RUN_KEY, accountId] });
     },
@@ -360,6 +504,8 @@ export function ValueDiaDSimulator({
         onSubmit={(event) => {
           event.preventDefault();
           setError(null);
+          setSymbolConflict(null);
+          setCreatedNote(null);
           createM.mutate();
         }}
       >
@@ -378,7 +524,7 @@ export function ValueDiaDSimulator({
               type="date"
               className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-sm"
               value={diaD}
-              max={today}
+              max={maxDiaD}
               onChange={(event) => setDiaD(event.target.value)}
               data-testid="value-dia-d-sim-date"
               required
@@ -401,6 +547,42 @@ export function ValueDiaDSimulator({
             </select>
           </label>
         </div>
+        {usingDefaultDiaD ? (
+          <p
+            className="text-[11px] text-muted-foreground"
+            data-testid="value-dia-d-sim-default-date-note"
+          >
+            Sin fecha de referencia del ciclo o de la posición: se usa una fecha
+            de inicio predeterminada ({FALLBACK_DIA_D_DAYS} días antes de hoy:{" "}
+            {initialDiaD}).
+          </p>
+        ) : null}
+        {savedQ.isLoading ? (
+          <p
+            className="text-[11px] text-muted-foreground"
+            data-testid="value-dia-d-sim-policies-loading"
+          >
+            Cargando políticas guardadas…
+          </p>
+        ) : null}
+        {savedQ.isError ? (
+          <p
+            role="alert"
+            className="text-[11px] text-destructive"
+            data-testid="value-dia-d-sim-policies-error"
+          >
+            No se pudieron cargar las políticas guardadas de esta cuenta. Esto
+            no significa que no existan: se puede lanzar con la política activa.
+          </p>
+        ) : null}
+        {savedQ.isSuccess && (savedQ.data ?? []).length === 0 ? (
+          <p
+            className="text-[11px] text-muted-foreground"
+            data-testid="value-dia-d-sim-policies-empty"
+          >
+            No hay políticas guardadas para esta cuenta.
+          </p>
+        ) : null}
         <fieldset className="space-y-1" data-testid="value-dia-d-sim-mode">
           <legend className="text-xs font-medium">Modo del motor</legend>
           <div className="flex flex-wrap gap-4 text-xs">
@@ -469,7 +651,40 @@ export function ValueDiaDSimulator({
         ) : null}
       </form>
 
-      {run ? (
+      {activeConflict ? (
+        <div
+          role="alert"
+          className="space-y-1 rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2 text-xs"
+          data-testid="value-dia-d-sim-symbol-conflict"
+        >
+          <p className="font-semibold">
+            Conflicto de símbolo: el run activo no pertenece a{" "}
+            {normalizedSymbol}.
+          </p>
+          <p className="text-muted-foreground">
+            Run existente {activeConflict.runId} (
+            {activeConflict.symbol ?? "símbolo no declarado"}). No se muestra ni
+            se exporta como simulación de {normalizedSymbol}; mantiene la
+            identidad del run existente. Vuelve a intentar cuando termine.
+          </p>
+        </div>
+      ) : null}
+
+      {detailQ.isError ? (
+        <p
+          role="alert"
+          className="text-xs text-destructive"
+          data-testid="value-dia-d-sim-read-error"
+        >
+          No se pudo leer el estado actualizado del run
+          {run
+            ? ": se muestra el último estado conocido, no una lectura confirmada"
+            : ""}
+          . Esto no equivale a que no existan resultados.
+        </p>
+      ) : null}
+
+      {run && !activeConflict ? (
         <div className="space-y-2" data-testid="value-dia-d-sim-run">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span data-testid="value-dia-d-sim-status">
@@ -555,10 +770,11 @@ export function ValueDiaDSimulator({
           {completed ? (
             <ValueDiaDMovie
               curve={result.dailyCurve}
-              today={today}
+              today={runToday}
               result={result}
-              symbol={normalizedSymbol}
-              diaD={diaD}
+              symbol={evidenceSymbol}
+              diaD={runDiaD}
+              runId={evidenceRunId}
             />
           ) : null}
         </div>
@@ -573,12 +789,14 @@ function ValueDiaDMovie({
   result,
   symbol,
   diaD,
+  runId,
 }: {
   curve: SimWalkDailyRow[];
   today: string;
   result: SimWalkResultView;
   symbol: string;
-  diaD: string;
+  diaD: string | null;
+  runId: string | null;
 }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -641,7 +859,7 @@ function ValueDiaDMovie({
       : null;
   const positionEntries = Object.entries(row.positions);
   const atEnd = clamped === curve.length - 1;
-  const startDay = curve[0]?.day ?? diaD;
+  const startDay = diaD ?? SIM_WALK_GAP;
   const totalFills = curve.reduce(
     (count, dayRow) => count + dayRow.fills.length,
     0,
@@ -886,10 +1104,39 @@ function ValueDiaDMovie({
           today={today}
           symbol={symbol}
           diaD={startDay}
+          runId={runId}
         />
       ) : null}
     </div>
   );
+}
+
+type CurvePoint = { x: string; y: string };
+
+function buildCurveSegments(
+  curve: SimWalkDailyRow[],
+  pick: (row: SimWalkDailyRow) => number | null,
+  x: (index: number) => number,
+  y: (value: number) => number,
+): CurvePoint[][] {
+  const segments: CurvePoint[][] = [];
+  let current: CurvePoint[] = [];
+  curve.forEach((row, index) => {
+    const value = pick(row);
+    if (value == null) {
+      if (current.length > 0) {
+        segments.push(current);
+        current = [];
+      }
+      return;
+    }
+    current.push({
+      x: x(index).toFixed(1),
+      y: y(value).toFixed(1),
+    });
+  });
+  if (current.length > 0) segments.push(current);
+  return segments;
 }
 
 function EquityCurve({
@@ -922,59 +1169,119 @@ function EquityCurve({
   const x = (i: number) =>
     curve.length <= 1 ? width / 2 : (i / (curve.length - 1)) * width;
   const y = (v: number) => height - ((v - min) / span) * height;
-  const polyline = (pick: (row: SimWalkDailyRow) => number | null) =>
-    curve
-      .map((row, i) => {
-        const value = pick(row);
-        return value == null
-          ? null
-          : `${x(i).toFixed(1)},${y(value).toFixed(1)}`;
-      })
-      .filter((point): point is string => point != null)
-      .join(" ");
-  const equityPoints = polyline((row) => row.equity);
-  const cashPoints = polyline((row) => row.cash);
-  const cursorRow = curve[Math.min(cursor, curve.length - 1)];
+  const equitySegments = buildCurveSegments(curve, (row) => row.equity, x, y);
+  const cashSegments = buildCurveSegments(curve, (row) => row.cash, x, y);
+  const cursorIndex = Math.min(cursor, curve.length - 1);
+  const cursorRow = curve[cursorIndex];
   const cursorEquity = cursorRow?.equity ?? null;
+  const gapWidth = Math.max(4, width / Math.max(1, curve.length - 1));
+
+  const renderSegments = (
+    segments: CurvePoint[][],
+    testId: string,
+    strokeProps: {
+      strokeOpacity?: number;
+      strokeWidth: number;
+      strokeDasharray?: string;
+    },
+  ) =>
+    segments.map((segment, segmentIndex) => {
+      if (segment.length >= 2) {
+        return (
+          <polyline
+            key={`${testId}-${segmentIndex}`}
+            points={segment.map((point) => `${point.x},${point.y}`).join(" ")}
+            fill="none"
+            stroke="currentColor"
+            {...strokeProps}
+            data-testid={testId}
+          />
+        );
+      }
+      const point = segment[0] as CurvePoint;
+      return (
+        <circle
+          key={`${testId}-${segmentIndex}`}
+          cx={point.x}
+          cy={point.y}
+          r="2"
+          fill="currentColor"
+          fillOpacity={strokeProps.strokeOpacity ?? 1}
+          data-testid={testId}
+        />
+      );
+    });
 
   return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      className="h-20 w-full rounded bg-muted/20"
-      role="img"
-      aria-label="Curva de equity y caja sincronizada con el día simulado"
-      data-testid="value-dia-d-sim-equity-curve"
-    >
-      {cashPoints ? (
-        <polyline
-          points={cashPoints}
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity="0.35"
-          strokeWidth="1"
-          strokeDasharray="3 3"
-        />
-      ) : null}
-      {equityPoints ? (
-        <polyline
-          points={equityPoints}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          data-testid="value-dia-d-sim-equity-line"
-        />
-      ) : null}
-      {cursorEquity != null ? (
-        <circle
-          cx={x(cursor)}
-          cy={y(cursorEquity)}
-          r="3"
-          fill="currentColor"
-          data-testid="value-dia-d-sim-curve-cursor"
-          data-day={cursorRow?.day ?? ""}
-        />
-      ) : null}
-    </svg>
+    <div className="space-y-1">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="h-20 w-full rounded bg-muted/20"
+        role="img"
+        aria-label="Curva de equity y caja sincronizada con el día simulado"
+        data-testid="value-dia-d-sim-equity-curve"
+      >
+        {curve.map((row, index) =>
+          row.equity == null && row.cash == null ? (
+            <rect
+              key={`gap-${row.day}-${index}`}
+              x={Math.max(0, x(index) - gapWidth / 2)}
+              y={0}
+              width={gapWidth}
+              height={height}
+              fill="currentColor"
+              fillOpacity="0.08"
+              data-testid="value-dia-d-sim-curve-gap-marker"
+              data-day={row.day}
+            />
+          ) : null,
+        )}
+        {renderSegments(cashSegments, "value-dia-d-sim-cash-line", {
+          strokeOpacity: 0.35,
+          strokeWidth: 1,
+          strokeDasharray: "3 3",
+        })}
+        {renderSegments(equitySegments, "value-dia-d-sim-equity-line", {
+          strokeWidth: 1.5,
+        })}
+        {cursorEquity != null ? (
+          <circle
+            cx={x(cursorIndex)}
+            cy={y(cursorEquity)}
+            r="3"
+            fill="currentColor"
+            data-testid="value-dia-d-sim-curve-cursor"
+            data-day={cursorRow?.day ?? ""}
+          />
+        ) : null}
+      </svg>
+      <div
+        className="flex flex-wrap items-center gap-3 text-[10px] text-muted-foreground"
+        data-testid="value-dia-d-sim-curve-legend"
+      >
+        <span className="inline-flex items-center gap-1">
+          <span
+            className="inline-block h-[2px] w-4 bg-current"
+            aria-hidden="true"
+          />
+          Equity
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span
+            className="inline-block w-4 border-t border-dashed border-current"
+            aria-hidden="true"
+          />
+          Caja
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span
+            className="inline-block h-3 w-2 bg-muted-foreground/30"
+            aria-hidden="true"
+          />
+          Hueco (día sin medición)
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -986,6 +1293,7 @@ function ValueDiaDSummary({
   today,
   symbol,
   diaD,
+  runId,
 }: {
   result: SimWalkResultView;
   finalRow: SimWalkDailyRow;
@@ -993,7 +1301,8 @@ function ValueDiaDSummary({
   totalFills: number;
   today: string;
   symbol: string;
-  diaD: string;
+  diaD: string | null;
+  runId: string | null;
 }) {
   const metrics = result.metrics;
   const closedTrips = Array.isArray(metrics?.closedRoundTrips)
@@ -1019,8 +1328,9 @@ function ValueDiaDSummary({
         kind: "value_dia_d_sim_evidence",
         readOnly: true,
         virtualMoney: true,
+        runId: runId ?? null,
         symbol,
-        diaD,
+        diaD: diaD ?? null,
         today,
         run: {
           dailyCurve: curve,
@@ -1038,7 +1348,7 @@ function ValueDiaDSummary({
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `dia-d-${symbol}-${diaD}-a-${today}.json`;
+      anchor.download = `dia-d-${symbol}-${diaD ?? "sin-fecha"}-a-${today}.json`;
       anchor.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -1054,7 +1364,8 @@ function ValueDiaDSummary({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">
-          Resumen final · DÍA-D {diaD} → {finalRow.day} → HOY {today}
+          Resumen final · DÍA-D {diaD ?? SIM_WALK_GAP} → {finalRow.day} → HOY{" "}
+          {today}
         </p>
         <Button
           type="button"
@@ -1110,13 +1421,22 @@ function ValueDiaDSummary({
           </dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Operaciones (fills)</dt>
+          <dt className="text-muted-foreground">Fills (ejecuciones)</dt>
+          <dd className="font-mono" data-testid="value-dia-d-sim-summary-fills">
+            <span data-testid="value-dia-d-sim-summary-trades">
+              {totalFills}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">
+            Operaciones cerradas (rondas)
+          </dt>
           <dd
             className="font-mono"
-            data-testid="value-dia-d-sim-summary-trades"
+            data-testid="value-dia-d-sim-summary-closed-trips"
           >
-            {totalFills}
-            {closedTrips != null ? ` · rondas cerradas ${closedTrips}` : ""}
+            {closedTrips != null ? closedTrips : SIM_WALK_GAP}
           </dd>
         </div>
         <div>

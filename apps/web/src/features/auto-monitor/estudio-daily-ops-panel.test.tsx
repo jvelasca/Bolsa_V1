@@ -1183,6 +1183,50 @@ describe("EstudioDailyOpsPanel", () => {
     });
   });
 
+  it("las pestañas DÍA-D completan el patrón ARIA y navegan con flechas, Home y End", async () => {
+    renderPanel();
+
+    const rows = await screen.findAllByTestId("estudio-daily-value");
+    const aaa = rows.find((row) => row.getAttribute("data-symbol") === "AAA");
+    const verifyTab = aaa?.querySelector(
+      '[data-testid="estudio-value-dia-d-tab-verify"]',
+    ) as HTMLButtonElement;
+    const simulateTab = aaa?.querySelector(
+      '[data-testid="estudio-value-dia-d-tab-simulate"]',
+    ) as HTMLButtonElement;
+    const panel = () =>
+      aaa?.querySelector('[role="tabpanel"]') as HTMLElement | null;
+
+    expect(verifyTab.getAttribute("role")).toBe("tab");
+    expect(verifyTab.getAttribute("aria-selected")).toBe("true");
+    expect(verifyTab.tabIndex).toBe(0);
+    expect(simulateTab.getAttribute("aria-selected")).toBe("false");
+    expect(simulateTab.tabIndex).toBe(-1);
+    expect(verifyTab.getAttribute("aria-controls")).toBe(panel()?.id);
+    expect(panel()?.getAttribute("aria-labelledby")).toBe(verifyTab.id);
+
+    verifyTab.focus();
+    fireEvent.keyDown(verifyTab, { key: "ArrowRight" });
+    expect(simulateTab.getAttribute("aria-selected")).toBe("true");
+    expect(simulateTab.tabIndex).toBe(0);
+    expect(verifyTab.tabIndex).toBe(-1);
+    expect(document.activeElement).toBe(simulateTab);
+    expect(panel()?.getAttribute("aria-labelledby")).toBe(simulateTab.id);
+    expect(simulateTab.getAttribute("aria-controls")).toBe(panel()?.id);
+
+    fireEvent.keyDown(simulateTab, { key: "Home" });
+    expect(verifyTab.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(verifyTab);
+
+    fireEvent.keyDown(verifyTab, { key: "End" });
+    expect(simulateTab.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(simulateTab);
+
+    fireEvent.keyDown(simulateTab, { key: "ArrowLeft" });
+    expect(verifyTab.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(verifyTab);
+  });
+
   it("declara la verificación ocupada por otro valor del mismo día", async () => {
     vi.mocked(api.createAutoDiaDValueReplayJob).mockResolvedValueOnce({
       id: "value-job-other",
