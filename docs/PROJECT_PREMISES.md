@@ -417,16 +417,22 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    posiciones objetivo (`targetPositions` es un objetivo, nunca obligación),
    peso objetivo, peso máximo por valor, exposición máxima sectorial y control
    de correlación positiva con ventana PIT, mínimo de observaciones y control de
-   concentración por grupos correlacionados. Un asignador determinista
-   versionado (`Asignador v1`) reparte el presupuesto entre todas las
-   oportunidades elegibles con orden canónico estable independiente del orden de
-   entrada (sustituye el consumo FIFO), puede comprar menos y **mantener caja**,
-   y no compra por rellenar huecos. Los scores de estrategias distintas no se
-   comparan ni se traducen en euros sin normalización PIT declarada. Un tamaño
-   resultante inferior a la compra mínima se veta; nunca se sube artificialmente
-   para alcanzarla. Las ventas previstas para la apertura de D+1 no financian
-   compras de esa apertura hasta que el fill de venta esté confirmado y la caja
-   esté disponible.
+   concentración por grupos correlacionados formados por componentes conexas
+   transitivas (una conexión indirecta A-B-C integra A y C en el mismo grupo
+   aunque su correlación directa no alcance `0.60`; el tope agregado se aplica
+   al grupo completo y el veto par a par por `> 0.80` es un control separado).
+   Un asignador determinista versionado (`Asignador v1`) reparte el presupuesto
+   entre todas las oportunidades elegibles con orden canónico independiente del
+   orden de entrada (sustituye el consumo FIFO), puede comprar menos y
+   **mantener caja**, y no compra por rellenar huecos. Los scores de estrategias
+   distintas no se comparan ni se traducen en euros sin normalización PIT común:
+   la prioridad numérica solo ordena si todas las candidatas comparadas comparten
+   la misma escala fija y dirección; si no, se excluye del orden global y se usa
+   la clave estable sin prioridad registrando `priority_not_normalized`. Un
+   tamaño resultante inferior a la compra mínima se veta; nunca se sube
+   artificialmente para alcanzarla. Las ventas previstas para la apertura de
+   D+1 no financian compras de esa apertura hasta que el fill de venta esté
+   confirmado y la caja esté disponible.
 4. **Ventas de protección y ventas discrecionales separadas, con gate común.**
    Las salidas de protección/cierre obligatorio (stop, trailing, invalidación,
    cierre forzado, kill/lifecycle) tienen prioridad absoluta, cierran la
@@ -486,11 +492,14 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    La cartera tiene veredicto propio (robusta, en observación, no validada,
    refutada, pendiente de PAPER), distinto del veredicto de cada estrategia. Los
    criterios numéricos del veredicto de cartera (rentabilidad neta frente a
-   benchmark de retorno total, drawdown, expectancy, profit factor, operaciones
-   mínimas, épocas independientes, consistencia entre periodos/regímenes, OOS y
-   reglas de degradación/refutación) se detallan como propuesta en el diseño
-   §10.4 y quedan pendientes de aprobación; no se habilita promoción gobernada
-   sin ese contrato.
+   benchmark de retorno total, drawdown porcentual pico-a-valle, expectancy,
+   profit factor, operaciones cerradas independientes, épocas cerradas no
+   solapadas, consistencia entre periodos/regímenes, OOS y precedencia cerrada
+   de degradación/refutación) se detallan como propuesta en el diseño §10.4,
+   junto con sus definiciones operativas (operación independiente, muestra
+   mínima por época, denominador del 60 %, drawdown porcentual y precedencia de
+   `refutada` sobre `en_observacion`), y quedan pendientes de aprobación; no se
+   habilita promoción gobernada sin ese contrato.
 10. **Tres hechos distintos.** Que AUTO proponga una operación, que la
     simulación la ejecute y que una estrategia demuestre resultados son hechos
     separados. Ningún resultado de replay autoriza dinero real ni equivale a

@@ -217,10 +217,14 @@ concentración por grupos correlacionados:
   `maxPairwiseCorrelation=0.80`.
 - **Concentración por grupos:** se forman componentes conexas con pares de
   correlación `>= 0.60`; la exposición agregada de cada grupo no puede superar
-  `maxCorrelationClusterExposurePct=40 %` de `D_t`. Superado el tope, se
-  elimina o recorta la candidata peor priorizada con el desempate determinista
-  del asignador y se recalcula. Un límite máximo entre pares no sustituye este
-  control agregado.
+  `maxCorrelationClusterExposurePct=40 %` de `D_t`. La agrupación por
+  componentes conexas es **transitiva**: si A-B y B-C alcanzan `>= 0.60`, A y C
+  pertenecen al mismo grupo aunque su correlación directa no llegue a `0.60`.
+  El tope agregado del 40 % se aplica al grupo completo, incluidas las
+  candidatas conectadas indirectamente. Superado el tope, se elimina o recorta
+  la candidata peor situada según la clave canónica del asignador y se
+  recalcula. El veto par a par por `> 0.80` sigue siendo un control separado:
+  un límite máximo entre pares no sustituye este control agregado.
 
 ### 5.2 Contratos de datos conceptuales
 
@@ -299,22 +303,39 @@ independientemente del orden en que lleguen las oportunidades.
    congelada por feedback y coste estimado disponible. Una candidata con stop
    ausente o distancia no positiva se veta; no se estima un stop para poder
    comprar. Todo descarte se registra con su motivo.
-3. **Consolidación y orden canónico.** Si hay varias señales para el mismo
-   instrumento, se conserva una sola candidata (la de mayor prioridad y, en
-   empate, la menor clave estable) y se registran las duplicadas como
-   descartadas. Las candidatas se ordenan por la clave total estable
-   `(prioridad, strategyKey, strategyVersion, instrumentId, signalId)`. Los
-   empates se resuelven siempre por esa clave; nunca por orden de llegada,
-   identificador aleatorio ni `now()`.
+3. **Consolidación, orden canónico y normalización de prioridad.** Existen dos
+   claves canónicas explícitas y excluyentes:
+   - **Con normalización PIT común:** solo cuando todas las candidatas que se
+     comparan tienen una normalización PIT pre-registrada a la **misma escala
+     fija y misma dirección** (mayor = mejor). La clave canónica es
+     `(prioridad descendente, strategyKey ascendente, strategyVersion
+     ascendente, instrumentId ascendente, signalId ascendente)`.
+   - **Sin normalización PIT común:** se **excluye por completo** la prioridad
+     numérica del orden global y la clave canónica es `(strategyKey ascendente,
+     strategyVersion ascendente, instrumentId ascendente, signalId
+     ascendente)`. Se registra `priority_not_normalized`.
+
+   La prioridad numérica solo puede usarse dentro de una misma
+   `strategyKey`/`strategyVersion` si todas las candidatas comparadas comparten
+   la escala PIT pre-registrada; fuera de ese alcance, o si falta la escala
+   común, no se compara. Los scores de estrategias distintas **nunca se comparan
+   directamente** ni se convierten en euros.
+
+   Si hay varias señales para el mismo instrumento, se conserva una sola
+   candidata y se registran las duplicadas como descartadas: con normalización
+   PIT común gana la de **mayor prioridad** y, en empate, la de **menor clave
+   estable**; sin normalización PIT común gana directamente la de **menor clave
+   estable** y nunca el score bruto. Los empates se resuelven siempre por la
+   clave canónica; nunca por orden de llegada, identificador aleatorio ni
+   `now()`.
 4. **Peso económico y normalización de scores.** El notional objetivo de cada
    candidata es `targetWeightPct * D_t` (con el tope
    `min(maxSingleNamePct, 100 / targetPositions)`), no un score bruto. Los
    scores de estrategias distintas **no se comparan ni se convierten en euros**.
-   La prioridad solo sirve para ordenar desempates y eliminationes; si procede
-   de un score, debe ser una normalización PIT pre-registrada por
-   estrategia/versión (rango fijo y dirección declarados). Si no existe esa
-   normalización, se aplica la clave total estable y se registra
-   `priority_not_normalized`.
+   La prioridad solo sirve para ordenar desempates y eliminaciones cuando existe
+   normalización PIT común (rango fijo y dirección declarados por
+   estrategia/versión); si no existe, se aplica la clave canónica sin prioridad
+   y se registra `priority_not_normalized`.
 5. **Capacidad por candidata.** Calcular el mayor notional permitido como
    mínimo de:
 
@@ -349,8 +370,10 @@ independientemente del orden en que lleguen las oportunidades.
 7. **Restricciones de cartera.** Tras cada eliminación o recorte se recalcula
    exposición por valor, sector, grupo correlacionado, riesgo total y reserva
    de caja. Si el conjunto incumple un límite, se elimina o reduce la candidata
-   peor priorizada (último elemento de la clave canónica) y se repite. El
-   resultado debe poder reproducirse paso a paso en `allocationTrace`.
+   peor situada según la clave canónica vigente (último elemento de la clave
+   con la que se ordenó: por prioridad normalizada o, si no la hay, por la clave
+   estable sin prioridad) y se repite. El resultado debe poder reproducirse paso
+   a paso en `allocationTrace`.
 8. **Resultado válido aunque haya caja.** Si ninguna candidata supera los
    filtros, el plan de compras es vacío y se conserva caja. No se completa el
    número de posiciones por obligación ni por alcanzar `targetPositions`.
@@ -363,8 +386,13 @@ independientemente del orden en que lleguen las oportunidades.
 en distinto orden produce un plan idéntico; empates resueltos de forma
 estable; candidata bajo `buyNotionalMin` eliminada sin subirla; redistribución
 iterativa estable; conflictos de sector, correlación/grupo y cupos resueltos
-por la clave canónica; y compras bloqueadas cuando la única liquidez proviene
-de ventas de D+1 aún no confirmadas.
+por la clave canónica; compras bloqueadas cuando la única liquidez proviene de
+ventas de D+1 aún no confirmadas; **escalas incompatibles**: una estrategia con
+puntuaciones `0..1` y otra con `0..100` sin normalización PIT común deben
+producir el mismo plan bajo permutaciones de entrada y no pueden cambiar su
+orden ni la selección de duplicados al variar los valores numéricos; y **escala
+común**: con la misma escala PIT pre-registrada se verifica prioridad
+descendente y desempate por el resto de la clave estable ascendente.
 
 ### 7.3 Ejemplos numéricos de aceptación
 
@@ -525,13 +553,58 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
 | Criterio | Medida propuesta | Regla esperada para `robusta` |
 | --- | --- | --- |
 | Rentabilidad neta y benchmark | Retorno neto total frente a benchmark de retorno total con dividendos, neto de costes | Retorno neto positivo y `excessVsBenchmark` positivo en el horizonte completo |
-| Drawdown máximo | Drawdown máximo sobre curva de equity neta | `<= 20 %` de `C_ref` propuesto |
+| Drawdown máximo | Drawdown porcentual pico-a-valle de la curva diaria de equity neta, con `C_ref` como primer pico | `MDD <= 0,20` (`20 %`) propuesto |
 | Expectancy y profit factor | Sobre operaciones cerradas netas de costes | Expectancy `> 0` y profit factor `>= 1.25` propuesto |
 | Número mínimo de operaciones | Operaciones cerradas independientes | `>= 30` propuesto |
-| Épocas independientes | Épocas no solapadas con muestras suficientes | `>= 12` épocas independientes propuestas, reutilizando el gate de `strategy_verification` |
-| Consistencia entre periodos y regímenes | Proporción de periodos/regímenes con resultado no negativo y exceso positivo | Al menos `60 %` propuesto; desglose obligatorio por régimen y sector |
+| Épocas independientes | Épocas cerradas y no solapadas con muestra suficiente | `>= 12` épocas válidas propuestas, reutilizando la semántica de `strategy_verification` |
+| Consistencia entre periodos y regímenes | Proporción de épocas cerradas planificadas con resultado no negativo y exceso positivo | Al menos `60 %` propuesto; desglose obligatorio por régimen y sector |
 | Muestra fuera de muestra | Ventana OOS/DÍA-D separada de cualquier ajuste o selección | Evidencia OOS independiente suficiente y declarada; si no hay OOS, no es `robusta` |
-| Degradación | Reglas de paso a estado inferior | `en_observacion` si hay muestra suficiente pero retorno/exceso mixto, drawdown dentro del límite o profit factor por debajo del umbral; `refutada` si hay evidencia adversa sostenida (pérdida neta y drawdown superior al límite o expectancy negativa en varias épocas); `no_validada` si falta muestra; `pendiente_paper` si el replay es favorable pero falta confirmación longitudinal PAPER |
+| Precedencia y degradación | Reglas deterministas de paso de estado | Ver «Precedencia del veredicto»: `no_validada` si falta muestra; `refutada` prevalece sobre `en_observacion`; `pendiente_paper` si el replay es favorable pero falta confirmación longitudinal PAPER |
+
+**Definiciones operativas (fijadas antes de medir):**
+
+- **Operación cerrada independiente:** ciclo completo de una posición desde su
+  primera entrada hasta su salida final. Las salidas parciales se consolidan en
+  una sola operación y se contabilizan en la fecha de su cierre final; una
+  nueva entrada después de quedar plano constituye otra operación. Solo cuentan
+  operaciones cerradas y netas de costes. Posiciones distintas cuentan cada una;
+  la dependencia de mercado se controla mediante las épocas y los grupos de
+  correlación, no fusionando posiciones en una misma operación.
+- **Épocas independientes:** intervalos `(day, toDay]` cerrados y no solapados,
+  con ancla y cadencia fijadas antes de ejecutar el run, conforme a
+  `strategy_verification_cadence.py`. Se excluyen ventanas móviles y épocas
+  abiertas. Una época es **válida** solo si contiene al menos una operación
+  cerrada dentro del intervalo y dispone de serie diaria completa de equity neta
+  y benchmark; si carece de muestra se clasifica `sin_muestra`. Se exigen al
+  menos 12 épocas válidas.
+- **Consistencia del 60 %:** la unidad de cómputo es la época cerrada
+  planificada, con peso igualitario de 1 por época, sin ponderar por días ni
+  por operaciones. Una época es consistente cuando su retorno neto es `>= 0` y
+  su exceso frente al benchmark es `> 0`. El denominador es el total de épocas
+  cerradas planificadas; las épocas `sin_muestra` se incluyen en el denominador
+  como no consistentes y se reportan por separado. El desglose obligatorio por
+  régimen y sector es informativo y no altera el denominador principal.
+- **Drawdown máximo:** `MDD = max_t((pico_t - equity_t) / pico_t)` sobre la curva
+  diaria de equity neta, tomando `C_ref` como primer pico. El límite de
+  `MDD <= 0,20` es un drawdown porcentual pico-a-valle del 20 %, **no** una
+  pérdida monetaria de `0,20 * C_ref`.
+
+**Precedencia del veredicto:** se evalúa en este orden exacto y se detiene en la
+primera regla que aplica:
+
+1. `no_validada` si faltan datos, la ventana OOS declarada está ausente o
+   incompleta, hay menos de 30 operaciones cerradas independientes o menos de 12
+   épocas válidas.
+2. `refutada` si la muestra es válida y concurre `(retorno neto < 0 y MDD >
+   0,20)` o `expectancy neta <= 0` en al menos el 60 % de las épocas cerradas
+   planificadas. `refutada` prevalece siempre sobre `en_observacion`.
+3. `robusta` si se cumplen todos los criterios de retorno neto, benchmark,
+   drawdown, expectancy, profit factor, número de operaciones, épocas,
+   consistencia y OOS del cuadro anterior, y existe confirmación operativa
+   longitudinal PAPER.
+4. `pendiente_paper` si se cumple la parte de replay/OOS de `robusta` pero falta
+   confirmación operativa longitudinal PAPER.
+5. `en_observacion` en el resto de casos con muestra válida y sin refutación.
 
 La promoción gobernada queda bloqueada mientras este contrato no esté
 aprobado. Ningún veredicto de replay equivale a PAPER ni autoriza dinero real.
@@ -550,7 +623,7 @@ SimRunState
   referenceCapital, deployableCapital, realizedNetProfit, cash
   ledger, positions, reservations, pendingFills, feedbackState
   policyFrozen, costModel, universePitManifest, sectorPitManifest
-  inputHash, dataSnapshotHash, indicatorModelVersions, corporateActionsManifest
+  dataSnapshotHash, indicatorModelVersions, corporateActionsManifest
   clock, checkpoint, metricsAccumulator, decisionJournal
 ```
 
@@ -565,15 +638,15 @@ Principios:
    exactamente el estado anterior, sin duplicar fills ni perder realizados, y
    puede reproducir el resultado con el snapshot original aunque el proveedor
    corrija barras retrospectivamente.
-4. `inputHash` incluye política congelada, `C_ref`, modo, T0/T1, universo PIT,
-   y además: calendario y mercado, zona horaria, versiones de dependencias,
-   versión de los modelos de indicadores, hashes de las barras históricas,
-   manifiesto de acciones corporativas y versiones de las fuentes de datos. El
-   snapshot de datos utilizado se conserva inmutable por hash: una corrección
-   retrospectiva del proveedor no altera la reproducción del resultado original,
-   que debe poder reejecutarse con el snapshot registrado.
-   costes, seed, versión de código y versión de esquema. Dos ejecuciones con
-   el mismo hash deben producir el mismo resultado.
+4. `inputHash` incluye, en una única enumeración: política congelada, `C_ref`,
+   modo, T0/T1, universo PIT, calendario y mercado, zona horaria, costes, seed,
+   versión de código, versión de esquema, versiones de dependencias, versión de
+   los modelos de indicadores, hashes de las barras históricas, manifiesto de
+   acciones corporativas y versiones de las fuentes de datos. El snapshot de
+   datos utilizado se conserva inmutable por hash: una corrección retrospectiva
+   del proveedor no altera la reproducción del resultado original, que debe
+   poder reejecutarse con el snapshot registrado. Dos ejecuciones con el mismo
+   hash deben producir el mismo resultado.
 5. La reanudación y la idempotencia se prueban entre bloques y ante fallos a
    mitad de bloque.
 6. Las métricas se calculan sobre el run completo, no por la suma de métricas
@@ -730,16 +803,20 @@ Sin implementar aún, cada fase deberá demostrar:
   `sellNotionalMax` y los de rebalanceo.
 - Asignador conjunto determinista (`Asignador v1`) sustituye FIFO; no
   order-dependence; puede comprar menos y conservar caja; mínimo de compra
-  nunca se alcanza subiendo; clave canónica estable, normalización PIT
-  declarada o `priority_not_normalized`; caja de ventas pendientes de D+1 no
-  gastable hasta fill confirmado.
+  nunca se alcanza subiendo; clave canónica con prioridad descendente solo si
+  existe normalización PIT común (misma escala fija y dirección) y, si no,
+  clave estable sin prioridad con `priority_not_normalized`; duplicados del
+  mismo instrumento resueltos por la misma regla; caja de ventas pendientes de
+  D+1 no gastable hasta fill confirmado.
 - Correlación y concentración aplicadas según el contrato de §5.1 (solo
   positiva, ventana y mínimo de observaciones, `correlation_unmeasured` y tope
   por grupo correlacionado).
 - Todas las ventas pasan por el gate común; categoría A exenta de mínimos y
   con precedencia; G1 deja de ser deuda latente.
 - Pruebas de tabla para los ejemplos de §7.3, la prueba de idéntico plan ante
-  distinto orden de entrada y para concurrencia, idempotencia y fail-closed.
+  distinto orden de entrada, el caso de escalas incompatibles `0..1` frente a
+  `0..100` sin normalización PIT común y el de escala común con prioridad
+  descendente, y las pruebas de concurrencia, idempotencia y fail-closed.
 
 ### Fase 2 — Gestión autónoma de posiciones
 
@@ -801,9 +878,9 @@ que el propietario las confirme):
 | Umbral de reinversión, histéresis y tope | `25 %` de `C_ref`; histéresis `5 pp`; incremento máximo `50 %` de `C_ref` sobre beneficio realizado neto | Propuesto; aprobar/ajustar |
 | Capital inicial virtual por defecto | Configurable por cuenta; propuesta `100.000 €` como valor inicial por defecto | Propuesto; aprobar/ajustar |
 | Número de posiciones objetivo | `targetPositions=6` (con `maxOpenPositions` existente como techo), como objetivo no obligatorio | Propuesto; aprobar/ajustar |
-| Política de correlación | `maxPairwiseCorrelation=0.80`, 60 sesiones PIT, mínimo 40 retornos coincidentes, solo correlación positiva; grupos con pares `>= 0.60` y tope `maxCorrelationClusterExposurePct=40 %` de `D_t`; sin dato ⇒ veto `correlation_unmeasured` | Propuesto; aprobar/ajustar |
+| Política de correlación | `maxPairwiseCorrelation=0.80`, 60 sesiones PIT, mínimo 40 retornos coincidentes, solo correlación positiva; grupos por componentes conexas transitivas con pares `>= 0.60` (una conexión indirecta A-B-C incluye A y C en el mismo grupo) y tope `maxCorrelationClusterExposurePct=40 %` de `D_t`; sin dato ⇒ veto `correlation_unmeasured` | Propuesto; aprobar/ajustar |
 | Banda y umbral de rebalanceo/rotación | `rebalanceBandPct=5 pp`; `rotationMinEdgeBps=20 bps`; `maxRotationsPerDay=2` | Propuesto; aprobar/ajustar |
-| Criterios de veredicto de cartera y promoción gobernada | Criterios numéricos propuestos en §10.4 (no en §10.3, que solo define estados semánticos); pendientes de aprobación antes de habilitar promoción gobernada | Propuesto; aprobar/ajustar |
+| Criterios de veredicto de cartera y promoción gobernada | Criterios numéricos propuestos en §10.4 (no en §10.3, que solo define estados semánticos), con definiciones operativas de operación independiente, épocas, consistencia, drawdown porcentual pico-a-valle y precedencia cerrada del veredicto; pendientes de aprobación antes de habilitar promoción gobernada | Propuesto; aprobar/ajustar |
 
 **Contratos de aceptación por fase (dejados como gates explícitos):**
 

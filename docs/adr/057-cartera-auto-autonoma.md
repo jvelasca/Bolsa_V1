@@ -151,8 +151,12 @@ conceptuales (los nombres finales de API/DB se fijarán en Fase 1):
   técnica propuesta en el diseño §5.1: solo correlación positiva, retornos
   diarios logarítmicos de retorno total PIT, ventana de 60 sesiones terminadas
   en D, mínimo de 40 retornos coincidentes sin rellenar huecos y control de
-  concentración por grupos correlacionados. Si la política exige correlación y
-  no hay datos suficientes, el candidato se veta por `correlation_unmeasured`
+  concentración por grupos correlacionados. Los grupos se forman por
+  componentes conexas transitivas: si A-B y B-C alcanzan `>= 0.60`, A y C
+  pertenecen al mismo grupo aunque su correlación directa sea inferior a
+  `0.60`, y el tope agregado se aplica al grupo completo; el veto par a par por
+  `> 0.80` es un control separado. Si la política exige correlación y no hay
+  datos suficientes, el candidato se veta por `correlation_unmeasured`
   (fail-closed). Valores iniciales pendientes de aprobación.
 - **Compras:** `buyNotionalMin`, `buyNotionalMax`, `buyNotionalDayMax`,
   `buyNotionalWeekMax`. El importe final es el menor permitido por riesgo,
@@ -191,17 +195,20 @@ por una:
    los pesos objetivo, con topes individuales y sin order-dependence. El peso
    económico depende solo de `targetWeightPct`, `D_t` y topes de política; los
    scores de estrategias distintas no se comparan entre sí ni se traducen
-   directamente en euros. La prioridad solo ordena desempates y eliminaciones,
-   usando la normalización PIT pre-registrada por estrategia/versión cuando
-   exista y, si no, el orden total estable definido en el diseño §7.2. La
-   aritmética es exacta en céntimos. Las candidatas que caen por debajo de
-   `buyNotionalMin` se eliminan (no se reescalan al alza) y su presupuesto se
-   redistribuye iterativamente hasta estabilidad. Si no hay oportunidades
-   suficientes, **se compra menos y se mantiene caja**.
+   directamente en euros. La prioridad numérica solo ordena desempates y
+   eliminaciones cuando todas las candidatas comparadas comparten una misma
+   normalización PIT pre-registrada (misma escala fija y dirección, mayor =
+   mejor); si no existe esa normalización PIT común, la prioridad se excluye por
+   completo del orden global y se usa la clave estable sin prioridad del diseño
+   §7.2, registrando `priority_not_normalized`. La aritmética es exacta en
+   céntimos. Las candidatas que caen por debajo de `buyNotionalMin` se eliminan
+   (no se reescalan al alza) y su presupuesto se redistribuye iterativamente
+   hasta estabilidad. Si no hay oportunidades suficientes, **se compra menos y
+   se mantiene caja**.
 5. Verifica el resultado conjunto: concentración por valor/sector, correlación
    de la cartera resultante (pares y grupos correlacionados), riesgo total y
    reserva de caja. Si una compra empeora el conjunto, se elimina o reduce la
-   candidata peor priorizada y se recalcula, con desempate total estable.
+   candidata peor situada según la clave canónica vigente y se recalcula.
 6. Emite un plan explicable: por cada compra, cantidad, coste estimado, riesgo,
    peso resultante y motivos; por cada veto/descarte, reason code. Nunca se
    compra solo porque haya un hueco libre.
@@ -215,11 +222,18 @@ realmente disponible. Una compra que dependa de caja aún no liquidada se veta
 con reason code explícito.
 
 **Orden canónico y determinismo:** el asignador consolida candidatas por
-instrumento, las ordena con una clave total estable (prioridad, `strategyKey`,
-`strategyVersion`, `instrumentId`, `signalId`) y aplica reparto con
-eliminación iterativa. Debe existir una prueba de aceptación que verifique que
-el mismo conjunto de oportunidades recibido en distinto orden produce un plan
-idéntico. El contrato completo del algoritmo está en el diseño §7.2.
+instrumento y las ordena con una de dos claves canónicas excluyentes: con
+normalización PIT común, `(prioridad descendente, strategyKey ascendente,
+strategyVersion ascendente, instrumentId ascendente, signalId ascendente)`;
+sin normalización PIT común, `(strategyKey ascendente, strategyVersion
+ascendente, instrumentId ascendente, signalId ascendente)`, sin prioridad
+numérica y registrando `priority_not_normalized`. Los duplicados del mismo
+instrumento se resuelven por la misma regla (prioridad mayor con escala común;
+si no, menor clave estable, nunca score bruto). Debe existir una prueba de
+aceptación que verifique que el mismo conjunto de oportunidades recibido en
+distinto orden produce un plan idéntico, incluido el caso de estrategias con
+escalas incompatibles `0..1` y `0..100`. El contrato completo del algoritmo está
+en el diseño §7.2.
 
 El asignador debe ser una función determinista y reutilizable por el worker
 AUTO y por Sim Walk: misma política congelada, mismas entradas y mismo hash
@@ -325,12 +339,15 @@ veredicto de cartera propio, adicional y no intercambiable con
 
 Los criterios numéricos y umbrales exactos se detallan como **propuesta** en el
 diseño §10.4 (rentabilidad neta frente a benchmark de retorno total, drawdown
-máximo, expectancy, profit factor, operaciones mínimas, épocas independientes,
-consistencia entre periodos/regímenes, muestra fuera de muestra y reglas de
-degradación/refutación). Quedan pendientes de aprobación y **no se habilita
-promoción gobernada mientras ese contrato no esté aprobado**. En todo caso,
-ningún veredicto de replay autoriza dinero real ni equivale a confirmación
-PAPER.
+porcentual pico-a-valle, expectancy, profit factor, operaciones cerradas
+independientes, épocas cerradas no solapadas, consistencia entre periodos y
+regímenes, muestra fuera de muestra y precedencia cerrada de
+degradación/refutación). El contrato operativo define allí qué es una operación
+independiente, cómo se delimitan y muestrean las épocas, cómo se calcula la
+consistencia del 60 % y por qué `refutada` prevalece sobre `en_observacion`.
+Quedan pendientes de aprobación y **no se habilita promoción gobernada mientras
+ese contrato no esté aprobado**. En todo caso, ningún veredicto de replay
+autoriza dinero real ni equivale a confirmación PAPER.
 
 ### 8. Determinismo y encaje con DÍA-D
 
