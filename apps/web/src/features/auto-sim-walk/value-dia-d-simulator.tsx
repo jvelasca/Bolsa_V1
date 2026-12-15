@@ -152,10 +152,10 @@ function readRunPayloadDate(
 function fmtPctMetric(value: number | null): string {
   if (value == null) return SIM_WALK_GAP;
   const sign = value > 0 ? "+" : "";
-  return `${sign}${value.toFixed(2)}%`;
+  return `${sign}${fmtFixed(value)}%`;
 }
 
-function fmtFixed(value: number | null, digits = 2): string {
+function fmtFixed(value: number | null | undefined, digits = 2): string {
   if (value == null) return SIM_WALK_GAP;
   return value.toFixed(digits);
 }
@@ -1017,9 +1017,7 @@ function ValueDiaDMovie({
               : positionEntries
                   .map(([sym, qty]) => {
                     const mark = row.marks[sym];
-                    return `${sym}: ${qty} @ ${
-                      mark != null ? mark.toFixed(2) : SIM_WALK_GAP
-                    }`;
+                    return `${sym}: ${qty} @ ${fmtFixed(mark)}`;
                   })
                   .join(" · ")}
           </span>
@@ -1456,9 +1454,7 @@ function ValueDiaDSummary({
               : finalPositions
                   .map(([sym, qty]) => {
                     const mark = finalRow.marks[sym];
-                    return `${sym}: ${qty} @ ${
-                      mark != null ? mark.toFixed(2) : SIM_WALK_GAP
-                    }`;
+                    return `${sym}: ${qty} @ ${fmtFixed(mark)}`;
                   })
                   .join(" · ")}
           </dd>
