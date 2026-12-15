@@ -2,7 +2,14 @@
 
 - **Estado:** Accepted (S0…S4.2 + S5.0 + S5.1 + **S5.2** Mode B producto + **S6** compare/promote)
 - **Fecha:** 2026-12-14
-- **Sellos:** `2.11.243-beta` / evidence `v2.88.243` (Mode B pool research_trials top-K + cert hardening obs 2–7);
+- **Sellos:** `2.11.246-beta` / evidence `v2.88.246` (corrector mypy `pool_k` +
+  Mode B `LAB_SCORE_METHOD=trial_score_cpcv_v1` multi-fold ligero + docs sync;
+  padre `.245` **ROJO citado** python mypy);
+  `2.11.245-beta` / evidence `v2.88.245` (contract:gen + Mode B honesty roadmap:
+  walk `REFERENCE_COSTS` / schema v6 / `net_reference_costs`; score holdout OOS + K penalty
+  al sello; tip **ROJO citado** python mypy);
+  `2.11.244-beta` / evidence `v2.88.244` (anti-spoof/`is_score` SQL; ROJO contract citado);
+  `2.11.243-beta` / evidence `v2.88.243` (Mode B pool research_trials top-K + cert hardening obs 2–7);
   `2.11.242-beta` / evidence `v2.88.242` (corrector tsc SimWalkCompare; `.241` ROJO citado);
   `2.11.241-beta` / evidence `v2.88.241` (cierre ADR-056: S5.2+S6+deuda fencing/policy);
   `2.11.240-beta` / evidence `v2.88.240` (S5.1 productor score PIT headless);
@@ -48,16 +55,19 @@ point-in-time, un libro virtual y contraste con la realidad C.
      Sirve para estresar cupos/pesos/vetos; no mide calidad de selección.
    - **Modo B** (`walk-forward`, fase S5): reselección LAB semanal con datos
      `≤ D` sobre un **pool top-K de `research_trials`** por símbolo (pack /
-     worker). El score semanal es `trial_score` PIT in-sample
-     (`score_sim_lab_candidates_on_pit_bars`) — **≠ CPCV/OOS**. Con N=1
+     worker). Score semanal (`dia_d_sim_lab_score`):
+     `LAB_SCORE_METHOD=trial_score_cpcv_v1` — media OOS de paths CPCV ligeros
+     (`cpcv_groups=4`) cuando hay barras; fallback fail-closed a holdout OOS
+     (25%) / IS PIT; ranking aplica **K penalty** (`0.25·log K`) si `N>1`.
+     Esto **≠** LAB optimize completo (sin grid search / PBO CSCV). Con N=1
      (fallback executables) es solo filtro de elegibilidad, no competencia
-     entre estrategias.
+     entre estrategias. Membresía del pool fija en t0 (sesgo ledger).
 
 3. **Reloj point-in-time (S0):**
    - Decisión en `close(D)`; señales, indicadores, cupos y universo con datos
      `≤ D` (reusa `clamp_bars_as_of`).
-   - Ejecución de fills en **apertura de D+1** + slippage fijo en bps
-     (modelo por liquidez = no-goal S0–S2.1).
+   - Ejecución de fills en **apertura de D+1** con fricción
+     `REFERENCE_COSTS` (commission + slippage + spread; alineado con score LAB).
    - Determinismo: sin `now()`/`random` sin semilla; cada run lleva
      `input_hash` (política canónica, modo, T0/T1, universo, capital, costes,
      seed, versión de esquema).
@@ -75,13 +85,13 @@ point-in-time, un libro virtual y contraste con la realidad C.
      para contraste C.
    - Dinero **VIRTUAL** (PROJECT_PREMISES §7).
 
-7. **Contrato de métricas (S2 + S2.1):**
+7. **Contrato de métricas (S2 + S2.1 + honesty `.245`):**
    - **Métricas de run (S2):** retorno neto, max drawdown, Sharpe anualizado
-     (`rf=0`, √252; muestra acotada por `max_trading_days`).
+     (`SHARPE_RF=0`, √252; muestra acotada por `max_trading_days`).
    - **Benchmarks:** buy & hold del universo + exceso vs B&H.
    - **Bases declaradas en artefacto:**
-     - `return_basis = gross_slippage_bps_only` — retorno neto de fricción =
-       slippage fijo en bps; **sin** `TradingCost`/comisiones (límite 5).
+     - `returnBasis = net_reference_costs` — walk fills = `REFERENCE_COSTS`
+       (misma fricción que score LAB).
      - `curve_basis = MTM` — curva diaria mark-to-market del libro virtual.
    - **Contraste C (opcional):** día a día vs libro real vía columnas del
      walker ADR-055 (`dia_d_walk` market/book); no muta el walker ni sustituye
@@ -91,7 +101,8 @@ point-in-time, un libro virtual y contraste con la realidad C.
      utilización de cupos, lista de round-trips cerrados.
    - **S2.1 — decisionContrast:** diff de fills sim vs fills reales alineado
      por **día de fill** (el libro real no aporta journal `approved*`).
-   - **Schema:** `SCHEMA_VERSION=dia-d-sim-walk-v5` (pre-S3/S3; v4 = S2.1; v3 = S2).
+   - **Schema:** `SCHEMA_VERSION=dia-d-sim-walk-v6` (honesty costs; v5 =
+     pre-S3/S3; v4 = S2.1; v3 = S2).
 
 8. **Proveedor PIT (S2.1):** `FrozenExecutableSimSignalProvider` evalúa
    executables congelados Mode A con `evaluate_strategy_last_bar` sobre barras
@@ -115,16 +126,18 @@ point-in-time, un libro virtual y contraste con la realidad C.
 | S5.0 | Modo B skeleton headless (rebind stub + feedback in-memory) | `2.11.233` / evidence `v2.88.233` |
 | S5.1 | Modo B LAB PIT semanal + feedback cerrado mid-walk (headless) | `2.11.234` / evidence `v2.88.234` |
 | S5.2 | API/UI `mode=B` + banner walk-forward + pack PIT | Cerrado `2.11.241` / evidence `v2.88.241` |
-| S5.2+ | Pool Mode B multi-candidato (`research_trials` top-K) | Workstream A (`.243`) + anti-spoof/`is_score` SQL (post-`.243` / evidence `v2.88.244`) |
+| S5.2+ | Pool Mode B multi-candidato (`research_trials` top-K) | Workstream A (`.243`) + anti-spoof/`is_score` SQL (`.244`) |
+| Honesty | Walk `REFERENCE_COSTS` + score Mode B + `SHARPE_RF` + UI `labPoolTopK` | Sello `.245` (holdout); tip `.246` = `trial_score_cpcv_v1` |
 | S6 | Comparar políticas + promote con confirmación explícita de enable | Cerrado `2.11.241` / evidence `v2.88.241` |
 
 ## Consecuencias
 
 - Tipos S0–S3 en `dia_d_sim_walk.py` + `dia_d_sim_signal_provider.py` +
   `dia_d_sim_runs.py` + tests.
-- `run_mode_a`: libro virtual in-memory; fills en apertura D+1 + slippage bps;
-  `daily_curve` poblada; `SCHEMA_VERSION=dia-d-sim-walk-v5`; `should_abort` /
-  `signal_eval_stats`.
+- `run_mode_a` / `run_mode_b`: libro virtual in-memory; fills en apertura D+1
+  con `REFERENCE_COSTS`; `daily_curve` poblada;
+  `SCHEMA_VERSION=dia-d-sim-walk-v6`; `returnBasis=net_reference_costs`;
+  `should_abort` / `signal_eval_stats`.
 - S3: migración `074_dia_d_sim_runs`; API `/dia-d-sim/runs`; worker
   `DIA_D_SIM_RUN_WORKER_ENABLED` OFF por defecto; harden
   `fail_exhausted` / lease / caps / `barsSource` / `aborted` (`2.11.227`);
@@ -143,25 +156,28 @@ point-in-time, un libro virtual y contraste con la realidad C.
 - S5.1: rebind semanal LAB PIT (`dia_d_sim_lab_reselect`) + feedback cerrado
   (round-trip → `apply_feedback_signal_sync`); stub solo legacy; API/UI Mode A.
   Ranking solo por `SimLabCandidate.score` (fail-closed sin score; edge del
-  binding no rankea; ≠ CPCV prod). Productor headless v1:
+  binding no rankea). Productor headless:
   `build_sim_lab_candidates_scored_on_pit_bars` (`dia_d_sim_lab_score`) —
-  `trial_score` single-window sobre barras PIT (`clamp_bars_as_of` +
-  `_simulate_rules_strategy`/`REFERENCE_COSTS`); callers pasan el pool
-  scored a `run_mode_b` (no auto-fill si `lab_candidates` vacío). Producto
-  Mode B: el worker/pack construye pool top-K desde `research_trials`
-  (`dia_d_sim_lab_pool`; `labPoolTopK` 1–10, default 5; membresía por
-  `is_score` SQL as-of t0); fallback executables N=1 queda marcado en
-  honesty como singleton. `labPoolSource` lo fija el servidor (espejo
-  `barsSource`): cliente → `client_lab_candidates`; worker →
-  `research_trials_top_k`. Pool de membresía fijo en t0 (sesgo ledger;
-  ≠ CPCV/OOS). `labCandidatesDigest` cubre `executableId` /
-  `strategyVersion` / `paramsHash`. Feedback
-  cerrado acumula evidencia walk-local por `strategy_definition_id`
+  `LAB_SCORE_METHOD=trial_score_cpcv_v1` sobre barras PIT (`clamp_bars_as_of` +
+  `_simulate_rules_strategy`/`REFERENCE_COSTS`); K penalty si pool K>1;
+  fallback holdout/IS. Callers pasan el pool scored a `run_mode_b` (no
+  auto-fill si `lab_candidates` vacío). Producto Mode B: el worker/pack
+  construye pool top-K desde `research_trials` (`dia_d_sim_lab_pool`;
+  `labPoolTopK` 1–10, default 5; membresía por `is_score` SQL as-of t0);
+  fallback executables N=1 queda marcado en honesty como singleton.
+  `labPoolSource` lo fija el servidor (espejo `barsSource`): cliente →
+  `client_lab_candidates`; worker → `research_trials_top_k`. Pool de
+  membresía fijo en t0 (sesgo ledger). `labCandidatesDigest` cubre
+  `executableId` / `strategyVersion` / `paramsHash`. Feedback cerrado
+  acumula evidencia walk-local por `strategy_definition_id`
   (umbral `_MIN_EVIDENCE=3`; un trip no reweight; tras `reweight_*` se
   resetea el contador de ese veredicto, no el opuesto). Sid vacío → fila
   `skipped`/`no_strategy_id` en `feedback_actions` (sin pool bajo `""`).
   Veredictos tipados `ClosedLoopVerdict = Literal["REFUTED","OOS_SUPPORTED"]`.
-- Evidence [`v2.88.234`](../engineering/evidence/v2.88.234/README.md) (S5.1);
+- Evidence [`v2.88.246`](../engineering/evidence/v2.88.246/README.md) (mypy + CPCV);
+  [`v2.88.245`](../engineering/evidence/v2.88.245/README.md) (honesty);
+  [`v2.88.244`](../engineering/evidence/v2.88.244/README.md) (anti-spoof);
+  [`v2.88.234`](../engineering/evidence/v2.88.234/README.md) (S5.1);
   [`v2.88.233`](../engineering/evidence/v2.88.233/README.md) (S5.0);
   [`v2.88.232`](../engineering/evidence/v2.88.232/README.md) (S4.2);
   [`v2.88.231`](../engineering/evidence/v2.88.231/README.md) (S4.1);
@@ -184,13 +200,14 @@ Cerrados en S1.1 (`2.11.217`):
 - **Fail-closed parcial:** `apply_buy` rechaza órdenes no asequibles
   (`skipped_insufficient_cash`); no reduce qty en silencio.
 - **Honestidad artefacto:** flag `truncated`, `portfolioFeedback: null`
-  declarado, índice día→barra, schema v2 (S1.1); schema v3 en S2; v4 en S2.1.
+  declarado, índice día→barra, schema v2 (S1.1); schema v3 en S2; v4 en S2.1;
+  v5 pre-S3/S3; **v6** walk `REFERENCE_COSTS` (`.245`).
 
-Cerrado en S2 (`2.11.218`):
+Cerrado en S2 (`2.11.218`) / supersede honesty (`.245`):
 
 - **Métricas de run** (retorno neto, max DD, Sharpe ann) + B&H + exceso.
-- **Contrato de bases:** `return_basis=gross_slippage_bps_only`,
-  `curve_basis=MTM`.
+- **Contrato de bases:** `returnBasis=net_reference_costs`,
+  `curve_basis=MTM` (histórico S2: `gross_slippage_bps_only` hasta tip `.244`).
 - **Contraste C opcional** día a día vía columnas `dia_d_walk` (sin API/UI).
 
 Cerrado en S2.1 (`2.11.219`):
@@ -201,30 +218,53 @@ Cerrado en S2.1 (`2.11.219`):
 - **Notas de honestidad:** `rf=0`; cupos al día de fill + `reserved≈0`;
   stop → fill en `open(D+1)` (gap).
 
-Límites **conocidos y declarados** (siguen abiertos tras S2.1):
+Límites **conocidos y declarados** (siguen abiertos):
 
-5. **Sin `TradingCost` / comisiones** más allá del slippage fijo en bps
-   (modelo de fricción completo = no-goal hasta que se cablee).
+5. ~~**Sin fricción / comisiones en fills**~~ — **cerrado en `.245`:** walk y
+   score comparten `REFERENCE_COSTS` (`returnBasis=net_reference_costs`).
+   **No** equivale a un `TradingCost` de broker real (ver OUT OF SCOPE `.246`).
 9. **`portfolio_feedback=None` intencional** en Modo A (declarado en el
    artefacto); feedback cerrado es S5 / Modo B.
 - **Salidas:** sin gobernador `RISK_OFF` / `HALTED`; sin trail watermark
   completo del worker de producción.
-- **Atribución de cupos:** gasto al **día de fill** (no al de decisión);
-  `reserved_buy_notional` ≈ 0 porque pending BUY se liquida al open D+1 antes
-  del tick (consistente internamente; distinto del sistema real que reserva
-  en la decisión).
+- **Cupos S3–S6 (contrato residual, declarado):** gasto al **día de fill**
+  (no al de decisión); `reserved_buy_notional` ≈ 0 porque pending BUY se
+  liquida al open D+1 antes del tick (consistente internamente; distinto del
+  sistema real que reserva en la decisión).
 - **Stop gap:** si el low de D toca el stop, el SELL sale a `open(D+1)`, no
   al precio del stop (conservador).
 - **decisionContrast:** alinea fills (ejecución), no decide-vs-decide (no hay
   journal `approved*` durable del libro real).
 - **Sizing PIT:** el proveedor no declara `execution_price` (`open(D+1)`);
   `plan_v2_tick` dimensiona a `close(D)`. El fill sigue en `open(D+1)` +
-  slippage bps en el bucle (cierre de lookahead de un día en la decisión;
+  `REFERENCE_COSTS` en el bucle (cierre de lookahead de un día en la decisión;
   tip corrector `2.11.220`).
 - **Edge constant (declarado):** `edge_basis=constant_binding` — el edge del
   proveedor PIT es del binding (default 0.5); no mide ranking (Modo A).
 - **signal_eval_stats:** fallos/skips por símbolo visibles en el artefacto;
   fail-closed sin inventar BUY.
+- **Score Mode B ≠ LAB optimize completo:** sin grid search / PBO CSCV;
+  purge/embargo del path LAB optimize siguen fuera del Sim Walk score.
+- **Worker Sim Walk OFF** por defecto (`DIA_D_SIM_RUN_WORKER_ENABLED`).
+- **Score cache process-local:** `_LAB_SCORE_CACHE` en
+  `dia_d_sim_lab_score` — sin invalidación cross-process (aceptable mientras
+  workers AUTO OFF / Sim Walk worker OFF).
+
+### Fuera de alcance del tip `.246` (deuda residual Mode B)
+
+El tip **`.246`** sella corrector mypy + `trial_score_cpcv_v1` (+ K penalty /
+holdout-IS fallback). **No** cierra producto de fricción/cupos/cache. Deuda
+explícita **OUT OF SCOPE** para `.246` (solo documentación / honesty):
+
+| Residual | Qué falta | Next owner (post-`.246`) |
+| --- | --- | --- |
+| **True `TradingCost`** | Más allá de `REFERENCE_COSTS` / `net_reference_costs` (schema v6 ya declara la base) | Workstream fricción/broker costs · no reescribir walk en `.246` |
+| **Cupos S3–S6 residual** | Paridad operacional: gasto al día de decisión + `reserved_buy_notional` real vs fill-day / `reserved≈0` | Workstream paridad Sim Walk ↔ worker AUTO |
+| **Score cache process-local** | Invalidación cross-process / shared cache cuando worker Sim Walk ON | Workstream worker-ON · gate `DIA_D_SIM_RUN_WORKER_ENABLED` |
+| LAB optimize completo | Grid / PBO CSCV / purge-embargo | No-goal Sim Walk (sigue ADR) |
+| Worker ON / AUTO / LIVE | Activar motores | Ops / product gate (sigue OFF) |
+
+Detalle stampable: [`evidence/v2.88.246/residual-out-of-scope.md`](../engineering/evidence/v2.88.246/residual-out-of-scope.md).
 
 Cerrado en S3 (`2.11.223`):
 
@@ -247,4 +287,5 @@ Endurecido en S3 (`2.11.227`, obs. 1–4 del veredicto `v2.88.226`):
 - Auto-activar workers / LIVE / broker real.
 - Presentar Modo A como prueba de calidad de estrategias sin etiqueta
   `hindsight`.
-- Implementar `TradingCost` completo en S2.1 (sigue declarado; ver límite 5).
+- Presentar `trial_score_cpcv_v1` del Sim Walk como CPCV/PBO completo del LAB
+  optimize.

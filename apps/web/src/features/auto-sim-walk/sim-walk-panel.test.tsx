@@ -214,7 +214,7 @@ describe("SimWalkPanel", () => {
     expect(api.getPortfolioAutoPolicy).not.toHaveBeenCalled();
   });
 
-  it("Modo B: banner walk-forward, nota score ≠ CPCV/OOS y POST mode B", async () => {
+  it("Modo B: banner walk-forward, nota CPCV_v1 + K penalty y POST mode B", async () => {
     vi.mocked(api.createDiaDSimRun).mockResolvedValue({
       id: "run-b",
       accountId: "acc-1",

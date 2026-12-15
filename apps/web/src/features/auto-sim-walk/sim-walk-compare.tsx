@@ -60,7 +60,7 @@ export function SimWalkCompare({ runs }: { runs: DiaDSimRunDto[] }) {
       <p className="text-sm font-medium">Comparar políticas (S6)</p>
       <p className="text-xs text-muted-foreground">
         Solo lectura: no escribe la política activa. Sharpe rf=0; returnBasis =
-        net_reference_costs (REFERENCE_COSTS).
+        net_reference_costs (REFERENCE_COSTS; ≠ TradingCost de broker).
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="text-sm">

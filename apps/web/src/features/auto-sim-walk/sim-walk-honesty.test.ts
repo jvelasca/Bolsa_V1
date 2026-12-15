@@ -28,15 +28,22 @@ describe("sim-walk-honesty", () => {
     expect(SIM_WALK_HONESTY_LABEL_B).toBe("walk-forward");
   });
 
-  it("Modo B honesty menciona pool top-K y ≠ CPCV; avisa singleton N=1", () => {
+  it("Modo B honesty menciona pool top-K, CPCV_v1 + K penalty y REFERENCE_COSTS", () => {
     expect(SIM_WALK_HONESTY_BODY_B).toMatch(/top-K|research_trials/i);
-    expect(SIM_WALK_HONESTY_BODY_B).toMatch(/CPCV\/OOS/);
+    expect(SIM_WALK_HONESTY_BODY_B).toMatch(/trial_score_cpcv_v1/);
+    expect(SIM_WALK_HONESTY_BODY_B).toMatch(/K penalty/i);
+    expect(SIM_WALK_HONESTY_BODY_B).toMatch(/LAB optimize CPCV\/PBO/);
+    expect(SIM_WALK_HONESTY_BODY_B).toMatch(/REFERENCE_COSTS/);
+    expect(SIM_WALK_HONESTY_BODY_B).toMatch(/TradingCost/);
     expect(SIM_WALK_HONESTY_BODY_B).toMatch(/N=1/);
     expect(SIM_WALK_HONESTY_BODY_B).toMatch(/t0/);
     expect(SIM_WALK_HONESTY_BODY_B).toMatch(/sesgo/i);
-    expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/trial_score PIT/);
+    expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/trial_score_cpcv_v1/);
+    expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/K penalty/);
+    expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/process-local/);
     expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/N=1/);
     expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/t0/);
     expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/REFERENCE_COSTS/);
+    expect(SIM_WALK_MODE_B_SCORE_NOTE).toMatch(/TradingCost/);
   });
 });

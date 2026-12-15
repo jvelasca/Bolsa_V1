@@ -357,7 +357,10 @@ def test_run_mode_b_lab_rebind_across_weeks() -> None:
         closed_loop_feedback=False,
     )
     assert artifact.honesty_label == "walk-forward"
-    assert any("LAB PIT scores" in n and "≠ CPCV" in n for n in artifact.notes)
+    assert any(
+        "LAB PIT scores" in n and ("trial_score_cpcv_v1" in n or "≠ full LAB CPCV" in n)
+        for n in artifact.notes
+    )
     assert not any("STUB" in n for n in artifact.notes)
     assert RESELECTOR_ID_SCORE_ON_PIT == "score-on-pit-bars-v2"
     assert RESELECTOR_ID_SCORE_ON_PIT in "".join(artifact.notes)
@@ -672,11 +675,13 @@ def test_reselector_id_and_lab_candidates_digest_locked() -> None:
         "450c6217835f6553e3dc7d1c11653d91da80c342d42631381d8d46dbb438b676"
     )
     honesty = (
-        "S5.1 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "
-        f"(≠ CPCV) (reselector={RESELECTOR_ID_SCORE_ON_PIT}; no stub)."
+        "S5.2 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "
+        f"(method=trial_score_cpcv_v1; ≠ full LAB CPCV/PBO) "
+        f"(reselector={RESELECTOR_ID_SCORE_ON_PIT}; no stub)."
     )
     assert "score-on-pit-bars-v2" in honesty
-    assert "≠ CPCV" in honesty
+    assert "trial_score_cpcv_v1" in honesty
+    assert "≠ full LAB CPCV" in honesty
 
 
 def test_run_mode_a_unchanged_null_feedback() -> None:

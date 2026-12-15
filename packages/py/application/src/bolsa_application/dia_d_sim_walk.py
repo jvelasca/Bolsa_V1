@@ -24,6 +24,7 @@ from bolsa_analytics.backtest import (
     commission_for,
     sell_fill_price,
 )
+
 from bolsa_application.closed_bars import bar_day, clamp_bars_as_of, resolve_as_of
 
 __all__ = [
@@ -663,6 +664,7 @@ def _compute_pit_regimes(
 ) -> tuple[str, dict[str, str]]:
     """Clasifica régimen por símbolo (PIT) y agrega al eje operativo."""
     from bolsa_analytics.cognitive.market_regime_gate import map_trial_regime  # noqa: PLC0415
+
     from bolsa_application.auto_v2_entry import aggregate_trial_regime  # noqa: PLC0415
     from bolsa_application.discovery_market_regime import classify_market_regime  # noqa: PLC0415
 
@@ -789,6 +791,7 @@ def run_mode_b(
     )
     from bolsa_application.dia_d_sim_lab_score import (  # noqa: PLC0415
         LAB_SCORE_INITIAL_CASH_DEFAULT,
+        LAB_SCORE_METHOD,
         lab_score_cost_notes,
         lab_score_digest_fields,
         score_sim_lab_candidates_on_pit_bars,
@@ -882,26 +885,31 @@ def run_mode_b(
             pool_honesty = (
                 "S5.2 Modo B LAB pool: singleton / eligibility filter, "
                 f"no strategy competition (source={pool_source}; "
-                f"maxPerSymbol={max_per_sym}; ≠ CPCV/OOS)."
+                f"maxPerSymbol={max_per_sym}; membership ≠ CPCV/OOS)."
             )
             k_penalty_honesty = (
                 "S5.2 Modo B: selection K penalty N/A (pool K≤1); "
-                "PIT IS base still ≠ CPCV folds."
+                f"score method={LAB_SCORE_METHOD} "
+                "(CPCV mean OOS when bars suffice else holdout/IS; "
+                "≠ full LAB CPCV/PBO)."
             )
         else:
             pool_honesty = (
                 "S5.2 Modo B: multi-candidate LAB PIT pool "
                 f"(source={pool_source}, topK={pool_top_k}, "
-                f"maxPerSymbol={max_per_sym}) ≠ CPCV/OOS."
+                f"maxPerSymbol={max_per_sym}); membership ≠ CPCV/OOS."
             )
             k_penalty_honesty = (
                 "S5.2 Modo B: ranking applies selection K penalty "
                 f"(alpha=0.25*log K, K={pool_top_k}); "
-                "still PIT IS base ≠ CPCV folds."
+                f"score method={LAB_SCORE_METHOD} "
+                "(CPCV mean OOS when bars suffice else holdout/IS; "
+                "≠ full LAB CPCV/PBO)."
             )
         honesty_notes = (
             "S5.2 Modo B: walk-forward honesty; rebind semanal LAB PIT scores "
-            f"(≠ CPCV) (reselector={reselector_id}; no stub).",
+            f"(method={LAB_SCORE_METHOD}; ≠ full LAB CPCV/PBO) "
+            f"(reselector={reselector_id}; no stub).",
             pool_honesty,
             k_penalty_honesty,
             "S5.2 Modo B: lab pool membership fixed at t0 "
@@ -1001,6 +1009,7 @@ def _run_sim_walk_loop(
         apply_position_reduce,
         build_position_state_from_fill,
     )
+
     from bolsa_application.auto_v2_entry import (  # noqa: PLC0415
         V2Tunables,
         build_worker_snapshot,

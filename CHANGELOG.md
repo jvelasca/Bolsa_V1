@@ -4,6 +4,14 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.246-beta] — **mypy pool_k + Mode B CPCV score**
+
+**Naturaleza:** corrector mypy rojo de `v2.88.245-beta`
+(`dia_d_sim_lab_score` `pool_k` None narrowing) + score Mode B
+`LAB_SCORE_METHOD=trial_score_cpcv_v1` (media OOS CPCV ligera + fallback
+holdout/IS + K penalty) + sync docs/ADR. Worker OFF. DINERO VIRTUAL.
+Sin migración (head `074`). Bump `2.11.245-beta` → `2.11.246-beta`.
+
 ## [2.11.245-beta] — **contract:gen + Mode B honesty roadmap**
 
 **Naturaleza:** corrector `contract:check` rojo de `v2.88.244-beta`

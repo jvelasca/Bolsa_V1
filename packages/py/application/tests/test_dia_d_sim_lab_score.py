@@ -14,12 +14,15 @@ from bolsa_application.dia_d_sim_lab_reselect import (
     SimLabCandidate,
 )
 from bolsa_application.dia_d_sim_lab_score import (
+    LAB_SCORE_CPCV_GROUPS,
+    LAB_SCORE_METHOD,
     SELECTION_K_PENALTY_ALPHA,
     apply_selection_k_penalty,
     build_sim_lab_candidates_scored_on_pit_bars,
     clear_lab_score_cache,
     lab_score_digest_fields,
     score_sim_lab_candidates_on_pit_bars,
+    trial_score_cpcv_v1,
 )
 from bolsa_application.dia_d_sim_signal_provider import FrozenExecutableBinding
 from bolsa_application.dia_d_sim_walk import make_sim_run_inputs, run_mode_b
@@ -232,8 +235,160 @@ def test_pool_k_penalty_reduces_successful_scores() -> None:
     assert float(singleton.candidates[0].score) == float(raw.candidates[0].score)
 
     digest = lab_score_digest_fields(initial_cash=10_000.0)
-    assert digest["labScoreMethod"] == "trial_score_holdout_oos_v1"
+    assert digest["labScoreMethod"] == LAB_SCORE_METHOD
+    assert digest["labScoreMethod"] == "trial_score_cpcv_v1"
+    assert digest["labScoreCpcvGroups"] == LAB_SCORE_CPCV_GROUPS
     assert digest["selectionKPenaltyAlpha"] == SELECTION_K_PENALTY_ALPHA
+
+
+def test_lab_score_digest_method_lock() -> None:
+    """Digest locks CPCV method id + groups (reproducibility / hash_extra)."""
+    digest = lab_score_digest_fields(initial_cash=10_000.0)
+    assert digest["labScoreMethod"] == "trial_score_cpcv_v1"
+    assert digest["labScoreCpcvGroups"] == 4
+    assert digest["labScoreHoldoutOosPct"] == 0.25
+    assert LAB_SCORE_METHOD == "trial_score_cpcv_v1"
+
+
+def _prepared_bars(
+    bars: list[dict[str, float | str]],
+) -> list[Any]:
+    from bolsa_analytics.backtest import BacktestBarInput
+
+    return [
+        BacktestBarInput(
+            timestamp=str(b["timestamp"]),
+            close=float(b["close"]),
+            open=float(b["open"]),
+            high=float(b["high"]),
+            low=float(b["low"]),
+            volume=float(b["volume"]),
+        )
+        for b in bars
+    ]
+
+
+def test_cpcv_score_when_enough_bars() -> None:
+    """Con barras suficientes, el productor usa mean OOS CPCV (no solo holdout)."""
+    from bolsa_analytics.backtest import REFERENCE_COSTS
+    from bolsa_analytics.optimize.cpcv import (
+        aggregate_cpcv_metrics,
+        split_cpcv_paths,
+    )
+    from bolsa_analytics.optimize.rules_grid import _simulate_rules_strategy
+
+    bars = _cycle_bars(n=160, start="2026-01-01")
+    as_of = str(bars[-1]["timestamp"])[:10]
+    exe = _sma_executable(2, 5, def_id="cpcv-ok")
+    prepared = _prepared_bars(bars)
+    paths = split_cpcv_paths(prepared, LAB_SCORE_CPCV_GROUPS)
+    assert len(paths) >= 1
+    oos_scores: list[float] = []
+    for path in paths:
+        metrics = _simulate_rules_strategy(
+            list(path.test_bars),
+            exe,
+            initial_cash=10_000.0,
+            costs=REFERENCE_COSTS,
+        )
+        oos_scores.append(float(metrics["score"]))
+    expected = float(
+        aggregate_cpcv_metrics(is_scores=[], oos_scores=oos_scores)["meanOosScore"]
+    )
+    direct = trial_score_cpcv_v1(prepared, exe, initial_cash=10_000.0)
+    assert direct is not None
+    assert direct == expected
+
+    pool = (
+        SimLabCandidate(
+            symbol="SIM",
+            binding=_binding(executable=exe, def_id="cpcv-ok"),
+            score=None,
+        ),
+    )
+    batch = score_sim_lab_candidates_on_pit_bars(
+        pool,
+        bars_by_symbol={"SIM": bars},
+        as_of=as_of,
+    )
+    assert batch.candidates[0].score is not None
+    assert float(batch.candidates[0].score) == expected
+
+
+def test_cpcv_fallback_holdout_when_bars_insufficient() -> None:
+    """Barras insuficientes para CPCV → holdout OOS; CPCV directo retorna None.
+
+    ~100 bars: holdout 25% ok (≥50 IS / ≥30 OOS); CPCV groups=4 still fail-closed.
+    """
+    from bolsa_analytics.backtest import REFERENCE_COSTS
+    from bolsa_analytics.optimize.holdout import split_holdout_bars
+    from bolsa_analytics.optimize.rules_grid import _simulate_rules_strategy
+
+    from bolsa_application.dia_d_sim_lab_score import LAB_SCORE_HOLDOUT_OOS_PCT
+
+    bars = _cycle_bars(n=100, start="2026-01-01")
+    as_of = str(bars[-1]["timestamp"])[:10]
+    exe = _sma_executable(2, 5, def_id="fb-holdout")
+    prepared = _prepared_bars(bars)
+    assert trial_score_cpcv_v1(prepared, exe) is None
+
+    split = split_holdout_bars(prepared, LAB_SCORE_HOLDOUT_OOS_PCT)
+    assert split is not None and split.oos_bars
+    expected = float(
+        _simulate_rules_strategy(
+            list(split.oos_bars),
+            exe,
+            initial_cash=10_000.0,
+            costs=REFERENCE_COSTS,
+        )["score"]
+    )
+    pool = (
+        SimLabCandidate(
+            symbol="SIM",
+            binding=_binding(executable=exe, def_id="fb-holdout"),
+            score=None,
+        ),
+    )
+    batch = score_sim_lab_candidates_on_pit_bars(
+        pool,
+        bars_by_symbol={"SIM": bars},
+        as_of=as_of,
+    )
+    assert batch.candidates[0].score is not None
+    assert float(batch.candidates[0].score) == expected
+
+
+def test_cpcv_pool_k_penalty_still_applies() -> None:
+    """K penalty se aplica AFTER el score CPCV cuando pool_k>1."""
+    bars = _cycle_bars(n=160, start="2026-01-01")
+    as_of = str(bars[-1]["timestamp"])[:10]
+    pool = (
+        SimLabCandidate(
+            symbol="SIM",
+            binding=_binding(
+                executable=_sma_executable(2, 5, def_id="k-cpcv"), def_id="k-cpcv"
+            ),
+            score=None,
+        ),
+    )
+    clear_lab_score_cache()
+    raw = score_sim_lab_candidates_on_pit_bars(
+        pool,
+        bars_by_symbol={"SIM": bars},
+        as_of=as_of,
+    )
+    clear_lab_score_cache()
+    penalized = score_sim_lab_candidates_on_pit_bars(
+        pool,
+        bars_by_symbol={"SIM": bars},
+        as_of=as_of,
+        pool_k=5,
+    )
+    assert raw.candidates[0].score is not None
+    assert penalized.candidates[0].score is not None
+    assert float(penalized.candidates[0].score) == apply_selection_k_penalty(
+        float(raw.candidates[0].score), 5
+    )
 
 
 def test_pit_clamp_future_bars_do_not_affect_score() -> None:
@@ -430,7 +585,7 @@ def test_binding_edge_does_not_determine_score() -> None:
 
 
 def test_integration_unscored_pool_into_run_mode_b() -> None:
-    """Pool sin score → builder → run_mode_b; honesty menciona ≠ CPCV / reselector id."""
+    """Pool sin score → builder → run_mode_b; honesty menciona method CPCV / reselector id."""
     bars = _cycle_bars(n=80, start="2026-01-01")
     as_of = str(bars[-1]["timestamp"])[:10]
     pool = (
@@ -484,5 +639,6 @@ def test_integration_unscored_pool_into_run_mode_b() -> None:
     )
     notes = " ".join(artifact.notes)
     assert artifact.honesty_label == "walk-forward"
-    assert "≠ CPCV" in notes
+    assert LAB_SCORE_METHOD in notes
+    assert "≠ full LAB CPCV" in notes or "≠ CPCV" in notes
     assert RESELECTOR_ID_SCORE_ON_PIT in notes or "score-on-pit-bars-v2" in notes

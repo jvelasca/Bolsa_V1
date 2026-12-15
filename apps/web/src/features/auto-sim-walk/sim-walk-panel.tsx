@@ -865,7 +865,7 @@ function SimWalkDetail({
           data-testid="sim-walk-metrics-honesty"
         >
           Sharpe rf=0 · returnBasis=net_reference_costs (REFERENCE_COSTS:
-          commission + slippage + spread).
+          commission + slippage + spread; ≠ TradingCost de broker).
         </p>
         {metricEntries.length === 0 ? (
           <p className="text-sm" data-testid="sim-walk-metrics-gap">
