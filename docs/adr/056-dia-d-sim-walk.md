@@ -2,7 +2,9 @@
 
 - **Estado:** Accepted (S0…S4.2 + S5.0 + S5.1 + **S5.2** Mode B producto + **S6** compare/promote)
 - **Fecha:** 2026-12-14
-- **Sellos:** `2.11.246-beta` / evidence `v2.88.246` (corrector mypy `pool_k` +
+- **Sellos:** `2.11.247-beta` / evidence `v2.88.247` (corrector ruff I001
+  imports first-party sobre tip CPCV; padre `.246` **ROJO citado** python ruff);
+  `2.11.246-beta` / evidence `v2.88.246` (corrector mypy `pool_k` +
   Mode B `LAB_SCORE_METHOD=trial_score_cpcv_v1` multi-fold ligero + docs sync;
   padre `.245` **ROJO citado** python mypy);
   `2.11.245-beta` / evidence `v2.88.245` (contract:gen + Mode B honesty roadmap:

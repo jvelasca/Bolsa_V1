@@ -4,6 +4,14 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.247-beta] — **CI corrector: ruff I001 CPCV tip**
+
+**Naturaleza:** cierra el `python`/ruff rojo de `v2.88.246-beta` — I001
+(blank-line / isort entre `bolsa_analytics` y `bolsa_application`) en
+`dia_d_sim_lab_score.py`, `dia_d_sim_walk.py`, `test_dia_d_sim_lab_score.py`.
+Semántica mypy/`trial_score_cpcv_v1` del `.246` intacta. Worker OFF.
+Sin migración (head `074`). Bump `2.11.246-beta` → `2.11.247-beta`.
+
 ## [2.11.246-beta] — **mypy pool_k + Mode B CPCV score**
 
 **Naturaleza:** corrector mypy rojo de `v2.88.245-beta`

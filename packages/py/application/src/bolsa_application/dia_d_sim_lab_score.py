@@ -23,7 +23,6 @@ from dataclasses import dataclass
 from typing import Any
 
 from bolsa_analytics.backtest import REFERENCE_COSTS, BacktestBarInput
-
 from bolsa_application.closed_bars import clamp_bars_as_of
 from bolsa_application.dia_d_sim_lab_reselect import SimLabCandidate
 

@@ -323,7 +323,6 @@ def test_cpcv_fallback_holdout_when_bars_insufficient() -> None:
     from bolsa_analytics.backtest import REFERENCE_COSTS
     from bolsa_analytics.optimize.holdout import split_holdout_bars
     from bolsa_analytics.optimize.rules_grid import _simulate_rules_strategy
-
     from bolsa_application.dia_d_sim_lab_score import LAB_SCORE_HOLDOUT_OOS_PCT
 
     bars = _cycle_bars(n=100, start="2026-01-01")

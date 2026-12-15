@@ -24,7 +24,6 @@ from bolsa_analytics.backtest import (
     commission_for,
     sell_fill_price,
 )
-
 from bolsa_application.closed_bars import bar_day, clamp_bars_as_of, resolve_as_of
 
 __all__ = [
@@ -664,7 +663,6 @@ def _compute_pit_regimes(
 ) -> tuple[str, dict[str, str]]:
     """Clasifica régimen por símbolo (PIT) y agrega al eje operativo."""
     from bolsa_analytics.cognitive.market_regime_gate import map_trial_regime  # noqa: PLC0415
-
     from bolsa_application.auto_v2_entry import aggregate_trial_regime  # noqa: PLC0415
     from bolsa_application.discovery_market_regime import classify_market_regime  # noqa: PLC0415
 
@@ -1009,7 +1007,6 @@ def _run_sim_walk_loop(
         apply_position_reduce,
         build_position_state_from_fill,
     )
-
     from bolsa_application.auto_v2_entry import (  # noqa: PLC0415
         V2Tunables,
         build_worker_snapshot,
