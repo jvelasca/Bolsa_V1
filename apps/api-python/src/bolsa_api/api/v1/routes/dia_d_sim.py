@@ -23,6 +23,7 @@ from bolsa_application.dia_d_sim_runs import (
     EnqueueDiaDSimRun,
     GetDiaDSimRun,
     ListDiaDSimRuns,
+    normalize_value_symbol,
     policy_knobs_from_active,
 )
 from bolsa_domain.entities.dia_d_sim_run import DiaDSimRun
@@ -72,7 +73,8 @@ class DiaDSimRunCreateDto(BaseModel):
     slippage_bps: float | None = Field(default=None, alias="slippageBps")
     seed: int | None = None
     max_trading_days: int | None = Field(default=None, alias="maxTradingDays")
-    mode: str = "A"
+    mode: str | None = None
+    value_symbol: str | None = Field(default=None, alias="valueSymbol")
     preset: str | None = None
     executables: dict[str, Any] | None = None
     bars_by_symbol: dict[str, Any] | None = Field(default=None, alias="barsBySymbol")
@@ -111,13 +113,35 @@ def _no_scope() -> HTTPException:
 
 
 def _create_payload(body: DiaDSimRunCreateDto) -> dict[str, Any]:
+    value_symbol = (
+        normalize_value_symbol(body.value_symbol) if body.value_symbol else ""
+    )
+    mode = body.mode or ("B" if value_symbol else "A")
     payload: dict[str, Any] = {
         "t0": body.t0,
         "t1": body.t1,
         "universe": list(body.universe or []),
-        "mode": body.mode or "A",
+        "mode": mode,
         "computeContrast": bool(body.compute_contrast),
     }
+    if value_symbol:
+        universe = [s.strip().upper() for s in (body.universe or []) if s.strip()]
+        if universe and universe != [value_symbol]:
+            raise ValueError(
+                "universe debe ser exactamente [valueSymbol] en un run por valor"
+            )
+        if (
+            body.preset
+            or body.executables
+            or body.bars_by_symbol
+            or body.lab_candidates
+        ):
+            raise ValueError(
+                "valueSymbol resuelve estrategia y barras en servidor: no admite "
+                "preset, executables, barsBySymbol ni labCandidates"
+            )
+        payload["valueSymbol"] = value_symbol
+        payload["universe"] = [value_symbol]
     if body.policy is not None:
         payload["policy"] = body.policy
     if body.saved_policy_id:
@@ -130,11 +154,11 @@ def _create_payload(body: DiaDSimRunCreateDto) -> dict[str, Any]:
         payload["seed"] = body.seed
     if body.max_trading_days is not None:
         payload["maxTradingDays"] = body.max_trading_days
-    if body.preset:
+    if body.preset and not value_symbol:
         payload["preset"] = body.preset
-    if body.executables:
+    if body.executables and not value_symbol:
         payload["executables"] = body.executables
-    if body.bars_by_symbol:
+    if body.bars_by_symbol and not value_symbol:
         payload["barsBySymbol"] = body.bars_by_symbol
     if body.sectors:
         payload["sectors"] = body.sectors
@@ -142,7 +166,7 @@ def _create_payload(body: DiaDSimRunCreateDto) -> dict[str, Any]:
         payload["fills"] = body.fills
     if body.lab_pool_top_k is not None:
         payload["labPoolTopK"] = body.lab_pool_top_k
-    if body.lab_candidates:
+    if body.lab_candidates and not value_symbol:
         payload["labCandidates"] = body.lab_candidates
     return payload
 
@@ -157,7 +181,10 @@ async def create_dia_d_sim_run(
     scope = await resolve_account_scope_or_default(request, account_id)
     if scope is None:
         raise _no_scope()
-    payload = _create_payload(body)
+    try:
+        payload = _create_payload(body)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     if body.saved_policy_id:
         from bolsa_application.portfolio_auto_policy_saved import (  # noqa: PLC0415
             PostgresSavedPortfolioAutoPolicyStore,

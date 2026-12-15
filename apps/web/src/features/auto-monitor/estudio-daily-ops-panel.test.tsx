@@ -440,6 +440,10 @@ vi.mock("@/lib/api", () => ({
       payload: { symbol: "AAA" },
     })),
     getAutoDiaDReplayValue: vi.fn(async () => DIA_D_VALUE_ARTIFACT),
+    createDiaDSimRun: vi.fn(),
+    getDiaDSimRun: vi.fn(),
+    cancelDiaDSimRun: vi.fn(),
+    listSavedPortfolioAutoPolicies: vi.fn(async () => []),
   },
 }));
 
@@ -1127,6 +1131,100 @@ describe("EstudioDailyOpsPanel", () => {
     const artifact = await screen.findByTestId("estudio-chain-dia-d-artifact");
     expect(artifact.textContent).toContain("PARTIAL");
     expect(artifact.textContent).toContain("AAA");
+  });
+
+  it("la tarjeta expone la simulación D→hoy visible y conserva la verificación de un día", async () => {
+    const queued = {
+      id: "value-sim-1",
+      accountId: "acc-1",
+      status: "queued",
+      payload: { valueSymbol: "AAA", mode: "B" },
+      progress: {},
+      result: {},
+      error: null,
+      attempt: 0,
+      created: true,
+    };
+    vi.mocked(api.createDiaDSimRun).mockResolvedValueOnce(queued as never);
+    vi.mocked(api.getDiaDSimRun).mockResolvedValueOnce(queued as never);
+    renderPanel();
+
+    const rows = await screen.findAllByTestId("estudio-daily-value");
+    const aaa = rows.find((row) => row.getAttribute("data-symbol") === "AAA");
+    const section = aaa?.querySelector(
+      '[data-testid="estudio-value-dia-d-section"]',
+    );
+    expect(section).toBeTruthy();
+    // La verificación de un día conserva su testid y sigue accesible.
+    expect(
+      aaa?.querySelector('[data-testid="estudio-chain-dia-d-verify"]'),
+    ).toBeTruthy();
+
+    fireEvent.click(
+      aaa?.querySelector(
+        '[data-testid="estudio-value-dia-d-tab-simulate"]',
+      ) as HTMLButtonElement,
+    );
+    const sim = await screen.findByTestId("value-dia-d-simulator");
+    expect(sim.getAttribute("data-symbol")).toBe("AAA");
+    const date = sim.querySelector<HTMLInputElement>(
+      '[data-testid="value-dia-d-sim-date"]',
+    );
+    expect(date?.value).toBe("2026-10-16");
+
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await waitFor(() => expect(api.createDiaDSimRun).toHaveBeenCalledTimes(1));
+    const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
+    expect(body).toMatchObject({
+      t0: "2026-10-16",
+      universe: ["AAA"],
+      valueSymbol: "AAA",
+      mode: "B",
+    });
+  });
+
+  it("las pestañas DÍA-D completan el patrón ARIA y navegan con flechas, Home y End", async () => {
+    renderPanel();
+
+    const rows = await screen.findAllByTestId("estudio-daily-value");
+    const aaa = rows.find((row) => row.getAttribute("data-symbol") === "AAA");
+    const verifyTab = aaa?.querySelector(
+      '[data-testid="estudio-value-dia-d-tab-verify"]',
+    ) as HTMLButtonElement;
+    const simulateTab = aaa?.querySelector(
+      '[data-testid="estudio-value-dia-d-tab-simulate"]',
+    ) as HTMLButtonElement;
+    const panel = () =>
+      aaa?.querySelector('[role="tabpanel"]') as HTMLElement | null;
+
+    expect(verifyTab.getAttribute("role")).toBe("tab");
+    expect(verifyTab.getAttribute("aria-selected")).toBe("true");
+    expect(verifyTab.tabIndex).toBe(0);
+    expect(simulateTab.getAttribute("aria-selected")).toBe("false");
+    expect(simulateTab.tabIndex).toBe(-1);
+    expect(verifyTab.getAttribute("aria-controls")).toBe(panel()?.id);
+    expect(panel()?.getAttribute("aria-labelledby")).toBe(verifyTab.id);
+
+    verifyTab.focus();
+    fireEvent.keyDown(verifyTab, { key: "ArrowRight" });
+    expect(simulateTab.getAttribute("aria-selected")).toBe("true");
+    expect(simulateTab.tabIndex).toBe(0);
+    expect(verifyTab.tabIndex).toBe(-1);
+    expect(document.activeElement).toBe(simulateTab);
+    expect(panel()?.getAttribute("aria-labelledby")).toBe(simulateTab.id);
+    expect(simulateTab.getAttribute("aria-controls")).toBe(panel()?.id);
+
+    fireEvent.keyDown(simulateTab, { key: "Home" });
+    expect(verifyTab.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(verifyTab);
+
+    fireEvent.keyDown(verifyTab, { key: "End" });
+    expect(simulateTab.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(simulateTab);
+
+    fireEvent.keyDown(simulateTab, { key: "ArrowLeft" });
+    expect(verifyTab.getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(verifyTab);
   });
 
   it("declara la verificación ocupada por otro valor del mismo día", async () => {

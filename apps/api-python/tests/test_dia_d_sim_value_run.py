@@ -1,0 +1,440 @@
+"""Run Sim Walk por valor — símbolo único, estrategia servidor y fail-closed."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+from fastapi import HTTPException
+
+import bolsa_api.api.v1.routes.dia_d_sim as route
+import bolsa_api.background.dia_d_sim_run_worker as worker
+from bolsa_application.dia_d_sim_lab_reselect import SimLabCandidate
+from bolsa_application.dia_d_sim_runs import (
+    BARS_SOURCE_POSTGRES,
+    execute_sim_walk_pack,
+    normalize_sim_run_payload,
+)
+from bolsa_application.dia_d_sim_signal_provider import FrozenExecutableBinding
+from bolsa_application.portfolio_auto_policy import PortfolioAutoPolicy
+from bolsa_domain.entities.dia_d_sim_run import SIM_RUN_STATUS_QUEUED, DiaDSimRun
+
+
+def _policy() -> dict[str, Any]:
+    return {
+        "enabled": True,
+        "buyNotionalMin": 10,
+        "buyNotionalMax": 100_000,
+        "maxRiskPerTradePct": 5.0,
+        "maxPositionPct": 50,
+        "maxSingleNamePct": 50,
+        "maxSectorExposurePct": 100,
+        "maxOpenPositions": 10,
+        "minNamesTarget": 1,
+        "riskBudgetPct": 6.0,
+    }
+
+
+def _bar(day: str, close: float = 100.0, *, open_: float | None = None) -> dict[str, Any]:
+    return {
+        "timestamp": f"{day}T00:00:00Z",
+        "open": open_ if open_ is not None else close,
+        "high": close,
+        "low": close,
+        "close": close,
+        "volume": 1_000.0,
+    }
+
+
+def _candidate(
+    *,
+    symbol: str = "AAA",
+    def_id: str = "def-1",
+    preset: str = "sma_crossover",
+    fast: int = 5,
+    slow: int = 20,
+    version: str | None = None,
+) -> SimLabCandidate:
+    executable: dict[str, Any] = {
+        "id": def_id,
+        "presetKey": preset,
+        "kind": "indicator_signals",
+        "entries": {
+            "operator": "all",
+            "rules": [
+                {
+                    "type": "indicator_cross",
+                    "leftSpec": {
+                        "definitionId": "sma",
+                        "parameters": {"period": fast},
+                    },
+                    "rightSpec": {
+                        "definitionId": "sma",
+                        "parameters": {"period": slow},
+                    },
+                    "direction": "bullish",
+                    "signalKind": "entry_long",
+                }
+            ],
+        },
+        "exits": {
+            "operator": "all",
+            "rules": [
+                {
+                    "type": "indicator_cross",
+                    "leftSpec": {
+                        "definitionId": "sma",
+                        "parameters": {"period": fast},
+                    },
+                    "rightSpec": {
+                        "definitionId": "sma",
+                        "parameters": {"period": slow},
+                    },
+                    "direction": "bearish",
+                    "signalKind": "exit",
+                }
+            ],
+        },
+    }
+    if version is not None:
+        executable["version"] = version
+    return SimLabCandidate(
+        symbol=symbol,
+        binding=FrozenExecutableBinding(
+            executable=executable,
+            strategy_definition_id=def_id,
+            strategy_version=version,
+            strategy_preset_key=preset,
+        ),
+        score=1.0,
+    )
+
+
+def test_normalize_value_symbol_forces_single_symbol_universe() -> None:
+    out = normalize_sim_run_payload(
+        {
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "valueSymbol": "san.mc",
+            "universe": [],
+            "policy": _policy(),
+        }
+    )
+    assert out["valueSymbol"] == "SAN.MC"
+    assert out["universe"] == ["SAN.MC"]
+
+
+def test_normalize_value_symbol_rejects_other_universe_and_client_strategy() -> None:
+    with pytest.raises(ValueError, match="exactamente \\[valueSymbol\\]"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "valueSymbol": "AAA",
+                "universe": ["AAA", "BBB"],
+                "policy": _policy(),
+            }
+        )
+    with pytest.raises(ValueError, match="executables"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "valueSymbol": "AAA",
+                "universe": ["AAA"],
+                "executables": {"AAA": {"id": "x"}},
+                "policy": _policy(),
+            }
+        )
+    with pytest.raises(ValueError, match="preset no admitido"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "valueSymbol": "AAA",
+                "universe": ["AAA"],
+                "preset": "sma_crossover",
+                "policy": _policy(),
+            }
+        )
+
+
+@pytest.mark.asyncio
+async def test_create_value_run_defaults_mode_b_and_freezes_active_policy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, Any] = {}
+
+    async def _scope(*_a: Any, **_k: Any) -> str:
+        return "acc-1"
+
+    class _Store:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def load(self, account_id: str) -> PortfolioAutoPolicy:
+            return PortfolioAutoPolicy(
+                account_id=account_id,
+                enabled=True,
+                max_risk_per_trade_pct=2.0,
+                armed_at="2026-01-01T00:00:00Z",
+                updated_at="2026-01-02T00:00:00Z",
+                actor="ops",
+                version=3,
+            )
+
+    class _Enqueue:
+        def __init__(self, _repo: Any) -> None:
+            pass
+
+        async def execute_with_outcome(
+            self, *, account_id: str, payload: dict[str, Any]
+        ) -> Any:
+            captured["payload"] = dict(payload)
+            run = DiaDSimRun(
+                id="run-value",
+                account_id=account_id,
+                status=SIM_RUN_STATUS_QUEUED,
+                payload=dict(payload),
+            )
+            return SimpleNamespace(run=run, created=True)
+
+    monkeypatch.setattr(route, "resolve_account_scope_or_default", _scope)
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _Store,
+    )
+    monkeypatch.setattr(route, "EnqueueDiaDSimRun", _Enqueue)
+    monkeypatch.setattr(route, "SqlAlchemyDiaDSimRunRepository", lambda _s: object())
+
+    body = route.DiaDSimRunCreateDto(
+        t0="2026-01-01",
+        t1="2026-01-10",
+        valueSymbol="aaa",
+    )
+    session = MagicMock()
+    session.commit = AsyncMock()
+    dto = await route.create_dia_d_sim_run(
+        body,
+        request=MagicMock(),
+        session=session,
+        account_id="acc-1",
+    )
+    assert dto.created is True
+    payload = captured["payload"]
+    assert payload["valueSymbol"] == "AAA"
+    assert payload["universe"] == ["AAA"]
+    assert payload["mode"] == "B"
+    assert payload["policy"]["enabled"] is True
+    assert "actor" not in payload["policy"]
+
+
+@pytest.mark.asyncio
+async def test_create_value_run_rejects_client_preset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def _scope(*_a: Any, **_k: Any) -> str:
+        return "acc-1"
+
+    monkeypatch.setattr(route, "resolve_account_scope_or_default", _scope)
+    body = route.DiaDSimRunCreateDto(
+        t0="2026-01-01",
+        t1="2026-01-10",
+        valueSymbol="AAA",
+        preset="sma_crossover",
+    )
+    with pytest.raises(HTTPException) as exc:
+        await route.create_dia_d_sim_run(
+            body,
+            request=MagicMock(),
+            session=MagicMock(),
+            account_id="acc-1",
+        )
+    assert exc.value.status_code == 400
+    assert "preset" in str(exc.value.detail)
+
+
+@pytest.mark.asyncio
+async def test_value_strategy_mode_b_resolves_trials_pool(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    candidates = (
+        _candidate(def_id="def-hi", version="1"),
+        _candidate(def_id="def-lo", version="2"),
+    )
+
+    async def _fake_fetch(**_kwargs: Any) -> Any:
+        return SimpleNamespace(candidates=candidates)
+
+    monkeypatch.setattr(worker, "_fetch_research_trials_candidates", _fake_fetch)
+    pack: dict[str, Any] = {
+        "mode": "B",
+        "t0": "2026-01-15",
+        "t1": "2026-02-15",
+        "universe": ["AAA"],
+        "valueSymbol": "AAA",
+        "labPoolTopK": 2,
+    }
+    await worker._resolve_value_strategy(
+        pack, session=object(), symbol="AAA", account_id="acc-1"  # type: ignore[arg-type]
+    )
+    assert pack["labPoolSource"] == "research_trials_top_k"
+    assert pack["labPoolTopK"] == 2
+    assert len(pack["labCandidates"]) == 2
+    assert pack["executables"]["AAA"]["id"] == "def-hi"
+    identity = pack["strategyIdentity"]
+    assert identity["source"] == "research_trials_top_k"
+    assert identity["mode"] == "B"
+    assert {c["strategyDefinitionId"] for c in identity["candidates"]} == {
+        "def-hi",
+        "def-lo",
+    }
+    assert pack["declaredGaps"] == []
+
+
+@pytest.mark.asyncio
+async def test_value_strategy_mode_a_uses_durable_identity_not_default_preset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def _empty_fetch(**_kwargs: Any) -> Any:
+        return SimpleNamespace(candidates=())
+
+    async def _durable(**_kwargs: Any) -> tuple[dict[str, Any], str]:
+        exe = dict(_candidate(def_id="durable-1", version="3").binding.executable)
+        return exe, "durable_value_strategy_definition"
+
+    monkeypatch.setattr(worker, "_fetch_research_trials_candidates", _empty_fetch)
+    monkeypatch.setattr(worker, "_resolve_durable_value_executable", _durable)
+    pack: dict[str, Any] = {
+        "mode": "A",
+        "t0": "2026-01-15",
+        "t1": "2026-02-15",
+        "universe": ["AAA"],
+        "valueSymbol": "AAA",
+    }
+    await worker._resolve_value_strategy(
+        pack, session=object(), symbol="AAA", account_id="acc-1"  # type: ignore[arg-type]
+    )
+    assert pack["executables"]["AAA"]["id"] == "durable-1"
+    assert pack["strategyIdentity"]["source"] == "durable_value_strategy_definition"
+    assert pack["strategyIdentity"]["strategyDefinitionId"] == "durable-1"
+    assert pack["strategyIdentity"]["strategyVersion"] == "3"
+    assert "strategy_definition_id_not_declared" not in pack["declaredGaps"]
+
+
+@pytest.mark.asyncio
+async def test_value_strategy_mode_b_without_trials_uses_durable_singleton(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def _empty_fetch(**_kwargs: Any) -> Any:
+        return SimpleNamespace(candidates=())
+
+    async def _durable(**_kwargs: Any) -> tuple[dict[str, Any], str]:
+        exe = dict(_candidate(def_id="durable-1", version="3").binding.executable)
+        return exe, "durable_value_strategy_definition"
+
+    monkeypatch.setattr(worker, "_fetch_research_trials_candidates", _empty_fetch)
+    monkeypatch.setattr(worker, "_resolve_durable_value_executable", _durable)
+    pack: dict[str, Any] = {
+        "mode": "B",
+        "t0": "2026-01-15",
+        "t1": "2026-02-15",
+        "universe": ["AAA"],
+        "valueSymbol": "AAA",
+        "labPoolTopK": 3,
+    }
+    await worker._resolve_value_strategy(
+        pack, session=object(), symbol="AAA", account_id="acc-1"  # type: ignore[arg-type]
+    )
+    assert "labCandidates" not in pack
+    assert pack["executables"]["AAA"]["id"] == "durable-1"
+    assert "mode_b_without_research_trials" in pack["declaredGaps"]
+
+
+@pytest.mark.asyncio
+async def test_value_strategy_fails_closed_with_strategy_not_resolved(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def _empty_fetch(**_kwargs: Any) -> Any:
+        return SimpleNamespace(candidates=())
+
+    async def _none(**_kwargs: Any) -> None:
+        return None
+
+    monkeypatch.setattr(worker, "_fetch_research_trials_candidates", _empty_fetch)
+    monkeypatch.setattr(worker, "_resolve_durable_value_executable", _none)
+    pack: dict[str, Any] = {
+        "mode": "A",
+        "t0": "2026-01-15",
+        "t1": "2026-02-15",
+        "universe": ["AAA"],
+        "valueSymbol": "AAA",
+    }
+    with pytest.raises(worker.ValueStrategyNotResolvedError, match="strategy_not_resolved"):
+        await worker._resolve_value_strategy(
+            pack, session=object(), symbol="AAA", account_id="acc-1"  # type: ignore[arg-type]
+        )
+
+
+def test_execute_value_run_without_strategy_fails_closed() -> None:
+    days = ["2026-06-01", "2026-06-02"]
+    with pytest.raises(ValueError, match="strategy_not_resolved"):
+        execute_sim_walk_pack(
+            {
+                "mode": "A",
+                "t0": days[0],
+                "t1": days[-1],
+                "universe": ["SIM"],
+                "valueSymbol": "SIM",
+                "policy": _policy(),
+                "barsBySymbol": {"SIM": [_bar(d, 100.0 + i) for i, d in enumerate(days)]},
+            },
+            bars_source=BARS_SOURCE_POSTGRES,
+        )
+
+
+def test_execute_value_run_includes_identity_policy_and_gaps() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 8)]
+    bars = {"SIM": [_bar(d, 100.0 + i, open_=99.0 + i) for i, d in enumerate(days)]}
+    exe = dict(_candidate(def_id="def-v", version="2").binding.executable)
+    identity = {
+        "mode": "A",
+        "source": "durable_value_strategy_definition",
+        "symbol": "SIM",
+        "asOf": days[0],
+        "strategyDefinitionId": "def-v",
+        "strategyVersion": "2",
+        "presetKey": "sma_crossover",
+        "candidates": [
+            {
+                "symbol": "SIM",
+                "strategyDefinitionId": "def-v",
+                "strategyVersion": "2",
+                "presetKey": "sma_crossover",
+            }
+        ],
+    }
+    result = execute_sim_walk_pack(
+        {
+            "mode": "A",
+            "t0": days[0],
+            "t1": days[-1],
+            "universe": ["SIM"],
+            "valueSymbol": "SIM",
+            "policy": _policy(),
+            "barsBySymbol": bars,
+            "executables": {"SIM": exe},
+            "strategyIdentity": identity,
+            "declaredGaps": ["durable_identity_selected_as_of_t0"],
+        },
+        bars_source=BARS_SOURCE_POSTGRES,
+    )
+    assert result["valueSymbol"] == "SIM"
+    assert result["strategyIdentity"]["strategyDefinitionId"] == "def-v"
+    assert result["policyIdentity"]["frozen"] is True
+    assert result["policyIdentity"]["knobs"]["enabled"] is True
+    assert "durable_identity_selected_as_of_t0" in result["declaredGaps"]
+    assert result["dailyCurve"]
+    assert result["barsSource"] == BARS_SOURCE_POSTGRES

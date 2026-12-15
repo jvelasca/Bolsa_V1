@@ -1403,6 +1403,7 @@ export const api = {
     t0: string;
     t1: string;
     universe: string[];
+    valueSymbol?: string | null;
     mode?: string;
     computeContrast?: boolean;
     policy?: Record<string, unknown> | null;
@@ -1425,6 +1426,9 @@ export const api = {
         seed: body.seed ?? null,
         maxTradingDays: body.maxTradingDays ?? null,
       };
+      if (body.valueSymbol) {
+        payload.valueSymbol = body.valueSymbol;
+      }
       if (body.policy != null) {
         payload.policy = body.policy;
       }

@@ -11,7 +11,13 @@
  * Un dato ausente se declara «Sin dato todavía»; nunca se rellena con `0`.
  */
 
-import { useMemo, useState } from "react";
+import {
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { Link } from "react-router-dom";
 import type { EstudioDailyPlanV1, EstudioDailyValueV1 } from "@bolsa/shared";
 import {
@@ -34,6 +40,7 @@ import {
   useEstudioDailyOps,
 } from "@/features/auto-monitor/use-estudio-daily-ops";
 import {
+  diaDValueDay,
   indexChainValuesByInstrument,
   normalizeEstudioChain,
   useEstudioChain,
@@ -42,7 +49,11 @@ import {
   describeWindowVerdict,
   readWindowVerdict,
 } from "@/features/auto-monitor/window-verdict";
-import { EstudioChainEvidence } from "@/features/auto-monitor/estudio-chain-evidence";
+import {
+  DiaDValueVerification,
+  EstudioChainEvidence,
+} from "@/features/auto-monitor/estudio-chain-evidence";
+import { ValueDiaDSimulator } from "@/features/auto-sim-walk/value-dia-d-simulator";
 import { useAutoEstudioAudit } from "@/features/auto-monitor/use-auto-dia-d-feedback";
 import { AutoTechnicalDetail } from "@/features/auto/auto-technical-detail";
 import {
@@ -369,6 +380,135 @@ function diaDContextHref(value: EstudioDailyValueV1): string {
   return `/auto-monitor?${params.toString()}`;
 }
 
+/**
+ * DÍA-D del valor visible en la tarjeta: verificación de un día (contrato
+ * existente) y simulación D→hoy con reproductor (mismo componente que CARTERA).
+ */
+type ValueDiaDTab = "verify" | "simulate";
+
+const VALUE_DIA_D_TABS: ReadonlyArray<{
+  id: ValueDiaDTab;
+  label: string;
+  testId: string;
+}> = [
+  {
+    id: "verify",
+    label: "Verificar DÍA-D (un día)",
+    testId: "estudio-value-dia-d-tab-verify",
+  },
+  {
+    id: "simulate",
+    label: "Simular D→hoy (película)",
+    testId: "estudio-value-dia-d-tab-simulate",
+  },
+];
+
+function ValueDiaDSection({
+  value,
+  chainValue,
+}: {
+  value: EstudioDailyValueV1;
+  chainValue: import("@bolsa/shared").EstudioChainValueV1 | undefined;
+}) {
+  const [tab, setTab] = useState<ValueDiaDTab>("verify");
+  const tabIdPrefix = useId();
+  const tabRefs = useRef<Record<ValueDiaDTab, HTMLButtonElement | null>>({
+    verify: null,
+    simulate: null,
+  });
+  const symbol = value.symbol?.trim().toUpperCase() ?? null;
+  const { day } = diaDValueDay({
+    chainValue,
+    barDate: value.asOfBarDate,
+  });
+  const tabId = (id: ValueDiaDTab) => `${tabIdPrefix}-tab-${id}`;
+  const panelId = (id: ValueDiaDTab) => `${tabIdPrefix}-panel-${id}`;
+  const onTabKeyDown = (
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % VALUE_DIA_D_TABS.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex =
+        (index - 1 + VALUE_DIA_D_TABS.length) % VALUE_DIA_D_TABS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = VALUE_DIA_D_TABS.length - 1;
+    }
+    if (nextIndex == null) return;
+    event.preventDefault();
+    const nextTab = VALUE_DIA_D_TABS[nextIndex];
+    if (!nextTab) return;
+    setTab(nextTab.id);
+    tabRefs.current[nextTab.id]?.focus();
+  };
+
+  return (
+    <section
+      className="mt-2 space-y-1 rounded-md border border-border/60 bg-muted/20 p-2"
+      data-testid="estudio-value-dia-d-section"
+    >
+      <div
+        className="flex flex-wrap gap-1"
+        role="tablist"
+        aria-label="DÍA-D del valor"
+      >
+        {VALUE_DIA_D_TABS.map((item, index) => (
+          <button
+            key={item.id}
+            ref={(node) => {
+              tabRefs.current[item.id] = node;
+            }}
+            type="button"
+            role="tab"
+            id={tabId(item.id)}
+            aria-selected={tab === item.id}
+            aria-controls={panelId(item.id)}
+            tabIndex={tab === item.id ? 0 : -1}
+            className={cn(
+              "rounded px-2 py-1 text-[10px] font-semibold uppercase tracking-wide",
+              tab === item.id
+                ? "bg-primary/10 text-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+            onClick={() => setTab(item.id)}
+            onKeyDown={(event) => onTabKeyDown(event, index)}
+            data-testid={item.testId}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <div
+        id={panelId(tab)}
+        role="tabpanel"
+        aria-labelledby={tabId(tab)}
+        data-testid="estudio-value-dia-d-panel"
+      >
+        {tab === "verify" ? (
+          <DiaDValueVerification value={value} chainValue={chainValue} />
+        ) : symbol ? (
+          <ValueDiaDSimulator
+            symbol={symbol}
+            defaultDiaD={day ?? value.asOfBarDate ?? null}
+          />
+        ) : (
+          <p
+            className="text-[10px] text-muted-foreground"
+            data-testid="estudio-value-dia-d-sim-no-symbol"
+          >
+            {absentDataLabel()}: el parte no declara símbolo para este
+            instrumento.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function ValueCard({
   value,
   audit,
@@ -467,6 +607,8 @@ function ValueCard({
           windowVerdict: audit?.resultR?.verdict ?? null,
         }}
       />
+
+      <ValueDiaDSection value={value} chainValue={chainValue} />
 
       <div className="mt-2">
         <AutoTechnicalDetail testId="estudio-daily-value-technical">
@@ -649,8 +791,9 @@ function ValueCard({
             </section>
           </div>
           {/*
-            La CADENA durable (ids, nueve etapas, selector y DÍA-D del valor) es evidencia
-            técnica: vive detrás del MISMO desplegable de la casa, no en la vista inicial.
+            La CADENA durable (ids, nueve etapas y selector) es evidencia técnica:
+            vive detrás del MISMO desplegable de la casa. El DÍA-D del valor
+            (verificación de un día y simulación D→hoy) queda visible fuera.
             Los `data-testid` se conservan para no romper la batería existente.
           */}
           <EstudioChainEvidence

@@ -9681,9 +9681,15 @@
             "title": "Maxtradingdays"
           },
           "mode": {
-            "default": "A",
-            "title": "Mode",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
           },
           "policy": {
             "anyOf": [
@@ -9769,6 +9775,17 @@
             },
             "title": "Universe",
             "type": "array"
+          },
+          "valueSymbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuesymbol"
           }
         },
         "required": [

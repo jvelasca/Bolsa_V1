@@ -7,6 +7,7 @@ expone ``execute_sim_walk_pack`` (pack hermético → artefacto) para tests y wo
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -55,9 +56,13 @@ __all__ = [
     "artifact_to_result_dict",
     "execute_sim_walk_pack",
     "normalize_sim_run_payload",
+    "normalize_value_symbol",
     "policy_knobs_from_active",
     "resolve_mode_b_lab_pool",
     "sanitize_policy_knobs",
+    "strategy_identity_from_binding",
+    "strategy_identity_from_executable",
+    "strategy_identity_gaps",
 ]
 
 _POLICY_META_KEYS = (
@@ -128,6 +133,92 @@ BARS_SOURCE_POSTGRES = "postgres:ohlcv_bars"
 MAX_UNIVERSE_SYMBOLS = 64
 MAX_BARS_PER_SYMBOL = 800
 MAX_CLIENT_PACK_BYTES = 2_000_000
+_VALUE_SYMBOL_RE = re.compile(r"^[A-Z0-9._-]{1,32}$")
+
+
+def normalize_value_symbol(raw: Any) -> str:
+    """Normaliza un símbolo de run por valor; vacío si no se declaró."""
+    text = str(raw or "").strip().upper()
+    if not text:
+        return ""
+    if not _VALUE_SYMBOL_RE.match(text):
+        raise ValueError("valueSymbol inválido (1–32 de A-Z, 0-9, . _ -)")
+    return text
+
+
+def strategy_identity_from_executable(
+    executable: Mapping[str, Any],
+    symbol: str | None = None,
+    *,
+    strategy_definition_id: str | None = None,
+    strategy_version: str | None = None,
+    strategy_preset_key: str | None = None,
+) -> dict[str, Any]:
+    """Identidad declarada de un ejecutable resuelto (sin inventar huecos)."""
+    raw = dict(executable or {})
+    def_id = (
+        str(strategy_definition_id or "").strip()
+        or str(raw.get("id") or "").strip()
+        or None
+    )
+    version_raw: Any = strategy_version
+    if version_raw is None and raw.get("version") is not None:
+        version_raw = raw.get("version")
+    version = (
+        str(version_raw).strip()
+        if version_raw is not None and str(version_raw).strip()
+        else None
+    )
+    preset = (
+        str(strategy_preset_key or "").strip()
+        or str(raw.get("presetKey") or raw.get("preset_key") or "").strip()
+        or None
+    )
+    return {
+        "symbol": symbol,
+        "strategyDefinitionId": def_id,
+        "strategyVersion": version,
+        "presetKey": preset,
+    }
+
+
+def strategy_identity_from_binding(
+    binding: FrozenExecutableBinding,
+    symbol: str | None = None,
+) -> dict[str, Any]:
+    """Identidad de un ``FrozenExecutableBinding`` (binding > ejecutable)."""
+    return strategy_identity_from_executable(
+        binding.executable,
+        symbol,
+        strategy_definition_id=binding.strategy_definition_id,
+        strategy_version=binding.strategy_version,
+        strategy_preset_key=binding.strategy_preset_key,
+    )
+
+
+def strategy_identity_gaps(identity: Mapping[str, Any]) -> list[str]:
+    """Huecos declarados de identidad (nunca rellenados por la UI)."""
+    gaps: list[str] = []
+    raw_candidates = identity.get("candidates")
+    rows: list[Mapping[str, Any]] = []
+    if isinstance(raw_candidates, Sequence) and not isinstance(
+        raw_candidates, (str, bytes)
+    ):
+        rows = [row for row in raw_candidates if isinstance(row, Mapping)]
+    if not rows and (
+        identity.get("strategyDefinitionId")
+        or identity.get("presetKey")
+        or identity.get("strategyVersion")
+    ):
+        rows = [identity]
+    if not rows:
+        gaps.append("strategy_identity_not_declared")
+        return gaps
+    if any(not str(row.get("strategyVersion") or "").strip() for row in rows):
+        gaps.append("strategy_version_not_declared")
+    if any(not str(row.get("strategyDefinitionId") or "").strip() for row in rows):
+        gaps.append("strategy_definition_id_not_declared")
+    return gaps
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,11 +282,41 @@ def normalize_sim_run_payload(
     if d1 < d0:
         raise ValueError("t1 debe ser >= t0")
 
+    value_symbol = normalize_value_symbol(
+        data.get("valueSymbol") or data.get("value_symbol")
+    )
+    if value_symbol and not trusted_pg:
+        if data.get("preset"):
+            raise ValueError(
+                "valueSymbol resuelve la estrategia en servidor: preset no admitido"
+            )
+        if any(
+            data.get(key)
+            for key in (
+                "executables",
+                "executablesBySymbol",
+                "barsBySymbol",
+                "bars_by_symbol",
+                "labCandidates",
+                "lab_candidates",
+            )
+        ):
+            raise ValueError(
+                "valueSymbol resuelve estrategia y barras en servidor: no admite "
+                "executables, barsBySymbol ni labCandidates del cliente"
+            )
+
     universe_raw = data.get("universe") or data.get("watch") or ()
     if isinstance(universe_raw, str):
         universe = [s.strip().upper() for s in universe_raw.split(",") if s.strip()]
     else:
         universe = [str(s).strip().upper() for s in universe_raw if str(s).strip()]
+    if value_symbol:
+        if universe and universe != [value_symbol]:
+            raise ValueError(
+                "universe debe ser exactamente [valueSymbol] en un run por valor"
+            )
+        universe = [value_symbol]
     if not universe:
         raise ValueError("universe obligatorio (al menos un símbolo)")
     if len(universe) > MAX_UNIVERSE_SYMBOLS:
@@ -230,6 +351,19 @@ def normalize_sim_run_payload(
         ),
         "preset": str(data.get("preset") or "sma_crossover").strip() or "sma_crossover",
     }
+    if value_symbol:
+        out["valueSymbol"] = value_symbol
+    if trusted_pg:
+        strategy_identity = data.get("strategyIdentity")
+        if isinstance(strategy_identity, Mapping):
+            out["strategyIdentity"] = dict(strategy_identity)
+        declared_gaps = data.get("declaredGaps")
+        if isinstance(declared_gaps, Sequence) and not isinstance(
+            declared_gaps, (str, bytes)
+        ):
+            out["declaredGaps"] = [
+                str(gap).strip() for gap in declared_gaps if str(gap).strip()
+            ]
     if saved_id:
         out["savedPolicyId"] = saved_id
     if isinstance(policy, Mapping):
@@ -474,6 +608,58 @@ def resolve_mode_b_lab_pool(
     )
 
 
+def _result_strategy_identity(
+    *,
+    mode: Literal["A", "B"],
+    payload: Mapping[str, Any],
+    bindings: Mapping[str, FrozenExecutableBinding],
+    lab_pool: Sequence[SimLabCandidate],
+    lab_source: str | None,
+) -> dict[str, Any]:
+    """Identidad de estrategia simulada para el resultado (sin inventar datos)."""
+    existing = payload.get("strategyIdentity")
+    if isinstance(existing, Mapping):
+        return dict(existing)
+    value_symbol = payload.get("valueSymbol")
+    symbols = list(payload.get("universe") or [])
+    candidates = [
+        strategy_identity_from_binding(cand.binding, cand.symbol)
+        for cand in lab_pool
+    ]
+    if not candidates:
+        candidates = [
+            strategy_identity_from_binding(bindings[sym], sym)
+            for sym in symbols
+            if sym in bindings
+        ]
+    if mode == "B":
+        seed = None
+        if symbols and symbols[0] in bindings:
+            seed = strategy_identity_from_binding(bindings[symbols[0]], symbols[0])
+        return {
+            "mode": "B",
+            "source": lab_source or LAB_POOL_SOURCE_EXECUTABLES_FALLBACK,
+            "symbol": value_symbol,
+            "asOf": payload.get("t0"),
+            "topK": len(candidates) if lab_pool else None,
+            "seed": seed,
+            "candidates": candidates,
+        }
+    selected = candidates[0] if len(candidates) == 1 else None
+    out: dict[str, Any] = {
+        "mode": "A",
+        "source": "value_server_resolved" if value_symbol else "pack_executables",
+        "symbol": value_symbol,
+        "asOf": payload.get("t0"),
+        "candidates": candidates,
+    }
+    if selected:
+        out["strategyDefinitionId"] = selected.get("strategyDefinitionId")
+        out["strategyVersion"] = selected.get("strategyVersion")
+        out["presetKey"] = selected.get("presetKey")
+    return out
+
+
 def execute_sim_walk_pack(
     pack: Mapping[str, Any],
     *,
@@ -508,19 +694,42 @@ def execute_sim_walk_pack(
     bars_by_symbol: dict[str, list[Any]] = {
         str(sym): list(rows) for sym, rows in bars_raw.items()
     }
-    executables = payload.get("executables")
-    if not isinstance(executables, Mapping) or not executables:
-        from bolsa_analytics.signals.preset_catalog import (  # noqa: PLC0415
-            strategy_definition_from_preset,
-        )
-
-        key = str(payload.get("preset") or "sma_crossover")
-        executables = {
-            symbol: strategy_definition_from_preset(key, [symbol])
-            for symbol in payload["universe"]
-        }
+    value_symbol = str(payload.get("valueSymbol") or "").strip() or None
     mode_raw = str(payload.get("mode") or "A").strip().upper() or "A"
     mode: Literal["A", "B"] = "B" if mode_raw == "B" else "A"
+    executables = payload.get("executables")
+    if not isinstance(executables, Mapping) or not executables:
+        if value_symbol:
+            if mode == "B":
+                parsed_pool = parse_lab_candidates_payload(
+                    payload.get("labCandidates"),
+                    universe=tuple(payload["universe"]),
+                )
+                if parsed_pool:
+                    executables = {}
+                    for cand in parsed_pool:
+                        key_sym = str(cand.symbol).strip().upper()
+                        executables.setdefault(key_sym, dict(cand.binding.executable))
+                else:
+                    raise ValueError(
+                        f"strategy_not_resolved: {value_symbol} sin estrategia "
+                        "resuelta en servidor"
+                    )
+            else:
+                raise ValueError(
+                    f"strategy_not_resolved: {value_symbol} sin estrategia "
+                    "resuelta en servidor"
+                )
+        else:
+            from bolsa_analytics.signals.preset_catalog import (  # noqa: PLC0415
+                strategy_definition_from_preset,
+            )
+
+            key = str(payload.get("preset") or "sma_crossover")
+            executables = {
+                symbol: strategy_definition_from_preset(key, [symbol])
+                for symbol in payload["universe"]
+            }
     bindings = _bindings_from_executables(executables)
     inputs = make_sim_run_inputs(
         policy=dict(policy),
@@ -543,6 +752,7 @@ def execute_sim_walk_pack(
     result_lab_source: str | None = None
     result_lab_top_k: int | None = None
     result_lab_max: int | None = None
+    lab_pool: tuple[SimLabCandidate, ...] = ()
     if mode == "B":
         lab_pool, lab_source, lab_top_k = resolve_mode_b_lab_pool(
             payload,
@@ -582,13 +792,43 @@ def execute_sim_walk_pack(
             should_abort=should_abort,
             on_day_progress=on_day_progress,
         )
-    return artifact_to_result_dict(
+    result = artifact_to_result_dict(
         artifact,
         bars_source=resolved_source,
         lab_pool_source=result_lab_source,
         lab_pool_top_k=result_lab_top_k,
         lab_pool_max_per_symbol=result_lab_max,
     )
+    strategy_identity = _result_strategy_identity(
+        mode=mode,
+        payload=payload,
+        bindings=bindings,
+        lab_pool=lab_pool,
+        lab_source=result_lab_source,
+    )
+    result["strategyIdentity"] = strategy_identity
+    if value_symbol:
+        result["valueSymbol"] = value_symbol
+    result["policyIdentity"] = {
+        "frozen": True,
+        "source": (
+            "saved_policy_snapshot"
+            if payload.get("savedPolicyId")
+            else "policy_frozen_in_run"
+        ),
+        "knobs": dict(policy),
+    }
+    declared_gaps = list(payload.get("declaredGaps") or [])
+    declared_gaps.extend(strategy_identity_gaps(strategy_identity))
+    if mode == "B" and (
+        result_lab_source == LAB_POOL_SOURCE_EXECUTABLES_FALLBACK
+        or (result_lab_max is not None and result_lab_max <= 1)
+    ):
+        declared_gaps.append("lab_pool_singleton_no_competition")
+    result["declaredGaps"] = sorted(
+        {str(gap).strip() for gap in declared_gaps if str(gap).strip()}
+    )
+    return result
 
 
 class EnqueueDiaDSimRun:

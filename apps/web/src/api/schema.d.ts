@@ -8478,11 +8478,8 @@ export interface components {
             labPoolTopK?: number | null;
             /** Maxtradingdays */
             maxTradingDays?: number | null;
-            /**
-             * Mode
-             * @default A
-             */
-            mode: string;
+            /** Mode */
+            mode?: string | null;
             /** Policy */
             policy?: {
                 [key: string]: unknown;
@@ -8505,6 +8502,8 @@ export interface components {
             t1: string;
             /** Universe */
             universe?: string[];
+            /** Valuesymbol */
+            valueSymbol?: string | null;
         };
         /** DiaDSimRunDto */
         DiaDSimRunDto: {
