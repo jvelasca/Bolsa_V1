@@ -85,16 +85,24 @@ Se separan seis magnitudes que no son intercambiables:
 - Los beneficios —realizados o no realizados— **nunca** aumentan el riesgo por
   operación ni el presupuesto global de riesgo.
 
-**Regla de despliegue híbrida (opt-in, propuesta a aprobar):**
+**Regla de despliegue híbrida (opt-in):**
 
 - `R_t` = beneficio neto **realizado** acumulado desde T0, después de costes de
   ejecución; excluye plusvalías latentes.
 - La reinversión solo se activa si `profitReinvestEnabled=true`. Si está
-  desactivada, `D_t = C_ref`.
-- Umbral de activación propuesto: `R_t >= 25 % de C_ref`.
-- Histéresis propuesta: el estado se desactiva cuando `R_t < 20 % de C_ref`
-  (umbral menos 5 puntos porcentuales).
-- Incremento máximo de `D_t`: `50 % de C_ref`.
+  desactivada (`false` por defecto), `D_t = C_ref`.
+- **Semántica del umbral (decidida):** el umbral es de **activación del
+  desbloqueo del beneficio realizado acumulado**, no un umbral sobre el exceso.
+  Al cruzarlo se desbloquea **todo `R_t` acumulado**, no solo la parte que
+  excede el umbral. Por ejemplo, con `C_ref = 100.000 €` y `R_t = 26.000 €`,
+  `unlockedProfit_t = 26.000 €` y `D_t = 126.000 €` si el equity lo permite
+  (no `101.000 €`).
+- Umbral de activación propuesto (pendiente de aprobación expresa):
+  `R_t >= 25 % de C_ref`.
+- Histéresis propuesta: el estado activo se conserva mientras
+  `R_t >= 20 % de C_ref` (umbral menos 5 puntos porcentuales); solo sirve para
+  mantener el desbloqueo ya alcanzado, nunca para activarlo.
+- Incremento máximo propuesto de `D_t`: `50 % de C_ref`.
 - Evaluación al cierre diario, de forma determinista y auditable:
 
 ```text
@@ -108,12 +116,17 @@ unlockedProfit_t = reinvestActive_t
 D_t = min(equity_t, C_ref + unlockedProfit_t)
 ```
 
-- Mientras no haya activación, todo excedente de equity queda fuera de la base
-  de despliegue; la curva de equity se reporta por separado.
+- Por debajo del umbral de activación, `unlockedProfit_t = 0` y todo excedente
+  de equity queda fuera de la base de despliegue; la curva de equity se reporta
+  por separado.
 - Si el estado se desactiva por perder el umbral, **se congela nueva
   exposición** (no se abren compras ni aumentos que superen `D_t`), pero **no se
   fuerza ninguna venta** solo por perder el umbral. Las posiciones existentes
   permanecen sujetas a sus reglas de protección y rebalanceo.
+- La reinversión opt-in es una **evolución expresa** de la premisa histórica de
+  capital fijo y no reinversión. Mantener `profitReinvestEnabled=false` por
+  defecto conserva la política anterior; los parámetros 25 % / 5 pp / 50 %
+  requieren aprobación expresa antes de Fase 1.
 - Cualquier cambio de `C_ref`, umbral, histéresis o tope exige una nueva versión
   de política; un run DÍA-D congela esos valores en su hash de entrada.
 
@@ -126,19 +139,26 @@ conceptuales (los nombres finales de API/DB se fijarán en Fase 1):
   `profitReinvestThresholdPct` (propuesto 25), `profitReinvestHysteresisPct`
   (propuesto 5), `profitReinvestMaxIncrementPct` (propuesto 50),
   `maxRiskPerTradePct`, `riskBudgetPct`.
-- **Distribución:** `targetPositions` (número deseado de valores),
+- **Distribución:** `targetPositions` (número deseado de valores; es un
+  **objetivo, nunca una obligación** de compra ni un mínimo),
   `targetWeightPct` (peso objetivo base por posición; por defecto
   `min(maxSingleNamePct, 100 / targetPositions)`), `maxSingleNamePct`,
   `maxSectorExposurePct`, `maxOpenPositions` (techo duro),
   `minNamesTarget` (se conserva como preferencia de ranking legada; no es una
   obligación de comprar), `cashReserveMin`, `portfolioGrossMax`.
-- **Correlación:** `maxPairwiseCorrelation` y ventana de observación; si la
-  política exige correlación y no hay datos suficientes, el candidato se veta
-  por `correlation_unmeasured` (fail-closed). Valores iniciales a aprobar.
+- **Correlación:** `maxPairwiseCorrelation`, `correlationLookbackDays`,
+  `correlationMinObservations` y `maxCorrelationClusterExposurePct`. Definición
+  técnica propuesta en el diseño §5.1: solo correlación positiva, retornos
+  diarios logarítmicos de retorno total PIT, ventana de 60 sesiones terminadas
+  en D, mínimo de 40 retornos coincidentes sin rellenar huecos y control de
+  concentración por grupos correlacionados. Si la política exige correlación y
+  no hay datos suficientes, el candidato se veta por `correlation_unmeasured`
+  (fail-closed). Valores iniciales pendientes de aprobación.
 - **Compras:** `buyNotionalMin`, `buyNotionalMax`, `buyNotionalDayMax`,
   `buyNotionalWeekMax`. El importe final es el menor permitido por riesgo,
   peso por valor, presupuesto, exposición bruta, reserva de caja y cupo
-  temporal; si queda por debajo de `buyNotionalMin`, **se veta y no se sube
+  temporal; la caja gastable es solo la liquidada, nunca ventas pendientes de
+  D+1; si queda por debajo de `buyNotionalMin`, **se veta y no se sube
   artificialmente**.
 - **Ventas:** `sellNotionalMin` y nuevo `sellNotionalMax` **solo** para ventas
   discrecionales. Las salidas de protección no están sujetas a estos mínimos ni
@@ -168,19 +188,38 @@ por una:
    valor, sector, correlación, presupuesto, exposición bruta, caja y cupo
    temporal.
 4. Reparte el presupuesto disponible de forma determinista y proporcional a
-   los pesos objetivo, con topes individuales y sin order-dependence: si el
-   presupuesto no cubre todos los deseados, se reparte por pesos; las
-   candidatas que caen por debajo de `buyNotionalMin` se eliminan (no se
-   reescalan hacia arriba) y su presupuesto se redistribuye entre las
-   restantes. Si no hay oportunidades suficientes, **se compra menos y se
-   mantiene caja**.
+   los pesos objetivo, con topes individuales y sin order-dependence. El peso
+   económico depende solo de `targetWeightPct`, `D_t` y topes de política; los
+   scores de estrategias distintas no se comparan entre sí ni se traducen
+   directamente en euros. La prioridad solo ordena desempates y eliminaciones,
+   usando la normalización PIT pre-registrada por estrategia/versión cuando
+   exista y, si no, el orden total estable definido en el diseño §7.2. La
+   aritmética es exacta en céntimos. Las candidatas que caen por debajo de
+   `buyNotionalMin` se eliminan (no se reescalan al alza) y su presupuesto se
+   redistribuye iterativamente hasta estabilidad. Si no hay oportunidades
+   suficientes, **se compra menos y se mantiene caja**.
 5. Verifica el resultado conjunto: concentración por valor/sector, correlación
-   de la cartera resultante, riesgo total y reserva de caja. Si una compra
-   empeora el conjunto, se elimina o reduce la candidata peor priorizada y se
-   recalcula.
+   de la cartera resultante (pares y grupos correlacionados), riesgo total y
+   reserva de caja. Si una compra empeora el conjunto, se elimina o reduce la
+   candidata peor priorizada y se recalcula, con desempate total estable.
 6. Emite un plan explicable: por cada compra, cantidad, coste estimado, riesgo,
    peso resultante y motivos; por cada veto/descarte, reason code. Nunca se
    compra solo porque haya un hueco libre.
+
+**Disponibilidad de caja (regla de ejecución):** las ventas previstas para la
+apertura de D+1 **no financian compras de esa misma apertura**. Solo es
+gastable la caja ya liquidada menos `cashReserveMin` y reservas vivas; los
+importes de ventas pendientes se muestran como proyección separada y no
+autorizan compras hasta que exista fill de venta confirmado y el efectivo esté
+realmente disponible. Una compra que dependa de caja aún no liquidada se veta
+con reason code explícito.
+
+**Orden canónico y determinismo:** el asignador consolida candidatas por
+instrumento, las ordena con una clave total estable (prioridad, `strategyKey`,
+`strategyVersion`, `instrumentId`, `signalId`) y aplica reparto con
+eliminación iterativa. Debe existir una prueba de aceptación que verifique que
+el mismo conjunto de oportunidades recibido en distinto orden produce un plan
+idéntico. El contrato completo del algoritmo está en el diseño §7.2.
 
 El asignador debe ser una función determinista y reutilizable por el worker
 AUTO y por Sim Walk: misma política congelada, mismas entradas y mismo hash
@@ -284,9 +323,14 @@ veredicto de cartera propio, adicional y no intercambiable con
 - **Cartera pendiente de PAPER:** replay favorable, pero sin confirmación
   operativa longitudinal.
 
-Criterios numéricos y umbrales exactos quedan como decisión abierta de Fase 0.
-En todo caso, ningún veredicto de replay autoriza dinero real ni equivale a
-confirmación PAPER.
+Los criterios numéricos y umbrales exactos se detallan como **propuesta** en el
+diseño §10.4 (rentabilidad neta frente a benchmark de retorno total, drawdown
+máximo, expectancy, profit factor, operaciones mínimas, épocas independientes,
+consistencia entre periodos/regímenes, muestra fuera de muestra y reglas de
+degradación/refutación). Quedan pendientes de aprobación y **no se habilita
+promoción gobernada mientras ese contrato no esté aprobado**. En todo caso,
+ningún veredicto de replay autoriza dinero real ni equivale a confirmación
+PAPER.
 
 ### 8. Determinismo y encaje con DÍA-D
 
@@ -297,6 +341,14 @@ confirmación PAPER.
   posiciones, caja, reservas, historial y feedback; la división interna en
   bloques es solo de ejecución y reanudación, no cuatro simulaciones anuales
   independientes.
+- **Reproducibilidad de checkpoints:** cada bloque y checkpoint registra un
+  `inputHash` que incluye, además de política congelada, capital, modo, T0/T1,
+  costes, seed y versiones de código/esquema, el calendario y mercado, la zona
+  horaria, las versiones de dependencias, la versión de los modelos de
+  indicadores, los hashes de las barras históricas, el manifiesto de acciones
+  corporativas y las versiones de fuentes de datos. El snapshot de datos
+  utilizado se conserva inmutable por hash para que una corrección
+  retrospectiva del proveedor no altere la reproducción del resultado original.
 - El detalle del horizonte continuo, universo/sector PIT, costes, UI e informe
   integral se especifica en el
   [diseño funcional/técnico](../engineering/diseno-cartera-auto-fase-0-2026-12-15.md)

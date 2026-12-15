@@ -399,21 +399,34 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    siguen **OFF por defecto**; kill-switch y barreras SIM se conservan. Nada de
    esto autoriza dinero real ni XTB.
 2. **Capital de referencia explícito y magnitudes separadas.** Cada cartera
-   tiene `C_ref` (capital inicial virtual, bloqueado al armar política/run),
-   `D_t` (capital desplegable), caja, exposición bruta, riesgo comprometido y
-   equity, que no son intercambiables. El riesgo por operación y el presupuesto
-   global de riesgo se calculan **siempre sobre `C_ref`**. La reinversión es
-   opt-in y híbrida: solo beneficios **realizados netos de costes** por encima
-   de un umbral pueden incrementar `D_t`, con histéresis y tope (propuesta:
-   25 % de umbral, 5 pp de histéresis y 50 % de `C_ref` de incremento máximo).
-   Si se pierde el umbral se congela nueva exposición, sin forzar ventas.
+   tiene `C_ref` (capital inicial virtual configurable, bloqueado al armar
+   política/run), `D_t` (capital desplegable), caja, exposición bruta, riesgo
+   comprometido y equity, que no son intercambiables. El riesgo por operación y
+   el presupuesto global de riesgo se calculan **siempre sobre `C_ref`**. La
+   reinversión es opt-in y híbrida: solo beneficios **realizados netos de
+   costes** pueden incrementar `D_t`, con histéresis y tope (propuesta: 25 % de
+   umbral, 5 pp de histéresis y 50 % de `C_ref` de incremento máximo). El umbral
+   es de **activación del desbloqueo del beneficio realizado acumulado**: al
+   cruzarlo se desbloquea todo `R_t` acumulado, no solo el exceso (con
+   `C_ref=100.000 €` y `R_t=26.000 €`, `D_t=126.000 €` si el equity lo permite).
+   `profitReinvestEnabled=false` por defecto conserva la política histórica de
+   capital fijo; activar la reinversión y sus parámetros exige aprobación
+   expresa. Si se pierde el umbral se congela nueva exposición, sin forzar
+   ventas.
 3. **Distribución y diversificación gestionadas en conjunto.** La cartera usa
-   posiciones objetivo, peso objetivo, peso máximo por valor, exposición máxima
-   sectorial y control de correlación. Un asignador determinista reparte el
-   presupuesto entre todas las oportunidades elegibles (sustituye el consumo
-   FIFO), puede comprar menos y **mantener caja**, y no compra por rellenar
-   huecos. Un tamaño resultante inferior a la compra mínima se veta; nunca se
-   sube artificialmente para alcanzarla.
+   posiciones objetivo (`targetPositions` es un objetivo, nunca obligación),
+   peso objetivo, peso máximo por valor, exposición máxima sectorial y control
+   de correlación positiva con ventana PIT, mínimo de observaciones y control de
+   concentración por grupos correlacionados. Un asignador determinista
+   versionado (`Asignador v1`) reparte el presupuesto entre todas las
+   oportunidades elegibles con orden canónico estable independiente del orden de
+   entrada (sustituye el consumo FIFO), puede comprar menos y **mantener caja**,
+   y no compra por rellenar huecos. Los scores de estrategias distintas no se
+   comparan ni se traducen en euros sin normalización PIT declarada. Un tamaño
+   resultante inferior a la compra mínima se veta; nunca se sube artificialmente
+   para alcanzarla. Las ventas previstas para la apertura de D+1 no financian
+   compras de esa apertura hasta que el fill de venta esté confirmado y la caja
+   esté disponible.
 4. **Ventas de protección y ventas discrecionales separadas, con gate común.**
    Las salidas de protección/cierre obligatorio (stop, trailing, invalidación,
    cierre forzado, kill/lifecycle) tienen prioridad absoluta, cierran la
@@ -436,13 +449,25 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
 6. **DÍA-D integral de 4–5 años, continuo y sin lookahead.** El recorrido largo
    usa un único `C_ref`, un único libro virtual y un único historial de
    posiciones, caja, reservas, `R_t`/`D_t` y feedback; la división interna en
-   bloques es de ejecución/reanudación con checkpoint y no de simulaciones
-   anuales independientes. Debe reconstruir universo y sector point-in-time
-   (`Universe(D)`, `sector_at(D)`) sin usar el universo actual como si siempre
-   hubiera existido; si faltan fuentes históricas, declara `universePitGap`/
-   `sectorPitGap` y no certifica el resultado. Modo A = `hindsight`; Modo B =
-   `walk-forward` con pool top-K fijado en T0 y `trial_score_cpcv_v1`, que
-   **no** es LAB optimize completo (sin grid search/PBO CSCV).
+   bloques es de ejecución/reanudación con checkpoint durable e idempotente y no
+   de simulaciones anuales independientes. El `inputHash` incluye política,
+   capital, modo, T0/T1, calendario y mercado, zona horaria, costes, seed,
+   versiones de código/esquema/dependencias y de modelos de indicadores, hashes
+   de barras históricas, manifiesto de acciones corporativas y versiones de
+   fuentes; el snapshot de datos se conserva inmutable por hash para que
+   correcciones retrospectivas del proveedor no alteren la reproducción original.
+   Debe reconstruir universo y sector point-in-time (`Universe(D)`,
+   `sector_at(D)`) sin usar el universo actual como si siempre hubiera existido;
+   el gate de Fase 3 exige identificadores estables, fechas verificables de
+   alta/baja, cambios de ticker/absorciones/deslistados, sector histórico,
+   splits/dividendos y procedencia/cobertura de fuentes; si faltan, declara
+   `universePitGap`/`sectorPitGap` y el resultado queda `parcial` o
+   `no_certificable`. El benchmark declara `benchmarkBasis` (retorno total con
+   dividendos o, si solo hay precios, `price_return` no comparable). Modo A =
+   `hindsight`; Modo B = `walk-forward` con pool top-K fijado en T0 y
+   `trial_score_cpcv_v1`, que **no** es LAB optimize completo (sin grid
+   search/PBO CSCV) y cuya limitación de cobertura (solo reselección entre
+   candidatas conocidas en T0) debe verse en UI e informe.
 7. **Cada jornada reconstruible y explicable.** La UI debe mostrar con un único
    cursor temporal: lo que sabía la APP al cierre de D, lo que decidió AUTO
    (compras, ventas, vetos, capital, riesgo y justificación), lo que hizo el
@@ -459,7 +484,13 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    evidencia independiente suficiente, consistencia entre épocas/muestras y
    comparación con alternativas; no basta un retorno positivo en cuatro años.
    La cartera tiene veredicto propio (robusta, en observación, no validada,
-   refutada, pendiente de PAPER), distinto del veredicto de cada estrategia.
+   refutada, pendiente de PAPER), distinto del veredicto de cada estrategia. Los
+   criterios numéricos del veredicto de cartera (rentabilidad neta frente a
+   benchmark de retorno total, drawdown, expectancy, profit factor, operaciones
+   mínimas, épocas independientes, consistencia entre periodos/regímenes, OOS y
+   reglas de degradación/refutación) se detallan como propuesta en el diseño
+   §10.4 y quedan pendientes de aprobación; no se habilita promoción gobernada
+   sin ese contrato.
 10. **Tres hechos distintos.** Que AUTO proponga una operación, que la
     simulación la ejecute y que una estrategia demuestre resultados son hechos
     separados. Ningún resultado de replay autoriza dinero real ni equivale a

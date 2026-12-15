@@ -236,7 +236,23 @@ autolift); P2/N6/N7. Consumidor LAB de `pending_relab` cerrado en `2.11.206`
 - **Capital:** el modelo de `C_ref` fijo con reinversión híbrida opt-in por
   umbral (beneficios realizados netos, histéresis y tope) se especifica en
   ADR-057; el riesgo por operación y el presupuesto global siguen calculándose
-  siempre sobre `C_ref`.
+  siempre sobre `C_ref`. El umbral es de activación del desbloqueo del beneficio
+  realizado acumulado: al cruzarlo se desbloquea todo `R_t`, no solo el exceso
+  (`R_t=26.000 €` con `C_ref=100.000 €` ⇒ `D_t=126.000 €` si el equity lo
+  permite). `profitReinvestEnabled=false` por defecto conserva la política de
+  capital fijo; activar la reinversión y fijar los parámetros 25 % / 5 pp / 50 %
+  exige aprobación expresa.
+- **Asignador y caja:** el asignador conjunto determinista versionado sustituye
+  FIFO, con orden canónico independiente del orden de entrada, sin comparar
+  scores de estrategias distintas sin normalización PIT, y con prueba de plan
+  idéntico ante distinto orden. Las ventas previstas para D+1 no financian
+  compras de esa apertura hasta fill confirmado y caja disponible.
+- **Correlación:** límite de correlación positiva (`0.80` propuesto, 60 sesiones
+  PIT, mínimo 40 retornos coincidentes, veto `correlation_unmeasured`) más control
+  de concentración por grupos correlacionados; pendiente de aprobación.
+- **Veredicto de cartera:** criterios numéricos propuestos en el diseño §10.4,
+  separados de §10.3 (estados semánticos); sin aprobación de ese contrato no se
+  habilita promoción gobernada.
 - **Rotación de mandatos:** los callers de producción usan
   `InMemoryMandateMutator`; la persistencia durable queda pendiente en el
   circuito de aprendizaje gobernado de ADR-057.

@@ -303,7 +303,12 @@ Endurecido en S3 (`2.11.227`, obs. 1–4 del veredicto `v2.88.226`):
 - Cada bloque deberá escribir un checkpoint durable e idempotente. Reanudar
   debe reproducir exactamente el estado anterior sin duplicar fills ni perder
   posiciones, caja o feedback. `inputHash` incluirá política congelada,
-  capital, modo, T0/T1, universo PIT, costes, seed, versión de código y esquema.
+  capital, modo, T0/T1, universo PIT, costes, seed, versión de código y esquema,
+  calendario y mercado, zona horaria, versiones de dependencias, versión de los
+  modelos de indicadores, hashes de barras históricas, manifiesto de acciones
+  corporativas y versiones de fuentes de datos. El snapshot de datos se conserva
+  inmutable por hash para que una corrección retrospectiva del proveedor no
+  altere la reproducción del resultado original.
 - Las métricas se calcularán sobre el run completo; no se sumarán métricas de
   bloques independientes.
 
@@ -321,17 +326,28 @@ Endurecido en S3 (`2.11.227`, obs. 1–4 del veredicto `v2.88.226`):
   marcarlos como no certificables. Nunca se usará el universo actual como si
   hubiera existido siempre; si hay huecos sin resolver, no se declarará
   validado un resultado de cuatro años.
+- **Gate explícito de Fase 3:** exige identificadores históricos estables de
+  instrumentos, fechas verificables de alta y baja, cambios de ticker,
+  absorciones y deslistados, sector histórico por fecha, tratamiento de splits y
+  dividendos, y procedencia/cobertura temporal de las fuentes. Si falta alguno,
+  el resultado queda como parcial o no certificable.
 
 **Costes, corporativas y honestidad:**
 
 - Se mantiene `REFERENCE_COSTS`/`net_reference_costs` como base declarada;
   `TradingCost` real de broker sigue fuera de alcance. Gaps, stops, splits,
   dividendos y deslistados deben aplicar una regla explícita y declarada
-  (nunca desaparición silenciosa).
+  (nunca desaparición silenciosa). El benchmark declara `benchmarkBasis`:
+  preferentemente retorno total con dividendos; si solo hay precios, se etiqueta
+  `price_return` y no se presenta como comparable con una cartera que percibe
+  dividendos.
 - Modo A = `hindsight`; Modo B = `walk-forward`. En Modo B el pool top-K queda
   fijado en T0 y `trial_score_cpcv_v1` no es LAB optimize completo (sin grid
-  search/PBO CSCV). El replay favorable no es `PAPER_CONFIRMED` ni autoriza
-  dinero real.
+  search/PBO CSCV). El Modo B solo evalúa la reselección entre candidatas
+  conocidas en T0 y no puede incorporar candidatas posteriores; esa limitación
+  de cobertura debe mostrarse en UI e informe como característica del
+  experimento y acotar sus conclusiones. El replay favorable no es
+  `PAPER_CONFIRMED` ni autoriza dinero real.
 
 **Deuda de UI detectada en el tag (a cerrar en Fase 4):**
 
