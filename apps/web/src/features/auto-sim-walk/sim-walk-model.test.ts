@@ -6,6 +6,7 @@ import {
   honestyLabelOrDefault,
   isSimWalkActive,
   isSimWalkPollPaused,
+  metricNumber,
   parseSimWalkProgress,
   parseSimWalkResult,
   parseUniverse,
@@ -57,6 +58,94 @@ describe("sim-walk-model", () => {
     const empty = parseSimWalkResult({});
     expect(empty.labPoolSource).toBeNull();
     expect(empty.labPoolMaxPerSymbol).toBeNull();
+  });
+
+  it("parsea exitReasonCodes, marks, queuedFills, fills, cupos e identidades", () => {
+    const result = parseSimWalkResult({
+      valueSymbol: "aaa",
+      strategyIdentity: { source: "research_trials_top_k" },
+      policyIdentity: { frozen: true },
+      declaredGaps: ["lab_pool_singleton_no_competition"],
+      dailyCurve: [
+        {
+          day: "2024-01-03",
+          cash: 90,
+          equity: 110,
+          positions: { AAA: 2 },
+          marks: { AAA: 10 },
+          fills: [
+            {
+              symbol: "AAA",
+              side: "SELL",
+              quantity: 2,
+              open: 9.8,
+              fillPrice: 10,
+              commission: 0.5,
+              decisionDay: "2024-01-02",
+              decisionPrice: 9.9,
+              cashDelta: 20,
+              status: "filled",
+              exitReasonCodes: ["take_profit"],
+            },
+          ],
+          approvedBuys: ["AAA"],
+          approvedSells: ["AAA"],
+          exitReasonCodes: ["stop_loss", "take_profit"],
+          queuedFills: [
+            {
+              symbol: "AAA",
+              side: "BUY",
+              quantity: 1,
+              fillDay: "2024-01-04",
+              decisionDay: "2024-01-03",
+              status: "queued_open_d1",
+            },
+          ],
+          vetoReasonCodes: ["max_positions"],
+          decisions: 3,
+          regime: "neutral",
+          daySpent: 25,
+          weekSpent: 75,
+        },
+      ],
+    });
+    expect(result.valueSymbol).toBe("aaa");
+    expect(result.strategyIdentity).toEqual({
+      source: "research_trials_top_k",
+    });
+    expect(result.policyIdentity).toEqual({ frozen: true });
+    expect(result.declaredGaps).toEqual(["lab_pool_singleton_no_competition"]);
+    const row = result.dailyCurve[0]!;
+    expect(row.marks).toEqual({ AAA: 10 });
+    expect(row.exitReasonCodes).toEqual(["stop_loss", "take_profit"]);
+    expect(row.queuedFills[0]).toMatchObject({
+      symbol: "AAA",
+      side: "BUY",
+      quantity: 1,
+      fillDay: "2024-01-04",
+    });
+    expect(row.fills[0]).toMatchObject({
+      symbol: "AAA",
+      side: "SELL",
+      fillPrice: 10,
+      exitReasonCodes: ["take_profit"],
+    });
+    expect(row.daySpent).toBe(25);
+    expect(row.weekSpent).toBe(75);
+  });
+
+  it("metricNumber corrige claves actuales y acepta alias compatibles", () => {
+    expect(
+      metricNumber(
+        { netReturnPct: 12.5, maxDrawdownPct: -4.2, sharpeRatio: 1.2 },
+        "netReturn",
+      ),
+    ).toBe(12.5);
+    expect(
+      metricNumber({ totalReturn: 0.1, maxDrawdown: -0.2 }, "maxDrawdown"),
+    ).toBe(-0.2);
+    expect(metricNumber({ totalReturn: 0.1 }, "netReturn")).toBe(0.1);
+    expect(metricNumber(null, "sharpe")).toBeNull();
   });
 
   it("métricas ausentes quedan hueco, no cero", () => {
