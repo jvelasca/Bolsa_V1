@@ -215,7 +215,7 @@ autolift); P2/N6/N7. Consumidor LAB de `pending_relab` cerrado en `2.11.206`
 
 | Contrato histórico de esta ADR | Estado tras Fase 0 |
 | --- | --- |
-| S3: ranking FIFO consume el cupo sin reparto por pesos/instrumento | **Superado prospectivamente**: el asignador conjunto reparte el presupuesto por pesos/prioridades, con topes, correlación y posibilidad de mantener caja. Hasta implementar, el comportamiento del tag sigue siendo FIFO. |
+| S3: ranking FIFO consume el cupo sin reparto por pesos/instrumento | **Superado prospectivamente**: el asignador conjunto reparte el presupuesto por pesos objetivo (la prioridad solo ordena desempates/eliminaciones cuando hay normalización PIT común; nunca se traduce en euros), con topes, correlación y posibilidad de mantener caja. Hasta implementar, el comportamiento del tag sigue siendo FIFO. |
 | Decisión 2: pesos = multiplicador de sizing; sin target-% ni ventas forzadas por composición | **Ampliado prospectivamente**: se añaden `targetPositions`, `targetWeightPct`, pesos máximos y rebalanceo/discrecionalidad con histéresis y coste. El multiplicador de feedback se conserva como señal acotada, no como sustituto de la política de cartera. |
 | Roadmap: rebalanceo activo / target-% fuera de Fase 1 | **Reencuadrado**: pasa a ser el objeto de Fase 1/2 de ADR-057, sin tocar el tag sellado. |
 | No-goal histórico: hotfix allowlist G1 / cablear sells por `opening_decision` | **Superado prospectivamente**: Fase 1 de ADR-057 cablea todas las ventas por un gate común (protección exenta; discrecional con rango). No se ejecuta en Fase 0. |
@@ -240,8 +240,8 @@ autolift); P2/N6/N7. Consumidor LAB de `pending_relab` cerrado en `2.11.206`
   realizado acumulado: al cruzarlo se desbloquea todo `R_t`, no solo el exceso
   (`R_t=26.000 €` con `C_ref=100.000 €` ⇒ `D_t=126.000 €` si el equity lo
   permite). `profitReinvestEnabled=false` por defecto conserva la política de
-  capital fijo; activar la reinversión y fijar los parámetros 25 % / 5 pp / 50 %
-  exige aprobación expresa.
+  capital fijo; los parámetros 25 % / 5 pp / 50 % quedaron aprobados el
+  2026-12-15 sin que ello abra Fase 1 ni active workers ni autorice dinero real.
 - **Asignador y caja:** el asignador conjunto determinista versionado sustituye
   FIFO, con orden canónico independiente del orden de entrada, sin comparar
   scores de estrategias distintas sin normalización PIT común: la prioridad
@@ -256,20 +256,27 @@ autolift); P2/N6/N7. Consumidor LAB de `pending_relab` cerrado en `2.11.206`
   `0..1` frente a `0..100`, de igual rango con distinto `specHash` y de una
   candidata sin normalización que deshabilita la prioridad global. Las ventas
   previstas para D+1 no financian compras de esa apertura hasta fill confirmado
-  y caja disponible.
-- **Correlación:** límite de correlación positiva (`0.80` propuesto, 60 sesiones
+  y caja disponible. La exposición efectiva incluye reservas de compra vivas y
+  el riesgo disponible descuenta el riesgo reservado; las reducciones y
+  eliminaciones por límites siguen la regla determinista del diseño §7.2.7.
+- **Correlación:** límite de correlación positiva (`0.80` aprobado, 60 sesiones
   PIT, mínimo 40 retornos coincidentes, veto `correlation_unmeasured`) más control
   de concentración por grupos correlacionados formados por componentes conexas
   transitivas (una conexión indirecta A-B-C integra A y C en el mismo grupo
-  aunque su par directo no alcance `0.60`); pendiente de aprobación.
+  aunque su par directo no alcance `0.60`); aprobado el 2026-12-15.
 - **Veredicto de cartera:** criterios numéricos y definiciones operativas
-  propuestos en el diseño §10.4 (operaciones cerradas computables como mínimo
+  aprobados en el diseño §10.4 (operaciones cerradas computables como mínimo
   de actividad, épocas cerradas no solapadas pre-ancladas como unidad primaria
   de inferencia, independencia como propiedad de diseño verificable más control
-  de dependencia residual `rho+`/`n_eff >= 12` con bootstrap por bloques de
-  época, consistencia del 60 %, drawdown porcentual pico-a-valle y precedencia
-  del veredicto), separados de §10.3 (estados semánticos); sin aprobación de
-  ese contrato no se habilita promoción gobernada.
+  de dependencia residual multi-retardo `rho_neto`/`rho_exceso` y
+  `n_eff >= 12` con bootstrap circular por bloques sobre las `M` posiciones
+  planificadas, consistencia del 60 %, drawdown porcentual pico-a-valle y
+  precedencia del veredicto), separados de §10.3 (estados semánticos). La regla
+  de decisión exige percentil 5 del IC bootstrap `> 0` en retorno neto y exceso
+  por época, ventana OOS de 12 épocas y confirmación PAPER de 12 épocas
+  semanales; en Modo B la reselección solo puede cambiar estrategia en límites
+  de época planificada usando datos `<= D`. La aprobación del contrato no
+  habilita por sí sola la promoción gobernada ni autoriza dinero real.
 - **Rotación de mandatos:** los callers de producción usan
   `InMemoryMandateMutator`; la persistencia durable queda pendiente en el
   circuito de aprendizaje gobernado de ADR-057.

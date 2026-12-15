@@ -87,7 +87,9 @@ precisiones que gobiernan el diseño:
 | `D_t` — capital desplegable | Base de exposición bruta y de pesos máximos por valor/sector. Empieza en `C_ref` y solo puede crecer con beneficios realizados netos desbloqueados. | `min(equity_t, C_ref + unlockedProfit_t)`. |
 | `cash_t` — caja | Líquido virtual disponible. | Libro virtual. |
 | `gross_t` — exposición bruta | Suma del valor de mercado de posiciones abiertas. | Valoración a mercado. |
-| `risk_t` — riesgo comprometido | Suma de pérdidas máximas previstas hasta stop de posiciones abiertas y plan propuesto. | `cantidad × distancia al stop`. |
+| `grossEffective_t` — exposición efectiva | `gross_t` más el notional de las reservas de compra vivas aún no ejecutadas. Es la base que gobierna los techos de exposición; `gross_t` se sigue reportando a mercado. | `gross_t + reservasCompraVivasNoEjecutadas`. |
+| `risk_t` — riesgo comprometido | Suma de pérdidas máximas previstas hasta stop de las posiciones abiertas. No incluye el plan propuesto ni reservas; el riesgo proyectado del plan se reporta aparte como `riskAfter`. | `cantidad × distancia al stop`. |
+| `riskReserved_t` — riesgo reservado | Riesgo hasta stop de las reservas de compra vivas aún no ejecutadas. | `cantidad reservada × distancia al stop`. |
 | `equity_t` — equity | `cash_t + gross_t`. Se reporta aparte; no sustituye a `C_ref`. | Valoración a mercado. |
 | `R_t` — beneficio realizado neto | P&L realizado acumulado desde T0 menos costes de ejecución; no incluye plusvalías latentes. | Ledger de operaciones cerradas. |
 
@@ -122,8 +124,9 @@ la regla híbrida.
   - `unlockedProfit_t = reinvestActive_t ? min(max(R_t, 0), 0.50 * C_ref) : 0`;
   - `D_t = min(equity_t, C_ref + unlockedProfit_t)`.
 
-Los parámetros 25 % / 5 pp / 50 % están propuestos y requieren aprobación
-expresa antes de Fase 1.
+Los parámetros 25 % / 5 pp / 50 % quedan aprobados por el propietario el
+2026-12-15 (§14). La aprobación es documental: no abre Fase 1, no activa
+workers y no autoriza dinero real.
 
 Si la reinversión se desactiva por perder el umbral:
 
@@ -140,10 +143,11 @@ Si la reinversión se desactiva por perder el umbral:
 grossCap_t          = min(D_t, portfolioGrossMax si está definido)
 singleNameCap_i     = (maxSingleNamePct / 100) * D_t
 sectorCap_s         = (maxSectorExposurePct / 100) * D_t
-cashAvailableBuy    = cash_t - cashReserveMin - reservasCompraVivas
-grossHeadroom       = max(0, grossCap_t - gross_t)
-riskRemaining       = max(0, riskBudget - risk_t)
-riskCapacity_i      = min(maxRiskPerTrade, riskRemaining) / stopDistancePct_i
+cashAvailableBuy    = max(0, cash_t - cashReserveMin - reservasCompraVivas)
+grossEffective_t    = gross_t + reservasCompraVivasNoEjecutadas
+grossHeadroom       = max(0, grossCap_t - grossEffective_t)
+riskAvailableBuy    = max(0, riskBudget - risk_t - riskReserved_t)
+riskCapacity_i      = min(maxRiskPerTrade, riskAvailableBuy) / (stopDistancePct_i / 100)
 ```
 
 `cash_t` es caja ya liquidada en el libro virtual. Las ventas previstas para la
@@ -151,6 +155,14 @@ apertura de D+1 **no se suman** a `cashAvailableBuy`: se muestran como
 proyección separada y solo pasan a ser gastables cuando el fill de venta está
 confirmado y el efectivo está disponible. Una compra que dependa de caja aún no
 liquidada se veta con reason code `cash_pending_sale_unavailable`.
+
+`grossEffective_t` (posiciones abiertas más reservas de compra vivas aún no
+ejecutadas) es la exposición que gobierna `grossHeadroom` y los límites por
+valor, sector y grupo correlacionado; así dos ciclos de decisión solapados no
+pueden superar los techos tras ambos fills aunque la caja quede cubierta.
+`riskAvailableBuy` descuenta el riesgo de posiciones abiertas y el riesgo
+reservado de compras vivas; el plan propuesto no se incluye dos veces en
+`risk_t`.
 
 Toda cantidad candidata es el mínimo de las restricciones aplicables. Si el
 mínimo queda por debajo de `buyNotionalMin`, la operación se veta; nunca se
@@ -161,16 +173,16 @@ sube artificialmente para alcanzar el mínimo.
 Los nombres definitivos de API/DB y la migración se fijarán en Fase 1. El
 contrato funcional que debe existir es:
 
-| Grupo | Campo conceptual | Default / propuesta | Regla |
+| Grupo | Campo conceptual | Default aprobado (2026-12-15) | Regla |
 | --- | --- | --- | --- |
-| Capital | `referenceCapital` | Configurable; propuesta `100.000 €` (pendiente de aprobar) | Bloqueado al armar política/run; base de riesgo. |
+| Capital | `referenceCapital` | Configurable; `100.000 €` por defecto (aprobado) | Bloqueado al armar política/run; base de riesgo. |
 | Reinversión | `profitReinvestEnabled` | `false` (opt-in, decidido por defecto) | Si false, `D_t=C_ref`. |
-| Reinversión | `profitReinvestThresholdPct` | Propuesto `25` (a aprobar) | Umbral de activación del desbloqueo de todo `R_t` acumulado sobre `C_ref`. |
-| Reinversión | `profitReinvestHysteresisPct` | Propuesto `5` (a aprobar) | Conserva el estado activo en `25-5=20 %`; no activa por sí solo. |
-| Reinversión | `profitReinvestMaxIncrementPct` | Propuesto `50` (a aprobar) | Tope del incremento de `D_t` sobre `C_ref`. |
+| Reinversión | `profitReinvestThresholdPct` | `25` (aprobado) | Umbral de activación del desbloqueo de todo `R_t` acumulado sobre `C_ref`. |
+| Reinversión | `profitReinvestHysteresisPct` | `5` (aprobado) | Conserva el estado activo en `25-5=20 %`; no activa por sí solo. |
+| Reinversión | `profitReinvestMaxIncrementPct` | `50` (aprobado) | Tope del incremento de `D_t` sobre `C_ref`. |
 | Riesgo | `maxRiskPerTradePct` | `1.0` (existente) | Sobre `C_ref`. |
 | Riesgo | `riskBudgetPct` | `6.0` (existente) | Sobre `C_ref`. |
-| Cartera | `targetPositions` | Propuesto `6` (a aprobar) | Número deseado de valores; **objetivo, nunca obligación**. |
+| Cartera | `targetPositions` | `6` (aprobado) | Número deseado de valores; **objetivo, nunca obligación**. |
 | Cartera | `maxOpenPositions` | `10` (existente) | Techo duro. |
 | Cartera | `targetWeightPct` | `min(maxSingleNamePct, 100/targetPositions)` | Peso objetivo base por posición. |
 | Cartera | `maxSingleNamePct` | `20.0` (existente) | Techo duro por valor; base `D_t`. |
@@ -178,18 +190,18 @@ contrato funcional que debe existir es:
 | Cartera | `minNamesTarget` | `3` (existente) | Preferencia de ranking legada; no obliga a comprar. |
 | Cartera | `portfolioGrossMax` | `None` (existente) | Techo absoluto adicional; nunca supera `D_t`. |
 | Cartera | `cashReserveMin` | `0` (existente) | Reserva mínima de caja. |
-| Correlación | `maxPairwiseCorrelation` | Propuesto `0.80` (a aprobar) | Correlación positiva par a par; si no hay datos suficientes, veto `correlation_unmeasured`. |
-| Correlación | `correlationLookbackDays` | Propuesto `60` (a aprobar) | Ventana de sesiones terminadas en D. |
-| Correlación | `correlationMinObservations` | Propuesto `40` (a aprobar) | Retornos coincidentes válidos mínimos; sin rellenar huecos. |
-| Correlación | `maxCorrelationClusterExposurePct` | Propuesto `40` (a aprobar) | Techo de exposición por grupo correlacionado (`>= 0.60`), sobre `D_t`. |
+| Correlación | `maxPairwiseCorrelation` | `0.80` (aprobado) | Correlación positiva par a par; si no hay datos suficientes, veto `correlation_unmeasured`. |
+| Correlación | `correlationLookbackDays` | `60` (aprobado) | Ventana de sesiones terminadas en D. |
+| Correlación | `correlationMinObservations` | `40` (aprobado) | Retornos coincidentes válidos mínimos; sin rellenar huecos. |
+| Correlación | `maxCorrelationClusterExposurePct` | `40` (aprobado) | Techo de exposición por grupo correlacionado (`>= 0.60`), sobre `D_t`. |
 | Compra | `buyNotionalMin` / `buyNotionalMax` | `100` / `5000` (existentes) | Rango duro por orden; mínimo no se alcanza subiendo. |
 | Compra | `buyNotionalDayMax` / `buyNotionalWeekMax` | `None` (existentes) | Cupos sobre compras brutas + reservas; ventas no liberan cupo. |
 | Venta | `sellNotionalMin` | `50` (existente) | Solo venta discrecional; no aplica a protección. |
 | Venta | `sellNotionalMax` | Nuevo | Solo venta discrecional; por orden/decisión. |
-| Rebalanceo | `rebalanceBandPct` | Propuesta `5` pp | Histéresis de desviación de peso objetivo. |
-| Rebalanceo | `minRebalanceNotional` | Propuesta igual a `sellNotionalMin` | Mínimo de una reducción discrecional. |
-| Rotación | `rotationMinEdgeBps` | Propuesta `20` bps | Mejora esperada neta mínima frente al coste. |
-| Rotación | `maxRotationsPerDay` | Propuesto `2` (a aprobar) | Límite de rotaciones por jornada. |
+| Rebalanceo | `rebalanceBandPct` | `5` pp (aprobado) | Histéresis de desviación de peso objetivo. |
+| Rebalanceo | `minRebalanceNotional` | Igual a `sellNotionalMin` (aprobado) | Mínimo de una reducción discrecional. |
+| Rotación | `rotationMinEdgeBps` | `20` bps (aprobado) | Mejora esperada neta mínima frente al coste. |
+| Rotación | `maxRotationsPerDay` | `2` (aprobado) | Límite de rotaciones por jornada. |
 | Feedback | `feedbackMode` | `governed` (existente) | `off` / `advisory` / `governed`; no muta reglas en evaluación. |
 
 La UI debe exponer todas las claves que el servidor modela y consume,
@@ -200,8 +212,8 @@ Fase 1.
 
 ### 5.1 Contrato técnico de correlación y concentración
 
-Propuesta sujeta a aprobación; conserva el límite sectorial y añade control de
-concentración por grupos correlacionados:
+Contrato aprobado el 2026-12-15 (§14); conserva el límite sectorial y añade
+control de concentración por grupos correlacionados:
 
 - **Estadístico:** correlación de Pearson sobre retornos diarios logarítmicos
   calculados con series de retorno total PIT (precio más dividendos según el
@@ -221,10 +233,13 @@ concentración por grupos correlacionados:
   componentes conexas es **transitiva**: si A-B y B-C alcanzan `>= 0.60`, A y C
   pertenecen al mismo grupo aunque su correlación directa no llegue a `0.60`.
   El tope agregado del 40 % se aplica al grupo completo, incluidas las
-  candidatas conectadas indirectamente. Superado el tope, se elimina o recorta
-  la candidata peor situada según la clave canónica del asignador y se
-  recalcula. El veto par a par por `> 0.80` sigue siendo un control separado:
-  un límite máximo entre pares no sustituye este control agregado.
+  candidatas conectadas indirectamente. Superado el tope, se aplica la regla
+  determinista de recorte/eliminación de §7.2.7: se reduce primero la
+  candidata peor situada (mayor clave canónica) al importe exacto permitido
+  por el tope y, si el notional resultante queda por debajo de
+  `buyNotionalMin`, se elimina y se recalcula. El veto par a par por `> 0.80`
+  sigue siendo un control separado: un límite máximo entre pares no sustituye
+  este control agregado.
 
 ### 5.2 Contratos de datos conceptuales
 
@@ -239,7 +254,7 @@ Fase 1.
 | `Opportunity` | `instrumentId`, `strategyKey`/`strategyVersion`, `signal`, `score`/prioridad, `normalizationId`/`normalizationVersion`/`normalizationSpecHash` (contrato pre-registrado que produjo la prioridad, o ausente), `priceRef`, `stop`, `target`, `sectorPit`, `correlationRef`, `estimatedCost`, `expiresAt`/vigencia y `reasonCodes` | Candidata evaluada, con datos PIT y motivo de elegibilidad/descarte. |
 | `PortfolioPlan` | `targetPortfolio`, `buyOrders`, `sellOrders`, `vetoes`, `cashAfter`, `riskAfter`, `allocationTrace`, `orderMode` (`normalized`/`priority_not_normalized`), `policyVersion`, `inputHash` | Salida determinista del asignador y del rebalanceo; base de reservas y journal. |
 | `RebalanceDecision` | `positionId`, acción (`keep`/`add`/`reduce`/`rotate`/`do_nothing`), `currentWeight`, `targetWeight`, `notional`, `estimatedCost`, `expectedEdgeBps`, `hurdleBps`, `category`, `reasonCodes` | Explica cada ajuste de cartera y por qué se ejecuta o se descarta. |
-| `SellIntent` | `positionId`, `category` (`mandatory_protection`/`discretionary_rebalance`), `reasonCode`, `signalKind`, `quantity`, `priceRef`, `exemptFromEconomicLimits` | Entrada única al gate común de ventas; la categoría desconocida no se exime. |
+| `SellIntent` | `positionId`, `category` (`mandatory_protection`/`discretionary_rebalance`), `reasonCode`, `signalKind`, `quantity`, `priceRef`, `exemptFromEconomicLimits` | Entrada única al gate común de ventas; la categoría desconocida no se exime y la exención de protección exige coincidencia de categoría y motivo allowlisted (si discrepan, se trata como discrecional y se registra conflicto). |
 | `PortfolioVerdict` | `verdict` (`robusta`/`en_observacion`/`no_validada`/`refutada`/`pendiente_paper`), muestras, épocas, evidencia independiente, diagnóstico de dependencia multi-retardo (`rho_neto[1..K]`, `rho_exceso[1..K]`, `vif_neto`, `vif_exceso`, `lag_max`, `n`, `n_eff`), parámetros del bootstrap por bloques de época (`blockSize`, `resamples`, `seed`, `lagMax`, `intervalLow`, `intervalHigh`, `percentileMethod`, `epochGridSize`) y conteo de épocas válidas y `sin_muestra`, motivos y `activationAllowed=false` | Veredicto de cartera separado del veredicto por estrategia; no autoriza promoción ni dinero real. |
 
 ## 6. Flujo diario de decisión
@@ -295,9 +310,11 @@ Contrato versionado; cualquier cambio de regla o de orden cambia la versión.
 La salida debe ser idéntica para el mismo snapshot y política congelada,
 independientemente del orden en que lleguen las oportunidades.
 
-1. **Snapshots y métricas.** Calcular `equity_t`, `gross_t`, `risk_t`, `R_t`,
-   `D_t`, capacidad de caja liquidada, exposición y riesgo. Las ventas
-   previstas para la apertura de D+1 no forman parte de la caja gastable.
+1. **Snapshots y métricas.** Calcular `equity_t`, `gross_t`, `grossEffective_t`
+   (posiciones abiertas más reservas de compra vivas no ejecutadas),
+   `risk_t`, `riskReserved_t`, `riskAvailableBuy`, `R_t`, `D_t`, capacidad de
+   caja liquidada, exposición y cupos. Las ventas previstas para la apertura
+   de D+1 no forman parte de la caja gastable.
 2. **Elegibilidad.** Para cada oportunidad: datos PIT completos, señal
    aprobada, stop y objetivo válidos, estrategia/versión identificable, no
    congelada por feedback y coste estimado disponible. Una candidata con stop
@@ -362,8 +379,8 @@ independientemente del orden en que lleguen las oportunidades.
    ```text
    min(
      targetWeightPct * D_t,
-     maxSingleNamePct * D_t - exposicion_actual_valor,
-     maxSectorExposurePct * D_t - exposicion_actual_sector,
+     maxSingleNamePct * D_t - exposicion_efectiva_valor,
+     maxSectorExposurePct * D_t - exposicion_efectiva_sector,
      buyNotionalMax,
      riskCapacity_i,
      cashAvailableBuy,
@@ -378,22 +395,64 @@ independientemente del orden en que lleguen las oportunidades.
    incluye caja liquidada menos reserva y reservas vivas; si una compra
    dependería de ventas pendientes de D+1, se veta con
    `cash_pending_sale_unavailable` y se documenta como proyección separada.
-6. **Reparto conjunto.** Si la suma de notionales deseados cabe en el
-   presupuesto disponible, se asignan los deseados. Si no cabe, se reparte el
-   presupuesto de forma proporcional a los pesos objetivo, con topes
-   individuales y aritmética exacta en céntimos (redondeo determinista hacia
-   abajo y residuo asignado por orden canónico). Las candidatas cuyo notional
-   resultante sea inferior a `buyNotionalMin` se eliminan (no se reescalan al
-   alza) y su presupuesto se redistribuye entre las restantes de forma iterativa
-   hasta que el reparto sea estable. Si no quedan candidatas válidas, el plan de
-   compras es vacío y se mantiene caja.
-7. **Restricciones de cartera.** Tras cada eliminación o recorte se recalcula
-   exposición por valor, sector, grupo correlacionado, riesgo total y reserva
-   de caja. Si el conjunto incumple un límite, se elimina o reduce la candidata
-   peor situada (la de **mayor** valoración de la clave canónica vigente:
-   `-prioridad` en modo normalizado o clave estable en modo no normalizado) y
-   se repite. El resultado debe poder reproducirse paso a paso en
-   `allocationTrace`.
+   `exposicion_efectiva_valor` y `exposicion_efectiva_sector` incluyen
+   posiciones abiertas y reservas de compra vivas aún no ejecutadas.
+   `riskAvailableBuy` ya descuenta `risk_t` y `riskReserved_t`;
+   `riskCapacity_i = min(maxRiskPerTrade, riskAvailableBuy) /
+   (stopDistancePct_i / 100)`, con `stopDistancePct_i` en puntos porcentuales
+   (un stop al 5 % equivale a dividir por `0,05`).
+
+   **Presupuesto de compra disponible:**
+   `presupuestoCompra = min(cashAvailableBuy, grossHeadroom,
+   cupoDiarioRestante, cupoSemanalRestante)`. Las capacidades individuales
+   (peso, sector, grupo correlacionado, riesgo y `buyNotionalMax`) actúan como
+   topes adicionales sobre el reparto.
+
+   **Capacidad por correlación y grupo:** para la candidata se forma el
+   componente conexo resultante de añadirla a las posiciones abiertas y a las
+   candidatas ya aceptadas con pares de correlación `>= 0.60` (agrupación
+   transitiva de §5.1). Si conecta varios componentes, se fusionan todos. Sea
+   `exposicion_efectiva_grupo` la suma de la exposición efectiva de todos los
+   miembros del componente fusionado; entonces
+   `capacidad_por_correlacion_y_grupo =
+   maxCorrelationClusterExposurePct / 100 * D_t - exposicion_efectiva_grupo`.
+   Si resulta `<= 0`, la candidata no tiene capacidad. Un par positivo
+   `> maxPairwiseCorrelation` veta la candidata de forma directa con
+   `correlation_unmeasured`/`correlation_pair_exceeded` según el contrato de
+   §5.1.
+6. **Reparto conjunto (water-filling determinista).** Si la suma de notionales
+   deseados (cada uno topado por su capacidad) cabe en `presupuestoCompra`, se
+   asignan los deseados. Si no cabe, se reparte el presupuesto restante de
+   forma proporcional a los pesos objetivo entre las candidatas activas que aún
+   no han alcanzado su tope individual; las que lo alcanzan quedan fijadas en
+   su tope y su exceso se redistribuye entre las restantes de forma iterativa.
+   La aritmética es exacta en céntimos: redondeo determinista hacia abajo y
+   residuo asignado céntimo a céntimo por orden canónico. Las candidatas cuyo
+   notional resultante sea inferior a `buyNotionalMin` se eliminan (no se
+   reescalan al alza) y su presupuesto se redistribuye entre las restantes de
+   forma iterativa hasta que el reparto sea estable. Si no quedan candidatas
+   válidas, el plan de compras es vacío y se mantiene caja.
+
+   **Consumo de riesgo:** `riskAvailableBuy` es un recurso compartido que se
+   consume secuencialmente en orden canónico. Al fijar la cantidad de la
+   candidata `i`, `riskCapacity_i` usa el riesgo disponible en ese turno y
+   después se actualiza `riskAvailableBuy = riskAvailableBuy - cantidad_i *
+   distancia_stop_i` (fracción). Al final se reporta `riskAfter = risk_t +
+   riskReserved_t + suma del riesgo de las compras del plan`. Como la clave
+   canónica es única, el resultado no depende del orden de entrada.
+7. **Restricciones de cartera y regla determinista de recorte.** Tras cada
+   reparto, eliminación o recorte se recalcula exposición efectiva por valor,
+   sector, grupo correlacionado, exposición bruta, riesgo total y reserva de
+   caja. Si el conjunto incumple un límite, se selecciona la candidata peor
+   situada (la de **mayor** valoración de la clave canónica vigente:
+   `-prioridad` en modo normalizado o clave estable en modo no normalizado)
+   entre las asignadas que contribuyen al límite incumplido. Se calcula el
+   importe exacto que deja el límite en su tope y se reduce el notional de esa
+   candidata a ese importe; si el resultado es inferior a `buyNotionalMin`, se
+   elimina y se regresa al paso 6 para redistribuir. El proceso se repite hasta
+   estabilidad. `allocationTrace` registra cada reducción o eliminación con
+   límite, notional previo, notional posterior y clave canónica para reproducir
+   el plan paso a paso.
 8. **Resultado válido aunque haya caja.** Si ninguna candidata supera los
    filtros, el plan de compras es vacío y se conserva caja. No se completa el
    número de posiciones por obligación ni por alcanzar `targetPositions`.
@@ -429,7 +488,8 @@ del mismo instrumento eligen la de menor clave canónica.
   `targetWeightPct = 20 %` (topado por `maxSingleNamePct = 20 %`);
   `buyNotionalMax = 20.000 €`; `maxRiskPerTrade = 1.000 €`; stop de la
   candidata = 5 %.
-- Capacidad por riesgo: `1.000 / 0,05 = 20.000 €`.
+- Capacidad por riesgo: `stopDistancePct = 5 %` ⇒ `stopDistancePct / 100 =
+  0,05`; `riskCapacity_i = 1.000 / 0,05 = 20.000 €`.
 - Solo una candidata pasa los filtros: compra `20.000 €`, caja restante
   `80.000 €`, 3 posiciones vacías.
 - Resultado esperado: **no comprar** los tres huecos restantes; el journal
@@ -495,8 +555,12 @@ Toda venta debe entrar por un único gate de política que:
 1. reciba `sellIntent` con `category`, `reasonCode`, `signalKind`,
    `positionId`, cantidad y precio de referencia;
 2. clasifique de forma fail-closed: un motivo desconocido se trata como
-   discrecional (no se exime por defecto); los motivos de protección están en
-   una allowlist explícita;
+   discrecional (no se exime por defecto); la exención de protección exige
+   simultáneamente `category=mandatory_protection` y un motivo de protección
+   de una allowlist explícita. Si `category` y motivo discrepan (por ejemplo
+   `mandatory_protection` con motivo desconocido, o
+   `discretionary_rebalance` con motivo de protección), se trata como
+   discrecional y se registra el reason code `sell_category_reason_conflict`;
 3. aplique a la categoría B los límites económicos y de rebalanceo;
 4. deje pasar la categoría A sin mínimos/máximos, registrando la exención;
 5. devuelva `ALLOW` o `DENY` con reason codes y quede en el journal.
@@ -571,21 +635,23 @@ Además del veredicto por estrategia, se define un veredicto propio:
 | `refutada` | Evidencia adversa sostenida. |
 | `pendiente_paper` | Replay favorable, pero sin confirmación operativa longitudinal. |
 
-### 10.4 Contrato numérico propuesto del veredicto de cartera
+### 10.4 Contrato numérico del veredicto de cartera
 
-Los estados de §10.3 son semánticos; los umbrales siguientes son una
-**propuesta** pendiente de aprobación y no habilitan promoción gobernada.
-Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
+Los estados de §10.3 son semánticos; los umbrales siguientes quedan
+**aprobados** el 2026-12-15 (§14) y no habilitan por sí solos promoción
+gobernada ni activación. Deben fijarse antes de medir y evaluarse sobre el run
+completo, no por bloques.
 
-| Criterio | Medida propuesta | Regla esperada para `robusta` |
+| Criterio | Medida | Regla esperada para `robusta` |
 | --- | --- | --- |
-| Rentabilidad neta y benchmark | Retorno neto total frente a benchmark de retorno total con dividendos, neto de costes | Retorno neto positivo y `excessVsBenchmark` positivo en el horizonte completo |
-| Drawdown máximo | Drawdown porcentual pico-a-valle de la curva diaria de equity neta, con `C_ref` como primer pico | `MDD <= 0,20` (`20 %`) propuesto |
-| Expectancy y profit factor | Sobre operaciones cerradas netas de costes | Expectancy `> 0` y profit factor `>= 1.25` propuesto |
-| Número mínimo de operaciones | Operaciones cerradas computables (mínimo de actividad y cobertura, no unidad de inferencia) | `>= 30` propuesto |
-| Épocas independientes | Épocas cerradas y no solapadas pre-ancladas, con independencia de diseño acreditada y control de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `VIF`, `n_eff`) | `>= 12` épocas válidas y `n_eff >= 12` propuestos, reutilizando la semántica de épocas de `strategy_verification` y el bootstrap por bloques de época especificado en §10.4 |
-| Consistencia entre periodos y regímenes | Proporción de épocas cerradas planificadas con resultado no negativo y exceso positivo | Al menos `60 %` propuesto; desglose obligatorio por régimen y sector |
-| Muestra fuera de muestra | Ventana OOS/DÍA-D separada de cualquier ajuste o selección | Evidencia OOS independiente suficiente y declarada; si no hay OOS, no es `robusta` |
+| Rentabilidad neta y benchmark | Retorno neto total frente a benchmark de retorno total con dividendos, neto de costes | Retorno neto positivo y `excessVsBenchmark` positivo en el horizonte completo, y percentil 5 del IC bootstrap percentil 5–95 `> 0` para el retorno neto por época y para el exceso por época |
+| Drawdown máximo | Drawdown porcentual pico-a-valle de la curva diaria de equity neta, con `C_ref` como primer pico | `MDD <= 0,20` (`20 %`) |
+| Expectancy y profit factor | Sobre operaciones cerradas netas de costes | Expectancy `> 0` y profit factor `>= 1.25`; sin pérdidas y con al menos una ganadora, `PF = +inf` cumple; con cero operaciones cerradas no cumple; estadístico indefinido fail-closed |
+| Número mínimo de operaciones | Operaciones cerradas computables (mínimo de actividad y cobertura, no unidad de inferencia) | `>= 30` |
+| Épocas independientes | Épocas cerradas y no solapadas pre-ancladas, con independencia de diseño acreditada y control de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `VIF`, `n_eff`) | `>= 12` épocas válidas y `n_eff >= 12`, reutilizando la semántica de épocas de `strategy_verification` y el bootstrap por bloques de época especificado en §10.4 |
+| Consistencia entre periodos y regímenes | Proporción de épocas cerradas planificadas con resultado no negativo y exceso positivo | Al menos `60 %`; desglose obligatorio por régimen y sector |
+| Muestra fuera de muestra | Ventana OOS/DÍA-D pre-registrada, separada de cualquier ajuste o selección | Al menos 12 épocas cerradas válidas, `n_eff >= 12` y percentil 5 del IC bootstrap `> 0` para retorno neto por época y exceso por época; si la ventana OOS falta o no cumple, no es `robusta` ni `pendiente_paper` |
+| Confirmación PAPER | Confirmación operativa longitudinal en PAPER forward real, no replay | 12 épocas semanales cerradas y válidas, `n_eff >= 12`, sin incidentes críticos de reconciliación, retorno neto y exceso positivos por época y percentil 5 del IC bootstrap `> 0` en ambos. PAPER no equivale a dinero real |
 | Precedencia y degradación | Reglas deterministas de paso de estado | Ver «Precedencia del veredicto»: `no_validada` si falta muestra o independencia; `refutada` prevalece sobre `en_observacion`; `pendiente_paper` si el replay es favorable pero falta confirmación longitudinal PAPER |
 
 **Definiciones operativas (fijadas antes de medir):**
@@ -602,9 +668,11 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
   operaciones). Las operaciones o posiciones dentro de una época **no
   multiplican la muestra**: son medidas de actividad y cobertura, no réplicas
   independientes. La inferencia y los intervalos de confianza se calculan con
-  **bootstrap de bloques a nivel de época completa** (remuestreando épocas, no
-  operaciones), nunca con bootstrap iid de operaciones, conforme a la
-  especificación reproducible siguiente.
+  **bootstrap circular por bloques sobre las `M` posiciones de la cuadrícula
+  planificada** (con las posiciones `sin_muestra` preservadas en su lugar, sin
+  que aporten observación), nunca con bootstrap iid de operaciones ni
+  remuestreando operaciones sueltas, conforme a la especificación reproducible
+  siguiente.
 - **Operación cerrada computable:** ciclo completo de una posición desde su
   primera entrada hasta su salida final. Las salidas parciales se consolidan en
   una sola operación y se contabilizan en la fecha de su cierre final; una
@@ -645,12 +713,19 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
   2. política, versiones de estrategia, umbrales, pool de candidatas,
      universo/sector PIT, costes y benchmark están congelados y pre-registrados
      en el `inputHash` antes de evaluar, sin cambios durante la ventana;
-  3. ningún dato de la ventana de evaluación se ha usado para ajustar,
-     seleccionar o normalizar (incluida la normalización de prioridad de §7.2);
+  3. ningún dato posterior a `D` ni de la ventana completa fuera del
+     procedimiento PIT pre-registrado y congelado en el `inputHash` se ha usado
+     para ajustar, seleccionar o normalizar; en particular, la normalización de
+     prioridad de §7.2 y la reselección walk-forward del Modo B usan
+     exclusivamente datos `<= D` con cadencia pre-registrada;
   4. cada época aporta como máximo una observación; las operaciones internas no
      se cuentan como réplicas;
   5. no hay cambio de versión de estrategia, política o datos dentro de una
-     época, ni mezcla de versiones no declarada.
+     época, ni mezcla de versiones no declarada; en Modo B la reselección solo
+     puede cambiar la estrategia en el límite de una época planificada y según
+     la cadencia semanal pre-registrada. Si la cadencia de reselección no
+     coincide con la cuadrícula de épocas o hay cambio dentro de una época, el
+     run queda `no_validada` fail-closed.
   Si se incumple alguna, el run **no acredita muestra independiente** y no puede
   ser `robusta` ni `pendiente_paper`; se motiva `no_validada` con reason code de
   independencia o versión.
@@ -686,12 +761,15 @@ rho_s[k] = sum_{t in P_k}(x[s,t] - xbarA)(x[s,t+k] - xbarB)
   conservador que acota la dependencia residual detectable dentro de la muestra
   disponible.
 - **Bootstrap por bloques de época (reproducible):** la unidad de remuestreo
-  son las `n` épocas válidas ordenadas cronológicamente, y cada remuestreo
-  aplica los mismos índices a todas las métricas (retorno neto, exceso,
-  expectancy y demás estadísticos inferidos), con las posiciones `sin_muestra`
-  marcadas como ausentes; nunca se calculan estadísticos con remuestreos
-  distintos. Se usa bootstrap circular por bloques sobre las `M` posiciones
-  planificadas, con tamaño `b = max(2, ceil(n^(1/3)))` dependiente solo de `n`
+  es la posición de la cuadrícula planificada `M` (no la operación ni una
+  lista comprimida de épocas), y cada remuestreo aplica los mismos índices `I_r`
+  a todas las métricas (retorno neto, exceso, expectancy y demás estadísticos
+  inferidos). Las posiciones `sin_muestra` conservan su lugar y se marcan como
+  ausentes: no aportan observación ni se imputan como retorno cero; solo las
+  `n` épocas válidas contribuyen valores. Nunca se calculan estadísticos con
+  remuestreos distintos ni se comprime la cuadrícula. Se usa bootstrap circular
+  por bloques sobre las `M` posiciones planificadas, con tamaño
+  `b = max(2, ceil(n^(1/3)))` dependiente solo de `n`
   y `m = ceil(M / b)` bloques por remuestreo: cada bloque toma un inicio
   uniforme en `0..M-1` y la secuencia `(inicio + h) mod M` para `h = 0..b-1`;
   se concatenan bloques hasta alcanzar longitud `M` y se trunca el último
@@ -717,6 +795,27 @@ q_p = y_(floor(h_p)) + (h_p - floor(h_p)) * (y_(floor(h_p)+1) - y_(floor(h_p)))
   (`random.Random.randrange`), tamaño de cuadrícula `M` (`epochGridSize`) y
   conteo de épocas válidas y `sin_muestra`. Toda regla de confianza de §10.4
   debe usar este intervalo y nunca un bootstrap iid de operaciones.
+- **Intervalo de confianza y regla de decisión:** el IC percentil 5–95 se
+  calcula con el mismo vector `I_r` aplicado al retorno neto por época y al
+  exceso por época. Para `robusta` y para la parte replay/OOS de
+  `pendiente_paper` se exige que el percentil 5 de ambos (`retorno neto por
+  época` y `exceso por época`) sea estrictamente `> 0`. Un intervalo
+  indefinido, vacío o con algún remuestreo sin épocas válidas suficientes
+  impide el veredicto favorable y se trata fail-closed.
+- **Profit factor:** `PF = ganancias brutas netas / pérdidas brutas netas`
+  sobre operaciones cerradas computables. Si no hay pérdidas y hay al menos una
+  ganadora, `PF = +inf` y cumple el umbral; con cero operaciones cerradas no
+  cumple (además falla el mínimo de 30). Si el denominador o numerador es
+  indefinido, fail-closed.
+- **Ventana OOS suficiente:** ventana pre-registrada antes del run y separada
+  de cualquier ajuste o selección, con al menos 12 épocas cerradas válidas,
+  `n_eff >= 12` y percentil 5 del IC bootstrap `> 0` para el retorno neto por
+  época y el exceso por época. Si la ventana no existe, está incompleta o no
+  cumple, no se es `robusta` y tampoco `pendiente_paper`.
+- **Confirmación operativa longitudinal PAPER:** 12 épocas semanales cerradas y
+  válidas en PAPER forward real (no replay), `n_eff >= 12`, sin incidentes
+  críticos de reconciliación, con retorno neto y exceso positivos por época y
+  percentil 5 del IC bootstrap `> 0` en ambos. PAPER no autoriza dinero real.
 - **Consistencia del 60 %:** la unidad de cómputo es la época cerrada
   planificada, con peso igualitario de 1 por época, sin ponderar por días ni
   por operaciones. Una época es consistente cuando su retorno neto es `>= 0` y
@@ -744,14 +843,21 @@ primera regla que aplica:
    este denominador). `refutada` prevalece siempre sobre `en_observacion`.
 3. `robusta` si se cumplen todos los criterios de retorno neto, benchmark,
    drawdown, expectancy, profit factor, número de operaciones, épocas
-   (`n >= 12`, `n_eff >= 12`), independencia de diseño, consistencia y OOS del
-   cuadro anterior, y existe confirmación operativa longitudinal PAPER.
-4. `pendiente_paper` si se cumple la parte de replay/OOS de `robusta` pero falta
-   confirmación operativa longitudinal PAPER.
+   (`n >= 12`, `n_eff >= 12`), independencia de diseño, consistencia, IC
+   bootstrap (percentil 5 `> 0` en retorno neto por época y exceso por época) y
+   ventana OOS del cuadro anterior, y existe confirmación operativa
+   longitudinal PAPER según §10.4 (12 épocas semanales cerradas y válidas en
+   PAPER forward real, `n_eff >= 12`, sin incidentes críticos de
+   reconciliación y percentil 5 del IC bootstrap `> 0` en retorno neto y
+   exceso).
+4. `pendiente_paper` si se cumple la parte de replay/OOS de `robusta`
+   (incluido el IC bootstrap) pero falta confirmación operativa longitudinal
+   PAPER.
 5. `en_observacion` en el resto de casos con muestra válida y sin refutación.
 
-La promoción gobernada queda bloqueada mientras este contrato no esté
-aprobado. Ningún veredicto de replay equivale a PAPER ni autoriza dinero real.
+La promoción gobernada no se habilita automáticamente por este contrato:
+requiere decisión expresa del propietario y evidencia conforme a §10.4.
+Ningún veredicto de replay equivale a PAPER ni autoriza dinero real.
 
 ## 11. DÍA-D histórico integral (cuatro o cinco años)
 
@@ -870,6 +976,14 @@ ceros.
   esta limitación como campo de cobertura del experimento y acotar las
   conclusiones a ella. No invalida el Modo B, pero impide presentarlo como
   reproducción completa del proceso histórico de descubrimiento.
+- **Modo B e independencia de diseño:** Modo B puede acreditar muestra OOS
+  walk-forward y aspirar a `pendiente_paper`/`robusta` solo si la reselección
+  semanal PIT pre-registrada cumple las condiciones de independencia de diseño
+  de §10.4: datos exclusivamente `<= D`, política/pool/cadencia congelados en
+  el `inputHash` y cambios de estrategia solo en límites de época planificada.
+  Si la cadencia de reselección no coincide con la cuadrícula de épocas o hay
+  cambio dentro de una época, el veredicto queda limitado a `en_observacion` o
+  `no_validada` y nunca `robusta`/`pendiente_paper` por presunción.
 - El resultado de replay **no** es `PAPER_CONFIRMED` ni autoriza dinero real.
 
 ## 12. UI de análisis temporal e informe integral
@@ -1021,27 +1135,29 @@ Sin implementar aún, cada fase deberá demostrar:
   run no puede ser `robusta` ni `pendiente_paper`.
 - PAPER como comprobación forward independiente; nunca dinero real.
 
-## 14. Decisiones para aprobación del propietario
+## 14. Decisiones del propietario
 
-**Decisiones ya aceptadas en la revisión de auditoría (sin abrir Fase 1):**
+**Decisiones aprobadas por el propietario el 2026-12-15** (aprobación
+documental; no abre Fase 1 ni activa nada):
 
 | Decisión | Resolución | Estado |
 | --- | --- | --- |
-| Semántica del umbral de reinversión | Umbral de **activación del desbloqueo del beneficio realizado acumulado**: al cruzar el 25 % se desbloquea todo `R_t` acumulado, no solo el exceso (`R_t=26.000 €` ⇒ `D_t=126.000 €` si el equity lo permite) | Aceptada |
-| Modo por defecto de reinversión | `profitReinvestEnabled=false`; mantener desactivada conserva la política histórica de capital fijo | Aceptada |
-| Semántica de `targetPositions` | Es un objetivo, nunca una obligación de compra ni un mínimo | Aceptada |
+| Semántica del umbral de reinversión | Umbral de **activación del desbloqueo del beneficio realizado acumulado**: al cruzar el 25 % se desbloquea todo `R_t` acumulado, no solo el exceso (`R_t=26.000 €` ⇒ `D_t=126.000 €` si el equity lo permite) | Aprobada |
+| Modo por defecto de reinversión | `profitReinvestEnabled=false`; mantener desactivada conserva la política histórica de capital fijo | Aprobada |
+| Semántica de `targetPositions` | Es un objetivo, nunca una obligación de compra ni un mínimo | Aprobada |
+| Umbral de reinversión, histéresis y tope | `25 %` de `C_ref`; histéresis `5 pp`; incremento máximo `50 %` de `C_ref` sobre beneficio realizado neto | Aprobada |
+| Capital inicial virtual por defecto | Configurable por cuenta; `100.000 €` como valor inicial por defecto | Aprobada |
+| Número de posiciones objetivo | `targetPositions=6` (con `maxOpenPositions` existente como techo), como objetivo no obligatorio | Aprobada |
+| Política de correlación | `maxPairwiseCorrelation=0.80`, 60 sesiones PIT, mínimo 40 retornos coincidentes, solo correlación positiva; grupos por componentes conexas transitivas con pares `>= 0.60` (una conexión indirecta A-B-C incluye A y C en el mismo grupo) y tope `maxCorrelationClusterExposurePct=40 %` de `D_t`; sin dato ⇒ veto `correlation_unmeasured` | Aprobada |
+| Banda y umbral de rebalanceo/rotación | `rebalanceBandPct=5 pp`; `rotationMinEdgeBps=20 bps`; `maxRotationsPerDay=2` | Aprobada |
+| Criterios de veredicto de cartera y promoción gobernada | Criterios numéricos de §10.4 (no los estados semánticos de §10.3), con las definiciones operativas aprobadas: independencia como propiedad de diseño verificable más control de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `VIF`, `n_eff >= 12`), época cerrada no solapada pre-anclada como unidad primaria de inferencia con bootstrap circular por bloques de época reproducible sobre las `M` posiciones planificadas (`b = max(2, ceil(n^(1/3)))`, `B = 2000`, semilla `20260101`, intervalos percentil 5–95 y parámetros registrados), regla de decisión de percentil 5 del IC bootstrap `> 0` en retorno neto y exceso por época, `>= 30` operaciones cerradas computables como mínimo de actividad (no réplicas independientes), consistencia del 60 % sobre épocas cerradas planificadas, drawdown porcentual pico-a-valle, ventana OOS mínima de 12 épocas y confirmación PAPER de 12 épocas semanales, y precedencia cerrada del veredicto | Aprobada |
 
-**Propuestas concretas pendientes de aprobación expresa** (no aprobadas hasta
-que el propietario las confirme):
-
-| Decisión | Propuesta | Estado |
-| --- | --- | --- |
-| Umbral de reinversión, histéresis y tope | `25 %` de `C_ref`; histéresis `5 pp`; incremento máximo `50 %` de `C_ref` sobre beneficio realizado neto | Propuesto; aprobar/ajustar |
-| Capital inicial virtual por defecto | Configurable por cuenta; propuesta `100.000 €` como valor inicial por defecto | Propuesto; aprobar/ajustar |
-| Número de posiciones objetivo | `targetPositions=6` (con `maxOpenPositions` existente como techo), como objetivo no obligatorio | Propuesto; aprobar/ajustar |
-| Política de correlación | `maxPairwiseCorrelation=0.80`, 60 sesiones PIT, mínimo 40 retornos coincidentes, solo correlación positiva; grupos por componentes conexas transitivas con pares `>= 0.60` (una conexión indirecta A-B-C incluye A y C en el mismo grupo) y tope `maxCorrelationClusterExposurePct=40 %` de `D_t`; sin dato ⇒ veto `correlation_unmeasured` | Propuesto; aprobar/ajustar |
-| Banda y umbral de rebalanceo/rotación | `rebalanceBandPct=5 pp`; `rotationMinEdgeBps=20 bps`; `maxRotationsPerDay=2` | Propuesto; aprobar/ajustar |
-| Criterios de veredicto de cartera y promoción gobernada | Criterios numéricos propuestos en §10.4 (no en §10.3, que solo define estados semánticos), con definiciones operativas: independencia como propiedad de diseño verificable más control de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `VIF`, `n_eff >= 12`), época cerrada no solapada pre-anclada como unidad primaria de inferencia con bootstrap circular por bloques de época reproducible (`b = max(2, ceil(n^(1/3)))`, `B = 2000`, semilla `20260101`, intervalos percentil 5–95 y parámetros registrados), `>= 30` operaciones cerradas computables como mínimo de actividad (no réplicas independientes), consistencia del 60 % sobre épocas cerradas planificadas, drawdown porcentual pico-a-valle y precedencia cerrada del veredicto; pendientes de aprobación antes de habilitar promoción gobernada | Propuesto; aprobar/ajustar |
+**Alcance de la aprobación:** la aprobación de estos umbrales cierra las
+reservas documentales del diseño, pero **no** abre la implementación de Fase 1
+por sí sola, no activa workers AUTO/Sim Walk/`PAPER_D_EXECUTE`, no habilita
+promoción gobernada automática y no autoriza dinero real, órdenes XTB ni
+ejecución autónoma. La apertura de Fase 1 y cualquier activación futuras
+requieren decisión expresa separada.
 
 **Contratos de aceptación por fase (dejados como gates explícitos):**
 
@@ -1056,21 +1172,13 @@ que el propietario las confirme):
   en T0, solo reselección entre candidatas conocidas en T0).
 - **Reproducibilidad:** `inputHash` ampliado y snapshot inmutable por hash.
 
-**Estado de la revisión documental de O-2 y O-4:** O-2 queda resuelto en la
-revisión documental. O-4 queda sustancialmente corregido e incorpora en §10.4
-el contrato de implementación estadística: control de autocorrelación
-multi-retardo con ponderación de Bartlett/Newey-West y estimador exacto de
-`rho_s[k]` por pares válidos, especificación reproducible completa del bootstrap
-circular por bloques de época (extracción RNG secuencial con
-`random.Random.randrange(M)`, percentiles lineales tipo 7 y parámetros
-registrados) y cuadrícula temporal de épocas planificadas que preserva los
-huecos `sin_muestra` con fail-closed. Ninguna de estas precisiones aprueba los
-umbrales de §10.4 ni abre Fase 1: Fase 0 sigue pendiente de aprobación expresa
-de las propuestas de esta sección y Fase 1 permanece bloqueada.
-
-Fase 0 **no queda aprobada** hasta resolver expresamente las propuestas
-pendientes de esta sección; no se abre la implementación de Fase 1.
-La versión `v2.88.247-beta` permanece como referencia sellada y no se modifica.
+**Estado de la revisión documental:** O-2, O-3, O-4 y O-7 quedan resueltos en
+la revisión documental y las propuestas de §14 fueron aprobadas por el
+propietario el 2026-12-15. La Fase 0 queda aprobada como diseño documental; la
+versión `v2.88.247-beta` permanece como referencia sellada y no se modifica.
+La aprobación no implementa código, no activa workers AUTO/Sim Walk/
+`PAPER_D_EXECUTE`, no autoriza dinero real ni órdenes XTB y no abre por sí sola
+las Fases 1–5: cada fase se abrirá con decisión expresa posterior.
 
 ## 15. Fuera de alcance de Fase 0
 

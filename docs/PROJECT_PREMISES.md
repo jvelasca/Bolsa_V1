@@ -385,11 +385,14 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
 | Walker | Calendario T0→D0,D1,… read-only; **no** escribe BD; **no** encola workers; hueco ≠ 0 | Monitor AUTO `mode=walk` · `/api/auto/dia-d-walk*` |
 | FeedbackMode | `off` / `advisory` / `governed`; el walker es **advisory** (medición), no escritor | ADR-054 · ADR-055 |
 
-### 7.6 Extensión 2026-12-15 — Cartera AUTO completamente autónoma y evaluación histórica integral (Fase 0, pendiente de aprobación)
+### 7.6 Extensión 2026-12-15 — Cartera AUTO completamente autónoma y evaluación histórica integral (Fase 0 aprobada como diseño documental)
 
-> Propuesta de diseño Fase 0 sobre la referencia sellada `v2.88.247-beta`
+> Diseño Fase 0 aprobado por el propietario el 2026-12-15 sobre la referencia
+> sellada `v2.88.247-beta`
 > (`04796120dc9148faea3963c9b0f295ce0d3a6d8b`). **No implementada**; no cambia
-> código, configuración, datos, ramas ni tags. **No** relaja §7.1–§7.5.
+> código, configuración, datos, ramas ni tags. La aprobación es documental y
+> **no** activa workers, no abre Fase 1 por sí sola y no autoriza dinero real,
+> órdenes XTB ni ejecución autónoma. **No** relaja §7.1–§7.5.
 > Detalle: [ADR-057](./adr/057-cartera-auto-autonoma.md) ·
 > [diseño Fase 0](./engineering/diseno-cartera-auto-fase-0-2026-12-15.md).
 
@@ -404,15 +407,15 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    comprometido y equity, que no son intercambiables. El riesgo por operación y
    el presupuesto global de riesgo se calculan **siempre sobre `C_ref`**. La
    reinversión es opt-in y híbrida: solo beneficios **realizados netos de
-   costes** pueden incrementar `D_t`, con histéresis y tope (propuesta: 25 % de
+   costes** pueden incrementar `D_t`, con histéresis y tope (aprobado: 25 % de
    umbral, 5 pp de histéresis y 50 % de `C_ref` de incremento máximo). El umbral
    es de **activación del desbloqueo del beneficio realizado acumulado**: al
    cruzarlo se desbloquea todo `R_t` acumulado, no solo el exceso (con
    `C_ref=100.000 €` y `R_t=26.000 €`, `D_t=126.000 €` si el equity lo permite).
    `profitReinvestEnabled=false` por defecto conserva la política histórica de
-   capital fijo; activar la reinversión y sus parámetros exige aprobación
-   expresa. Si se pierde el umbral se congela nueva exposición, sin forzar
-   ventas.
+   capital fijo; los parámetros aprobados el 2026-12-15 no activan la
+   reinversión por sí solos ni autorizan dinero real. Si se pierde el umbral se
+   congela nueva exposición, sin forzar ventas.
 3. **Distribución y diversificación gestionadas en conjunto.** La cartera usa
    posiciones objetivo (`targetPositions` es un objetivo, nunca obligación),
    peso objetivo, peso máximo por valor, exposición máxima sectorial y control
@@ -438,7 +441,10 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    mínima se veta; nunca se sube artificialmente para alcanzarla. Las ventas
    previstas para la apertura de
    D+1 no financian compras de esa apertura hasta que el fill de venta esté
-   confirmado y la caja esté disponible.
+   confirmado y la caja esté disponible. La exposición efectiva incluye
+   reservas de compra vivas y el riesgo disponible descuenta el riesgo
+   reservado; las reducciones/eliminaciones por límites siguen la regla
+   determinista del diseño §7.2.7.
 4. **Ventas de protección y ventas discrecionales separadas, con gate común.**
    Las salidas de protección/cierre obligatorio (stop, trailing, invalidación,
    cierre forzado, kill/lifecycle) tienen prioridad absoluta, cierran la
@@ -447,7 +453,10 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    discrecionales/de rebalanceo sí están sujetas a rango económico, histéresis
    y coste. Todas las ventas atraviesan un gate común de política (cierre de
    G1); una salida obligatoria bloqueada se registra como incidente, no se
-   convierte silenciosamente en HOLD.
+   convierte silenciosamente en HOLD. La exención de protección exige
+   simultáneamente `category=mandatory_protection` y motivo allowlisted; si
+   categoría y motivo discrepan, se trata como discrecional y se registra
+   `sell_category_reason_conflict`.
 5. **Aprendizaje en tres circuitos separados y promoción gobernada.** Se
    distinguen aprendizaje operativo, estratégico y de cartera; comparten
    evidencias, pero no modifican simultáneamente las reglas que se están
@@ -479,7 +488,11 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    `hindsight`; Modo B = `walk-forward` con pool top-K fijado en T0 y
    `trial_score_cpcv_v1`, que **no** es LAB optimize completo (sin grid
    search/PBO CSCV) y cuya limitación de cobertura (solo reselección entre
-   candidatas conocidas en T0) debe verse en UI e informe.
+   candidatas conocidas en T0) debe verse en UI e informe. Modo B solo puede
+   acreditar muestra OOS walk-forward si la reselección semanal PIT
+   pre-registrada usa datos `<= D`, queda congelada en el `inputHash` y solo
+   cambia de estrategia en límites de época planificada; si no, no aspira a
+   `robusta`/`pendiente_paper`.
 7. **Cada jornada reconstruible y explicable.** La UI debe mostrar con un único
    cursor temporal: lo que sabía la APP al cierre de D, lo que decidió AUTO
    (compras, ventas, vetos, capital, riesgo y justificación), lo que hizo el
@@ -501,27 +514,35 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    benchmark de retorno total, drawdown porcentual pico-a-valle, expectancy,
    profit factor, operaciones cerradas computables, épocas cerradas no
    solapadas, consistencia entre periodos/regímenes, OOS y precedencia cerrada
-   de degradación/refutación) se detallan como propuesta en el diseño §10.4,
-   junto con sus definiciones operativas: la independencia estadística es una
-   propiedad de diseño verificable más un control conservador de dependencia
-   residual (`rho+`, `n_eff >= 12`), no una inferencia automática por contar
-   operaciones o épocas; la unidad primaria de inferencia es la época cerrada no
-   solapada pre-anclada (como máximo una observación agregada por época,
-   bootstrap por bloques de época); `>= 30` operaciones cerradas computables son
-   mínimo de actividad, no réplicas independientes; el denominador del 60 % de
-   consistencia son las épocas cerradas planificadas (las `sin_muestra` cuentan
-   como no consistentes); drawdown porcentual pico-a-valle y precedencia de
-   `refutada` sobre `en_observacion`; quedan pendientes de aprobación y no se
-   habilita promoción gobernada sin ese contrato.
+   de degradación/refutación) están aprobados en el diseño §10.4 (§14,
+   2026-12-15), junto con sus definiciones operativas: la independencia
+   estadística es una propiedad de diseño verificable más un control
+   conservador de dependencia residual multi-retardo (`rho_neto`/`rho_exceso`
+   en lags `1..K`, `VIF`, `n_eff >= 12`), no una inferencia automática por
+   contar operaciones o épocas; la unidad primaria de inferencia es la época
+   cerrada no solapada pre-anclada (como máximo una observación agregada por
+   época), con bootstrap circular por bloques sobre las `M` posiciones
+   planificadas y huecos `sin_muestra` preservados; `>= 30` operaciones
+   cerradas computables son mínimo de actividad, no réplicas independientes; el
+   denominador del 60 % de consistencia son las épocas cerradas planificadas
+   (las `sin_muestra` cuentan como no consistentes); drawdown porcentual
+   pico-a-valle y precedencia de `refutada` sobre `en_observacion`. La regla de
+   decisión exige percentil 5 del IC bootstrap `> 0` en retorno neto y exceso
+   por época, ventana OOS de al menos 12 épocas válidas con `n_eff >= 12` y la
+   misma cota, y confirmación PAPER de 12 épocas semanales cerradas y válidas
+   en PAPER forward real. La aprobación no habilita por sí sola la promoción
+   gobernada ni autoriza dinero real.
 10. **Tres hechos distintos.** Que AUTO proponga una operación, que la
     simulación la ejecute y que una estrategia demuestre resultados son hechos
     separados. Ningún resultado de replay autoriza dinero real ni equivale a
     confirmación PAPER; AUTO virtual, PAPER, DÍA-D, OOS y cualquier integración
     XTB se mantienen separados.
-11. **Alcance y fases.** Este apartado fija el diseño de Fase 0; la
-    implementación (política completa y asignador, gestión autónoma, DÍA-D
-    histórico, UI/informe y aprendizaje gobernado) solo se abre tras aprobar el
-    diseño y en fases cerradas. La versión `v2.88.247-beta` permanece sellada.
+11. **Alcance y fases.** Este apartado fija el diseño de Fase 0, aprobado como
+    documento el 2026-12-15; la implementación (política completa y asignador,
+    gestión autónoma, DÍA-D histórico, UI/informe y aprendizaje gobernado) solo
+    se abre tras decisión expresa posterior y en fases cerradas. La aprobación
+    documental no activa workers ni autoriza dinero real. La versión
+    `v2.88.247-beta` permanece sellada.
 
 ---
 

@@ -281,12 +281,13 @@ Endurecido en S3 (`2.11.227`, obs. 1–4 del veredicto `v2.88.226`):
 - Status final por `result.aborted` (no por `cancelRequested` suelto).
 - Worker sigue OFF; sin migración nueva (head `074`).
 
-### Enmienda 2026-12-15 — Fase 0 (diseño, no implementado)
+### Enmienda 2026-12-15 — Fase 0 (diseño aprobado como documento, no implementado)
 
 > Referencia sellada verificada: `v2.88.247-beta`
-> (`04796120dc9148faea3963c9b0f295ce0d3a6d8b`). Esta enmienda es **prospectiva**:
-> no cambia el comportamiento del tag ni implementa código. El contrato de
-> cartera y el diseño completo están en
+> (`04796120dc9148faea3963c9b0f295ce0d3a6d8b`). Esta enmienda es **prospectiva**
+> y fue aprobada como diseño documental el 2026-12-15 sin activar workers,
+> abrir Fase 1 ni autorizar dinero real: no cambia el comportamiento del tag ni
+> implementa código. El contrato de cartera y el diseño completo están en
 > [ADR-057](./057-cartera-auto-autonoma.md) y en el
 > [diseño Cartera AUTO Fase 0](../engineering/diseno-cartera-auto-fase-0-2026-12-15.md).
 
@@ -346,7 +347,11 @@ Endurecido en S3 (`2.11.227`, obs. 1–4 del veredicto `v2.88.226`):
   search/PBO CSCV). El Modo B solo evalúa la reselección entre candidatas
   conocidas en T0 y no puede incorporar candidatas posteriores; esa limitación
   de cobertura debe mostrarse en UI e informe como característica del
-  experimento y acotar sus conclusiones. El replay favorable no es
+  experimento y acotar sus conclusiones. Modo B solo puede acreditar muestra
+  OOS walk-forward y aspirar a `pendiente_paper`/`robusta` si la reselección
+  semanal PIT pre-registrada usa datos `<= D`, queda congelada en el
+  `inputHash` y solo cambia de estrategia en límites de época planificada
+  (si no, `en_observacion` o `no_validada`). El replay favorable no es
   `PAPER_CONFIRMED` ni autoriza dinero real.
 
 **Deuda de UI detectada en el tag (a cerrar en Fase 4):**
