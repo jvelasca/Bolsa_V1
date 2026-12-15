@@ -34,6 +34,7 @@ import {
   useEstudioDailyOps,
 } from "@/features/auto-monitor/use-estudio-daily-ops";
 import {
+  diaDValueDay,
   indexChainValuesByInstrument,
   normalizeEstudioChain,
   useEstudioChain,
@@ -42,7 +43,11 @@ import {
   describeWindowVerdict,
   readWindowVerdict,
 } from "@/features/auto-monitor/window-verdict";
-import { EstudioChainEvidence } from "@/features/auto-monitor/estudio-chain-evidence";
+import {
+  DiaDValueVerification,
+  EstudioChainEvidence,
+} from "@/features/auto-monitor/estudio-chain-evidence";
+import { ValueDiaDSimulator } from "@/features/auto-sim-walk/value-dia-d-simulator";
 import { useAutoEstudioAudit } from "@/features/auto-monitor/use-auto-dia-d-feedback";
 import { AutoTechnicalDetail } from "@/features/auto/auto-technical-detail";
 import {
@@ -369,6 +374,85 @@ function diaDContextHref(value: EstudioDailyValueV1): string {
   return `/auto-monitor?${params.toString()}`;
 }
 
+/**
+ * DÍA-D del valor visible en la tarjeta: verificación de un día (contrato
+ * existente) y simulación D→hoy con reproductor (mismo componente que CARTERA).
+ */
+function ValueDiaDSection({
+  value,
+  chainValue,
+}: {
+  value: EstudioDailyValueV1;
+  chainValue: import("@bolsa/shared").EstudioChainValueV1 | undefined;
+}) {
+  const [tab, setTab] = useState<"verify" | "simulate">("verify");
+  const symbol = value.symbol?.trim().toUpperCase() ?? null;
+  const { day } = diaDValueDay({
+    chainValue,
+    barDate: value.asOfBarDate,
+  });
+
+  return (
+    <section
+      className="mt-2 space-y-1 rounded-md border border-border/60 bg-muted/20 p-2"
+      data-testid="estudio-value-dia-d-section"
+    >
+      <div
+        className="flex flex-wrap gap-1"
+        role="tablist"
+        aria-label="DÍA-D del valor"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "verify"}
+          className={cn(
+            "rounded px-2 py-1 text-[10px] font-semibold uppercase tracking-wide",
+            tab === "verify"
+              ? "bg-primary/10 text-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+          onClick={() => setTab("verify")}
+          data-testid="estudio-value-dia-d-tab-verify"
+        >
+          Verificar DÍA-D (un día)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "simulate"}
+          className={cn(
+            "rounded px-2 py-1 text-[10px] font-semibold uppercase tracking-wide",
+            tab === "simulate"
+              ? "bg-primary/10 text-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+          onClick={() => setTab("simulate")}
+          data-testid="estudio-value-dia-d-tab-simulate"
+        >
+          Simular D→hoy (película)
+        </button>
+      </div>
+      {tab === "verify" ? (
+        <DiaDValueVerification value={value} chainValue={chainValue} />
+      ) : symbol ? (
+        <ValueDiaDSimulator
+          symbol={symbol}
+          defaultDiaD={day ?? value.asOfBarDate ?? null}
+        />
+      ) : (
+        <p
+          className="text-[10px] text-muted-foreground"
+          data-testid="estudio-value-dia-d-sim-no-symbol"
+        >
+          {absentDataLabel()}: el parte no declara símbolo para este
+          instrumento.
+        </p>
+      )}
+    </section>
+  );
+}
+
 function ValueCard({
   value,
   audit,
@@ -467,6 +551,8 @@ function ValueCard({
           windowVerdict: audit?.resultR?.verdict ?? null,
         }}
       />
+
+      <ValueDiaDSection value={value} chainValue={chainValue} />
 
       <div className="mt-2">
         <AutoTechnicalDetail testId="estudio-daily-value-technical">
@@ -649,8 +735,9 @@ function ValueCard({
             </section>
           </div>
           {/*
-            La CADENA durable (ids, nueve etapas, selector y DÍA-D del valor) es evidencia
-            técnica: vive detrás del MISMO desplegable de la casa, no en la vista inicial.
+            La CADENA durable (ids, nueve etapas y selector) es evidencia técnica:
+            vive detrás del MISMO desplegable de la casa. El DÍA-D del valor
+            (verificación de un día y simulación D→hoy) queda visible fuera.
             Los `data-testid` se conservan para no romper la batería existente.
           */}
           <EstudioChainEvidence

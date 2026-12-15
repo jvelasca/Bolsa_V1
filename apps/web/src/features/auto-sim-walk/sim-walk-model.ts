@@ -24,17 +24,45 @@ export const SIM_WALK_DETAIL_POLL_MS = 2000;
 export const SIM_WALK_POLL_PAUSED_QUEUED =
   "Se ha dejado de refrescar: el run sigue en cola (motor apagado o sin avance). Pulsa Reanudar para volver a consultar." as const;
 
+export type SimWalkFill = {
+  symbol: string | null;
+  side: string | null;
+  quantity: number | null;
+  open: number | null;
+  fillPrice: number | null;
+  commission: number | null;
+  decisionDay: string | null;
+  decisionPrice: number | null;
+  cashDelta: number | null;
+  status: string | null;
+  exitReasonCodes: string[];
+};
+
+export type SimWalkQueuedFill = {
+  symbol: string | null;
+  side: string | null;
+  quantity: number | null;
+  fillDay: string | null;
+  decisionDay: string | null;
+  status: string | null;
+};
+
 export type SimWalkDailyRow = {
   day: string;
   cash: number | null;
   equity: number | null;
   positions: Record<string, number>;
-  fills: unknown[];
+  marks: Record<string, number>;
+  fills: SimWalkFill[];
   approvedBuys: string[];
   approvedSells: string[];
+  exitReasonCodes: string[];
+  queuedFills: SimWalkQueuedFill[];
   vetoReasonCodes: string[];
   regime: string | null;
   decisions: number | null;
+  daySpent: number | null;
+  weekSpent: number | null;
 };
 
 export type SimWalkProgress = {
@@ -49,10 +77,14 @@ export type SimWalkResultView = {
   barsSource: string | null;
   labPoolSource: string | null;
   labPoolMaxPerSymbol: number | null;
+  valueSymbol: string | null;
   schemaVersion: string | null;
   truncated: boolean | null;
   aborted: boolean | null;
   metrics: Record<string, unknown> | null;
+  strategyIdentity: Record<string, unknown> | null;
+  policyIdentity: Record<string, unknown> | null;
+  declaredGaps: string[];
   notes: string[];
   dailyCurve: SimWalkDailyRow[];
   signalEvalStats: Record<string, unknown> | null;
@@ -168,28 +200,76 @@ export function formatSimWalkProgress(progress: SimWalkProgress): string {
   return parts.join(" · ") || SIM_WALK_GAP;
 }
 
+function parseNumberRecord(raw: unknown): Record<string, number> {
+  const rec = asRecord(raw) ?? {};
+  const out: Record<string, number> = {};
+  for (const [key, value] of Object.entries(rec)) {
+    const num = asNumber(value);
+    if (num != null) out[key] = num;
+  }
+  return out;
+}
+
+function parseFill(raw: unknown): SimWalkFill | null {
+  const rec = asRecord(raw);
+  if (!rec) return null;
+  return {
+    symbol: asString(rec.symbol),
+    side: asString(rec.side),
+    quantity: asNumber(rec.quantity),
+    open: asNumber(rec.open),
+    fillPrice: asNumber(rec.fillPrice),
+    commission: asNumber(rec.commission),
+    decisionDay: asString(rec.decisionDay),
+    decisionPrice: asNumber(rec.decisionPrice),
+    cashDelta: asNumber(rec.cashDelta),
+    status: asString(rec.status),
+    exitReasonCodes: asStringList(rec.exitReasonCodes),
+  };
+}
+
+function parseQueuedFill(raw: unknown): SimWalkQueuedFill | null {
+  const rec = asRecord(raw);
+  if (!rec) return null;
+  return {
+    symbol: asString(rec.symbol),
+    side: asString(rec.side),
+    quantity: asNumber(rec.quantity),
+    fillDay: asString(rec.fillDay),
+    decisionDay: asString(rec.decisionDay),
+    status: asString(rec.status),
+  };
+}
+
 function parseDailyRow(raw: unknown): SimWalkDailyRow | null {
   const rec = asRecord(raw);
   if (!rec) return null;
   const day = asString(rec.day);
   if (!day) return null;
-  const positionsRec = asRecord(rec.positions) ?? {};
-  const positions: Record<string, number> = {};
-  for (const [key, value] of Object.entries(positionsRec)) {
-    const qty = asNumber(value);
-    if (qty != null) positions[key] = qty;
-  }
+  const rawFills = Array.isArray(rec.fills) ? rec.fills : [];
+  const fills = rawFills
+    .map(parseFill)
+    .filter((fill): fill is SimWalkFill => fill != null);
+  const rawQueued = Array.isArray(rec.queuedFills) ? rec.queuedFills : [];
+  const queuedFills = rawQueued
+    .map(parseQueuedFill)
+    .filter((fill): fill is SimWalkQueuedFill => fill != null);
   return {
     day,
     cash: asNumber(rec.cash),
     equity: asNumber(rec.equity),
-    positions,
-    fills: Array.isArray(rec.fills) ? rec.fills : [],
+    positions: parseNumberRecord(rec.positions),
+    marks: parseNumberRecord(rec.marks),
+    fills,
     approvedBuys: asStringList(rec.approvedBuys),
     approvedSells: asStringList(rec.approvedSells),
+    exitReasonCodes: asStringList(rec.exitReasonCodes),
+    queuedFills,
     vetoReasonCodes: asStringList(rec.vetoReasonCodes),
     regime: asString(rec.regime),
     decisions: asNumber(rec.decisions),
+    daySpent: asNumber(rec.daySpent),
+    weekSpent: asNumber(rec.weekSpent),
   };
 }
 
@@ -201,10 +281,14 @@ export function parseSimWalkResult(raw: unknown): SimWalkResultView {
       barsSource: null,
       labPoolSource: null,
       labPoolMaxPerSymbol: null,
+      valueSymbol: null,
       schemaVersion: null,
       truncated: null,
       aborted: null,
       metrics: null,
+      strategyIdentity: null,
+      policyIdentity: null,
+      declaredGaps: [],
       notes: [],
       dailyCurve: [],
       signalEvalStats: null,
@@ -225,16 +309,41 @@ export function parseSimWalkResult(raw: unknown): SimWalkResultView {
     barsSource: asString(rec.barsSource),
     labPoolSource: asString(rec.labPoolSource),
     labPoolMaxPerSymbol: asNumber(rec.labPoolMaxPerSymbol),
+    valueSymbol: asString(rec.valueSymbol),
     schemaVersion: asString(rec.schemaVersion),
     truncated: typeof rec.truncated === "boolean" ? rec.truncated : null,
     aborted: typeof rec.aborted === "boolean" ? rec.aborted : null,
     metrics,
+    strategyIdentity: asRecord(rec.strategyIdentity),
+    policyIdentity: asRecord(rec.policyIdentity),
+    declaredGaps: asStringList(rec.declaredGaps),
     notes: asStringList(rec.notes),
     dailyCurve,
     signalEvalStats: asRecord(rec.signalEvalStats),
     contrast,
     decisionContrast: asRecord(rec.decisionContrast),
   };
+}
+
+/** Aliases compatibles para métricas (backend actual primero). */
+export const SIM_WALK_METRIC_KEYS = {
+  netReturn: ["netReturnPct", "totalReturn", "netReturn"],
+  maxDrawdown: ["maxDrawdownPct", "maxDrawdown"],
+  sharpe: ["sharpeRatio"],
+  buyHold: ["buyHoldReturnPct", "buyHoldReturn"],
+  excessVsBuyHold: ["excessVsBuyHoldPct", "excessVsBuyHold"],
+} as const;
+
+export function metricNumber(
+  metrics: Record<string, unknown> | null,
+  kind: keyof typeof SIM_WALK_METRIC_KEYS,
+): number | null {
+  if (!metrics) return null;
+  for (const key of SIM_WALK_METRIC_KEYS[kind]) {
+    const value = asNumber(metrics[key]);
+    if (value != null) return value;
+  }
+  return null;
 }
 
 export function formatMetricValue(value: unknown): string {

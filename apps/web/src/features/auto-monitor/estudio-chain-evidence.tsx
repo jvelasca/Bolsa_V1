@@ -210,7 +210,7 @@ function ChainSteps({ cycle }: { cycle: EstudioChainCycleV1 }) {
   );
 }
 
-function DiaDValueVerification({
+export function DiaDValueVerification({
   value,
   chainValue,
 }: {
@@ -747,8 +747,6 @@ export function EstudioChainEvidence({
           </section>
         </div>
       )}
-
-      <DiaDValueVerification value={value} chainValue={chainValue} />
     </section>
   );
 }
