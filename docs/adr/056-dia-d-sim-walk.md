@@ -281,6 +281,92 @@ Endurecido en S3 (`2.11.227`, obs. 1–4 del veredicto `v2.88.226`):
 - Status final por `result.aborted` (no por `cancelRequested` suelto).
 - Worker sigue OFF; sin migración nueva (head `074`).
 
+### Enmienda 2026-12-15 — Fase 0 (diseño aprobado como documento, no implementado)
+
+> Referencia sellada verificada: `v2.88.247-beta`
+> (`04796120dc9148faea3963c9b0f295ce0d3a6d8b`). Esta enmienda es **prospectiva**
+> y fue aprobada como diseño documental el 2026-12-15 sin activar workers,
+> abrir Fase 1 ni autorizar dinero real: no cambia el comportamiento del tag ni
+> implementa código. El contrato de cartera y el diseño completo están en
+> [ADR-057](./057-cartera-auto-autonoma.md) y en el
+> [diseño Cartera AUTO Fase 0](../engineering/diseno-cartera-auto-fase-0-2026-12-15.md).
+
+**Horizonte continuo de 4–5 años:**
+
+- El run actual sigue teniendo ventana de 12 meses por defecto,
+  `max_trading_days=260` y topes de 64 símbolos/800 barras por símbolo. No es
+  todavía un recorrido de cuatro a cinco años validado en una sola ejecución.
+- El diseño de Fase 0 exige una simulación **continua**: un único `C_ref`
+  (capital de referencia), un único libro virtual, caja, posiciones, reservas,
+  `R_t`/`D_t` y feedback persistentes desde T0 hasta T1. La división interna en
+  bloques solo sirve para ejecución y reanudación con checkpoint; **no** se
+  implementará como cuatro simulaciones anuales independientes.
+- Cada bloque deberá escribir un checkpoint durable e idempotente. Reanudar
+  debe reproducir exactamente el estado anterior sin duplicar fills ni perder
+  posiciones, caja o feedback. `inputHash` incluirá política congelada,
+  capital, modo, T0/T1, universo PIT, costes, seed, versión de código y esquema,
+  calendario y mercado, zona horaria, versiones de dependencias, versión de los
+  modelos de indicadores, hashes de barras históricas, manifiesto de acciones
+  corporativas y versiones de fuentes de datos. El snapshot de datos se conserva
+  inmutable por hash para que una corrección retrospectiva del proveedor no
+  altere la reproducción del resultado original.
+- Las métricas se calcularán sobre el run completo; no se sumarán métricas de
+  bloques independientes.
+
+**Universo y sector point-in-time (precisión verificada):**
+
+- `universe_point_in_time.py` es contrato y helpers (`UniverseMember`,
+  `eligible_at`, ventanas, fail-closed).
+- Existe `universe_point_in_time_catalog.py`, que obtiene disponibilidad real
+  desde `ohlcv_bars`, pero `active_from/active_until` son aproximaciones y
+  `sector_at` usa el sector actual del catálogo. Por tanto, **no está
+  implementada todavía una fuente histórica completa** de alta/baja, cambios
+  de ticker, absorciones y sector histórico.
+- El DÍA-D de horizonte largo debe reconstruir la elegibilidad y el sector en
+  cada fecha `D`, o declarar los huecos (`universePitGap`/`sectorPitGap`) y
+  marcarlos como no certificables. Nunca se usará el universo actual como si
+  hubiera existido siempre; si hay huecos sin resolver, no se declarará
+  validado un resultado de cuatro años.
+- **Gate explícito de Fase 3:** exige identificadores históricos estables de
+  instrumentos, fechas verificables de alta y baja, cambios de ticker,
+  absorciones y deslistados, sector histórico por fecha, tratamiento de splits y
+  dividendos, y procedencia/cobertura temporal de las fuentes. Si falta alguno,
+  el resultado queda como parcial o no certificable.
+
+**Costes, corporativas y honestidad:**
+
+- Se mantiene `REFERENCE_COSTS`/`net_reference_costs` como base declarada;
+  `TradingCost` real de broker sigue fuera de alcance. Gaps, stops, splits,
+  dividendos y deslistados deben aplicar una regla explícita y declarada
+  (nunca desaparición silenciosa). El benchmark declara `benchmarkBasis`:
+  preferentemente retorno total con dividendos; si solo hay precios, se etiqueta
+  `price_return` y no se presenta como comparable con una cartera que percibe
+  dividendos.
+- Modo A = `hindsight`; Modo B = `walk-forward`. En Modo B el pool top-K queda
+  fijado en T0 y `trial_score_cpcv_v1` no es LAB optimize completo (sin grid
+  search/PBO CSCV). El Modo B solo evalúa la reselección entre candidatas
+  conocidas en T0 y no puede incorporar candidatas posteriores; esa limitación
+  de cobertura debe mostrarse en UI e informe como característica del
+  experimento y acotar sus conclusiones. Modo B solo puede acreditar muestra
+  OOS walk-forward y aspirar a `pendiente_paper`/`robusta` si la reselección
+  semanal PIT pre-registrada usa datos `<= D`, queda congelada en el
+  `inputHash` y solo cambia de estrategia en límites de época planificada
+  (si no, `en_observacion` o `no_validada`). El replay favorable no es
+  `PAPER_CONFIRMED` ni autoriza dinero real.
+
+**Deuda de UI detectada en el tag (a cerrar en Fase 4):**
+
+- El artefacto diario emite `fills`, `approvedBuys`, `approvedSells`,
+  `exitReasonCodes`, `positions`, `cash`, `equity`, `regime`, `vetoReasonCodes`,
+  `marks`, `queuedFills`, `decisions` y cupos opcionales.
+- `sim-walk-model.ts` no parsea `exitReasonCodes`, `marks`, `queuedFills` ni
+  cupos; `sim-walk-panel.tsx` no muestra `approvedSells`, `fills` ni motivos de
+  salida. `sim-walk-compare.tsx` usa claves `totalReturn`/`maxDrawdown` que no
+  coinciden con `netReturnPct`/`maxDrawdownPct` del backend.
+- El diseño de Fase 0 exige corregir el parser/panel, mostrar el detalle de
+  todas las compras y ventas, y sustituir el JSON crudo por una interpretación
+  visual comprensible.
+
 ## No-goals
 
 - Sustituir o mutar el walker ADR-055.
@@ -291,3 +377,5 @@ Endurecido en S3 (`2.11.227`, obs. 1–4 del veredicto `v2.88.226`):
   `hindsight`.
 - Presentar `trial_score_cpcv_v1` del Sim Walk como CPCV/PBO completo del LAB
   optimize.
+- Presentar el replay de los modos A/B como `PAPER_CONFIRMED` o como autorización
+  de dinero real.

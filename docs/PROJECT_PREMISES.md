@@ -1,6 +1,6 @@
 # Premisas de proyecto — Bolsa V1
 
-> **AsOf:** 2026-08-22 · **AsOf (operativa §5):** 2026-10-03 · **AsOf (prioridades de producto §6):** 2026-10-08 · **AsOf (alcance monetario §7):** 2026-10-19 · **AsOf (§7.5 cartera AUTO + walker DÍA-D):** 2026-12-11  
+> **AsOf:** 2026-08-22 · **AsOf (operativa §5):** 2026-10-03 · **AsOf (prioridades de producto §6):** 2026-10-08 · **AsOf (alcance monetario §7):** 2026-10-19 · **AsOf (§7.5 cartera AUTO + walker DÍA-D):** 2026-12-11 · **AsOf (§7.6 cartera AUTO autónoma y DÍA-D integral):** 2026-12-15  
 > **Qué es:** reglas de producto y de ingeniería que aplican a **todo** el monorepo.  
 > **Para quién:** equipo, auditores externos, quien retome el código.  
 > No sustituye ADRs: las ADRs deciden arquitectura; estas premisas fijan _cómo se trabaja y se documenta_.
@@ -95,6 +95,7 @@ R-12 entregó Track A–C, R12-409, EXEC-B-CONC, R12-SCHED, R12-ACCOUNTS, R12-AU
 | **Prioridades de producto (operativa diaria · entrada/salida · estrategia/indicadores · DÍA-D)** | §6 de este archivo · [auditoría operativa diaria](./engineering/auditoria-operativa-auto-fase-2-2026-10-08.md)                                           |
 | **Análisis diario del valor en DECISIÓN (tendencia · indicadores Lab · entrada/salida)** | §6.4 de este archivo · [arquitectura](./engineering/analisis-diario-operativa-mercado-2026-11-10.md) |
 | **Alcance monetario: operativa SIEMPRE simulada (ninguna orden real a XTB ni a ningún broker)** | §7 de este archivo · [auditoría de aislamiento XTB](./engineering/auditoria-aislamiento-ejecucion-xtb-2026-10-14.md) · `apps/web/src/features/auto/auto-reality.ts` |
+| **Cartera AUTO completamente autónoma y evaluación histórica integral (Fase 0, diseño)** | §7.6 de este archivo · [ADR-057](./adr/057-cartera-auto-autonoma.md) · [diseño Fase 0](./engineering/diseno-cartera-auto-fase-0-2026-12-15.md) |
 | **Auditoría profundizada AUTO (H1 identidad de estrategia · blindaje SIM · DÍA-D · bucle diario)** | [auditoría profundizada AUTO](./engineering/auditoria-profundizada-auto-h1-sim-dia-d-2026-10-11.md)                                                     |
 | **Plan/ejecución `v2.88.107-beta` (H1 identidad EXACTA de la estrategia ejecutada = `presetKey`)** | [plan + pivote](./engineering/plan-v2-88-107-h1-identidad-estrategia-2026-10-11.md) · [evidencia](./engineering/evidence/v2.88.107/README.md) |
 | **Remediación `v2.88.108-beta` (H1: no se fabrica identidad en discovery + durabilidad real del sello en PG)** | [evidencia](./engineering/evidence/v2.88.108/README.md) |
@@ -383,6 +384,165 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
 | Simulador DÍA-D (Sim Walk) | Motor day-by-day point-in-time sobre política guardada; S1 Modo A (`run_mode_a`, libro virtual, fill D+1, `hindsight`); no escribe operativa | [ADR-056](./adr/056-dia-d-sim-walk.md) · `2.11.216` |
 | Walker | Calendario T0→D0,D1,… read-only; **no** escribe BD; **no** encola workers; hueco ≠ 0 | Monitor AUTO `mode=walk` · `/api/auto/dia-d-walk*` |
 | FeedbackMode | `off` / `advisory` / `governed`; el walker es **advisory** (medición), no escritor | ADR-054 · ADR-055 |
+
+### 7.6 Extensión 2026-12-15 — Cartera AUTO completamente autónoma y evaluación histórica integral (Fase 0 aprobada como diseño documental)
+
+> Diseño Fase 0 aprobado por el propietario el 2026-12-15 sobre la referencia
+> sellada `v2.88.247-beta`
+> (`04796120dc9148faea3963c9b0f295ce0d3a6d8b`). **No implementada**; no cambia
+> código, configuración, datos, ramas ni tags. La aprobación es documental y
+> **no** activa workers, no abre Fase 1 por sí sola y no autoriza dinero real,
+> órdenes XTB ni ejecución autónoma. **No** relaja §7.1–§7.5.
+> Detalle: [ADR-057](./adr/057-cartera-auto-autonoma.md) ·
+> [diseño Fase 0](./engineering/diseno-cartera-auto-fase-0-2026-12-15.md).
+
+1. **AUTO virtual gestiona el ciclo completo.** AUTO decide compras, ventas,
+   posiciones, caja y rebalanceo dentro del simulador y ejecuta contra el libro
+   virtual (`DINERO VIRTUAL`). Workers AUTO, Sim Walk y `PAPER_D_EXECUTE`
+   siguen **OFF por defecto**; kill-switch y barreras SIM se conservan. Nada de
+   esto autoriza dinero real ni XTB.
+2. **Capital de referencia explícito y magnitudes separadas.** Cada cartera
+   tiene `C_ref` (capital inicial virtual configurable, bloqueado al armar
+   política/run), `D_t` (capital desplegable), caja, exposición bruta, riesgo
+   comprometido y equity, que no son intercambiables. El riesgo por operación y
+   el presupuesto global de riesgo se calculan **siempre sobre `C_ref`**. La
+   reinversión es opt-in y híbrida: solo beneficios **realizados netos de
+   costes** pueden incrementar `D_t`, con histéresis y tope (aprobado: 25 % de
+   umbral, 5 pp de histéresis y 50 % de `C_ref` de incremento máximo). El umbral
+   es de **activación del desbloqueo del beneficio realizado acumulado**: al
+   cruzarlo se desbloquea todo `R_t` acumulado, no solo el exceso (con
+   `C_ref=100.000 €` y `R_t=26.000 €`, `D_t=126.000 €` si el equity lo permite).
+   `profitReinvestEnabled=false` por defecto conserva la política histórica de
+   capital fijo; los parámetros aprobados el 2026-12-15 no activan la
+   reinversión por sí solos ni autorizan dinero real. Si se pierde el umbral se
+   congela nueva exposición, sin forzar ventas.
+3. **Distribución y diversificación gestionadas en conjunto.** La cartera usa
+   posiciones objetivo (`targetPositions` es un objetivo, nunca obligación),
+   peso objetivo, peso máximo por valor, exposición máxima sectorial y control
+   de correlación positiva con ventana PIT, mínimo de observaciones y control de
+   concentración por grupos correlacionados formados por componentes conexas
+   transitivas (una conexión indirecta A-B-C integra A y C en el mismo grupo
+   aunque su correlación directa no alcance `0.60`; el tope agregado se aplica
+   al grupo completo y el veto par a par por `> 0.80` es un control separado).
+   Un asignador determinista versionado (`Asignador v1`) reparte el presupuesto
+   entre todas las oportunidades elegibles con orden canónico independiente del
+   orden de entrada (sustituye el consumo FIFO), puede comprar menos y
+   **mantener caja**, y no compra por rellenar huecos. Los scores de estrategias
+   distintas no se comparan ni se traducen en euros sin normalización PIT común:
+   la prioridad numérica solo ordena si todas las candidatas elegibles
+   comparten el mismo contrato de normalización pre-registrado y congelado
+   (`normalizationId`/`normalizationVersion`/`specHash`; la igualdad de rango no
+   basta), con clave `(-prioridad, strategyKey, strategyVersion, instrumentId,
+   signalId)`; si al menos una candidata carece de ese contrato, la prioridad se
+   excluye de todo el orden, también dentro de una misma estrategia, y se usa la
+   clave estable sin prioridad registrando `priority_not_normalized` y
+   `orderMode`. Duplicados y eliminaciones se resuelven por la misma clave
+   (gana la menor; cae la mayor). Un tamaño resultante inferior a la compra
+   mínima se veta; nunca se sube artificialmente para alcanzarla. Las ventas
+   previstas para la apertura de
+   D+1 no financian compras de esa apertura hasta que el fill de venta esté
+   confirmado y la caja esté disponible. La exposición efectiva incluye
+   reservas de compra vivas y el riesgo disponible descuenta el riesgo
+   reservado; las reducciones/eliminaciones por límites siguen la regla
+   determinista del diseño §7.2.7.
+4. **Ventas de protección y ventas discrecionales separadas, con gate común.**
+   Las salidas de protección/cierre obligatorio (stop, trailing, invalidación,
+   cierre forzado, kill/lifecycle) tienen prioridad absoluta, cierran la
+   posición completa y **nunca** quedan bloqueadas por `sellNotionalMin`,
+   `sellNotionalMax`, banda de rebalanceo o umbral de rotación. Las ventas
+   discrecionales/de rebalanceo sí están sujetas a rango económico, histéresis
+   y coste. Todas las ventas atraviesan un gate común de política (cierre de
+   G1); una salida obligatoria bloqueada se registra como incidente, no se
+   convierte silenciosamente en HOLD. La exención de protección exige
+   simultáneamente `category=mandatory_protection` y motivo allowlisted; si
+   categoría y motivo discrepan, se trata como discrecional y se registra
+   `sell_category_reason_conflict`.
+5. **Aprendizaje en tres circuitos separados y promoción gobernada.** Se
+   distinguen aprendizaje operativo, estratégico y de cartera; comparten
+   evidencias, pero no modifican simultáneamente las reglas que se están
+   evaluando ni los `LabThresholds` globales. El ciclo es registrar resultados
+   → construir candidatas en LAB → evaluar en DÍA-D PIT → comparar con la
+   activa → validar con muestras independientes → proponer promoción/rotación
+   gobernada → conservar versión y trazabilidad. `activationAllowed` permanece
+   falso. El nombre histórico de la señal se renombra conceptualmente a
+   `dia_d_oos_supported` (OOS/replay), que **no** es `PAPER_CONFIRMED`; la
+   rotación de mandatos debe ser durable y auditada.
+6. **DÍA-D integral de 4–5 años, continuo y sin lookahead.** El recorrido largo
+   usa un único `C_ref`, un único libro virtual y un único historial de
+   posiciones, caja, reservas, `R_t`/`D_t` y feedback; la división interna en
+   bloques es de ejecución/reanudación con checkpoint durable e idempotente y no
+   de simulaciones anuales independientes. El `inputHash` incluye política,
+   capital, modo, T0/T1, calendario y mercado, zona horaria, costes, seed,
+   versiones de código/esquema/dependencias y de modelos de indicadores, hashes
+   de barras históricas, manifiesto de acciones corporativas y versiones de
+   fuentes; el snapshot de datos se conserva inmutable por hash para que
+   correcciones retrospectivas del proveedor no alteren la reproducción original.
+   Debe reconstruir universo y sector point-in-time (`Universe(D)`,
+   `sector_at(D)`) sin usar el universo actual como si siempre hubiera existido;
+   el gate de Fase 3 exige identificadores estables, fechas verificables de
+   alta/baja, cambios de ticker/absorciones/deslistados, sector histórico,
+   splits/dividendos y procedencia/cobertura de fuentes; si faltan, declara
+   `universePitGap`/`sectorPitGap` y el resultado queda `parcial` o
+   `no_certificable`. El benchmark declara `benchmarkBasis` (retorno total con
+   dividendos o, si solo hay precios, `price_return` no comparable). Modo A =
+   `hindsight`; Modo B = `walk-forward` con pool top-K fijado en T0 y
+   `trial_score_cpcv_v1`, que **no** es LAB optimize completo (sin grid
+   search/PBO CSCV) y cuya limitación de cobertura (solo reselección entre
+   candidatas conocidas en T0) debe verse en UI e informe. Modo B solo puede
+   acreditar muestra OOS walk-forward si la reselección semanal PIT
+   pre-registrada usa datos `<= D`, queda congelada en el `inputHash` y solo
+   cambia de estrategia en límites de época planificada; si no, no aspira a
+   `robusta`/`pendiente_paper`.
+7. **Cada jornada reconstruible y explicable.** La UI debe mostrar con un único
+   cursor temporal: lo que sabía la APP al cierre de D, lo que decidió AUTO
+   (compras, ventas, vetos, capital, riesgo y justificación), lo que hizo el
+   mercado y lo que ocurrió en el libro (fills, posiciones, caja, costes,
+   P&L y comparación histórica). El journal incluye compras, ventas, vetos y
+   oportunidades descartadas; el simulador debe parsear y mostrar también
+   `exitReasonCodes`, `fills`, `approvedSells` y las claves correctas de
+   comparación.
+8. **Comparación con capas separadas.** Se comparan por separado simulación,
+   mercado real, libro histórico AUTO y evidencia PAPER. El Walker DÍA-D
+   (ADR-055) sigue siendo observacional/read-only; el Sim Walk (ADR-056) es el
+   motor que ejecuta día a día y no escribe operativa real.
+9. **Qué significa «estrategia o cartera ganadora».** Solo se declara con
+   evidencia independiente suficiente, consistencia entre épocas/muestras y
+   comparación con alternativas; no basta un retorno positivo en cuatro años.
+   La cartera tiene veredicto propio (robusta, en observación, no validada,
+   refutada, pendiente de PAPER), distinto del veredicto de cada estrategia. Los
+   criterios numéricos del veredicto de cartera (rentabilidad neta frente a
+   benchmark de retorno total, drawdown porcentual pico-a-valle, expectancy,
+   profit factor, operaciones cerradas computables, épocas cerradas no
+   solapadas, consistencia entre periodos/regímenes, OOS y precedencia cerrada
+   de degradación/refutación) están aprobados en el diseño §10.4 (§14,
+   2026-12-15), junto con sus definiciones operativas: la independencia
+   estadística es una propiedad de diseño verificable más un control
+   conservador de dependencia residual multi-retardo (`rho_neto`/`rho_exceso`
+   en lags `1..K`, `VIF`, `n_eff >= 12`), no una inferencia automática por
+   contar operaciones o épocas; la unidad primaria de inferencia es la época
+   cerrada no solapada pre-anclada (como máximo una observación agregada por
+   época), con bootstrap circular por bloques sobre las `M` posiciones
+   planificadas y huecos `sin_muestra` preservados; `>= 30` operaciones
+   cerradas computables son mínimo de actividad, no réplicas independientes; el
+   denominador del 60 % de consistencia son las épocas cerradas planificadas
+   (las `sin_muestra` cuentan como no consistentes); drawdown porcentual
+   pico-a-valle y precedencia de `refutada` sobre `en_observacion`. La regla de
+   decisión exige percentil 5 del IC bootstrap `> 0` en retorno neto y exceso
+   por época, ventana OOS de al menos 12 épocas válidas con `n_eff >= 12` y la
+   misma cota, y confirmación PAPER de 12 épocas semanales cerradas y válidas
+   en PAPER forward real. La aprobación no habilita por sí sola la promoción
+   gobernada ni autoriza dinero real.
+10. **Tres hechos distintos.** Que AUTO proponga una operación, que la
+    simulación la ejecute y que una estrategia demuestre resultados son hechos
+    separados. Ningún resultado de replay autoriza dinero real ni equivale a
+    confirmación PAPER; AUTO virtual, PAPER, DÍA-D, OOS y cualquier integración
+    XTB se mantienen separados.
+11. **Alcance y fases.** Este apartado fija el diseño de Fase 0, aprobado como
+    documento el 2026-12-15; la implementación (política completa y asignador,
+    gestión autónoma, DÍA-D histórico, UI/informe y aprendizaje gobernado) solo
+    se abre tras decisión expresa posterior y en fases cerradas. La aprobación
+    documental no activa workers ni autoriza dinero real. La versión
+    `v2.88.247-beta` permanece sellada.
 
 ---
 
