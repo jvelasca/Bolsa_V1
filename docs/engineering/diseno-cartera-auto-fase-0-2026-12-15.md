@@ -240,7 +240,7 @@ Fase 1.
 | `PortfolioPlan` | `targetPortfolio`, `buyOrders`, `sellOrders`, `vetoes`, `cashAfter`, `riskAfter`, `allocationTrace`, `orderMode` (`normalized`/`priority_not_normalized`), `policyVersion`, `inputHash` | Salida determinista del asignador y del rebalanceo; base de reservas y journal. |
 | `RebalanceDecision` | `positionId`, acción (`keep`/`add`/`reduce`/`rotate`/`do_nothing`), `currentWeight`, `targetWeight`, `notional`, `estimatedCost`, `expectedEdgeBps`, `hurdleBps`, `category`, `reasonCodes` | Explica cada ajuste de cartera y por qué se ejecuta o se descarta. |
 | `SellIntent` | `positionId`, `category` (`mandatory_protection`/`discretionary_rebalance`), `reasonCode`, `signalKind`, `quantity`, `priceRef`, `exemptFromEconomicLimits` | Entrada única al gate común de ventas; la categoría desconocida no se exime. |
-| `PortfolioVerdict` | `verdict` (`robusta`/`en_observacion`/`no_validada`/`refutada`/`pendiente_paper`), muestras, épocas, evidencia independiente, diagnóstico de dependencia multi-retardo (`rho_neto[1..K]`, `rho_exceso[1..K]`, `vif_neto`, `vif_exceso`, `lag_max`, `n`, `n_eff`), parámetros del bootstrap por bloques de época (`blockSize`, `resamples`, `seed`), motivos y `activationAllowed=false` | Veredicto de cartera separado del veredicto por estrategia; no autoriza promoción ni dinero real. |
+| `PortfolioVerdict` | `verdict` (`robusta`/`en_observacion`/`no_validada`/`refutada`/`pendiente_paper`), muestras, épocas, evidencia independiente, diagnóstico de dependencia multi-retardo (`rho_neto[1..K]`, `rho_exceso[1..K]`, `vif_neto`, `vif_exceso`, `lag_max`, `n`, `n_eff`), parámetros del bootstrap por bloques de época (`blockSize`, `resamples`, `seed`, `lagMax`, `intervalLow`, `intervalHigh`, `percentileMethod`, `epochGridSize`) y conteo de épocas válidas y `sin_muestra`, motivos y `activationAllowed=false` | Veredicto de cartera separado del veredicto por estrategia; no autoriza promoción ni dinero real. |
 
 ## 6. Flujo diario de decisión
 
@@ -620,6 +620,23 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
   cerrada dentro del intervalo y dispone de serie diaria completa de equity neta
   y benchmark; si carece de muestra se clasifica `sin_muestra`. Se exigen al
   menos 12 épocas válidas y `n_eff >= 12`.
+- **Cuadrícula temporal y huecos `sin_muestra`:** las épocas cerradas
+  planificadas forman una cuadrícula cronológica `E = (e_1, ..., e_M)` cerrada,
+  no solapada y pre-anclada, con cada posición marcada como `valida` o
+  `sin_muestra` (`n` válidas, `M >= n`); `M` es el mismo denominador total de
+  la consistencia del 60 %. La cuadrícula no se comprime ni se eliminan huecos
+  internos: los lags `k` de autocorrelación se cuentan en posiciones de la
+  cuadrícula, los bloques del bootstrap se forman sobre las `M` posiciones
+  planificadas y las posiciones `sin_muestra` conservan su lugar sin aportar
+  observación ni imputarse como retorno cero. En la consistencia remuestreada,
+  una posición `sin_muestra` sigue contando en el denominador como no
+  consistente. El empalme circular último→primero es solo la convención del
+  bootstrap circular y no infiere contigüidad temporal observada; la
+  autocorrelación no usa empalme circular. Se aplica fail-closed (`no_validada`)
+  si `K < 1`, si algún lag no tiene al menos 2 pares válidos, si alguna varianza
+  por pares es cero o si algún `rho`, `VIF` o estadístico bootstrap requerido
+  resulta indefinido o no finito (incluido un remuestreo sin épocas válidas
+  suficientes).
 - **Independencia de diseño (fail-closed):** para que el run pueda acreditar
   muestra independiente deben cumplirse todas las condiciones y quedar
   registradas en el artefacto del run:
@@ -640,7 +657,22 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
 - **Control de dependencia residual multi-retardo:** con `n` épocas válidas se
   fija antes del run `K = min(n - 2, floor(n / 2))` y se calculan las
   autocorrelaciones `rho_neto[k]` y `rho_exceso[k]` para `k = 1..K` de las
-  series de retornos netos por época y de excesos por época. Se calculan los
+  series de retornos netos por época y de excesos por época. Para
+  `s ∈ {neto, exceso}`, `k = 1..K` y
+  `P_k = { t ∈ {1..M-k} : e_t válida y e_{t+k} válida }`:
+
+```text
+xbarA(s,k) = mean(x[s,t]   for t in P_k)
+xbarB(s,k) = mean(x[s,t+k] for t in P_k)
+
+rho_s[k] = sum_{t in P_k}(x[s,t] - xbarA)(x[s,t+k] - xbarB)
+           / sqrt( sum_{t in P_k}(x[s,t] - xbarA)^2
+                   * sum_{t in P_k}(x[s,t+k] - xbarB)^2 )
+```
+
+  El denominador es el producto de las sumas de cuadrados centradas por pares
+  (no el denominador común `sum_{t∈V}(x_t - xbar)^2`); sin huecos la fórmula
+  queda completamente determinada y `|rho_s[k]| <= 1`. Se calculan los
   factores de inflación de varianza con ponderación de Bartlett/Newey-West:
   `VIF_s = max(1, 1 + 2 * sum_{k=1..K}(1 - k/(K+1)) * rho_s[k])` para
   `s ∈ {neto, exceso}`, y
@@ -656,16 +688,35 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
 - **Bootstrap por bloques de época (reproducible):** la unidad de remuestreo
   son las `n` épocas válidas ordenadas cronológicamente, y cada remuestreo
   aplica los mismos índices a todas las métricas (retorno neto, exceso,
-  expectancy y demás estadísticos inferidos). Se usa bootstrap circular por
-  bloques con tamaño `b = max(2, ceil(n^(1/3)))` dependiente solo de `n`:
-  cada bloque toma un índice de inicio uniforme en `0..n-1` y una secuencia
-  `(inicio + j) mod n` para `j = 0..b-1`; se concatenan bloques hasta alcanzar
-  longitud `n` y se trunca el último bloque. Se fijan `B = 2000` remuestreos,
-  semilla determinista `20260101` y generador `random.Random(20260101)` con
-  orden de extracción fijo; los intervalos son percentiles 5 y 95 de la
-  distribución bootstrap. El artefacto registra `blockSize`, `resamples`,
-  `seed`, `lagMax` y los parámetros del intervalo. Toda regla de confianza de
-  §10.4 debe usar este intervalo y nunca un bootstrap iid de operaciones.
+  expectancy y demás estadísticos inferidos), con las posiciones `sin_muestra`
+  marcadas como ausentes; nunca se calculan estadísticos con remuestreos
+  distintos. Se usa bootstrap circular por bloques sobre las `M` posiciones
+  planificadas, con tamaño `b = max(2, ceil(n^(1/3)))` dependiente solo de `n`
+  y `m = ceil(M / b)` bloques por remuestreo: cada bloque toma un inicio
+  uniforme en `0..M-1` y la secuencia `(inicio + h) mod M` para `h = 0..b-1`;
+  se concatenan bloques hasta alcanzar longitud `M` y se trunca el último
+  bloque. Se fijan `B = 2000` remuestreos, semilla determinista `20260101` y
+  un único generador `random.Random(20260101)`: para cada remuestreo
+  `r = 0..B-1` en orden ascendente y cada bloque `j = 0..m-1` en orden se extrae
+  secuencialmente `inicio = rng.randrange(M)`, se genera la secuencia de
+  índices, se concatenan y se truncan a las primeras `M` posiciones, sin
+  tiradas extra ni cambio de orden; el vector de índices `I_r` se aplica
+  idéntico a todas las métricas. Los intervalos son percentiles 5 y 95 de la
+  distribución bootstrap por interpolación lineal tipo 7 sobre los `B` valores
+  ordenados `y_(1) <= ... <= y_(B)`:
+
+```text
+h_p = 1 + (B - 1) * p
+q_p = y_(floor(h_p)) + (h_p - floor(h_p)) * (y_(floor(h_p)+1) - y_(floor(h_p)))
+```
+
+  Para `B = 2000`, `h_0.05 = 100.95` y `h_0.95 = 1900.05`; se conservan
+  duplicados, sin suavizado ni winsorización. El artefacto registra `blockSize`,
+  `resamples`, `seed`, `lagMax`, `intervalLow`, `intervalHigh`,
+  `percentileMethod = "linear_type7"`, método de extracción RNG
+  (`random.Random.randrange`), tamaño de cuadrícula `M` (`epochGridSize`) y
+  conteo de épocas válidas y `sin_muestra`. Toda regla de confianza de §10.4
+  debe usar este intervalo y nunca un bootstrap iid de operaciones.
 - **Consistencia del 60 %:** la unidad de cómputo es la época cerrada
   planificada, con peso igualitario de 1 por época, sin ponderar por días ni
   por operaciones. Una época es consistente cuando su retorno neto es `>= 0` y
@@ -685,7 +736,8 @@ primera regla que aplica:
    incompleta; se incumple cualquier condición de independencia de diseño; hay
    menos de 30 operaciones cerradas computables; hay menos de 12 épocas válidas;
    o el control de dependencia residual multi-retardo da `n_eff < 12`, `K < 1`,
-   autocorrelación indefinida o varianza cero.
+   autocorrelación indefinida (incluido lag sin pares suficientes), varianza
+   cero o estadístico bootstrap indefinido.
 2. `refutada` si la muestra es válida y concurre `(retorno neto < 0 y MDD >
    0,20)` o `expectancy neta <= 0` en al menos el 60 % de las **épocas válidas
    con operaciones** (las épocas `sin_muestra` no aportan evidencia adversa a
@@ -871,7 +923,7 @@ El artefacto diario de Sim Walk ya emite las claves necesarias:
 | Mercado | Resultados por régimen y sector |
 | Decisiones | Compras, ventas, vetos y oportunidades descartadas |
 | Calidad | Gaps de datos, fills, costes y trazabilidad |
-| Robustez | Independencia de diseño acreditada, diagnóstico de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `vif_neto`, `vif_exceso`, `lag_max`, `n`, `n_eff`) e intervalos de confianza por bootstrap circular de bloques de época con parámetros registrados |
+| Robustez | Independencia de diseño acreditada, diagnóstico de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `vif_neto`, `vif_exceso`, `lag_max`, `n`, `n_eff`) e intervalos de confianza por bootstrap circular de bloques de época con `blockSize`, `resamples`, `seed`, `lagMax`, `intervalLow`, `intervalHigh`, `percentileMethod` (`linear_type7`) y `epochGridSize` registrados, preservando huecos `sin_muestra` de la cuadrícula planificada |
 | Cobertura | Modo A/B, `benchmarkBasis` (`total_return`/`price_return`), snapshot de datos y limitación estructural del Modo B (pool top-K fijado en T0, solo candidatas conocidas en T0) |
 
 El informe debe separar el veredicto de cartera del veredicto por estrategia y
@@ -1006,11 +1058,15 @@ que el propietario las confirme):
 
 **Estado de la revisión documental de O-2 y O-4:** O-2 queda resuelto en la
 revisión documental. O-4 queda sustancialmente corregido e incorpora en §10.4
-la precisión metodológica pendiente: control de autocorrelación multi-retardo
-con ponderación de Bartlett/Newey-West y especificación reproducible del
-bootstrap circular por bloques de época. Ninguna de estas precisiones aprueba
-los umbrales de §10.4 ni abre Fase 1: Fase 0 sigue pendiente de aprobación
-expresa de las propuestas de esta sección y Fase 1 permanece bloqueada.
+el contrato de implementación estadística: control de autocorrelación
+multi-retardo con ponderación de Bartlett/Newey-West y estimador exacto de
+`rho_s[k]` por pares válidos, especificación reproducible completa del bootstrap
+circular por bloques de época (extracción RNG secuencial con
+`random.Random.randrange(M)`, percentiles lineales tipo 7 y parámetros
+registrados) y cuadrícula temporal de épocas planificadas que preserva los
+huecos `sin_muestra` con fail-closed. Ninguna de estas precisiones aprueba los
+umbrales de §10.4 ni abre Fase 1: Fase 0 sigue pendiente de aprobación expresa
+de las propuestas de esta sección y Fase 1 permanece bloqueada.
 
 Fase 0 **no queda aprobada** hasta resolver expresamente las propuestas
 pendientes de esta sección; no se abre la implementación de Fase 1.
