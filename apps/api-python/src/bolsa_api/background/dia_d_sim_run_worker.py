@@ -22,6 +22,7 @@ from bolsa_application.dia_d_sim_lab_pool import (
     DEFAULT_LAB_POOL_TOP_K,
     LAB_POOL_SOURCE_CLIENT,
     LAB_POOL_SOURCE_RESEARCH_TRIALS,
+    SimLabPoolBuildResult,
     build_sim_lab_pool_from_research_trials,
     clamp_lab_pool_top_k,
     lab_candidates_to_payload,
@@ -213,7 +214,7 @@ async def _fetch_research_trials_candidates(
     symbols: list[str],
     as_of: str,
     top_k: int,
-):
+) -> SimLabPoolBuildResult:
     """Candidatos PIT research_trials as-of ``as_of`` (datos ≤ D, sin lookahead)."""
     if not symbols or not as_of:
         return build_sim_lab_pool_from_research_trials(

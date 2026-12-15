@@ -272,7 +272,7 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     expect(state.lastPost).not.toHaveProperty("barsBySymbol");
 
     await expect(sim.getByTestId("value-dia-d-sim-sequence")).toContainText(
-      "DÍA-D 2024-01-02 → 2024-01-02 → HOY",
+      "DÍA-D 2026-09-29 → 2024-01-02 → HOY",
     );
     await expect(sim.getByTestId("value-dia-d-sim-day-counter")).toHaveText(
       "día 1/3",
@@ -280,7 +280,7 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
 
     await sim.getByTestId("value-dia-d-sim-next").click();
     await expect(sim.getByTestId("value-dia-d-sim-sequence")).toContainText(
-      "2024-01-02 → 2024-01-03 → HOY",
+      "2026-09-29 → 2024-01-03 → HOY",
     );
     await expect(sim.getByTestId("value-dia-d-sim-positions")).toContainText(
       "AAPL: 10 @ 120.00",
@@ -317,6 +317,9 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     const sim = page.getByTestId("value-dia-d-simulator");
     await expect(sim).toBeVisible();
     await expect(sim).toHaveAttribute("data-symbol", "AAPL");
+    await expect(
+      sim.getByTestId("value-dia-d-sim-default-date-note"),
+    ).toContainText("30 días");
     await sim.getByTestId("value-dia-d-sim-launch").click();
     await expect.poll(() => state.lastPost?.valueSymbol ?? null).toBe("AAPL");
     expect(state.lastPost?.universe).toEqual(["AAPL"]);

@@ -174,6 +174,9 @@ describe("OperationsPanel · P&L (P2-01)", () => {
     fireEvent.click(await screen.findByTestId("ops-value-sim-AAPL"));
     const sim = await screen.findByTestId("value-dia-d-simulator");
     expect(sim.getAttribute("data-symbol")).toBe("AAPL");
+    expect(
+      screen.getByTestId("value-dia-d-sim-default-date-note").textContent,
+    ).toContain("30 días");
 
     fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
     await waitFor(() => expect(createDiaDSimRun).toHaveBeenCalledTimes(1));
