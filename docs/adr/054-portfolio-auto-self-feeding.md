@@ -244,23 +244,32 @@ autolift); P2/N6/N7. Consumidor LAB de `pending_relab` cerrado en `2.11.206`
   exige aprobación expresa.
 - **Asignador y caja:** el asignador conjunto determinista versionado sustituye
   FIFO, con orden canónico independiente del orden de entrada, sin comparar
-  scores de estrategias distintas sin normalización PIT común: si no existe esa
-  escala compartida, la prioridad numérica se excluye del orden global y se usa
-  la clave estable sin prioridad con `priority_not_normalized`; incluye prueba
-  de plan idéntico ante distinto orden y de escalas incompatibles `0..1` frente
-  a `0..100`. Las ventas previstas para D+1 no financian compras de esa
-  apertura hasta fill confirmado y caja disponible.
+  scores de estrategias distintas sin normalización PIT común: la prioridad
+  numérica solo ordena si todas las candidatas elegibles comparten el mismo
+  contrato de normalización pre-registrado
+  (`normalizationId`/`normalizationVersion`/`specHash`; no basta igual rango)
+  con clave `(-prioridad, strategyKey, strategyVersion,
+  instrumentId, signalId)`; si alguna candidata carece de ese contrato, la
+  prioridad se excluye de todo el orden, también dentro de una misma estrategia,
+  y se usa la clave estable sin prioridad con `priority_not_normalized`;
+  incluye prueba de plan idéntico ante distinto orden, de escalas incompatibles
+  `0..1` frente a `0..100`, de igual rango con distinto `specHash` y de una
+  candidata sin normalización que deshabilita la prioridad global. Las ventas
+  previstas para D+1 no financian compras de esa apertura hasta fill confirmado
+  y caja disponible.
 - **Correlación:** límite de correlación positiva (`0.80` propuesto, 60 sesiones
   PIT, mínimo 40 retornos coincidentes, veto `correlation_unmeasured`) más control
   de concentración por grupos correlacionados formados por componentes conexas
   transitivas (una conexión indirecta A-B-C integra A y C en el mismo grupo
   aunque su par directo no alcance `0.60`); pendiente de aprobación.
 - **Veredicto de cartera:** criterios numéricos y definiciones operativas
-  propuestos en el diseño §10.4 (operaciones cerradas independientes, épocas
-  cerradas no solapadas, consistencia del 60 %, drawdown porcentual
-  pico-a-valle y precedencia del veredicto), separados de §10.3 (estados
-  semánticos); sin aprobación de ese contrato no se habilita promoción
-  gobernada.
+  propuestos en el diseño §10.4 (operaciones cerradas computables como mínimo
+  de actividad, épocas cerradas no solapadas pre-ancladas como unidad primaria
+  de inferencia, independencia como propiedad de diseño verificable más control
+  de dependencia residual `rho+`/`n_eff >= 12` con bootstrap por bloques de
+  época, consistencia del 60 %, drawdown porcentual pico-a-valle y precedencia
+  del veredicto), separados de §10.3 (estados semánticos); sin aprobación de
+  ese contrato no se habilita promoción gobernada.
 - **Rotación de mandatos:** los callers de producción usan
   `InMemoryMandateMutator`; la persistencia durable queda pendiente en el
   circuito de aprendizaje gobernado de ADR-057.

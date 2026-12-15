@@ -236,11 +236,11 @@ Fase 1.
 | --- | --- | --- |
 | `PortfolioPolicyV2` | `version`, `referenceCapital`, parámetros de reinversión, riesgo, distribución, correlación, compras, ventas, rebalanceo y feedback | Política congelada por versión; su hash entra en el run DÍA-D. |
 | `PortfolioSnapshot` | `asOf`, `C_ref`, `D_t`, `R_t`, `cash`, `gross`, `equity`, `riskCommitted`, posiciones, exposición por sector, reservas, cupos y `feedbackState` | Fotografía de entrada de cada día; inmutable para la decisión. |
-| `Opportunity` | `instrumentId`, `strategyKey`/`strategyVersion`, `signal`, `score`/prioridad, `priceRef`, `stop`, `target`, `sectorPit`, `correlationRef`, `estimatedCost`, `expiresAt`/vigencia y `reasonCodes` | Candidata evaluada, con datos PIT y motivo de elegibilidad/descarte. |
-| `PortfolioPlan` | `targetPortfolio`, `buyOrders`, `sellOrders`, `vetoes`, `cashAfter`, `riskAfter`, `allocationTrace`, `policyVersion`, `inputHash` | Salida determinista del asignador y del rebalanceo; base de reservas y journal. |
+| `Opportunity` | `instrumentId`, `strategyKey`/`strategyVersion`, `signal`, `score`/prioridad, `normalizationId`/`normalizationVersion`/`normalizationSpecHash` (contrato pre-registrado que produjo la prioridad, o ausente), `priceRef`, `stop`, `target`, `sectorPit`, `correlationRef`, `estimatedCost`, `expiresAt`/vigencia y `reasonCodes` | Candidata evaluada, con datos PIT y motivo de elegibilidad/descarte. |
+| `PortfolioPlan` | `targetPortfolio`, `buyOrders`, `sellOrders`, `vetoes`, `cashAfter`, `riskAfter`, `allocationTrace`, `orderMode` (`normalized`/`priority_not_normalized`), `policyVersion`, `inputHash` | Salida determinista del asignador y del rebalanceo; base de reservas y journal. |
 | `RebalanceDecision` | `positionId`, acción (`keep`/`add`/`reduce`/`rotate`/`do_nothing`), `currentWeight`, `targetWeight`, `notional`, `estimatedCost`, `expectedEdgeBps`, `hurdleBps`, `category`, `reasonCodes` | Explica cada ajuste de cartera y por qué se ejecuta o se descarta. |
 | `SellIntent` | `positionId`, `category` (`mandatory_protection`/`discretionary_rebalance`), `reasonCode`, `signalKind`, `quantity`, `priceRef`, `exemptFromEconomicLimits` | Entrada única al gate común de ventas; la categoría desconocida no se exime. |
-| `PortfolioVerdict` | `verdict` (`robusta`/`en_observacion`/`no_validada`/`refutada`/`pendiente_paper`), muestras, épocas, evidencia independiente, motivos y `activationAllowed=false` | Veredicto de cartera separado del veredicto por estrategia; no autoriza promoción ni dinero real. |
+| `PortfolioVerdict` | `verdict` (`robusta`/`en_observacion`/`no_validada`/`refutada`/`pendiente_paper`), muestras, épocas, evidencia independiente, diagnóstico de dependencia (`rho1_neto`, `rho1_exceso`, `rho+`, `n`, `n_eff`), motivos y `activationAllowed=false` | Veredicto de cartera separado del veredicto por estrategia; no autoriza promoción ni dinero real. |
 
 ## 6. Flujo diario de decisión
 
@@ -303,39 +303,59 @@ independientemente del orden en que lleguen las oportunidades.
    congelada por feedback y coste estimado disponible. Una candidata con stop
    ausente o distancia no positiva se veta; no se estima un stop para poder
    comprar. Todo descarte se registra con su motivo.
-3. **Consolidación, orden canónico y normalización de prioridad.** Existen dos
-   claves canónicas explícitas y excluyentes:
-   - **Con normalización PIT común:** solo cuando todas las candidatas que se
-     comparan tienen una normalización PIT pre-registrada a la **misma escala
-     fija y misma dirección** (mayor = mejor). La clave canónica es
-     `(prioridad descendente, strategyKey ascendente, strategyVersion
-     ascendente, instrumentId ascendente, signalId ascendente)`.
-   - **Sin normalización PIT común:** se **excluye por completo** la prioridad
-     numérica del orden global y la clave canónica es `(strategyKey ascendente,
-     strategyVersion ascendente, instrumentId ascendente, signalId
-     ascendente)`. Se registra `priority_not_normalized`.
+3. **Consolidación, orden canónico y normalización de prioridad.** La regla se
+   evalúa una sola vez sobre **todo el conjunto elegible** y es global y
+   excluyente; no existen órdenes parciales ni mezclas de prioridad y
+   no-prioridad:
 
-   La prioridad numérica solo puede usarse dentro de una misma
-   `strategyKey`/`strategyVersion` si todas las candidatas comparadas comparten
-   la escala PIT pre-registrada; fuera de ese alcance, o si falta la escala
-   común, no se compara. Los scores de estrategias distintas **nunca se comparan
-   directamente** ni se convierten en euros.
+   **Contrato de normalización comparable.** Una prioridad numérica es
+   comparable entre candidatas solo si todas comparten el **mismo contrato
+   pre-registrado y congelado** en la política y en el `inputHash` del run:
+   `normalizationId`, `normalizationVersion` y `normalizationSpecHash`
+   calculado sobre la especificación completa (método PIT de normalización,
+   población y ventana de referencia, escala fija y dirección
+   `higher_is_better`). La coincidencia de rango numérico (`0..1`, `0..100`) o
+   de nombre no basta: dos especificaciones distintas, aunque usen el mismo
+   rango, tienen `specHash` distinto y no son comparables.
 
-   Si hay varias señales para el mismo instrumento, se conserva una sola
-   candidata y se registran las duplicadas como descartadas: con normalización
-   PIT común gana la de **mayor prioridad** y, en empate, la de **menor clave
-   estable**; sin normalización PIT común gana directamente la de **menor clave
-   estable** y nunca el score bruto. Los empates se resuelven siempre por la
-   clave canónica; nunca por orden de llegada, identificador aleatorio ni
-   `now()`.
+   - **Modo normalizado (`orderMode=normalized`):** solo si **todas** las
+     candidatas elegibles tienen el mismo `normalizationId`/`specHash`
+     registrado. La clave canónica única es
+     `(-prioridad, strategyKey ascendente, strategyVersion ascendente,
+     instrumentId ascendente, signalId ascendente)`; mayor prioridad va primero
+     (`-prioridad`), el resto desempata en orden ascendente.
+   - **Modo no normalizado (`orderMode=priority_not_normalized`):** si al menos
+     una candidata elegible carece de contrato de normalización común, la
+     prioridad numérica queda **excluida de todo el orden**, también dentro de
+     una misma `strategyKey`/`strategyVersion`, y la clave canónica única es
+     `(strategyKey ascendente, strategyVersion ascendente, instrumentId
+     ascendente, signalId ascendente)`. Se registra `priority_not_normalized`
+     en el plan y en `allocationTrace`. No se admite comparar prioridades dentro
+     de una misma estrategia mientras el conjunto esté en este modo.
+
+   Los scores de estrategias distintas **nunca se comparan como score bruto ni
+   se convierten en euros**. En modo normalizado la prioridad normalizada solo
+   ordena y desempata; en modo no normalizado no participa en ninguna decisión
+   de orden, corte o selección.
+
+   **Dirección y desempates:** la clave se ordena de menor a mayor (menor clave
+   = mejor situada). Si hay varias señales para el mismo instrumento, se
+   conserva una sola candidata y se registran las duplicadas como descartadas:
+   gana la de **menor clave canónica** (con normalización común, mayor prioridad
+   y, en empate, la clave estable ascendente; sin normalización común, la menor
+   clave estable y nunca el score bruto). En las eliminaciones o recortes por
+   restricciones de cartera (§7.2.7) cae primero la candidata de **mayor clave**
+   (peor situada). Los empates se resuelven siempre por la clave canónica;
+   nunca por orden de llegada, identificador aleatorio ni `now()`.
 4. **Peso económico y normalización de scores.** El notional objetivo de cada
    candidata es `targetWeightPct * D_t` (con el tope
    `min(maxSingleNamePct, 100 / targetPositions)`), no un score bruto. Los
    scores de estrategias distintas **no se comparan ni se convierten en euros**.
-   La prioridad solo sirve para ordenar desempates y eliminaciones cuando existe
-   normalización PIT común (rango fijo y dirección declarados por
-   estrategia/versión); si no existe, se aplica la clave canónica sin prioridad
-   y se registra `priority_not_normalized`.
+   La prioridad solo sirve para ordenar desempates y eliminaciones en modo
+   normalizado; en modo no normalizado se aplica la clave canónica sin
+   prioridad y se registra `priority_not_normalized`. `allocationTrace` registra
+   el `orderMode`, el `normalizationId`/`specHash` comunes aplicados o
+   `priority_not_normalized` cuando faltan.
 5. **Capacidad por candidata.** Calcular el mayor notional permitido como
    mínimo de:
 
@@ -370,10 +390,10 @@ independientemente del orden en que lleguen las oportunidades.
 7. **Restricciones de cartera.** Tras cada eliminación o recorte se recalcula
    exposición por valor, sector, grupo correlacionado, riesgo total y reserva
    de caja. Si el conjunto incumple un límite, se elimina o reduce la candidata
-   peor situada según la clave canónica vigente (último elemento de la clave
-   con la que se ordenó: por prioridad normalizada o, si no la hay, por la clave
-   estable sin prioridad) y se repite. El resultado debe poder reproducirse paso
-   a paso en `allocationTrace`.
+   peor situada (la de **mayor** valoración de la clave canónica vigente:
+   `-prioridad` en modo normalizado o clave estable en modo no normalizado) y
+   se repite. El resultado debe poder reproducirse paso a paso en
+   `allocationTrace`.
 8. **Resultado válido aunque haya caja.** Si ninguna candidata supera los
    filtros, el plan de compras es vacío y se conserva caja. No se completa el
    número de posiciones por obligación ni por alcanzar `targetPositions`.
@@ -390,9 +410,16 @@ por la clave canónica; compras bloqueadas cuando la única liquidez proviene de
 ventas de D+1 aún no confirmadas; **escalas incompatibles**: una estrategia con
 puntuaciones `0..1` y otra con `0..100` sin normalización PIT común deben
 producir el mismo plan bajo permutaciones de entrada y no pueden cambiar su
-orden ni la selección de duplicados al variar los valores numéricos; y **escala
-común**: con la misma escala PIT pre-registrada se verifica prioridad
-descendente y desempate por el resto de la clave estable ascendente.
+orden ni la selección de duplicados al variar los valores numéricos; **mismo
+rango, distinto contrato**: dos candidatas con igual escala `0..1` pero
+`normalizationSpecHash` distinto no habilitan la prioridad y operan en modo
+`priority_not_normalized`; **una candidata sin normalización deshabilita la
+prioridad global**: si una sola candidata carece de contrato común, todo el
+conjunto, incluida una misma estrategia, ordena sin prioridad; y **contrato
+común**: con el mismo `normalizationId`/`specHash` pre-registrado se verifica
+prioridad descendente (`-prioridad`), desempate ascendente por
+`strategyKey`/`strategyVersion`/`instrumentId`/`signalId` y que los duplicados
+del mismo instrumento eligen la de menor clave canónica.
 
 ### 7.3 Ejemplos numéricos de aceptación
 
@@ -555,28 +582,69 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
 | Rentabilidad neta y benchmark | Retorno neto total frente a benchmark de retorno total con dividendos, neto de costes | Retorno neto positivo y `excessVsBenchmark` positivo en el horizonte completo |
 | Drawdown máximo | Drawdown porcentual pico-a-valle de la curva diaria de equity neta, con `C_ref` como primer pico | `MDD <= 0,20` (`20 %`) propuesto |
 | Expectancy y profit factor | Sobre operaciones cerradas netas de costes | Expectancy `> 0` y profit factor `>= 1.25` propuesto |
-| Número mínimo de operaciones | Operaciones cerradas independientes | `>= 30` propuesto |
-| Épocas independientes | Épocas cerradas y no solapadas con muestra suficiente | `>= 12` épocas válidas propuestas, reutilizando la semántica de `strategy_verification` |
+| Número mínimo de operaciones | Operaciones cerradas computables (mínimo de actividad y cobertura, no unidad de inferencia) | `>= 30` propuesto |
+| Épocas independientes | Épocas cerradas y no solapadas pre-ancladas, con independencia de diseño acreditada y control de dependencia residual | `>= 12` épocas válidas y `n_eff >= 12` propuestos, reutilizando la semántica de `strategy_verification` |
 | Consistencia entre periodos y regímenes | Proporción de épocas cerradas planificadas con resultado no negativo y exceso positivo | Al menos `60 %` propuesto; desglose obligatorio por régimen y sector |
 | Muestra fuera de muestra | Ventana OOS/DÍA-D separada de cualquier ajuste o selección | Evidencia OOS independiente suficiente y declarada; si no hay OOS, no es `robusta` |
-| Precedencia y degradación | Reglas deterministas de paso de estado | Ver «Precedencia del veredicto»: `no_validada` si falta muestra; `refutada` prevalece sobre `en_observacion`; `pendiente_paper` si el replay es favorable pero falta confirmación longitudinal PAPER |
+| Precedencia y degradación | Reglas deterministas de paso de estado | Ver «Precedencia del veredicto»: `no_validada` si falta muestra o independencia; `refutada` prevalece sobre `en_observacion`; `pendiente_paper` si el replay es favorable pero falta confirmación longitudinal PAPER |
 
 **Definiciones operativas (fijadas antes de medir):**
 
-- **Operación cerrada independiente:** ciclo completo de una posición desde su
+- **Independencia estadística: propiedad de diseño, no recuento.** La no
+  superposición temporal de épocas y el hecho de que las posiciones sean
+  distintas **no demuestran independencia estadística**. La independencia es
+  una propiedad verificable del diseño del run (punto siguiente) más un control
+  conservador de dependencia residual (autocorrelación y tamaño efectivo de
+  muestra); nunca se infiere automáticamente por contar operaciones o épocas.
+- **Unidad primaria de inferencia — época:** la unidad es la **época cerrada no
+  solapada pre-anclada**; aporta como máximo **una** observación agregada
+  (retorno neto de la época, exceso frente al benchmark y expectancy de sus
+  operaciones). Las operaciones o posiciones dentro de una época **no
+  multiplican la muestra**: son medidas de actividad y cobertura, no réplicas
+  independientes. La inferencia y los intervalos de confianza se calculan con
+  **bootstrap de bloques a nivel de época completa** (remuestreando épocas, no
+  operaciones), nunca con bootstrap iid de operaciones.
+- **Operación cerrada computable:** ciclo completo de una posición desde su
   primera entrada hasta su salida final. Las salidas parciales se consolidan en
   una sola operación y se contabilizan en la fecha de su cierre final; una
   nueva entrada después de quedar plano constituye otra operación. Solo cuentan
-  operaciones cerradas y netas de costes. Posiciones distintas cuentan cada una;
-  la dependencia de mercado se controla mediante las épocas y los grupos de
-  correlación, no fusionando posiciones en una misma operación.
-- **Épocas independientes:** intervalos `(day, toDay]` cerrados y no solapados,
-  con ancla y cadencia fijadas antes de ejecutar el run, conforme a
+  operaciones cerradas y netas de costes. Se exigen `>= 30` operaciones
+  cerradas computables como mínimo de actividad y cobertura; no son 30 réplicas
+  independientes y no sustituyen el mínimo de épocas ni el control de
+  dependencia.
+- **Época independiente:** intervalo `(day, toDay]` cerrado y no solapado, con
+  ancla y cadencia fijadas antes de ejecutar el run, conforme a
   `strategy_verification_cadence.py`. Se excluyen ventanas móviles y épocas
   abiertas. Una época es **válida** solo si contiene al menos una operación
   cerrada dentro del intervalo y dispone de serie diaria completa de equity neta
   y benchmark; si carece de muestra se clasifica `sin_muestra`. Se exigen al
-  menos 12 épocas válidas.
+  menos 12 épocas válidas y `n_eff >= 12`.
+- **Independencia de diseño (fail-closed):** para que el run pueda acreditar
+  muestra independiente deben cumplirse todas las condiciones y quedar
+  registradas en el artefacto del run:
+  1. las épocas son `(D_k, D_{k+1}]` cerradas, sin solape de días ni ventanas
+     móviles, con ancla y cadencia pre-registradas;
+  2. política, versiones de estrategia, umbrales, pool de candidatas,
+     universo/sector PIT, costes y benchmark están congelados y pre-registrados
+     en el `inputHash` antes de evaluar, sin cambios durante la ventana;
+  3. ningún dato de la ventana de evaluación se ha usado para ajustar,
+     seleccionar o normalizar (incluida la normalización de prioridad de §7.2);
+  4. cada época aporta como máximo una observación; las operaciones internas no
+     se cuentan como réplicas;
+  5. no hay cambio de versión de estrategia, política o datos dentro de una
+     época, ni mezcla de versiones no declarada.
+  Si se incumple alguna, el run **no acredita muestra independiente** y no puede
+  ser `robusta` ni `pendiente_paper`; se motiva `no_validada` con reason code de
+  independencia o versión.
+- **Control de dependencia residual:** con `n` épocas válidas se calcula la
+  autocorrelación lag-1 de los retornos netos por época y de los excesos por
+  época; se toma `rho+ = max(0, rho1_neto, rho1_exceso)` y
+  `n_eff = min(n, floor(n * (1 - rho+) / (1 + rho+)))`. Se exige
+  `n_eff >= 12` para muestra independiente suficiente; si no, `no_validada`.
+  El diagnóstico (`rho1_neto`, `rho1_exceso`, `rho+`, `n`, `n_eff`) se reporta
+  en el artefacto y la inferencia usa bootstrap de bloques de época. Varianza
+  cero o autocorrelación indefinida se tratan fail-closed como dependencia no
+  medida (`no_validada`).
 - **Consistencia del 60 %:** la unidad de cómputo es la época cerrada
   planificada, con peso igualitario de 1 por época, sin ponderar por días ni
   por operaciones. Una época es consistente cuando su retorno neto es `>= 0` y
@@ -592,16 +660,19 @@ Deben fijarse antes de medir y evaluarse sobre el run completo, no por bloques.
 **Precedencia del veredicto:** se evalúa en este orden exacto y se detiene en la
 primera regla que aplica:
 
-1. `no_validada` si faltan datos, la ventana OOS declarada está ausente o
-   incompleta, hay menos de 30 operaciones cerradas independientes o menos de 12
-   épocas válidas.
+1. `no_validada` si faltan datos; la ventana OOS declarada está ausente o
+   incompleta; se incumple cualquier condición de independencia de diseño; hay
+   menos de 30 operaciones cerradas computables; hay menos de 12 épocas válidas;
+   o el control de dependencia residual da `n_eff < 12` (incluida la
+   autocorrelación indefinida o varianza cero).
 2. `refutada` si la muestra es válida y concurre `(retorno neto < 0 y MDD >
-   0,20)` o `expectancy neta <= 0` en al menos el 60 % de las épocas cerradas
-   planificadas. `refutada` prevalece siempre sobre `en_observacion`.
+   0,20)` o `expectancy neta <= 0` en al menos el 60 % de las **épocas válidas
+   con operaciones** (las épocas `sin_muestra` no aportan evidencia adversa a
+   este denominador). `refutada` prevalece siempre sobre `en_observacion`.
 3. `robusta` si se cumplen todos los criterios de retorno neto, benchmark,
-   drawdown, expectancy, profit factor, número de operaciones, épocas,
-   consistencia y OOS del cuadro anterior, y existe confirmación operativa
-   longitudinal PAPER.
+   drawdown, expectancy, profit factor, número de operaciones, épocas
+   (`n >= 12`, `n_eff >= 12`), independencia de diseño, consistencia y OOS del
+   cuadro anterior, y existe confirmación operativa longitudinal PAPER.
 4. `pendiente_paper` si se cumple la parte de replay/OOS de `robusta` pero falta
    confirmación operativa longitudinal PAPER.
 5. `en_observacion` en el resto de casos con muestra válida y sin refutación.
@@ -779,7 +850,7 @@ El artefacto diario de Sim Walk ya emite las claves necesarias:
 | Mercado | Resultados por régimen y sector |
 | Decisiones | Compras, ventas, vetos y oportunidades descartadas |
 | Calidad | Gaps de datos, fills, costes y trazabilidad |
-| Robustez | Muestras independientes e intervalos de confianza |
+| Robustez | Independencia de diseño acreditada, diagnóstico de dependencia residual (`rho+`, `n`, `n_eff`) e intervalos de confianza por bootstrap de bloques de época |
 | Cobertura | Modo A/B, `benchmarkBasis` (`total_return`/`price_return`), snapshot de datos y limitación estructural del Modo B (pool top-K fijado en T0, solo candidatas conocidas en T0) |
 
 El informe debe separar el veredicto de cartera del veredicto por estrategia y
@@ -803,11 +874,18 @@ Sin implementar aún, cada fase deberá demostrar:
   `sellNotionalMax` y los de rebalanceo.
 - Asignador conjunto determinista (`Asignador v1`) sustituye FIFO; no
   order-dependence; puede comprar menos y conservar caja; mínimo de compra
-  nunca se alcanza subiendo; clave canónica con prioridad descendente solo si
-  existe normalización PIT común (misma escala fija y dirección) y, si no,
-  clave estable sin prioridad con `priority_not_normalized`; duplicados del
-  mismo instrumento resueltos por la misma regla; caja de ventas pendientes de
-  D+1 no gastable hasta fill confirmado.
+  nunca se alcanza subiendo; regla de orden global y excluyente evaluada sobre
+  todo el conjunto elegible: prioridad solo si todas las candidatas comparten
+  el mismo contrato de normalización pre-registrado (`normalizationId`,
+  `normalizationVersion`, `specHash`; la coincidencia de rango no basta) con
+  clave `(-prioridad, strategyKey, strategyVersion, instrumentId, signalId)` y,
+  en cuanto una candidata carezca de esa normalización común, prioridad
+  excluida de todo el orden (también dentro de una misma estrategia) con clave
+  `(strategyKey, strategyVersion, instrumentId, signalId)` y
+  `priority_not_normalized`; duplicados y eliminaciones resueltos por la misma
+  clave (gana la menor; cae la mayor); `orderMode` registrado en el plan y en
+  `allocationTrace`; caja de ventas pendientes de D+1 no gastable hasta fill
+  confirmado.
 - Correlación y concentración aplicadas según el contrato de §5.1 (solo
   positiva, ventana y mínimo de observaciones, `correlation_unmeasured` y tope
   por grupo correlacionado).
@@ -815,8 +893,10 @@ Sin implementar aún, cada fase deberá demostrar:
   con precedencia; G1 deja de ser deuda latente.
 - Pruebas de tabla para los ejemplos de §7.3, la prueba de idéntico plan ante
   distinto orden de entrada, el caso de escalas incompatibles `0..1` frente a
-  `0..100` sin normalización PIT común y el de escala común con prioridad
-  descendente, y las pruebas de concurrencia, idempotencia y fail-closed.
+  `0..100` sin normalización PIT común, el de igual rango con distinto
+  `specHash`, el de una candidata sin normalización que deshabilita la
+  prioridad global y el de contrato común con prioridad descendente y desempate
+  ascendente, y las pruebas de concurrencia, idempotencia y fail-closed.
 
 ### Fase 2 — Gestión autónoma de posiciones
 
@@ -858,6 +938,12 @@ Sin implementar aún, cada fase deberá demostrar:
   confundido con `PAPER_CONFIRMED`.
 - Rotación durable, champion/challenger, verificación con muestras
   independientes y promoción propuesta con `activationAllowed=false`.
+- Veredicto de cartera que aplica el contrato de §10.4: operaciones cerradas
+  computables como mínimo de actividad (no réplicas), épocas cerradas
+  no solapadas pre-ancladas como unidad primaria de inferencia, condiciones de
+  independencia de diseño verificables en el artefacto, control de dependencia
+  residual con `rho+`/`n_eff >= 12` y bootstrap por bloques de época; sin ellos
+  el run no puede ser `robusta` ni `pendiente_paper`.
 - PAPER como comprobación forward independiente; nunca dinero real.
 
 ## 14. Decisiones para aprobación del propietario
@@ -880,7 +966,7 @@ que el propietario las confirme):
 | Número de posiciones objetivo | `targetPositions=6` (con `maxOpenPositions` existente como techo), como objetivo no obligatorio | Propuesto; aprobar/ajustar |
 | Política de correlación | `maxPairwiseCorrelation=0.80`, 60 sesiones PIT, mínimo 40 retornos coincidentes, solo correlación positiva; grupos por componentes conexas transitivas con pares `>= 0.60` (una conexión indirecta A-B-C incluye A y C en el mismo grupo) y tope `maxCorrelationClusterExposurePct=40 %` de `D_t`; sin dato ⇒ veto `correlation_unmeasured` | Propuesto; aprobar/ajustar |
 | Banda y umbral de rebalanceo/rotación | `rebalanceBandPct=5 pp`; `rotationMinEdgeBps=20 bps`; `maxRotationsPerDay=2` | Propuesto; aprobar/ajustar |
-| Criterios de veredicto de cartera y promoción gobernada | Criterios numéricos propuestos en §10.4 (no en §10.3, que solo define estados semánticos), con definiciones operativas de operación independiente, épocas, consistencia, drawdown porcentual pico-a-valle y precedencia cerrada del veredicto; pendientes de aprobación antes de habilitar promoción gobernada | Propuesto; aprobar/ajustar |
+| Criterios de veredicto de cartera y promoción gobernada | Criterios numéricos propuestos en §10.4 (no en §10.3, que solo define estados semánticos), con definiciones operativas: independencia como propiedad de diseño verificable más control de dependencia residual (`rho+`, `n_eff >= 12`), época cerrada no solapada pre-anclada como unidad primaria de inferencia con bootstrap por bloques de época, `>= 30` operaciones cerradas computables como mínimo de actividad (no réplicas independientes), consistencia del 60 % sobre épocas cerradas planificadas, drawdown porcentual pico-a-valle y precedencia cerrada del veredicto; pendientes de aprobación antes de habilitar promoción gobernada | Propuesto; aprobar/ajustar |
 
 **Contratos de aceptación por fase (dejados como gates explícitos):**
 

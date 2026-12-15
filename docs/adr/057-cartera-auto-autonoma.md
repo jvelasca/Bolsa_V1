@@ -196,15 +196,17 @@ por una:
    económico depende solo de `targetWeightPct`, `D_t` y topes de política; los
    scores de estrategias distintas no se comparan entre sí ni se traducen
    directamente en euros. La prioridad numérica solo ordena desempates y
-   eliminaciones cuando todas las candidatas comparadas comparten una misma
-   normalización PIT pre-registrada (misma escala fija y dirección, mayor =
-   mejor); si no existe esa normalización PIT común, la prioridad se excluye por
-   completo del orden global y se usa la clave estable sin prioridad del diseño
-   §7.2, registrando `priority_not_normalized`. La aritmética es exacta en
-   céntimos. Las candidatas que caen por debajo de `buyNotionalMin` se eliminan
-   (no se reescalan al alza) y su presupuesto se redistribuye iterativamente
-   hasta estabilidad. Si no hay oportunidades suficientes, **se compra menos y
-   se mantiene caja**.
+   eliminaciones si **todas** las candidatas elegibles comparten el mismo
+   contrato de normalización PIT pre-registrado y congelado (`normalizationId`,
+   `normalizationVersion` y `specHash`; la coincidencia de rango o nombre no
+   basta), con escala fija y dirección `higher_is_better`. Si al menos una
+   candidata carece de esa normalización común, la prioridad se excluye de
+   **todo** el orden, también dentro de una misma estrategia, y se usa la clave
+   estable sin prioridad del diseño §7.2, registrando `priority_not_normalized`
+   y `orderMode`. La aritmética es exacta en céntimos. Las candidatas que caen
+   por debajo de `buyNotionalMin` se eliminan (no se reescalan al alza) y su
+   presupuesto se redistribuye iterativamente hasta estabilidad. Si no hay
+   oportunidades suficientes, **se compra menos y se mantiene caja**.
 5. Verifica el resultado conjunto: concentración por valor/sector, correlación
    de la cartera resultante (pares y grupos correlacionados), riesgo total y
    reserva de caja. Si una compra empeora el conjunto, se elimina o reduce la
@@ -221,19 +223,27 @@ autorizan compras hasta que exista fill de venta confirmado y el efectivo esté
 realmente disponible. Una compra que dependa de caja aún no liquidada se veta
 con reason code explícito.
 
-**Orden canónico y determinismo:** el asignador consolida candidatas por
-instrumento y las ordena con una de dos claves canónicas excluyentes: con
-normalización PIT común, `(prioridad descendente, strategyKey ascendente,
-strategyVersion ascendente, instrumentId ascendente, signalId ascendente)`;
-sin normalización PIT común, `(strategyKey ascendente, strategyVersion
-ascendente, instrumentId ascendente, signalId ascendente)`, sin prioridad
-numérica y registrando `priority_not_normalized`. Los duplicados del mismo
-instrumento se resuelven por la misma regla (prioridad mayor con escala común;
-si no, menor clave estable, nunca score bruto). Debe existir una prueba de
-aceptación que verifique que el mismo conjunto de oportunidades recibido en
-distinto orden produce un plan idéntico, incluido el caso de estrategias con
-escalas incompatibles `0..1` y `0..100`. El contrato completo del algoritmo está
-en el diseño §7.2.
+**Orden canónico y determinismo:** el asignador decide el modo de orden una
+sola vez sobre todo el conjunto elegible, antes de consolidar duplicados:
+- **Modo normalizado (`orderMode=normalized`):** solo si todas las candidatas
+  comparten el mismo contrato de normalización pre-registrado
+  (`normalizationId`/`normalizationVersion`/`specHash`). Clave única
+  `(-prioridad, strategyKey ascendente, strategyVersion ascendente,
+  instrumentId ascendente, signalId ascendente)`.
+- **Modo no normalizado (`orderMode=priority_not_normalized`):** si al menos una
+  candidata carece de contrato común, la prioridad numérica sale de **todo** el
+  orden (también dentro de una misma estrategia) y la clave única es
+  `(strategyKey ascendente, strategyVersion ascendente, instrumentId
+  ascendente, signalId ascendente)`.
+
+La clave se ordena de menor a mayor: gana la menor; en duplicados del mismo
+instrumento se conserva la de menor clave (nunca el score bruto) y en
+eliminaciones/recortes por restricciones cae la de mayor clave. Debe existir
+una prueba de aceptación que verifique que el mismo conjunto de oportunidades
+recibido en distinto orden produce un plan idéntico, incluidos los casos de
+estrategias con escalas incompatibles `0..1` y `0..100`, de igual rango con
+distinto `specHash` y de una sola candidata sin normalización que deshabilita la
+prioridad global. El contrato completo del algoritmo está en el diseño §7.2.
 
 El asignador debe ser una función determinista y reutilizable por el worker
 AUTO y por Sim Walk: misma política congelada, mismas entradas y mismo hash
@@ -340,14 +350,21 @@ veredicto de cartera propio, adicional y no intercambiable con
 Los criterios numéricos y umbrales exactos se detallan como **propuesta** en el
 diseño §10.4 (rentabilidad neta frente a benchmark de retorno total, drawdown
 porcentual pico-a-valle, expectancy, profit factor, operaciones cerradas
-independientes, épocas cerradas no solapadas, consistencia entre periodos y
+computables, épocas cerradas no solapadas, consistencia entre periodos y
 regímenes, muestra fuera de muestra y precedencia cerrada de
-degradación/refutación). El contrato operativo define allí qué es una operación
-independiente, cómo se delimitan y muestrean las épocas, cómo se calcula la
-consistencia del 60 % y por qué `refutada` prevalece sobre `en_observacion`.
-Quedan pendientes de aprobación y **no se habilita promoción gobernada mientras
-ese contrato no esté aprobado**. En todo caso, ningún veredicto de replay
-autoriza dinero real ni equivale a confirmación PAPER.
+degradación/refutación). El contrato operativo define allí que la independencia
+estadística es una propiedad de diseño verificable más un control conservador de
+dependencia residual, no una inferencia automática por contar operaciones o
+épocas: la unidad primaria de inferencia es la época cerrada no solapada
+pre-anclada (como máximo una observación agregada por época; bootstrap por
+bloques de época), se exigen `>= 30` operaciones cerradas computables como
+mínimo de actividad y `>= 12` épocas válidas con `n_eff >= 12`, y las épocas
+`sin_muestra` entran en el denominador del 60 % de consistencia como no
+consistentes. `refutada` prevalece sobre `en_observacion` y toda causa de
+muestra o independencia insuficiente se evalúa antes como `no_validada`. Quedan
+pendientes de aprobación y **no se habilita promoción gobernada mientras ese
+contrato no esté aprobado**. En todo caso, ningún veredicto de replay autoriza
+dinero real ni equivale a confirmación PAPER.
 
 ### 8. Determinismo y encaje con DÍA-D
 

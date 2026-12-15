@@ -426,11 +426,17 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    orden de entrada (sustituye el consumo FIFO), puede comprar menos y
    **mantener caja**, y no compra por rellenar huecos. Los scores de estrategias
    distintas no se comparan ni se traducen en euros sin normalización PIT común:
-   la prioridad numérica solo ordena si todas las candidatas comparadas comparten
-   la misma escala fija y dirección; si no, se excluye del orden global y se usa
-   la clave estable sin prioridad registrando `priority_not_normalized`. Un
-   tamaño resultante inferior a la compra mínima se veta; nunca se sube
-   artificialmente para alcanzarla. Las ventas previstas para la apertura de
+   la prioridad numérica solo ordena si todas las candidatas elegibles
+   comparten el mismo contrato de normalización pre-registrado y congelado
+   (`normalizationId`/`normalizationVersion`/`specHash`; la igualdad de rango no
+   basta), con clave `(-prioridad, strategyKey, strategyVersion, instrumentId,
+   signalId)`; si al menos una candidata carece de ese contrato, la prioridad se
+   excluye de todo el orden, también dentro de una misma estrategia, y se usa la
+   clave estable sin prioridad registrando `priority_not_normalized` y
+   `orderMode`. Duplicados y eliminaciones se resuelven por la misma clave
+   (gana la menor; cae la mayor). Un tamaño resultante inferior a la compra
+   mínima se veta; nunca se sube artificialmente para alcanzarla. Las ventas
+   previstas para la apertura de
    D+1 no financian compras de esa apertura hasta que el fill de venta esté
    confirmado y la caja esté disponible.
 4. **Ventas de protección y ventas discrecionales separadas, con gate común.**
@@ -493,12 +499,19 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
    refutada, pendiente de PAPER), distinto del veredicto de cada estrategia. Los
    criterios numéricos del veredicto de cartera (rentabilidad neta frente a
    benchmark de retorno total, drawdown porcentual pico-a-valle, expectancy,
-   profit factor, operaciones cerradas independientes, épocas cerradas no
+   profit factor, operaciones cerradas computables, épocas cerradas no
    solapadas, consistencia entre periodos/regímenes, OOS y precedencia cerrada
    de degradación/refutación) se detallan como propuesta en el diseño §10.4,
-   junto con sus definiciones operativas (operación independiente, muestra
-   mínima por época, denominador del 60 %, drawdown porcentual y precedencia de
-   `refutada` sobre `en_observacion`), y quedan pendientes de aprobación; no se
+   junto con sus definiciones operativas: la independencia estadística es una
+   propiedad de diseño verificable más un control conservador de dependencia
+   residual (`rho+`, `n_eff >= 12`), no una inferencia automática por contar
+   operaciones o épocas; la unidad primaria de inferencia es la época cerrada no
+   solapada pre-anclada (como máximo una observación agregada por época,
+   bootstrap por bloques de época); `>= 30` operaciones cerradas computables son
+   mínimo de actividad, no réplicas independientes; el denominador del 60 % de
+   consistencia son las épocas cerradas planificadas (las `sin_muestra` cuentan
+   como no consistentes); drawdown porcentual pico-a-valle y precedencia de
+   `refutada` sobre `en_observacion`; quedan pendientes de aprobación y no se
    habilita promoción gobernada sin ese contrato.
 10. **Tres hechos distintos.** Que AUTO proponga una operación, que la
     simulación la ejecute y que una estrategia demuestre resultados son hechos
