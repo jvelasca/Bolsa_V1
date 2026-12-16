@@ -184,14 +184,18 @@ def compute_ohlcv_liquidity_context(
     currency: str | None = None,
     window: int = LIQUIDITY_ADV_WINDOW_SESSIONS,
     min_samples: int = MIN_LIQUIDITY_ADV_SESSIONS,
+    calendar_manifest: Any | None = None,
 ) -> dict[str, Any] | None:
     """ADV notional PIT desde OHLCV: media de ``close * volume`` de sesiones ``<= as_of``.
 
-    Deduplica por sesión (última barra del día gana), ordena y toma las últimas
-    ``window`` sesiones válidas con ``close``/``volume`` finitos y positivos.
-    Fail-closed: sin al menos ``min_samples`` sesiones válidas devuelve ``None``;
-    si se aporta ``currency`` inválida también devuelve ``None``.
+    A-03: frontera unificada con ``validate_ohlcv_bars``. Duplicados exactos o de
+    sesión, barras futuras, corruptas o no finitas, e incoherencias OHLC se rechazan
+    con motivo estable y el contexto devuelve ``None`` (fail-closed); nunca se oculta
+    un duplicado con "última gana". Sin al menos ``min_samples`` sesiones válidas
+    (o con divisa inválida) también devuelve ``None``.
     """
+    from bolsa_market.ohlcv_integrity import validate_ohlcv_bars  # noqa: PLC0415
+
     cut = str(as_of or "").strip()[:10]
     if not cut:
         return None
@@ -204,26 +208,18 @@ def compute_ohlcv_liquidity_context(
         normalized_currency = normalize_currency_code(currency)
         if normalized_currency is None:
             return None
+    report = validate_ohlcv_bars(
+        bars,
+        instrument_id="liquidity",
+        timeframe="1d",
+        as_of=cut_date,
+        calendar_manifest=calendar_manifest,
+    )
+    if not report.ok:
+        return None
     by_day: dict[str, float] = {}
-    for bar in bars:
-        day_text = _bar_day(bar)
-        try:
-            day_value = date.fromisoformat(day_text)
-        except ValueError:
-            continue
-        if day_value > cut_date:
-            continue
-        if isinstance(bar, Mapping):
-            close_raw = bar.get("close")
-            volume_raw = bar.get("volume")
-        else:
-            close_raw = getattr(bar, "close", None)
-            volume_raw = getattr(bar, "volume", None)
-        close = _finite_positive(close_raw)
-        volume = _finite_positive(volume_raw)
-        if close is None or volume is None:
-            continue
-        by_day[day_text] = close * volume
+    for row in report.accepted_rows():
+        by_day[row.session.isoformat()] = row.close * row.volume
     if len(by_day) < max(1, int(min_samples)):
         return None
     selected_days = sorted(by_day.keys())[-max(1, int(window)) :]
@@ -642,6 +638,9 @@ def artifact_to_result_dict(
         ),
         "notes": list(artifact.notes),
     }
+    calendar_descriptor = getattr(inputs, "calendar_descriptor", None)
+    if calendar_descriptor is not None:
+        out["inputs"]["calendar"] = dict(calendar_descriptor)
     feedback_actions = getattr(artifact, "feedback_actions", None)
     if feedback_actions is not None:
         out["feedbackActions"] = [dict(row) for row in feedback_actions]

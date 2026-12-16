@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
-from bolsa_market.market_calendar import expected_last_daily_bar
+from bolsa_market.market_calendar import MarketCalendarManifest, expected_last_daily_bar
 
 ListFreshnessStatus = Literal["current", "stale", "empty", "error"]
 
@@ -16,9 +17,13 @@ def resolve_list_freshness(
     last_sync_status: str | None,
     exchange: str,
     country: str,
+    manifest: MarketCalendarManifest | None = None,
+    as_of: datetime | None = None,
 ) -> tuple[ListFreshnessStatus, str]:
     """Devuelve (estado, fecha esperada ISO YYYY-MM-DD)."""
-    expected = expected_last_daily_bar(exchange=exchange, country=country).isoformat()
+    expected = expected_last_daily_bar(
+        exchange=exchange, country=country, as_of=as_of, manifest=manifest
+    ).isoformat()
     if bar_count <= 0 or not last_bar_date:
         return "empty", expected
     last = last_bar_date[:10]

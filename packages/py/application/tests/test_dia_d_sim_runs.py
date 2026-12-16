@@ -676,15 +676,18 @@ def test_compute_ohlcv_liquidity_is_strictly_pit() -> None:
             "volume": 1_000_000.0,
         }
     )
-    ctx = compute_ohlcv_liquidity_context(bars, as_of="2026-01-25")
+    clean_bars = bars[:-1]
+    ctx = compute_ohlcv_liquidity_context(clean_bars, as_of="2026-01-25")
     assert ctx is not None
     assert ctx["liquidityAsOf"] == "2026-01-25"
     assert ctx["liquiditySessions"] == 20
     assert ctx["liquidityNotional"] == pytest.approx(1_000.0)
-    assert compute_ohlcv_liquidity_context(bars, as_of="2026-01-18") is None
+    # A-03: una barra futura presente en la ventana se rechaza fail-closed.
+    assert compute_ohlcv_liquidity_context(bars, as_of="2026-01-25") is None
+    assert compute_ohlcv_liquidity_context(clean_bars, as_of="2026-01-18") is None
 
 
-def test_compute_ohlcv_liquidity_dedupes_sessions_and_validates_currency() -> None:
+def test_compute_ohlcv_liquidity_rejects_duplicates_and_corrupt_rows() -> None:
     days = [f"2026-01-{i:02d}" for i in range(1, 21)]
     bars = [
         {
@@ -697,8 +700,18 @@ def test_compute_ohlcv_liquidity_dedupes_sessions_and_validates_currency() -> No
         }
         for day in days
     ]
-    # Duplicados del mismo día: gana la última barra y no inflan las sesiones.
-    bars.insert(
+    clean = compute_ohlcv_liquidity_context(bars, as_of="2026-01-20", currency="eur")
+    assert clean is not None
+    assert clean["liquidityCurrency"] == "EUR"
+    assert clean["liquiditySessions"] == 20
+    assert clean["liquidityNotional"] == pytest.approx(1_000.0)
+    assert (
+        compute_ohlcv_liquidity_context(bars, as_of="2026-01-20", currency="EURO")
+        is None
+    )
+    # Duplicado de sesión (mismo día, distinto timestamp): ya no "última gana".
+    duplicate_session = list(bars)
+    duplicate_session.insert(
         3,
         {
             "timestamp": f"{days[0]}T12:00:00Z",
@@ -709,30 +722,29 @@ def test_compute_ohlcv_liquidity_dedupes_sessions_and_validates_currency() -> No
             "volume": 300.0,
         },
     )
-    # Valores no positivos/NaN se excluyen sin romper la ventana.
+    assert (
+        compute_ohlcv_liquidity_context(duplicate_session, as_of="2026-01-20")
+        is None
+    )
+    # Duplicado exacto.
+    duplicate_exact = [*bars, dict(bars[-1])]
+    assert (
+        compute_ohlcv_liquidity_context(duplicate_exact, as_of="2026-01-20") is None
+    )
+    # Valores no positivos/NaN: corrupción fail-closed, no exclusión silenciosa.
     for bad_close, bad_volume in ((0.0, 100.0), (-5.0, 100.0), (float("nan"), 100.0)):
-        bars.insert(
-            0,
+        corrupt = [
+            *bars,
             {
-                "timestamp": "2025-12-30T00:00:00Z",
+                "timestamp": "2026-01-19T00:00:00Z",
                 "open": 10.0,
                 "high": 10.0,
                 "low": 10.0,
                 "close": bad_close,
                 "volume": bad_volume,
             },
-        )
-    ctx = compute_ohlcv_liquidity_context(
-        bars, as_of="2026-01-20", currency="eur"
-    )
-    assert ctx is not None
-    assert ctx["liquidityCurrency"] == "EUR"
-    assert ctx["liquiditySessions"] == 20
-    assert ctx["liquidityNotional"] == pytest.approx((19 * 1_000.0 + 6_000.0) / 20.0)
-    assert (
-        compute_ohlcv_liquidity_context(bars, as_of="2026-01-20", currency="EURO")
-        is None
-    )
+        ]
+        assert compute_ohlcv_liquidity_context(corrupt, as_of="2026-01-20") is None
 
 
 def test_binding_context_requires_currency_and_rejects_mismatch() -> None:

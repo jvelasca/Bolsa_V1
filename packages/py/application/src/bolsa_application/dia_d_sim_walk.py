@@ -158,6 +158,8 @@ class SimRunInputs:
     seed: int = 0
     code_version: str = SCHEMA_VERSION
     max_trading_days: int = DEFAULT_MAX_TRADING_DAYS
+    # A-07: descriptor versionado/digest del calendario usado (None = legacy).
+    calendar_descriptor: Mapping[str, Any] | None = None
 
     def honesty_label(self) -> HonestyLabel:
         return honesty_label_for(self.mode)
@@ -421,6 +423,8 @@ def input_hash(
             "spreadBps": float(REFERENCE_COSTS.spread_bps),
         },
     }
+    if inputs.calendar_descriptor is not None:
+        payload["calendar"] = inputs.calendar_descriptor
     if extra:
         payload["extra"] = dict(extra)
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
@@ -506,8 +510,19 @@ def _collect_trading_days(
     t0: str,
     t1: str,
     universe: Sequence[str],
+    calendar_manifest: Any | None = None,
 ) -> tuple[str, ...]:
-    """Unión ordenada de días bursátiles en ``[t0, t1]`` (sin tope)."""
+    """Días bursátiles en ``[t0, t1]``.
+
+    Sin manifiesto conserva la unión histórica de barras presentes. Con manifiesto
+    (A-07) el calendario es la autoridad: solo sesiones válidas dentro de cobertura,
+    festivos excluidos y fechas fuera de rango fallan cerradas.
+    """
+    if calendar_manifest is not None:
+        start = date.fromisoformat(str(t0).strip()[:10])
+        end = date.fromisoformat(str(t1).strip()[:10])
+        sessions = calendar_manifest.trading_days(start, end)
+        return tuple(day.isoformat() for day in sessions)
     days: set[str] = set()
     for symbol in universe:
         for bar in bars_by_symbol.get(symbol, ()) or ():
@@ -524,10 +539,20 @@ def trading_calendar(
     t1: str,
     universe: Sequence[str],
     max_trading_days: int,
+    calendar_manifest: Any | None = None,
 ) -> tuple[str, ...]:
-    """Unión ordenada de días bursátiles en ``[t0, t1]`` acotada a ``max_trading_days``."""
+    """Días bursátiles en ``[t0, t1]`` acotados a ``max_trading_days``.
+
+    Con ``calendar_manifest`` (A-07) usa las sesiones válidas del manifiesto, no la
+    unión de barras (una sesión sin barra no se convierte en un día inventado con
+    precios sintéticos; simplemente permanece ausente y el motor falla cerrado).
+    """
     ordered = _collect_trading_days(
-        bars_by_symbol, t0=t0, t1=t1, universe=universe
+        bars_by_symbol,
+        t0=t0,
+        t1=t1,
+        universe=universe,
+        calendar_manifest=calendar_manifest,
     )
     if len(ordered) > int(max_trading_days):
         return ordered[: int(max_trading_days)]
@@ -705,6 +730,7 @@ def run_mode_a(
     sector_by_symbol: Mapping[str, str] | None = None,
     should_abort: Callable[[], bool] | None = None,
     on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
+    calendar_manifest: Any | None = None,
 ) -> SimRunArtifact:
     """Bucle headless Modo A: decide en close(D), fill en open(D+1), libro virtual.
 
@@ -744,6 +770,7 @@ def run_mode_a(
         hash_extra=None,
         honesty_notes=None,
         closed_loop_feedback=False,
+        calendar_manifest=calendar_manifest,
     )
 
 
@@ -771,6 +798,7 @@ def run_mode_b(
     lab_score_initial_cash: float | None = None,
     lab_pool_source: str | None = None,
     lab_pool_top_k: int | None = None,
+    calendar_manifest: Any | None = None,
 ) -> SimRunArtifact:
     """Bucle headless Modo B (S5.1/S5.2): LAB PIT semanal + feedback cerrado.
 
@@ -963,6 +991,7 @@ def run_mode_b(
         honesty_notes=honesty_notes,
         closed_loop_feedback=bool(closed_loop_feedback),
         score_failures=score_failure_rows,
+        calendar_manifest=calendar_manifest,
     )
     total_sf = int(score_failure_counters.get("total", 0))
     truncated_sf = int(score_failure_counters.get("truncated", 0))
@@ -1000,6 +1029,7 @@ def _run_sim_walk_loop(
     honesty_notes: tuple[str, ...] | None,
     closed_loop_feedback: bool = False,
     score_failures: Sequence[Mapping[str, Any]] | list[Mapping[str, Any]] | None = None,
+    calendar_manifest: Any | None = None,
 ) -> SimRunArtifact:
 
     from bolsa_analytics.cognitive.position_state import (  # noqa: PLC0415
@@ -1038,10 +1068,18 @@ def _run_sim_walk_loop(
     if regime_override == "":
         regime_override = None
 
+    calendar_descriptor: Mapping[str, Any] | None = inputs.calendar_descriptor
+    effective_hash_extra: dict[str, Any] = dict(hash_extra or {})
+    if calendar_manifest is not None:
+        from bolsa_market.market_calendar import calendar_input_descriptor  # noqa: PLC0415
+
+        calendar_descriptor = calendar_input_descriptor([calendar_manifest])
+        effective_hash_extra["calendar"] = calendar_descriptor
     normalized = replace(
         inputs,
         universe=normalize_universe(inputs.universe),
         code_version=inputs.code_version or resolve_code_version(),
+        calendar_descriptor=calendar_descriptor,
     )
     policy = policy_from_dict(account_id, dict(normalized.policy))
     caps_on = period_caps_active(policy)
@@ -1057,6 +1095,7 @@ def _run_sim_walk_loop(
         t0=normalized.t0,
         t1=normalized.t1,
         universe=normalized.universe,
+        calendar_manifest=calendar_manifest,
     )
     requested_days = len(full_calendar)
     truncated = requested_days > int(normalized.max_trading_days)
@@ -1433,7 +1472,7 @@ def _run_sim_walk_loop(
                 }
             )
 
-    digest = input_hash(normalized, extra=hash_extra)
+    digest = input_hash(normalized, extra=effective_hash_extra)
     if honesty_notes is not None:
         artifact_notes = honesty_notes
     else:
@@ -1446,6 +1485,11 @@ def _run_sim_walk_loop(
             "Stop tocado en D ⇒ SELL en open(D+1) (gap), no al precio del stop.",
             "Sizing PIT a close(D) (execution_price=None); fill a open(D+1)+slippage bps.",
             EDGE_BASIS_NOTE,
+        )
+    if calendar_descriptor is not None:
+        artifact_notes = (
+            *artifact_notes,
+            "CalendarManifest: " + str(calendar_descriptor.get("digest") or ""),
         )
     if aborted:
         artifact_notes = (*artifact_notes, "Run abortado cooperativamente (should_abort).")

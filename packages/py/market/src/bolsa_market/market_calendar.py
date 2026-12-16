@@ -1,18 +1,31 @@
-"""Calendario de mercado simplificado para frescura de barras diarias.
+"""Calendario de mercado versionado por venue (A-07).
 
-Fase P2: reglas por exchange/timezone. Sustituible por tabla MarketCalendar (ADR-005).
+Mantiene las funciones históricas basadas en fin de semana/horario fijo para
+compatibilidad, y añade un **manifiesto versionado** con rango de cobertura,
+festivos, cierres parciales, zona horaria, procedencia y SHA-256 determinista.
+Las funciones con manifiesto fallan cerradas ante fechas fuera de cobertura,
+venue desconocido, manifiesto inválido o digest manipulado.
+
+Un manifiesto de fixture debe declarar ``fixtureClass="SYNTHETIC_TECHNICAL"`` y
+nunca se presenta como calendario histórico real.
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
-from typing import Literal
-from zoneinfo import ZoneInfo
+import hashlib
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
+from typing import Any, Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 POST_CLOSE_HOUR = 17
 POST_CLOSE_MINUTE = 35
 SESSION_OPEN_HOUR = 9
 
 SessionState = Literal["PRE", "OPEN", "BREAK", "CLOSED", "POST"]
+
+CALENDAR_MANIFEST_SCHEMA_VERSION = "market-calendar-manifest-v1"
 
 _EXCHANGE_TIMEZONES: dict[str, ZoneInfo] = {
     "BME": ZoneInfo("Europe/Madrid"),
@@ -24,6 +37,393 @@ _EXCHANGE_TIMEZONES: dict[str, ZoneInfo] = {
     "LSE": ZoneInfo("Europe/London"),
     "LON": ZoneInfo("Europe/London"),
 }
+
+
+class CalendarError(ValueError):
+    """Manifiesto o consulta de calendario inválida (fail-closed)."""
+
+
+class CalendarCoverageError(CalendarError):
+    """Fecha/venue fuera de la cobertura declarada por el manifiesto."""
+
+
+@dataclass(frozen=True, slots=True)
+class CalendarPartialClose:
+    """Cierre parcial (early close) o apertura tardía declarada para una fecha."""
+
+    day: str
+    open_time: str | None = None
+    close_time: str | None = None
+    post_close_time: str | None = None
+    reason: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "date": self.day,
+            "openTime": self.open_time,
+            "closeTime": self.close_time,
+            "postCloseTime": self.post_close_time,
+            "reason": self.reason,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class MarketCalendarManifest:
+    """Manifiesto de calendario inmutable y hasheable de un venue."""
+
+    venue: str
+    timezone_name: str
+    coverage_start: str
+    coverage_end: str
+    holidays: tuple[str, ...] = ()
+    partial_closes: tuple[CalendarPartialClose, ...] = ()
+    regular_open_time: str = "09:00"
+    regular_close_time: str = "17:30"
+    regular_post_close_time: str = "17:35"
+    version: str = ""
+    source: str = ""
+    source_version: str = ""
+    provenance: Mapping[str, Any] | None = None
+    fixture_class: str | None = None
+    schema_version: str = CALENDAR_MANIFEST_SCHEMA_VERSION
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "venue", self.venue.strip().upper())
+        if not self.venue:
+            raise CalendarError("calendar_manifest_venue_missing")
+        if not isinstance(self.provenance, Mapping) or not dict(self.provenance):
+            raise CalendarError("calendar_manifest_provenance_missing")
+        if not str(self.source or "").strip() or not str(self.source_version or "").strip():
+            raise CalendarError("calendar_manifest_source_missing")
+        try:
+            ZoneInfo(self.timezone_name)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise CalendarError(f"calendar_manifest_timezone_invalid:{self.timezone_name}") from exc
+        start = _parse_day(self.coverage_start, "coverage_start")
+        end = _parse_day(self.coverage_end, "coverage_end")
+        if start > end:
+            raise CalendarError("calendar_manifest_coverage_inverted")
+        if not str(self.version or "").strip():
+            raise CalendarError("calendar_manifest_version_missing")
+        if self.fixture_class is not None and self.fixture_class != "SYNTHETIC_TECHNICAL":
+            raise CalendarError(f"calendar_manifest_fixture_class_invalid:{self.fixture_class}")
+        for raw in self.holidays:
+            day = _parse_day(str(raw), "holiday")
+            if day < start or day > end:
+                raise CalendarError(f"calendar_manifest_holiday_out_of_coverage:{raw}")
+        seen: set[str] = set()
+        for item in self.partial_closes:
+            day = _parse_day(item.day, "partial_close")
+            if day in seen:
+                raise CalendarError(f"calendar_manifest_partial_duplicate:{item.day}")
+            seen.add(day)
+            if day < start or day > end:
+                raise CalendarError(f"calendar_manifest_partial_out_of_coverage:{item.day}")
+            if day in self.holidays:
+                raise CalendarError(f"calendar_manifest_partial_on_holiday:{item.day}")
+            for value in (item.open_time, item.close_time, item.post_close_time):
+                if value is not None:
+                    _parse_time(value, "partial_close_time")
+        for value, label in (
+            (self.regular_open_time, "regular_open_time"),
+            (self.regular_close_time, "regular_close_time"),
+            (self.regular_post_close_time, "regular_post_close_time"),
+        ):
+            _parse_time(value, label)
+        if _parse_time(self.regular_close_time, "regular_close_time") > _parse_time(
+            self.regular_post_close_time, "regular_post_close_time"
+        ):
+            raise CalendarError("calendar_manifest_close_after_post_close")
+
+    @property
+    def timezone(self) -> ZoneInfo:
+        return ZoneInfo(self.timezone_name)
+
+    @property
+    def coverage(self) -> tuple[date, date]:
+        return (
+            date.fromisoformat(self.coverage_start),
+            date.fromisoformat(self.coverage_end),
+        )
+
+    def canonical_payload(self) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "schemaVersion": self.schema_version,
+            "venue": self.venue,
+            "timezone": self.timezone_name,
+            "coverageStart": self.coverage_start,
+            "coverageEnd": self.coverage_end,
+            "holidays": sorted(self.holidays),
+            "partialCloses": sorted(
+                (item.to_dict() for item in self.partial_closes),
+                key=lambda item: str(item["date"]),
+            ),
+            "regularOpenTime": self.regular_open_time,
+            "regularCloseTime": self.regular_close_time,
+            "regularPostCloseTime": self.regular_post_close_time,
+            "version": self.version,
+            "source": self.source,
+            "sourceVersion": self.source_version,
+            "provenance": _jsonable(self.provenance or {}),
+            "fixtureClass": self.fixture_class,
+            "provenanceComplete": bool(self.source and self.source_version and self.provenance),
+        }
+        return payload
+
+    @property
+    def digest(self) -> str:
+        return calendar_manifest_digest(self)
+
+    @property
+    def sha256(self) -> str:
+        return self.digest
+
+    def descriptor(self) -> dict[str, Any]:
+        """Descriptor estable para ``input_hash``/artefactos de replay."""
+        return {
+            "schemaVersion": self.schema_version,
+            "venue": self.venue,
+            "version": self.version,
+            "digest": self.digest,
+            "coverageStart": self.coverage_start,
+            "coverageEnd": self.coverage_end,
+            "fixtureClass": self.fixture_class,
+        }
+
+    def to_dict(self) -> dict[str, Any]:
+        payload = self.canonical_payload()
+        payload.pop("provenanceComplete", None)
+        payload["digest"] = self.digest
+        return payload
+
+    def require_covered(self, day: date) -> None:
+        start, end = self.coverage
+        if day < start or day > end:
+            raise CalendarCoverageError(
+                f"calendar_date_out_of_coverage:{self.venue}:{day.isoformat()}:"
+                f"{self.coverage_start}..{self.coverage_end}"
+            )
+
+    def partial_close_for(self, day: date) -> CalendarPartialClose | None:
+        key = day.isoformat()
+        for item in self.partial_closes:
+            if item.day == key:
+                return item
+        return None
+
+    def is_trading_day(self, day: date) -> bool:
+        self.require_covered(day)
+        if day.weekday() >= 5:
+            return False
+        return day.isoformat() not in self.holidays
+
+    def session_bounds(self, day: date) -> tuple[time, time, time]:
+        """``(open, close, post_close)`` efectivos de una sesión válida."""
+        item = self.partial_close_for(day)
+        open_t = _parse_time(
+            item.open_time if item and item.open_time else self.regular_open_time,
+            "open_time",
+        )
+        close_t = _parse_time(
+            item.close_time if item and item.close_time else self.regular_close_time,
+            "close_time",
+        )
+        if item and item.post_close_time:
+            post_t = _parse_time(item.post_close_time, "post_close_time")
+        elif item and item.close_time:
+            # Un cierre parcial termina la sesión: tras ``close_time`` es POST.
+            post_t = close_t
+        else:
+            post_t = _parse_time(self.regular_post_close_time, "post_close_time")
+        if open_t >= close_t:
+            raise CalendarError(f"calendar_session_bounds_invalid:{day.isoformat()}")
+        return open_t, close_t, post_t
+
+    def previous_trading_day(self, day: date) -> date:
+        self.require_covered(day)
+        candidate = day - timedelta(days=1)
+        start, _ = self.coverage
+        while candidate >= start:
+            if candidate.weekday() < 5 and candidate.isoformat() not in self.holidays:
+                return candidate
+            candidate -= timedelta(days=1)
+        raise CalendarCoverageError(
+            f"calendar_previous_session_out_of_coverage:{self.venue}:{day.isoformat()}"
+        )
+
+    def trading_days(self, start: date, end: date) -> tuple[date, ...]:
+        self.require_covered(start)
+        self.require_covered(end)
+        if start > end:
+            raise CalendarError("calendar_range_invalid")
+        out: list[date] = []
+        current = start
+        while current <= end:
+            if current.weekday() < 5 and current.isoformat() not in self.holidays:
+                out.append(current)
+            current += timedelta(days=1)
+        return tuple(out)
+
+    def expected_last_daily_bar(self, as_of: datetime) -> date:
+        now = _localize_aware(as_of, self.timezone, "as_of")
+        day = now.date()
+        self.require_covered(day)
+        if not self.is_trading_day(day):
+            return self.previous_trading_day(day)
+        _open_t, _close_t, post_t = self.session_bounds(day)
+        if now.time() < post_t:
+            return self.previous_trading_day(day)
+        return day
+
+    def resolve_session_state(self, as_of: datetime) -> SessionState:
+        now = _localize_aware(as_of, self.timezone, "as_of")
+        day = now.date()
+        self.require_covered(day)
+        if not self.is_trading_day(day):
+            return "CLOSED"
+        open_t, _close_t, post_t = self.session_bounds(day)
+        current = now.time().replace(tzinfo=None)
+        if current < open_t:
+            return "PRE"
+        if current >= post_t:
+            return "POST"
+        return "OPEN"
+
+
+def _jsonable(value: Any) -> Any:
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, Mapping):
+        return {str(k): _jsonable(v) for k, v in sorted(value.items(), key=lambda p: str(p[0]))}
+    if isinstance(value, (list, tuple)):
+        return [_jsonable(v) for v in value]
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    return str(value)
+
+
+def _parse_day(raw: str, label: str) -> date:
+    try:
+        return date.fromisoformat(str(raw).strip()[:10])
+    except ValueError as exc:
+        raise CalendarError(f"calendar_{label}_invalid:{raw!r}") from exc
+
+
+def _parse_time(raw: str, label: str) -> time:
+    try:
+        parsed = time.fromisoformat(str(raw).strip())
+    except ValueError as exc:
+        raise CalendarError(f"calendar_{label}_invalid:{raw!r}") from exc
+    if parsed.tzinfo is not None:
+        raise CalendarError(f"calendar_{label}_timezone_not_allowed:{raw!r}")
+    return parsed
+
+
+def _localize_aware(as_of: datetime, tz: ZoneInfo, label: str) -> datetime:
+    if not isinstance(as_of, datetime):
+        raise CalendarError(f"calendar_{label}_datetime_required")
+    if as_of.tzinfo is None or as_of.utcoffset() is None:
+        raise CalendarError(f"calendar_{label}_timezone_required")
+    return as_of.astimezone(tz)
+
+
+def calendar_manifest_digest(manifest: MarketCalendarManifest) -> str:
+    """SHA-256 determinista del manifiesto (excluye el propio digest)."""
+    canonical = json.dumps(
+        manifest.canonical_payload(),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def manifest_to_dict(manifest: MarketCalendarManifest) -> dict[str, Any]:
+    return manifest.to_dict()
+
+
+def manifest_from_dict(raw: Mapping[str, Any]) -> MarketCalendarManifest:
+    """Carga y valida un manifiesto; si trae digest debe coincidir."""
+    if not isinstance(raw, Mapping):
+        raise CalendarError("calendar_manifest_mapping_required")
+    partials_raw = raw.get("partialCloses") or raw.get("partial_closes") or []
+    partials: list[CalendarPartialClose] = []
+    if not isinstance(partials_raw, Sequence) or isinstance(partials_raw, (str, bytes)):
+        raise CalendarError("calendar_manifest_partial_closes_invalid")
+    for item in partials_raw:
+        if not isinstance(item, Mapping):
+            raise CalendarError("calendar_manifest_partial_close_invalid")
+        partials.append(
+            CalendarPartialClose(
+                day=str(item.get("date") or item.get("day") or "").strip(),
+                open_time=_optional_text(item.get("openTime") or item.get("open_time")),
+                close_time=_optional_text(item.get("closeTime") or item.get("close_time")),
+                post_close_time=_optional_text(
+                    item.get("postCloseTime") or item.get("post_close_time")
+                ),
+                reason=_optional_text(item.get("reason")),
+            )
+        )
+    holidays_raw = raw.get("holidays") or []
+    if not isinstance(holidays_raw, Sequence) or isinstance(holidays_raw, (str, bytes)):
+        raise CalendarError("calendar_manifest_holidays_invalid")
+    manifest = MarketCalendarManifest(
+        venue=str(raw.get("venue") or "").strip().upper(),
+        timezone_name=str(raw.get("timezone") or raw.get("timezoneName") or "").strip(),
+        coverage_start=str(raw.get("coverageStart") or raw.get("coverage_start") or "").strip(),
+        coverage_end=str(raw.get("coverageEnd") or raw.get("coverage_end") or "").strip(),
+        holidays=tuple(str(day).strip()[:10] for day in holidays_raw),
+        partial_closes=tuple(partials),
+        regular_open_time=str(
+            raw.get("regularOpenTime") or raw.get("regular_open_time") or "09:00"
+        ),
+        regular_close_time=str(
+            raw.get("regularCloseTime") or raw.get("regular_close_time") or "17:30"
+        ),
+        regular_post_close_time=str(
+            raw.get("regularPostCloseTime") or raw.get("regular_post_close_time") or "17:35"
+        ),
+        version=str(raw.get("version") or "").strip(),
+        source=str(raw.get("source") or "").strip(),
+        source_version=str(raw.get("sourceVersion") or raw.get("source_version") or "").strip(),
+        provenance=dict(raw.get("provenance") or {}),
+        fixture_class=(
+            _optional_text(raw.get("fixtureClass") or raw.get("fixture_class"))
+        ),
+        schema_version=str(raw.get("schemaVersion") or CALENDAR_MANIFEST_SCHEMA_VERSION),
+    )
+    supplied_digest = _optional_text(raw.get("digest") or raw.get("sha256"))
+    if supplied_digest is not None and supplied_digest != manifest.digest:
+        raise CalendarError(
+            f"calendar_manifest_digest_mismatch:expected={manifest.digest}:got={supplied_digest}"
+        )
+    return manifest
+
+
+def _optional_text(value: Any) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def calendar_input_descriptor(
+    manifests: Sequence[MarketCalendarManifest],
+) -> dict[str, Any]:
+    """Descriptor agregado y determinista para ``input_hash``/replay."""
+    ordered = sorted(manifests, key=lambda item: (item.venue, item.version, item.digest))
+    return {
+        "schemaVersion": CALENDAR_MANIFEST_SCHEMA_VERSION,
+        "calendars": [item.descriptor() for item in ordered],
+        "digest": "sha256:"
+        + hashlib.sha256(
+            json.dumps(
+                [item.descriptor() for item in ordered],
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest(),
+    }
 
 
 def resolve_exchange_timezone(exchange: str, country: str = "ES") -> ZoneInfo:
@@ -51,8 +451,16 @@ def expected_last_daily_bar(
     exchange: str,
     country: str = "ES",
     as_of: datetime | None = None,
+    manifest: MarketCalendarManifest | None = None,
 ) -> date:
-    """Última sesión diaria cuya vela debería existir en BD."""
+    """Última sesión diaria cuya vela debería existir en BD.
+
+    Con ``manifest`` delega en la versión estricta (festivos, cierres parciales,
+    cobertura y timezone fail-closed). Sin manifiesto conserva la regla histórica
+    de fin de semana/horario para compatibilidad de llamantes legacy.
+    """
+    if manifest is not None:
+        return expected_last_daily_bar_for_manifest(manifest, as_of=as_of)
     tz = resolve_exchange_timezone(exchange, country)
     now = (as_of or datetime.now(tz)).astimezone(tz)
 
@@ -72,13 +480,36 @@ def expected_last_daily_bar(
     return session
 
 
+def expected_last_daily_bar_for_manifest(
+    manifest: MarketCalendarManifest,
+    *,
+    venue: str | None = None,
+    as_of: datetime | None = None,
+) -> date:
+    """Versión estricta: venue debe coincidir y el instante debe tener zona."""
+    if venue is not None and venue.strip().upper() != manifest.venue:
+        raise CalendarCoverageError(
+            f"calendar_venue_not_covered:{venue_prefix(venue)}:{manifest.venue}"
+        )
+    if as_of is None:
+        raise CalendarError("calendar_as_of_required")
+    return manifest.expected_last_daily_bar(as_of)
+
+
+def venue_prefix(value: str) -> str:
+    return str(value or "").strip().upper()
+
+
 def resolve_session_state(
     *,
     exchange: str,
     country: str = "ES",
     as_of: datetime | None = None,
+    manifest: MarketCalendarManifest | None = None,
 ) -> SessionState:
     """V1.47 — PRE / OPEN / POST / CLOSED. BREAK reservado (no implementado)."""
+    if manifest is not None:
+        return resolve_session_state_for_manifest(manifest, venue=exchange, as_of=as_of)
     tz = resolve_exchange_timezone(exchange, country)
     now = (as_of or datetime.now(tz)).astimezone(tz)
     if now.weekday() >= 5:
@@ -94,5 +525,44 @@ def resolve_session_state(
     return "OPEN"
 
 
+def resolve_session_state_for_manifest(
+    manifest: MarketCalendarManifest,
+    *,
+    venue: str | None = None,
+    as_of: datetime | None = None,
+) -> SessionState:
+    """Resolución estricta de sesión con manifiesto versionado."""
+    if venue is not None and venue.strip().upper() != manifest.venue:
+        raise CalendarCoverageError(
+            f"calendar_venue_not_covered:{venue_prefix(venue)}:{manifest.venue}"
+        )
+    if as_of is None:
+        raise CalendarError("calendar_as_of_required")
+    return manifest.resolve_session_state(as_of)
+
+
 def session_is_open(state: SessionState) -> bool:
     return state == "OPEN"
+
+
+__all__ = [
+    "CALENDAR_MANIFEST_SCHEMA_VERSION",
+    "CalendarCoverageError",
+    "CalendarError",
+    "CalendarPartialClose",
+    "MarketCalendarManifest",
+    "POST_CLOSE_HOUR",
+    "POST_CLOSE_MINUTE",
+    "SESSION_OPEN_HOUR",
+    "SessionState",
+    "calendar_input_descriptor",
+    "calendar_manifest_digest",
+    "expected_last_daily_bar",
+    "expected_last_daily_bar_for_manifest",
+    "manifest_from_dict",
+    "manifest_to_dict",
+    "resolve_exchange_timezone",
+    "resolve_session_state",
+    "resolve_session_state_for_manifest",
+    "session_is_open",
+]
