@@ -1,0 +1,44 @@
+{
+  "advWindow": 20,
+  "cases": [
+    {
+      "currency": "EUR",
+      "expectedAllowed": false,
+      "id": "nineteen_sessions",
+      "sessions": 19
+    },
+    {
+      "currency": "EUR",
+      "expectedAllowed": true,
+      "id": "twenty_sessions",
+      "sessions": 20
+    },
+    {
+      "currency": "EUR+MXN",
+      "expectedAllowed": false,
+      "id": "mixed_currency",
+      "sessions": 20
+    },
+    {
+      "currency": null,
+      "expectedAllowed": false,
+      "id": "unknown_currency",
+      "sessions": 20
+    },
+    {
+      "currency": "EUR",
+      "expectedAllowed": false,
+      "id": "catalog_high_adv_no_pit",
+      "sessions": 0
+    }
+  ],
+  "cutoff": "2026-02-20T23:59:59+01:00",
+  "fixtureClass": "SYNTHETIC_TECHNICAL",
+  "fixtureVersion": "auto-wave1-fixtures-v1",
+  "isHistorical": false,
+  "minSessions": 20,
+  "seed": 20261216,
+  "validatesEconomicResults": false,
+  "validatesPitHistory": false,
+  "version": "auto-wave1-fixtures-v1"
+}
