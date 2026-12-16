@@ -682,8 +682,9 @@ def test_compute_ohlcv_liquidity_is_strictly_pit() -> None:
     assert ctx["liquidityAsOf"] == "2026-01-25"
     assert ctx["liquiditySessions"] == 20
     assert ctx["liquidityNotional"] == pytest.approx(1_000.0)
-    # A-03: una barra futura presente en la ventana se rechaza fail-closed.
-    assert compute_ohlcv_liquidity_context(bars, as_of="2026-01-25") is None
+    # A-03/A-05: la barra futura se excluye antes de validar y no altera el ADV <= as_of.
+    with_future = compute_ohlcv_liquidity_context(bars, as_of="2026-01-25")
+    assert with_future == ctx
     assert compute_ohlcv_liquidity_context(clean_bars, as_of="2026-01-18") is None
 
 

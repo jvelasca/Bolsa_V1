@@ -188,11 +188,13 @@ def compute_ohlcv_liquidity_context(
 ) -> dict[str, Any] | None:
     """ADV notional PIT desde OHLCV: media de ``close * volume`` de sesiones ``<= as_of``.
 
-    A-03: frontera unificada con ``validate_ohlcv_bars``. Duplicados exactos o de
-    sesión, barras futuras, corruptas o no finitas, e incoherencias OHLC se rechazan
-    con motivo estable y el contexto devuelve ``None`` (fail-closed); nunca se oculta
-    un duplicado con "última gana". Sin al menos ``min_samples`` sesiones válidas
-    (o con divisa inválida) también devuelve ``None``.
+    A-03/A-05: frontera unificada con ``validate_ohlcv_bars``. Las barras
+    estrictamente posteriores al corte se excluyen antes de validar (no contaminan
+    el ADV ni alteran el contexto; la auditoría completa las rechaza). Duplicados
+    exactos o de sesión, corruptas o no finitas, e incoherencias OHLC de filas
+    visibles se rechazan con motivo estable y el contexto devuelve ``None``
+    (fail-closed); nunca se oculta un duplicado con "última gana". Sin al menos
+    ``min_samples`` sesiones válidas (o con divisa inválida) también devuelve ``None``.
     """
     from bolsa_market.ohlcv_integrity import validate_ohlcv_bars  # noqa: PLC0415
 
@@ -208,8 +210,20 @@ def compute_ohlcv_liquidity_context(
         normalized_currency = normalize_currency_code(currency)
         if normalized_currency is None:
             return None
+    visible_bars: list[Any] = []
+    for bar in bars:
+        day_text = _bar_day(bar)
+        try:
+            day_value = date.fromisoformat(day_text)
+        except ValueError:
+            # Timestamp inválido/ausente: se deja al validador para fallo cerrado.
+            visible_bars.append(bar)
+            continue
+        if day_value > cut_date:
+            continue
+        visible_bars.append(bar)
     report = validate_ohlcv_bars(
-        bars,
+        visible_bars,
         instrument_id="liquidity",
         timeframe="1d",
         as_of=cut_date,
