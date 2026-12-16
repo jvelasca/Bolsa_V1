@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import date, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -207,7 +207,7 @@ _SAN_ID = "03a4573312794f9a813d60f1b"
 def _check_by_id(report: dict[str, Any], check_id: str) -> dict[str, Any]:
     for check in report["checks"]:
         if check["id"] == check_id:
-            return check
+            return cast(dict[str, Any], check)
     raise AssertionError(f"check no encontrado: {check_id}")
 
 
@@ -662,11 +662,12 @@ def test_causality_pack_report_passes_and_mutation_helpers_work() -> None:
 
 def test_causality_pack_detects_engine_change(monkeypatch: pytest.MonkeyPatch) -> None:
     import bolsa_application.dia_d_sim_causality_audit as causality_module
+    from bolsa_application.dia_d_sim_runs import execute_sim_walk_pack
 
-    real_execute = causality_module.execute_sim_walk_pack
+    real_execute = execute_sim_walk_pack
 
     def fake_execute(pack: Any, **kwargs: Any) -> dict[str, Any]:
-        result = real_execute(pack, **kwargs)
+        result: dict[str, Any] = real_execute(pack, **kwargs)
         bars = pack.get("barsBySymbol", {}).get("SIM", [])
         if any(str(bar.get("timestamp", ""))[:10] > "2026-06-10" for bar in bars):
             tampered = dict(result)

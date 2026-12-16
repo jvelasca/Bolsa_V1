@@ -28,7 +28,7 @@ import sys
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 if str(_SCRIPT_DIR) not in sys.path:
@@ -104,6 +104,10 @@ def _make_sector_selector() -> Callable[..., Mapping[str, Any]]:
     return _select
 
 
+def _to_float(value: object) -> float:
+    return float(cast(Any, value))
+
+
 def _bar_row_to_dict(
     instrument_id: object,
     ts: object,
@@ -121,11 +125,11 @@ def _bar_row_to_dict(
     return {
         "instrumentId": str(instrument_id),
         "timestamp": f"{day}T00:00:00Z",
-        "open": float(open_),
-        "high": float(high),
-        "low": float(low),
-        "close": float(close),
-        "volume": float(volume or 0),
+        "open": _to_float(open_),
+        "high": _to_float(high),
+        "low": _to_float(low),
+        "close": _to_float(close),
+        "volume": _to_float(volume or 0),
     }
 
 
@@ -199,8 +203,14 @@ def _normalize_universe(raw: Any) -> list[str]:
     return [str(item).strip().upper() for item in raw if str(item or "").strip()]
 
 
+def _as_mapping(value: Any) -> Mapping[str, Any]:
+    if isinstance(value, Mapping):
+        return value
+    return {}
+
+
 def _run_universe(result: Mapping[str, Any], payload: Mapping[str, Any]) -> list[str]:
-    inputs = result.get("inputs") if isinstance(result.get("inputs"), Mapping) else {}
+    inputs = _as_mapping(result.get("inputs"))
     symbols = _normalize_universe(inputs.get("universe"))
     if not symbols:
         symbols = _normalize_universe(result.get("universe"))
@@ -210,7 +220,7 @@ def _run_universe(result: Mapping[str, Any], payload: Mapping[str, Any]) -> list
 
 
 def _run_t0(result: Mapping[str, Any], payload: Mapping[str, Any]) -> str:
-    inputs = result.get("inputs") if isinstance(result.get("inputs"), Mapping) else {}
+    inputs = _as_mapping(result.get("inputs"))
     raw = inputs.get("t0") or payload.get("t0") or ""
     return str(raw).strip()[:10]
 

@@ -73,7 +73,7 @@ def normalize_status(raw: object) -> AuditStatus:
     text = str(raw or "").strip().upper()
     if text not in _STATUS_PRIORITY:
         raise ValueError(f"audit_status_invalid:{raw!r}")
-    return cast(AuditStatus, text)
+    return text
 
 
 def aggregate_status(statuses: Sequence[object]) -> AuditStatus:
@@ -107,7 +107,7 @@ def _with_defaults(base: Mapping[str, Any], override: Mapping[str, Any] | None) 
     if override:
         for key, value in override.items():
             merged[str(key)] = _jsonable(value)
-    return _jsonable(merged)
+    return cast(dict[str, Any], _jsonable(merged))
 
 
 def make_check(

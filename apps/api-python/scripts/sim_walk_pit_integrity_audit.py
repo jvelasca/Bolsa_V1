@@ -22,7 +22,7 @@ import logging
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 if str(_SCRIPT_DIR) not in sys.path:
@@ -55,6 +55,10 @@ def _universe_source(args: argparse.Namespace) -> str | None:
     return None
 
 
+def _to_float(value: object) -> float:
+    return float(cast(Any, value))
+
+
 def _bar_row_to_dict(
     instrument_id: object,
     ts: object,
@@ -72,11 +76,11 @@ def _bar_row_to_dict(
     return {
         "instrumentId": str(instrument_id),
         "timestamp": f"{day}T00:00:00Z",
-        "open": float(open_),
-        "high": float(high),
-        "low": float(low),
-        "close": float(close),
-        "volume": float(volume or 0),
+        "open": _to_float(open_),
+        "high": _to_float(high),
+        "low": _to_float(low),
+        "close": _to_float(close),
+        "volume": _to_float(volume or 0),
     }
 
 

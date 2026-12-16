@@ -81,9 +81,12 @@ class _FakeSession:
         self.flushed += 1
 
 
+_PG_DIALECT: Any = cast(Any, postgresql).dialect()
+
+
 def _compiled(statement: Any) -> str:
     return str(
-        statement.compile(dialect=postgresql.dialect())
+        statement.compile(dialect=_PG_DIALECT)
     ).upper()
 
 
@@ -214,7 +217,7 @@ async def test_insert_observations_dedupes_repeated_keys_in_batch() -> None:
     repo = SqlAlchemyInstrumentSectorObservationRepository(cast(Any, session))
     inserted = await repo.insert_observations([_insert(), _insert()])
     assert inserted == 1
-    params = session.statements[0].compile(dialect=postgresql.dialect()).params
+    params = session.statements[0].compile(dialect=_PG_DIALECT).params
     # Una sola fila en el VALUES multi-fila (sin placeholder de segunda fila ``_m1``).
     assert params
     assert not any(key.endswith("_m1") for key in params)

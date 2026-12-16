@@ -7,7 +7,7 @@ import json
 import pathlib
 import sys
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -122,7 +122,7 @@ def _run(
         "code_metadata": _CODE,
     }
     kwargs.update(overrides)
-    return analyze_script.run_gate0_analysis(**kwargs)
+    return cast(tuple[int, dict[str, Any]], analyze_script.run_gate0_analysis(**kwargs))
 
 
 def test_analyze_script_has_no_db_writes_or_migrations() -> None:

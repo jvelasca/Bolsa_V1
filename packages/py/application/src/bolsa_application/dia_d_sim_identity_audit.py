@@ -24,6 +24,12 @@ def _logical_key(raw: object) -> str:
     return str(raw or "").strip().upper()
 
 
+def _as_mapping(value: Any) -> Mapping[str, Any]:
+    if isinstance(value, Mapping):
+        return value
+    return {}
+
+
 def _issue(issues: list[str], text: str) -> None:
     issues.append(text)
 
@@ -87,8 +93,8 @@ def collect_run_symbols(run: Mapping[str, Any] | None) -> list[str]:
     """Extrae todas las claves lógicas referenciadas por un run (payload + result)."""
     if not isinstance(run, Mapping):
         return []
-    payload = run.get("payload") if isinstance(run.get("payload"), Mapping) else {}
-    result = run.get("result") if isinstance(run.get("result"), Mapping) else {}
+    payload = _as_mapping(run.get("payload"))
+    result = _as_mapping(run.get("result"))
     found: list[str] = []
 
     def add(value: Any) -> None:
@@ -97,7 +103,7 @@ def collect_run_symbols(run: Mapping[str, Any] | None) -> list[str]:
             found.append(text)
 
     for source in (payload, result):
-        inputs = source.get("inputs") if isinstance(source.get("inputs"), Mapping) else {}
+        inputs = _as_mapping(source.get("inputs"))
         for symbol in _symbols_in_sequence(source.get("universe")):
             found.append(symbol)
         for symbol in _symbols_in_sequence(inputs.get("universe")):
@@ -237,11 +243,13 @@ def audit_identity(
         tables_evidence[table] = {"references": len(refs), "accepted": accepted}
 
     proposal_checked = 0
-    for row in proposal_symbols:
-        if not isinstance(row, Mapping):
+    for proposal_row in proposal_symbols:
+        if not isinstance(proposal_row, Mapping):
             continue
-        iid = str(row.get("instrumentId") or row.get("instrument_id") or "").strip()
-        symbol = str(row.get("symbol") or "").strip()
+        iid = str(
+            proposal_row.get("instrumentId") or proposal_row.get("instrument_id") or ""
+        ).strip()
+        symbol = str(proposal_row.get("symbol") or "").strip()
         if not iid and not symbol:
             continue
         proposal_checked += 1
@@ -361,8 +369,8 @@ def _audit_run(
     if run.get("missing"):
         _issue(run_issues, f"identity_run_missing:{run_id}")
         return []
-    payload = run.get("payload") if isinstance(run.get("payload"), Mapping) else {}
-    result = run.get("result") if isinstance(run.get("result"), Mapping) else {}
+    payload = _as_mapping(run.get("payload"))
+    result = _as_mapping(run.get("result"))
     if not result:
         _issue(run_issues, f"identity_run_result_missing:{run_id}")
 
@@ -379,7 +387,7 @@ def _audit_run(
         if chosen["id"] not in canonical_ids:
             _issue(run_issues, f"identity_run_symbol_outside_universe:{symbol}:{chosen['id']}")
 
-    inputs = result.get("inputs") if isinstance(result.get("inputs"), Mapping) else {}
+    inputs = _as_mapping(result.get("inputs"))
     payload_universe = _symbols_in_sequence(payload.get("universe"))
     result_universe = _symbols_in_sequence(inputs.get("universe"))
     if result and not result_universe:

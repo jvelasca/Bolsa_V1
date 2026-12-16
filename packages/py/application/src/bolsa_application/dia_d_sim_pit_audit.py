@@ -431,14 +431,14 @@ def build_pit_integrity_report(
     for instrument in ordered:
         key = str(instrument.key or "").strip().upper()
         iid = str(instrument.instrument_id or "").strip()
-        row = rows_by_key.get(key)
-        if row is None:
+        preflight_row = rows_by_key.get(key)
+        if preflight_row is None:
             _issue(liquidity06_issues, f"preflight_row_missing:{key or iid}")
             continue
-        valid_sessions = int(row.get("validSessions") or 0)
-        liquidity_sessions = int(row.get("liquiditySessions") or 0)
-        notional = row.get("liquidityNotional")
-        liquidity_as_of = str(row.get("liquidityAsOf") or "")[:10]
+        valid_sessions = int(preflight_row.get("validSessions") or 0)
+        liquidity_sessions = int(preflight_row.get("liquiditySessions") or 0)
+        notional = preflight_row.get("liquidityNotional")
+        liquidity_as_of = str(preflight_row.get("liquidityAsOf") or "")[:10]
         if valid_sessions < _MIN_LIQUIDITY_SESSIONS:
             _issue(liquidity06_issues, f"valid_sessions_lt_20:{key or iid}:{valid_sessions}")
         if liquidity_sessions < _MIN_LIQUIDITY_SESSIONS or notional is None:
@@ -460,11 +460,11 @@ def build_pit_integrity_report(
             "liquiditySessions": liquidity_sessions,
             "liquidityNotional": notional,
             "liquidityAsOf": liquidity_as_of or None,
-            "liquidityCurrency": row.get("liquidityCurrency"),
-            "currency": row.get("currency"),
+            "liquidityCurrency": preflight_row.get("liquidityCurrency"),
+            "currency": preflight_row.get("currency"),
         }
-        row_currency = row.get("currency")
-        liquidity_currency = row.get("liquidityCurrency")
+        row_currency = preflight_row.get("currency")
+        liquidity_currency = preflight_row.get("liquidityCurrency")
         if row_currency and liquidity_currency and row_currency != liquidity_currency:
             _issue(
                 currency08_issues,

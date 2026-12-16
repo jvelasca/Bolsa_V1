@@ -38,6 +38,21 @@ def _canonical(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), default=str)
 
 
+def _as_mapping(value: Any) -> Mapping[str, Any]:
+    if isinstance(value, Mapping):
+        return value
+    return {}
+
+
+def _as_int(value: Any) -> int | None:
+    if not isinstance(value, (int, float, str, bytes)):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
 def _bar_day(bar: Any) -> str:
     raw = bar.get("timestamp") if isinstance(bar, Mapping) else getattr(bar, "timestamp", None)
     return str(raw or "").strip()[:10]
@@ -210,9 +225,9 @@ def static_causality_checks(
     payload: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Checks estáticos de causalidad sobre la curva y el resultado de un run."""
-    result_map = result if isinstance(result, Mapping) else {}
-    inputs = result_map.get("inputs") if isinstance(result_map.get("inputs"), Mapping) else {}
-    payload_map = payload if isinstance(payload, Mapping) else {}
+    result_map = _as_mapping(result)
+    inputs = _as_mapping(result_map.get("inputs"))
+    payload_map = _as_mapping(payload)
 
     window_issues: list[str] = []
     fill_issues: list[str] = []
@@ -254,17 +269,13 @@ def static_causality_checks(
         days.append(day_text)
 
     used = result_map.get("usedTradingDays")
-    try:
-        used_int = int(used)
-    except (TypeError, ValueError):
-        used_int = None
+    used_int = _as_int(used)
     if used_int is None or used_int != len(curve):
         window_issues.append(f"used_trading_days_mismatch:{used}:{len(curve)}")
     metrics = result_map.get("metrics")
     if isinstance(metrics, Mapping) and metrics.get("tradingDays") is not None:
-        try:
-            metrics_days = int(metrics.get("tradingDays"))
-        except (TypeError, ValueError):
+        metrics_days = _as_int(metrics.get("tradingDays"))
+        if metrics_days is None:
             metrics_days = -1
         if metrics_days != len(curve):
             window_issues.append(f"metrics_trading_days_mismatch:{metrics.get('tradingDays')}:{len(curve)}")
@@ -443,7 +454,7 @@ def static_causality_checks(
 def _frozen_from_result(result: Mapping[str, Any] | None) -> dict[str, Any]:
     if not isinstance(result, Mapping):
         return {}
-    inputs = result.get("inputs") if isinstance(result.get("inputs"), Mapping) else {}
+    inputs = _as_mapping(result.get("inputs"))
     return {
         "mode": inputs.get("mode"),
         "strategyIdentity": result.get("strategyIdentity"),
@@ -736,7 +747,7 @@ def build_pack_causality_report(
         baseline = execute_sim_walk_pack(valid_pack)
     except Exception as exc:  # noqa: BLE001 — se reporta como FAIL de auditoría
         error = f"{type(exc).__name__}: {exc}"
-        checks = [
+        error_checks = [
             make_check(
                 "G0-PIT-09",
                 "FAIL",
@@ -755,7 +766,7 @@ def build_pack_causality_report(
         ]
         return build_audit_report(
             audit="causality",
-            checks=checks,
+            checks=error_checks,
             code=code,
             inputs=inputs_summary,
             issues=[f"baseline_error:{error}"],
