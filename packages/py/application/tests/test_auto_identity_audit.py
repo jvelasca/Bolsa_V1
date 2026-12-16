@@ -1,0 +1,170 @@
+"""A-01 — pruebas unitarias de la auditoría pura de identidad transversal AUTO."""
+
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+from typing import Any
+
+from bolsa_application.auto_identity_audit import audit_auto_identity
+
+_FIXTURE = (
+    Path(__file__).resolve().parents[4]
+    / "tests"
+    / "fixtures"
+    / "auto-wave1"
+    / "identity_chain.json"
+)
+
+
+def _fixture() -> dict[str, Any]:
+    return json.loads(_FIXTURE.read_text(encoding="utf-8"))
+
+
+def _statuses(result: dict[str, Any]) -> dict[str, str]:
+    return {check["id"]: check["status"] for check in result["checks"]}
+
+
+def _issues(result: dict[str, Any]) -> list[str]:
+    return list(result.get("issues", []))
+
+
+def test_clean_identity_chain_passes_and_keeps_same_ticker_separate() -> None:
+    snapshot = _fixture()
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result) == {
+        "AUTO-ID-01": "PASS",
+        "AUTO-ID-02": "PASS",
+        "AUTO-ID-03": "PASS",
+    }
+    assert result["issues"] == []
+    assert result["instrumentCount"] == 3
+    assert result["tickerCollisions"] == {
+        "BBVA": ["inst-bbva-es", "inst-bbva-mx"]
+    }
+    # Los dos BBVA no se fusionan aunque compartan ticker.
+    assert result["layerCounts"]["ohlcv"] == 3
+
+
+def test_ticker_duplicate_is_never_merged() -> None:
+    snapshot = _fixture()
+    snapshot["ohlcv"] = [
+        {"instrumentId": "inst-bbva-es", "symbol": "BBVA", "timestamp": "2026-01-02T17:30:00+01:00"},
+        {"instrumentId": "inst-bbva-mx", "symbol": "BBVA", "timestamp": "2026-01-02T15:00:00-06:00"},
+    ]
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "PASS"
+    assert result["tickerCollisions"]["BBVA"] == ["inst-bbva-es", "inst-bbva-mx"]
+
+
+def test_ambiguous_resolution_by_ticker_fails_closed() -> None:
+    snapshot = _fixture()
+    snapshot["journal"].append({"decisionId": "dec-ambig", "symbol": "BBVA", "action": "HOLD"})
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert any(
+        issue.startswith("identity_resolution_ambiguous:journal:dec-ambig:BBVA:")
+        for issue in _issues(result)
+    )
+
+
+def test_unique_symbol_without_id_is_non_canonical_reference() -> None:
+    snapshot = _fixture()
+    snapshot["pendingOrders"][0].pop("instrumentId")
+    snapshot["pendingOrders"][0]["symbol"] = "SAN"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert any(
+        issue.startswith("identity_non_canonical_reference:pendingOrders:pend-1:SAN->inst-san-es")
+        for issue in _issues(result)
+    )
+
+
+def test_missing_instrument_id_fails_closed() -> None:
+    snapshot = _fixture()
+    snapshot["trials"][0].pop("instrumentId")
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert any("identity_instrument_missing:trials:trial-1" in issue for issue in _issues(result))
+
+
+def test_orphan_instrument_id_fails_closed() -> None:
+    snapshot = _fixture()
+    snapshot["fills"][0]["instrumentId"] = "inst-no-existe"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert any(
+        "identity_instrument_orphan:fills:fill-1:inst-no-existe" in issue
+        for issue in _issues(result)
+    )
+
+
+def test_incoherent_casing_fails_closed() -> None:
+    snapshot = _fixture()
+    snapshot["candidates"][0]["instrumentId"] = "INST-SAN-ES"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert any(
+        "identity_instrument_casing:candidates:cand-1:INST-SAN-ES->inst-san-es" in issue
+        for issue in _issues(result)
+    )
+
+
+def test_duplicate_catalog_id_and_case_collision_fail_closed() -> None:
+    snapshot = _fixture()
+    snapshot["instruments"].append(
+        {
+            "instrumentId": "INST-BBVA-ES",
+            "ticker": "BBVA",
+            "currency": "EUR",
+        }
+    )
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-01"] == "FAIL"
+    assert any("identity_id_case_duplicate" in issue for issue in _issues(result))
+
+    snapshot = _fixture()
+    snapshot["instruments"].append(copy.deepcopy(snapshot["instruments"][0]))
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-01"] == "FAIL"
+    assert any("identity_catalog_duplicate_id" in issue for issue in _issues(result))
+
+
+def test_cross_layer_mismatch_and_missing_reference_fail_closed() -> None:
+    snapshot = _fixture()
+    snapshot["evidences"][0]["instrumentId"] = "inst-san-es"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-03"] == "FAIL"
+    assert any(
+        "identity_cross_layer_instrument_mismatch:evidences.reservationId"
+        "->reservations:res-1:inst-san-es!=inst-bbva-es" in issue
+        for issue in _issues(result)
+    )
+
+    snapshot = _fixture()
+    snapshot["bindings"][0]["evidenceId"] = "ev-missing"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-03"] == "FAIL"
+    assert any(
+        "identity_reference_missing:bindings.evidenceId:ev-missing" in issue
+        for issue in _issues(result)
+    )
+
+
+def test_binding_to_missing_instrument_fails_closed() -> None:
+    snapshot = _fixture()
+    snapshot["bindings"][0]["instrumentId"] = "inst-ausente"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert any(
+        "identity_instrument_orphan:bindings:bind-1:inst-ausente" in issue
+        for issue in _issues(result)
+    )
+
+
+def test_invalid_snapshot_fails_closed() -> None:
+    result = audit_auto_identity(None)  # type: ignore[arg-type]
+    assert _statuses(result)["AUTO-ID-01"] == "FAIL"
+    assert "identity_snapshot_invalid" in result["issues"]
+    assert "identity_catalog_empty" in result["issues"]

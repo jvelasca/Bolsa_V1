@@ -65,3 +65,23 @@ async def test_missing_and_ambiguous_fail_closed() -> None:
             ambiguous,  # type: ignore[arg-type]
             ["SAN"],
         )
+
+@pytest.mark.asyncio
+async def test_same_ticker_instruments_resolved_by_canonical_id_are_not_merged() -> None:
+    session = _FakeSession(
+        [
+            ("inst-bbva-es", "BBVA", "EUR"),
+            ("inst-bbva-mx", "BBVA", "MXN"),
+        ]
+    )
+    resolved = await resolve_canonical_instruments(
+        session,  # type: ignore[arg-type]
+        ["inst-bbva-es", "INST-BBVA-MX"],
+    )
+    assert set(resolved) == {"INST-BBVA-ES", "INST-BBVA-MX"}
+    assert resolved["INST-BBVA-ES"].instrument_id == "inst-bbva-es"
+    assert resolved["INST-BBVA-MX"].instrument_id == "inst-bbva-mx"
+    assert resolved["INST-BBVA-ES"].instrument_id != resolved["INST-BBVA-MX"].instrument_id
+
+    with pytest.raises(InstrumentResolutionError, match="pit_instrument_ambiguous:BBVA"):
+        await resolve_canonical_instruments(session, ["BBVA"])  # type: ignore[arg-type]
