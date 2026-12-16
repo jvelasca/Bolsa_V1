@@ -27,6 +27,7 @@ import {
   type AutoNoTradeStatus,
 } from "@/features/auto/auto-no-trade-labels";
 import {
+  buildMissingDataQualityContract,
   presentQualityField,
   qualityContractSummary,
 } from "@/features/auto/data-quality-contract";
@@ -57,6 +58,46 @@ function todayIso(date = new Date()): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+type QualityCycleLike = {
+  result?: { closedAt?: string | null } | null;
+  steps?: readonly { at?: string | null }[] | null;
+  decision?: { dataQuality?: unknown } | null;
+};
+
+function cycleTouchesDay(cycle: QualityCycleLike, day: string): boolean {
+  const stamps: Array<string | null | undefined> = [
+    cycle.result?.closedAt,
+    ...(cycle.steps ?? []).map((step) => step.at ?? null),
+  ];
+  return stamps.some(
+    (stamp) => typeof stamp === "string" && stamp.startsWith(day),
+  );
+}
+
+/**
+ * A-02/A-09 — extrae el contrato de la decisión durable que respalda la
+ * explicación del día. Si no hay decisión/contrato, construye el contrato
+ * fail-closed explícito (nunca deja la UI en «Sin contrato de calidad»).
+ * Un contrato presente pero manipulado se pasa tal cual para que la validación
+ * TS lo rechace como `invalid_contract` (no se silencia).
+ */
+export function resolveAutoNoTradeDataQuality(
+  cycles: readonly QualityCycleLike[] | null | undefined,
+  day: string | null,
+): unknown {
+  const relevant = (cycles ?? []).filter(
+    (cycle) => day === null || cycleTouchesDay(cycle, day),
+  );
+  for (const cycle of relevant) {
+    const quality = cycle.decision?.dataQuality;
+    if (quality !== undefined && quality !== null) return quality;
+  }
+  return buildMissingDataQualityContract({
+    source: "auto_no_trade_panel",
+    reason: "decision_quality_missing",
+  });
 }
 
 function EvidenceList({ row }: { row: AutoNoTradeRowV1 }) {
@@ -137,14 +178,21 @@ function LayerSection({ layer }: { layer: AutoNoTradeLayerV1 }) {
 }
 
 function QualitySummaryBlock({ dataQuality }: { dataQuality: unknown }) {
-  const summary = qualityContractSummary(dataQuality);
+  const resolvedQuality =
+    dataQuality === undefined || dataQuality === null
+      ? buildMissingDataQualityContract({
+          source: "auto_no_trade_panel",
+          reason: "decision_quality_missing",
+        })
+      : dataQuality;
+  const summary = qualityContractSummary(resolvedQuality);
   const fieldNames =
-    dataQuality &&
-    typeof dataQuality === "object" &&
-    "fields" in dataQuality &&
-    dataQuality.fields &&
-    typeof dataQuality.fields === "object"
-      ? Object.keys(dataQuality.fields as Record<string, unknown>)
+    resolvedQuality &&
+    typeof resolvedQuality === "object" &&
+    "fields" in resolvedQuality &&
+    resolvedQuality.fields &&
+    typeof resolvedQuality.fields === "object"
+      ? Object.keys(resolvedQuality.fields as Record<string, unknown>)
       : [];
   return (
     <div
@@ -162,7 +210,7 @@ function QualitySummaryBlock({ dataQuality }: { dataQuality: unknown }) {
       {fieldNames.length > 0 ? (
         <ul className="space-y-0.5">
           {fieldNames.map((name) => {
-            const presented = presentQualityField(dataQuality, name);
+            const presented = presentQualityField(resolvedQuality, name);
             return (
               <li
                 key={name}
@@ -296,9 +344,14 @@ export function AutoNoTradePanel({ day }: { day?: string } = {}) {
     },
   });
 
+  // A-09 — el contrato de la decisión durable del día viaja hasta el panel; si
+  // no existe, se declara ausencia con el contrato fail-closed explícito.
+  const dataQuality = resolveAutoNoTradeDataQuality(view?.cycles, explainedDay);
+
   return (
     <AutoNoTradeExplanationView
       explanation={explanation}
+      dataQuality={dataQuality}
       signalSlot={
         <AutoHoldDeclarationsPanel
           holds={view?.signalHolds}

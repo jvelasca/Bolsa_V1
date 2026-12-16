@@ -16,21 +16,21 @@
     {
       "evidenceId": "ev-1",
       "instrumentId": "inst-bbva-es",
-      "reservationId": "res-1"
+      "trialId": "trial-1"
     }
   ],
   "exits": [
     {
       "exitId": "exit-1",
-      "instrumentId": "inst-bbva-mx",
-      "transactionId": "txn-2"
+      "instrumentId": "inst-bbva-es",
+      "reservationId": "res-1"
     }
   ],
   "fills": [
     {
+      "cycleId": "cycle-1",
       "fillId": "fill-1",
-      "instrumentId": "inst-bbva-es",
-      "transactionId": "txn-1"
+      "instrumentId": "inst-bbva-es"
     }
   ],
   "fixtureClass": "SYNTHETIC_TECHNICAL",
@@ -74,6 +74,22 @@
       "instrumentId": "inst-bbva-mx"
     }
   ],
+  "layerStatus": {
+    "bindings": "measured",
+    "candidates": "measured",
+    "evidences": "measured",
+    "exits": "measured",
+    "fills": "measured",
+    "journal": "measured",
+    "ohlcv": "measured",
+    "pendingOrders": "measured",
+    "proposals": "measured",
+    "reservations": "measured",
+    "sectorObservations": "measured",
+    "transactions": "measured",
+    "trials": "measured",
+    "versions": "measured"
+  },
   "ohlcv": [
     {
       "instrumentId": "inst-bbva-es",
@@ -93,22 +109,21 @@
   ],
   "pendingOrders": [
     {
-      "fillId": "fill-1",
       "instrumentId": "inst-bbva-es",
       "pendingOrderId": "pend-1"
     }
   ],
   "proposals": [
     {
+      "decisionId": "dec-estudio-1",
       "instrumentId": "inst-san-es",
-      "proposalId": "prop-1",
-      "versionId": "ver-1"
+      "proposalId": "prop-1"
     }
   ],
   "reservations": [
     {
+      "exitOrderId": "exit-1",
       "instrumentId": "inst-bbva-es",
-      "pendingOrderId": "pend-1",
       "reservationId": "res-1"
     }
   ],
@@ -142,8 +157,8 @@
   ],
   "trials": [
     {
-      "instrumentId": "inst-san-es",
-      "proposalId": "prop-1",
+      "hypothesisId": "hyp-1",
+      "instrumentId": "inst-bbva-es",
       "trialId": "trial-1"
     }
   ],

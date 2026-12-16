@@ -1018,8 +1018,18 @@ def execute_sim_walk_pack(
     lab_pool_source: str | None = None,
     should_abort: Callable[[], bool] | None = None,
     on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
+    calendar_manifest: Any | None = None,
+    calendar_manifest_resolver: Callable[[], Any] | None = None,
+    allow_legacy_calendar: bool = False,
 ) -> dict[str, Any]:
-    """Ejecuta Modo A o B desde un pack hermético (policy + barras + executables)."""
+    """Ejecuta Modo A o B desde un pack hermético (policy + barras + executables).
+
+    A-07: en producción debe proporcionarse ``calendar_manifest`` o un
+    ``calendar_manifest_resolver``; sin manifiesto falla cerrado salvo
+    ``allow_legacy_calendar=True`` explícito (tests/compatibilidad).
+    """
+    if calendar_manifest is None and calendar_manifest_resolver is not None:
+        calendar_manifest = calendar_manifest_resolver()
     resolved_source = str(bars_source or "").strip() or BARS_SOURCE_CLIENT
     resolved_lab = str(lab_pool_source or "").strip() or None
     payload = normalize_sim_run_payload(
@@ -1155,6 +1165,8 @@ def execute_sim_walk_pack(
             sector_by_symbol=sector_by_symbol,
             should_abort=should_abort,
             on_day_progress=on_day_progress,
+            calendar_manifest=calendar_manifest,
+            allow_legacy_calendar=allow_legacy_calendar,
         )
     else:
         provider_a = FrozenExecutableSimSignalProvider(bindings=bindings)
@@ -1168,6 +1180,8 @@ def execute_sim_walk_pack(
             sector_by_symbol=sector_by_symbol,
             should_abort=should_abort,
             on_day_progress=on_day_progress,
+            calendar_manifest=calendar_manifest,
+            allow_legacy_calendar=allow_legacy_calendar,
         )
     result = artifact_to_result_dict(
         artifact,

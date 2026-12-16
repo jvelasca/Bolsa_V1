@@ -19,10 +19,15 @@ def resolve_list_freshness(
     country: str,
     manifest: MarketCalendarManifest | None = None,
     as_of: datetime | None = None,
+    allow_legacy: bool = False,
 ) -> tuple[ListFreshnessStatus, str]:
     """Devuelve (estado, fecha esperada ISO YYYY-MM-DD)."""
     expected = expected_last_daily_bar(
-        exchange=exchange, country=country, as_of=as_of, manifest=manifest
+        exchange=exchange,
+        country=country,
+        as_of=as_of,
+        manifest=manifest,
+        allow_legacy=allow_legacy,
     ).isoformat()
     if bar_count <= 0 or not last_bar_date:
         return "empty", expected

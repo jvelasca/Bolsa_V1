@@ -106,6 +106,22 @@ def main() -> None:
     ]
     write("instruments.json", {"instruments": instruments})
 
+    identity_layers = (
+        "ohlcv",
+        "sectorObservations",
+        "trials",
+        "proposals",
+        "candidates",
+        "versions",
+        "journal",
+        "reservations",
+        "pendingOrders",
+        "exits",
+        "transactions",
+        "fills",
+        "evidences",
+        "bindings",
+    )
     write(
         "identity_chain.json",
         {
@@ -120,11 +136,13 @@ def main() -> None:
                 {"instrumentId": "inst-bbva-mx", "sector": "FINANCIALS", "asOf": "2026-01-02"},
                 {"instrumentId": "inst-san-es", "sector": "FINANCIALS", "asOf": "2026-01-02"},
             ],
+            # trialId -> hypothesisId es la relación real (FK a hypotheses.id); no
+            # existe relación durable trials -> proposals.
             "trials": [
-                {"trialId": "trial-1", "instrumentId": "inst-san-es", "proposalId": "prop-1"},
+                {"trialId": "trial-1", "instrumentId": "inst-bbva-es", "hypothesisId": "hyp-1"},
             ],
             "proposals": [
-                {"proposalId": "prop-1", "instrumentId": "inst-san-es", "versionId": "ver-1"},
+                {"proposalId": "prop-1", "instrumentId": "inst-san-es", "decisionId": "dec-estudio-1"},
             ],
             "versions": [
                 {"versionId": "ver-1", "instrumentId": "inst-san-es", "candidateId": "cand-1"},
@@ -137,16 +155,24 @@ def main() -> None:
                 {"decisionId": "dec-2", "instrumentId": "inst-bbva-mx", "action": "HOLD"},
             ],
             "reservations": [
-                {"reservationId": "res-1", "instrumentId": "inst-bbva-es", "pendingOrderId": "pend-1"},
+                {"reservationId": "res-1", "instrumentId": "inst-bbva-es", "exitOrderId": "exit-1"},
             ],
             "pendingOrders": [
-                {"pendingOrderId": "pend-1", "instrumentId": "inst-bbva-es", "fillId": "fill-1"},
+                {"pendingOrderId": "pend-1", "instrumentId": "inst-bbva-es"},
             ],
             "fills": [
-                {"fillId": "fill-1", "instrumentId": "inst-bbva-es", "transactionId": "txn-1"},
+                {
+                    "fillId": "fill-1",
+                    "instrumentId": "inst-bbva-es",
+                    "cycleId": "cycle-1",
+                },
             ],
             "exits": [
-                {"exitId": "exit-1", "instrumentId": "inst-bbva-mx", "transactionId": "txn-2"},
+                {
+                    "exitId": "exit-1",
+                    "instrumentId": "inst-bbva-es",
+                    "reservationId": "res-1",
+                },
             ],
             "transactions": [
                 {"transactionId": "txn-1", "instrumentId": "inst-bbva-es"},
@@ -156,8 +182,9 @@ def main() -> None:
                 {"bindingId": "bind-1", "instrumentId": "inst-bbva-es", "evidenceId": "ev-1"},
             ],
             "evidences": [
-                {"evidenceId": "ev-1", "instrumentId": "inst-bbva-es", "reservationId": "res-1"},
+                {"evidenceId": "ev-1", "instrumentId": "inst-bbva-es", "trialId": "trial-1"},
             ],
+            "layerStatus": {layer: "measured" for layer in identity_layers},
         },
     )
 

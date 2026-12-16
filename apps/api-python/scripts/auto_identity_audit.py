@@ -99,11 +99,19 @@ async def _load_db_snapshot() -> dict[str, Any]:
         PortfolioReservationRow,
         ResearchEvidenceRow,
         ResearchTrialRow,
+        SimFillFinanceContextRow,
         StrategyCandidateRow,
         StrategyVersionRow,
         TransactionRow,
     )
+    from bolsa_application.auto_identity_audit import (
+        AUTO_IDENTITY_LAYERS,
+        IDENTITY_LAYER_STATUSES,
+    )
     from sqlalchemy import select
+
+    if "unavailable" not in IDENTITY_LAYER_STATUSES:  # pragma: no cover - guard puro
+        raise RuntimeError("identity_layer_status_contract_invalid")
 
     async def _load(session: Any) -> dict[str, Any]:
         async def _rows(query: Any) -> list[Any]:
@@ -142,7 +150,12 @@ async def _load_db_snapshot() -> dict[str, Any]:
             )
         ]
         trials = [
-            {"trialId": row[0], "instrumentId": row[1], "proposalId": row[2]}
+            {
+                "trialId": row[0],
+                "instrumentId": row[1],
+                # FK real a ``hypotheses.id``; nunca se expone como proposalId.
+                "hypothesisId": row[2],
+            }
             for row in await _rows(
                 select(
                     ResearchTrialRow.id,
@@ -205,7 +218,8 @@ async def _load_db_snapshot() -> dict[str, Any]:
             {
                 "reservationId": row[0],
                 "instrumentId": row[1],
-                "pendingOrderId": row[2],
+                # Columna real ``exit_order_id`` -> auto_exit_orders.exit_order_id.
+                "exitOrderId": row[2],
             }
             for row in await _rows(
                 select(
@@ -245,6 +259,22 @@ async def _load_db_snapshot() -> dict[str, Any]:
                 select(TransactionRow.id, TransactionRow.instrument_id)
             )
         ]
+        fills = [
+            {
+                "fillId": row[0],
+                "instrumentId": row[1],
+                "cycleId": row[2],
+                "versionId": row[3],
+            }
+            for row in await _rows(
+                select(
+                    SimFillFinanceContextRow.execution_id,
+                    SimFillFinanceContextRow.instrument_id,
+                    SimFillFinanceContextRow.cycle_id,
+                    SimFillFinanceContextRow.strategy_version_id,
+                )
+            )
+        ]
         evidences = [
             {"evidenceId": row[0], "instrumentId": row[1], "trialId": row[2]}
             for row in await _rows(
@@ -255,6 +285,12 @@ async def _load_db_snapshot() -> dict[str, Any]:
                 )
             )
         ]
+        # No existe tabla/columna durable de bindings de estrategia en el
+        # esquema actual: la capa se declara ``unavailable`` para fallar cerrada.
+        layer_status = {
+            layer: ("unavailable" if layer == "bindings" else "measured")
+            for layer in AUTO_IDENTITY_LAYERS
+        }
         return {
             "instruments": instruments,
             "ohlcv": ohlcv_ids,
@@ -268,9 +304,10 @@ async def _load_db_snapshot() -> dict[str, Any]:
             "pendingOrders": pending_orders,
             "exits": exits,
             "transactions": transactions_rows,
+            "fills": fills,
             "evidences": evidences,
             "bindings": [],
-            "fills": [],
+            "layerStatus": layer_status,
         }
 
     return await audit_common.with_readonly_session(_load)

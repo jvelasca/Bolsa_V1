@@ -255,3 +255,60 @@ async def test_opening_decision_allow_has_no_reasons() -> None:
     decision = await opening_decision(portfolio_summary=None, **_kwargs())
     assert decision.allowed is True
     assert decision.reasons == ()
+    assert decision.data_quality is not None
+    from bolsa_analytics.cognitive.data_quality_contract import (
+        validate_data_quality_contract,
+    )
+
+    validated = validate_data_quality_contract(decision.data_quality)
+    assert validated["summary"]["blocksNewEntry"] is True
+    assert validated["summary"]["allowsProtectiveExit"] is True
+    assert validated["fields"]["marketData"]["valueState"] == "not_evaluated"
+
+
+@pytest.mark.asyncio
+async def test_opening_decision_deny_always_carries_valid_quality_contract() -> None:
+    from bolsa_analytics.cognitive.data_quality_contract import (
+        validate_data_quality_contract,
+    )
+
+    decision = await opening_decision(
+        portfolio_summary=_VetoSummary(),  # type: ignore[arg-type]
+        **_kwargs(),
+    )
+    assert decision.allowed is False
+    assert decision.data_quality is not None
+    validated = validate_data_quality_contract(decision.data_quality)
+    assert validated["fields"]["marketData"]["valueState"] == "not_evaluated"
+    assert validated["fields"]["marketData"]["reason"].startswith("opening_denied:")
+
+
+@pytest.mark.asyncio
+async def test_opening_decision_contract_build_failure_is_fail_closed_deny(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_analytics.cognitive.data_quality_contract import (
+        validate_data_quality_contract,
+    )
+    from bolsa_application import opening_permission as module
+
+    def _boom(*_args: Any, **_kwargs: Any) -> Any:
+        raise RuntimeError("contract down")
+
+    fresh = datetime.now(UTC).isoformat()
+    monkeypatch.setattr(module, "build_data_quality_contract", _boom)
+    decision = await opening_decision(
+        portfolio_summary=_AllowSummary(),  # type: ignore[arg-type]
+        ohlcv=_FakeOhlcv(fresh),  # type: ignore[arg-type]
+        mandates=_FakeMandatesOpen(),  # type: ignore[arg-type]
+        **_kwargs(),
+    )
+    assert decision.allowed is False
+    assert decision.verdict == "DENY"
+    assert decision.reasons == ("data_quality_contract_error:RuntimeError",)
+    assert decision.data_quality is not None
+    validated = validate_data_quality_contract(decision.data_quality)
+    assert validated["summary"]["blocksNewEntry"] is True
+    assert validated["fields"]["marketData"]["reason"] == (
+        "data_quality_contract_error:RuntimeError"
+    )

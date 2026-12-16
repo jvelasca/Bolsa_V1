@@ -25,8 +25,15 @@ from bolsa_application.daily_opinion_hints import (
 )
 from bolsa_application.daily_opinion_stance import (
     ENGINE_VERSION,
+    TOP_STALE_DAYS,
     StanceInput,
     compute_stance,
+)
+from bolsa_analytics.cognitive.data_quality_contract import (
+    DATA_QUALITY_CONTRACT_VERSION,
+    build_data_quality_contract,
+    build_missing_data_quality_contract,
+    classify_freshness,
 )
 from bolsa_domain.value_objects.timeframe import TimeFrame
 from bolsa_infrastructure.database.repositories.instrument_daily_opinion_repository import (
@@ -81,6 +88,120 @@ def _top_slot1_stars(slots: list[dict[str, Any]]) -> float | None:
         return float(stars)
     except (TypeError, ValueError):
         return None
+
+
+def _build_opinion_quality_contract(
+    *,
+    has_eod_bar: bool,
+    as_of: date,
+    top: Any,
+    hint: OpinionHint,
+    now: datetime,
+) -> dict[str, Any]:
+    """Contrato de calidad medido del dictamen (o ausencia explícita fail-closed)."""
+    try:
+        fields: dict[str, Any] = {}
+        if has_eod_bar:
+            eod_observed_at = datetime(as_of.year, as_of.month, as_of.day, tzinfo=UTC)
+            eod_freshness, eod_reason = classify_freshness(
+                eod_observed_at,
+                now=now,
+                max_age_seconds=EOD_STALE_MAX_DAYS * 24 * 60 * 60,
+            )
+            fields["eod_bar"] = {
+                "value": as_of.isoformat(),
+                "valueState": "available",
+                "freshness": eod_freshness,
+                "observedAt": eod_observed_at.isoformat(),
+                "source": "ohlcv_d1",
+                "reason": eod_reason,
+            }
+        else:
+            fields["eod_bar"] = {
+                "value": None,
+                "valueState": "unavailable",
+                "freshness": "unknown",
+                "source": "ohlcv_d1",
+                "reason": "eod_data_stale",
+            }
+
+        top_id = getattr(top, "id", None) if top is not None else None
+        if top is not None and bool(getattr(top, "slots", None)) and isinstance(top_id, str) and top_id.strip():
+            top_freshness, top_reason = classify_freshness(
+                getattr(top, "updated_at", None),
+                now=now,
+                max_age_seconds=TOP_STALE_DAYS * 24 * 60 * 60,
+            )
+            fields["top"] = {
+                "value": top_id.strip(),
+                "valueState": "available",
+                "freshness": top_freshness,
+                "observedAt": getattr(top, "updated_at", None),
+                "source": "instrument_strategy_top",
+                "reason": top_reason,
+            }
+        else:
+            fields["top"] = {
+                "value": None,
+                "valueState": "unavailable",
+                "freshness": "unknown",
+                "source": "instrument_strategy_top",
+                "reason": "no_valid_top",
+            }
+
+        for field_name, value, source in (
+            ("io_score", hint.io_score, "composite_chips"),
+            ("fa_score", hint.fa_score, "fundamentals_chips"),
+            ("ta_score", hint.ta_score, "technical_chips"),
+        ):
+            if value is None:
+                fields[field_name] = {
+                    "value": None,
+                    "valueState": "not_evaluated",
+                    "freshness": "not_measured",
+                    "source": source,
+                    "reason": "score_unmeasured",
+                }
+            else:
+                fields[field_name] = {
+                    "value": float(value),
+                    "valueState": "available",
+                    "freshness": "fresh",
+                    "observedAt": now.isoformat(),
+                    "source": source,
+                }
+
+        if hint.position_open is None:
+            fields["position_open"] = {
+                "value": None,
+                "valueState": "not_evaluated",
+                "freshness": "not_measured",
+                "source": "position_state",
+                "reason": "position_unmeasured",
+            }
+        else:
+            fields["position_open"] = {
+                "value": "open" if hint.position_open else "closed",
+                "valueState": "available",
+                "freshness": "fresh",
+                "observedAt": now.isoformat(),
+                "source": "position_state",
+            }
+
+        return build_data_quality_contract(
+            fields,
+            as_of=now.isoformat(),
+            provenance={
+                "source": "daily_opinion_service",
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+            },
+        )
+    except Exception as exc:  # noqa: BLE001 — fail-closed explícito, nunca None
+        return build_missing_data_quality_contract(
+            as_of=now.isoformat(),
+            source="daily_opinion_service",
+            reason=f"decision_quality_invalid:{type(exc).__name__}:{exc}",
+        )
 
 
 class DailyOpinionService:
@@ -429,6 +550,13 @@ class DailyOpinionService:
                     reasons.append("fa_distress")
 
         scope = account_scope_for(account_id)
+        quality_contract = _build_opinion_quality_contract(
+            has_eod_bar=has_eod,
+            as_of=as_of,
+            top=top,
+            hint=hint,
+            now=stance_now,
+        )
         payload = {
             "instrument_id": instrument_id,
             "account_id": account_id,
@@ -450,6 +578,7 @@ class DailyOpinionService:
             "engine_version": ENGINE_VERSION,
             "idempotency_key": make_idempotency_key(instrument_id, as_of, src, scope),
             "computed_at": computed_at,
+            "data_quality": quality_contract,
         }
         if persist:
             return await self._opinions.upsert(payload)
@@ -477,4 +606,5 @@ class DailyOpinionService:
             created_at=computed_at,
             updated_at=computed_at,
             position_open=hint.position_open,
+            data_quality=quality_contract,
         )

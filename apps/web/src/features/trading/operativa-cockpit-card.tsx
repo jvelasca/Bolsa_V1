@@ -202,7 +202,8 @@ export function OperativaCockpitCard({
   // Medición: sin cartera o sin estudios leídos NO se construyen verdades de entrada ni
   // CTAs — «no medido» no es «sin posición» ni «sin plan». Las SALIDAS no dependen de los
   // estudios: un fallo de estudios nunca puede impedir cerrar una posición medida.
-  const entryMeasurementReady = context.positionMeasured && context.studiesMeasured;
+  const entryMeasurementReady =
+    context.positionMeasured && context.studiesMeasured;
   const stateUnmeasured =
     !context.positionMeasured ||
     (phase !== "posicion" && !context.studiesMeasured);
@@ -360,6 +361,7 @@ export function OperativaCockpitCard({
             null,
           source: opinion?.source ?? null,
           markPrice: resolvedMark,
+          dataQuality: opinion?.dataQuality ?? null,
         })
       : null;
 
@@ -530,8 +532,8 @@ export function OperativaCockpitCard({
             data-testid="operativa-cockpit-studies-truncated"
             title="El listado de estudios se recortó por límite de página."
           >
-            Estudios recortados: el plan del valor puede no estar en esta página.
-            Revisa Journal antes de concluir «sin plan».
+            Estudios recortados: el plan del valor puede no estar en esta
+            página. Revisa Journal antes de concluir «sin plan».
           </p>
         ) : null}
       </div>
@@ -717,7 +719,11 @@ export function OperativaCockpitCard({
           {whyOpen ? "Ocultar ¿Por qué?" : "¿Por qué?"}
         </button>
         {whyOpen ? (
-          <DecisionExplainPanel view={explainView} loading={opinionLoading} />
+          <DecisionExplainPanel
+            view={explainView}
+            loading={opinionLoading}
+            dataQuality={explainView?.dataQuality ?? undefined}
+          />
         ) : null}
       </OperatorCabinLevel>
     </section>

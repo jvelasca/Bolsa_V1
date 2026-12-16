@@ -2139,6 +2139,10 @@ class InstrumentDailyOpinionRow(Base):
     position_open: Mapped[bool | None] = mapped_column(
         "position_open", Boolean, nullable=True
     )
+    #: A-09 — contrato de calidad versionado del dictamen (``NULL`` en filas históricas).
+    data_quality: Mapped[dict[str, Any] | None] = mapped_column(
+        "data_quality", JSONB, nullable=True
+    )
     idempotency_key: Mapped[str] = mapped_column("idempotency_key", String, unique=True)
     computed_at: Mapped[datetime] = mapped_column("computed_at", DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column("created_at", DateTime(timezone=True))

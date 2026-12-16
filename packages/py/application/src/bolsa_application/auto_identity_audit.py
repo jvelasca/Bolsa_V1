@@ -15,6 +15,7 @@ from bolsa_application.dia_d_sim_audit import make_check
 
 __all__ = [
     "AUTO_IDENTITY_LAYERS",
+    "IDENTITY_LAYER_STATUSES",
     "audit_auto_identity",
 ]
 
@@ -35,6 +36,11 @@ AUTO_IDENTITY_LAYERS: tuple[str, ...] = (
     "bindings",
 )
 
+#: Estado explícito que el snapshot debe declarar para cada capa en
+#: ``layerStatus``. Una capa ausente o no medida nunca se interpreta como PASS
+#: silencioso: falla cerrada.
+IDENTITY_LAYER_STATUSES: tuple[str, ...] = ("measured", "empty", "unavailable")
+
 # Campo identificador de cada fila y referencias cruzadas relevantes.
 _ROW_ID_FIELDS: dict[str, tuple[str, ...]] = {
     "sectorObservations": ("observationId", "id", "asOf"),
@@ -52,17 +58,15 @@ _ROW_ID_FIELDS: dict[str, tuple[str, ...]] = {
     "bindings": ("bindingId", "binding_id", "id"),
 }
 
-# ``layer -> (refField, targetLayer, targetIdFields)``.
+# ``layer -> (refField, targetLayer)``. Solo relaciones durables reales del
+# modelo (FK o vínculo explícito con trayectoria); no se inventan relaciones
+# semánticas como ``trials.hypothesis_id -> proposals``.
 _CROSS_REFS: tuple[tuple[str, str, str], ...] = (
-    ("reservations", "pendingOrderId", "pendingOrders"),
-    ("pendingOrders", "fillId", "fills"),
-    ("fills", "transactionId", "transactions"),
-    ("exits", "transactionId", "transactions"),
-    ("evidences", "reservationId", "reservations"),
+    ("exits", "reservationId", "reservations"),
+    ("reservations", "exitOrderId", "exits"),
+    ("evidences", "trialId", "trials"),
     ("bindings", "evidenceId", "evidences"),
-    ("trials", "proposalId", "proposals"),
     ("versions", "candidateId", "candidates"),
-    ("proposals", "versionId", "versions"),
 )
 
 
@@ -170,9 +174,44 @@ def audit_auto_identity(snapshot: Mapping[str, Any] | None) -> dict[str, Any]:
 
     layer_counts: dict[str, int] = {}
     layer_rows: dict[str, list[dict[str, Any]]] = {}
+    raw_statuses = snapshot.get("layerStatus")
+    if not isinstance(raw_statuses, Mapping):
+        _issue(reference_issues, "identity_layer_status_missing:layerStatus")
+        layer_statuses: Mapping[str, Any] = {}
+    else:
+        layer_statuses = raw_statuses
     for layer in AUTO_IDENTITY_LAYERS:
+        raw_status = layer_statuses.get(layer)
+        if raw_status is None:
+            if isinstance(raw_statuses, Mapping):
+                _issue(reference_issues, f"identity_layer_status_missing:{layer}")
+            layer_counts[layer] = 0
+            layer_rows[layer] = []
+            continue
+        status = str(raw_status).strip().lower()
+        if status not in IDENTITY_LAYER_STATUSES:
+            _issue(
+                reference_issues,
+                f"identity_layer_status_invalid:{layer}:{raw_status}",
+            )
+            layer_counts[layer] = 0
+            layer_rows[layer] = []
+            continue
+        if status == "unavailable":
+            # Una capa sin fuente durable no puede aparentar PASS por estar vacía.
+            _issue(reference_issues, f"identity_layer_unavailable:{layer}")
+            layer_counts[layer] = 0
+            layer_rows[layer] = []
+            continue
+        if layer not in snapshot or not isinstance(snapshot.get(layer), list):
+            _issue(reference_issues, f"identity_layer_missing:{layer}")
+            layer_counts[layer] = 0
+            layer_rows[layer] = []
+            continue
         rows = _rows(snapshot, layer)
         layer_counts[layer] = len(rows)
+        if status == "empty" and rows:
+            _issue(reference_issues, f"identity_layer_empty_inconsistent:{layer}")
         accepted_rows: list[dict[str, Any]] = []
         for index, row in enumerate(rows):
             if row.get("__invalid__"):

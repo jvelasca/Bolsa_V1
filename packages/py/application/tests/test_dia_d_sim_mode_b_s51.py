@@ -355,7 +355,8 @@ def test_run_mode_b_lab_rebind_across_weeks() -> None:
         build_snapshot=_snap,
         regime="BULL_TREND",
         closed_loop_feedback=False,
-    )
+            allow_legacy_calendar=True,
+)
     assert artifact.honesty_label == "walk-forward"
     assert any(
         "LAB PIT scores" in n and ("trial_score_cpcv_v1" in n or "≠ full LAB CPCV" in n)
@@ -399,7 +400,8 @@ def test_run_mode_b_lab_determinism() -> None:
             build_snapshot=_snap,
             regime="BULL_TREND",
             closed_loop_feedback=False,
-        )
+                    allow_legacy_calendar=True,
+)
 
     a1 = _run()
     a2 = _run()
@@ -435,7 +437,8 @@ def test_run_mode_b_closed_loop_feedback_after_losing_round_trip() -> None:
         build_snapshot=_snap,
         regime="BULL_TREND",
         closed_loop_feedback=True,
-    )
+            allow_legacy_calendar=True,
+)
     off = run_mode_b(
         inputs,
         bars_by_symbol=stop_bars,
@@ -445,7 +448,8 @@ def test_run_mode_b_closed_loop_feedback_after_losing_round_trip() -> None:
         build_snapshot=_snap,
         regime="BULL_TREND",
         closed_loop_feedback=False,
-    )
+            allow_legacy_calendar=True,
+)
     assert any(
         row.get("approvedSells") == ["SIM"] for row in on.daily_curve
     ), "necesita SELL por stop para cerrar el round-trip"
@@ -706,7 +710,8 @@ def test_run_mode_a_unchanged_null_feedback() -> None:
         signal_provider=_AProvider(),
         build_snapshot=_snap,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert artifact.honesty_label == "hindsight"
     assert artifact.portfolio_feedback is None
     assert artifact.feedback_actions is None

@@ -233,6 +233,12 @@ class Settings(BaseSettings):
     )
     # VS-1 — venue Paper | Live (default paper; live = XTB bridge).
     broker_venue: str = Field(default="paper", validation_alias="BROKER_VENUE")
+    # A-07 — ruta (fichero o directorio) de manifiestos versionados de calendario
+    # de mercado. Sin manifiesto real cargado las rutas de producción fallan cerradas.
+    market_calendar_manifests_dir: str | None = Field(
+        default="config/market-calendars",
+        validation_alias="MARKET_CALENDAR_MANIFESTS_DIR",
+    )
     # D2 — batch EOD dictámenes Estudio. ON por defecto desde v2.89 (opt-out con
     # ``ESTUDIO_EOD_OPINION_ENABLED=false``); una vez al día encola el job ``estudio_daily``.
     estudio_eod_opinion_enabled: bool = Field(

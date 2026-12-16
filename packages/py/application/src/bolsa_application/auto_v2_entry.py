@@ -3256,26 +3256,16 @@ def _opportunity_row(
     )
 
 
-def _quality_contract_missing(*, as_of: Any, source: str) -> dict[str, Any]:
+def _quality_contract_missing(
+    *, as_of: Any, source: str, reason: str = "decision_quality_missing"
+) -> dict[str, Any]:
     """Contrato fail-closed cuando una decisión no trae ``dataQuality``."""
     from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
-        DATA_QUALITY_CONTRACT_VERSION,
-        build_data_quality_contract,
+        build_missing_data_quality_contract,
     )
 
-    return build_data_quality_contract(
-        {
-            "marketData": {
-                "value": None,
-                "valueState": "unknown",
-                "freshness": "unknown",
-                "source": source,
-                "version": DATA_QUALITY_CONTRACT_VERSION,
-                "reason": "decision_quality_missing",
-            }
-        },
-        as_of=as_of or None,
-        provenance={"source": source, "version": DATA_QUALITY_CONTRACT_VERSION},
+    return build_missing_data_quality_contract(
+        as_of=as_of, source=source, reason=reason
     )
 
 

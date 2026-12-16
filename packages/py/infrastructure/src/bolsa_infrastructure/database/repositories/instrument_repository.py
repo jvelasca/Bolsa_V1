@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
@@ -12,6 +13,7 @@ from bolsa_domain.repositories.instrument_repository import (
 from bolsa_domain.value_objects.timeframe import TimeFrame
 from bolsa_market.instrument_fundamentals import parse_fundamentals_from_profile_snapshot
 from bolsa_market.list_freshness import resolve_list_freshness
+from bolsa_market.market_calendar import MarketCalendarManifest
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -73,8 +75,17 @@ def index_trade_contexts(
 
 
 class SqlAlchemyInstrumentRepository:
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        *,
+        calendar_manifest_resolver: Callable[[str], MarketCalendarManifest] | None = None,
+        allow_legacy_calendar: bool = False,
+    ) -> None:
         self._session = session
+        self._calendar_manifest_resolver = calendar_manifest_resolver
+        # Solo tests/compatibilidad; producción inyecta resolver de manifiestos.
+        self._allow_legacy_calendar = allow_legacy_calendar
 
     @property
     def session(self) -> AsyncSession:
@@ -141,12 +152,19 @@ class SqlAlchemyInstrumentRepository:
             last_sync = last_syncs.get(instrument.id)
             last_close, change_pct = price_changes.get(instrument.id, (None, None))
             last_bar_date = last_bar_dates.get(instrument.id)
+            manifest = (
+                self._calendar_manifest_resolver(instrument.exchange)
+                if self._calendar_manifest_resolver is not None
+                else None
+            )
             freshness, expected = resolve_list_freshness(
                 bar_count=bar_count,
                 last_bar_date=last_bar_date,
                 last_sync_status=last_sync.status if last_sync else None,
                 exchange=instrument.exchange,
                 country=instrument.country,
+                manifest=manifest,
+                allow_legacy=self._allow_legacy_calendar,
             )
             items.append(
                 InstrumentWithMeta(

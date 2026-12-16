@@ -381,14 +381,64 @@ def _coerce_field(name: str, spec: Any, *, policy: QualityPolicy, as_of: Any) ->
     )
 
 
+def _canonical_number(value: int | float) -> str:
+    """Número canónico compartido Python/TS (IEEE-754 a 17 dígitos significativos).
+
+    Se normaliza todo número a ``<mantisa>e<exponente>`` sin ceros sobrantes. La
+    representación es idéntica en Python y TypeScript (``toExponential(16)``) y
+    colapsa ``300`` y ``300.0`` en el mismo token ``3e2``.
+    """
+    try:
+        number = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise DataQualityContractError("data_quality_non_finite_number") from exc
+    if not math.isfinite(number):
+        raise DataQualityContractError("data_quality_non_finite_number")
+    if number == 0:
+        return "0e0"
+    text = format(number, ".16e")
+    mantissa, exponent = text.split("e")
+    sign = ""
+    if mantissa.startswith("-"):
+        sign = "-"
+        mantissa = mantissa[1:]
+    mantissa = mantissa.rstrip("0")
+    if mantissa.endswith("."):
+        mantissa = mantissa[:-1]
+    return f"{sign}{mantissa}e{int(exponent)}"
+
+
+def _canonical_value(value: Any) -> str:
+    if value is None:
+        return "null"
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    if isinstance(value, (int, float)):
+        return _canonical_number(value)
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(_canonical_value(item) for item in value) + "]"
+    if isinstance(value, Mapping):
+        items = sorted(
+            ((str(key), item) for key, item in value.items()),
+            key=lambda pair: pair[0],
+        )
+        return (
+            "{"
+            + ",".join(
+                f"{json.dumps(key, ensure_ascii=False)}:{_canonical_value(item)}"
+                for key, item in items
+            )
+            + "}"
+        )
+    return _canonical_value(str(value))
+
+
 def _canonical(payload: Mapping[str, Any]) -> str:
-    return json.dumps(
-        payload,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-        default=str,
-    )
+    return _canonical_value(payload)
 
 
 def quality_contract_hash(payload: Mapping[str, Any]) -> str:
@@ -472,8 +522,59 @@ def build_data_quality_contract(
     return contract
 
 
+def _validate_policy_block(raw: Mapping[str, Any]) -> None:
+    policy = raw.get("policy")
+    if not isinstance(policy, Mapping):
+        raise DataQualityContractError("data_quality_policy_missing")
+    if policy.get("policyVersion") != raw.get("policyVersion"):
+        raise DataQualityContractError("data_quality_policy_version_mismatch")
+    thresholds = policy.get("thresholds")
+    expected_keys = ("market_data", "atr", "quote", "volume")
+    if not isinstance(thresholds, Mapping) or set(thresholds.keys()) != set(expected_keys):
+        raise DataQualityContractError("data_quality_policy_thresholds_invalid")
+    for key in expected_keys:
+        value = thresholds.get(key)
+        if value is None:
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise DataQualityContractError(
+                f"data_quality_policy_threshold_invalid:{key}"
+            )
+        if not math.isfinite(float(value)) or float(value) < 0:
+            raise DataQualityContractError(
+                f"data_quality_policy_threshold_invalid:{key}"
+            )
+    try:
+        reconstructed = QualityPolicy(
+            max_market_data_age_s=(
+                None
+                if thresholds["market_data"] is None
+                else float(thresholds["market_data"])
+            ),
+            max_atr_age_s=(
+                None if thresholds["atr"] is None else float(thresholds["atr"])
+            ),
+            max_quote_age_s=(
+                None if thresholds["quote"] is None else float(thresholds["quote"])
+            ),
+            max_volume_age_s=(
+                None if thresholds["volume"] is None else float(thresholds["volume"])
+            ),
+            policy_version=str(policy.get("policyVersion") or ""),
+        )
+    except (TypeError, ValueError, DataQualityContractError) as exc:
+        raise DataQualityContractError("data_quality_policy_incoherent") from exc
+    if reconstructed.to_dict() != dict(policy):
+        raise DataQualityContractError("data_quality_policy_incoherent")
+
+
 def validate_data_quality_contract(raw: Any) -> dict[str, Any]:
-    """Valida un contrato recibido; lanza si falta, versión desconocida o incoherente."""
+    """Valida un contrato recibido y RECOMPUTA todas sus derivaciones (fail-closed).
+
+    No basta con que el hash canónico cuadre: un contrato manipulado con el hash
+    recalculado se rechaza si severidad, bloqueo, contadores, severidad global o
+    política no coinciden con lo derivado de sus propios campos.
+    """
     if not isinstance(raw, Mapping):
         raise DataQualityContractError("data_quality_contract_missing")
     if raw.get("contractVersion") != DATA_QUALITY_CONTRACT_VERSION:
@@ -484,23 +585,107 @@ def validate_data_quality_contract(raw: Any) -> dict[str, Any]:
         raise DataQualityContractError(
             f"data_quality_policy_version_unknown:{raw.get('policyVersion')!r}"
         )
+    _validate_policy_block(raw)
     fields = raw.get("fields")
     if not isinstance(fields, Mapping):
         raise DataQualityContractError("data_quality_fields_missing")
+    expected_value_counts: dict[str, int] = {state: 0 for state in VALUE_STATES}
+    expected_freshness_counts: dict[str, int] = {state: 0 for state in FRESHNESS_STATES}
+    worst_severity: SeverityLevel = "ok"
+    blocks_new_entry = False
     for name, field in fields.items():
         if not isinstance(field, Mapping):
             raise DataQualityContractError(f"data_quality_field_invalid:{name}")
-        if field.get("valueState") not in VALUE_STATES:
+        if "field" in field and field.get("field") != name:
+            raise DataQualityContractError(f"data_quality_field_name_mismatch:{name}")
+        value_state = field.get("valueState")
+        freshness = field.get("freshness")
+        if value_state not in VALUE_STATES:
             raise DataQualityContractError(f"data_quality_value_state_invalid:{name}")
-        if field.get("freshness") not in FRESHNESS_STATES:
+        if freshness not in FRESHNESS_STATES:
             raise DataQualityContractError(f"data_quality_freshness_invalid:{name}")
         if field.get("severity") not in SEVERITY_LEVELS:
             raise DataQualityContractError(f"data_quality_severity_invalid:{name}")
-        _validate_value_for_state(field.get("value", _UNSET), field["valueState"])
+        _validate_value_for_state(field.get("value", _UNSET), value_state)
+        expected_severity, expected_blocks = _severity_and_blocking(
+            value_state, freshness
+        )
+        if field.get("severity") != expected_severity:
+            raise DataQualityContractError(f"data_quality_severity_mismatch:{name}")
+        blocking = field.get("blocking")
+        if not isinstance(blocking, Mapping):
+            raise DataQualityContractError(f"data_quality_blocking_missing:{name}")
+        if blocking.get("blocksNewEntry") is not expected_blocks:
+            raise DataQualityContractError(
+                f"data_quality_blocks_entry_mismatch:{name}"
+            )
+        if blocking.get("blocksProtectiveExit") is not False:
+            raise DataQualityContractError(
+                f"data_quality_blocks_protective_exit_forbidden:{name}"
+            )
+        if field.get("allowsProtectiveExit") is not True:
+            raise DataQualityContractError(
+                f"data_quality_allows_protective_exit_invalid:{name}"
+            )
+        expected_value_counts[str(value_state)] += 1
+        expected_freshness_counts[str(freshness)] += 1
+        if _SEVERITY_PRIORITY[str(expected_severity)] > _SEVERITY_PRIORITY[worst_severity]:
+            worst_severity = expected_severity  # type: ignore[assignment]
+        if expected_blocks:
+            blocks_new_entry = True
+    if not fields:
+        worst_severity = "warning"
+        blocks_new_entry = True
+    summary = raw.get("summary")
+    if not isinstance(summary, Mapping):
+        raise DataQualityContractError("data_quality_summary_missing")
+    if summary.get("fieldCount") != len(fields):
+        raise DataQualityContractError("data_quality_summary_field_count_mismatch")
+    if summary.get("valueStates") != expected_value_counts:
+        raise DataQualityContractError("data_quality_summary_value_states_mismatch")
+    if summary.get("freshnessStates") != expected_freshness_counts:
+        raise DataQualityContractError("data_quality_summary_freshness_states_mismatch")
+    if summary.get("severity") != worst_severity:
+        raise DataQualityContractError("data_quality_summary_severity_mismatch")
+    if summary.get("blocksNewEntry") is not blocks_new_entry:
+        raise DataQualityContractError("data_quality_summary_blocks_entry_mismatch")
+    if summary.get("blocksProtectiveExit") is not False:
+        raise DataQualityContractError("data_quality_summary_blocks_protective_exit_forbidden")
+    if summary.get("allowsProtectiveExit") is not True:
+        raise DataQualityContractError("data_quality_summary_allows_protective_exit_invalid")
     expected_hash = quality_contract_hash(raw)
     if raw.get("contractHash") != expected_hash:
         raise DataQualityContractError("data_quality_contract_hash_mismatch")
     return dict(raw)
+
+
+def build_missing_data_quality_contract(
+    *,
+    as_of: Any = None,
+    source: str = "unspecified",
+    reason: str = "decision_quality_missing",
+    value_state: ValueState = "unknown",
+    freshness: FreshnessState = "unknown",
+) -> dict[str, Any]:
+    """Contrato fail-closed explícito para decisiones sin contrato válido."""
+    if value_state not in ("unknown", "not_evaluated", "unavailable", "null"):
+        raise DataQualityContractError(
+            f"data_quality_missing_state_invalid:{value_state}"
+        )
+    return build_data_quality_contract(
+        {
+            "marketData": {
+                "value": None,
+                "valueState": value_state,
+                "freshness": freshness,
+                "source": source,
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+                "reason": reason,
+            }
+        },
+        as_of=as_of or None,
+        provenance={"source": source, "version": DATA_QUALITY_CONTRACT_VERSION},
+    )
 
 
 def freshness_label_to_state(label: Any) -> FreshnessState:
@@ -573,6 +758,7 @@ __all__ = [
     "SeverityLevel",
     "ValueState",
     "build_data_quality_contract",
+    "build_missing_data_quality_contract",
     "build_quality_field",
     "build_snapshot_data_quality",
     "classify_freshness",

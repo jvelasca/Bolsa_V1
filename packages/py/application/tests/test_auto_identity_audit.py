@@ -133,11 +133,11 @@ def test_duplicate_catalog_id_and_case_collision_fail_closed() -> None:
 
 def test_cross_layer_mismatch_and_missing_reference_fail_closed() -> None:
     snapshot = _fixture()
-    snapshot["evidences"][0]["instrumentId"] = "inst-san-es"
+    snapshot["exits"][0]["instrumentId"] = "inst-san-es"
     result = audit_auto_identity(snapshot)
     assert _statuses(result)["AUTO-ID-03"] == "FAIL"
     assert any(
-        "identity_cross_layer_instrument_mismatch:evidences.reservationId"
+        "identity_cross_layer_instrument_mismatch:exits.reservationId"
         "->reservations:res-1:inst-san-es!=inst-bbva-es" in issue
         for issue in _issues(result)
     )
@@ -168,3 +168,63 @@ def test_invalid_snapshot_fails_closed() -> None:
     assert _statuses(result)["AUTO-ID-01"] == "FAIL"
     assert "identity_snapshot_invalid" in result["issues"]
     assert "identity_catalog_empty" in result["issues"]
+
+
+def test_trial_hypothesis_id_is_not_misread_as_proposal_reference() -> None:
+    snapshot = _fixture()
+    # FK real a hypotheses.id sin fila en proposals: no debe producir falso positivo.
+    snapshot["trials"][0]["hypothesisId"] = "hyp-inexistente"
+    result = audit_auto_identity(snapshot)
+    assert result["issues"] == []
+    assert _statuses(result)["AUTO-ID-03"] == "PASS"
+
+
+def test_missing_layer_status_or_unavailable_layer_fails_closed() -> None:
+    snapshot = _fixture()
+    snapshot["layerStatus"].pop("fills")
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert "identity_layer_status_missing:fills" in result["issues"]
+
+    snapshot = _fixture()
+    snapshot["layerStatus"]["bindings"] = "unavailable"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert "identity_layer_unavailable:bindings" in result["issues"]
+
+    snapshot = _fixture()
+    snapshot.pop("layerStatus")
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert "identity_layer_status_missing:layerStatus" in result["issues"]
+
+
+def test_missing_layer_or_inconsistent_empty_status_fails_closed() -> None:
+    snapshot = _fixture()
+    snapshot.pop("fills")
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert "identity_layer_missing:fills" in result["issues"]
+
+    snapshot = _fixture()
+    snapshot["layerStatus"]["fills"] = "empty"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert "identity_layer_empty_inconsistent:fills" in result["issues"]
+
+    snapshot = _fixture()
+    snapshot["layerStatus"]["fills"] = "unknown"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert any(
+        issue.startswith("identity_layer_status_invalid:fills:") for issue in result["issues"]
+    )
+
+
+def test_measured_empty_layer_is_legitimate() -> None:
+    snapshot = _fixture()
+    snapshot["fills"] = []
+    snapshot["layerStatus"]["fills"] = "empty"
+    result = audit_auto_identity(snapshot)
+    assert result["issues"] == []
+    assert result["layerCounts"]["fills"] == 0

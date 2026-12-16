@@ -635,7 +635,8 @@ def test_integration_unscored_pool_into_run_mode_b() -> None:
         build_snapshot=_snap,
         regime="BULL_TREND",
         closed_loop_feedback=False,
-    )
+            allow_legacy_calendar=True,
+)
     notes = " ".join(artifact.notes)
     assert artifact.honesty_label == "walk-forward"
     assert LAB_SCORE_METHOD in notes

@@ -3,6 +3,8 @@
  * Artefacto de producto: stance + ★ dictamen (≠ ★ estrategia TOP).
  */
 
+import type { DataQualityContractV1 } from "./cognitive/data-quality-contract.js";
+
 export const INSTRUMENT_DAILY_OPINION_STANCES = [
   "buy",
   "hold_watch",
@@ -82,6 +84,8 @@ export type InstrumentDailyOpinionV1 = {
   topVersion?: number | null;
   source: InstrumentDailyOpinionSource;
   engineVersion: string;
+  /** A-02/A-09 — contrato de calidad de la decisión que respalda el dictamen (si existe). */
+  dataQuality?: DataQualityContractV1 | null;
   idempotencyKey: string;
   computedAt: string;
   createdAt: string;

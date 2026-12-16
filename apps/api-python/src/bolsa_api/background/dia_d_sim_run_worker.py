@@ -766,6 +766,7 @@ async def run_dia_d_sim_run(
             ),
             should_abort=cancel_event.is_set,
             on_day_progress=lambda p: progress_q.put(dict(p)),
+            calendar_manifest_resolver=_resolve_runtime_calendar_manifest,
         )
         return result
     finally:
@@ -776,6 +777,14 @@ async def run_dia_d_sim_run(
             await watcher
         except asyncio.CancelledError:
             pass
+
+
+def _resolve_runtime_calendar_manifest() -> Any:
+    from bolsa_infrastructure.market_calendar_catalog import (
+        resolve_runtime_calendar_manifest_default,
+    )
+
+    return resolve_runtime_calendar_manifest_default()
 
 
 def _validate_curve_progress(result: dict[str, Any]) -> None:

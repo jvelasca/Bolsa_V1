@@ -483,6 +483,29 @@ def _cycle_decision(entries: Sequence[Any]) -> dict[str, Any] | None:
         if _get(entry, "event_type", "eventType") != AUTO_ENTRY_DECISION_EVENT:
             continue
         payload = _entry_payload(entry)
+        raw_quality = payload.get("dataQuality")
+        as_of = _iso(_parse_instant(_get(entry, "created_at", "createdAt")))
+        from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+            DataQualityContractError,
+            build_missing_data_quality_contract,
+            validate_data_quality_contract,
+        )
+
+        if raw_quality is None:
+            quality = build_missing_data_quality_contract(
+                as_of=as_of,
+                source="auto_operational_monitor",
+                reason="decision_quality_missing",
+            )
+        else:
+            try:
+                quality = dict(validate_data_quality_contract(raw_quality))
+            except DataQualityContractError as exc:
+                quality = build_missing_data_quality_contract(
+                    as_of=as_of,
+                    source="auto_operational_monitor",
+                    reason=f"decision_quality_invalid:{exc}",
+                )
         return {
             "decisionId": _get(entry, "decision_id", "decisionId"),
             "approved": payload.get("approved"),
@@ -491,8 +514,8 @@ def _cycle_decision(entries: Sequence[Any]) -> dict[str, Any] | None:
             "allocation": payload.get("risk"),
             "tradePlan": payload.get("tradePlan"),
             "reasonCodes": payload.get("reasonCodes"),
-            "dataQuality": payload.get("dataQuality"),
-            "at": _iso(_parse_instant(_get(entry, "created_at", "createdAt"))),
+            "dataQuality": quality,
+            "at": as_of,
             "measurement": MEASUREMENT_COMPLETE,
         }
     return None

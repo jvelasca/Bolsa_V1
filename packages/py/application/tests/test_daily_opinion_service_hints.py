@@ -23,6 +23,10 @@ from bolsa_application.daily_opinion_hints import (
     OpinionHint,
     measure_opinion_hints,
 )
+from bolsa_analytics.cognitive.data_quality_contract import (
+    validate_data_quality_contract,
+)
+from bolsa_application import daily_opinion_service as opinion_service_module
 from bolsa_application.daily_opinion_service import SOURCE_ON_DEMAND, DailyOpinionService
 from bolsa_infrastructure.database.repositories.instrument_daily_opinion_repository import (
     InstrumentDailyOpinionRecord,
@@ -103,6 +107,7 @@ class FakeOpinionRepo:
             created_at=NOW,
             updated_at=NOW,
             position_open=payload.get("position_open"),
+            data_quality=payload.get("data_quality"),
         )
         key = (record.instrument_id, record.as_of_bar_date, record.source, scope)
         self.rows[key] = record
@@ -711,3 +716,93 @@ async def test_history_ensure_days_does_not_invent_unmeasured_days() -> None:
     assert rows == []
     assert repo.upserts == []
     assert SOURCE_ON_DEMAND == "on_demand"
+
+
+@pytest.mark.asyncio
+async def test_query_persists_valid_measured_data_quality_contract() -> None:
+    service, repo = build_service(
+        composite=FakeComposite(io=85.0),
+        fundamentals=FakeFundamentals(),
+        positions=FakePositions({ACCOUNT: set()}),
+    )
+
+    rows = await service.query(
+        instrument_ids=["inst-1"],
+        as_of_bar_date=AS_OF,
+        account_id=ACCOUNT,
+        now=NOW,
+    )
+
+    assert len(repo.upserts) == 1
+    payload_quality = repo.upserts[0]["data_quality"]
+    assert payload_quality is not None
+    validated = validate_data_quality_contract(payload_quality)
+    assert validated == rows[0].data_quality
+    fields = validated["fields"]
+    assert fields["eod_bar"]["value"] == AS_OF.isoformat()
+    assert fields["eod_bar"]["valueState"] == "available"
+    assert fields["eod_bar"]["freshness"] == "fresh"
+    assert fields["top"]["value"] == "top_inst-1"
+    assert fields["top"]["freshness"] == "fresh"
+    assert fields["io_score"]["value"] == 85.0
+    assert fields["fa_score"]["value"] == 70.0
+    assert fields["ta_score"]["value"] == 60.0
+    assert fields["position_open"]["value"] == "closed"
+    assert fields["position_open"]["freshness"] == "fresh"
+    assert validated["provenance"]["source"] == "daily_opinion_service"
+    assert validated["summary"]["blocksNewEntry"] is False
+
+
+@pytest.mark.asyncio
+async def test_unmeasured_position_quality_is_explicit_and_transient() -> None:
+    service, repo = build_service(
+        composite=FakeComposite(),
+        fundamentals=FakeFundamentals(),
+        positions=FakePositions(fail=True),
+    )
+
+    rows = await service.query(
+        instrument_ids=["inst-1"],
+        as_of_bar_date=AS_OF,
+        account_id=ACCOUNT,
+        now=NOW,
+    )
+
+    assert repo.upserts == []
+    validated = validate_data_quality_contract(rows[0].data_quality)
+    position_field = validated["fields"]["position_open"]
+    assert position_field["value"] is None
+    assert position_field["valueState"] == "not_evaluated"
+    assert position_field["freshness"] == "not_measured"
+    assert position_field["reason"] == "position_unmeasured"
+    assert validated["summary"]["blocksNewEntry"] is True
+
+
+@pytest.mark.asyncio
+async def test_quality_contract_build_error_falls_back_to_explicit_absence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _boom(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
+        raise RuntimeError("quality unavailable")
+
+    monkeypatch.setattr(opinion_service_module, "build_data_quality_contract", _boom)
+    service, repo = build_service(
+        composite=FakeComposite(),
+        fundamentals=FakeFundamentals(),
+        positions=FakePositions({ACCOUNT: set()}),
+    )
+
+    rows = await service.query(
+        instrument_ids=["inst-1"],
+        as_of_bar_date=AS_OF,
+        account_id=ACCOUNT,
+        now=NOW,
+    )
+
+    assert len(repo.upserts) == 1
+    assert repo.upserts[0]["data_quality"] is not None
+    validated = validate_data_quality_contract(rows[0].data_quality)
+    assert validated["fields"]["marketData"]["reason"].startswith(
+        "decision_quality_invalid:RuntimeError"
+    )
+    assert validated["summary"]["blocksNewEntry"] is True

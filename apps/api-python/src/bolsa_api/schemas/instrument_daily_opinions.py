@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from bolsa_api.schemas.data_quality import (
+    DataQualityContractDto,
+    validated_data_quality_or_missing,
+)
 from bolsa_api.schemas.mappers import to_iso
 from bolsa_infrastructure.database.repositories.instrument_daily_opinion_repository import (
     InstrumentDailyOpinionRecord,
@@ -44,10 +48,25 @@ class InstrumentDailyOpinionDto(BaseModel):
     top_version: int | None = Field(default=None, alias="topVersion")
     source: SourceLiteral
     engine_version: str = Field(alias="engineVersion")
+    #: A-09 — contrato de calidad versionado. Nunca se serializa como ``null``: si
+    #: falta o está manipulado se publica el contrato de ausencia fail-closed.
+    data_quality: DataQualityContractDto = Field(
+        alias="dataQuality",
+        default=None,  # type: ignore[assignment]
+        validate_default=True,
+    )
     idempotency_key: str = Field(alias="idempotencyKey")
     computed_at: str = Field(alias="computedAt")
     created_at: str = Field(alias="createdAt")
     updated_at: str = Field(alias="updatedAt")
+
+    @field_validator("data_quality", mode="before")
+    @classmethod
+    def _validate_data_quality(cls, value: Any) -> Any:
+        return validated_data_quality_or_missing(
+            value,
+            source="instrument_daily_opinions_api",
+        )
 
 
 class InstrumentDailyOpinionHintDto(BaseModel):
@@ -254,6 +273,7 @@ def to_instrument_daily_opinion_dto(row: InstrumentDailyOpinionRecord) -> Instru
         top_version=row.top_version,
         source=row.source,
         engine_version=row.engine_version,
+        data_quality=row.data_quality,
         idempotency_key=row.idempotency_key,
         computed_at=to_iso(row.computed_at),
         created_at=to_iso(row.created_at),

@@ -480,27 +480,16 @@ def build_auto_portfolio_snapshot(
         freshness_state = freshness_label_to_state(data_freshness)
         quality_fields: dict[str, Any] = {
             "marketData": {
+                # La frescura es una dimensión separada; la etiqueta textual
+                # "fresh"/"stale" NUNCA es un valor disponible de mercado.
                 "value": None,
-                "valueState": (
-                    "available"
-                    if freshness_state == "fresh"
-                    else (
-                        "unknown"
-                        if freshness_state == "unknown"
-                        else (
-                            "not_evaluated"
-                            if freshness_state == "not_measured"
-                            else "available"
-                        )
-                    )
-                ),
+                "valueState": "null",
                 "freshness": freshness_state,
+                "source": "auto_portfolio_snapshot",
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+                "reason": f"freshness_from_snapshot:{data_freshness}",
             }
         }
-        # La etiqueta de frescura es un valor declarado cuando es fresh/stale; en
-        # unknown/not_measured el valor queda ausente (nunca 0).
-        if freshness_state in ("fresh", "stale"):
-            quality_fields["marketData"]["value"] = str(data_freshness)
         for field_name, raw_value in (
             ("equity", _finite(equity)),
             ("cash", _finite(cash)),

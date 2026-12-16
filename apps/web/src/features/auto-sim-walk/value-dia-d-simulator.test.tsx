@@ -334,7 +334,7 @@ describe("ValueDiaDSimulator", () => {
     );
     expect(
       screen.getByTestId("value-dia-d-sim-positions").textContent,
-    ).toContain("AAA: 10 @ 12.00");
+    ).toContain("AAA: 10 @ 12,00");
     expect(
       screen.getByTestId("value-dia-d-sim-exit-reasons").textContent,
     ).toContain("stop_loss");
@@ -392,19 +392,19 @@ describe("ValueDiaDSimulator", () => {
     });
 
     const summary = await screen.findByTestId("value-dia-d-sim-summary");
-    expect(summary.textContent).toContain("+12.50%");
+    expect(summary.textContent).toContain("+12,50 %");
     expect(
       screen.getByTestId("value-dia-d-sim-summary-drawdown").textContent,
-    ).toBe("-4.20%");
+    ).toBe("-4,20 %");
     expect(
       screen.getByTestId("value-dia-d-sim-summary-sharpe").textContent,
     ).toBe("1.2345");
     expect(screen.getByTestId("value-dia-d-sim-summary-bh").textContent).toBe(
-      "+5.50%",
+      "+5,50 %",
     );
     expect(
       screen.getByTestId("value-dia-d-sim-summary-excess").textContent,
-    ).toBe("+7.00%");
+    ).toBe("+7,00 %");
     expect(
       screen.getByTestId("value-dia-d-sim-summary-fills").textContent,
     ).toBe("2");

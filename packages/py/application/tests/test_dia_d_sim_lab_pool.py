@@ -395,6 +395,7 @@ def test_execute_pack_multi_candidates_honesty_and_selection() -> None:
             "maxTradingDays": 20,
         },
         account_id="acc-multi",
+        allow_legacy_calendar=True,
     )
     notes = " ".join(str(n) for n in result["notes"])
     assert result["honestyLabel"] == "walk-forward"
@@ -471,6 +472,7 @@ def test_execute_pack_fallback_singleton_honesty() -> None:
             "maxTradingDays": 20,
         },
         account_id="acc-single",
+        allow_legacy_calendar=True,
     )
     notes = " ".join(str(n) for n in result["notes"])
     assert "singleton" in notes or "eligibility filter" in notes
@@ -545,6 +547,7 @@ def test_mode_b_candidates_and_weekly_rebind_keep_frozen_context(
             "maxTradingDays": 200,
         },
         account_id="acc-ctx-b",
+        allow_legacy_calendar=True,
     )
     assert rebound
     for snapshot in rebound:

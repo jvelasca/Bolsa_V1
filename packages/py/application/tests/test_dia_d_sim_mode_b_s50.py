@@ -185,7 +185,8 @@ def test_run_mode_b_honesty_and_feedback_freeze() -> None:
         initial_feedback=PortfolioFeedbackState(),
         build_snapshot=_snap,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     control_buys = sum(len(row.get("approvedBuys") or []) for row in control.daily_curve)
     assert control_buys > 0
 
@@ -199,7 +200,8 @@ def test_run_mode_b_honesty_and_feedback_freeze() -> None:
         initial_feedback=feedback,
         build_snapshot=_snap,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert artifact.honesty_label == "walk-forward"
     assert artifact.portfolio_feedback is not None
     assert "SIM" in artifact.portfolio_feedback["buyFrozen"]
@@ -246,7 +248,8 @@ def test_run_mode_b_feedback_weights_scale_queued_qty() -> None:
         initial_feedback=PortfolioFeedbackState(),
         build_snapshot=_snap,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     down = run_mode_b(
         inputs,
         bars_by_symbol=bars,
@@ -255,7 +258,8 @@ def test_run_mode_b_feedback_weights_scale_queued_qty() -> None:
         initial_feedback=PortfolioFeedbackState(weights={sid: 0.5}),
         build_snapshot=_snap,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     up = run_mode_b(
         inputs,
         bars_by_symbol=bars,
@@ -264,7 +268,8 @@ def test_run_mode_b_feedback_weights_scale_queued_qty() -> None:
         initial_feedback=PortfolioFeedbackState(weights={sid: 1.5}),
         build_snapshot=_snap,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
 
     qty_control = _first_queued_buy_qty(control)
     qty_down = _first_queued_buy_qty(down)
@@ -364,7 +369,8 @@ def test_run_mode_b_determinism_includes_rebind_digest() -> None:
             rebind_schedule=schedule,
             build_snapshot=_snap,
             regime="BULL_TREND",
-        )
+                    allow_legacy_calendar=True,
+)
 
     a1 = _run()
     a2 = _run()
@@ -381,7 +387,8 @@ def test_run_mode_b_determinism_includes_rebind_digest() -> None:
         rebind_schedule=schedule,
         build_snapshot=_snap,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert any(item.endswith(":w1") for item in provider.seen_def_ids)
     assert any(item.endswith(":w2") for item in provider.seen_def_ids)
 
@@ -402,6 +409,7 @@ def test_run_mode_a_unchanged_hindsight_null_feedback() -> None:
         signal_provider=_AlwaysBuyProvider(),
         build_snapshot=_snap,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert artifact.honesty_label == "hindsight"
     assert artifact.portfolio_feedback is None

@@ -5474,6 +5474,7 @@ export interface components {
             approved?: boolean | null;
             /** At */
             at?: string | null;
+            dataQuality?: components["schemas"]["DataQualityContractDto"] | null;
             /** Decisionid */
             decisionId?: string | null;
             /**
@@ -7238,6 +7239,102 @@ export interface components {
         /** DailyOpsDigestNotifyResponseDto */
         DailyOpsDigestNotifyResponseDto: {
             data: components["schemas"]["DailyOpsDigestNotifyDto"];
+        };
+        /** DataQualityContractDto */
+        DataQualityContractDto: {
+            /** Asof */
+            asOf?: string | null;
+            /** Contracthash */
+            contractHash: string;
+            /** Contractversion */
+            contractVersion: string;
+            /** Fields */
+            fields: {
+                [key: string]: components["schemas"]["DataQualityFieldDto"];
+            };
+            policy: components["schemas"]["DataQualityPolicyDto"];
+            /** Policyversion */
+            policyVersion: string;
+            provenance: components["schemas"]["DataQualityProvenanceDto"];
+            summary: components["schemas"]["DataQualitySummaryDto"];
+        };
+        /** DataQualityFieldBlockingDto */
+        DataQualityFieldBlockingDto: {
+            /** Blocksnewentry */
+            blocksNewEntry: boolean;
+            /** Blocksprotectiveexit */
+            blocksProtectiveExit: boolean;
+        };
+        /** DataQualityFieldDto */
+        DataQualityFieldDto: {
+            /** Allowsprotectiveexit */
+            allowsProtectiveExit: boolean;
+            blocking: components["schemas"]["DataQualityFieldBlockingDto"];
+            /** Field */
+            field: string;
+            /** Freshness */
+            freshness: string;
+            provenance: components["schemas"]["DataQualityFieldProvenanceDto"];
+            /** Reason */
+            reason?: string | null;
+            /** Severity */
+            severity: string;
+            /** Value */
+            value?: unknown;
+            /** Valuestate */
+            valueState: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** DataQualityFieldProvenanceDto */
+        DataQualityFieldProvenanceDto: {
+            /** Observedat */
+            observedAt?: string | null;
+            /** Source */
+            source: string;
+            /** Version */
+            version: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** DataQualityPolicyDto */
+        DataQualityPolicyDto: {
+            /** Policyversion */
+            policyVersion: string;
+            /** Thresholds */
+            thresholds: {
+                [key: string]: number | null;
+            };
+        };
+        /** DataQualityProvenanceDto */
+        DataQualityProvenanceDto: {
+            /** Source */
+            source: string;
+            /** Version */
+            version: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** DataQualitySummaryDto */
+        DataQualitySummaryDto: {
+            /** Allowsprotectiveexit */
+            allowsProtectiveExit: boolean;
+            /** Blocksnewentry */
+            blocksNewEntry: boolean;
+            /** Blocksprotectiveexit */
+            blocksProtectiveExit: boolean;
+            /** Fieldcount */
+            fieldCount: number;
+            /** Freshnessstates */
+            freshnessStates: {
+                [key: string]: number;
+            };
+            /** Severity */
+            severity: string;
+            /** Valuestates */
+            valueStates: {
+                [key: string]: number;
+            };
         };
         /**
          * DatabaseHealthDto
@@ -10091,6 +10188,7 @@ export interface components {
             computedAt: string;
             /** Createdat */
             createdAt: string;
+            dataQuality?: components["schemas"]["DataQualityContractDto"];
             /** Dictamenstars */
             dictamenStars: number;
             /**

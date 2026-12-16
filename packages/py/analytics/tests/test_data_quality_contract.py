@@ -247,3 +247,81 @@ def test_empty_contract_is_fail_closed_and_hash_changes_with_policy() -> None:
     assert empty["summary"]["blocksNewEntry"] is True
     assert empty["summary"]["blocksProtectiveExit"] is False
     assert math.isfinite(1.0)
+
+
+def _rehash(contract: dict) -> dict:
+    contract["contractHash"] = quality_contract_hash(contract)
+    return contract
+
+
+@pytest.mark.parametrize(
+    ("mutate", "match"),
+    [
+        (
+            lambda c: c["fields"]["score"].__setitem__("severity", "critical"),
+            "severity_mismatch",
+        ),
+        (
+            lambda c: c["fields"]["score"]["blocking"].__setitem__(
+                "blocksNewEntry", True
+            ),
+            "blocks_entry_mismatch",
+        ),
+        (
+            lambda c: c["fields"]["score"]["blocking"].__setitem__(
+                "blocksProtectiveExit", True
+            ),
+            "blocks_protective_exit_forbidden",
+        ),
+        (
+            lambda c: c["fields"]["score"].__setitem__("allowsProtectiveExit", False),
+            "allows_protective_exit_invalid",
+        ),
+        (
+            lambda c: c["summary"]["valueStates"].__setitem__("available", 99),
+            "summary_value_states_mismatch",
+        ),
+        (
+            lambda c: c["summary"]["freshnessStates"].__setitem__("fresh", 99),
+            "summary_freshness_states_mismatch",
+        ),
+        (
+            lambda c: c["summary"].__setitem__("fieldCount", 99),
+            "summary_field_count_mismatch",
+        ),
+        (
+            lambda c: c["summary"].__setitem__("severity", "critical"),
+            "summary_severity_mismatch",
+        ),
+        (
+            lambda c: c["summary"].__setitem__("blocksNewEntry", True),
+            "summary_blocks_entry_mismatch",
+        ),
+        (
+            lambda c: c["summary"].__setitem__("allowsProtectiveExit", False),
+            "summary_allows_protective_exit_invalid",
+        ),
+        (
+            lambda c: c["policy"]["thresholds"].__setitem__("market_data", -1),
+            "policy_threshold_invalid",
+        ),
+        (
+            lambda c: c["policy"].__setitem__("policyVersion", "other"),
+            "policy_version_mismatch",
+        ),
+        (
+            lambda c: c["policy"].__setitem__("extra", True),
+            "policy_incoherent",
+        ),
+    ],
+)
+def test_tampered_derived_fields_rejected_even_with_recomputed_hash(
+    mutate, match: str
+) -> None:
+    contract = build_data_quality_contract(
+        {"score": {"value": 0, "freshness": "fresh"}}, as_of=AS_OF
+    )
+    mutate(contract)
+    _rehash(contract)
+    with pytest.raises(DataQualityContractError, match=match):
+        validate_data_quality_contract(contract)

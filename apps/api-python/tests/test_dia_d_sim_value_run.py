@@ -447,6 +447,7 @@ def test_execute_value_run_includes_identity_policy_and_gaps() -> None:
             "declaredGaps": ["durable_identity_selected_as_of_t0"],
         },
         bars_source=BARS_SOURCE_POSTGRES,
+        allow_legacy_calendar=True,
     )
     assert result["valueSymbol"] == "SIM"
     assert result["strategyIdentity"]["strategyDefinitionId"] == "def-v"

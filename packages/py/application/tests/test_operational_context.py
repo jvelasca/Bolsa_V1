@@ -72,15 +72,15 @@ def test_next_action_mapping() -> None:
 
 def test_session_weekend_closed() -> None:
     saturday = datetime(2026, 6, 27, 12, 0, tzinfo=ZoneInfo("Europe/Madrid"))
-    assert resolve_session_state(exchange="BME", as_of=saturday) == "CLOSED"
+    assert resolve_session_state(exchange="BME", as_of=saturday, allow_legacy=True) == "CLOSED"
     assert session_is_open("CLOSED") is False
 
 
 def test_session_open_and_post() -> None:
     morning = datetime(2026, 6, 24, 10, 0, tzinfo=ZoneInfo("Europe/Madrid"))
     evening = datetime(2026, 6, 24, 18, 0, tzinfo=ZoneInfo("Europe/Madrid"))
-    assert resolve_session_state(exchange="BME", as_of=morning) == "OPEN"
-    assert resolve_session_state(exchange="BME", as_of=evening) == "POST"
+    assert resolve_session_state(exchange="BME", as_of=morning, allow_legacy=True) == "OPEN"
+    assert resolve_session_state(exchange="BME", as_of=evening, allow_legacy=True) == "POST"
 
 
 @pytest.mark.asyncio
@@ -100,7 +100,9 @@ async def test_builder_derives_drift_and_snapshots() -> None:
             )
         }
     )
-    ctx = await OperationalContextBuilder(port, _Recon()).build("acc-1", ["MSFT"])
+    ctx = await OperationalContextBuilder(
+        port, _Recon(), allow_legacy_calendar=True
+    ).build("acc-1", ["MSFT"])
     assert ctx.portfolio.drift is True
     assert ctx.mark_price("MSFT") == 110.0
     assert ctx.market_for("AAPL") is None
@@ -123,6 +125,8 @@ async def test_builder_unavailable_is_not_drift() -> None:
             )
         }
     )
-    ctx = await OperationalContextBuilder(port, _Boom()).build("acc-1", ["MSFT"])
+    ctx = await OperationalContextBuilder(
+        port, _Boom(), allow_legacy_calendar=True
+    ).build("acc-1", ["MSFT"])
     assert ctx.portfolio.recon_status == "unavailable"
     assert ctx.portfolio.drift is False

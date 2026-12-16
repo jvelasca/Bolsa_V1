@@ -16,7 +16,7 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from bolsa_api.api.dependencies import (
@@ -27,6 +27,16 @@ from bolsa_api.api.dependencies import (
 from bolsa_application.auto_operational_monitor import (
     build_operational_monitor,
     read_operational_monitor,
+)
+from bolsa_api.schemas.data_quality import (
+    DataQualityContractDto,
+    DataQualityFieldBlockingDto,
+    DataQualityFieldDto,
+    DataQualityFieldProvenanceDto,
+    DataQualityPolicyDto,
+    DataQualityProvenanceDto,
+    DataQualitySummaryDto,
+    validated_data_quality_or_missing,
 )
 
 router = APIRouter()
@@ -70,9 +80,20 @@ class AutoMonitorCycleDecisionDto(BaseModel):
     tradePlan: Any = None
     reasonCodes: list[str] | None = None
     # A-02 — contrato de calidad versionado adjunto a la decisión (JSONB del journal).
-    dataQuality: Any = None
+    # Validado y recomputado; si falta o es inválido se publica el contrato de ausencia.
+    dataQuality: DataQualityContractDto | None = Field(
+        default=None, validate_default=True
+    )
     at: str | None = None
     measurement: str = "UNKNOWN"
+
+    @field_validator("dataQuality", mode="before")
+    @classmethod
+    def _validate_data_quality(cls, value: Any) -> Any:
+        return validated_data_quality_or_missing(
+            value,
+            source="auto_operational_monitor_api",
+        )
 
 
 class AutoMonitorCyclePositionDto(BaseModel):

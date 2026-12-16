@@ -283,7 +283,7 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
       "2026-09-29 → 2024-01-03 → HOY",
     );
     await expect(sim.getByTestId("value-dia-d-sim-positions")).toContainText(
-      "AAPL: 10 @ 120.00",
+      "AAPL: 10 @ 120,00",
     );
 
     await sim.getByTestId("value-dia-d-sim-next").click();
@@ -292,10 +292,10 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     );
     const summary = sim.getByTestId("value-dia-d-sim-summary");
     await expect(summary).toBeVisible();
-    await expect(summary).toContainText("+12.50%");
+    await expect(summary).toContainText("+12,50 %");
     await expect(
       sim.getByTestId("value-dia-d-sim-summary-drawdown"),
-    ).toHaveText("-4.20%");
+    ).toHaveText("-4,20 %");
     await expect(
       sim.getByTestId("value-dia-d-sim-strategy-identity"),
     ).toContainText("research_trials_top_k");

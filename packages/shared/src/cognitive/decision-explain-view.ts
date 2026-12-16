@@ -8,6 +8,7 @@
  */
 
 import type { DecisionAction } from "./decision-package.js";
+import type { DataQualityContractV1 } from "./data-quality-contract.js";
 import {
   DECISION_JOURNAL_STUDY_ARTIFACT,
   JOURNAL_STUDY_OPINION_LABELS,
@@ -160,11 +161,11 @@ export type DecisionExplainViewV1 = {
     netExpectedCurrency: number | null;
   } | null;
   /**
-   * A-02/A-09 — contrato de calidad versionado de la decisión (opcional por
-   * compatibilidad con vistas históricas; cuando existe la UI lo presenta sin
-   * colapsar ausencias a cero).
+   * A-02/A-09 — contrato de calidad versionado de la decisión.
+   * `null` = la fuente no lo aportó; la UI declara la ausencia con el contrato
+   * fail-closed, nunca rellena con cero.
    */
-  dataQuality?: unknown;
+  dataQuality?: DataQualityContractV1 | null;
 };
 
 export type DecisionExplainTaComponentsV1 = {
@@ -192,6 +193,8 @@ export type BuildDecisionExplainViewInputV1 = {
   executionAllowed?: boolean | null;
   /** Override study.action when the live package is available. */
   action?: DecisionAction | null;
+  /** A-02/A-09 — contrato de calidad de la decisión/opinión que respalda la vista. */
+  dataQuality?: DataQualityContractV1 | null;
 };
 
 const AUTHORIZATION_COPY =
@@ -564,6 +567,7 @@ export function buildDecisionExplainView(
       decisionId: study.decisionId,
     },
     expectedValue: buildExplainExpectedValue(study),
+    dataQuality: input.dataQuality ?? null,
   };
 }
 

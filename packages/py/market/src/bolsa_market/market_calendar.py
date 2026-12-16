@@ -13,9 +13,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 from typing import Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -452,15 +453,18 @@ def expected_last_daily_bar(
     country: str = "ES",
     as_of: datetime | None = None,
     manifest: MarketCalendarManifest | None = None,
+    allow_legacy: bool = False,
 ) -> date:
     """Última sesión diaria cuya vela debería existir en BD.
 
     Con ``manifest`` delega en la versión estricta (festivos, cierres parciales,
-    cobertura y timezone fail-closed). Sin manifiesto conserva la regla histórica
-    de fin de semana/horario para compatibilidad de llamantes legacy.
+    cobertura y timezone fail-closed). Sin manifiesto falla cerrado salvo que el
+    llamador declare explícitamente ``allow_legacy=True`` (solo tests/compat).
     """
     if manifest is not None:
         return expected_last_daily_bar_for_manifest(manifest, as_of=as_of)
+    if not allow_legacy:
+        raise CalendarError("calendar_manifest_required")
     tz = resolve_exchange_timezone(exchange, country)
     now = (as_of or datetime.now(tz)).astimezone(tz)
 
@@ -506,10 +510,16 @@ def resolve_session_state(
     country: str = "ES",
     as_of: datetime | None = None,
     manifest: MarketCalendarManifest | None = None,
+    allow_legacy: bool = False,
 ) -> SessionState:
-    """V1.47 — PRE / OPEN / POST / CLOSED. BREAK reservado (no implementado)."""
+    """V1.47 — PRE / OPEN / POST / CLOSED. BREAK reservado (no implementado).
+
+    Sin manifiesto falla cerrado salvo ``allow_legacy=True`` explícito.
+    """
     if manifest is not None:
         return resolve_session_state_for_manifest(manifest, venue=exchange, as_of=as_of)
+    if not allow_legacy:
+        raise CalendarError("calendar_manifest_required")
     tz = resolve_exchange_timezone(exchange, country)
     now = (as_of or datetime.now(tz)).astimezone(tz)
     if now.weekday() >= 5:
@@ -545,11 +555,96 @@ def session_is_open(state: SessionState) -> bool:
     return state == "OPEN"
 
 
+def load_calendar_manifest_file(path: str | Path) -> MarketCalendarManifest:
+    """Carga un manifiesto desde fichero exigiendo ``digest``/``sha256`` verificable."""
+    manifest_path = Path(path)
+    if not manifest_path.is_file():
+        raise CalendarError(f"calendar_manifest_file_missing:{manifest_path}")
+    try:
+        raw = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise CalendarError(f"calendar_manifest_file_invalid:{manifest_path}") from exc
+    if not isinstance(raw, Mapping):
+        raise CalendarError(f"calendar_manifest_mapping_required:{manifest_path}")
+    if _optional_text(raw.get("digest") or raw.get("sha256")) is None:
+        raise CalendarError(f"calendar_manifest_digest_required:{manifest_path}")
+    return manifest_from_dict(raw)
+
+
+def load_calendar_manifest_catalog(
+    path: str | Path,
+    *,
+    allow_fixtures: bool = False,
+) -> dict[str, MarketCalendarManifest]:
+    """Carga un fichero o directorio de manifiestos por venue con validación estricta.
+
+    En runtime (``allow_fixtures=False``) se rechazan manifiestos sintéticos y
+    duplicados de venue. Un directorio vacío/ausente falla cerrado.
+    """
+    catalog_path = Path(path)
+    if catalog_path.is_file():
+        files = [catalog_path]
+    elif catalog_path.is_dir():
+        files = sorted(catalog_path.glob("*.json"))
+    else:
+        raise CalendarError(f"calendar_manifest_path_missing:{catalog_path}")
+    if not files:
+        raise CalendarError(f"calendar_manifest_catalog_empty:{catalog_path}")
+    manifests: dict[str, MarketCalendarManifest] = {}
+    for file_path in files:
+        manifest = load_calendar_manifest_file(file_path)
+        if not allow_fixtures and manifest.fixture_class is not None:
+            raise CalendarError(
+                f"calendar_manifest_fixture_not_allowed_in_runtime:{manifest.venue}"
+            )
+        if manifest.venue in manifests:
+            raise CalendarError(f"calendar_manifest_duplicate_venue:{manifest.venue}")
+        manifests[manifest.venue] = manifest
+    return manifests
+
+
+@dataclass(frozen=True, slots=True)
+class MarketCalendarCatalog:
+    """Catálogo inmutable de manifiestos por venue."""
+
+    manifests: Mapping[str, MarketCalendarManifest]
+
+    @classmethod
+    def from_path(
+        cls,
+        path: str | Path,
+        *,
+        allow_fixtures: bool = False,
+    ) -> "MarketCalendarCatalog":
+        return cls(
+            manifests=load_calendar_manifest_catalog(
+                path, allow_fixtures=allow_fixtures
+            )
+        )
+
+    @property
+    def venues(self) -> tuple[str, ...]:
+        return tuple(sorted(self.manifests))
+
+    def require(self, venue: str) -> MarketCalendarManifest:
+        key = venue_prefix(venue)
+        found = self.manifests.get(key)
+        if found is None:
+            raise CalendarCoverageError(
+                f"calendar_venue_not_covered:{key}:{','.join(self.venues)}"
+            )
+        return found
+
+    def resolver(self) -> Callable[[str], MarketCalendarManifest]:
+        return self.require
+
+
 __all__ = [
     "CALENDAR_MANIFEST_SCHEMA_VERSION",
     "CalendarCoverageError",
     "CalendarError",
     "CalendarPartialClose",
+    "MarketCalendarCatalog",
     "MarketCalendarManifest",
     "POST_CLOSE_HOUR",
     "POST_CLOSE_MINUTE",
@@ -559,6 +654,8 @@ __all__ = [
     "calendar_manifest_digest",
     "expected_last_daily_bar",
     "expected_last_daily_bar_for_manifest",
+    "load_calendar_manifest_catalog",
+    "load_calendar_manifest_file",
     "manifest_from_dict",
     "manifest_to_dict",
     "resolve_exchange_timezone",

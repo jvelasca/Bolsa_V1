@@ -418,11 +418,11 @@ export function OperationsPanel({
                               }
                               aria-expanded={simSymbol === pos.symbol}
                               data-testid={`ops-value-sim-${pos.symbol}`}
-                              title="Simulación AUTO DÍA-D → hoy con dinero virtual"
+                              title="Simulación AUTO desde una fecha hasta hoy con dinero virtual"
                             >
                               {simSymbol === pos.symbol
-                                ? "Ocultar DÍA-D simulado"
-                                : "DÍA-D simulado"}
+                                ? "Ocultar simulación"
+                                : "Simular un día"}
                             </button>
                           </div>
                         </td>

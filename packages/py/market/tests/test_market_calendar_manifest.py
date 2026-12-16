@@ -10,9 +10,11 @@ import pytest
 from bolsa_market.market_calendar import (
     CalendarCoverageError,
     CalendarError,
+    MarketCalendarCatalog,
     MarketCalendarManifest,
     calendar_input_descriptor,
     expected_last_daily_bar,
+    load_calendar_manifest_file,
     manifest_from_dict,
     manifest_to_dict,
     resolve_session_state,
@@ -136,3 +138,35 @@ def test_fixture_class_cannot_be_historical() -> None:
     raw["fixtureClass"] = "HISTORICAL"
     with pytest.raises(CalendarError, match="fixture_class_invalid"):
         manifest_from_dict(raw)
+
+
+def test_file_loader_verifies_digest_and_runtime_catalog_rejects_fixture(
+    tmp_path: Path,
+) -> None:
+    payload = manifest_to_dict(_manifest())
+    path = tmp_path / "bme.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    loaded = load_calendar_manifest_file(path)
+    assert loaded.digest == _manifest().digest
+    assert loaded.venue == "BME"
+    with pytest.raises(CalendarError, match="fixture_not_allowed_in_runtime"):
+        MarketCalendarCatalog.from_path(tmp_path)
+    catalog = MarketCalendarCatalog.from_path(tmp_path, allow_fixtures=True)
+    assert catalog.require("BME").digest == loaded.digest
+    with pytest.raises(CalendarCoverageError):
+        catalog.require("NOPE")
+
+
+def test_file_loader_rejects_missing_or_tampered_digest(tmp_path: Path) -> None:
+    payload = manifest_to_dict(_manifest())
+    payload.pop("digest", None)
+    missing = tmp_path / "missing-digest.json"
+    missing.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(CalendarError, match="calendar_manifest_digest_required"):
+        load_calendar_manifest_file(missing)
+    tampered = manifest_to_dict(_manifest())
+    tampered["holidays"] = ["2026-01-01"]
+    tampered_path = tmp_path / "tampered.json"
+    tampered_path.write_text(json.dumps(tampered), encoding="utf-8")
+    with pytest.raises(CalendarError, match="calendar_manifest_digest_mismatch"):
+        load_calendar_manifest_file(tampered_path)

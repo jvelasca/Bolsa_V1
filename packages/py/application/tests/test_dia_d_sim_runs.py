@@ -372,6 +372,7 @@ def test_execute_sim_walk_pack_mode_b_walk_forward() -> None:
             "maxTradingDays": 20,
         },
         account_id="acc-test-b",
+        allow_legacy_calendar=True,
     )
     assert result["inputs"]["mode"] == "B"
     assert result["honestyLabel"] == "walk-forward"
@@ -397,6 +398,7 @@ def test_execute_sim_walk_pack_labels_postgres_bars_source() -> None:
         },
         account_id="acc-test",
         bars_source=BARS_SOURCE_POSTGRES,
+        allow_legacy_calendar=True,
     )
     assert result["barsSource"] == BARS_SOURCE_POSTGRES
 
@@ -475,6 +477,7 @@ def test_execute_sim_walk_pack_hermetic_v6() -> None:
             "maxTradingDays": 10,
         },
         account_id="acc-test",
+        allow_legacy_calendar=True,
     )
     assert result["schemaVersion"] == SCHEMA_VERSION == "dia-d-sim-walk-v6"
     assert result["signalEvalStats"] is not None
@@ -506,6 +509,7 @@ def test_execute_sim_walk_pack_abort() -> None:
             "preset": "sma_crossover",
         },
         should_abort=_abort,
+        allow_legacy_calendar=True,
     )
     assert result["aborted"] is True
     assert (result.get("usedTradingDays") or 0) < 7
@@ -589,6 +593,7 @@ def test_execute_pack_full_pit_context_enters_and_fills_without_liquidity_veto()
             "maxTradingDays": 200,
         },
         account_id="acc-context",
+        allow_legacy_calendar=True,
     )
     curve = result["dailyCurve"]
     assert result["usedTradingDays"] == len(curve)

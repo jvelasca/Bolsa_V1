@@ -20,6 +20,7 @@ import {
   cabinNumClass,
 } from "@/features/trading/operator-cabin-ui";
 import {
+  buildMissingDataQualityContract,
   presentQualityField,
   qualityContractSummary,
 } from "@/features/auto/data-quality-contract";
@@ -236,10 +237,16 @@ export function DecisionExplainPanel({
       row != null,
   );
 
-  // A-02/A-09 — la calidad se pinta desde el contrato; ausencia/versión inválida
-  // se declaran como estado propio y jamás se rellenan con 0.
+  // A-02/A-09 — la calidad se pinta desde el contrato; si la fuente no lo aporta
+  // se declara ausencia con el contrato fail-closed explícito (nunca un 0). Un
+  // contrato presente pero inválido/manipulado se rechaza como `invalid_contract`.
   const resolvedQuality =
-    dataQuality !== undefined ? dataQuality : view.dataQuality;
+    dataQuality ??
+    view.dataQuality ??
+    buildMissingDataQualityContract({
+      source: "decision_explain_panel",
+      reason: "decision_quality_missing",
+    });
   const qualitySummary = qualityContractSummary(resolvedQuality);
   const qualityFieldNames =
     resolvedQuality &&

@@ -53,6 +53,8 @@ class InstrumentDailyOpinionRecord:
     updated_at: datetime
     #: TRI-ESTADO: ``None`` = la cartera no se midió al calcular el dictamen.
     position_open: bool | None = None
+    #: A-09 — contrato de calidad versionado (``None`` en filas históricas).
+    data_quality: dict[str, Any] | None = None
 
 
 def _map(row: InstrumentDailyOpinionRow) -> InstrumentDailyOpinionRecord:
@@ -82,6 +84,9 @@ def _map(row: InstrumentDailyOpinionRow) -> InstrumentDailyOpinionRecord:
         created_at=row.created_at,
         updated_at=row.updated_at,
         position_open=row.position_open,
+        data_quality=(
+            dict(row.data_quality) if isinstance(row.data_quality, dict) else None
+        ),
     )
 
 
@@ -232,6 +237,7 @@ class SqlAlchemyInstrumentDailyOpinionRepository:
             position_open=(
                 None if position_open is None else bool(position_open)
             ),
+            data_quality=payload.get("data_quality"),
             computed_at=payload.get("computed_at") or now,
             created_at=now,
             updated_at=now,
@@ -262,6 +268,7 @@ class SqlAlchemyInstrumentDailyOpinionRepository:
                 "top_version": insert_stmt.excluded.top_version,
                 "engine_version": insert_stmt.excluded.engine_version,
                 "position_open": insert_stmt.excluded.position_open,
+                "data_quality": insert_stmt.excluded.data_quality,
                 "computed_at": insert_stmt.excluded.computed_at,
                 "updated_at": insert_stmt.excluded.updated_at,
             },

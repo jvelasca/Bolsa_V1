@@ -7,10 +7,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { ReactElement } from "react";
-import type { OperationalPlanViewV1, PositionDto } from "@bolsa/shared";
+import type {
+  InstrumentDailyOpinionV1,
+  OperationalPlanViewV1,
+  PositionDto,
+} from "@bolsa/shared";
 import { OperativaCockpitCard } from "@/features/trading/operativa-cockpit-card";
 import type { InstrumentOperationalContextV1 } from "@/features/trading/use-instrument-operational-context";
 import { stubNarrowViewport, stubWideViewport } from "@/lib/test-viewport";
+import { vectorContract } from "@/test/data-quality-vectors";
 
 const useInstrumentOperationalContext = vi.fn();
 
@@ -1012,5 +1017,141 @@ describe("OperativaCockpitCard — alta en Estudio (guarda de doble clic)", () =
     expect(cta).not.toBeDisabled();
     fireEvent.click(cta);
     expect(onAddToEstudio).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("OperativaCockpitCard A-09 dataQuality de la opinión", () => {
+  function opinionWithQuality(
+    quality: InstrumentDailyOpinionV1["dataQuality"],
+  ): InstrumentDailyOpinionV1 {
+    return {
+      id: "ido-1",
+      instrumentId: "inst-aapl",
+      accountId: "acc-1",
+      asOfBarDate: "2026-12-16",
+      stance: "hold_watch",
+      dictamenStars: 3,
+      strategyStars: 4,
+      ioScore: 55,
+      faScore: 70,
+      taScore: 60,
+      distress: false,
+      reasons: ["neutral_no_position"],
+      gateStatus: "PASS",
+      topId: "top_inst-aapl",
+      topVersion: 1,
+      source: "on_demand",
+      engineVersion: "opinion_v1",
+      dataQuality: quality,
+      idempotencyKey: "inst-aapl|2026-12-16|on_demand|acc-1",
+      computedAt: "2026-12-16T18:00:00.000Z",
+      createdAt: "2026-12-16T18:00:00.000Z",
+      updatedAt: "2026-12-16T18:00:00.000Z",
+    };
+  }
+
+  function renderWithOpinion(opinion: InstrumentDailyOpinionV1) {
+    useInstrumentOperationalContext.mockReturnValue(
+      posicionContext({
+        phase: "preparada",
+        position: null,
+        showsPlanLevels: true,
+        study: {
+          instrumentId: "inst-aapl",
+          symbol: "AAPL",
+          hasOperationalPlan: true,
+          tradePlanStatus: "ARMED",
+          studiedAt: "2026-12-16T09:00:00.000Z",
+          opinion: "bullish",
+          strength: 8.7,
+          action: "recommend_long",
+          entry: 100,
+          stop: 94,
+          target1: 112,
+          target2: 124,
+          expectedRR: 2,
+          riskAmount: 250,
+          invalidation: ["Cierre < 94"],
+          trends: [
+            { key: "short_term", display: "Tendencia alcista", value: "up" },
+          ],
+        } as never,
+      }),
+    );
+    renderCockpit(
+      <OperativaCockpitCard
+        instrumentId="inst-aapl"
+        symbol="AAPL"
+        opinion={opinion}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("operativa-cockpit-why"));
+  }
+
+  beforeEach(() => {
+    portfolioReconStatusFromReport.mockReturnValue("ok");
+    useMesaEntriesBlocked.mockReturnValue({
+      entriesBlocked: false,
+      killOn: false,
+      vetoed: 0,
+      incidentCount: 0,
+      incidentsFailed: false,
+      paperDExecuteEnv: false,
+    });
+  });
+
+  it("propaga opinion.dataQuality válido hasta buildDecisionExplainView y el panel", () => {
+    const quality = vectorContract(
+      "all-states-zero-null-empty-unknown-not-evaluated-unavailable-stale",
+    );
+    renderWithOpinion(opinionWithQuality(quality));
+
+    expect(
+      screen.getByTestId("decision-explain-data-quality-zero").parentElement!
+        .textContent,
+    ).toContain("0");
+    expect(
+      screen.getByTestId("decision-explain-data-quality-stale").parentElement!
+        .textContent,
+    ).toContain("12.5");
+  });
+
+  it("declara ausencia fail-closed si la opinión no trae dataQuality", () => {
+    renderWithOpinion(opinionWithQuality(null));
+
+    const summary = screen.getByTestId(
+      "decision-explain-data-quality-summary",
+    ).textContent!;
+    expect(summary).toContain("bloquea apertura");
+    expect(
+      screen.getByTestId("decision-explain-data-quality-marketData")
+        .parentElement!.textContent,
+    ).toContain("Desconocido");
+    expect(
+      screen.queryByTestId("decision-explain-data-quality-zero"),
+    ).toBeNull();
+  });
+
+  it("rechaza un dataQuality manipulado de la opinión sin publicar sus valores", () => {
+    const tampered = JSON.parse(
+      JSON.stringify(
+        vectorContract(
+          "all-states-zero-null-empty-unknown-not-evaluated-unavailable-stale",
+        ),
+      ),
+    );
+    tampered.fields.zero.value = 999;
+    renderWithOpinion(
+      opinionWithQuality(
+        tampered as unknown as InstrumentDailyOpinionV1["dataQuality"],
+      ),
+    );
+
+    expect(
+      screen.getByTestId("decision-explain-data-quality-status").textContent,
+    ).toBe("Contrato de calidad inválido");
+    expect(
+      screen.getByTestId("decision-explain-section-data-quality").textContent,
+    ).not.toContain("999");
   });
 });

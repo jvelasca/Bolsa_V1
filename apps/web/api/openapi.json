@@ -1191,6 +1191,16 @@
             ],
             "title": "At"
           },
+          "dataQuality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataQualityContractDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "decisionId": {
             "anyOf": [
               {
@@ -6334,6 +6344,260 @@
           "data"
         ],
         "title": "DailyOpsDigestNotifyResponseDto",
+        "type": "object"
+      },
+      "DataQualityContractDto": {
+        "properties": {
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "contractHash": {
+            "title": "Contracthash",
+            "type": "string"
+          },
+          "contractVersion": {
+            "title": "Contractversion",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DataQualityFieldDto"
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/DataQualityPolicyDto"
+          },
+          "policyVersion": {
+            "title": "Policyversion",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/DataQualityProvenanceDto"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DataQualitySummaryDto"
+          }
+        },
+        "required": [
+          "contractVersion",
+          "policyVersion",
+          "provenance",
+          "policy",
+          "fields",
+          "summary",
+          "contractHash"
+        ],
+        "title": "DataQualityContractDto",
+        "type": "object"
+      },
+      "DataQualityFieldBlockingDto": {
+        "properties": {
+          "blocksNewEntry": {
+            "title": "Blocksnewentry",
+            "type": "boolean"
+          },
+          "blocksProtectiveExit": {
+            "title": "Blocksprotectiveexit",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "blocksNewEntry",
+          "blocksProtectiveExit"
+        ],
+        "title": "DataQualityFieldBlockingDto",
+        "type": "object"
+      },
+      "DataQualityFieldDto": {
+        "additionalProperties": true,
+        "properties": {
+          "allowsProtectiveExit": {
+            "title": "Allowsprotectiveexit",
+            "type": "boolean"
+          },
+          "blocking": {
+            "$ref": "#/components/schemas/DataQualityFieldBlockingDto"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "freshness": {
+            "title": "Freshness",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/DataQualityFieldProvenanceDto"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value"
+          },
+          "valueState": {
+            "title": "Valuestate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "valueState",
+          "freshness",
+          "severity",
+          "blocking",
+          "allowsProtectiveExit",
+          "provenance"
+        ],
+        "title": "DataQualityFieldDto",
+        "type": "object"
+      },
+      "DataQualityFieldProvenanceDto": {
+        "additionalProperties": true,
+        "properties": {
+          "observedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observedat"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "version"
+        ],
+        "title": "DataQualityFieldProvenanceDto",
+        "type": "object"
+      },
+      "DataQualityPolicyDto": {
+        "properties": {
+          "policyVersion": {
+            "title": "Policyversion",
+            "type": "string"
+          },
+          "thresholds": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Thresholds",
+            "type": "object"
+          }
+        },
+        "required": [
+          "policyVersion",
+          "thresholds"
+        ],
+        "title": "DataQualityPolicyDto",
+        "type": "object"
+      },
+      "DataQualityProvenanceDto": {
+        "additionalProperties": true,
+        "properties": {
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "version"
+        ],
+        "title": "DataQualityProvenanceDto",
+        "type": "object"
+      },
+      "DataQualitySummaryDto": {
+        "properties": {
+          "allowsProtectiveExit": {
+            "title": "Allowsprotectiveexit",
+            "type": "boolean"
+          },
+          "blocksNewEntry": {
+            "title": "Blocksnewentry",
+            "type": "boolean"
+          },
+          "blocksProtectiveExit": {
+            "title": "Blocksprotectiveexit",
+            "type": "boolean"
+          },
+          "fieldCount": {
+            "title": "Fieldcount",
+            "type": "integer"
+          },
+          "freshnessStates": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Freshnessstates",
+            "type": "object"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "valueStates": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Valuestates",
+            "type": "object"
+          }
+        },
+        "required": [
+          "fieldCount",
+          "valueStates",
+          "freshnessStates",
+          "severity",
+          "blocksNewEntry",
+          "blocksProtectiveExit",
+          "allowsProtectiveExit"
+        ],
+        "title": "DataQualitySummaryDto",
         "type": "object"
       },
       "DatabaseHealthDto": {
@@ -14228,6 +14492,9 @@
           "createdAt": {
             "title": "Createdat",
             "type": "string"
+          },
+          "dataQuality": {
+            "$ref": "#/components/schemas/DataQualityContractDto"
           },
           "dictamenStars": {
             "maximum": 5.0,

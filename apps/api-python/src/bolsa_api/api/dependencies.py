@@ -858,8 +858,17 @@ def get_execute_gated_portfolio_trade_use_case(session: AsyncSession) -> Any:
     )
 
 
+def _runtime_calendar_resolver() -> Any:
+    from bolsa_infrastructure.market_calendar_catalog import runtime_calendar_resolver
+
+    return runtime_calendar_resolver()
+
+
 def get_instrument_repository(session: AsyncSession) -> SqlAlchemyInstrumentRepository:
-    return SqlAlchemyInstrumentRepository(session)
+    return SqlAlchemyInstrumentRepository(
+        session,
+        calendar_manifest_resolver=_runtime_calendar_resolver(),
+    )
 
 
 def get_ohlcv_repository(session: AsyncSession) -> SqlAlchemyOhlcvRepository:
@@ -1185,6 +1194,7 @@ def get_instrument_data_status_use_case(session: AsyncSession) -> GetInstrumentD
         get_ohlcv_repository(session),
         get_instrument_detail_use_case(session),
         settings.xtb_bridge_url,
+        calendar_manifest_resolver=_runtime_calendar_resolver(),
     )
 
 
@@ -1321,6 +1331,7 @@ def get_run_scan_use_case(session: AsyncSession) -> RunScan:
         feature_port=get_feature_port(),
         event_bus=get_platform_event_bus(session),
         fundamentals_batch_refresher=RefreshFundamentalsBatch(instruments),
+        calendar_manifest_resolver=_runtime_calendar_resolver(),
     )
 
 
@@ -1831,10 +1842,15 @@ def get_operational_context_builder(session: AsyncSession) -> Any:
     )
     from bolsa_application.submit_intent_store import PostgresSubmitIntentStore
 
+    resolver = _runtime_calendar_resolver()
     return OperationalContextBuilder(
-        OhlcvMarketDataPort(get_ohlcv_repository(session)),
+        OhlcvMarketDataPort(
+            get_ohlcv_repository(session),
+            calendar_manifest_resolver=resolver,
+        ),
         portfolio_recon=get_portfolio_recon_lookup(session),
         execution_truth=SubmitIntentExecutionTruth(PostgresSubmitIntentStore(session)),
+        calendar_manifest_resolver=resolver,
     )
 
 

@@ -743,8 +743,14 @@ def build_pack_causality_report(
             )
         ]
 
+    # El pack hermético de auditoría puede no declarar manifiesto de calendario:
+    # se usa el modo legacy de forma explícita solo en este arnés de compatibilidad;
+    # el motor de producción sigue fallando cerrado sin manifiesto.
+    def _execute_pack(pack_to_run: Mapping[str, Any]) -> dict[str, Any]:
+        return execute_sim_walk_pack(pack_to_run, allow_legacy_calendar=True)
+
     try:
-        baseline = execute_sim_walk_pack(valid_pack)
+        baseline = _execute_pack(valid_pack)
     except Exception as exc:  # noqa: BLE001 — se reporta como FAIL de auditoría
         error = f"{type(exc).__name__}: {exc}"
         error_checks = [
@@ -786,7 +792,7 @@ def build_pack_causality_report(
     full_issues: list[str] = []
     try:
         mutated_after_t1 = append_future_bars(valid_pack, after_day=horizon_text)
-        mutated_result = execute_sim_walk_pack(mutated_after_t1)
+        mutated_result = _execute_pack(mutated_after_t1)
     except Exception as exc:  # noqa: BLE001
         mutated_result = None
         full_issues.append(f"mutated_error:{type(exc).__name__}:{exc}")
@@ -865,7 +871,7 @@ def build_pack_causality_report(
             mutated_after_d, mutated_count = mutate_bars_after_day(
                 valid_pack, decision_day=chosen_day
             )
-            mutated_d_result = execute_sim_walk_pack(mutated_after_d)
+            mutated_d_result = _execute_pack(mutated_after_d)
         except Exception as exc:  # noqa: BLE001
             mutated_d_result = None
             prefix_issues.append(f"mutated_error:{type(exc).__name__}:{exc}")

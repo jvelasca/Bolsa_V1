@@ -259,7 +259,8 @@ def test_run_mode_a_always_attaches_metrics_labels_contrast_none_without_fills()
         bars_by_symbol=bars,
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert art.schema_version == "dia-d-sim-walk-v6"
     assert art.honesty_label == "hindsight"
     assert art.metrics is not None
@@ -311,7 +312,8 @@ def test_contrast_none_without_usable_fills_rows_with_usable() -> None:
         regime="BULL_TREND",
         compute_contrast=True,
         real_fills=None,
-    )
+            allow_legacy_calendar=True,
+)
     assert no_fills.contrast is None
     assert no_fills.decision_contrast is None
     assert any("contraste" in n.lower() or "fills" in n.lower() for n in no_fills.notes)
@@ -339,7 +341,8 @@ def test_contrast_none_without_usable_fills_rows_with_usable() -> None:
         regime="BULL_TREND",
         compute_contrast=True,
         real_fills=usable_fills,
-    )
+            allow_legacy_calendar=True,
+)
     # Contraste usable ⇒ filas por día; si Core no puede materializar, None honesto.
     if with_fills.contrast is None:
         assert any("contraste" in n.lower() or "fills" in n.lower() for n in with_fills.notes)
@@ -391,11 +394,13 @@ def test_run_mode_a_metrics_deterministic() -> None:
     )
     provider = _FixtureSignalProvider(symbols=("SIM",))
     a = run_mode_a(
-        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
-    )
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND",
+            allow_legacy_calendar=True,
+)
     b = run_mode_a(
-        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
-    )
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND",
+            allow_legacy_calendar=True,
+)
     assert a.metrics == b.metrics
     assert a.input_hash == b.input_hash
     assert a.contrast is None and b.contrast is None

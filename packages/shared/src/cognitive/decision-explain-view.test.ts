@@ -228,6 +228,12 @@ describe("buildDecisionExplainView GP-V166-01", () => {
       netExpectedCurrency: 34,
     });
 
+    const withQuality = buildDecisionExplainView({
+      study: armedStudy(),
+      dataQuality: null,
+    });
+    expect(withQuality.dataQuality).toBeNull();
+
     const partial = buildDecisionExplainView({
       study: armedStudy({ expectedR: 0.42, netExpectedCurrency: null }),
     });

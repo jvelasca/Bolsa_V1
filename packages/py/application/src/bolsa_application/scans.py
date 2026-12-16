@@ -178,6 +178,8 @@ class RunScan:
         feature_port: OnlineFeatureAdapter | None = None,
         event_bus: PlatformEventBus | None = None,
         fundamentals_batch_refresher: RefreshFundamentalsBatch | None = None,
+        calendar_manifest_resolver: Any | None = None,
+        allow_legacy_calendar: bool = False,
     ) -> None:
         self._instruments = instrument_repository
         self._ohlcv = ohlcv_repository
@@ -187,6 +189,8 @@ class RunScan:
         self._feature_port = feature_port
         self._event_bus = event_bus
         self._fundamentals_batch_refresher = fundamentals_batch_refresher
+        self._calendar_manifest_resolver = calendar_manifest_resolver
+        self._allow_legacy_calendar = allow_legacy_calendar
 
     async def execute(
         self,
@@ -357,9 +361,16 @@ class RunScan:
                         )
                     last_sync = await self._instruments.get_last_sync_detail(instrument_id)
                     if hybrid_mode and tf == TimeFrame.D1:
+                        manifest = (
+                            self._calendar_manifest_resolver(instrument.exchange)
+                            if self._calendar_manifest_resolver is not None
+                            else None
+                        )
                         expected_last_bar_iso = expected_last_daily_bar(
                             exchange=instrument.exchange,
                             country=instrument.country,
+                            manifest=manifest,
+                            allow_legacy=self._allow_legacy_calendar,
                         ).isoformat()
                     data_quality_context = DataQualityScanContext(
                         bar_count=len(bars),

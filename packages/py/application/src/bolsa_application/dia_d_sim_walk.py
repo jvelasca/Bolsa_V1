@@ -511,18 +511,23 @@ def _collect_trading_days(
     t1: str,
     universe: Sequence[str],
     calendar_manifest: Any | None = None,
+    allow_legacy_calendar: bool = False,
 ) -> tuple[str, ...]:
     """Días bursátiles en ``[t0, t1]``.
 
-    Sin manifiesto conserva la unión histórica de barras presentes. Con manifiesto
-    (A-07) el calendario es la autoridad: solo sesiones válidas dentro de cobertura,
-    festivos excluidos y fechas fuera de rango fallan cerradas.
+    Con manifiesto (A-07) el calendario es la autoridad: solo sesiones válidas
+    dentro de cobertura, festivos excluidos y fechas fuera de rango fallan
+    cerradas. Sin manifiesto falla cerrado salvo ``allow_legacy_calendar=True``.
     """
     if calendar_manifest is not None:
         start = date.fromisoformat(str(t0).strip()[:10])
         end = date.fromisoformat(str(t1).strip()[:10])
         sessions = calendar_manifest.trading_days(start, end)
         return tuple(day.isoformat() for day in sessions)
+    if not allow_legacy_calendar:
+        from bolsa_market.market_calendar import CalendarError  # noqa: PLC0415
+
+        raise CalendarError("calendar_manifest_required")
     days: set[str] = set()
     for symbol in universe:
         for bar in bars_by_symbol.get(symbol, ()) or ():
@@ -540,12 +545,14 @@ def trading_calendar(
     universe: Sequence[str],
     max_trading_days: int,
     calendar_manifest: Any | None = None,
+    allow_legacy_calendar: bool = False,
 ) -> tuple[str, ...]:
     """Días bursátiles en ``[t0, t1]`` acotados a ``max_trading_days``.
 
     Con ``calendar_manifest`` (A-07) usa las sesiones válidas del manifiesto, no la
     unión de barras (una sesión sin barra no se convierte en un día inventado con
-    precios sintéticos; simplemente permanece ausente y el motor falla cerrado).
+    precios sintéticos; el motor falla cerrado). Sin manifiesto se exige
+    ``allow_legacy_calendar=True`` de forma explícita.
     """
     ordered = _collect_trading_days(
         bars_by_symbol,
@@ -553,6 +560,7 @@ def trading_calendar(
         t1=t1,
         universe=universe,
         calendar_manifest=calendar_manifest,
+        allow_legacy_calendar=allow_legacy_calendar,
     )
     if len(ordered) > int(max_trading_days):
         return ordered[: int(max_trading_days)]
@@ -731,11 +739,16 @@ def run_mode_a(
     should_abort: Callable[[], bool] | None = None,
     on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
     calendar_manifest: Any | None = None,
+    allow_legacy_calendar: bool = False,
 ) -> SimRunArtifact:
     """Bucle headless Modo A: decide en close(D), fill en open(D+1), libro virtual.
 
     Aislamiento: no escribe stores operativos ni política activa. El motor se
     invoca vía ``plan_v2_tick`` / ``build_worker_snapshot`` (inyectables para tests).
+
+    A-07/F2: sin ``calendar_manifest`` la ejecución falla cerrada. La compatibilidad
+    con la unión legada de barras exige opt-in explícito ``allow_legacy_calendar=True``
+    (solo tests/arneses declarados).
 
     ``regime`` opcional: override de test. Si es ``None``, se clasifica PIT cada día
     (``classify_market_regime`` → ``aggregate_trial_regime`` → ``map_trial_regime``).
@@ -771,6 +784,7 @@ def run_mode_a(
         honesty_notes=None,
         closed_loop_feedback=False,
         calendar_manifest=calendar_manifest,
+        allow_legacy_calendar=allow_legacy_calendar,
     )
 
 
@@ -799,12 +813,16 @@ def run_mode_b(
     lab_pool_source: str | None = None,
     lab_pool_top_k: int | None = None,
     calendar_manifest: Any | None = None,
+    allow_legacy_calendar: bool = False,
 ) -> SimRunArtifact:
     """Bucle headless Modo B (S5.1/S5.2): LAB PIT semanal + feedback cerrado.
 
     Camino nominal: ``lab_candidates`` + reselección PIT en frontera ISO.
     Con ``rescore_on_rebind=True`` (pack/API S5.2) se puntúa el pool en cada
     frontera con barras ``<= D`` antes de reseleccionar.
+
+    A-07/F2: sin ``calendar_manifest`` falla cerrado; la unión legada de barras solo
+    se habilita con ``allow_legacy_calendar=True`` explícito (tests/arneses).
     """
     validate_sim_run_inputs(inputs)
     if inputs.mode != "B":
@@ -992,6 +1010,7 @@ def run_mode_b(
         closed_loop_feedback=bool(closed_loop_feedback),
         score_failures=score_failure_rows,
         calendar_manifest=calendar_manifest,
+        allow_legacy_calendar=allow_legacy_calendar,
     )
     total_sf = int(score_failure_counters.get("total", 0))
     truncated_sf = int(score_failure_counters.get("truncated", 0))
@@ -1030,6 +1049,7 @@ def _run_sim_walk_loop(
     closed_loop_feedback: bool = False,
     score_failures: Sequence[Mapping[str, Any]] | list[Mapping[str, Any]] | None = None,
     calendar_manifest: Any | None = None,
+    allow_legacy_calendar: bool = False,
 ) -> SimRunArtifact:
 
     from bolsa_analytics.cognitive.position_state import (  # noqa: PLC0415
@@ -1096,6 +1116,7 @@ def _run_sim_walk_loop(
         t1=normalized.t1,
         universe=normalized.universe,
         calendar_manifest=calendar_manifest,
+        allow_legacy_calendar=allow_legacy_calendar,
     )
     requested_days = len(full_calendar)
     truncated = requested_days > int(normalized.max_trading_days)
@@ -1105,6 +1126,21 @@ def _run_sim_walk_loop(
         else full_calendar
     )
     bars_index = _index_bars_by_day(bars_by_symbol)
+    if calendar_manifest is not None:
+        from bolsa_market.market_calendar import CalendarError  # noqa: PLC0415
+
+        for required_day in calendar:
+            for required_symbol in normalized.universe:
+                bar = _bar_on_day(
+                    None,
+                    required_day,
+                    index=bars_index.get(required_symbol),
+                )
+                if bar is None or bar_open(bar) is None or bar_close(bar) is None:
+                    raise CalendarError(
+                        "calendar_session_bar_missing:"
+                        f"{required_day}:{required_symbol}"
+                    )
 
     book = VirtualBook(cash=float(normalized.initial_capital))
     pending: list[PendingFill] = []

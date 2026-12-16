@@ -371,7 +371,8 @@ def test_run_mode_a_parity_with_plan_v2_tick() -> None:
         bars_by_symbol=bars,
         signal_provider=provider,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert art.honesty_label == "hindsight"
     assert len(art.daily_curve) == 2
 
@@ -437,13 +438,15 @@ def test_no_lookahead_future_bar_does_not_change_decision() -> None:
         bars_by_symbol={"SIM": past},
         signal_provider=provider,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     dirty = run_mode_a(
         inputs,
         bars_by_symbol={"SIM": polluted},
         signal_provider=provider,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert clean.daily_curve[0]["approvedBuys"] == dirty.daily_curve[0]["approvedBuys"]
     assert clean.daily_curve[0]["decisions"] == dirty.daily_curve[0]["decisions"]
     assert clean.daily_curve[0]["vetoReasonCodes"] == dirty.daily_curve[0]["vetoReasonCodes"]
@@ -474,7 +477,8 @@ def test_fill_at_open_d1_not_close_d() -> None:
         bars_by_symbol=bars,
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     day0, day1 = art.daily_curve[0], art.daily_curve[1]
     # Decisión en D0; sin fill aún → cash intacto, posición vacía.
     assert day0["approvedBuys"] == ["SIM"]
@@ -527,7 +531,8 @@ async def test_run_mode_a_isolation_active_policy_unchanged() -> None:
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         account_id="acc-1",
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     after = (await active.load("acc-1")).to_dict()
     assert after == before
 
@@ -551,11 +556,13 @@ def test_run_mode_a_deterministic_curve_and_hash() -> None:
     )
     provider = _FixtureSignalProvider(symbols=("SIM",))
     a = run_mode_a(
-        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
-    )
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND",
+            allow_legacy_calendar=True,
+)
     b = run_mode_a(
-        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
-    )
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND",
+            allow_legacy_calendar=True,
+)
     assert a.input_hash == b.input_hash == input_hash(inputs)
     assert a.daily_curve == b.daily_curve
     assert a.metrics is not None and b.metrics is not None
@@ -578,7 +585,8 @@ def test_run_mode_a_rejects_mode_b() -> None:
             bars_by_symbol={"SIM": [_bar("2026-06-01"), _bar("2026-06-02")]},
             signal_provider=_FixtureSignalProvider(),
             regime="BULL_TREND",
-        )
+                    allow_legacy_calendar=True,
+)
 
 
 def test_schema_version_is_v6() -> None:
@@ -602,7 +610,8 @@ def test_artifact_honesty_portfolio_feedback_null() -> None:
         },
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert art.schema_version == "dia-d-sim-walk-v6"
     assert art.portfolio_feedback is None
     assert art.honesty_label == "hindsight"
@@ -647,7 +656,8 @@ def test_run_mode_a_should_abort_stops_between_days() -> None:
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
         should_abort=_abort,
-    )
+            allow_legacy_calendar=True,
+)
     assert art.aborted is True
     assert art.used_trading_days is not None
     assert art.used_trading_days < 5
@@ -711,7 +721,8 @@ def test_run_mode_a_cupo_veto_after_buy_fill_same_utc_day() -> None:
         signal_provider=_SeqProvider(),
         regime="BULL_TREND",
         build_snapshot=_snap_with_sectors,
-    )
+            allow_legacy_calendar=True,
+)
     day0, day1 = art.daily_curve[0], art.daily_curve[1]
     assert day0["approvedBuys"] == ["AAA"]
     assert day1["fills"] and day1["fills"][0]["status"] == "filled"
@@ -745,7 +756,8 @@ def test_run_mode_a_without_cupos_no_unmeasured() -> None:
         bars_by_symbol=bars,
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     for row in art.daily_curve:
         assert PORTFOLIO_BUY_BUDGET_UNMEASURED not in row["vetoReasonCodes"]
     assert art.daily_curve[0]["approvedBuys"] == ["SIM"]
@@ -796,7 +808,8 @@ def test_run_mode_a_sell_on_stop_cross_and_hold_without() -> None:
         bars_by_symbol=stop_bars,
         signal_provider=_BuyOnce(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     d2, d3 = stop_art.daily_curve[2], stop_art.daily_curve[3]
     cash_before_sell = stop_art.daily_curve[2]["cash"]
     qty_before = stop_art.daily_curve[2]["positions"]["SIM"]
@@ -833,7 +846,8 @@ def test_run_mode_a_sell_on_stop_cross_and_hold_without() -> None:
         bars_by_symbol=hold_bars,
         signal_provider=_BuyOnce(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     for row in hold_art.daily_curve[2:]:
         assert row["approvedSells"] == []
         assert not any(f.get("side") == "SELL" for f in row["fills"])
@@ -859,9 +873,10 @@ def test_run_mode_a_pit_regime_differs_from_forced_bull() -> None:
     )
     provider = _FixtureSignalProvider(symbols=("SIM",))
     forced = run_mode_a(
-        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
-    )
-    pit = run_mode_a(inputs, bars_by_symbol=bars, signal_provider=provider)
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND",
+            allow_legacy_calendar=True,
+)
+    pit = run_mode_a(inputs, bars_by_symbol=bars, signal_provider=provider, allow_legacy_calendar=True)
     assert forced.daily_curve[0]["regime"] == "BULL_TREND"
     assert forced.daily_curve[0]["approvedBuys"] == ["SIM"]
     assert pit.daily_curve[0]["regime"] != "BULL_TREND"
@@ -930,7 +945,8 @@ def test_run_mode_a_fill_skipped_insufficient_cash() -> None:
         signal_provider=_SilentProvider(),
         regime="BULL_TREND",
         plan_tick=_oversized_plan,
-    )
+            allow_legacy_calendar=True,
+)
     day1 = art.daily_curve[1]
     assert day1["fills"]
     assert day1["fills"][0]["status"] == "skipped_insufficient_cash"
@@ -956,7 +972,8 @@ def test_run_mode_a_truncates_when_max_trading_days_smaller() -> None:
         bars_by_symbol=bars,
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert art.truncated is True
     assert art.requested_trading_days == 7
     assert art.used_trading_days == 3

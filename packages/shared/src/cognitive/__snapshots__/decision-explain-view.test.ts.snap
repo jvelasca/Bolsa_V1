@@ -22,6 +22,7 @@ exports[`sameDecisionExplainAcrossSurfaces GP-V166-04 > same fixture → same ex
       },
     ],
   },
+  "dataQuality": null,
   "entryGeometry": {
     "currentPrice": null,
     "distanceAbs": null,

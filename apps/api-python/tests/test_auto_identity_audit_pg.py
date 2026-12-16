@@ -6,17 +6,23 @@ con limpieza estricta):
 * dos instrumentos con el MISMO ticker ``BBVA`` se resuelven por ``instrumentId``
   canónico sin fusionarse; resolver por ticker es ambiguo y falla cerrado;
 * la auditoría de identidad en modo BD detecta referencias huérfanas y casing
-  incoherente, y conserva la cadena canónica cuando las referencias son limpias.
+  incoherente, conserva la cadena canónica cuando las referencias son limpias,
+  mapea ``ResearchTrialRow.hypothesis_id`` como ``hypothesisId`` (sin falso
+  positivo trials→proposals), carga ``fills`` desde ``sim_fill_finance_context``
+  y declara ``bindings`` como capa no medida (FAIL explícito).
 
-GOBIERNO DE HONESTIDAD: sin PostgreSQL real hace ``pytest.skip``; con
-``AUTO_IDENTITY_CHAIN_PG_REQUIRED=1`` el skip es FALLO DURO (mismo gate que las
-suites existentes de identidad PG). Nunca abre el bridge LIVE.
+GOBIERNO DE HONESTIDAD: exige una base dedicada declarada en
+``AUTO_AUDIT_PG_DATABASE_URL``/``AUDIT_PG_DATABASE_URL``; nunca usa ``.env`` ni
+``bolsa_v1``. Sin variable queda ``NOT_RUN`` (skip); con
+``AUTO_AUDIT_PG_REQUIRED=1`` el skip es FALLO DURO. Nunca abre el bridge LIVE.
 """
 
 from __future__ import annotations
 
 import asyncio
 import importlib
+import json
+import os
 import sys
 import uuid
 from datetime import UTC, date, datetime
@@ -24,12 +30,16 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import pytest_asyncio
 from sqlalchemy import delete, select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-
-from tests.test_auto_identity_chain_battery_pg import (  # noqa: F401
-    identity_pg_factory,
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
 )
+
+from tests._audit_pg_isolation import isolated_audit_pg_url
 
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -39,29 +49,41 @@ if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
 
+@pytest_asyncio.fixture
+async def audit_identity_pg_factory() -> async_sessionmaker[AsyncSession]:
+    """Factoría sobre la base aislada explícita (migrada a head antes de sembrar)."""
+    from bolsa_infrastructure.database.migrations import migrate_to
+
+    url = isolated_audit_pg_url()
+    await asyncio.to_thread(migrate_to, "head", database_url=url)
+    engine: AsyncEngine = create_async_engine(url, pool_pre_ping=True)
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    try:
+        yield factory
+    finally:
+        await engine.dispose()
+
+
 def _filter_snapshot(snapshot: dict[str, Any], allowed_ids: set[str]) -> dict[str, Any]:
     filtered: dict[str, Any] = {}
     for layer, rows in snapshot.items():
+        if layer == "layerStatus" and isinstance(rows, dict):
+            # El estado declarado de cada capa viaja con el snapshot filtrado.
+            filtered[layer] = dict(rows)
+            continue
         if not isinstance(rows, list):
             continue
-        if layer == "instruments":
-            filtered[layer] = [
-                row
-                for row in rows
-                if str(row.get("instrumentId") or "") in allowed_ids
-            ]
-        else:
-            filtered[layer] = [
-                row
-                for row in rows
-                if str(row.get("instrumentId") or "") in allowed_ids
-            ]
+        filtered[layer] = [
+            row
+            for row in rows
+            if str(row.get("instrumentId") or "") in allowed_ids
+        ]
     return filtered
 
 
 @pytest.mark.asyncio
 async def test_pg_same_ticker_canonical_orphan_and_casing_audit(
-    identity_pg_factory: async_sessionmaker[AsyncSession],  # noqa: F811
+    audit_identity_pg_factory: async_sessionmaker[AsyncSession],
 ) -> None:
     from bolsa_application.auto_identity_audit import audit_auto_identity
     from bolsa_infrastructure.database.models.tables import (
@@ -83,7 +105,7 @@ async def test_pg_same_ticker_canonical_orphan_and_casing_audit(
     now = datetime.now(UTC)
     bar_ts = datetime(2026, 1, 2, 17, 30, tzinfo=UTC)
 
-    async with identity_pg_factory() as session:
+    async with audit_identity_pg_factory() as session:
         for instrument_id, currency in ((id_es, "EUR"), (id_mx, "MXN")):
             session.add(
                 InstrumentRow(
@@ -163,7 +185,7 @@ async def test_pg_same_ticker_canonical_orphan_and_casing_audit(
     script_module = importlib.import_module("auto_identity_audit")
     try:
         # Resolución canónica real contra PG: dos BBVA por ID no se fusionan.
-        async with identity_pg_factory() as session:
+        async with audit_identity_pg_factory() as session:
             resolved = await resolve_canonical_instruments(
                 session, [id_es, id_mx.upper()]
             )
@@ -176,15 +198,22 @@ async def test_pg_same_ticker_canonical_orphan_and_casing_audit(
         snapshot = await script_module._load_db_snapshot()
         clean = _filter_snapshot(snapshot, {id_es, id_mx})
         clean_result = audit_auto_identity(clean)
-        assert clean_result["issues"] == []
+        # Sin fuente durable de bindings la capa se declara no medida: FAIL explícito,
+        # nunca un PASS vacío por lista vacía.
+        assert clean_result["issues"] == ["identity_layer_unavailable:bindings"]
         assert clean_result["instrumentCount"] == 2
         assert clean_result["tickerCollisions"]["BBVA"] == [id_es, id_mx]
         assert clean_result["layerCounts"]["ohlcv"] >= 2
         assert clean_result["layerCounts"]["sectorObservations"] >= 2
         assert clean_result["layerCounts"]["journal"] >= 2
+        assert clean["layerStatus"]["bindings"] == "unavailable"
+        statuses = {check["id"]: check["status"] for check in clean_result["checks"]}
+        assert statuses["AUTO-ID-01"] == "PASS"
+        assert statuses["AUTO-ID-02"] == "FAIL"
+        assert statuses["AUTO-ID-03"] == "PASS"
 
         # Referencias huérfanas y casing incoherente sembradas en capa journal (sin FK).
-        async with identity_pg_factory() as session:
+        async with audit_identity_pg_factory() as session:
             session.add_all(
                 [
                     DecisionJournalEntryRow(
@@ -217,7 +246,7 @@ async def test_pg_same_ticker_canonical_orphan_and_casing_audit(
         assert "identity_instrument_orphan" in joined
         assert "identity_instrument_casing" in joined
     finally:
-        async with identity_pg_factory() as session:
+        async with audit_identity_pg_factory() as session:
             await session.execute(
                 delete(DecisionJournalEntryRow).where(
                     DecisionJournalEntryRow.id.like(f"journal-wave1-{token}-%")
@@ -228,7 +257,7 @@ async def test_pg_same_ticker_canonical_orphan_and_casing_audit(
             )
             await session.commit()
         # Verificación de limpieza: no debe quedar ningún instrumento sintético.
-        async with identity_pg_factory() as session:
+        async with audit_identity_pg_factory() as session:
             remaining = (
                 await session.execute(
                     select(InstrumentRow.id).where(
@@ -237,3 +266,166 @@ async def test_pg_same_ticker_canonical_orphan_and_casing_audit(
                 )
             ).all()
             assert remaining == []
+
+
+@pytest.mark.asyncio
+async def test_pg_db_audit_maps_trial_hypothesis_real_fills_and_readonly_cli(
+    audit_identity_pg_factory: async_sessionmaker[AsyncSession],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Trials con ``hypothesis_id`` real, fills desde BD y CLI ``--db`` read-only."""
+    from decimal import Decimal
+
+    from bolsa_application.auto_identity_audit import audit_auto_identity
+    from bolsa_infrastructure.config import get_settings
+    from bolsa_infrastructure.database.models.tables import (
+        HypothesisRow,
+        InstrumentRow,
+        OhlcvBarRow,
+        ResearchTrialRow,
+        SimFillFinanceContextRow,
+    )
+
+    token = uuid.uuid4().hex[:10]
+    instrument_id = f"inst-wave1-a01-{token}"
+    hypothesis_id = f"hyp-wave1-{token}"
+    trial_id = f"trial-wave1-{token}"
+    fill_id = f"fill-wave1-{token}"
+    now = datetime.now(UTC)
+    bar_ts = datetime(2026, 1, 2, 17, 30, tzinfo=UTC)
+    script_module = importlib.import_module("auto_identity_audit")
+    isolated_url = isolated_audit_pg_url()
+    old_database_url = os.environ.get("DATABASE_URL")
+    get_settings.cache_clear()
+
+    async with audit_identity_pg_factory() as session:
+        session.add(
+            InstrumentRow(
+                id=instrument_id,
+                symbol="A01P",
+                yahoo_symbol=f"A01P.W1-{token}",
+                isin=None,
+                name="SYNTHETIC-PG-A01-MAP",
+                exchange="BMAD",
+                country="ES",
+                currency="EUR",
+                type="stock",
+                is_active=True,
+                sector="FINANCIALS",
+                profile_snapshot={},
+                created_at=now,
+                updated_at=now,
+            )
+        )
+        session.add(
+            HypothesisRow(
+                id=hypothesis_id,
+                kind="hypothesis",
+                statement="A-01 mapping hypothesis",
+                falsifiers=[],
+                status="open",
+                created_at=now,
+                updated_at=now,
+            )
+        )
+        session.add(
+            OhlcvBarRow(
+                id=f"bar-wave1-a01-{token}",
+                instrument_id=instrument_id,
+                timeframe="1d",
+                timestamp=bar_ts,
+                open=10,
+                high=11,
+                low=9,
+                close=10.5,
+                volume=1_000_000,
+                adj_close=None,
+                source="yahoo",
+                created_at=now,
+            )
+        )
+        await session.flush()
+        session.add(
+            ResearchTrialRow(
+                id=trial_id,
+                instrument_id=instrument_id,
+                hypothesis_id=hypothesis_id,
+                params={},
+                is_metrics={},
+                k_contribution=1,
+                proposed_by="wave1-test",
+                created_at=now,
+            )
+        )
+        session.add(
+            SimFillFinanceContextRow(
+                execution_id=fill_id,
+                instrument_id=instrument_id,
+                side="buy",
+                quantity=Decimal("1"),
+                price=Decimal("10"),
+                venue="simulated",
+                cycle_id=f"cycle-wave1-{token}",
+                strategy_version_id=None,
+                created_at=now,
+            )
+        )
+        await session.commit()
+
+    try:
+        snapshot = await script_module._load_db_snapshot()
+        filtered = _filter_snapshot(snapshot, {instrument_id})
+        assert filtered["trials"] == [
+            {
+                "trialId": trial_id,
+                "instrumentId": instrument_id,
+                "hypothesisId": hypothesis_id,
+            }
+        ]
+        assert not any("proposalId" in row for row in filtered["trials"])
+        assert any(row.get("fillId") == fill_id for row in filtered["fills"])
+        result = audit_auto_identity(filtered)
+        joined = " ".join(result["issues"])
+        # hypothesis_id real (FK hypotheses) no se contrasta contra proposals.
+        assert "identity_reference_missing:trials.proposalId" not in joined
+        assert "identity_layer_unavailable:bindings" in joined
+        assert result["layerCounts"]["fills"] >= 1
+
+        # Ejecución real de la CLI --db en transacción read-only contra la BD aislada.
+        os.environ["DATABASE_URL"] = isolated_url
+        get_settings.cache_clear()
+        code = script_module.main(["--db"])
+        captured = capsys.readouterr()
+        assert code == 2  # bindings no medido ⇒ FAIL cerrado explícito
+        report = json.loads(captured.out)["report"]
+        assert report["overall"] == "FAIL"
+        report_issues = " ".join(str(item) for item in report.get("issues", []))
+        assert "identity_layer_unavailable:bindings" in report_issues
+        assert "identity_reference_missing:trials.proposalId" not in report_issues
+    finally:
+        if old_database_url is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = old_database_url
+        get_settings.cache_clear()
+        async with audit_identity_pg_factory() as session:
+            await session.execute(
+                delete(SimFillFinanceContextRow).where(
+                    SimFillFinanceContextRow.execution_id == fill_id
+                )
+            )
+            await session.execute(
+                delete(ResearchTrialRow).where(ResearchTrialRow.id == trial_id)
+            )
+            await session.execute(
+                delete(HypothesisRow).where(HypothesisRow.id == hypothesis_id)
+            )
+            await session.execute(
+                delete(OhlcvBarRow).where(
+                    OhlcvBarRow.id == f"bar-wave1-a01-{token}"
+                )
+            )
+            await session.execute(
+                delete(InstrumentRow).where(InstrumentRow.id == instrument_id)
+            )
+            await session.commit()

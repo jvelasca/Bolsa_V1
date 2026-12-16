@@ -3,11 +3,17 @@ from __future__ import annotations
 import pytest
 from bolsa_market.market_calendar import (
     CalendarCoverageError,
+    CalendarError,
     MarketCalendarManifest,
 )
 
 from bolsa_application.dia_d_sim_runs import artifact_to_result_dict
-from bolsa_application.dia_d_sim_walk import make_sim_run_inputs, run_mode_a, trading_calendar
+from bolsa_application.dia_d_sim_walk import (
+    make_sim_run_inputs,
+    run_mode_a,
+    run_mode_b,
+    trading_calendar,
+)
 
 
 def _manifest(*, holidays: tuple[str, ...] = ("2026-06-02",)) -> MarketCalendarManifest:
@@ -71,6 +77,7 @@ def test_trading_calendar_without_manifest_keeps_legacy_union() -> None:
         t1="2026-06-03",
         universe=("SIM",),
         max_trading_days=10,
+        allow_legacy_calendar=True,
     )
     assert days == ("2026-06-01", "2026-06-02", "2026-06-03")
 
@@ -120,3 +127,77 @@ def test_out_of_coverage_replay_fails_closed() -> None:
             signal_provider=_Provider(),
             calendar_manifest=_manifest(),
         )
+
+
+def test_valid_session_without_bar_fails_closed() -> None:
+    bars = _bars()
+    bars["SIM"] = [row for row in bars["SIM"] if row["timestamp"] != "2026-06-03T00:00:00Z"]
+    with pytest.raises(CalendarError, match=r"calendar_session_bar_missing:2026-06-03:SIM"):
+        run_mode_a(
+            _inputs(),
+            bars_by_symbol=bars,
+            signal_provider=_Provider(),
+            calendar_manifest=_manifest(),
+            allow_legacy_calendar=False,
+        )
+
+
+def test_run_mode_a_without_manifest_fails_closed_by_default() -> None:
+    with pytest.raises(CalendarError, match="calendar_manifest_required"):
+        run_mode_a(
+            _inputs(),
+            bars_by_symbol=_bars(),
+            signal_provider=_Provider(),
+        )
+
+
+def test_run_mode_a_explicit_legacy_opt_in_is_preserved() -> None:
+    artifact = run_mode_a(
+        _inputs(),
+        bars_by_symbol=_bars(),
+        signal_provider=_Provider(),
+        allow_legacy_calendar=True,
+    )
+    assert len(artifact.daily_curve) == 3
+
+
+class _ModeBProvider(_Provider):
+    def rebind(self, *args, **kwargs):
+        return None
+
+
+def test_run_mode_b_without_manifest_fails_closed_by_default() -> None:
+    inputs = make_sim_run_inputs(
+        policy={"enabled": True, "buyNotionalMin": 10, "buyNotionalMax": 100_000},
+        mode="B",
+        t0="2026-06-01",
+        t1="2026-06-03",
+        universe=("SIM",),
+        code_version="calendar-test-b",
+        slippage_bps=0.0,
+    )
+    with pytest.raises(CalendarError, match="calendar_manifest_required"):
+        run_mode_b(
+            inputs,
+            bars_by_symbol=_bars(),
+            signal_provider=_ModeBProvider(),
+        )
+
+
+def test_run_mode_b_uses_manifest_calendar() -> None:
+    inputs = make_sim_run_inputs(
+        policy={"enabled": True, "buyNotionalMin": 10, "buyNotionalMax": 100_000},
+        mode="B",
+        t0="2026-06-01",
+        t1="2026-06-03",
+        universe=("SIM",),
+        code_version="calendar-test-b-manifest",
+        slippage_bps=0.0,
+    )
+    artifact = run_mode_b(
+        inputs,
+        bars_by_symbol=_bars(),
+        signal_provider=_ModeBProvider(),
+        calendar_manifest=_manifest(),
+    )
+    assert len(artifact.daily_curve) == 2

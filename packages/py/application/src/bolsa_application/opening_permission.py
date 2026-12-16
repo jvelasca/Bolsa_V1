@@ -29,6 +29,7 @@ from typing import Any, Literal, Protocol
 from bolsa_analytics.cognitive.data_quality_contract import (
     DATA_QUALITY_CONTRACT_VERSION,
     build_data_quality_contract,
+    build_missing_data_quality_contract,
     classify_freshness,
 )
 from bolsa_analytics.cognitive.portfolio_fit import BasketPosition
@@ -287,9 +288,23 @@ async def resolve_opening_liquidity(
     return adv, None
 
 
+def _opening_quality_contract_missing(*, reason: str) -> dict[str, Any]:
+    """Contrato fail-closed explícito para salidas de apertura no medidas."""
+    return build_missing_data_quality_contract(
+        as_of=datetime.now(UTC).isoformat(),
+        source="opening_permission",
+        reason=reason,
+        value_state="not_evaluated",
+    )
+
+
 def _deny(reason: str) -> RiskDecision:
-    """Veto fail-closed con motivo (una lectura imposible no autoriza)."""
-    return RiskDecision(verdict="DENY", reasons=(reason,))
+    """Veto fail-closed con motivo y contrato de calidad explícito (nunca ausente)."""
+    return RiskDecision(
+        verdict="DENY",
+        reasons=(reason,),
+        data_quality=_opening_quality_contract_missing(reason=f"opening_denied:{reason}"),
+    )
 
 
 async def opening_decision(
@@ -336,7 +351,13 @@ async def opening_decision(
     snapshot (fill de orden ya reservada) para no doble-contar.
     """
     if portfolio_summary is None:
-        return RiskDecision(verdict="ALLOW", reasons=())
+        return RiskDecision(
+            verdict="ALLOW",
+            reasons=(),
+            data_quality=_opening_quality_contract_missing(
+                reason="opening_quality_not_evaluated"
+            ),
+        )
     try:
         summary = await portfolio_summary.execute(account_id=account_id)
     except Exception:  # noqa: BLE001 — H2: indisponibilidad = veto
@@ -549,7 +570,53 @@ async def opening_decision(
     # AUTO sí lo alimentaba. Se usa el mismo libro de marcas del proceso; sin depósito
     # inicial el máximo queda sin medición (P3) y la plantilla lo declara opcional.
     dds = GLOBAL_EQUITY_MARK_BOOK.update(account_id, equity, initial_deposit=None)
-    decision = check_opening(
+    # A-02/A-09/F1: el contrato de calidad se construye ANTES de evaluar la
+    # apertura y se pasa a ``check_opening`` para que TODAS sus salidas lleven
+    # exactamente el mismo contrato. Sólo publica dimensiones medidas; una
+    # entrada bloqueada por calidad sigue permitiendo la salida protectora.
+    try:
+        quality_fields: dict[str, Any] = {}
+        if ohlcv is not None and last_bar_timestamp:
+            freshness_state, freshness_reason = classify_freshness(
+                last_bar_timestamp,
+                now=datetime.now(UTC),
+                max_age_seconds=DATA_FRESHNESS_MAX_AGE_SECONDS,
+            )
+            quality_fields["market_data"] = {
+                "value": last_bar_timestamp,
+                "freshness": freshness_state,
+                "source": "opening_permission",
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+                "reason": freshness_reason,
+            }
+        if trade_type.lower() == "buy" and average_daily_volume_usd is not None:
+            quality_fields["adv20_pit"] = {
+                "value": average_daily_volume_usd,
+                "freshness": "fresh",
+                "source": "liquidity_pit",
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+            }
+        if quality_fields:
+            quality_contract = build_data_quality_contract(
+                quality_fields,
+                as_of=datetime.now(UTC).isoformat(),
+                provenance={
+                    "source": "opening_permission",
+                    "version": DATA_QUALITY_CONTRACT_VERSION,
+                },
+            )
+        else:
+            quality_contract = _opening_quality_contract_missing(
+                reason="opening_quality_not_measured"
+            )
+    except Exception as exc:  # noqa: BLE001 — fallo de contrato = veto fail-closed
+        reason = f"data_quality_contract_error:{type(exc).__name__}"
+        return RiskDecision(
+            verdict="DENY",
+            reasons=(reason,),
+            data_quality=_opening_quality_contract_missing(reason=reason),
+        )
+    return check_opening(
         profile=await resolve_opening_profile(
             profile_store=profile_store,
             accounts=accounts,
@@ -587,51 +654,8 @@ async def opening_decision(
         require_incident_veto=require_incident_veto,
         sanity_warnings=sanity_warnings,
         book_max_open_positions=book_max_open_positions,
+        data_quality=quality_contract,
     )
-    # A-02/A-09: adjuntar el contrato de calidad versionado a la decisión de
-    # apertura. Sólo publica dimensiones medidas; una entrada bloqueada por
-    # calidad sigue permitiendo la salida protectora (allowsProtectiveExit).
-    try:
-        quality_fields: dict[str, Any] = {}
-        if ohlcv is not None and last_bar_timestamp:
-            freshness_state, freshness_reason = classify_freshness(
-                last_bar_timestamp,
-                now=datetime.now(UTC),
-                max_age_seconds=DATA_FRESHNESS_MAX_AGE_SECONDS,
-            )
-            quality_fields["market_data"] = {
-                "value": last_bar_timestamp,
-                "freshness": freshness_state,
-                "source": "opening_permission",
-                "version": DATA_QUALITY_CONTRACT_VERSION,
-                "reason": freshness_reason,
-            }
-        if trade_type.lower() == "buy" and average_daily_volume_usd is not None:
-            quality_fields["adv20_pit"] = {
-                "value": average_daily_volume_usd,
-                "freshness": "fresh",
-                "source": "liquidity_pit",
-                "version": DATA_QUALITY_CONTRACT_VERSION,
-            }
-        if quality_fields:
-            quality_contract = build_data_quality_contract(
-                quality_fields,
-                as_of=datetime.now(UTC).isoformat(),
-                provenance={
-                    "source": "opening_permission",
-                    "version": DATA_QUALITY_CONTRACT_VERSION,
-                },
-            )
-            decision = RiskDecision(
-                verdict=decision.verdict,
-                reasons=decision.reasons,
-                engine_version=decision.engine_version,
-                guard=decision.guard,
-                data_quality=quality_contract,
-            )
-    except Exception:  # noqa: BLE001 — nunca degradar el veredicto ya calculado
-        pass
-    return decision
 
 
 async def allow_opening_fill(**kwargs: Any) -> bool:

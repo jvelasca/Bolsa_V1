@@ -200,6 +200,24 @@ def test_identity_audit_detects_ambiguous_and_orphan_references(tmp_path: Path) 
     assert "identity_instrument_casing" in joined
 
 
+def test_identity_audit_detects_missing_or_unavailable_layer(tmp_path: Path) -> None:
+    fixtures = tmp_path / "fixtures"
+    shutil.copytree(_FIXTURES, fixtures)
+
+    def mutate(data: dict[str, Any]) -> None:
+        data["layerStatus"]["bindings"] = "unavailable"
+        data.pop("fills")
+
+    _mutate(fixtures / "identity_chain.json", mutate)
+    code, payload, _ = _run("auto_identity_audit.py", "--fixtures", str(fixtures))
+    assert code == 2
+    report = payload["report"]
+    assert report["overall"] == "FAIL"
+    joined = " ".join(str(item) for item in report["issues"])
+    assert "identity_layer_unavailable:bindings" in joined
+    assert "identity_layer_missing:fills" in joined
+
+
 def test_lookahead_audit_detects_future_mutations(tmp_path: Path) -> None:
     # Barra futura respecto al corte en OHLCV.
     fixtures = tmp_path / "f-bars"
