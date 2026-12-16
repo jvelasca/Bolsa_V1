@@ -22,13 +22,25 @@ no pudo medir: ``portfolio_summary:unavailable``, ``freshness:unavailable``,
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from datetime import UTC, date, datetime
 from typing import Any, Literal, Protocol
 
+from bolsa_analytics.cognitive.data_quality_contract import (
+    DATA_QUALITY_CONTRACT_VERSION,
+    build_data_quality_contract,
+    classify_freshness,
+)
 from bolsa_analytics.cognitive.portfolio_fit import BasketPosition
 from bolsa_application.account_drawdown import GLOBAL_EQUITY_MARK_BOOK
 from bolsa_application.account_mandate_gate import AccountMandateLookup
 from bolsa_application.accounts import GetPortfolioSummary
 from bolsa_application.investor_profiles import InvestorProfileStore
+from bolsa_application.liquidity_pit import (
+    LIQUIDITY_PIT_MIN_SESSIONS,
+    PitLiquidityError,
+    normalize_pit_currency,
+)
 from bolsa_application.operational_incident_store import (
     OperationalIncidentStore,
     sync_opening_incidents,
@@ -47,7 +59,11 @@ from bolsa_application.reconciliation_opening_gate import (
     PortfolioReconLookup,
     PortfolioReconStatus,
 )
-from bolsa_application.risk_engine import RiskDecision, check_opening
+from bolsa_application.risk_engine import (
+    DATA_FRESHNESS_MAX_AGE_SECONDS,
+    RiskDecision,
+    check_opening,
+)
 from bolsa_application.risk_runtime import effective_kill_switch
 from bolsa_domain.entities.investor_profile import InvestorProfileRecord
 from bolsa_domain.numeric import finite_positive
@@ -151,30 +167,17 @@ async def resolve_policy_measurements(
     instruments: Any | None,
     instrument_id: str,
 ) -> tuple[float | None, float | None]:
-    """``(market_cap_usd, average_daily_volume_usd)`` desde el catálogo (P2 .183).
+    """``(market_cap_usd, None)`` desde el catálogo (P2 .183 + A-05).
 
-    El Protocol histórico ``InstrumentSectorLookup`` solo pedía ``get_by_id`` para el
-    sector. El repositorio real (``SqlAlchemyInstrumentRepository``) expone además
-    ``list_trade_context_by_ids`` (``adv_usd``) y ``get_fundamentals``
-    (``marketCap``), que es justo lo que el Policy Gate necesita para no saltarse
-    MinMarketCap/MinADV.
-
-    Se resuelve por *duck typing* y **sin inventar**: si el objeto inyectado no ofrece
-    esas lecturas, o lanza, el resultado es ``None`` y el gate lo declara
-    ``<Regla>_unmeasured``. Un fallo de lectura aquí no autoriza una apertura.
+    A-05: el ADV actual del catálogo (``list_trade_context_by_ids``) YA NO se usa
+    como fallback para autorizar una apertura. El segundo elemento se conserva por
+    compatibilidad de forma y es siempre ``None``; el único ADV admitido es el que
+    devuelve el puerto PIT (``resolve_opening_liquidity``). El market cap sigue
+    leyéndose de ``get_fundamentals.marketCap`` sin inventar.
     """
     if instruments is None:
         return (None, None)
     market_cap: float | None = None
-    adv: float | None = None
-    lister = getattr(instruments, "list_trade_context_by_ids", None)
-    if callable(lister):
-        try:
-            contexts = await lister([instrument_id])
-        except Exception:  # noqa: BLE001 — catálogo ilegible ⇒ no medido
-            contexts = None
-        ctx = contexts.get(instrument_id) if isinstance(contexts, dict) else None
-        adv = finite_positive(getattr(ctx, "adv_usd", None))
     getter = getattr(instruments, "get_fundamentals", None)
     if callable(getter):
         try:
@@ -183,7 +186,105 @@ async def resolve_policy_measurements(
             fundamentals = None
         if isinstance(fundamentals, dict):
             market_cap = finite_positive(fundamentals.get("marketCap"))
-    return (market_cap, adv)
+    return (market_cap, None)
+
+
+def _quote_field(quote: Any, *names: str) -> Any:
+    if isinstance(quote, Mapping):
+        for name in names:
+            if name in quote:
+                return quote[name]
+        return None
+    for name in names:
+        if hasattr(quote, name):
+            return getattr(quote, name)
+    return None
+
+
+def _parse_cutoff_date(raw: Any) -> date | None:
+    text = str(raw or "").strip()
+    if len(text) < 10:
+        return None
+    try:
+        return date.fromisoformat(text[:10])
+    except ValueError:
+        return None
+
+
+async def resolve_opening_liquidity(
+    *,
+    liquidity_pit: Any | None,
+    instruments: Any | None,
+    instrument_id: str,
+    decision_as_of: str | None,
+) -> tuple[float | None, str | None]:
+    """Resuelve ADV20 PIT fail-closed; devuelve ``(adv_usd, veto_reason)``.
+
+    * Sin puerto PIT (o sin método) → ``liquidity_pit:unavailable``.
+    * Excepción del puerto → ``liquidity_pit:unavailable`` (o su motivo estable).
+    * Menos de 20 sesiones → ``liquidity_pit:insufficient_sessions:...``.
+    * Divisa desconocida/mixta → ``liquidity_pit:currency_unknown|mixed``.
+    * ``asOf`` ausente/inválido/futuro o no estrictamente anterior al corte → veto.
+    * ADV no finito/no positivo → ``liquidity_pit:adv_invalid``.
+    * Nunca consulta ``adv_usd`` del catálogo.
+    """
+    cutoff_text = str(decision_as_of or "").strip()
+    if not cutoff_text:
+        cutoff_text = datetime.now(UTC).date().isoformat()
+    cutoff_date = _parse_cutoff_date(cutoff_text)
+    if cutoff_date is None:
+        return None, "liquidity_pit:decision_as_of_invalid"
+
+    port = liquidity_pit
+    if port is None and instruments is not None:
+        candidate = getattr(instruments, "get_adv20_pit", None)
+        if callable(candidate):
+            port = instruments
+    if port is None:
+        return None, "liquidity_pit:unavailable"
+    getter = getattr(port, "get_adv20_pit", None)
+    if not callable(getter):
+        return None, "liquidity_pit:unavailable"
+    try:
+        quote = await getter(instrument_id, as_of=cutoff_text)
+    except PitLiquidityError as exc:
+        return None, exc.reason
+    except Exception:  # noqa: BLE001 — el puerto PIT caído nunca autoriza
+        return None, "liquidity_pit:unavailable"
+    if quote is None:
+        return None, "liquidity_pit:unavailable"
+
+    adv_raw = _quote_field(quote, "adv_usd", "advUsd", "liquidityNotional")
+    adv = finite_positive(adv_raw)
+    if adv is None:
+        return None, "liquidity_pit:adv_invalid"
+
+    sessions_raw = _quote_field(quote, "sessions", "liquiditySessions")
+    if isinstance(sessions_raw, bool) or not isinstance(sessions_raw, (int, float)):
+        return None, "liquidity_pit:sessions_invalid"
+    sessions = int(sessions_raw)
+    if float(sessions_raw) != float(sessions):
+        return None, "liquidity_pit:sessions_invalid"
+    if sessions < LIQUIDITY_PIT_MIN_SESSIONS:
+        return (
+            None,
+            f"liquidity_pit:insufficient_sessions:{sessions}<{LIQUIDITY_PIT_MIN_SESSIONS}",
+        )
+
+    try:
+        normalize_pit_currency(_quote_field(quote, "currency", "liquidityCurrency"))
+    except PitLiquidityError as exc:
+        return None, exc.reason
+
+    quote_as_of_raw = _quote_field(quote, "as_of", "asOf", "liquidityAsOf")
+    quote_as_of = _parse_cutoff_date(quote_as_of_raw)
+    if quote_as_of is None:
+        return None, "liquidity_pit:as_of_missing"
+    if quote_as_of > cutoff_date:
+        return None, "liquidity_pit:as_of_future"
+    if quote_as_of >= cutoff_date:
+        return None, "liquidity_pit:as_of_not_before_cutoff"
+    return adv, None
 
 
 def _deny(reason: str) -> RiskDecision:
@@ -215,6 +316,8 @@ async def opening_decision(
     portfolio_auto_policy: Any | None = None,
     buy_period_budget: Any | None = None,
     period_budget_candidate_notional: float | None = None,
+    liquidity_pit: Any | None = None,
+    decision_as_of: str | None = None,
 ) -> RiskDecision:
     """``RiskDecision`` de ``check_opening`` con el motivo del veto.
 
@@ -412,10 +515,34 @@ async def opening_decision(
         instruments=instruments,
         instrument_id=instrument_id,
     )
-    market_cap_usd, average_daily_volume_usd = await resolve_policy_measurements(
+    market_cap_usd, _catalog_adv_unused = await resolve_policy_measurements(
         instruments=instruments,
         instrument_id=instrument_id,
     )
+    # Mantener visible el veto de cupo del libro antes del veto de liquidez PIT
+    # (mismo motivo que check_opening: ``book_max_open_positions``).
+    if (
+        book_max_open_positions is not None
+        and book_max_open_positions > 0
+        and open_positions_count >= book_max_open_positions
+        and (signal_kind or "").lower() != "exit"
+        and trade_type.lower() == "buy"
+    ):
+        return _deny(
+            f"book_max_open_positions:{open_positions_count}>={book_max_open_positions}"
+        )
+    # A-05: apertura BUY exige lectura PIT de ADV20; nunca se cae al ADV actual
+    # del catálogo. Salidas/gestión de posición no pasan por liquidez de entrada.
+    average_daily_volume_usd: float | None = None
+    if str(trade_type or "").strip().lower() == "buy":
+        average_daily_volume_usd, pit_veto = await resolve_opening_liquidity(
+            liquidity_pit=liquidity_pit,
+            instruments=instruments,
+            instrument_id=instrument_id,
+            decision_as_of=decision_as_of,
+        )
+        if pit_veto is not None:
+            return _deny(pit_veto)
     # P2 (auditoría .183): el drawdown diario/semanal dejó de ser "opcional de hecho".
     # Este camino (Confirm / FillPendingOrder / POST /portfolio/trade) no pasaba ninguna
     # telemetría al gate, así que el circuit breaker estaba muerto aquí aunque el router
@@ -461,6 +588,49 @@ async def opening_decision(
         sanity_warnings=sanity_warnings,
         book_max_open_positions=book_max_open_positions,
     )
+    # A-02/A-09: adjuntar el contrato de calidad versionado a la decisión de
+    # apertura. Sólo publica dimensiones medidas; una entrada bloqueada por
+    # calidad sigue permitiendo la salida protectora (allowsProtectiveExit).
+    try:
+        quality_fields: dict[str, Any] = {}
+        if ohlcv is not None and last_bar_timestamp:
+            freshness_state, freshness_reason = classify_freshness(
+                last_bar_timestamp,
+                now=datetime.now(UTC),
+                max_age_seconds=DATA_FRESHNESS_MAX_AGE_SECONDS,
+            )
+            quality_fields["market_data"] = {
+                "value": last_bar_timestamp,
+                "freshness": freshness_state,
+                "source": "opening_permission",
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+                "reason": freshness_reason,
+            }
+        if trade_type.lower() == "buy" and average_daily_volume_usd is not None:
+            quality_fields["adv20_pit"] = {
+                "value": average_daily_volume_usd,
+                "freshness": "fresh",
+                "source": "liquidity_pit",
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+            }
+        if quality_fields:
+            quality_contract = build_data_quality_contract(
+                quality_fields,
+                as_of=datetime.now(UTC).isoformat(),
+                provenance={
+                    "source": "opening_permission",
+                    "version": DATA_QUALITY_CONTRACT_VERSION,
+                },
+            )
+            decision = RiskDecision(
+                verdict=decision.verdict,
+                reasons=decision.reasons,
+                engine_version=decision.engine_version,
+                guard=decision.guard,
+                data_quality=quality_contract,
+            )
+    except Exception:  # noqa: BLE001 — nunca degradar el veredicto ya calculado
+        pass
     return decision
 
 
