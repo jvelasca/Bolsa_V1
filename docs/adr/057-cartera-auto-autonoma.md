@@ -1,6 +1,6 @@
 # ADR-057 — Cartera AUTO autónoma, asignación y rebalanceo (diseño Fase 0)
 
-- **Estado:** Proposed — diseño para aprobación; **no implementado**
+- **Estado:** Accepted — Fase 0 aprobada el 2026-12-15; Fases 1–2 implementadas en esta entrega (ledger exclusivamente virtual; workers OFF por defecto)
 - **Fecha:** 2026-12-15
 - **Referencia sellada de auditoría:** `v2.88.247-beta`
   (`04796120dc9148faea3963c9b0f295ce0d3a6d8b`)
@@ -347,24 +347,24 @@ veredicto de cartera propio, adicional y no intercambiable con
 - **Cartera pendiente de PAPER:** replay favorable, pero sin confirmación
   operativa longitudinal.
 
-Los criterios numéricos y umbrales exactos se detallan como **propuesta** en el
-diseño §10.4 (rentabilidad neta frente a benchmark de retorno total, drawdown
-porcentual pico-a-valle, expectancy, profit factor, operaciones cerradas
-computables, épocas cerradas no solapadas, consistencia entre periodos y
-regímenes, muestra fuera de muestra y precedencia cerrada de
+Los criterios numéricos y umbrales exactos se detallan como **aprobados** en el
+diseño §10.4 el 2026-12-15 (rentabilidad neta frente a benchmark de retorno
+total, drawdown porcentual pico-a-valle, expectancy, profit factor, operaciones
+cerradas computables, épocas cerradas no solapadas, consistencia entre periodos
+y regímenes, muestra fuera de muestra y precedencia cerrada de
 degradación/refutación). El contrato operativo define allí que la independencia
 estadística es una propiedad de diseño verificable más un control conservador de
 dependencia residual, no una inferencia automática por contar operaciones o
 épocas: la unidad primaria de inferencia es la época cerrada no solapada
 pre-anclada (como máximo una observación agregada por época; bootstrap por
-bloques de época), se exigen `>= 30` operaciones cerradas computables como
+bloques de época sobre las `M` posiciones planificadas, conservando huecos
+`sin_muestra`), se exigen `>= 30` operaciones cerradas computables como
 mínimo de actividad y `>= 12` épocas válidas con `n_eff >= 12`, y las épocas
 `sin_muestra` entran en el denominador del 60 % de consistencia como no
 consistentes. `refutada` prevalece sobre `en_observacion` y toda causa de
-muestra o independencia insuficiente se evalúa antes como `no_validada`. Quedan
-pendientes de aprobación y **no se habilita promoción gobernada mientras ese
-contrato no esté aprobado**. En todo caso, ningún veredicto de replay autoriza
-dinero real ni equivale a confirmación PAPER.
+muestra o independencia insuficiente se evalúa antes como `no_validada`. El
+contrato queda aprobado para la implementación futura; en todo caso, ningún
+veredicto de replay autoriza dinero real ni equivale a confirmación PAPER.
 
 ### 8. Determinismo y encaje con DÍA-D
 
@@ -402,6 +402,46 @@ dinero real ni equivale a confirmación PAPER.
 - Las fases posteriores (política completa, gestión autónoma, DÍA-D histórico,
   UI/informe y aprendizaje gobernado) no deben abrirse hasta aprobar este
   diseño.
+
+## Operación Fases 1–2 (entregable 2026-12-15)
+
+La cartera AUTO v2 se opera **exclusivamente sobre cuentas reales de la app con
+dinero y ledger virtuales** (`SimOnlyScope`); no emite órdenes a XTB ni a ningún
+broker real. Workers AUTO/Sim Walk siguen **OFF por defecto**.
+
+1. **Migración.** Aplicar Alembic hasta la head `076_pap_autonomy_state` (id
+   ≤ 32 caracteres; 075 amplía `portfolio_auto_policy` con defaults
+   conservadores y 076 crea `portfolio_auto_autonomy_state`). Ambas son
+   idempotentes y no activan workers.
+2. **Configurar política v2 por cuenta.** `PUT /api/portfolio-auto-policy`
+   (cabecera `X-Account-Id`) o el panel de política. Valores recomendados de
+   partida: `enabled=false`, `referenceCapital=100000`,
+   `profitReinvestEnabled=false`, `targetPositions=6`,
+   `maxOpenPositions=10`, `maxSingleNamePct=20`,
+   `maxSectorExposurePct=40`, `maxPairwiseCorrelation=0.80`,
+   `correlationLookbackDays=60`, `correlationMinObservations=40`,
+   `correlationClusterThreshold=0.60`,
+   `maxCorrelationClusterExposurePct=40`, `rebalanceBandPct=5`,
+   `rotationMinEdgeBps=20`, `maxRotationsPerDay=2`. La respuesta `422`
+   indica el campo inválido; nunca se corrige en silencio.
+3. **Armar y activar.** Revisar límites y base visible (`C_ref` para riesgo;
+   `D_t` para exposición/pesos) y armar la política (`enabled=true`, `actor`,
+   `armedAt`). Después habilitar el worker AUTO por el canal opt-in existente
+   (`AUTO_SIMULATION_WORKER_ENABLED=1` y las barreras/kill-switch vigentes).
+   El worker persiste `R_t`/`D_t` diario, reservas y checkpoints; una
+   incoherencia de reconciliación bloquea nuevas operaciones y queda en journal.
+4. **Límites de seguridad.** `profitReinvestEnabled=false` por defecto;
+   correlación no medible veta `correlation_unmeasured`; la caja de ventas
+   pendientes no financia compras (`cash_pending_sale_unavailable`); las
+   salidas de protección son reduce-only y exentas de mínimos/máximos; las
+   ventas discrecionales sí están sujetas a límites. El tag
+   `v2.88.247-beta` no se modifica.
+5. **Rollback.** Poner `enabled=false` (deja de abrir y deja `D_t=C_ref`, sin
+   forzar ventas; las posiciones existentes conservan protección y
+   rebalanceo) y/o desactivar el worker (`AUTO_SIMULATION_WORKER_ENABLED=0`)
+   o activar el kill-switch. Las migraciones 075/076 pueden quedar aplicadas:
+   los defaults son inertes y no hay datos reales que revertir. No se toca el
+   ledger virtual ni se reescriben journal/histórico.
 
 ## No-goals
 

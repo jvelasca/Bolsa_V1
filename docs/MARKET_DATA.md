@@ -52,6 +52,21 @@ Implementación actual (Python, no el antiguo paquete TS `market-data`):
 
 Noticias Yahoo y macro (VIX / curva) se usan en el camino cognitivo con TTL en memoria; **no** son el almacén principal de mercado documentado aquí.
 
+### Sector histórico PIT (Sim Walk)
+
+`instruments.sector` es el sector **actual** del catálogo y no sirve como
+histórico. El Sim Walk lee `instrument_sector_observations` (`as_of <= t0`) con
+procedencia obligatoria (`source`, `source_reference`, `source_version`,
+`retrieved_at`) y falla cerrado si falta. La tabla se alimenta del export
+histórico auditado (`dia_d_sector_pit_import.py`) y, desde el refresh de
+fundamentales, de capturas live de Yahoo `quoteSummary` con `as_of` = fecha UTC
+de captura (sin retrofechar). Yahoo no devuelve serie histórica de sector, por lo
+que la captura live no cubre fechas pasadas a `t0`. El watcher de solo lectura
+del dataset sectorial PIT reporta además frescura informativa
+(`--max-age-days`, por defecto `0`), sin modificar el estado fail-closed ni la
+fecha `t0=2026-11-02` del Gate 0. Contrato y carga auditada:
+[DATA_MODEL.md](./DATA_MODEL.md#instrument_sector_observations-pit-sim-walk).
+
 ## Alcance: listas vs cola vs gráfico vs rastreadores
 
 | Superficie | ¿Actualiza OHLCV solo? | Notas |

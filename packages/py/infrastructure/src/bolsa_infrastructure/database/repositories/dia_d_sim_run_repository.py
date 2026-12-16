@@ -5,10 +5,6 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import and_, desc, or_, select
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from bolsa_application.dia_d_sim_runs import EnqueueSimRunOutcome
 from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_ACTIVE_STATUSES,
@@ -19,6 +15,10 @@ from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_STATUS_RUNNING,
     DiaDSimRun,
 )
+from sqlalchemy import and_, desc, or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from bolsa_infrastructure.database.models import DiaDSimRunRow
 from bolsa_infrastructure.ids import new_id
 
@@ -27,6 +27,39 @@ __all__ = ["SqlAlchemyDiaDSimRunRepository"]
 
 def _iso(value: datetime | None) -> str | None:
     return None if value is None else value.isoformat()
+
+
+_PROGRESS_ORDER_KEYS = (
+    "usedTradingDays",
+    "used_trading_days",
+    "index",
+    "dayIndex",
+    "day_index",
+)
+
+
+def _progress_regresses(existing: dict[str, Any], incoming: dict[str, Any]) -> bool:
+    for key in _PROGRESS_ORDER_KEYS:
+        if key not in existing or key not in incoming:
+            continue
+        try:
+            old = int(existing.get(key))
+            new = int(incoming.get(key))
+        except (TypeError, ValueError):
+            continue
+        if new < old:
+            return True
+    return False
+
+
+def _merge_progress(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
+    merged = dict(existing or {})
+    merged.update(dict(incoming or {}))
+    if existing and (
+        existing.get("cancelRequested") or existing.get("cancel_requested")
+    ):
+        merged["cancelRequested"] = True
+    return merged
 
 
 class SqlAlchemyDiaDSimRunRepository:
@@ -237,14 +270,18 @@ class SqlAlchemyDiaDSimRunRepository:
             return False
         if not self._attempt_fencing_ok(row, expected_attempt=expected_attempt):
             return False
-        merged = dict(row.progress or {})
-        merged.update(dict(progress or {}))
-        # Preserve cancel flag if already set.
-        if row.progress and (
-            row.progress.get("cancelRequested") or row.progress.get("cancel_requested")
-        ):
-            merged["cancelRequested"] = True
-        row.progress = merged
+        existing = dict(row.progress or {})
+        incoming = dict(progress or {})
+        # Monotónico: un item tardío del watcher no puede retroceder el contador.
+        if _progress_regresses(existing, incoming):
+            if incoming.get("cancelRequested"):
+                merged = dict(existing)
+                merged["cancelRequested"] = True
+                row.progress = merged
+            row.heartbeat_at = now or datetime.now(UTC)
+            await self._session.flush()
+            return True
+        row.progress = _merge_progress(existing, incoming)
         row.heartbeat_at = now or datetime.now(UTC)
         await self._session.flush()
         return True
@@ -287,6 +324,7 @@ class SqlAlchemyDiaDSimRunRepository:
         *,
         expected_attempt: int,
         input_hash: str | None = None,
+        progress: dict[str, Any] | None = None,
         now: datetime | None = None,
     ) -> bool:
         row = await self._row(run_id)
@@ -301,6 +339,9 @@ class SqlAlchemyDiaDSimRunRepository:
         else:
             row.status = SIM_RUN_STATUS_COMPLETED
         row.result = dict(result or {})
+        if progress is not None:
+            # Terminal autoritativo: se escribe en la MISMA transacción que el estado final.
+            row.progress = _merge_progress(dict(row.progress or {}), dict(progress))
         if input_hash:
             row.input_hash = input_hash
         row.finished_at = moment
@@ -339,6 +380,7 @@ class SqlAlchemyDiaDSimRunRepository:
         *,
         expected_attempt: int,
         result: dict[str, Any] | None = None,
+        progress: dict[str, Any] | None = None,
         now: datetime | None = None,
     ) -> bool:
         row = await self._row(run_id)
@@ -350,6 +392,8 @@ class SqlAlchemyDiaDSimRunRepository:
         row.status = SIM_RUN_STATUS_CANCELLED
         if result is not None:
             row.result = dict(result)
+        if progress is not None:
+            row.progress = _merge_progress(dict(row.progress or {}), dict(progress))
         row.finished_at = moment
         row.heartbeat_at = moment
         await self._session.flush()

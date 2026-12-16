@@ -21655,6 +21655,39 @@
             ],
             "title": "Cashreservemin"
           },
+          "correlationClusterThreshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationclusterthreshold"
+          },
+          "correlationLookbackDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationlookbackdays"
+          },
+          "correlationMinObservations": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationminobservations"
+          },
           "enabled": {
             "anyOf": [
               {
@@ -21682,6 +21715,17 @@
             ],
             "title": "Feedbackmode"
           },
+          "maxCorrelationClusterExposurePct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxcorrelationclusterexposurepct"
+          },
           "maxOpenPositions": {
             "anyOf": [
               {
@@ -21692,6 +21736,17 @@
               }
             ],
             "title": "Maxopenpositions"
+          },
+          "maxPairwiseCorrelation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxpairwisecorrelation"
           },
           "maxPositionPct": {
             "anyOf": [
@@ -21714,6 +21769,17 @@
               }
             ],
             "title": "Maxriskpertradepct"
+          },
+          "maxRotationsPerDay": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxrotationsperday"
           },
           "maxSectorExposurePct": {
             "anyOf": [
@@ -21748,6 +21814,17 @@
             ],
             "title": "Minnamestarget"
           },
+          "minRebalanceNotional": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minrebalancenotional"
+          },
           "portfolioGrossMax": {
             "anyOf": [
               {
@@ -21758,6 +21835,72 @@
               }
             ],
             "title": "Portfoliogrossmax"
+          },
+          "profitReinvestEnabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profitreinvestenabled"
+          },
+          "profitReinvestHysteresisPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profitreinvesthysteresispct"
+          },
+          "profitReinvestMaxIncrementPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profitreinvestmaxincrementpct"
+          },
+          "profitReinvestThresholdPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profitreinvestthresholdpct"
+          },
+          "rebalanceBandPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rebalancebandpct"
+          },
+          "referenceCapital": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencecapital"
           },
           "requireLabValidated": {
             "anyOf": [
@@ -21781,6 +21924,28 @@
             ],
             "title": "Riskbudgetpct"
           },
+          "rotationMinEdgeBps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rotationminedgebps"
+          },
+          "sellNotionalMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sellnotionalmax"
+          },
           "sellNotionalMin": {
             "anyOf": [
               {
@@ -21791,6 +21956,17 @@
               }
             ],
             "title": "Sellnotionalmin"
+          },
+          "targetPositions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetpositions"
           }
         },
         "title": "PortfolioAutoPolicyBody",
@@ -21866,6 +22042,18 @@
             "title": "Cashreservemin",
             "type": "number"
           },
+          "correlationClusterThreshold": {
+            "title": "Correlationclusterthreshold",
+            "type": "number"
+          },
+          "correlationLookbackDays": {
+            "title": "Correlationlookbackdays",
+            "type": "integer"
+          },
+          "correlationMinObservations": {
+            "title": "Correlationminobservations",
+            "type": "integer"
+          },
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
@@ -21878,9 +22066,17 @@
             "title": "Isdefault",
             "type": "boolean"
           },
+          "maxCorrelationClusterExposurePct": {
+            "title": "Maxcorrelationclusterexposurepct",
+            "type": "number"
+          },
           "maxOpenPositions": {
             "title": "Maxopenpositions",
             "type": "integer"
+          },
+          "maxPairwiseCorrelation": {
+            "title": "Maxpairwisecorrelation",
+            "type": "number"
           },
           "maxPositionPct": {
             "title": "Maxpositionpct",
@@ -21889,6 +22085,10 @@
           "maxRiskPerTradePct": {
             "title": "Maxriskpertradepct",
             "type": "number"
+          },
+          "maxRotationsPerDay": {
+            "title": "Maxrotationsperday",
+            "type": "integer"
           },
           "maxSectorExposurePct": {
             "title": "Maxsectorexposurepct",
@@ -21902,6 +22102,10 @@
             "title": "Minnamestarget",
             "type": "integer"
           },
+          "minRebalanceNotional": {
+            "title": "Minrebalancenotional",
+            "type": "number"
+          },
           "portfolioGrossMax": {
             "anyOf": [
               {
@@ -21913,6 +22117,30 @@
             ],
             "title": "Portfoliogrossmax"
           },
+          "profitReinvestEnabled": {
+            "title": "Profitreinvestenabled",
+            "type": "boolean"
+          },
+          "profitReinvestHysteresisPct": {
+            "title": "Profitreinvesthysteresispct",
+            "type": "number"
+          },
+          "profitReinvestMaxIncrementPct": {
+            "title": "Profitreinvestmaxincrementpct",
+            "type": "number"
+          },
+          "profitReinvestThresholdPct": {
+            "title": "Profitreinvestthresholdpct",
+            "type": "number"
+          },
+          "rebalanceBandPct": {
+            "title": "Rebalancebandpct",
+            "type": "number"
+          },
+          "referenceCapital": {
+            "title": "Referencecapital",
+            "type": "number"
+          },
           "requireLabValidated": {
             "title": "Requirelabvalidated",
             "type": "boolean"
@@ -21921,9 +22149,28 @@
             "title": "Riskbudgetpct",
             "type": "number"
           },
+          "rotationMinEdgeBps": {
+            "title": "Rotationminedgebps",
+            "type": "number"
+          },
+          "sellNotionalMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sellnotionalmax"
+          },
           "sellNotionalMin": {
             "title": "Sellnotionalmin",
             "type": "number"
+          },
+          "targetPositions": {
+            "title": "Targetpositions",
+            "type": "integer"
           },
           "updatedAt": {
             "anyOf": [
@@ -21944,6 +22191,11 @@
         "required": [
           "accountId",
           "enabled",
+          "referenceCapital",
+          "profitReinvestEnabled",
+          "profitReinvestThresholdPct",
+          "profitReinvestHysteresisPct",
+          "profitReinvestMaxIncrementPct",
           "maxRiskPerTradePct",
           "maxPositionPct",
           "riskBudgetPct",
@@ -21952,9 +22204,19 @@
           "sellNotionalMin",
           "cashReserveMin",
           "maxOpenPositions",
+          "targetPositions",
           "maxSectorExposurePct",
           "maxSingleNamePct",
           "minNamesTarget",
+          "maxPairwiseCorrelation",
+          "correlationLookbackDays",
+          "correlationMinObservations",
+          "correlationClusterThreshold",
+          "maxCorrelationClusterExposurePct",
+          "rebalanceBandPct",
+          "minRebalanceNotional",
+          "rotationMinEdgeBps",
+          "maxRotationsPerDay",
           "autoAdoptTopRank",
           "autoRotateOnDegrade",
           "requireLabValidated",
@@ -22642,6 +22904,18 @@
             "title": "Cashreservemin",
             "type": "number"
           },
+          "correlationClusterThreshold": {
+            "title": "Correlationclusterthreshold",
+            "type": "number"
+          },
+          "correlationLookbackDays": {
+            "title": "Correlationlookbackdays",
+            "type": "integer"
+          },
+          "correlationMinObservations": {
+            "title": "Correlationminobservations",
+            "type": "integer"
+          },
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
@@ -22654,9 +22928,17 @@
             "title": "Isdefault",
             "type": "boolean"
           },
+          "maxCorrelationClusterExposurePct": {
+            "title": "Maxcorrelationclusterexposurepct",
+            "type": "number"
+          },
           "maxOpenPositions": {
             "title": "Maxopenpositions",
             "type": "integer"
+          },
+          "maxPairwiseCorrelation": {
+            "title": "Maxpairwisecorrelation",
+            "type": "number"
           },
           "maxPositionPct": {
             "title": "Maxpositionpct",
@@ -22665,6 +22947,10 @@
           "maxRiskPerTradePct": {
             "title": "Maxriskpertradepct",
             "type": "number"
+          },
+          "maxRotationsPerDay": {
+            "title": "Maxrotationsperday",
+            "type": "integer"
           },
           "maxSectorExposurePct": {
             "title": "Maxsectorexposurepct",
@@ -22682,6 +22968,10 @@
             "title": "Minnamestarget",
             "type": "integer"
           },
+          "minRebalanceNotional": {
+            "title": "Minrebalancenotional",
+            "type": "number"
+          },
           "portfolioGrossMax": {
             "anyOf": [
               {
@@ -22693,6 +22983,30 @@
             ],
             "title": "Portfoliogrossmax"
           },
+          "profitReinvestEnabled": {
+            "title": "Profitreinvestenabled",
+            "type": "boolean"
+          },
+          "profitReinvestHysteresisPct": {
+            "title": "Profitreinvesthysteresispct",
+            "type": "number"
+          },
+          "profitReinvestMaxIncrementPct": {
+            "title": "Profitreinvestmaxincrementpct",
+            "type": "number"
+          },
+          "profitReinvestThresholdPct": {
+            "title": "Profitreinvestthresholdpct",
+            "type": "number"
+          },
+          "rebalanceBandPct": {
+            "title": "Rebalancebandpct",
+            "type": "number"
+          },
+          "referenceCapital": {
+            "title": "Referencecapital",
+            "type": "number"
+          },
           "requireLabValidated": {
             "title": "Requirelabvalidated",
             "type": "boolean"
@@ -22701,9 +23015,28 @@
             "title": "Riskbudgetpct",
             "type": "number"
           },
+          "rotationMinEdgeBps": {
+            "title": "Rotationminedgebps",
+            "type": "number"
+          },
+          "sellNotionalMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sellnotionalmax"
+          },
           "sellNotionalMin": {
             "title": "Sellnotionalmin",
             "type": "number"
+          },
+          "targetPositions": {
+            "title": "Targetpositions",
+            "type": "integer"
           },
           "updatedAt": {
             "anyOf": [
@@ -22724,6 +23057,11 @@
         "required": [
           "accountId",
           "enabled",
+          "referenceCapital",
+          "profitReinvestEnabled",
+          "profitReinvestThresholdPct",
+          "profitReinvestHysteresisPct",
+          "profitReinvestMaxIncrementPct",
           "maxRiskPerTradePct",
           "maxPositionPct",
           "riskBudgetPct",
@@ -22732,9 +23070,19 @@
           "sellNotionalMin",
           "cashReserveMin",
           "maxOpenPositions",
+          "targetPositions",
           "maxSectorExposurePct",
           "maxSingleNamePct",
           "minNamesTarget",
+          "maxPairwiseCorrelation",
+          "correlationLookbackDays",
+          "correlationMinObservations",
+          "correlationClusterThreshold",
+          "maxCorrelationClusterExposurePct",
+          "rebalanceBandPct",
+          "minRebalanceNotional",
+          "rotationMinEdgeBps",
+          "maxRotationsPerDay",
           "autoAdoptTopRank",
           "autoRotateOnDegrade",
           "requireLabValidated",

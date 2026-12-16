@@ -12,11 +12,9 @@ import logging
 import queue
 import threading
 import time
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any
-
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from bolsa_application.dia_d_sim_lab_pool import (
     DEFAULT_LAB_POOL_TOP_K,
@@ -31,7 +29,9 @@ from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_CLIENT,
     BARS_SOURCE_POSTGRES,
     MAX_BARS_PER_SYMBOL,
+    compute_ohlcv_liquidity_context,
     execute_sim_walk_pack,
+    normalize_currency_code,
     policy_knobs_from_active,
     strategy_identity_from_binding,
     strategy_identity_from_executable,
@@ -42,6 +42,15 @@ from bolsa_infrastructure.config import get_settings
 from bolsa_infrastructure.database.repositories.dia_d_sim_run_repository import (
     SqlAlchemyDiaDSimRunRepository,
 )
+from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
+    CanonicalInstrument,
+    resolve_canonical_instruments,
+)
+from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
+    SqlAlchemyInstrumentSectorObservationRepository,
+)
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 __all__ = [
     "lease_heartbeat_interval_seconds",
@@ -68,6 +77,89 @@ def lease_heartbeat_interval_seconds(
         else float(settings.dia_d_sim_run_stale_seconds)
     )
     return max(_MIN_LEASE_HEARTBEAT_SECONDS, min(30.0, stale / _LEASE_DIVISOR))
+
+
+async def _freeze_pit_binding_context(
+    pack: dict[str, Any],
+    session: AsyncSession,
+    *,
+    universe: list[str],
+    t0: str,
+    bars_by_symbol: dict[str, list[Any]],
+    instruments: Mapping[str, CanonicalInstrument] | None = None,
+) -> None:
+    """Congela sector y liquidez PIT (``<= t0``) o falla el run explícitamente.
+
+    Las consultas usan el ``instrument_id`` canónico de ``instruments`` (ObjectId
+    en minúsculas); las claves del pack/binding conservan la clave lógica en
+    mayúsculas enviada en ``universe``.
+    """
+    cut = str(t0 or "").strip()[:10]
+    if not cut:
+        raise RuntimeError("pit_context_missing:t0")
+    logical_universe = [
+        str(raw_symbol or "").strip().upper()
+        for raw_symbol in universe
+        if str(raw_symbol or "").strip()
+    ]
+    resolved: dict[str, CanonicalInstrument]
+    if instruments is not None:
+        resolved = dict(instruments)
+    else:
+        resolved = await resolve_canonical_instruments(session, logical_universe)
+    for sym in logical_universe:
+        if sym not in resolved:
+            raise RuntimeError(f"pit_instrument_missing:{sym}")
+    canonical_ids = sorted(
+        {resolved[sym].instrument_id for sym in logical_universe}
+    )
+    repo = SqlAlchemyInstrumentSectorObservationRepository(session)
+    observations = await repo.latest_as_of(canonical_ids, as_of=cut)
+    context: dict[str, dict[str, Any]] = {}
+    currencies: dict[str, str] = {}
+    for raw_symbol in universe:
+        sym = str(raw_symbol or "").strip().upper()
+        if not sym:
+            continue
+        instrument = resolved[sym]
+        observation = observations.get(instrument.instrument_id)
+        if observation is None or not str(observation.sector or "").strip():
+            raise RuntimeError(f"pit_sector_missing:{sym}")
+        currency = normalize_currency_code(instrument.currency)
+        if currency is None:
+            raise RuntimeError(f"pit_currency_unknown:{sym}")
+        currencies[sym] = currency
+        bars = bars_by_symbol.get(sym) or bars_by_symbol.get(raw_symbol) or []
+        liquidity = compute_ohlcv_liquidity_context(
+            bars,
+            as_of=cut,
+            currency=currency,
+        )
+        if liquidity is None:
+            raise RuntimeError(f"pit_liquidity_missing:{sym}")
+        context[sym] = {
+            "sector": str(observation.sector).strip(),
+            "sectorAsOf": str(observation.as_of),
+            "sectorSource": str(observation.source or "").strip(),
+            "sectorReference": str(
+                getattr(observation, "source_reference", "") or ""
+            ).strip(),
+            "sectorSourceVersion": str(
+                getattr(observation, "source_version", "") or ""
+            ).strip(),
+            "sectorRetrievedAt": str(
+                getattr(observation, "retrieved_at", "") or ""
+            ).strip(),
+            "currency": currency,
+            **liquidity,
+        }
+    unique_currencies = sorted(set(currencies.values()))
+    if len(unique_currencies) > 1:
+        raise RuntimeError(
+            "pit_currency_mixed:" + ",".join(unique_currencies)
+        )
+    pack["bindingContext"] = context
+    pack["sectors"] = {sym: row["sector"] for sym, row in context.items()}
 
 
 async def _resolve_pack(
@@ -108,19 +200,43 @@ async def _resolve_pack(
             raise RuntimeError(
                 "valueSymbol requiere OHLCV del servidor: barsBySymbol no admitido"
             )
+        universe = [
+            str(s).strip().upper()
+            for s in (pack.get("universe") or [])
+            if str(s).strip()
+        ]
+        t0 = str(pack.get("t0") or "")[:10]
+        bars_by_symbol = {
+            str(symbol).strip().upper(): list(rows or ())
+            for symbol, rows in pack["barsBySymbol"].items()
+            if str(symbol).strip()
+        }
+        await _freeze_pit_binding_context(
+            pack,
+            session,
+            universe=universe,
+            t0=t0,
+            bars_by_symbol=bars_by_symbol,
+        )
         await _maybe_attach_mode_b_lab_pool(pack, session)
         return pack
 
-    from bolsa_infrastructure.database.models.tables import (  # noqa: PLC0415
-        InstrumentRow,
-        OhlcvBarRow,
-    )
+    from bolsa_infrastructure.database.models.tables import OhlcvBarRow  # noqa: PLC0415
 
     universe = [
         str(s).strip().upper() for s in (pack.get("universe") or []) if str(s).strip()
     ]
     t0 = str(pack.get("t0") or "")[:10]
     t1 = str(pack.get("t1") or "")[:10]
+    instruments = await resolve_canonical_instruments(session, universe)
+    canonical_ids = sorted(
+        {instruments[sym].instrument_id for sym in universe if sym in instruments}
+    )
+    logical_by_canonical = {
+        instruments[sym].instrument_id: sym
+        for sym in universe
+        if sym in instruments
+    }
     start = datetime.fromisoformat(t0).replace(tzinfo=UTC) - timedelta(days=200)
     end = datetime.fromisoformat(t1).replace(tzinfo=UTC) + timedelta(days=1)
 
@@ -136,7 +252,7 @@ async def _resolve_pack(
                 OhlcvBarRow.volume,
             )
             .where(
-                OhlcvBarRow.instrument_id.in_(universe),
+                OhlcvBarRow.instrument_id.in_(canonical_ids),
                 OhlcvBarRow.timeframe == "1d",
                 OhlcvBarRow.timestamp >= start,
                 OhlcvBarRow.timestamp < end,
@@ -144,14 +260,17 @@ async def _resolve_pack(
             .order_by(OhlcvBarRow.timestamp.asc())
         )
     ).all()
-    bars_by_symbol: dict[str, list[dict[str, Any]]] = {s: [] for s in universe}
+    pg_bars_by_symbol: dict[str, list[dict[str, Any]]] = {s: [] for s in universe}
     for instrument_id, ts, open_, high, low, close, volume in bar_rows:
+        logical = logical_by_canonical.get(str(instrument_id))
+        if logical is None:
+            continue
         day = (
             ts.astimezone(UTC).date().isoformat()
             if isinstance(ts, datetime)
             else str(ts)[:10]
         )
-        bars_by_symbol.setdefault(str(instrument_id), []).append(
+        pg_bars_by_symbol.setdefault(logical, []).append(
             {
                 "timestamp": f"{day}T00:00:00Z",
                 "open": float(open_),
@@ -162,32 +281,41 @@ async def _resolve_pack(
             }
         )
     # Defensa en profundidad (ventana t0/t1 ya acota; no sustituye límites de POST).
-    for sym, rows in bars_by_symbol.items():
+    for sym, rows in pg_bars_by_symbol.items():
         if len(rows) > MAX_BARS_PER_SYMBOL:
             raise RuntimeError(
                 f"OHLCV {sym} supera tope defensivo de {MAX_BARS_PER_SYMBOL} barras"
             )
-    pack["barsBySymbol"] = bars_by_symbol
+    pack["barsBySymbol"] = pg_bars_by_symbol
     pack["barsSource"] = BARS_SOURCE_POSTGRES
 
-    sector_rows = (
-        await session.execute(
-            select(InstrumentRow.id, InstrumentRow.sector).where(
-                InstrumentRow.id.in_(universe)
-            )
-        )
-    ).all()
-    pack["sectors"] = {
-        str(iid): str(sector)
-        for iid, sector in sector_rows
-        if sector is not None and str(sector).strip()
+    await _freeze_pit_binding_context(
+        pack,
+        session,
+        universe=universe,
+        t0=t0,
+        bars_by_symbol=pg_bars_by_symbol,
+        instruments=instruments,
+    )
+    canonical_ids_by_key = {
+        sym: instruments[sym].instrument_id
+        for sym in universe
+        if sym in instruments
     }
     if value_symbol:
         await _resolve_value_strategy(
-            pack, session, value_symbol, account_id=run.account_id
+            pack,
+            session,
+            value_symbol,
+            account_id=run.account_id,
+            canonical_ids=canonical_ids_by_key,
         )
     else:
-        await _maybe_attach_mode_b_lab_pool(pack, session)
+        await _maybe_attach_mode_b_lab_pool(
+            pack,
+            session,
+            instrument_ids=canonical_ids_by_key,
+        )
     return pack
 
 
@@ -214,6 +342,7 @@ async def _fetch_research_trials_candidates(
     symbols: list[str],
     as_of: str,
     top_k: int,
+    instrument_ids: Mapping[str, str] | None = None,
 ) -> SimLabPoolBuildResult:
     """Candidatos PIT research_trials as-of ``as_of`` (datos ≤ D, sin lookahead)."""
     if not symbols or not as_of:
@@ -233,9 +362,11 @@ async def _fetch_research_trials_candidates(
     # Prefetch async (application builder is sync + DI callable).
     # Rank by is_score in SQL (top-K membership); buffer for fail/conversion skips.
     listed: dict[str, list[Any]] = {}
+    canonical = dict(instrument_ids or {})
     for sym in symbols:
+        lookup_id = canonical.get(sym, sym)
         trials, _total = await repo.list_trials(
-            instrument_id=sym,
+            instrument_id=lookup_id,
             date_to=date_to_iso,
             sort="is_score",
             sort_dir="desc",
@@ -265,6 +396,8 @@ async def _fetch_research_trials_candidates(
 async def _maybe_attach_mode_b_lab_pool(
     pack: dict[str, Any],
     session: AsyncSession,
+    *,
+    instrument_ids: Mapping[str, str] | None = None,
 ) -> None:
     """Mode B: resuelve top-K research_trials server-side si el pack no trae multi-pool."""
     mode = str(pack.get("mode") or "A").strip().upper()
@@ -291,6 +424,7 @@ async def _maybe_attach_mode_b_lab_pool(
         symbols=universe,
         as_of=as_of,
         top_k=top_k,
+        instrument_ids=instrument_ids,
     )
     if not built.candidates:
         return
@@ -312,10 +446,9 @@ async def _resolve_durable_value_executable(
     account_id: str,
     symbol: str,
     as_of: str,
+    instrument_id: str | None = None,
 ) -> tuple[dict[str, Any], str] | None:
     """Estrategia durable del valor (propuesta ESTUDIO as-of) si existe."""
-    from sqlalchemy import or_, select  # noqa: PLC0415
-
     from bolsa_analytics.signals.preset_catalog import (  # noqa: PLC0415
         is_valid_preset_key,
         strategy_definition_from_preset,
@@ -324,6 +457,7 @@ async def _resolve_durable_value_executable(
         EstudioDailyProposalRow,
         StrategyDefinitionRow,
     )
+    from sqlalchemy import or_, select  # noqa: PLC0415
 
     stmt = (
         select(EstudioDailyProposalRow)
@@ -331,7 +465,7 @@ async def _resolve_durable_value_executable(
             EstudioDailyProposalRow.account_id == account_id,
             EstudioDailyProposalRow.day <= as_of,
             or_(
-                EstudioDailyProposalRow.instrument_id == symbol,
+                EstudioDailyProposalRow.instrument_id == (instrument_id or symbol),
                 EstudioDailyProposalRow.symbol == symbol,
             ),
             or_(
@@ -418,8 +552,10 @@ async def _resolve_value_strategy(
     symbol: str,
     *,
     account_id: str = "",
+    canonical_ids: Mapping[str, str] | None = None,
 ) -> None:
     """Resuelve estrategia/pool de UN valor en servidor; fail-closed si no hay."""
+    canonical_symbol = (canonical_ids or {}).get(symbol, symbol)
     mode = str(pack.get("mode") or "A").strip().upper()
     as_of = str(pack.get("t0") or "")[:10]
     if not as_of:
@@ -444,6 +580,7 @@ async def _resolve_value_strategy(
             symbols=[symbol],
             as_of=as_of,
             top_k=top_k,
+            instrument_ids={symbol: canonical_symbol},
         )
         candidates = tuple(built.candidates)
     except Exception:  # noqa: BLE001 — fail-open solo para probar siguiente fuente
@@ -484,6 +621,7 @@ async def _resolve_value_strategy(
             account_id=account_id,
             symbol=symbol,
             as_of=as_of,
+            instrument_id=canonical_symbol,
         )
     except Exception:  # noqa: BLE001 — sin identidad durable se continúa al fallback
         logger.warning(
@@ -629,30 +767,68 @@ async def run_dia_d_sim_run(
             should_abort=cancel_event.is_set,
             on_day_progress=lambda p: progress_q.put(dict(p)),
         )
-        # Flush remaining progress once.
-        async with session_factory() as session:
-            repo = SqlAlchemyDiaDSimRunRepository(session)
-            while True:
-                try:
-                    item = progress_q.get_nowait()
-                except queue.Empty:
-                    break
-                applied = await repo.set_progress(
-                    run.id,
-                    {**item, "cancelRequested": cancel_event.is_set()},
-                    expected_attempt=run.attempt,
-                )
-                if not applied:
-                    cancel_event.set()
-                    break
-            await session.commit()
         return result
     finally:
+        # El watcher debe terminar antes de devolver el resultado: ningún
+        # set_progress tardío puede competir con el cierre terminal.
         watcher.cancel()
         try:
             await watcher
         except asyncio.CancelledError:
             pass
+
+
+def _validate_curve_progress(result: dict[str, Any]) -> None:
+    """Fail-closed: el contador final debe representar la curva persistida."""
+    curve = result.get("dailyCurve")
+    if not isinstance(curve, list):
+        return
+    raw_used = result.get("usedTradingDays")
+    if raw_used is None:
+        raise RuntimeError(
+            "progress_inconsistent:usedTradingDays_missing_for_dailyCurve"
+        )
+    try:
+        used = int(raw_used)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("progress_inconsistent:usedTradingDays_invalid") from exc
+    if used != len(curve):
+        raise RuntimeError(
+            "progress_inconsistent:"
+            f"usedTradingDays={used},dailyCurve={len(curve)}"
+        )
+
+
+def _terminal_progress_from_result(result: dict[str, Any]) -> dict[str, Any]:
+    """Progreso terminal derivado del resultado/curva, no de la cola."""
+    curve_raw = result.get("dailyCurve")
+    curve = curve_raw if isinstance(curve_raw, list) else []
+    raw_used = result.get("usedTradingDays")
+    try:
+        used = int(raw_used) if raw_used is not None else len(curve)
+    except (TypeError, ValueError):
+        used = len(curve)
+    progress: dict[str, Any] = {
+        "usedTradingDays": used,
+        "aborted": bool(result.get("aborted")),
+        "terminal": True,
+    }
+    raw_requested = result.get("requestedTradingDays")
+    if raw_requested is not None:
+        try:
+            progress["requestedTradingDays"] = int(raw_requested)
+        except (TypeError, ValueError):
+            pass
+    if curve:
+        last = curve[-1]
+        if isinstance(last, Mapping):
+            day = str(last.get("day") or "").strip()
+            if day:
+                progress["day"] = day
+        progress["index"] = len(curve) - 1
+    else:
+        progress["index"] = -1
+    return progress
 
 
 async def process_next_dia_d_sim_run(
@@ -679,12 +855,17 @@ async def process_next_dia_d_sim_run(
     logger.info("dia_d_sim_run claimed id=%s account=%s", claimed.id, claimed.account_id)
     try:
         result = await run_dia_d_sim_run(claimed, session_factory)
+        _validate_curve_progress(result)
+        terminal_progress = _terminal_progress_from_result(result)
         async with session_factory() as session:
             repo = SqlAlchemyDiaDSimRunRepository(session)
             expected = claimed.attempt
             if result.get("aborted"):
                 applied = await repo.mark_cancelled(
-                    claimed.id, result=result, expected_attempt=expected
+                    claimed.id,
+                    result=result,
+                    expected_attempt=expected,
+                    progress=terminal_progress,
                 )
             else:
                 applied = await repo.complete(
@@ -692,6 +873,7 @@ async def process_next_dia_d_sim_run(
                     result,
                     input_hash=str(result.get("inputHash") or "") or None,
                     expected_attempt=expected,
+                    progress=terminal_progress,
                 )
             if not applied:
                 logger.warning(

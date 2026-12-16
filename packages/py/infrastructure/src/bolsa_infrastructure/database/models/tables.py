@@ -3157,6 +3157,67 @@ class PortfolioAutoPolicyRow(Base):
             "buy_notional_week_max IS NULL OR buy_notional_week_max > 0",
             name="portfolio_auto_policy_buy_notional_week_max_ck",
         ),
+        # 075 — política v2 (capital, reinversión, distribución, correlación, rebalanceo).
+        CheckConstraint(
+            "reference_capital > 0",
+            name="portfolio_auto_policy_reference_capital_ck",
+        ),
+        CheckConstraint(
+            "profit_reinvest_threshold_pct BETWEEN 0 AND 100",
+            name="portfolio_auto_policy_profit_reinvest_threshold_pct_ck",
+        ),
+        CheckConstraint(
+            "profit_reinvest_hysteresis_pct BETWEEN 0 AND 100",
+            name="portfolio_auto_policy_profit_reinvest_hysteresis_pct_ck",
+        ),
+        CheckConstraint(
+            "profit_reinvest_max_increment_pct BETWEEN 0 AND 100",
+            name="portfolio_auto_policy_profit_reinvest_max_increment_pct_ck",
+        ),
+        CheckConstraint(
+            "sell_notional_max IS NULL OR sell_notional_max >= sell_notional_min",
+            name="portfolio_auto_policy_sell_notional_max_ck",
+        ),
+        CheckConstraint(
+            "target_positions BETWEEN 1 AND 40",
+            name="portfolio_auto_policy_target_positions_ck",
+        ),
+        CheckConstraint(
+            "max_pairwise_correlation BETWEEN 0 AND 1",
+            name="portfolio_auto_policy_max_pairwise_correlation_ck",
+        ),
+        CheckConstraint(
+            "correlation_lookback_days BETWEEN 2 AND 504",
+            name="portfolio_auto_policy_correlation_lookback_days_ck",
+        ),
+        CheckConstraint(
+            "correlation_min_observations BETWEEN 2 AND 504",
+            name="portfolio_auto_policy_correlation_min_observations_ck",
+        ),
+        CheckConstraint(
+            "correlation_cluster_threshold BETWEEN 0 AND 1",
+            name="portfolio_auto_policy_correlation_cluster_threshold_ck",
+        ),
+        CheckConstraint(
+            "max_correlation_cluster_exposure_pct BETWEEN 0 AND 100",
+            name="portfolio_auto_policy_max_corr_cluster_pct_ck",
+        ),
+        CheckConstraint(
+            "rebalance_band_pct BETWEEN 0 AND 100",
+            name="portfolio_auto_policy_rebalance_band_pct_ck",
+        ),
+        CheckConstraint(
+            "min_rebalance_notional >= 1",
+            name="portfolio_auto_policy_min_rebalance_notional_ck",
+        ),
+        CheckConstraint(
+            "rotation_min_edge_bps >= 0",
+            name="portfolio_auto_policy_rotation_min_edge_bps_ck",
+        ),
+        CheckConstraint(
+            "max_rotations_per_day BETWEEN 0 AND 100",
+            name="portfolio_auto_policy_max_rotations_per_day_ck",
+        ),
     )
 
     account_id: Mapped[str] = mapped_column(
@@ -3172,6 +3233,26 @@ class PortfolioAutoPolicyRow(Base):
     enabled: Mapped[bool] = mapped_column(
         "enabled", Boolean, nullable=False, default=False, server_default="false"
     )
+    reference_capital: Mapped[float] = mapped_column(
+        "reference_capital", Float, nullable=False, default=100_000.0,
+        server_default="100000",
+    )
+    profit_reinvest_enabled: Mapped[bool] = mapped_column(
+        "profit_reinvest_enabled", Boolean, nullable=False, default=False,
+        server_default="false",
+    )
+    profit_reinvest_threshold_pct: Mapped[float] = mapped_column(
+        "profit_reinvest_threshold_pct", Float, nullable=False, default=25.0,
+        server_default="25",
+    )
+    profit_reinvest_hysteresis_pct: Mapped[float] = mapped_column(
+        "profit_reinvest_hysteresis_pct", Float, nullable=False, default=5.0,
+        server_default="5",
+    )
+    profit_reinvest_max_increment_pct: Mapped[float] = mapped_column(
+        "profit_reinvest_max_increment_pct", Float, nullable=False, default=50.0,
+        server_default="50",
+    )
     max_risk_per_trade_pct: Mapped[float] = mapped_column(
         "max_risk_per_trade_pct", Float, nullable=False
     )
@@ -3180,6 +3261,9 @@ class PortfolioAutoPolicyRow(Base):
     buy_notional_min: Mapped[float] = mapped_column("buy_notional_min", Float, nullable=False)
     buy_notional_max: Mapped[float] = mapped_column("buy_notional_max", Float, nullable=False)
     sell_notional_min: Mapped[float] = mapped_column("sell_notional_min", Float, nullable=False)
+    sell_notional_max: Mapped[float | None] = mapped_column(
+        "sell_notional_max", Float, nullable=True
+    )
     portfolio_gross_max: Mapped[float | None] = mapped_column(
         "portfolio_gross_max", Float, nullable=True
     )
@@ -3194,6 +3278,9 @@ class PortfolioAutoPolicyRow(Base):
         "buy_notional_week_max", Float, nullable=True
     )
     max_open_positions: Mapped[int] = mapped_column("max_open_positions", Integer, nullable=False)
+    target_positions: Mapped[int] = mapped_column(
+        "target_positions", Integer, nullable=False, default=6, server_default="6"
+    )
     max_sector_exposure_pct: Mapped[float] = mapped_column(
         "max_sector_exposure_pct", Float, nullable=False
     )
@@ -3201,6 +3288,42 @@ class PortfolioAutoPolicyRow(Base):
         "max_single_name_pct", Float, nullable=False
     )
     min_names_target: Mapped[int] = mapped_column("min_names_target", Integer, nullable=False)
+    max_pairwise_correlation: Mapped[float] = mapped_column(
+        "max_pairwise_correlation", Float, nullable=False, default=0.80,
+        server_default="0.8",
+    )
+    correlation_lookback_days: Mapped[int] = mapped_column(
+        "correlation_lookback_days", Integer, nullable=False, default=60,
+        server_default="60",
+    )
+    correlation_min_observations: Mapped[int] = mapped_column(
+        "correlation_min_observations", Integer, nullable=False, default=40,
+        server_default="40",
+    )
+    correlation_cluster_threshold: Mapped[float] = mapped_column(
+        "correlation_cluster_threshold", Float, nullable=False, default=0.60,
+        server_default="0.6",
+    )
+    max_correlation_cluster_exposure_pct: Mapped[float] = mapped_column(
+        "max_correlation_cluster_exposure_pct", Float, nullable=False, default=40.0,
+        server_default="40",
+    )
+    rebalance_band_pct: Mapped[float] = mapped_column(
+        "rebalance_band_pct", Float, nullable=False, default=5.0,
+        server_default="5",
+    )
+    min_rebalance_notional: Mapped[float] = mapped_column(
+        "min_rebalance_notional", Float, nullable=False, default=50.0,
+        server_default="50",
+    )
+    rotation_min_edge_bps: Mapped[float] = mapped_column(
+        "rotation_min_edge_bps", Float, nullable=False, default=20.0,
+        server_default="20",
+    )
+    max_rotations_per_day: Mapped[int] = mapped_column(
+        "max_rotations_per_day", Integer, nullable=False, default=2,
+        server_default="2",
+    )
     auto_adopt_top_rank: Mapped[int] = mapped_column(
         "auto_adopt_top_rank", Integer, nullable=False, default=1, server_default="1"
     )
@@ -3265,6 +3388,32 @@ class PortfolioAutoPolicySavedRow(Base):
     )
     actor: Mapped[str | None] = mapped_column("actor", String, nullable=True)
     notes: Mapped[str | None] = mapped_column("notes", Text, nullable=True)
+
+
+class PortfolioAutoAutonomyStateRow(Base):
+    """Estado durable de autonomía, checkpoints e idempotencia (migración 076)."""
+
+    __tablename__ = "portfolio_auto_autonomy_state"
+
+    account_id: Mapped[str] = mapped_column(
+        "account_id",
+        String,
+        ForeignKey(
+            "investment_accounts.id",
+            ondelete="CASCADE",
+            name="portfolio_auto_autonomy_state_account_fkey",
+        ),
+        primary_key=True,
+    )
+    payload: Mapped[dict[str, Any]] = mapped_column(
+        "payload", JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        "updated_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+    version: Mapped[int] = mapped_column(
+        "version", Integer, nullable=False, default=0, server_default="0"
+    )
 
 
 class PortfolioAutoFeedbackEventRow(Base):
@@ -3515,6 +3664,49 @@ class DiaDSimRunRow(Base):
     heartbeat_at: Mapped[datetime | None] = mapped_column(
         "heartbeat_at", DateTime(timezone=True), nullable=True
     )
+
+
+class InstrumentSectorObservationRow(Base):
+    """Observación fechada de sector por instrumento (PIT fail-closed).
+
+    ``as_of`` es la fecha a la que la observación era conocida; el Sim Walk
+    resuelve la más reciente con ``as_of <= t0``. Nunca se usa como sustituto
+    el ``instruments.sector`` actual.
+    """
+
+    __tablename__ = "instrument_sector_observations"
+    __table_args__ = (
+        UniqueConstraint(
+            "instrument_id",
+            "as_of",
+            name="instrument_sector_observations_instrument_as_of_key",
+        ),
+        Index(
+            "instrument_sector_observations_instrument_as_of_idx",
+            "instrument_id",
+            "as_of",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    instrument_id: Mapped[str] = mapped_column(
+        "instrument_id",
+        ForeignKey("instruments.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    as_of: Mapped[date] = mapped_column("as_of", Date, nullable=False)
+    sector: Mapped[str] = mapped_column("sector", String, nullable=False)
+    source: Mapped[str] = mapped_column("source", String, nullable=False)
+    source_reference: Mapped[str] = mapped_column(
+        "source_reference", String, nullable=False
+    )
+    source_version: Mapped[str] = mapped_column(
+        "source_version", String, nullable=False
+    )
+    retrieved_at: Mapped[datetime] = mapped_column(
+        "retrieved_at", DateTime(timezone=True), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column("created_at", DateTime(timezone=True))
 
 
 class Top3OpportunityRow(Base):

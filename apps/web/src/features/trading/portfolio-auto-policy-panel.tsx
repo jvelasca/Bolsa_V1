@@ -12,20 +12,36 @@ import { cn } from "@/lib/utils";
 type Policy = {
   accountId: string;
   enabled: boolean;
+  referenceCapital: number;
+  profitReinvestEnabled: boolean;
+  profitReinvestThresholdPct: number;
+  profitReinvestHysteresisPct: number;
+  profitReinvestMaxIncrementPct: number;
   maxRiskPerTradePct: number;
   maxPositionPct: number;
   riskBudgetPct: number;
   buyNotionalMin: number;
   buyNotionalMax: number;
   sellNotionalMin: number;
+  sellNotionalMax: number | null;
   portfolioGrossMax: number | null;
   cashReserveMin: number;
   buyNotionalDayMax: number | null;
   buyNotionalWeekMax: number | null;
   maxOpenPositions: number;
+  targetPositions: number;
   maxSectorExposurePct: number;
   maxSingleNamePct: number;
   minNamesTarget: number;
+  maxPairwiseCorrelation: number;
+  correlationLookbackDays: number;
+  correlationMinObservations: number;
+  correlationClusterThreshold: number;
+  maxCorrelationClusterExposurePct: number;
+  rebalanceBandPct: number;
+  minRebalanceNotional: number;
+  rotationMinEdgeBps: number;
+  maxRotationsPerDay: number;
   autoAdoptTopRank: number;
   autoRotateOnDegrade: boolean;
   requireLabValidated: boolean;
@@ -199,14 +215,62 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
         />
         <p className="text-muted-foreground col-span-full text-xs leading-snug">
           Cupos en EUR brutos (UTC día / semana ISO). Cuentan compras + reservas
-          vivas; una venta el mismo día no libera el cupo. El ranking consume el
-          remanente en orden (sin reparto por pesos).
+          vivas; el asignador conjunto reparte proporcionalmente a los pesos
+          objetivo. Base: riesgo sobre C_ref y pesos/topes sobre D_t.
         </p>
+        <NumField
+          label="Capital referencia C_ref €"
+          value={policy.referenceCapital}
+          onChange={(n) => patch({ referenceCapital: n })}
+          testId="reference-capital"
+        />
+        <label className="flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            checked={policy.profitReinvestEnabled}
+            onChange={(e) => patch({ profitReinvestEnabled: e.target.checked })}
+            data-testid="profit-reinvest-enabled"
+          />
+          Reinversión de beneficios (opt-in)
+        </label>
+        <NumField
+          label="Umbral reinversión % C_ref"
+          value={policy.profitReinvestThresholdPct}
+          onChange={(n) => patch({ profitReinvestThresholdPct: n })}
+          step={0.5}
+          testId="profit-reinvest-threshold"
+        />
+        <NumField
+          label="Histéresis reinversión pp"
+          value={policy.profitReinvestHysteresisPct}
+          onChange={(n) => patch({ profitReinvestHysteresisPct: n })}
+          step={0.5}
+          testId="profit-reinvest-hysteresis"
+        />
+        <NumField
+          label="Tope incremento D_t % C_ref"
+          value={policy.profitReinvestMaxIncrementPct}
+          onChange={(n) => patch({ profitReinvestMaxIncrementPct: n })}
+          step={1}
+          testId="profit-reinvest-max-increment"
+        />
         <NumField
           label="Venta min €"
           value={policy.sellNotionalMin}
           onChange={(n) => patch({ sellNotionalMin: n })}
           testId="sell-notional-min"
+        />
+        <NullableNumField
+          label="Venta discrecional max €"
+          value={policy.sellNotionalMax}
+          onChange={(n) => patch({ sellNotionalMax: n })}
+          testId="sell-notional-max"
+        />
+        <NullableNumField
+          label="Exposición bruta máx. €"
+          value={policy.portfolioGrossMax}
+          onChange={(n) => patch({ portfolioGrossMax: n })}
+          testId="portfolio-gross-max"
         />
         <NumField
           label="Reserva caja €"
@@ -215,17 +279,30 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
           testId="cash-reserve-min"
         />
         <NumField
-          label="% riesgo / op"
+          label="% riesgo / op (C_ref)"
           value={policy.maxRiskPerTradePct}
           onChange={(n) => patch({ maxRiskPerTradePct: n })}
           step={0.1}
           testId="max-risk-pct"
         />
         <NumField
-          label="% máx. posición"
+          label="% máx. posición (C_ref/riesgo)"
           value={policy.maxPositionPct}
           onChange={(n) => patch({ maxPositionPct: n })}
           testId="max-position-pct"
+        />
+        <NumField
+          label="% máx. single name (D_t)"
+          value={policy.maxSingleNamePct}
+          onChange={(n) => patch({ maxSingleNamePct: n })}
+          testId="max-single-name-pct"
+        />
+        <NumField
+          label="% presupuesto riesgo (C_ref)"
+          value={policy.riskBudgetPct}
+          onChange={(n) => patch({ riskBudgetPct: n })}
+          step={0.5}
+          testId="risk-budget-pct"
         />
         <NumField
           label="Máx. posiciones"
@@ -234,16 +311,79 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
           testId="max-open-positions"
         />
         <NumField
+          label="Objetivo posiciones"
+          value={policy.targetPositions}
+          onChange={(n) => patch({ targetPositions: Math.round(n) })}
+          testId="target-positions"
+        />
+        <NumField
           label="Mín. nombres objetivo"
           value={policy.minNamesTarget}
           onChange={(n) => patch({ minNamesTarget: Math.round(n) })}
           testId="min-names-target"
         />
         <NumField
-          label="% máx. sector"
+          label="% máx. sector (D_t)"
           value={policy.maxSectorExposurePct}
           onChange={(n) => patch({ maxSectorExposurePct: n })}
           testId="max-sector-pct"
+        />
+        <NumField
+          label="% máx. par correlación"
+          value={policy.maxPairwiseCorrelation}
+          onChange={(n) => patch({ maxPairwiseCorrelation: n })}
+          step={0.05}
+          testId="max-pairwise-correlation"
+        />
+        <NumField
+          label="Ventana correlación sesiones"
+          value={policy.correlationLookbackDays}
+          onChange={(n) => patch({ correlationLookbackDays: Math.round(n) })}
+          testId="correlation-lookback-days"
+        />
+        <NumField
+          label="Mín. observaciones correlación"
+          value={policy.correlationMinObservations}
+          onChange={(n) => patch({ correlationMinObservations: Math.round(n) })}
+          testId="correlation-min-observations"
+        />
+        <NumField
+          label="Umbral grupo correlación"
+          value={policy.correlationClusterThreshold}
+          onChange={(n) => patch({ correlationClusterThreshold: n })}
+          step={0.05}
+          testId="correlation-cluster-threshold"
+        />
+        <NumField
+          label="% tope grupo correlacionado (D_t)"
+          value={policy.maxCorrelationClusterExposurePct}
+          onChange={(n) => patch({ maxCorrelationClusterExposurePct: n })}
+          testId="max-correlation-cluster-pct"
+        />
+        <NumField
+          label="Banda rebalanceo pp"
+          value={policy.rebalanceBandPct}
+          onChange={(n) => patch({ rebalanceBandPct: n })}
+          step={0.5}
+          testId="rebalance-band-pct"
+        />
+        <NumField
+          label="Mín. rebalanceo €"
+          value={policy.minRebalanceNotional}
+          onChange={(n) => patch({ minRebalanceNotional: n })}
+          testId="min-rebalance-notional"
+        />
+        <NumField
+          label="Umbral rotación bps"
+          value={policy.rotationMinEdgeBps}
+          onChange={(n) => patch({ rotationMinEdgeBps: n })}
+          testId="rotation-min-edge-bps"
+        />
+        <NumField
+          label="Máx. rotaciones / día"
+          value={policy.maxRotationsPerDay}
+          onChange={(n) => patch({ maxRotationsPerDay: Math.round(n) })}
+          testId="max-rotations-per-day"
         />
         <NumField
           label="TOP auto-adopt (1–3)"
@@ -282,12 +422,24 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
         Rotar mandato si degrada
       </label>
 
+      <label className="flex items-center gap-2 text-xs">
+        <input
+          type="checkbox"
+          checked={policy.requireLabValidated}
+          onChange={(e) => patch({ requireLabValidated: e.target.checked })}
+          data-testid="require-lab-validated"
+        />
+        Exigir validación LAB
+      </label>
+
       <p
         className="text-[10px] text-muted-foreground"
         data-testid="portfolio-auto-feedback-strip"
       >
-        AUTO gestiona hasta {policy.maxOpenPositions} valores (objetivo ≥{" "}
-        {policy.minNamesTarget}). Eventos de realimentación recientes:{" "}
+        AUTO gestiona hasta {policy.maxOpenPositions} valores (objetivo{" "}
+        {policy.targetPositions}, mínimo de ranking {policy.minNamesTarget}).{" "}
+        C_ref {policy.referenceCapital.toLocaleString("es-ES")} € · riesgo sobre
+        C_ref y pesos sobre D_t. Eventos de realimentación recientes:{" "}
         {openNames}.{saveMut.isPending ? " Guardando…" : null}
         {saveMut.isError ? " Error al guardar." : null}
       </p>

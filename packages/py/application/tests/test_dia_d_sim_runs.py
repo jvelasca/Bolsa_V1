@@ -5,26 +5,28 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_CANCELLED,
+    SIM_RUN_STATUS_QUEUED,
+    DiaDSimRun,
+)
 
 from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_CLIENT,
     BARS_SOURCE_POSTGRES,
     MAX_BARS_PER_SYMBOL,
     MAX_UNIVERSE_SYMBOLS,
+    BindingContextIncompleteError,
     CancelDiaDSimRun,
     EnqueueDiaDSimRun,
     EnqueueSimRunOutcome,
     GetDiaDSimRun,
     ListDiaDSimRuns,
+    compute_ohlcv_liquidity_context,
     execute_sim_walk_pack,
     normalize_sim_run_payload,
 )
 from bolsa_application.dia_d_sim_walk import EDGE_BASIS_NOTE, SCHEMA_VERSION
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_CANCELLED,
-    SIM_RUN_STATUS_QUEUED,
-    DiaDSimRun,
-)
 
 
 def _bar(day: str, close: float = 100.0, *, open_: float | None = None) -> dict[str, Any]:
@@ -50,6 +52,22 @@ def _policy() -> dict[str, Any]:
         "maxOpenPositions": 10,
         "minNamesTarget": 1,
         "riskBudgetPct": 6.0,
+    }
+
+
+def _binding_context(symbol: str, as_of: str) -> dict[str, dict[str, Any]]:
+    return {
+        symbol: {
+            "sector": "technology",
+            "sectorAsOf": as_of,
+            "sectorSource": "instrument_sector_observations",
+            "liquidityNotional": 1_000_000.0,
+            "liquidityAsOf": as_of,
+            "liquidityBasis": "ohlcv_adv20_close_times_volume",
+            "liquiditySessions": 20,
+            "currency": "USD",
+            "liquidityCurrency": "USD",
+        }
     }
 
 
@@ -349,6 +367,7 @@ def test_execute_sim_walk_pack_mode_b_walk_forward() -> None:
             "universe": ["SIM"],
             "policy": _policy(),
             "barsBySymbol": bars,
+            "bindingContext": _binding_context("SIM", days[0]),
             "preset": "sma_crossover",
             "maxTradingDays": 20,
         },
@@ -372,6 +391,7 @@ def test_execute_sim_walk_pack_labels_postgres_bars_source() -> None:
             "universe": ["SIM"],
             "policy": _policy(),
             "barsBySymbol": bars,
+            "bindingContext": _binding_context("SIM", days[0]),
             "preset": "sma_crossover",
             "maxTradingDays": 10,
         },
@@ -450,6 +470,7 @@ def test_execute_sim_walk_pack_hermetic_v6() -> None:
             "universe": ["SIM"],
             "policy": _policy(),
             "barsBySymbol": bars,
+            "bindingContext": _binding_context("SIM", days[0]),
             "preset": "sma_crossover",
             "maxTradingDays": 10,
         },
@@ -481,9 +502,274 @@ def test_execute_sim_walk_pack_abort() -> None:
             "universe": ["SIM"],
             "policy": _policy(),
             "barsBySymbol": bars,
+            "bindingContext": _binding_context("SIM", days[0]),
             "preset": "sma_crossover",
         },
         should_abort=_abort,
     )
     assert result["aborted"] is True
     assert (result.get("usedTradingDays") or 0) < 7
+
+
+def _short_sma_executable() -> dict[str, Any]:
+    return {
+        "id": "preset:sma_crossover_short",
+        "version": 1,
+        "presetKey": "sma_crossover",
+        "indicatorSpecs": [
+            {"definitionId": "sma", "parameters": {"period": 2}},
+            {"definitionId": "sma", "parameters": {"period": 4}},
+        ],
+        "entries": {
+            "operator": "all",
+            "rules": [
+                {
+                    "type": "indicator_cross",
+                    "leftSpec": {"definitionId": "sma", "parameters": {"period": 2}},
+                    "rightSpec": {"definitionId": "sma", "parameters": {"period": 4}},
+                    "direction": "bullish",
+                    "signalKind": "entry_long",
+                }
+            ],
+        },
+        "exits": {
+            "operator": "all",
+            "rules": [
+                {
+                    "type": "indicator_cross",
+                    "leftSpec": {"definitionId": "sma", "parameters": {"period": 2}},
+                    "rightSpec": {"definitionId": "sma", "parameters": {"period": 4}},
+                    "direction": "bearish",
+                    "signalKind": "exit",
+                }
+            ],
+        },
+    }
+
+
+def test_execute_pack_full_pit_context_enters_and_fills_without_liquidity_veto() -> None:
+    from datetime import date, timedelta
+
+    start = date(2026, 1, 1)
+    prices: list[float] = []
+    price = 100.0
+    for _ in range(60):
+        prices.append(price)
+        price += 0.2
+    for _ in range(4):
+        price -= 0.3
+        prices.append(price)
+    for _ in range(3):
+        price += 1.0
+        prices.append(price)
+    days = [(start + timedelta(days=i)).isoformat() for i in range(len(prices))]
+    bars = {
+        "SIM": [
+            {
+                "timestamp": f"{day}T00:00:00Z",
+                "open": close,
+                "high": close,
+                "low": close,
+                "close": close,
+                "volume": 1_000.0,
+            }
+            for day, close in zip(days, prices, strict=True)
+        ]
+    }
+    result = execute_sim_walk_pack(
+        {
+            "mode": "A",
+            "t0": days[0],
+            "t1": days[-1],
+            "universe": ["SIM"],
+            "policy": _policy(),
+            "barsBySymbol": bars,
+            "executables": {"SIM": _short_sma_executable()},
+            "bindingContext": _binding_context("SIM", days[0]),
+            "maxTradingDays": 200,
+        },
+        account_id="acc-context",
+    )
+    curve = result["dailyCurve"]
+    assert result["usedTradingDays"] == len(curve)
+    assert result["bindingContext"]["SIM"]["sector"] == "technology"
+    assert result["bindingContext"]["SIM"]["liquidityNotional"] == 1_000_000.0
+    assert result["bindingContextDigest"]
+    assert any(row.get("approvedBuys") == ["SIM"] for row in curve)
+    assert any(
+        fill.get("status") == "filled"
+        for row in curve
+        for fill in (row.get("fills") or [])
+    )
+    assert not any(
+        "liquidity_unknown" in (row.get("vetoReasonCodes") or [])
+        or "sector_unknown" in (row.get("vetoReasonCodes") or [])
+        for row in curve
+    )
+
+
+def test_execute_pack_rejects_incomplete_binding_context() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 6)]
+    bars = {
+        "SIM": [_bar(day, close=100.0 + i) for i, day in enumerate(days)]
+    }
+    context = _binding_context("SIM", days[0])
+    context["SIM"].pop("liquidityNotional")
+    with pytest.raises(
+        BindingContextIncompleteError, match=r"SIM.*liquidityNotional"
+    ):
+        execute_sim_walk_pack(
+            {
+                "t0": days[0],
+                "t1": days[-1],
+                "universe": ["SIM"],
+                "policy": _policy(),
+                "barsBySymbol": bars,
+                "bindingContext": context,
+                "preset": "sma_crossover",
+            }
+        )
+
+
+def test_execute_pack_rejects_context_from_after_t0() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 6)]
+    bars = {
+        "SIM": [_bar(day, close=100.0 + i) for i, day in enumerate(days)]
+    }
+    context = _binding_context("SIM", days[0])
+    context["SIM"]["sectorAsOf"] = "2026-06-02"
+    with pytest.raises(BindingContextIncompleteError, match=r"SIM.*sectorAsOf"):
+        execute_sim_walk_pack(
+            {
+                "t0": days[0],
+                "t1": days[-1],
+                "universe": ["SIM"],
+                "policy": _policy(),
+                "barsBySymbol": bars,
+                "bindingContext": context,
+                "preset": "sma_crossover",
+            }
+        )
+
+
+def test_compute_ohlcv_liquidity_is_strictly_pit() -> None:
+    days = [f"2026-01-{i:02d}" for i in range(1, 26)]
+    bars = [
+        {
+            "timestamp": f"{day}T00:00:00Z",
+            "open": 10.0,
+            "high": 10.0,
+            "low": 10.0,
+            "close": 10.0,
+            "volume": 100.0,
+        }
+        for day in days
+    ]
+    # Futuro con notional enorme: no debe contaminar el ADV <= t0.
+    bars.append(
+        {
+            "timestamp": "2026-01-26T00:00:00Z",
+            "open": 10.0,
+            "high": 10.0,
+            "low": 10.0,
+            "close": 10_000.0,
+            "volume": 1_000_000.0,
+        }
+    )
+    ctx = compute_ohlcv_liquidity_context(bars, as_of="2026-01-25")
+    assert ctx is not None
+    assert ctx["liquidityAsOf"] == "2026-01-25"
+    assert ctx["liquiditySessions"] == 20
+    assert ctx["liquidityNotional"] == pytest.approx(1_000.0)
+    assert compute_ohlcv_liquidity_context(bars, as_of="2026-01-18") is None
+
+
+def test_compute_ohlcv_liquidity_dedupes_sessions_and_validates_currency() -> None:
+    days = [f"2026-01-{i:02d}" for i in range(1, 21)]
+    bars = [
+        {
+            "timestamp": f"{day}T00:00:00Z",
+            "open": 10.0,
+            "high": 10.0,
+            "low": 10.0,
+            "close": 10.0,
+            "volume": 100.0,
+        }
+        for day in days
+    ]
+    # Duplicados del mismo día: gana la última barra y no inflan las sesiones.
+    bars.insert(
+        3,
+        {
+            "timestamp": f"{days[0]}T12:00:00Z",
+            "open": 10.0,
+            "high": 10.0,
+            "low": 10.0,
+            "close": 20.0,
+            "volume": 300.0,
+        },
+    )
+    # Valores no positivos/NaN se excluyen sin romper la ventana.
+    for bad_close, bad_volume in ((0.0, 100.0), (-5.0, 100.0), (float("nan"), 100.0)):
+        bars.insert(
+            0,
+            {
+                "timestamp": "2025-12-30T00:00:00Z",
+                "open": 10.0,
+                "high": 10.0,
+                "low": 10.0,
+                "close": bad_close,
+                "volume": bad_volume,
+            },
+        )
+    ctx = compute_ohlcv_liquidity_context(
+        bars, as_of="2026-01-20", currency="eur"
+    )
+    assert ctx is not None
+    assert ctx["liquidityCurrency"] == "EUR"
+    assert ctx["liquiditySessions"] == 20
+    assert ctx["liquidityNotional"] == pytest.approx((19 * 1_000.0 + 6_000.0) / 20.0)
+    assert (
+        compute_ohlcv_liquidity_context(bars, as_of="2026-01-20", currency="EURO")
+        is None
+    )
+
+
+def test_binding_context_requires_currency_and_rejects_mismatch() -> None:
+    days = ["2026-06-01", "2026-06-02"]
+    bars = {"SIM": [_bar(day, close=100.0 + i) for i, day in enumerate(days)]}
+    missing_currency = _binding_context("SIM", days[0])
+    missing_currency["SIM"].pop("currency")
+    missing_currency["SIM"].pop("liquidityCurrency")
+    with pytest.raises(
+        BindingContextIncompleteError,
+        match=r"SIM.*currency,liquidityCurrency",
+    ):
+        execute_sim_walk_pack(
+            {
+                "t0": days[0],
+                "t1": days[-1],
+                "universe": ["SIM"],
+                "policy": _policy(),
+                "barsBySymbol": bars,
+                "bindingContext": missing_currency,
+                "preset": "sma_crossover",
+            }
+        )
+    mismatch = _binding_context("SIM", days[0])
+    mismatch["SIM"]["liquidityCurrency"] = "EUR"
+    with pytest.raises(
+        BindingContextIncompleteError,
+        match=r"SIM.*currency_mismatch=USD,EUR",
+    ):
+        execute_sim_walk_pack(
+            {
+                "t0": days[0],
+                "t1": days[-1],
+                "universe": ["SIM"],
+                "policy": _policy(),
+                "barsBySymbol": bars,
+                "bindingContext": mismatch,
+                "preset": "sma_crossover",
+            }
+        )

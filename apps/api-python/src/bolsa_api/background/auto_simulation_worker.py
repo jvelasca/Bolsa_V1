@@ -585,6 +585,10 @@ class AutoSimulationWorker(
         # Fase 0 · ADR-054: política de cartera AUTO por cuenta. Con store, el tick
         # dimensiona/vetas según ``enabled`` + bandas €. Sin store (hermético) Δ = 0.
         portfolio_auto_policy_store: Any = None,
+        # ADR-057 §11: estado durable de autonomía (capital diario, checkpoints,
+        # reservas e idempotencia). Opcional: sin store el worker conserva el camino
+        # hermético histórico.
+        portfolio_autonomy_store: Any = None,
     ) -> None:
         self._decider = decider
         self._exec_store = exec_store
@@ -599,6 +603,14 @@ class AutoSimulationWorker(
         self._account_id = account_id
         # Fase 0 · ADR-054: store de política de cartera (opcional; hermético = None).
         self._portfolio_auto_policy_store = portfolio_auto_policy_store
+        self._portfolio_autonomy_store = portfolio_autonomy_store
+        self._portfolio_autonomy_state: Any | None = None
+        # Base del P&L realizado del proceso para reconstruir ``R_t`` durable sin
+        # perder lo ya persistido tras un reinicio (el contador local vuelve a 0).
+        self._autonomy_local_pnl_base: Decimal | None = None
+        self._autonomy_external_r_base: float = 0.0
+        self._v2_rebalance_decisions: dict[str, Any] = {}
+        self._v2_rebalance_journaled: set[str] = set()
         # V2.23/A9 (Bloque 3, kill fail-closed): fuente del kill switch inyectable.
         # Por defecto comparte el gate fail-closed de ``paper_auto_engine_worker``
         # (si NO se puede leer desde ningún origen, bloquea el AUTO). Un test puede
@@ -758,6 +770,7 @@ class AutoSimulationWorker(
         self._v2_freshness_policy = FreshnessPolicy()
         self._v2_plan: Any = None
         self._v2_journal: list[Any] = []
+        self._v2_active_portfolio_policy: Any | None = None
         # V2.49/AUTO-8.1 — ciclos consecutivos que cada versión lleva PAUSADA por la
         # rotación Adaptive. Es el DATO de estado que habilita hysteresis y cooldown. Desde
         # AUTO-11 se **reconstruye del journal durable** en el arranque (una vez por proceso):
@@ -1400,7 +1413,256 @@ class AutoSimulationWorker(
         # ``risk_budget``; se carga ANTES del snapshot. Fallo de carga ⇒ policy
         # None y el pct sigue siendo el de tunables/env (Δ = 0 en la foto).
         portfolio_policy, policy_load_failed = await self._v2_load_portfolio_policy()
+        self._v2_active_portfolio_policy = (
+            portfolio_policy if not policy_load_failed else None
+        )
         snapshot = self._v2_snapshot(regime, portfolio_policy=portfolio_policy)
+        as_of_now = self._time.strftime("%Y-%m-%dT%H:%M:%SZ")
+        # ADR-057 §11 — estado durable de autonomía: capital diario (R_t/D_t),
+        # reconciliación, checkpoint e idempotencia. Sin store (hermético) Δ = 0.
+        autonomy_state: Any | None = None
+        autonomy_block_reason: str | None = None
+        autonomy_tick_started = False
+        realized_net_profit_tick = 0.0
+        prev_reinvest_active_tick = False
+        if (
+            self._portfolio_autonomy_store is not None
+            and self._account_id
+            and portfolio_policy is not None
+            and bool(getattr(portfolio_policy, "enabled", False))
+            and not policy_load_failed
+        ):
+            try:
+                autonomy_state = await self._portfolio_autonomy_store.load(
+                    self._account_id
+                )
+            except Exception:  # noqa: BLE001 — fail-closed ante estado ilegible
+                logger.exception("auto_sim autonomy state load failed")
+                autonomy_block_reason = "portfolio_autonomy_state_unavailable"
+                autonomy_state = None
+            if autonomy_state is not None:
+                from bolsa_application.portfolio_autonomy_state import (  # noqa: PLC0415
+                    reconcile_portfolio_state,
+                )
+
+                positions_map: dict[str, float] = {}
+                for pos in tuple(getattr(snapshot, "positions", ()) or ()):
+                    pid = getattr(pos, "instrument_id", None) or getattr(
+                        pos, "symbol", None
+                    )
+                    if pid:
+                        positions_map[str(pid)] = float(
+                            getattr(pos, "quantity", 0.0) or 0.0
+                        )
+                expected_symbols = {
+                    str(sym)
+                    for sym, p in (self._v2_positions or {}).items()
+                    if float(getattr(p, "quantity", 0.0) or 0.0) > 0.0
+                }
+                recon = reconcile_portfolio_state(
+                    positions=positions_map,
+                    reservations=[],
+                    cash=float(getattr(snapshot, "cash", 0.0) or 0.0),
+                    expected_symbols=expected_symbols,
+                )
+                if not recon.ok:
+                    autonomy_state.apply_reconciliation(recon)
+                if autonomy_state.blocked_reason is not None:
+                    autonomy_block_reason = autonomy_state.blocked_reason
+                elif (
+                    portfolio_policy is not None
+                    and bool(getattr(portfolio_policy, "enabled", False))
+                    and not policy_load_failed
+                ):
+                    latest_cap = autonomy_state.latest_capital
+                    if self._autonomy_local_pnl_base is None:
+                        if latest_cap is None:
+                            self._autonomy_local_pnl_base = Decimal("0")
+                            self._autonomy_external_r_base = float(
+                                self._sim_realized_pnl
+                            )
+                        else:
+                            self._autonomy_local_pnl_base = self._sim_realized_pnl
+                            self._autonomy_external_r_base = float(latest_cap.r_t)
+                    realized_net_profit_tick = self._autonomy_external_r_base + float(
+                        self._sim_realized_pnl - self._autonomy_local_pnl_base
+                    )
+                    prev_reinvest_active_tick = bool(
+                        latest_cap.reinvest_active
+                    ) if latest_cap is not None else False
+                    gross_t = sum(
+                        float(
+                            getattr(pos, "market_value", 0.0) or 0.0
+                        )
+                        for pos in tuple(
+                            getattr(snapshot, "positions", ()) or ()
+                        )
+                    )
+                    try:
+                        autonomy_state.update_daily_capital(
+                            trading_day=as_of_now[:10],
+                            c_ref=float(
+                                getattr(
+                                    portfolio_policy,
+                                    "reference_capital",
+                                    100_000.0,
+                                )
+                            ),
+                            equity_t=float(
+                                getattr(snapshot, "equity", 0.0) or 0.0
+                            ),
+                            r_t=realized_net_profit_tick,
+                            gross_t=gross_t,
+                            reinvest_enabled=bool(
+                                getattr(
+                                    portfolio_policy,
+                                    "profit_reinvest_enabled",
+                                    False,
+                                )
+                            ),
+                            threshold_pct=float(
+                                getattr(
+                                    portfolio_policy,
+                                    "profit_reinvest_threshold_pct",
+                                    25.0,
+                                )
+                            ),
+                            hysteresis_pct=float(
+                                getattr(
+                                    portfolio_policy,
+                                    "profit_reinvest_hysteresis_pct",
+                                    5.0,
+                                )
+                            ),
+                            max_increment_pct=float(
+                                getattr(
+                                    portfolio_policy,
+                                    "profit_reinvest_max_increment_pct",
+                                    50.0,
+                                )
+                            ),
+                            at=as_of_now,
+                        )
+                    except ValueError:
+                        autonomy_block_reason = "capital_unmeasured"
+                    try:
+                        import hashlib  # noqa: PLC0415
+                        import json as _json  # noqa: PLC0415
+
+                        sig_fingerprint = [
+                            (
+                                str(getattr(s, "instrument_id", "")),
+                                str(getattr(s, "action", "")),
+                                str(getattr(s, "signal_id", "")),
+                                str(getattr(s, "strategy_version", "")),
+                            )
+                            for s in self._v2_signals(packages)
+                        ]
+                        tick_input_hash = hashlib.sha256(
+                            _json.dumps(
+                                [
+                                    as_of_now,
+                                    as_of_now[:10],
+                                    str(regime),
+                                    sig_fingerprint,
+                                ],
+                                sort_keys=True,
+                                default=str,
+                            ).encode("utf-8")
+                        ).hexdigest()
+                        begin = autonomy_state.begin_tick(
+                            tick_id=as_of_now,
+                            input_hash=tick_input_hash,
+                            at=as_of_now,
+                        )
+                        if not begin.allowed:
+                            autonomy_block_reason = begin.reason
+                        else:
+                            autonomy_tick_started = True
+                    except Exception:  # noqa: BLE001
+                        logger.exception("auto_sim autonomy begin tick failed")
+                        autonomy_block_reason = "autonomy_checkpoint_failed"
+                try:
+                    await self._portfolio_autonomy_store.save(autonomy_state)
+                except Exception:  # noqa: BLE001
+                    logger.exception("auto_sim autonomy state save failed")
+        self._portfolio_autonomy_state = autonomy_state
+        # ADR-057 §9 — plan determinista de rebalanceo/rotación con la política activa.
+        self._v2_rebalance_decisions = {}
+        if (
+            portfolio_policy is not None
+            and bool(getattr(portfolio_policy, "enabled", False))
+            and not policy_load_failed
+            and autonomy_block_reason is None
+        ):
+            from bolsa_application.portfolio_capital import (  # noqa: PLC0415
+                compute_effective_limits,
+            )
+            from bolsa_application.portfolio_rebalance import (  # noqa: PLC0415
+                RebalanceConfig,
+                RebalancePosition,
+                plan_rebalance,
+            )
+
+            reb_positions: list[Any] = []
+            for pos in tuple(getattr(snapshot, "positions", ()) or ()):
+                pid = getattr(pos, "instrument_id", None) or getattr(
+                    pos, "symbol", None
+                )
+                if not pid:
+                    continue
+                mv = float(getattr(pos, "market_value", 0.0) or 0.0)
+                if mv <= 0.0:
+                    continue
+                reb_positions.append(
+                    RebalancePosition(
+                        instrument_id=str(pid),
+                        market_value=mv,
+                    )
+                )
+            try:
+                limits_reb = compute_effective_limits(
+                    portfolio_policy,
+                    equity_t=float(getattr(snapshot, "equity", 0.0) or 0.0),
+                    realized_net_profit=realized_net_profit_tick,
+                    gross_t=sum(p.market_value for p in reb_positions),
+                    prev_reinvest_active=prev_reinvest_active_tick,
+                )
+                reb_config = RebalanceConfig(
+                    target_positions=int(
+                        getattr(portfolio_policy, "target_positions", 6) or 6
+                    ),
+                    max_single_name_pct=float(
+                        getattr(portfolio_policy, "max_single_name_pct", 20.0)
+                    ),
+                    rebalance_band_pct=float(
+                        getattr(portfolio_policy, "rebalance_band_pct", 5.0)
+                    ),
+                    min_rebalance_notional=float(
+                        getattr(
+                            portfolio_policy,
+                            "min_rebalance_notional",
+                            50.0,
+                        )
+                    ),
+                    rotation_min_edge_bps=float(
+                        getattr(portfolio_policy, "rotation_min_edge_bps", 20.0)
+                    ),
+                    max_rotations_per_day=int(
+                        getattr(portfolio_policy, "max_rotations_per_day", 2) or 2
+                    ),
+                )
+                self._v2_rebalance_decisions = {
+                    d.instrument_id: d
+                    for d in plan_rebalance(
+                        d_t=float(limits_reb.d_t),
+                        positions=tuple(reb_positions),
+                        config=reb_config,
+                    )
+                }
+            except ValueError:
+                logger.exception("auto_sim rebalance plan failed")
+                self._v2_rebalance_decisions = {}
         # V2.88.84 — la evidencia se lee UNA vez y se reusa para el plan y para la foto del
         # TOP3, de modo que la procedencia declarada por slot es la MISMA que la del scoring.
         evidence_lookup = self._v2_evidence_lookup(packages)
@@ -1431,7 +1693,7 @@ class AutoSimulationWorker(
             # declaración del tick (``marketRegime``) y dial del gobernador.
             regime_by_symbol=self._v2_regime_by_symbol(),
             tunables=self._v2_tunables,
-            as_of=self._time.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            as_of=as_of_now,
             consumed_signal_ids=self._v2_consumed_signals,
             halted=self._v2_kill_switch_halted(),
             adaptive=adaptive,
@@ -1440,10 +1702,14 @@ class AutoSimulationWorker(
             # el tick es byte-idéntico al histórico.
             daily_proposals=self._v2_tick_proposals or None,
             portfolio_policy=portfolio_policy,
-            portfolio_policy_load_failed=policy_load_failed,
+            portfolio_policy_load_failed=(
+                policy_load_failed or autonomy_block_reason is not None
+            ),
             portfolio_feedback=portfolio_feedback,
             portfolio_feedback_load_failed=feedback_load_failed,
             buy_period_budget=buy_period_budget,
+            realized_net_profit=realized_net_profit_tick,
+            prev_reinvest_active=prev_reinvest_active_tick,
         )
         # AUTO-1b: el compromiso se hace DURABLE antes de emitir la orden. Sin persistir
         # no hay aprobación que emitir (fail-closed, ver ``_v2_persist_tick_reservations``).
@@ -1464,6 +1730,81 @@ class AutoSimulationWorker(
         # sólo en RAM. Con el flag ON se persiste en el spine y ``SIGNAL``/``TOP_N``/``RISK``
         # pasan a ser enlazables por ``decision_id``/``cycleId``. Sin sink es un no-op.
         await self._v2_journal_entry_decisions(plan.journal_entries)
+        # ADR-057 §9 — las decisiones de rebalanceo/rotación quedan en el journal (una
+        # vez por día/acción/motivo) y alimentan la gestión de posiciones.
+        if self._v2_rebalance_decisions:
+            for reb_symbol, reb_decision in sorted(
+                self._v2_rebalance_decisions.items()
+            ):
+                reb_key = (
+                    f"{as_of_now[:10]}:{reb_symbol}:{reb_decision.action}:"
+                    + ",".join(str(c) for c in reb_decision.reason_codes)
+                )
+                if reb_key in self._v2_rebalance_journaled:
+                    continue
+                self._v2_rebalance_journaled.add(reb_key)
+                self._journal_position_event(
+                    reb_symbol,
+                    "rebalance_decision",
+                    at=as_of_now,
+                    detail={
+                        "instrumentId": reb_symbol,
+                        "rebalance": reb_decision.to_dict(),
+                    },
+                )
+        # ADR-057 §11 — checkpoint: reservas antes de órdenes y cierre del tick.
+        if (
+            autonomy_state is not None
+            and autonomy_tick_started
+            and autonomy_block_reason is None
+            and self._portfolio_autonomy_store is not None
+        ):
+            for reservation in tuple(getattr(plan, "reservations", ()) or ()):
+                res_id = str(getattr(reservation, "reservation_id", "") or "")
+                if not res_id:
+                    continue
+                try:
+                    payload = (
+                        reservation.to_dict()
+                        if hasattr(reservation, "to_dict")
+                        else {"reservationId": res_id}
+                    )
+                except Exception:  # noqa: BLE001
+                    payload = {"reservationId": res_id}
+                ok, res_status = autonomy_state.record_reservation(
+                    tick_id=as_of_now,
+                    order_id=res_id,
+                    payload=payload,
+                    at=as_of_now,
+                )
+                if not ok:
+                    autonomy_block_reason = res_status
+                    self._journal_position_event(
+                        str(getattr(reservation, "instrument_id", "") or "")
+                        or "portfolio",
+                        "autonomy_reservation_conflict",
+                        at=as_of_now,
+                        detail={
+                            "reservationId": res_id,
+                            "reason": res_status,
+                        },
+                    )
+                    break
+            if autonomy_block_reason is None:
+                autonomy_state.mark_completed(
+                    tick_id=as_of_now,
+                    result={
+                        "approved": list(getattr(plan, "approved_symbols", ())),
+                        "policyVersion": int(
+                            getattr(portfolio_policy, "version", 1) or 1
+                        ),
+                    },
+                    at=as_of_now,
+                )
+            try:
+                await self._portfolio_autonomy_store.save(autonomy_state)
+            except Exception:  # noqa: BLE001
+                logger.exception("auto_sim autonomy checkpoint save failed")
         # B-5 — el HOLD de la ACTIVE con motivo se declara con su PROPIO evento (no es una
         # oportunidad vetada: nadie la evaluó). Una sola vez por (símbolo, motivo, barra); el
         # mismo hecho no se reescribe en cada turno de 60 s de la misma barra diaria.
@@ -2394,6 +2735,7 @@ class AutoSimulationWorker(
                 if price > prev_high:
                     self._high_price[symbol] = price
             prot: str | None = None
+            exit_reasons: tuple[str, ...] = ()
             v2_pkg: DecisionPackage | None = None
             # P-2: precio de ejecución DECLARADO cuando la salida la dispara un extremo
             # de la barra (stop objetivo). ``None`` ⇒ se liquida al precio de siempre.
@@ -2413,6 +2755,36 @@ class AutoSimulationWorker(
                     v2_pkg = await self._v2_position_package(
                         symbol, price, bar_low=bar_low, bar_high=bar_high
                     )
+                    # ADR-057 §9 — si la gestión protectora no ordena salida, una
+                    # reducción/rotación discrecional del plan de rebalanceo se
+                    # materializa como intención SELL por el MISMO spine (sujeta al
+                    # gate común de ventas aguas abajo).
+                    if (
+                        v2_pkg is None
+                        and self._v2_active_portfolio_policy is not None
+                        and price > 0
+                    ):
+                        reb_dec = self._v2_rebalance_decisions.get(symbol)
+                        if (
+                            reb_dec is not None
+                            and reb_dec.action in {"reduce", "rotate"}
+                            and float(reb_dec.notional) > 0.0
+                        ):
+                            reb_qty = (
+                                Decimal(str(reb_dec.notional)) / price
+                            ).quantize(Decimal("0.000001"))
+                            held_dec = Decimal(str(held))
+                            if reb_qty > held_dec:
+                                reb_qty = held_dec
+                            if reb_qty > 0:
+                                v2_pkg = DecisionPackage(
+                                    action="SELL",
+                                    instrument_id=symbol,
+                                    quantity=float(reb_qty),
+                                    source=(
+                                        f"rebalance:{reb_dec.action}"
+                                    ),
+                                )
                     exit_reasons = self._v2_last_exit_reasons.get(symbol, ())
                     reasons.extend(exit_reasons)
                     # P-2: si el motivo DECISORIO es el stop (u objetivo) y la barra trajo
@@ -2539,6 +2911,41 @@ class AutoSimulationWorker(
                 _veto("book_equity_unreadable")
                 continue
             if action == "SELL" and held <= 0:
+                if self._v2_active_portfolio_policy is not None:
+                    from bolsa_application.portfolio_sell_gate import (  # noqa: PLC0415
+                        SellIntent,
+                        evaluate_sell_intent,
+                    )
+
+                    _barrier_reason = (
+                        exit_reasons[0] if exit_reasons else (prot or "")
+                    )
+                    if not _barrier_reason:
+                        _src = str(getattr(pkg, "source", "") or "")
+                        _barrier_reason = _src.split(":", 1)[1] if ":" in _src else _src
+                    _barrier_decision = evaluate_sell_intent(
+                        SellIntent(
+                            reason_code=_barrier_reason or "unspecified",
+                            signal_kind=_barrier_reason or "unspecified",
+                            instrument_id=symbol,
+                            quantity=float(qty),
+                            price=float(price),
+                            position_quantity=None,
+                            barrier_reason="sell_without_position",
+                        ),
+                        self._v2_active_portfolio_policy,
+                    )
+                    if _barrier_decision.category == "mandatory_protection":
+                        self._journal_position_event(
+                            symbol,
+                            "mandatory_exit_blocked",
+                            at=self._v2_instant(),
+                            detail={
+                                "barrier": "sell_without_position",
+                                "reasonCode": _barrier_reason,
+                                "sellGate": _barrier_decision.to_dict(),
+                            },
+                        )
                 _veto("sell_without_position")
                 continue
             exec_qty = min(qty, held) if action == "SELL" else qty
@@ -2554,6 +2961,74 @@ class AutoSimulationWorker(
                 # fila ya inflada dimensiona la venta por encima de lo propio. No se corrige
                 # aquí (no hay reparto determinable): requiere reconciliación de operador.
                 reasons.append(POSITION_ROW_UNRECONCILED)
+            # ADR-057 §8 — gate común de ventas (Fase 2). Protección con precedencia y
+            # exenta de límites; discrecional sujeta a límites de notional/rebalanceo.
+            if action == "SELL" and self._v2_active_portfolio_policy is not None:
+                from bolsa_application.portfolio_sell_gate import (  # noqa: PLC0415
+                    SellIntent,
+                    evaluate_sell_intent,
+                )
+
+                sell_reason = exit_reasons[0] if exit_reasons else (prot or "")
+                if not sell_reason:
+                    _src = str(getattr(pkg, "source", "") or "")
+                    sell_reason = _src.split(":", 1)[1] if ":" in _src else _src
+                if not sell_reason:
+                    sell_reason = "unspecified"
+                sell_gate_decision = evaluate_sell_intent(
+                    SellIntent(
+                        reason_code=sell_reason,
+                        signal_kind=sell_reason,
+                        instrument_id=symbol,
+                        quantity=float(exec_qty),
+                        price=float(price),
+                        position_quantity=float(held),
+                        is_full_exit=bool(exec_qty >= held),
+                    ),
+                    self._v2_active_portfolio_policy,
+                )
+                self._journal_position_event(
+                    symbol,
+                    "sell_gate_decision",
+                    at=self._v2_instant(),
+                    detail={
+                        "instrumentId": symbol,
+                        "quantity": float(exec_qty),
+                        "price": float(price),
+                        "sellGate": sell_gate_decision.to_dict(),
+                    },
+                )
+                if not sell_gate_decision.allowed:
+                    if sell_gate_decision.category == "mandatory_protection":
+                        self._journal_position_event(
+                            symbol,
+                            "mandatory_exit_blocked",
+                            at=self._v2_instant(),
+                            detail={
+                                "barrier": "sell_gate",
+                                "reasonCode": sell_reason,
+                                "sellGate": sell_gate_decision.to_dict(),
+                            },
+                        )
+                    _veto(
+                        "sell_gate_denied:"
+                        + (
+                            str(sell_gate_decision.reason_codes[0])
+                            if sell_gate_decision.reason_codes
+                            else "unknown"
+                        )
+                    )
+                    continue
+                if sell_gate_decision.planned_partial:
+                    capped_qty = Decimal(
+                        str(sell_gate_decision.effective_quantity)
+                    ).quantize(Decimal("0.000001"))
+                    if capped_qty <= 0:
+                        _veto("sell_gate_zero_partial")
+                        continue
+                    if capped_qty < exec_qty:
+                        exec_qty = capped_qty
+                        reasons.append("sell_notional_max_applied")
             # S-6 (auditoría 2026-10-26 §5.8) — la salida CONSULTA F5 antes de emitirse,
             # sobre el mismo ``ExitPlan`` que la decidió, y declara el veredicto. No la
             # bloquea (contrato en ``auto_exit_gate``: la salida protectora reduce riesgo y
@@ -2934,6 +3409,8 @@ class AutoSimulationWorker(
         daily_proposal_sink: Callable[[list[dict[str, Any]]], Awaitable[Any]] | None = None,
         # Fase 0 · ADR-054: política de cartera AUTO (misma sesión del tick).
         portfolio_auto_policy_store: Any = None,
+        # ADR-057 §11: estado durable de autonomía, atado a la MISMA sesión del tick.
+        portfolio_autonomy_store: Any = None,
         # P7/P8 (auditoría .183): el ciclo RECLAMADO antes de ejecutar y el lease con el
         # que se conduce. Sin ellos el turno se matricula como siempre (hermético/tests).
         cycle_claim: AutoEngineCycleClaim | None = None,
@@ -2984,6 +3461,7 @@ class AutoSimulationWorker(
         prev_daily_proposal_source = self._daily_proposal_source
         prev_daily_proposal_sink = self._daily_proposal_sink
         prev_portfolio_policy_store = self._portfolio_auto_policy_store
+        prev_portfolio_autonomy_store = self._portfolio_autonomy_store
         # W2 · Fase A: el seam de la barra queda ENCENDIDO todo el turno durable y se
         # restaura al salir, para que el camino hermético (``auto_turn`` directo) siga
         # midiendo el plan completo aunque comparta instancia con el camino real.
@@ -2998,6 +3476,8 @@ class AutoSimulationWorker(
             self._position_store = position_store if position_store is not None else prev_pos
             if portfolio_auto_policy_store is not None:
                 self._portfolio_auto_policy_store = portfolio_auto_policy_store
+            if portfolio_autonomy_store is not None:
+                self._portfolio_autonomy_store = portfolio_autonomy_store
             self._canonical_positions_reader = (
                 canonical_positions_reader if canonical_positions_reader is not None else prev_canon
             )
@@ -3228,5 +3708,6 @@ class AutoSimulationWorker(
             self._daily_proposal_source = prev_daily_proposal_source
             self._daily_proposal_sink = prev_daily_proposal_sink
             self._portfolio_auto_policy_store = prev_portfolio_policy_store
+            self._portfolio_autonomy_store = prev_portfolio_autonomy_store
             self._v2_bar_short_circuit = prev_bar_short_circuit
 

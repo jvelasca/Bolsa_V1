@@ -12404,30 +12404,62 @@ export interface components {
             buyNotionalWeekMax?: number | null;
             /** Cashreservemin */
             cashReserveMin?: number | null;
+            /** Correlationclusterthreshold */
+            correlationClusterThreshold?: number | null;
+            /** Correlationlookbackdays */
+            correlationLookbackDays?: number | null;
+            /** Correlationminobservations */
+            correlationMinObservations?: number | null;
             /** Enabled */
             enabled?: boolean | null;
             /** Feedbackmode */
             feedbackMode?: ("off" | "advisory" | "governed") | null;
+            /** Maxcorrelationclusterexposurepct */
+            maxCorrelationClusterExposurePct?: number | null;
             /** Maxopenpositions */
             maxOpenPositions?: number | null;
+            /** Maxpairwisecorrelation */
+            maxPairwiseCorrelation?: number | null;
             /** Maxpositionpct */
             maxPositionPct?: number | null;
             /** Maxriskpertradepct */
             maxRiskPerTradePct?: number | null;
+            /** Maxrotationsperday */
+            maxRotationsPerDay?: number | null;
             /** Maxsectorexposurepct */
             maxSectorExposurePct?: number | null;
             /** Maxsinglenamepct */
             maxSingleNamePct?: number | null;
             /** Minnamestarget */
             minNamesTarget?: number | null;
+            /** Minrebalancenotional */
+            minRebalanceNotional?: number | null;
             /** Portfoliogrossmax */
             portfolioGrossMax?: number | null;
+            /** Profitreinvestenabled */
+            profitReinvestEnabled?: boolean | null;
+            /** Profitreinvesthysteresispct */
+            profitReinvestHysteresisPct?: number | null;
+            /** Profitreinvestmaxincrementpct */
+            profitReinvestMaxIncrementPct?: number | null;
+            /** Profitreinvestthresholdpct */
+            profitReinvestThresholdPct?: number | null;
+            /** Rebalancebandpct */
+            rebalanceBandPct?: number | null;
+            /** Referencecapital */
+            referenceCapital?: number | null;
             /** Requirelabvalidated */
             requireLabValidated?: boolean | null;
             /** Riskbudgetpct */
             riskBudgetPct?: number | null;
+            /** Rotationminedgebps */
+            rotationMinEdgeBps?: number | null;
+            /** Sellnotionalmax */
+            sellNotionalMax?: number | null;
             /** Sellnotionalmin */
             sellNotionalMin?: number | null;
+            /** Targetpositions */
+            targetPositions?: number | null;
         };
         /** PortfolioAutoPolicyDto */
         PortfolioAutoPolicyDto: {
@@ -12451,32 +12483,64 @@ export interface components {
             buyNotionalWeekMax?: number | null;
             /** Cashreservemin */
             cashReserveMin: number;
+            /** Correlationclusterthreshold */
+            correlationClusterThreshold: number;
+            /** Correlationlookbackdays */
+            correlationLookbackDays: number;
+            /** Correlationminobservations */
+            correlationMinObservations: number;
             /** Enabled */
             enabled: boolean;
             /** Feedbackmode */
             feedbackMode: string;
             /** Isdefault */
             isDefault: boolean;
+            /** Maxcorrelationclusterexposurepct */
+            maxCorrelationClusterExposurePct: number;
             /** Maxopenpositions */
             maxOpenPositions: number;
+            /** Maxpairwisecorrelation */
+            maxPairwiseCorrelation: number;
             /** Maxpositionpct */
             maxPositionPct: number;
             /** Maxriskpertradepct */
             maxRiskPerTradePct: number;
+            /** Maxrotationsperday */
+            maxRotationsPerDay: number;
             /** Maxsectorexposurepct */
             maxSectorExposurePct: number;
             /** Maxsinglenamepct */
             maxSingleNamePct: number;
             /** Minnamestarget */
             minNamesTarget: number;
+            /** Minrebalancenotional */
+            minRebalanceNotional: number;
             /** Portfoliogrossmax */
             portfolioGrossMax?: number | null;
+            /** Profitreinvestenabled */
+            profitReinvestEnabled: boolean;
+            /** Profitreinvesthysteresispct */
+            profitReinvestHysteresisPct: number;
+            /** Profitreinvestmaxincrementpct */
+            profitReinvestMaxIncrementPct: number;
+            /** Profitreinvestthresholdpct */
+            profitReinvestThresholdPct: number;
+            /** Rebalancebandpct */
+            rebalanceBandPct: number;
+            /** Referencecapital */
+            referenceCapital: number;
             /** Requirelabvalidated */
             requireLabValidated: boolean;
             /** Riskbudgetpct */
             riskBudgetPct: number;
+            /** Rotationminedgebps */
+            rotationMinEdgeBps: number;
+            /** Sellnotionalmax */
+            sellNotionalMax?: number | null;
             /** Sellnotionalmin */
             sellNotionalMin: number;
+            /** Targetpositions */
+            targetPositions: number;
             /** Updatedat */
             updatedAt?: string | null;
             /** Version */
@@ -12717,18 +12781,30 @@ export interface components {
             buyNotionalWeekMax?: number | null;
             /** Cashreservemin */
             cashReserveMin: number;
+            /** Correlationclusterthreshold */
+            correlationClusterThreshold: number;
+            /** Correlationlookbackdays */
+            correlationLookbackDays: number;
+            /** Correlationminobservations */
+            correlationMinObservations: number;
             /** Enabled */
             enabled: boolean;
             /** Feedbackmode */
             feedbackMode: string;
             /** Isdefault */
             isDefault: boolean;
+            /** Maxcorrelationclusterexposurepct */
+            maxCorrelationClusterExposurePct: number;
             /** Maxopenpositions */
             maxOpenPositions: number;
+            /** Maxpairwisecorrelation */
+            maxPairwiseCorrelation: number;
             /** Maxpositionpct */
             maxPositionPct: number;
             /** Maxriskpertradepct */
             maxRiskPerTradePct: number;
+            /** Maxrotationsperday */
+            maxRotationsPerDay: number;
             /** Maxsectorexposurepct */
             maxSectorExposurePct: number;
             /** Maxsinglenamepct */
@@ -12737,14 +12813,34 @@ export interface components {
             message: string;
             /** Minnamestarget */
             minNamesTarget: number;
+            /** Minrebalancenotional */
+            minRebalanceNotional: number;
             /** Portfoliogrossmax */
             portfolioGrossMax?: number | null;
+            /** Profitreinvestenabled */
+            profitReinvestEnabled: boolean;
+            /** Profitreinvesthysteresispct */
+            profitReinvestHysteresisPct: number;
+            /** Profitreinvestmaxincrementpct */
+            profitReinvestMaxIncrementPct: number;
+            /** Profitreinvestthresholdpct */
+            profitReinvestThresholdPct: number;
+            /** Rebalancebandpct */
+            rebalanceBandPct: number;
+            /** Referencecapital */
+            referenceCapital: number;
             /** Requirelabvalidated */
             requireLabValidated: boolean;
             /** Riskbudgetpct */
             riskBudgetPct: number;
+            /** Rotationminedgebps */
+            rotationMinEdgeBps: number;
+            /** Sellnotionalmax */
+            sellNotionalMax?: number | null;
             /** Sellnotionalmin */
             sellNotionalMin: number;
+            /** Targetpositions */
+            targetPositions: number;
             /** Updatedat */
             updatedAt?: string | null;
             /** Version */

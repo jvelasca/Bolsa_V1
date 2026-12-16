@@ -6,12 +6,20 @@ expone ``execute_sim_walk_pack`` (pack hermético → artefacto) para tests y wo
 
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import re
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from typing import Any, Literal, Protocol
+
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_QUEUED,
+    SIM_RUN_STATUS_RUNNING,
+    DiaDSimRun,
+)
 
 from bolsa_application.dia_d_sim_lab_pool import (
     DEFAULT_LAB_POOL_TOP_K,
@@ -35,18 +43,17 @@ from bolsa_application.dia_d_sim_walk import (
     run_mode_a,
     run_mode_b,
 )
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_QUEUED,
-    SIM_RUN_STATUS_RUNNING,
-    DiaDSimRun,
-)
 
 __all__ = [
     "BARS_SOURCE_CLIENT",
     "BARS_SOURCE_POSTGRES",
+    "BindingContextIncompleteError",
+    "LIQUIDITY_ADV_WINDOW_SESSIONS",
+    "LIQUIDITY_BASIS_OHLCV_ADV",
     "MAX_BARS_PER_SYMBOL",
     "MAX_CLIENT_PACK_BYTES",
     "MAX_UNIVERSE_SYMBOLS",
+    "MIN_LIQUIDITY_ADV_SESSIONS",
     "CancelDiaDSimRun",
     "DiaDSimRunRepository",
     "EnqueueDiaDSimRun",
@@ -54,7 +61,9 @@ __all__ = [
     "GetDiaDSimRun",
     "ListDiaDSimRuns",
     "artifact_to_result_dict",
+    "compute_ohlcv_liquidity_context",
     "execute_sim_walk_pack",
+    "normalize_currency_code",
     "normalize_sim_run_payload",
     "normalize_value_symbol",
     "policy_knobs_from_active",
@@ -133,7 +142,105 @@ BARS_SOURCE_POSTGRES = "postgres:ohlcv_bars"
 MAX_UNIVERSE_SYMBOLS = 64
 MAX_BARS_PER_SYMBOL = 800
 MAX_CLIENT_PACK_BYTES = 2_000_000
+LIQUIDITY_ADV_WINDOW_SESSIONS = 20
+MIN_LIQUIDITY_ADV_SESSIONS = 20
+LIQUIDITY_BASIS_OHLCV_ADV = "ohlcv_adv20_close_times_volume"
 _VALUE_SYMBOL_RE = re.compile(r"^[A-Z0-9._-]{1,32}$")
+
+
+class BindingContextIncompleteError(ValueError):
+    """Contexto PIT congelado ausente/incompleto para un binding del Sim Walk."""
+
+
+def _finite_positive(value: Any) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(number) or number <= 0:
+        return None
+    return number
+
+
+def normalize_currency_code(raw: Any) -> str | None:
+    """Divisa ISO-4217 de 3 letras; ``None`` si falta o es inválida (fail-closed)."""
+    code = str(raw or "").strip().upper()
+    if len(code) != 3 or not code.isalpha():
+        return None
+    return code
+
+
+def _bar_day(bar: Any) -> str:
+    raw = bar.get("timestamp") if isinstance(bar, Mapping) else getattr(bar, "timestamp", None)
+    return str(raw or "").strip()[:10]
+
+
+def compute_ohlcv_liquidity_context(
+    bars: Sequence[Any],
+    *,
+    as_of: str,
+    currency: str | None = None,
+    window: int = LIQUIDITY_ADV_WINDOW_SESSIONS,
+    min_samples: int = MIN_LIQUIDITY_ADV_SESSIONS,
+) -> dict[str, Any] | None:
+    """ADV notional PIT desde OHLCV: media de ``close * volume`` de sesiones ``<= as_of``.
+
+    Deduplica por sesión (última barra del día gana), ordena y toma las últimas
+    ``window`` sesiones válidas con ``close``/``volume`` finitos y positivos.
+    Fail-closed: sin al menos ``min_samples`` sesiones válidas devuelve ``None``;
+    si se aporta ``currency`` inválida también devuelve ``None``.
+    """
+    cut = str(as_of or "").strip()[:10]
+    if not cut:
+        return None
+    try:
+        cut_date = date.fromisoformat(cut)
+    except ValueError:
+        return None
+    normalized_currency: str | None = None
+    if currency is not None:
+        normalized_currency = normalize_currency_code(currency)
+        if normalized_currency is None:
+            return None
+    by_day: dict[str, float] = {}
+    for bar in bars:
+        day_text = _bar_day(bar)
+        try:
+            day_value = date.fromisoformat(day_text)
+        except ValueError:
+            continue
+        if day_value > cut_date:
+            continue
+        if isinstance(bar, Mapping):
+            close_raw = bar.get("close")
+            volume_raw = bar.get("volume")
+        else:
+            close_raw = getattr(bar, "close", None)
+            volume_raw = getattr(bar, "volume", None)
+        close = _finite_positive(close_raw)
+        volume = _finite_positive(volume_raw)
+        if close is None or volume is None:
+            continue
+        by_day[day_text] = close * volume
+    if len(by_day) < max(1, int(min_samples)):
+        return None
+    selected_days = sorted(by_day.keys())[-max(1, int(window)) :]
+    if len(selected_days) < max(1, int(min_samples)):
+        return None
+    mean = sum(by_day[day] for day in selected_days) / float(len(selected_days))
+    if not math.isfinite(mean) or mean <= 0:
+        return None
+    out: dict[str, Any] = {
+        "liquidityNotional": mean,
+        "liquidityAsOf": selected_days[-1],
+        "liquidityBasis": LIQUIDITY_BASIS_OHLCV_ADV,
+        "liquiditySessions": len(selected_days),
+    }
+    if normalized_currency is not None:
+        out["liquidityCurrency"] = normalized_currency
+    return out
 
 
 def normalize_value_symbol(raw: Any) -> str:
@@ -439,6 +546,13 @@ def normalize_sim_run_payload(
     sectors = data.get("sectors") or data.get("sectorBySymbol")
     if isinstance(sectors, Mapping) and sectors:
         out["sectors"] = {str(k): str(v) for k, v in sectors.items() if v}
+    binding_context = data.get("bindingContext") or data.get("binding_context")
+    if isinstance(binding_context, Mapping) and binding_context:
+        out["bindingContext"] = {
+            str(k).strip().upper(): dict(v)
+            for k, v in binding_context.items()
+            if str(k).strip() and isinstance(v, Mapping)
+        }
     fills = data.get("fills") or data.get("realFills")
     if isinstance(fills, Sequence) and not isinstance(fills, (str, bytes)):
         out["fills"] = [dict(row) for row in fills if isinstance(row, Mapping)]
@@ -545,35 +659,252 @@ def artifact_to_result_dict(
     return out
 
 
+def _context_value(row: Mapping[str, Any], *keys: str) -> Any:
+    for key in keys:
+        if key in row and row[key] is not None:
+            return row[key]
+    return None
+
+
+def _validate_pit_date(raw: Any, *, as_of_date: date) -> str | None:
+    text = str(raw or "").strip()[:10]
+    if not text:
+        return None
+    try:
+        parsed = date.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed > as_of_date:
+        return None
+    return parsed.isoformat()
+
+
+def _binding_context_entry(
+    binding_context: Mapping[str, Any] | None,
+    symbol: str,
+    *,
+    as_of: str,
+) -> dict[str, Any]:
+    """Valida y normaliza el contexto PIT congelado de un símbolo (fail-closed)."""
+    sym = str(symbol or "").strip().upper()
+    cut = str(as_of or "").strip()[:10]
+    missing: list[str] = []
+    try:
+        as_of_date = date.fromisoformat(cut)
+    except ValueError:
+        as_of_date = date.min
+        missing.append("t0")
+    row: Mapping[str, Any] | None = None
+    if isinstance(binding_context, Mapping):
+        raw = binding_context.get(sym) or binding_context.get(str(symbol).strip())
+        if isinstance(raw, Mapping):
+            row = raw
+    if row is None:
+        raise BindingContextIncompleteError(
+            f"binding_context_incomplete: {sym} "
+            "missing=sector,sectorAsOf,sectorSource,liquidityNotional,liquidityAsOf,"
+            "liquidityBasis,liquiditySessions,currency,liquidityCurrency"
+        )
+
+    sector = str(_context_value(row, "sector") or "").strip()
+    if not sector:
+        missing.append("sector")
+    sector_as_of = _validate_pit_date(
+        _context_value(row, "sectorAsOf", "sector_as_of"),
+        as_of_date=as_of_date,
+    )
+    if sector_as_of is None:
+        missing.append("sectorAsOf")
+    sector_source = str(
+        _context_value(row, "sectorSource", "sector_source") or ""
+    ).strip()
+    if not sector_source:
+        missing.append("sectorSource")
+
+    liquidity = _finite_positive(
+        _context_value(row, "liquidityNotional", "liquidity_notional")
+    )
+    if liquidity is None:
+        missing.append("liquidityNotional")
+    liquidity_as_of = _validate_pit_date(
+        _context_value(row, "liquidityAsOf", "liquidity_as_of"),
+        as_of_date=as_of_date,
+    )
+    if liquidity_as_of is None:
+        missing.append("liquidityAsOf")
+    liquidity_basis = str(
+        _context_value(row, "liquidityBasis", "liquidity_basis") or ""
+    ).strip()
+    if not liquidity_basis:
+        missing.append("liquidityBasis")
+    sessions_raw = _context_value(row, "liquiditySessions", "liquidity_sessions")
+    try:
+        sessions = int(sessions_raw)
+    except (TypeError, ValueError):
+        sessions = 0
+    if sessions <= 0:
+        missing.append("liquiditySessions")
+    currency = normalize_currency_code(
+        _context_value(row, "currency", "liquidityCurrency", "liquidity_currency")
+    )
+    if currency is None:
+        missing.append("currency")
+    liquidity_currency = normalize_currency_code(
+        _context_value(row, "liquidityCurrency", "liquidity_currency", "currency")
+    )
+    if liquidity_currency is None:
+        missing.append("liquidityCurrency")
+    if missing:
+        raise BindingContextIncompleteError(
+            f"binding_context_incomplete: {sym} missing={','.join(missing)}"
+        )
+    assert (
+        liquidity is not None
+        and sector_as_of is not None
+        and liquidity_as_of is not None
+        and currency is not None
+        and liquidity_currency is not None
+    )
+    if currency != liquidity_currency:
+        raise BindingContextIncompleteError(
+            f"binding_context_incomplete: {sym} "
+            f"currency_mismatch={currency},{liquidity_currency}"
+        )
+    out: dict[str, Any] = {
+        "sector": sector,
+        "sectorAsOf": sector_as_of,
+        "sectorSource": sector_source,
+        "liquidityNotional": float(liquidity),
+        "liquidityAsOf": liquidity_as_of,
+        "liquidityBasis": liquidity_basis,
+        "liquiditySessions": sessions,
+        "currency": currency,
+        "liquidityCurrency": liquidity_currency,
+    }
+    for optional_key in (
+        "sectorReference",
+        "sectorSourceVersion",
+        "sectorRetrievedAt",
+    ):
+        raw_optional = _context_value(
+            row,
+            optional_key,
+            _snake_case(optional_key),
+        )
+        if raw_optional is not None:
+            text = str(raw_optional).strip()
+            if text:
+                out[optional_key] = text
+    return out
+
+
+def _snake_case(name: str) -> str:
+    out: list[str] = []
+    for ch in name:
+        if ch.isupper() and out:
+            out.append("_")
+        out.append(ch.lower())
+    return "".join(out)
+
+
+def _binding_from_context(
+    binding: FrozenExecutableBinding,
+    entry: Mapping[str, Any],
+) -> FrozenExecutableBinding:
+    return replace(
+        binding,
+        sector=str(entry["sector"]),
+        liquidity_notional=float(entry["liquidityNotional"]),
+        sector_as_of=str(entry["sectorAsOf"]),
+        sector_source=str(entry["sectorSource"]),
+        liquidity_as_of=str(entry["liquidityAsOf"]),
+        liquidity_basis=str(entry["liquidityBasis"]),
+        liquidity_sessions=int(entry["liquiditySessions"]),
+        currency=str(entry["currency"]),
+        liquidity_currency=str(entry["liquidityCurrency"]),
+        sector_reference=(
+            str(entry.get("sectorReference") or "").strip() or None
+        ),
+        sector_source_version=(
+            str(entry.get("sectorSourceVersion") or "").strip() or None
+        ),
+        sector_retrieved_at=(
+            str(entry.get("sectorRetrievedAt") or "").strip() or None
+        ),
+    )
+
+
 def _bindings_from_executables(
     executables: Mapping[str, Any],
+    *,
+    binding_context: Mapping[str, Any] | None,
+    as_of: str,
 ) -> dict[str, FrozenExecutableBinding]:
     out: dict[str, FrozenExecutableBinding] = {}
     for symbol, raw in executables.items():
         if not isinstance(raw, Mapping):
             continue
-        out[str(symbol).strip().upper()] = FrozenExecutableBinding(
-            executable=dict(raw),
-            strategy_definition_id=str(raw.get("id") or "").strip() or None,
-            strategy_version=(
-                str(raw.get("version") or "").strip() if raw.get("version") is not None else None
+        sym = str(symbol).strip().upper()
+        entry = _binding_context_entry(binding_context, sym, as_of=as_of)
+        out[sym] = _binding_from_context(
+            FrozenExecutableBinding(
+                executable=dict(raw),
+                strategy_definition_id=str(raw.get("id") or "").strip() or None,
+                strategy_version=(
+                    str(raw.get("version") or "").strip()
+                    if raw.get("version") is not None
+                    else None
+                ),
+                strategy_preset_key=str(
+                    raw.get("presetKey") or raw.get("preset_key") or ""
+                ).strip()
+                or None,
             ),
-            strategy_preset_key=str(
-                raw.get("presetKey") or raw.get("preset_key") or ""
-            ).strip()
-            or None,
+            entry,
         )
     return out
 
 
 def _lab_pool_from_executables(
     executables: Mapping[str, Any],
+    *,
+    binding_context: Mapping[str, Any] | None,
+    as_of: str,
 ) -> tuple[SimLabCandidate, ...]:
     """Último fallback Mode B: un candidato por símbolo (score=None; sin competencia)."""
     pool: list[SimLabCandidate] = []
-    for symbol, binding in _bindings_from_executables(executables).items():
+    for symbol, binding in _bindings_from_executables(
+        executables, binding_context=binding_context, as_of=as_of
+    ).items():
         pool.append(SimLabCandidate(symbol=symbol, binding=binding, score=None))
     return tuple(pool)
+
+
+def _lab_pool_with_context(
+    candidates: Sequence[SimLabCandidate],
+    *,
+    binding_context: Mapping[str, Any] | None,
+    as_of: str,
+) -> tuple[SimLabCandidate, ...]:
+    out: list[SimLabCandidate] = []
+    for cand in candidates:
+        entry = _binding_context_entry(
+            binding_context, cand.symbol, as_of=as_of
+        )
+        out.append(
+            replace(cand, binding=_binding_from_context(cand.binding, entry))
+        )
+    return tuple(out)
+
+
+def _binding_context_digest(context: Mapping[str, Any]) -> str:
+    raw = json.dumps(
+        {sym: dict(row) for sym, row in sorted(context.items())},
+        sort_keys=True,
+        separators=(",", ":"),
+        default=str,
+    )
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 def resolve_mode_b_lab_pool(
@@ -581,6 +912,8 @@ def resolve_mode_b_lab_pool(
     *,
     executables: Mapping[str, Any],
     universe: Sequence[str],
+    binding_context: Mapping[str, Any] | None = None,
+    as_of: str = "",
 ) -> tuple[tuple[SimLabCandidate, ...], str, int]:
     """Resuelve pool Mode B: client/prebuilt multi → fallback executables N=1.
 
@@ -602,7 +935,11 @@ def resolve_mode_b_lab_pool(
         return parsed, source or LAB_POOL_SOURCE_CLIENT, top_k
     # LAST FALLBACK — singleton / eligibility-only.
     return (
-        _lab_pool_from_executables(executables),
+        _lab_pool_from_executables(
+            executables,
+            binding_context=binding_context,
+            as_of=as_of,
+        ),
         LAB_POOL_SOURCE_EXECUTABLES_FALLBACK,
         top_k,
     )
@@ -730,7 +1067,16 @@ def execute_sim_walk_pack(
                 symbol: strategy_definition_from_preset(key, [symbol])
                 for symbol in payload["universe"]
             }
-    bindings = _bindings_from_executables(executables)
+    binding_context_raw = payload.get("bindingContext")
+    binding_context_map = (
+        binding_context_raw if isinstance(binding_context_raw, Mapping) else {}
+    )
+    as_of = str(payload["t0"])
+    bindings = _bindings_from_executables(
+        executables,
+        binding_context=binding_context_map,
+        as_of=as_of,
+    )
     inputs = make_sim_run_inputs(
         policy=dict(policy),
         mode=mode,
@@ -743,10 +1089,6 @@ def execute_sim_walk_pack(
         max_trading_days=int(payload["maxTradingDays"]),
         code_version=SCHEMA_VERSION,
     )
-    sectors_raw = payload.get("sectors")
-    sector_by_symbol: dict[str, str] | None = None
-    if isinstance(sectors_raw, Mapping) and sectors_raw:
-        sector_by_symbol = {str(k): str(v) for k, v in sectors_raw.items() if v}
     fills = payload.get("fills") if isinstance(payload.get("fills"), list) else None
     compute_contrast = bool(payload.get("computeContrast"))
     result_lab_source: str | None = None
@@ -758,10 +1100,32 @@ def execute_sim_walk_pack(
             payload,
             executables=executables,
             universe=tuple(payload["universe"]),
+            binding_context=binding_context_map,
+            as_of=as_of,
+        )
+        lab_pool = _lab_pool_with_context(
+            lab_pool,
+            binding_context=binding_context_map,
+            as_of=as_of,
         )
         result_lab_source = lab_source
         result_lab_top_k = lab_top_k
         result_lab_max = max_lab_pool_cardinality_per_symbol(lab_pool)
+    used_context: dict[str, dict[str, Any]] = {}
+    context_symbols = sorted(
+        {
+            *bindings.keys(),
+            *(str(cand.symbol or "").strip().upper() for cand in lab_pool),
+        }
+    )
+    for sym in context_symbols:
+        used_context[sym] = _binding_context_entry(
+            binding_context_map, sym, as_of=as_of
+        )
+    sector_by_symbol: dict[str, str] | None = {
+        sym: str(row["sector"]) for sym, row in used_context.items()
+    } or None
+    if mode == "B":
         # Seed bindings 1/symbol; first weekly rebind overwrites from the pool.
         provider_b = RebindingExecutableSimSignalProvider(bindings=dict(bindings))
         artifact = run_mode_b(
@@ -818,6 +1182,8 @@ def execute_sim_walk_pack(
         ),
         "knobs": dict(policy),
     }
+    result["bindingContext"] = used_context
+    result["bindingContextDigest"] = _binding_context_digest(used_context)
     declared_gaps = list(payload.get("declaredGaps") or [])
     declared_gaps.extend(strategy_identity_gaps(strategy_identity))
     if mode == "B" and (

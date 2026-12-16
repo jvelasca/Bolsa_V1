@@ -686,11 +686,12 @@ rho_s[k] = sum_{t in P_k}(x[s,t] - xbarA)(x[s,t+k] - xbarB)
   conservador que acota la dependencia residual detectable dentro de la muestra
   disponible.
 - **Bootstrap por bloques de época (reproducible):** la unidad de remuestreo
-  son las `n` épocas válidas ordenadas cronológicamente, y cada remuestreo
-  aplica los mismos índices a todas las métricas (retorno neto, exceso,
-  expectancy y demás estadísticos inferidos), con las posiciones `sin_muestra`
-  marcadas como ausentes; nunca se calculan estadísticos con remuestreos
-  distintos. Se usa bootstrap circular por bloques sobre las `M` posiciones
+  es cada posición planificada de la cuadrícula `E` (con observación válida o
+  ausente), no solo las `n` épocas válidas; cada remuestreo aplica los mismos
+  índices a todas las métricas (retorno neto, exceso, expectancy y demás
+  estadísticos inferidos), conservando las posiciones `sin_muestra` como
+  ausentes; nunca se calculan estadísticos con remuestreos distintos. Se usa
+  bootstrap circular por bloques sobre las `M` posiciones
   planificadas, con tamaño `b = max(2, ceil(n^(1/3)))` dependiente solo de `n`
   y `m = ceil(M / b)` bloques por remuestreo: cada bloque toma un inicio
   uniforme en `0..M-1` y la secuencia `(inicio + h) mod M` para `h = 0..b-1`;
@@ -1031,17 +1032,16 @@ Sin implementar aún, cada fase deberá demostrar:
 | Modo por defecto de reinversión | `profitReinvestEnabled=false`; mantener desactivada conserva la política histórica de capital fijo | Aceptada |
 | Semántica de `targetPositions` | Es un objetivo, nunca una obligación de compra ni un mínimo | Aceptada |
 
-**Propuestas concretas pendientes de aprobación expresa** (no aprobadas hasta
-que el propietario las confirme):
+**Propuestas concretas aprobadas expresamente por el propietario el 2026-12-15:**
 
-| Decisión | Propuesta | Estado |
+| Decisión | Resolución aprobada | Estado |
 | --- | --- | --- |
-| Umbral de reinversión, histéresis y tope | `25 %` de `C_ref`; histéresis `5 pp`; incremento máximo `50 %` de `C_ref` sobre beneficio realizado neto | Propuesto; aprobar/ajustar |
-| Capital inicial virtual por defecto | Configurable por cuenta; propuesta `100.000 €` como valor inicial por defecto | Propuesto; aprobar/ajustar |
-| Número de posiciones objetivo | `targetPositions=6` (con `maxOpenPositions` existente como techo), como objetivo no obligatorio | Propuesto; aprobar/ajustar |
-| Política de correlación | `maxPairwiseCorrelation=0.80`, 60 sesiones PIT, mínimo 40 retornos coincidentes, solo correlación positiva; grupos por componentes conexas transitivas con pares `>= 0.60` (una conexión indirecta A-B-C incluye A y C en el mismo grupo) y tope `maxCorrelationClusterExposurePct=40 %` de `D_t`; sin dato ⇒ veto `correlation_unmeasured` | Propuesto; aprobar/ajustar |
-| Banda y umbral de rebalanceo/rotación | `rebalanceBandPct=5 pp`; `rotationMinEdgeBps=20 bps`; `maxRotationsPerDay=2` | Propuesto; aprobar/ajustar |
-| Criterios de veredicto de cartera y promoción gobernada | Criterios numéricos propuestos en §10.4 (no en §10.3, que solo define estados semánticos), con definiciones operativas: independencia como propiedad de diseño verificable más control de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `VIF`, `n_eff >= 12`), época cerrada no solapada pre-anclada como unidad primaria de inferencia con bootstrap circular por bloques de época reproducible (`b = max(2, ceil(n^(1/3)))`, `B = 2000`, semilla `20260101`, intervalos percentil 5–95 y parámetros registrados), `>= 30` operaciones cerradas computables como mínimo de actividad (no réplicas independientes), consistencia del 60 % sobre épocas cerradas planificadas, drawdown porcentual pico-a-valle y precedencia cerrada del veredicto; pendientes de aprobación antes de habilitar promoción gobernada | Propuesto; aprobar/ajustar |
+| Umbral de reinversión, histéresis y tope | `25 %` de `C_ref`; histéresis `5 pp`; incremento máximo `50 %` de `C_ref` sobre beneficio realizado neto | Aceptada |
+| Capital inicial virtual por defecto | Configurable por cuenta; `100.000 €` como valor inicial por defecto | Aceptada |
+| Número de posiciones objetivo | `targetPositions=6` (con `maxOpenPositions=10` existente como techo), como objetivo no obligatorio | Aceptada |
+| Política de correlación | `maxPairwiseCorrelation=0.80`, 60 sesiones PIT, mínimo 40 retornos coincidentes, solo correlación positiva; grupos por componentes conexas transitivas con pares `>= 0.60` (una conexión indirecta A-B-C incluye A y C en el mismo grupo) y tope `maxCorrelationClusterExposurePct=40 %` de `D_t`; sin dato ⇒ veto `correlation_unmeasured` | Aceptada |
+| Banda y umbral de rebalanceo/rotación | `rebalanceBandPct=5 pp`; `rotationMinEdgeBps=20 bps`; `maxRotationsPerDay=2` | Aceptada |
+| Criterios de veredicto de cartera y promoción gobernada | Criterios numéricos aprobados de §10.4 (no en §10.3, que solo define estados semánticos), con definiciones operativas: independencia como propiedad de diseño verificable más control de dependencia residual multi-retardo (`rho_neto`/`rho_exceso` en lags `1..K`, `VIF`, `n_eff >= 12`), época cerrada no solapada pre-anclada como unidad primaria de inferencia con bootstrap circular por bloques de época reproducible (`b = max(2, ceil(n^(1/3)))`, `B = 2000`, semilla `20260101`, intervalos percentil 5–95 y parámetros registrados), `>= 30` operaciones cerradas computables como mínimo de actividad (no réplicas independientes), consistencia del 60 % sobre épocas cerradas planificadas, drawdown porcentual pico-a-valle y precedencia cerrada del veredicto | Aceptada |
 
 **Contratos de aceptación por fase (dejados como gates explícitos):**
 
@@ -1063,14 +1063,16 @@ multi-retardo con ponderación de Bartlett/Newey-West y estimador exacto de
 `rho_s[k]` por pares válidos, especificación reproducible completa del bootstrap
 circular por bloques de época (extracción RNG secuencial con
 `random.Random.randrange(M)`, percentiles lineales tipo 7 y parámetros
-registrados) y cuadrícula temporal de épocas planificadas que preserva los
-huecos `sin_muestra` con fail-closed. Ninguna de estas precisiones aprueba los
-umbrales de §10.4 ni abre Fase 1: Fase 0 sigue pendiente de aprobación expresa
-de las propuestas de esta sección y Fase 1 permanece bloqueada.
+registrados; además se registran la versión de Python y el entorno de ejecución
+del generador para la reproducibilidad entre runtimes) y cuadrícula temporal
+de épocas planificadas que preserva los huecos `sin_muestra` con fail-closed.
+Las propuestas de esta sección quedaron aprobadas expresamente el 2026-12-15;
+Fase 0 queda aprobada y se abre la implementación de las Fases 1 y 2 con ledger
+exclusivamente virtual. Fase 3 (DÍA-D histórico integral), Fase 4 (UI/informe)
+y Fase 5 (aprendizaje gobernado) permanecen fuera de este primer entregable.
 
-Fase 0 **no queda aprobada** hasta resolver expresamente las propuestas
-pendientes de esta sección; no se abre la implementación de Fase 1.
 La versión `v2.88.247-beta` permanece como referencia sellada y no se modifica.
+AUTO continúa siendo virtual y sin autorización para operar con dinero real.
 
 ## 15. Fuera de alcance de Fase 0
 

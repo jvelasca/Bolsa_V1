@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
+import threading
 import time
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
-
-import bolsa_api.background.dia_d_sim_run_worker as worker
 from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_STATUS_RUNNING,
     DiaDSimRun,
 )
+
+import bolsa_api.background.dia_d_sim_run_worker as worker
 
 
 class _FakeSessions:
@@ -36,7 +38,9 @@ class _FakeRunRepo:
     exhausted_kwargs: dict[str, Any] | None = None
     claim_kwargs: dict[str, Any] | None = None
     completed: tuple[str, dict[str, Any], str | None, int] | None = None
+    completed_progress: dict[str, Any] | None = None
     cancelled: tuple[str, dict[str, Any] | None, int] | None = None
+    cancelled_progress: dict[str, Any] | None = None
     failed: tuple[str, str, int] | None = None
     fail_attempt_mismatch = False
     progress_fence_false = False
@@ -73,8 +77,10 @@ class _FakeRunRepo:
         *,
         expected_attempt: int,
         input_hash: str | None = None,
+        progress: dict[str, Any] | None = None,
     ) -> bool:
         type(self).completed = (run_id, result, input_hash, expected_attempt)
+        type(self).completed_progress = dict(progress) if progress is not None else None
         return True
 
     async def mark_cancelled(
@@ -83,8 +89,10 @@ class _FakeRunRepo:
         *,
         expected_attempt: int,
         result: dict[str, Any] | None = None,
+        progress: dict[str, Any] | None = None,
     ) -> bool:
         type(self).cancelled = (run_id, result, expected_attempt)
+        type(self).cancelled_progress = dict(progress) if progress is not None else None
         return True
 
     async def fail(
@@ -161,7 +169,9 @@ def _reset_fake_repo() -> None:
     _FakeRunRepo.exhausted_kwargs = None
     _FakeRunRepo.claim_kwargs = None
     _FakeRunRepo.completed = None
+    _FakeRunRepo.completed_progress = None
     _FakeRunRepo.cancelled = None
+    _FakeRunRepo.cancelled_progress = None
     _FakeRunRepo.failed = None
     _FakeRunRepo.heartbeats = []
     _FakeRunRepo.progress_calls = []
@@ -278,6 +288,19 @@ async def test_resolve_pack_injects_active_policy_when_missing(
         default_portfolio_auto_policy,
     )
 
+    async def _fake_freeze(
+        pack: dict[str, Any],
+        _session: Any,
+        *,
+        universe: list[str],
+        t0: str,
+        bars_by_symbol: dict[str, list[Any]],
+    ) -> None:
+        del bars_by_symbol, t0
+        pack["bindingContext"] = {sym: {"sector": "tech"} for sym in universe}
+
+    monkeypatch.setattr(worker, "_freeze_pit_binding_context", _fake_freeze)
+
     class _Store:
         def __init__(self, _session: Any) -> None:
             pass
@@ -331,6 +354,19 @@ async def test_resolve_pack_skips_active_load_when_policy_frozen(
 ) -> None:
     def _boom(_session: Any) -> Any:
         raise AssertionError("no debe cargar política activa si ya está congelada")
+
+    async def _fake_freeze(
+        pack: dict[str, Any],
+        _session: Any,
+        *,
+        universe: list[str],
+        t0: str,
+        bars_by_symbol: dict[str, list[Any]],
+    ) -> None:
+        del bars_by_symbol, t0
+        pack["bindingContext"] = {sym: {"sector": "tech"} for sym in universe}
+
+    monkeypatch.setattr(worker, "_freeze_pit_binding_context", _fake_freeze)
 
     monkeypatch.setattr(
         "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
@@ -647,3 +683,596 @@ async def test_maybe_attach_skips_overwrites_forged_research_trials_source() -> 
     }
     await worker._maybe_attach_mode_b_lab_pool(pack, session=object())  # type: ignore[arg-type]
     assert pack["labPoolSource"] == "client_lab_candidates"
+
+
+@pytest.mark.asyncio
+async def test_freeze_pit_binding_context_uses_sector_and_ohlcv_le_t0(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import date, timedelta
+
+    from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
+        InstrumentSectorObservation,
+    )
+
+    calls: dict[str, Any] = {}
+
+    class _SectorRepo:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def latest_as_of(
+            self, instrument_ids: list[str], *, as_of: str
+        ) -> dict[str, InstrumentSectorObservation]:
+            calls["ids"] = list(instrument_ids)
+            calls["as_of"] = as_of
+            return {
+                "02f4563312794f9a813d60f1a": InstrumentSectorObservation(
+                    instrument_id="02f4563312794f9a813d60f1a",
+                    as_of="2025-12-31",
+                    sector="technology",
+                    source="dated_snapshot",
+                    source_reference="external-export:2025:OR",
+                    source_version="v1",
+                    retrieved_at="2026-01-02T00:00:00+00:00",
+                )
+            }
+
+    monkeypatch.setattr(
+        worker, "SqlAlchemyInstrumentSectorObservationRepository", _SectorRepo
+    )
+    from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
+        CanonicalInstrument,
+    )
+
+    instruments = {
+        "02F4563312794F9A813D60F1A": CanonicalInstrument(
+            key="02F4563312794F9A813D60F1A",
+            instrument_id="02f4563312794f9a813d60f1a",
+            symbol="OR",
+            currency="EUR",
+        )
+    }
+    start = date(2026, 1, 1)
+    bars = []
+    for i in range(20):
+        day = (start + timedelta(days=i)).isoformat()
+        bars.append(
+            {
+                "timestamp": f"{day}T00:00:00Z",
+                "open": 10.0,
+                "high": 10.0,
+                "low": 10.0,
+                "close": 10.0,
+                "volume": 100.0,
+            }
+        )
+    bars.append(
+        {
+            "timestamp": "2026-01-25T00:00:00Z",
+            "open": 10.0,
+            "high": 10.0,
+            "low": 10.0,
+            "close": 10_000.0,
+            "volume": 1_000_000.0,
+        }
+    )
+    pack: dict[str, Any] = {}
+    await worker._freeze_pit_binding_context(
+        pack,
+        object(),  # type: ignore[arg-type]
+        universe=["02F4563312794F9A813D60F1A"],
+        t0="2026-01-20",
+        bars_by_symbol={"02F4563312794F9A813D60F1A": bars},
+        instruments=instruments,
+    )
+    assert calls == {
+        "ids": ["02f4563312794f9a813d60f1a"],
+        "as_of": "2026-01-20",
+    }
+    ctx = pack["bindingContext"]["02F4563312794F9A813D60F1A"]
+    assert ctx["sector"] == "technology"
+    assert ctx["sectorAsOf"] == "2025-12-31"
+    assert ctx["sectorSource"] == "dated_snapshot"
+    assert ctx["sectorReference"] == "external-export:2025:OR"
+    assert ctx["sectorSourceVersion"] == "v1"
+    assert ctx["currency"] == "EUR"
+    assert ctx["liquidityCurrency"] == "EUR"
+    assert ctx["liquidityAsOf"] == "2026-01-20"
+    assert ctx["liquiditySessions"] == 20
+    assert ctx["liquidityNotional"] == pytest.approx(1_000.0)
+    assert pack["sectors"] == {"02F4563312794F9A813D60F1A": "technology"}
+
+
+def test_latest_sector_observations_ignores_future_observations() -> None:
+    from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
+        latest_sector_observations,
+    )
+
+    selected = latest_sector_observations(
+        [
+            (
+                "02f4563312794f9a813d60f1a",
+                "2025-12-31",
+                "old-sector",
+                "snapshot-a",
+                "ref-a",
+                "v1",
+                "2026-01-02T00:00:00+00:00",
+            ),
+            (
+                "02f4563312794f9a813d60f1a",
+                "2026-01-02",
+                "future-sector",
+                "snapshot-b",
+                "ref-b",
+                "v1",
+                "2026-01-03T00:00:00+00:00",
+            ),
+        ],
+        as_of="2026-01-01",
+    )
+    # El casing canónico (minúsculas) se conserva: no hay upper() ciego.
+    assert "02F4563312794F9A813D60F1A" not in selected
+    obs = selected["02f4563312794f9a813d60f1a"]
+    assert obs.sector == "old-sector"
+    assert obs.as_of == "2025-12-31"
+    assert obs.source_reference == "ref-a"
+    assert obs.source_version == "v1"
+
+
+@pytest.mark.asyncio
+async def test_freeze_pit_context_fails_closed_on_missing_sector_and_liquidity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import date, timedelta
+
+    from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
+        InstrumentSectorObservation,
+    )
+
+    observations: dict[str, Any] = {}
+
+    class _SectorRepo:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def latest_as_of(self, _instrument_ids: Any, *, as_of: str) -> dict[str, Any]:
+            del as_of
+            return dict(observations)
+
+    monkeypatch.setattr(
+        worker, "SqlAlchemyInstrumentSectorObservationRepository", _SectorRepo
+    )
+    from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
+        CanonicalInstrument,
+    )
+
+    instruments = {
+        "AAA": CanonicalInstrument(
+            key="AAA",
+            instrument_id="aaa",
+            symbol="AAA",
+            currency="USD",
+        )
+    }
+    start = date(2026, 1, 1)
+    twenty = [
+        {
+            "timestamp": f"{(start + timedelta(days=i)).isoformat()}T00:00:00Z",
+            "open": 10.0,
+            "high": 10.0,
+            "low": 10.0,
+            "close": 10.0,
+            "volume": 100.0,
+        }
+        for i in range(20)
+    ]
+    with pytest.raises(RuntimeError, match="pit_sector_missing:AAA"):
+        await worker._freeze_pit_binding_context(
+            {},
+            object(),  # type: ignore[arg-type]
+            universe=["AAA"],
+            t0="2026-01-20",
+            bars_by_symbol={"AAA": twenty},
+            instruments=instruments,
+        )
+    observations["aaa"] = InstrumentSectorObservation(
+        instrument_id="aaa",
+        as_of="2025-12-31",
+        sector="technology",
+        source="dated_snapshot",
+    )
+    # Solo 19 barras <= t0; la barra futura no completa la ventana PIT.
+    with pytest.raises(RuntimeError, match="pit_liquidity_missing:AAA"):
+        await worker._freeze_pit_binding_context(
+            {},
+            object(),  # type: ignore[arg-type]
+            universe=["AAA"],
+            t0="2026-01-19",
+            bars_by_symbol={
+                "AAA": [
+                    *twenty[:19],
+                    {
+                        "timestamp": "2026-01-25T00:00:00Z",
+                        "open": 10.0,
+                        "high": 10.0,
+                        "low": 10.0,
+                        "close": 10.0,
+                        "volume": 100.0,
+                    },
+                ]
+            },
+            instruments=instruments,
+        )
+
+    # Divisa desconocida ⇒ falla cerrado.
+    unknown_currency = {
+        "AAA": CanonicalInstrument(
+            key="AAA", instrument_id="aaa", symbol="AAA", currency=None
+        )
+    }
+    with pytest.raises(RuntimeError, match="pit_currency_unknown:AAA"):
+        await worker._freeze_pit_binding_context(
+            {},
+            object(),  # type: ignore[arg-type]
+            universe=["AAA"],
+            t0="2026-01-20",
+            bars_by_symbol={"AAA": twenty},
+            instruments=unknown_currency,
+        )
+
+    # Universo con divisas mixtas sin conversión PIT ⇒ falla cerrado.
+    mixed_observations = {
+        "aaa": InstrumentSectorObservation(
+            instrument_id="aaa",
+            as_of="2025-12-31",
+            sector="technology",
+            source="dated_snapshot",
+        ),
+        "bbb": InstrumentSectorObservation(
+            instrument_id="bbb",
+            as_of="2025-12-31",
+            sector="healthcare",
+            source="dated_snapshot",
+        ),
+    }
+    observations.clear()
+    observations.update(mixed_observations)
+    mixed_instruments = {
+        "AAA": CanonicalInstrument(
+            key="AAA", instrument_id="aaa", symbol="AAA", currency="USD"
+        ),
+        "BBB": CanonicalInstrument(
+            key="BBB", instrument_id="bbb", symbol="BBB", currency="EUR"
+        ),
+    }
+    with pytest.raises(RuntimeError, match="pit_currency_mixed:EUR,USD"):
+        await worker._freeze_pit_binding_context(
+            {},
+            object(),  # type: ignore[arg-type]
+            universe=["AAA", "BBB"],
+            t0="2026-01-20",
+            bars_by_symbol={"AAA": twenty, "BBB": twenty},
+            instruments=mixed_instruments,
+        )
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_postgres_uses_canonical_lowercase_id_for_bars_and_sector(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import UTC, date, datetime, timedelta
+
+    from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
+        CanonicalInstrument,
+    )
+    from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
+        InstrumentSectorObservation,
+    )
+
+    real_id = "02f4563312794f9a813d60f1a"
+    logical = real_id.upper()
+    instruments = {
+        logical: CanonicalInstrument(
+            key=logical,
+            instrument_id=real_id,
+            symbol="OR",
+            currency="EUR",
+        )
+    }
+
+    async def _fake_resolve(_session: Any, _universe: Any) -> dict[str, CanonicalInstrument]:
+        return instruments
+
+    monkeypatch.setattr(worker, "resolve_canonical_instruments", _fake_resolve)
+
+    class _SectorRepo:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def latest_as_of(
+            self, instrument_ids: list[str], *, as_of: str
+        ) -> dict[str, InstrumentSectorObservation]:
+            assert instrument_ids == [real_id]
+            assert as_of == "2026-01-20"
+            return {
+                real_id: InstrumentSectorObservation(
+                    instrument_id=real_id,
+                    as_of="2025-12-31",
+                    sector="consumer cyclical",
+                    source="external_sector_history",
+                    source_reference="export:2025:OR:row=17",
+                    source_version="2025.1",
+                    retrieved_at="2026-01-02T10:00:00+00:00",
+                )
+            }
+
+    monkeypatch.setattr(
+        worker, "SqlAlchemyInstrumentSectorObservationRepository", _SectorRepo
+    )
+    start = date(2026, 1, 1)
+    bar_rows = [
+        (
+            real_id,
+            datetime.combine(start + timedelta(days=i), datetime.min.time(), tzinfo=UTC),
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            100.0,
+        )
+        for i in range(20)
+    ]
+
+    class _Result:
+        def all(self) -> list[tuple[Any, ...]]:
+            return bar_rows
+
+    class _Session:
+        def __init__(self) -> None:
+            self.queries: list[Any] = []
+
+        async def execute(self, stmt: Any) -> _Result:
+            self.queries.append(stmt)
+            return _Result()
+
+    run = DiaDSimRun(
+        id="run-objectid",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "mode": "A",
+            "t0": "2026-01-20",
+            "t1": "2026-02-01",
+            "universe": [real_id],
+            "policy": {"enabled": True},
+        },
+        attempt=1,
+    )
+    pack = await worker._resolve_pack(run, _Session())  # type: ignore[arg-type]
+    assert pack["barsSource"] == worker.BARS_SOURCE_POSTGRES
+    assert len(pack["barsBySymbol"][logical]) == 20
+    ctx = pack["bindingContext"][logical]
+    assert ctx["sector"] == "consumer cyclical"
+    assert ctx["sectorReference"] == "export:2025:OR:row=17"
+    assert ctx["currency"] == "EUR"
+    assert ctx["liquiditySessions"] == 20
+    assert pack["sectors"] == {logical: "consumer cyclical"}
+
+
+@pytest.mark.asyncio
+async def test_missing_pit_context_fails_before_execute(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+
+    async def _fail_freeze(*_a: Any, **_k: Any) -> None:
+        raise RuntimeError("pit_sector_missing:AAA")
+
+    monkeypatch.setattr(worker, "_freeze_pit_binding_context", _fail_freeze)
+    execute_calls: list[Any] = []
+    monkeypatch.setattr(
+        worker,
+        "execute_sim_walk_pack",
+        lambda *a, **k: execute_calls.append((a, k)) or {},
+    )
+    run = DiaDSimRun(
+        id="run-missing-context",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "t0": "2026-01-01",
+            "t1": "2026-01-02",
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+            "barsBySymbol": {
+                "AAA": [
+                    {
+                        "timestamp": "2026-01-01T00:00:00Z",
+                        "open": 1,
+                        "high": 1,
+                        "low": 1,
+                        "close": 1,
+                        "volume": 1,
+                    }
+                ]
+            },
+        },
+        attempt=1,
+    )
+    with pytest.raises(RuntimeError, match="pit_sector_missing:AAA"):
+        await worker.run_dia_d_sim_run(run, _FakeFactory())  # type: ignore[arg-type]
+    assert execute_calls == []
+
+
+@pytest.mark.asyncio
+async def test_run_stops_watcher_before_returning_no_late_progress(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    monkeypatch.setattr(worker, "lease_heartbeat_interval_seconds", lambda **_: 60.0)
+    entered = threading.Event()
+    release = asyncio.Event()
+
+    async def _blocking_set_progress(
+        self: _FakeRunRepo,
+        run_id: str,
+        progress: dict[str, Any],
+        *,
+        expected_attempt: int,
+    ) -> bool:
+        type(self).progress_calls.append((run_id, dict(progress), expected_attempt))
+        entered.set()
+        await release.wait()
+        return True
+
+    monkeypatch.setattr(_FakeRunRepo, "set_progress", _blocking_set_progress)
+
+    async def _fake_resolve(_run: DiaDSimRun, _session: Any) -> dict[str, Any]:
+        return {
+            "t0": "2026-01-01",
+            "t1": "2026-01-03",
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+            "barsBySymbol": {"AAA": []},
+            "barsSource": worker.BARS_SOURCE_CLIENT,
+        }
+
+    monkeypatch.setattr(worker, "_resolve_pack", _fake_resolve)
+
+    def _execute(*_a: Any, on_day_progress: Any = None, **_k: Any) -> dict[str, Any]:
+        if on_day_progress is not None:
+            on_day_progress({"usedTradingDays": 1, "index": 0, "day": "2026-01-01"})
+        assert entered.wait(timeout=2.0)
+        return {
+            "aborted": False,
+            "inputHash": "race",
+            "schemaVersion": "dia-d-sim-walk-v6",
+            "dailyCurve": [
+                {"day": "2026-01-01"},
+                {"day": "2026-01-02"},
+                {"day": "2026-01-03"},
+            ],
+            "usedTradingDays": 3,
+            "requestedTradingDays": 10,
+        }
+
+    monkeypatch.setattr(worker, "execute_sim_walk_pack", _execute)
+    run = _run()
+    result = await asyncio.wait_for(
+        worker.run_dia_d_sim_run(run, _FakeFactory()),  # type: ignore[arg-type]
+        timeout=5.0,
+    )
+    calls_after_return = len(_FakeRunRepo.progress_calls)
+    await asyncio.sleep(0)
+    assert result["inputHash"] == "race"
+    assert calls_after_return == 1
+    assert len(_FakeRunRepo.progress_calls) == calls_after_return
+    release.set()
+
+
+@pytest.mark.asyncio
+async def test_process_next_persists_terminal_progress_from_curve(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "get_settings", lambda: _settings())
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    curve = [
+        {"day": "2026-01-01"},
+        {"day": "2026-01-02"},
+        {"day": "2026-01-03"},
+    ]
+
+    async def _fake_run(_run: DiaDSimRun, _factory: Any) -> dict[str, Any]:
+        return {
+            "aborted": False,
+            "inputHash": "terminal",
+            "schemaVersion": "dia-d-sim-walk-v6",
+            "dailyCurve": curve,
+            "usedTradingDays": len(curve),
+            "requestedTradingDays": 10,
+        }
+
+    monkeypatch.setattr(worker, "run_dia_d_sim_run", _fake_run)
+    _FakeRunRepo.run = _run()
+    worked = await worker.process_next_dia_d_sim_run(_FakeFactory())  # type: ignore[arg-type]
+    assert worked is True
+    assert _FakeRunRepo.completed is not None
+    assert _FakeRunRepo.completed_progress == {
+        "usedTradingDays": 3,
+        "aborted": False,
+        "terminal": True,
+        "requestedTradingDays": 10,
+        "day": "2026-01-03",
+        "index": 2,
+    }
+
+
+@pytest.mark.asyncio
+async def test_process_next_persists_aborted_progress_and_zero_before_start(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "get_settings", lambda: _settings())
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    curve = [{"day": "2026-01-01"}, {"day": "2026-01-02"}]
+
+    async def _aborted_run(_run: DiaDSimRun, _factory: Any) -> dict[str, Any]:
+        return {
+            "aborted": True,
+            "inputHash": "aborted",
+            "schemaVersion": "dia-d-sim-walk-v6",
+            "dailyCurve": curve,
+            "usedTradingDays": len(curve),
+            "requestedTradingDays": 5,
+        }
+
+    monkeypatch.setattr(worker, "run_dia_d_sim_run", _aborted_run)
+    _FakeRunRepo.run = _run()
+    assert await worker.process_next_dia_d_sim_run(_FakeFactory()) is True  # type: ignore[arg-type]
+    assert _FakeRunRepo.cancelled_progress == {
+        "usedTradingDays": 2,
+        "aborted": True,
+        "terminal": True,
+        "requestedTradingDays": 5,
+        "day": "2026-01-02",
+        "index": 1,
+    }
+
+    async def _cancelled_before_start(_run: DiaDSimRun, _factory: Any) -> dict[str, Any]:
+        return {
+            "aborted": True,
+            "schemaVersion": None,
+            "notes": ["cancelled_before_start"],
+        }
+
+    monkeypatch.setattr(worker, "run_dia_d_sim_run", _cancelled_before_start)
+    assert await worker.process_next_dia_d_sim_run(_FakeFactory()) is True  # type: ignore[arg-type]
+    assert _FakeRunRepo.cancelled_progress == {
+        "usedTradingDays": 0,
+        "aborted": True,
+        "terminal": True,
+        "index": -1,
+    }
+
+
+@pytest.mark.asyncio
+async def test_process_next_fails_when_progress_curve_mismatch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "get_settings", lambda: _settings())
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+
+    async def _inconsistent(_run: DiaDSimRun, _factory: Any) -> dict[str, Any]:
+        return {
+            "aborted": False,
+            "dailyCurve": [{"day": "2026-01-01"}, {"day": "2026-01-02"}],
+            "usedTradingDays": 3,
+        }
+
+    monkeypatch.setattr(worker, "run_dia_d_sim_run", _inconsistent)
+    _FakeRunRepo.run = _run()
+    assert await worker.process_next_dia_d_sim_run(_FakeFactory()) is True  # type: ignore[arg-type]
+    assert _FakeRunRepo.completed is None
+    assert _FakeRunRepo.failed is not None
+    assert "progress_inconsistent" in _FakeRunRepo.failed[1]

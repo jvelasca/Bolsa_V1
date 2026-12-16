@@ -40,20 +40,36 @@ class PortfolioAutoPolicyBody(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
 
     enabled: bool | None = None
+    referenceCapital: float | None = None
+    profitReinvestEnabled: bool | None = None
+    profitReinvestThresholdPct: float | None = None
+    profitReinvestHysteresisPct: float | None = None
+    profitReinvestMaxIncrementPct: float | None = None
     maxRiskPerTradePct: float | None = None
     maxPositionPct: float | None = None
     riskBudgetPct: float | None = None
     buyNotionalMin: float | None = None
     buyNotionalMax: float | None = None
     sellNotionalMin: float | None = None
+    sellNotionalMax: float | None = None
     portfolioGrossMax: float | None = None
     cashReserveMin: float | None = None
     buyNotionalDayMax: float | None = None
     buyNotionalWeekMax: float | None = None
     maxOpenPositions: int | None = None
+    targetPositions: int | None = None
     maxSectorExposurePct: float | None = None
     maxSingleNamePct: float | None = None
     minNamesTarget: int | None = None
+    maxPairwiseCorrelation: float | None = None
+    correlationLookbackDays: int | None = None
+    correlationMinObservations: int | None = None
+    correlationClusterThreshold: float | None = None
+    maxCorrelationClusterExposurePct: float | None = None
+    rebalanceBandPct: float | None = None
+    minRebalanceNotional: float | None = None
+    rotationMinEdgeBps: float | None = None
+    maxRotationsPerDay: int | None = None
     autoAdoptTopRank: int | None = None
     autoRotateOnDegrade: bool | None = None
     requireLabValidated: bool | None = None
@@ -65,20 +81,36 @@ class PortfolioAutoPolicyBody(BaseModel):
 class PortfolioAutoPolicyDto(BaseModel):
     accountId: str
     enabled: bool
+    referenceCapital: float
+    profitReinvestEnabled: bool
+    profitReinvestThresholdPct: float
+    profitReinvestHysteresisPct: float
+    profitReinvestMaxIncrementPct: float
     maxRiskPerTradePct: float
     maxPositionPct: float
     riskBudgetPct: float
     buyNotionalMin: float
     buyNotionalMax: float
     sellNotionalMin: float
+    sellNotionalMax: float | None = None
     portfolioGrossMax: float | None = None
     cashReserveMin: float
     buyNotionalDayMax: float | None = None
     buyNotionalWeekMax: float | None = None
     maxOpenPositions: int
+    targetPositions: int
     maxSectorExposurePct: float
     maxSingleNamePct: float
     minNamesTarget: int
+    maxPairwiseCorrelation: float
+    correlationLookbackDays: int
+    correlationMinObservations: int
+    correlationClusterThreshold: float
+    maxCorrelationClusterExposurePct: float
+    rebalanceBandPct: float
+    minRebalanceNotional: float
+    rotationMinEdgeBps: float
+    maxRotationsPerDay: int
     autoAdoptTopRank: int
     autoRotateOnDegrade: bool
     requireLabValidated: bool
@@ -121,7 +153,12 @@ async def put_portfolio_auto_policy(
     dump: dict[str, Any] = body.model_dump(exclude_none=True, exclude={"actor"})
     # Allow clearing nullable caps by sending null explicitly.
     raw = body.model_dump(exclude={"actor"})
-    for key in ("portfolioGrossMax", "buyNotionalDayMax", "buyNotionalWeekMax"):
+    for key in (
+        "portfolioGrossMax",
+        "buyNotionalDayMax",
+        "buyNotionalWeekMax",
+        "sellNotionalMax",
+    ):
         if key in raw and raw[key] is None:
             dump[key] = None
     merged = {**current.to_dict(), **dump}

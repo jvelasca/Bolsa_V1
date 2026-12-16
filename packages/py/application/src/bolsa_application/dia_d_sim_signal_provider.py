@@ -110,6 +110,16 @@ class FrozenExecutableBinding:
     strategy_preset_key: str | None = None
     sector: str | None = None
     liquidity_notional: float | None = None
+    sector_as_of: str | None = None
+    sector_source: str | None = None
+    liquidity_as_of: str | None = None
+    liquidity_basis: str | None = None
+    liquidity_sessions: int | None = None
+    currency: str | None = None
+    liquidity_currency: str | None = None
+    sector_reference: str | None = None
+    sector_source_version: str | None = None
+    sector_retrieved_at: str | None = None
     edge: float = 0.5
 
 

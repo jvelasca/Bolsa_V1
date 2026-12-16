@@ -7,10 +7,6 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from fastapi import HTTPException
-
-import bolsa_api.api.v1.routes.dia_d_sim as route
-import bolsa_api.background.dia_d_sim_run_worker as worker
 from bolsa_application.dia_d_sim_lab_reselect import SimLabCandidate
 from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_POSTGRES,
@@ -20,6 +16,10 @@ from bolsa_application.dia_d_sim_runs import (
 from bolsa_application.dia_d_sim_signal_provider import FrozenExecutableBinding
 from bolsa_application.portfolio_auto_policy import PortfolioAutoPolicy
 from bolsa_domain.entities.dia_d_sim_run import SIM_RUN_STATUS_QUEUED, DiaDSimRun
+from fastapi import HTTPException
+
+import bolsa_api.api.v1.routes.dia_d_sim as route
+import bolsa_api.background.dia_d_sim_run_worker as worker
 
 
 def _policy() -> dict[str, Any]:
@@ -34,6 +34,22 @@ def _policy() -> dict[str, Any]:
         "maxOpenPositions": 10,
         "minNamesTarget": 1,
         "riskBudgetPct": 6.0,
+    }
+
+
+def _binding_context(symbol: str, as_of: str) -> dict[str, dict[str, Any]]:
+    return {
+        symbol: {
+            "sector": "technology",
+            "sectorAsOf": as_of,
+            "sectorSource": "instrument_sector_observations",
+            "liquidityNotional": 1_000_000.0,
+            "liquidityAsOf": as_of,
+            "liquidityBasis": "ohlcv_adv20_close_times_volume",
+            "liquiditySessions": 20,
+            "currency": "USD",
+            "liquidityCurrency": "USD",
+        }
     }
 
 
@@ -425,6 +441,7 @@ def test_execute_value_run_includes_identity_policy_and_gaps() -> None:
             "valueSymbol": "SIM",
             "policy": _policy(),
             "barsBySymbol": bars,
+            "bindingContext": _binding_context("SIM", days[0]),
             "executables": {"SIM": exe},
             "strategyIdentity": identity,
             "declaredGaps": ["durable_identity_selected_as_of_t0"],

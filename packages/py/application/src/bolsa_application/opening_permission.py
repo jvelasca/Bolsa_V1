@@ -33,6 +33,12 @@ from bolsa_application.operational_incident_store import (
     OperationalIncidentStore,
     sync_opening_incidents,
 )
+from bolsa_application.portfolio_sell_gate import (
+    SellGatePolicy,
+    SellIntent,
+    evaluate_sell_intent,
+    is_mandatory_protection_reason,
+)
 from bolsa_application.reconciliation_opening_gate import (
     LifecycleReconGateStatus,
     LifecycleReconLookup,
@@ -46,35 +52,10 @@ from bolsa_application.risk_runtime import effective_kill_switch
 from bolsa_domain.entities.investor_profile import InvestorProfileRecord
 from bolsa_domain.numeric import finite_positive
 
-#: Salidas que NO deben bloquearse por ``sell_notional_min`` (protección / cierre forzado).
-_SELL_NOTIONAL_MIN_EXEMPT: frozenset[str] = frozenset(
-    {
-        "stop",
-        "structural_stop",
-        "protection",
-        "protect",
-        "trail",
-        "trailing",
-        "thesis_exit",
-        "thesis",
-        "forced_exit",
-        "full_close",
-        "lifecycle_exit",
-        "time_exit",
-        "day_exit",
-        "kill",
-        "hard_kill",
-    }
-)
-
 
 def _sell_notional_min_exempt(signal_kind: str) -> bool:
-    """``True`` si la venta es de protección/cierre forzado (exenta del suelo €)."""
-    key = str(signal_kind or "").strip().lower().replace("-", "_").replace(" ", "_")
-    if key in _SELL_NOTIONAL_MIN_EXEMPT:
-        return True
-    # Prefijos frecuentes: ``stop_loss``, ``protection_exit``, …
-    return any(key.startswith(f"{token}_") for token in _SELL_NOTIONAL_MIN_EXEMPT)
+    """``True`` si la venta es de protección/cierre forzado (allowlist única)."""
+    return is_mandatory_protection_reason(signal_kind)
 
 
 class InstrumentSectorLookup(Protocol):
@@ -306,17 +287,57 @@ async def opening_decision(
             )
             if reason is not None:
                 return _deny(f"portfolio_auto_policy:{reason}")
-        sell_min = float(getattr(auto_policy, "sell_notional_min", 0) or 0)
-        # G1 / Fase 0: el suelo de venta NO aplica a salidas de protección / cierre forzado
-        # (stop, trail, tesis, lifecycle…). Solo acota ventas discrecionales.
-        if (
-            trade_type.lower() == "sell"
-            and sell_min > 0
-            and not _sell_notional_min_exempt(signal_kind)
-        ):
-            notional = float(quantity) * float(price)
-            if notional + 1e-9 < sell_min:
-                return _deny(f"portfolio_auto_policy:sell_notional_min:{notional}<{sell_min}")
+        # Gate común de ventas (ADR-057 §8): protección exenta con precedencia;
+        # discrecional sujeta a mínimos/máximos; motivo desconocido = discrecional.
+        if trade_type.lower() == "sell":
+            sell_policy = SellGatePolicy(
+                sell_notional_min=float(
+                    getattr(auto_policy, "sell_notional_min", 50.0) or 0.0
+                ),
+                sell_notional_max=getattr(auto_policy, "sell_notional_max", None),
+                min_rebalance_notional=float(
+                    getattr(
+                        auto_policy,
+                        "min_rebalance_notional",
+                        getattr(auto_policy, "sell_notional_min", 50.0),
+                    )
+                    or 0.0
+                ),
+                rebalance_band_pct=float(
+                    getattr(auto_policy, "rebalance_band_pct", 5.0) or 0.0
+                ),
+                rotation_min_edge_bps=float(
+                    getattr(auto_policy, "rotation_min_edge_bps", 20.0) or 0.0
+                ),
+                max_rotations_per_day=int(
+                    getattr(auto_policy, "max_rotations_per_day", 2) or 0
+                ),
+            )
+            sell_decision = evaluate_sell_intent(
+                SellIntent(
+                    reason_code=str(signal_kind or ""),
+                    signal_kind=str(signal_kind or ""),
+                    instrument_id=str(instrument_id or ""),
+                    quantity=float(quantity),
+                    price=float(price),
+                ),
+                sell_policy,
+            )
+            if not sell_decision.allowed:
+                codes = sell_decision.reason_codes
+                if "sell_below_min_notional" in codes:
+                    reason = "sell_notional_min"
+                elif "sell_position_quantity_unmeasured" in codes:
+                    reason = "sell_notional_unmeasured"
+                elif codes:
+                    reason = codes[0]
+                else:
+                    reason = "sell_denied"
+                return _deny(f"portfolio_auto_policy:{reason}")
+            if sell_decision.planned_partial:
+                return _deny(
+                    "portfolio_auto_policy:sell_notional_max_partial_required"
+                )
     last_bar_timestamp: str | None = None
     require_fresh_data = False
     if ohlcv is not None:

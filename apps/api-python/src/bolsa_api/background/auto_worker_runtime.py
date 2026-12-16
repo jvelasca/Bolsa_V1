@@ -1502,8 +1502,12 @@ class AutoSimRuntime:
             from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
                 PostgresPortfolioAutoPolicyStore,
             )
+            from bolsa_application.portfolio_autonomy_state import (  # noqa: PLC0415
+                PostgresPortfolioAutonomyStore,
+            )
 
             portfolio_auto_policy_store = PostgresPortfolioAutoPolicyStore(session)
+            portfolio_autonomy_store = PostgresPortfolioAutonomyStore(session)
             # Handoff durable ESTUDIO → AUTO (migración 058): el lector de propuestas
             # pendientes y el sumidero de desenlaces, sobre la MISMA sesión del tick. El
             # productor adopta la identidad del parte y la sella en el ciclo; sin esto la
@@ -1625,6 +1629,7 @@ class AutoSimRuntime:
                 daily_proposal_source=_daily_proposal_source,
                 daily_proposal_sink=_daily_proposal_sink,
                 portfolio_auto_policy_store=portfolio_auto_policy_store,
+                portfolio_autonomy_store=portfolio_autonomy_store,
                 atr_source=self._atr_source
                 or _compose_atr_source(
                     session,
