@@ -159,6 +159,12 @@ export type DecisionExplainViewV1 = {
     expectedR: number | null;
     netExpectedCurrency: number | null;
   } | null;
+  /**
+   * A-02/A-09 — contrato de calidad versionado de la decisión (opcional por
+   * compatibilidad con vistas históricas; cuando existe la UI lo presenta sin
+   * colapsar ausencias a cero).
+   */
+  dataQuality?: unknown;
 };
 
 export type DecisionExplainTaComponentsV1 = {

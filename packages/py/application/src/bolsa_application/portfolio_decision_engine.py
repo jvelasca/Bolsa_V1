@@ -60,6 +60,7 @@ SIM-only / fail-closed: un fallo de cálculo o un input inválido ⇒ decisión 
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 from uuid import uuid4
@@ -280,6 +281,8 @@ class PortfolioDecision:
     market_regime: str | None = None
     risk_regime: str | None = None
     operational_state: str | None = None
+    # A-02 — contrato común de calidad versionado adjunto a TODA decisión.
+    data_quality: Mapping[str, Any] | None = None
 
     @property
     def is_no_trade(self) -> bool:
@@ -300,6 +303,7 @@ class PortfolioDecision:
             "regime": self.regime,
             "asOf": self.as_of,
             "planViolations": list(self.plan_violations),
+            "dataQuality": dict(self.data_quality) if self.data_quality is not None else None,
         }
         # V2.43/AUTO-3 — las tres dimensiones SOLO cuando el gobernador se consultó: con
         # el flag OFF el payload queda byte-idéntico al histórico.
@@ -312,6 +316,21 @@ class PortfolioDecision:
 
 def _round4(value: float) -> float:
     return round(value * 10000) / 10000
+
+
+def _decision_quality_contract(
+    snapshot: AutoPortfolioSnapshot | None, *, as_of: Any
+) -> dict[str, Any]:
+    """Contrato de calidad adjunto a la decisión (snapshot validado o fallback unknown)."""
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        build_snapshot_data_quality,
+        validate_data_quality_contract,
+    )
+
+    if snapshot is not None and snapshot.data_quality is not None:
+        return dict(validate_data_quality_contract(snapshot.data_quality))
+    freshness = snapshot.data_freshness if snapshot is not None else "unknown"
+    return build_snapshot_data_quality(as_of=as_of or None, data_freshness=freshness)
 
 
 def _holds_position(snapshot: AutoPortfolioSnapshot | None, instrument_id: str) -> bool:
@@ -482,6 +501,7 @@ def decide_portfolio(
     cfg = config if config is not None else PortfolioDecisionConfig()
     did = decision_id.strip() if decision_id.strip() else f"dec-{uuid4().hex[:12]}"
     score = opportunity_score.combined if opportunity_score is not None else None
+    quality_contract = _decision_quality_contract(snapshot, as_of=as_of)
     ctx = (
         trade_context
         if trade_context is not None
@@ -528,6 +548,7 @@ def decide_portfolio(
             market_regime=governor_market,
             risk_regime=governor_risk,
             operational_state=governor_state,
+            data_quality=quality_contract,
         )
 
     # 1) Frescura de datos.
@@ -782,4 +803,5 @@ def decide_portfolio(
         market_regime=governor_market,
         risk_regime=governor_risk,
         operational_state=governor_state,
+        data_quality=quality_contract,
     )

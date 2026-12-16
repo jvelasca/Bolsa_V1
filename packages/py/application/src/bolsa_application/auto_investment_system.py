@@ -192,8 +192,64 @@ def trade_plan_to_decision_package(
     )
 
 
+def _contract_for_snapshot(
+    snapshot: AutoPortfolioSnapshot | None, *, as_of: str, source: str
+) -> dict[str, Any]:
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        DATA_QUALITY_CONTRACT_VERSION,
+        build_data_quality_contract,
+        validate_data_quality_contract,
+    )
+
+    if snapshot is not None and snapshot.data_quality is not None:
+        return dict(validate_data_quality_contract(snapshot.data_quality))
+    freshness = snapshot.data_freshness if snapshot is not None else "unknown"
+    return build_data_quality_contract(
+        {
+            "marketData": {
+                "value": None,
+                "valueState": "unknown",
+                "freshness": freshness if freshness in ("fresh", "stale", "unknown", "not_measured") else "unknown",
+                "source": source,
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+                "reason": "snapshot_quality_missing",
+            }
+        },
+        as_of=as_of or None,
+        provenance={"source": source, "version": DATA_QUALITY_CONTRACT_VERSION},
+    )
+
+
+def _attach_quality(
+    payload: dict[str, Any],
+    snapshot: AutoPortfolioSnapshot | None,
+    *,
+    as_of: str,
+    source: str,
+) -> dict[str, Any]:
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        validate_data_quality_contract,
+    )
+
+    raw = payload.get("dataQuality")
+    payload["dataQuality"] = (
+        dict(validate_data_quality_contract(raw))
+        if raw is not None
+        else _contract_for_snapshot(snapshot, as_of=as_of, source=source)
+    )
+    return payload
+
+
 def build_decision_journal_payload(decision: PortfolioDecision) -> dict[str, Any]:
     """Payload canónico de journal para una decisión de entrada (trade o no-trade)."""
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        DataQualityContractError,
+        validate_data_quality_contract,
+    )
+
+    if decision.data_quality is None:
+        raise DataQualityContractError("decision_data_quality_missing")
+    quality = dict(validate_data_quality_contract(decision.data_quality))
     return {
         "event": EVENT_ENTRY_DECISION,
         "instrumentId": decision.instrument_id,
@@ -207,6 +263,7 @@ def build_decision_journal_payload(decision: PortfolioDecision) -> dict[str, Any
         "risk": decision.allocation,
         # V2.40.4 — por qué el plan fue declarado incoherente (vacío si no lo fue).
         "planViolations": list(decision.plan_violations),
+        "dataQuality": quality,
     }
 
 
@@ -380,8 +437,13 @@ def run_auto_cycle(
                     decision_id=f"EXC-{uuid4().hex[:12]}",
                     actor=actor,
                     instrument_id=candidate.instrument_id,
-                    payload=build_top_n_excluded_payload(
-                        candidate, ranked_by_instrument.get(candidate.instrument_id)
+                    payload=_attach_quality(
+                        build_top_n_excluded_payload(
+                            candidate, ranked_by_instrument.get(candidate.instrument_id)
+                        ),
+                        snapshot,
+                        as_of=as_of,
+                        source="auto_investment_top_n",
                     ),
                     at=as_of,
                 )
@@ -411,7 +473,12 @@ def run_auto_cycle(
                 decision_id=decision.decision_id,
                 actor=actor,
                 instrument_id=decision.instrument_id,
-                payload=build_decision_journal_payload(decision),
+                payload=_attach_quality(
+                    build_decision_journal_payload(decision),
+                    snapshot,
+                    as_of=as_of,
+                    source="auto_investment_decision",
+                ),
                 at=as_of,
             )
         )
@@ -435,12 +502,17 @@ def run_auto_cycle(
                     decision_id=f"SKIP-{uuid4().hex[:12]}",
                     actor=actor,
                     instrument_id=position.instrument_id,
-                    payload=build_position_skip_payload(
-                        PositionManagerSkip(
-                            instrument_id=position.instrument_id,
-                            reason=NO_MARK_DATA,
-                            detail="marks_map sin instrumento en el tick",
-                        )
+                    payload=_attach_quality(
+                        build_position_skip_payload(
+                            PositionManagerSkip(
+                                instrument_id=position.instrument_id,
+                                reason=NO_MARK_DATA,
+                                detail="marks_map sin instrumento en el tick",
+                            )
+                        ),
+                        snapshot,
+                        as_of=as_of,
+                        source="auto_investment_position_skip",
                     ),
                     at=as_of,
                 )
@@ -468,7 +540,12 @@ def run_auto_cycle(
                     decision_id=f"SKIP-{uuid4().hex[:12]}",
                     actor=actor,
                     instrument_id=position.instrument_id,
-                    payload=build_position_skip_payload(outcome),
+                    payload=_attach_quality(
+                        build_position_skip_payload(outcome),
+                        snapshot,
+                        as_of=as_of,
+                        source="auto_investment_position_skip",
+                    ),
                     at=as_of,
                 )
             )
@@ -483,7 +560,12 @@ def run_auto_cycle(
                 decision_id=outcome.position.decision_id or outcome.position.trade_plan_id,
                 actor=actor,
                 instrument_id=outcome.position.instrument_id,
-                payload=build_position_journal_payload(outcome),
+                payload=_attach_quality(
+                    build_position_journal_payload(outcome),
+                    snapshot,
+                    as_of=as_of,
+                    source="auto_investment_position",
+                ),
                 at=as_of,
             )
         )

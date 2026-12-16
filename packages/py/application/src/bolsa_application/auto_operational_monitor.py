@@ -491,6 +491,7 @@ def _cycle_decision(entries: Sequence[Any]) -> dict[str, Any] | None:
             "allocation": payload.get("risk"),
             "tradePlan": payload.get("tradePlan"),
             "reasonCodes": payload.get("reasonCodes"),
+            "dataQuality": payload.get("dataQuality"),
             "at": _iso(_parse_instant(_get(entry, "created_at", "createdAt"))),
             "measurement": MEASUREMENT_COMPLETE,
         }

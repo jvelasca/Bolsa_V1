@@ -19,11 +19,17 @@ import {
   CabinSectionLabel,
   cabinNumClass,
 } from "@/features/trading/operator-cabin-ui";
+import {
+  presentQualityField,
+  qualityContractSummary,
+} from "@/features/auto/data-quality-contract";
 
 type DecisionExplainPanelProps = {
   view: DecisionExplainViewV1 | null;
   loading?: boolean;
   className?: string;
+  /** A-02/A-09: contrato de calidad versionado (si falta, se declara ausente). */
+  dataQuality?: unknown;
 };
 
 function SectionLabel({ children }: { children: string }) {
@@ -104,6 +110,7 @@ export function DecisionExplainPanel({
   view,
   loading = false,
   className,
+  dataQuality,
 }: DecisionExplainPanelProps) {
   // Hook SIEMPRE antes de las salidas tempranas (loading / sin vista).
   const narrow = useNarrowCabin();
@@ -228,6 +235,35 @@ export function DecisionExplainPanel({
     (row): row is { label: string; value: string; testId: string } =>
       row != null,
   );
+
+  // A-02/A-09 — la calidad se pinta desde el contrato; ausencia/versión inválida
+  // se declaran como estado propio y jamás se rellenan con 0.
+  const resolvedQuality =
+    dataQuality !== undefined ? dataQuality : view.dataQuality;
+  const qualitySummary = qualityContractSummary(resolvedQuality);
+  const qualityFieldNames =
+    resolvedQuality &&
+    typeof resolvedQuality === "object" &&
+    "fields" in resolvedQuality &&
+    resolvedQuality.fields &&
+    typeof resolvedQuality.fields === "object"
+      ? Object.keys(resolvedQuality.fields as Record<string, unknown>)
+      : [];
+  const qualityRows = [
+    {
+      label: "Contrato de calidad",
+      value: qualitySummary.text ?? qualitySummary.label,
+      testId: "decision-explain-data-quality-summary",
+    },
+    ...qualityFieldNames.map((name) => {
+      const presented = presentQualityField(resolvedQuality, name);
+      return {
+        label: name,
+        value: presented.text ?? presented.label,
+        testId: `decision-explain-data-quality-${name}`,
+      };
+    }),
+  ];
 
   const authRows = [
     {
@@ -419,6 +455,20 @@ export function DecisionExplainPanel({
           <KeyValueRows rows={policyRows} narrow={narrow} />
         </section>
       ) : null}
+
+      <section data-testid="decision-explain-section-data-quality">
+        <SectionLabel>Calidad de datos</SectionLabel>
+        {qualitySummary.state === "missing_contract" ||
+        qualitySummary.state === "invalid_contract" ? (
+          <p
+            className={CABIN_TYPE.meta}
+            data-testid="decision-explain-data-quality-status"
+          >
+            {qualitySummary.label}
+          </p>
+        ) : null}
+        <KeyValueRows rows={qualityRows} narrow={narrow} />
+      </section>
 
       {traceRows.length > 0 ? (
         <section data-testid="decision-explain-section-traceability">

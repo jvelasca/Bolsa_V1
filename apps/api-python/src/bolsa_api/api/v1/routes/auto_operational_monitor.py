@@ -69,6 +69,8 @@ class AutoMonitorCycleDecisionDto(BaseModel):
     allocation: Any = None
     tradePlan: Any = None
     reasonCodes: list[str] | None = None
+    # A-02 — contrato de calidad versionado adjunto a la decisión (JSONB del journal).
+    dataQuality: Any = None
     at: str | None = None
     measurement: str = "UNKNOWN"
 

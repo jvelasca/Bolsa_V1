@@ -175,6 +175,83 @@ describe("DecisionExplainPanel V2.47 — móvil", () => {
     }
   });
 
+  it("A-02/A-09: pinta el contrato de calidad y no convierte ausencias en cero", () => {
+    const view = buildDecisionExplainView({
+      study: triggeredStudy(),
+      gateStatus: "open",
+      source: "daily_scan",
+    });
+    const quality = {
+      contractVersion: "data-quality-contract-v1",
+      policyVersion: "data-quality-policy-v1",
+      asOf: "2026-12-16T10:00:00+00:00",
+      provenance: { source: "unit", version: "v1" },
+      policy: { policyVersion: "data-quality-policy-v1", thresholds: {} },
+      fields: {
+        score: {
+          field: "score",
+          value: 0,
+          valueState: "available",
+          freshness: "fresh",
+          severity: "ok",
+          blocking: { blocksNewEntry: false, blocksProtectiveExit: false },
+          allowsProtectiveExit: true,
+          provenance: { source: "unit", version: "v1", observedAt: null },
+          reason: null,
+        },
+        adv: {
+          field: "adv",
+          value: null,
+          valueState: "null",
+          freshness: "unknown",
+          severity: "warning",
+          blocking: { blocksNewEntry: true, blocksProtectiveExit: false },
+          allowsProtectiveExit: true,
+          provenance: { source: "unit", version: "v1", observedAt: null },
+          reason: "missing_observation",
+        },
+      },
+      summary: {
+        fieldCount: 2,
+        valueStates: {},
+        freshnessStates: {},
+        severity: "warning",
+        blocksNewEntry: true,
+        blocksProtectiveExit: false,
+        allowsProtectiveExit: true,
+      },
+      contractHash: "sha256:unit",
+    };
+    render(<DecisionExplainPanel view={view} dataQuality={quality} />);
+    expect(
+      screen.getByTestId("decision-explain-section-data-quality"),
+    ).toBeTruthy();
+    expect(
+      screen.getByTestId("decision-explain-data-quality-score").parentElement!
+        .textContent,
+    ).toContain("0");
+    const advRow = screen.getByTestId("decision-explain-data-quality-adv")
+      .parentElement!.textContent!;
+    expect(advRow).toContain("Nulo (sin valor)");
+    expect(advRow).not.toContain("0");
+  });
+
+  it("A-02/A-09: sin contrato declara ausencia y no muestra 0", () => {
+    const view = buildDecisionExplainView({
+      study: triggeredStudy(),
+      gateStatus: "open",
+      source: "daily_scan",
+    });
+    render(<DecisionExplainPanel view={view} />);
+    expect(
+      screen.getByTestId("decision-explain-data-quality-status").textContent,
+    ).toBe("Sin contrato de calidad");
+    const summary = screen.getByTestId(
+      "decision-explain-data-quality-summary",
+    ).textContent!;
+    expect(summary).not.toContain("0");
+  });
+
   it("en escritorio conserva fila a dos extremos y ancho declarado", () => {
     stubWideViewport();
     const view = buildDecisionExplainView({

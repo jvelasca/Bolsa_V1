@@ -861,6 +861,9 @@ def build_active_strategy_hold_journal_entry(
         payload["gatedState"] = hold.gated_state.to_dict()
     if str(hold.detail or "").strip():
         payload["holdDetail"] = str(hold.detail)
+    payload["dataQuality"] = _quality_contract_missing(
+        as_of=as_of, source="auto_active_strategy_hold"
+    )
 
     return DecisionJournalEntryRecord(
         id=f"JNL-{uuid4().hex[:12]}",
@@ -2786,6 +2789,7 @@ def build_position_management_journal_entry(
     as_of: str,
     detail: Mapping[str, Any] | None = None,
     strategy_version: str | None = None,
+    data_quality: Mapping[str, Any] | None = None,
 ) -> DecisionJournalEntryRecord:
     """AUTO-2 — journal de la gestión de posición (ratchet, transiciones, degradación).
 
@@ -2808,6 +2812,15 @@ def build_position_management_journal_entry(
         payload["strategyVersion"] = str(strategy_version)
     if detail:
         payload.update(dict(detail))
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        validate_data_quality_contract,
+    )
+
+    payload["dataQuality"] = (
+        dict(validate_data_quality_contract(data_quality))
+        if data_quality is not None
+        else _quality_contract_missing(as_of=as_of, source="auto_position_management")
+    )
     return DecisionJournalEntryRecord(
         id=f"JNL-{uuid4().hex[:12]}",
         decision_id=f"POS-{uuid4().hex[:12]}",
@@ -3243,6 +3256,96 @@ def _opportunity_row(
     )
 
 
+def _quality_contract_missing(*, as_of: Any, source: str) -> dict[str, Any]:
+    """Contrato fail-closed cuando una decisión no trae ``dataQuality``."""
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        DATA_QUALITY_CONTRACT_VERSION,
+        build_data_quality_contract,
+    )
+
+    return build_data_quality_contract(
+        {
+            "marketData": {
+                "value": None,
+                "valueState": "unknown",
+                "freshness": "unknown",
+                "source": source,
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+                "reason": "decision_quality_missing",
+            }
+        },
+        as_of=as_of or None,
+        provenance={"source": source, "version": DATA_QUALITY_CONTRACT_VERSION},
+    )
+
+
+def _quality_contract_from_decision(
+    decision: Any, *, as_of: Any, source: str = "auto_v2_entry"
+) -> dict[str, Any]:
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        validate_data_quality_contract,
+    )
+
+    raw = getattr(decision, "data_quality", None)
+    if raw is None:
+        return _quality_contract_missing(as_of=as_of, source=source)
+    return dict(validate_data_quality_contract(raw))
+
+
+def _quality_contract_for_signal(
+    signal: V2Signal, *, as_of: Any, source: str = "auto_v2_entry_signal"
+) -> dict[str, Any]:
+    """Contrato de calidad de una señal rechazada/HOLD (valores reales, sin relleno)."""
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        DATA_QUALITY_CONTRACT_VERSION,
+        build_data_quality_contract,
+    )
+
+    price_raw = getattr(signal, "price", None)
+    price_state = None
+    price_value: Any = None
+    if price_raw is not None:
+        try:
+            candidate = float(price_raw)
+        except (TypeError, ValueError):
+            candidate = None
+        if candidate is None or not math.isfinite(candidate) or candidate <= 0:
+            price_state = "unavailable"
+        else:
+            price_value = candidate
+    fields: dict[str, Any] = {
+        "price": {
+            "value": price_value,
+            "valueState": price_state,
+            "observedAt": getattr(signal, "bar_timestamp", None),
+            "dimension": "market_data",
+            "source": source,
+            "version": DATA_QUALITY_CONTRACT_VERSION,
+        }
+    }
+    liquidity = getattr(signal, "liquidity_notional", None)
+    if liquidity is not None:
+        try:
+            liq_value = float(liquidity)
+            if not math.isfinite(liq_value):
+                liq_value = None
+        except (TypeError, ValueError):
+            liq_value = None
+        fields["liquidity"] = {
+            "value": liq_value,
+            "valueState": None if liq_value is not None else "unavailable",
+            "observedAt": getattr(signal, "bar_timestamp", None),
+            "dimension": "volume",
+            "source": source,
+            "version": DATA_QUALITY_CONTRACT_VERSION,
+        }
+    return build_data_quality_contract(
+        fields,
+        as_of=as_of or None,
+        provenance={"source": source, "version": DATA_QUALITY_CONTRACT_VERSION},
+    )
+
+
 def _rejected_signal_entry(
     signal: V2Signal,
     reason: str,
@@ -3278,6 +3381,7 @@ def _rejected_signal_entry(
         "barTimestamp": signal.bar_timestamp,
         "validUntil": signal.valid_until,
         "indicator": "strategy",
+        "dataQuality": _quality_contract_for_signal(signal, as_of=as_of),
     }
     # V2.45/AUTO-5 — identidad de estrategia ADITIVA en el ``payload`` JSONB (sin migración:
     # el journal durable no tiene columna de estrategia y no la gana aquí). Sin versión la
@@ -3587,6 +3691,10 @@ def _journal_entry(
         payload["marketRegime"] = decision.market_regime
         payload["riskRegime"] = decision.risk_regime
         payload["operationalState"] = decision.operational_state
+    # A-02 — TODA decisión lleva contrato de calidad versionado (JSONB, sin migración).
+    payload["dataQuality"] = _quality_contract_from_decision(
+        decision, as_of=as_of, source="auto_v2_entry"
+    )
 
     return DecisionJournalEntryRecord(
         id=f"JNL-{uuid4().hex[:12]}",

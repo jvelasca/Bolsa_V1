@@ -16,15 +16,85 @@ afterEach(cleanup);
 
 function renderView(
   explanation: ReturnType<typeof buildAutoNoTradeExplanation>,
+  dataQuality?: unknown,
 ) {
   return render(
     <MemoryRouter>
-      <AutoNoTradeExplanationView explanation={explanation} />
+      <AutoNoTradeExplanationView
+        explanation={explanation}
+        dataQuality={dataQuality}
+      />
     </MemoryRouter>,
   );
 }
 
 describe("AutoNoTradeExplanationView", () => {
+  it("A-02/A-09: calidad presente, 0 real y ausencia distinta", () => {
+    const quality = {
+      contractVersion: "data-quality-contract-v1",
+      policyVersion: "data-quality-policy-v1",
+      asOf: null,
+      provenance: { source: "unit", version: "v1" },
+      policy: { policyVersion: "data-quality-policy-v1", thresholds: {} },
+      fields: {
+        skipped: {
+          field: "skipped",
+          value: 0,
+          valueState: "available",
+          freshness: "fresh",
+          severity: "ok",
+          blocking: { blocksNewEntry: false, blocksProtectiveExit: false },
+          allowsProtectiveExit: true,
+          provenance: { source: "unit", version: "v1", observedAt: null },
+          reason: null,
+        },
+        discovery: {
+          field: "discovery",
+          value: null,
+          valueState: "unknown",
+          freshness: "not_measured",
+          severity: "warning",
+          blocking: { blocksNewEntry: true, blocksProtectiveExit: false },
+          allowsProtectiveExit: true,
+          provenance: { source: "unit", version: "v1", observedAt: null },
+          reason: "not_loaded",
+        },
+      },
+      summary: {
+        fieldCount: 2,
+        valueStates: {},
+        freshnessStates: {},
+        severity: "warning",
+        blocksNewEntry: true,
+        blocksProtectiveExit: false,
+        allowsProtectiveExit: true,
+      },
+      contractHash: "sha256:unit",
+    };
+    renderView(
+      buildAutoNoTradeExplanation({ day: null, discovery: null, engine: null }),
+      quality,
+    );
+    const zero = screen.getByTestId(
+      "auto-no-trade-data-quality-field-skipped",
+    ).textContent!;
+    expect(zero).toContain("0");
+    const unknown = screen.getByTestId(
+      "auto-no-trade-data-quality-field-discovery",
+    );
+    expect(unknown.textContent).toContain("Desconocido");
+    expect(unknown.textContent).not.toContain("0");
+  });
+
+  it("A-02/A-09: sin contrato de calidad no se rellena con 0", () => {
+    renderView(
+      buildAutoNoTradeExplanation({ day: null, discovery: null, engine: null }),
+    );
+    const block = screen.getByTestId("auto-no-trade-data-quality");
+    expect(block.dataset.qualityState).toBe("missing_contract");
+    expect(block.textContent).toContain("Sin contrato de calidad");
+  });
+
   it("sin datos pinta las seis causas y ninguna se afirma", () => {
     renderView(
       buildAutoNoTradeExplanation({ day: null, discovery: null, engine: null }),

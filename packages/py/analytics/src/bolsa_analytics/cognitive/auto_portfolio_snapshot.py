@@ -34,7 +34,7 @@ exposición (se devuelven vacíos, no ceros engañosos).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Mapping
 
 from bolsa_analytics.cognitive.measurement import (
     MEASUREMENT_COMPLETE,
@@ -243,6 +243,8 @@ class AutoPortfolioSnapshot:
     last_reconciliation: str = RECON_UNKNOWN
     data_freshness: str = DATA_UNKNOWN
     as_of: str = ""
+    # A-02/A-09: contrato de calidad versionado adjunto a la foto (sin migración).
+    data_quality: Mapping[str, Any] | None = None
 
     @property
     def risk_remaining(self) -> float | None:
@@ -349,6 +351,7 @@ class AutoPortfolioSnapshot:
             "marketRegime": self.market_regime,
             "lastReconciliation": self.last_reconciliation,
             "dataFreshness": self.data_freshness,
+            "dataQuality": dict(self.data_quality) if self.data_quality is not None else None,
             "asOf": self.as_of,
         }
 
@@ -409,6 +412,8 @@ def build_auto_portfolio_snapshot(
     last_reconciliation: Any = RECON_UNKNOWN,
     data_freshness: Any = DATA_UNKNOWN,
     as_of: str = "",
+    data_quality: Mapping[str, Any] | None = None,
+    quality_policy: Any | None = None,
 ) -> AutoPortfolioSnapshot:
     """Construye la foto canónica, normalizando inputs y derivando la exposición.
 
@@ -462,6 +467,60 @@ def build_auto_portfolio_snapshot(
         orders_tuple, equity=_finite(equity)
     ).measurement
 
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        DATA_QUALITY_CONTRACT_VERSION,
+        build_data_quality_contract,
+        freshness_label_to_state,
+        validate_data_quality_contract,
+    )
+
+    if data_quality is not None:
+        quality_contract = validate_data_quality_contract(data_quality)
+    else:
+        freshness_state = freshness_label_to_state(data_freshness)
+        quality_fields: dict[str, Any] = {
+            "marketData": {
+                "value": None,
+                "valueState": (
+                    "available"
+                    if freshness_state == "fresh"
+                    else (
+                        "unknown"
+                        if freshness_state == "unknown"
+                        else (
+                            "not_evaluated"
+                            if freshness_state == "not_measured"
+                            else "available"
+                        )
+                    )
+                ),
+                "freshness": freshness_state,
+            }
+        }
+        # La etiqueta de frescura es un valor declarado cuando es fresh/stale; en
+        # unknown/not_measured el valor queda ausente (nunca 0).
+        if freshness_state in ("fresh", "stale"):
+            quality_fields["marketData"]["value"] = str(data_freshness)
+        for field_name, raw_value in (
+            ("equity", _finite(equity)),
+            ("cash", _finite(cash)),
+            ("riskUsed", used),
+            ("drawdownPct", _finite(drawdown_pct)),
+        ):
+            quality_fields[field_name] = {
+                "value": raw_value,
+                "freshness": freshness_state,
+            }
+        quality_contract = build_data_quality_contract(
+            quality_fields,
+            as_of=as_of or None,
+            policy=quality_policy,
+            provenance={
+                "source": "auto_portfolio_snapshot",
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+            },
+        )
+
     return AutoPortfolioSnapshot(
         account_id=str(account_id).strip(),
         capital=_finite(capital),
@@ -485,4 +544,5 @@ def build_auto_portfolio_snapshot(
         last_reconciliation=str(last_reconciliation or RECON_UNKNOWN),
         data_freshness=str(data_freshness or DATA_UNKNOWN),
         as_of=as_of,
+        data_quality=quality_contract,
     )

@@ -285,12 +285,14 @@ class OhlcvMarketDataPort:
         country: str = "ES",
         now: datetime | None = None,
         source: str = "ohlcv",
+        calendar_manifest: object | None = None,
     ) -> None:
         self._ohlcv = ohlcv
         self._exchange = exchange
         self._country = country
         self._now = now
         self._source = source
+        self._calendar_manifest = calendar_manifest
 
     async def snapshot(self, instrument_id: str) -> MarketSnapshot:
         close: float | None = None
@@ -320,12 +322,16 @@ class OhlcvMarketDataPort:
             exchange=self._exchange,
             country=self._country,
             as_of=self._now,
+            manifest=self._calendar_manifest,  # type: ignore[arg-type]
         )
         permission = classify_market_data(
             last_price=close, bar_date=bar_date, expected=expected
         )
         session = resolve_session_state(
-            exchange=self._exchange, country=self._country, as_of=self._now
+            exchange=self._exchange,
+            country=self._country,
+            as_of=self._now,
+            manifest=self._calendar_manifest,  # type: ignore[arg-type]
         )
         as_of = None
         if self._now is not None:
@@ -352,6 +358,7 @@ class OperationalContextBuilder:
         country: str = "ES",
         now: datetime | None = None,
         execution_truth: ExecutionTruthPort | None = None,
+        calendar_manifest: object | None = None,
     ) -> None:
         self._market = market
         self._portfolio_recon = portfolio_recon
@@ -359,6 +366,7 @@ class OperationalContextBuilder:
         self._country = country
         self._now = now
         self._execution_truth = execution_truth
+        self._calendar_manifest = calendar_manifest
 
     async def build(
         self,
@@ -370,7 +378,10 @@ class OperationalContextBuilder:
         trail_stop: float | None = None,
     ) -> OperationalContext:
         session = resolve_session_state(
-            exchange=self._exchange, country=self._country, as_of=self._now
+            exchange=self._exchange,
+            country=self._country,
+            as_of=self._now,
+            manifest=self._calendar_manifest,  # type: ignore[arg-type]
         )
         recon_status: PortfolioReconStatus = "clean"
         drift = False

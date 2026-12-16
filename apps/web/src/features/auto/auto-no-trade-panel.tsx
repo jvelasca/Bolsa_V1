@@ -27,6 +27,10 @@ import {
   type AutoNoTradeStatus,
 } from "@/features/auto/auto-no-trade-labels";
 import {
+  presentQualityField,
+  qualityContractSummary,
+} from "@/features/auto/data-quality-contract";
+import {
   buildAutoNoTradeExplanation,
   type AutoNoTradeAutoDeskFacts,
   type AutoNoTradeCycleFacts,
@@ -132,13 +136,60 @@ function LayerSection({ layer }: { layer: AutoNoTradeLayerV1 }) {
   );
 }
 
+function QualitySummaryBlock({ dataQuality }: { dataQuality: unknown }) {
+  const summary = qualityContractSummary(dataQuality);
+  const fieldNames =
+    dataQuality &&
+    typeof dataQuality === "object" &&
+    "fields" in dataQuality &&
+    dataQuality.fields &&
+    typeof dataQuality.fields === "object"
+      ? Object.keys(dataQuality.fields as Record<string, unknown>)
+      : [];
+  return (
+    <div
+      className="space-y-1 rounded-md border border-border/60 px-3 py-2"
+      data-testid="auto-no-trade-data-quality"
+      data-quality-state={summary.state}
+    >
+      <p className={cn("font-medium", AUTO_USER_TEXT)}>Calidad de datos</p>
+      <p
+        className="text-xs text-muted-foreground"
+        data-testid="auto-no-trade-data-quality-summary"
+      >
+        {summary.text ?? summary.label}
+      </p>
+      {fieldNames.length > 0 ? (
+        <ul className="space-y-0.5">
+          {fieldNames.map((name) => {
+            const presented = presentQualityField(dataQuality, name);
+            return (
+              <li
+                key={name}
+                className="text-xs text-muted-foreground"
+                data-testid={`auto-no-trade-data-quality-field-${name}`}
+                data-quality-state={presented.state}
+              >
+                {name}: {presented.text ?? presented.label}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 export function AutoNoTradeExplanationView({
   explanation,
   signalSlot,
+  dataQuality,
 }: {
   explanation: AutoNoTradeExplanationV1;
   /** B-5 / O-6 — declaraciones de HOLD con su procedencia (primera capa de la explicación). */
   signalSlot?: ReactNode;
+  /** A-02/A-09 — contrato de calidad de la decisión explicada (si falta, se declara). */
+  dataQuality?: unknown;
 }) {
   return (
     <section
@@ -165,6 +216,7 @@ export function AutoNoTradeExplanationView({
         </p>
       </div>
       {signalSlot}
+      <QualitySummaryBlock dataQuality={dataQuality} />
       {explanation.layers.map((layer) => (
         <LayerSection key={layer.id} layer={layer} />
       ))}

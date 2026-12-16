@@ -91,6 +91,8 @@ class RiskDecision:
     engine_version: str = RISK_ENGINE_VERSION
     """Resultado del Cognitive Guard anidado (None si veto previo al Gate)."""
     guard: CognitiveGuardResult | None = None
+    """A-02/A-09: contrato de calidad versionado adjunto a la decisión (si medido)."""
+    data_quality: dict[str, Any] | None = None
 
     @property
     def allowed(self) -> bool:
@@ -103,6 +105,9 @@ class RiskDecision:
             "reasons": list(self.reasons),
             "engineVersion": self.engine_version,
             "cognitiveGate": None if self.guard is None else self.guard.to_dict(),
+            "dataQuality": (
+                dict(self.data_quality) if self.data_quality is not None else None
+            ),
         }
 
 
