@@ -263,10 +263,10 @@ def audit_auto_identity(snapshot: Mapping[str, Any] | None) -> dict[str, Any]:
 
     # Referencias cruzadas entre capas: mismo instrumentId en ambos extremos.
     target_index: dict[str, dict[str, list[str]]] = {}
-    for layer, rows in layer_rows.items():
+    for layer, rows_for_layer in layer_rows.items():
         id_fields = _ROW_ID_FIELDS.get(layer, ("id",))
         index_by_key: dict[str, list[str]] = {}
-        for row in rows:
+        for row in rows_for_layer:
             row_key = _field(row, *id_fields)
             if row_key is None or not str(row_key).strip():
                 continue
@@ -283,14 +283,14 @@ def audit_auto_identity(snapshot: Mapping[str, Any] | None) -> dict[str, Any]:
                 continue
             ref_key = str(ref_value).strip()
             src_inst = str(row["__instrumentId__"])
-            matches = target.get(ref_key)
-            if matches is None:
+            target_matches = target.get(ref_key)
+            if target_matches is None:
                 _issue(
                     cross_issues,
                     f"identity_reference_missing:{layer}.{ref_field}:{ref_key}",
                 )
                 continue
-            for target_inst in matches:
+            for target_inst in target_matches:
                 if target_inst != src_inst:
                     _issue(
                         cross_issues,

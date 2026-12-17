@@ -112,7 +112,7 @@ class MarketCalendarManifest:
             day = _parse_day(str(raw), "holiday")
             if day < start or day > end:
                 raise CalendarError(f"calendar_manifest_holiday_out_of_coverage:{raw}")
-        seen: set[str] = set()
+        seen: set[date] = set()
         for item in self.partial_closes:
             day = _parse_day(item.day, "partial_close")
             if day in seen:

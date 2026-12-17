@@ -52,7 +52,7 @@ class InstrumentDailyOpinionDto(BaseModel):
     #: falta o está manipulado se publica el contrato de ausencia fail-closed.
     data_quality: DataQualityContractDto = Field(
         alias="dataQuality",
-        default=None,  # type: ignore[assignment]
+        default=None,
         validate_default=True,
     )
     idempotency_key: str = Field(alias="idempotencyKey")

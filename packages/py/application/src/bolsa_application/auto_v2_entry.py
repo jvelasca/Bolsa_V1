@@ -3315,6 +3315,7 @@ def _quality_contract_for_signal(
     }
     liquidity = getattr(signal, "liquidity_notional", None)
     if liquidity is not None:
+        liq_value: float | None
         try:
             liq_value = float(liquidity)
             if not math.isfinite(liq_value):

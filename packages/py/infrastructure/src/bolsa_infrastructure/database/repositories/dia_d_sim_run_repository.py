@@ -42,9 +42,13 @@ def _progress_regresses(existing: dict[str, Any], incoming: dict[str, Any]) -> b
     for key in _PROGRESS_ORDER_KEYS:
         if key not in existing or key not in incoming:
             continue
+        old_raw = existing.get(key)
+        new_raw = incoming.get(key)
+        if old_raw is None or new_raw is None:
+            continue
         try:
-            old = int(existing.get(key))
-            new = int(incoming.get(key))
+            old = int(old_raw)
+            new = int(new_raw)
         except (TypeError, ValueError):
             continue
         if new < old:
