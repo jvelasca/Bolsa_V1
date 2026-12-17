@@ -31,14 +31,17 @@ from _dia_d_sim_audit_common import (  # noqa: E402
     collect_code_metadata,
     load_json_file,
     run_async,
-    with_readonly_session,
 )
+
 from bolsa_application.dia_d_sim_audit import (  # noqa: E402
     aggregate_status,
     build_audit_report,
     exit_code_for,
     make_check,
     serialize_audit_report,
+)
+from bolsa_infrastructure.database.audit_pg import (  # noqa: E402
+    with_audit_readonly_session as with_readonly_session,
 )
 
 AUTO_AUDIT_SCHEMA_VERSION = "auto-audit-v1"

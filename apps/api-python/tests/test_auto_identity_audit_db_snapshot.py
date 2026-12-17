@@ -5,15 +5,19 @@ Verifica el mapeo semántico de la carga BD:
 * ``fills`` se cargan desde ``sim_fill_finance_context``;
 * ``reservations`` expone ``exitOrderId`` real (no un ``pendingOrderId`` inventado);
 * ``bindings`` se declara ``unavailable`` y la auditoría falla cerrada.
+* La configuración de conexión de auditoría es explícita y fail-closed.
 """
 
 from __future__ import annotations
 
 import asyncio
 import importlib
+import json
 import sys
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 _SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 if str(_SCRIPTS) not in sys.path:
@@ -98,23 +102,118 @@ def test_db_snapshot_maps_trial_hypothesis_fills_and_unavailable_bindings(
     assert result["layerCounts"]["fills"] == 1
 
 
+def test_resolve_audit_database_url_requires_explicit_isolated_environment() -> None:
+    from bolsa_infrastructure.database.audit_pg import (
+        AuditDatabaseError,
+        resolve_audit_database_url,
+    )
+
+    with pytest.raises(AuditDatabaseError, match="audit_pg_database_url_missing"):
+        resolve_audit_database_url({})
+    with pytest.raises(AuditDatabaseError, match="audit_pg_database_url_missing"):
+        resolve_audit_database_url(
+            {
+                "AUTO_AUDIT_PG_DATABASE_URL": "   ",
+                "AUDIT_PG_DATABASE_URL": "postgresql://u:p@h:5432/bolsa_v1_audit_a01",
+                "DATABASE_URL": "postgresql://u:p@h:5432/bolsa_v1_audit_a01",
+            }
+        )
+    with pytest.raises(AuditDatabaseError, match="audit_pg_not_isolated_database:bolsa_v1"):
+        resolve_audit_database_url(
+            {"AUTO_AUDIT_PG_DATABASE_URL": "postgresql://u:p@h:5432/bolsa_v1"}
+        )
+    with pytest.raises(AuditDatabaseError, match="audit_pg_database_not_allowed:otra_base"):
+        resolve_audit_database_url(
+            {"AUTO_AUDIT_PG_DATABASE_URL": "postgresql://u:p@h:5432/otra_base"}
+        )
+    with pytest.raises(AuditDatabaseError, match="audit_pg_url_invalid"):
+        resolve_audit_database_url({"AUTO_AUDIT_PG_DATABASE_URL": "sqlite:///tmp/x.db"})
+    resolved = resolve_audit_database_url(
+        {
+            "AUTO_AUDIT_PG_DATABASE_URL": "postgresql://u:p@h:5432/bolsa_v1_audit_a01",
+            "DATABASE_URL": "postgresql://u:p@h:5432/bolsa_v1",
+        }
+    )
+    assert resolved == "postgresql+psycopg://u:p@h:5432/bolsa_v1_audit_a01"
+
+
+@pytest.mark.parametrize(
+    ("audit_url", "expected_issue"),
+    [
+        (None, "audit_pg_database_url_missing"),
+        ("postgresql://u:p@localhost:5432/bolsa_v1", "audit_pg_not_isolated_database:bolsa_v1"),
+        ("postgresql://u:p@localhost:5432/otra_base", "audit_pg_database_not_allowed:otra_base"),
+    ],
+)
+def test_db_cli_rejects_invalid_audit_config_before_connecting(
+    audit_url: str | None,
+    expected_issue: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    script = importlib.import_module("auto_identity_audit")
+    from bolsa_infrastructure.database import audit_pg
+
+    if audit_url is None:
+        monkeypatch.delenv("AUTO_AUDIT_PG_DATABASE_URL", raising=False)
+    else:
+        monkeypatch.setenv("AUTO_AUDIT_PG_DATABASE_URL", audit_url)
+    monkeypatch.delenv("AUDIT_PG_DATABASE_URL", raising=False)
+    # Aunque DATABASE_URL/.env apunten a la base operativa, nunca se usan.
+    monkeypatch.setenv("DATABASE_URL", "postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1")
+    monkeypatch.setattr(audit_pg, "create_async_engine", _must_not_create_engine)
+
+    code = script.main(["--db"])
+    captured = capsys.readouterr()
+    assert code == 2
+    report = json.loads(captured.out)["report"]
+    assert report["overall"] == "FAIL"
+    issues = " ".join(str(item) for item in report.get("issues", []))
+    assert expected_issue in issues
+
+
+def _must_not_create_engine(*_args: Any, **_kwargs: Any) -> Any:
+    raise AssertionError("la auditoría no debe crear engine con URL ausente/no permitida")
+
+
 def test_audit_pg_isolation_helper_rejects_application_and_missing_db(
-    monkeypatch: Any,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from tests import _audit_pg_isolation as isolation
 
+    monkeypatch.delenv("AUTO_AUDIT_PG_DATABASE_URL", raising=False)
+    monkeypatch.delenv("AUDIT_PG_DATABASE_URL", raising=False)
+    monkeypatch.delenv("AUTO_AUDIT_PG_REQUIRED", raising=False)
     assert isolation.declared_audit_pg_url() is None
+
+    # La variable legacy aislada por sí sola no habilita la suite (NOT_RUN).
+    monkeypatch.setenv(
+        "AUDIT_PG_DATABASE_URL",
+        "postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01",
+    )
+    with pytest.raises(pytest.skip.Exception, match="NOT_RUN"):
+        isolation.isolated_audit_pg_url()
+    monkeypatch.delenv("AUDIT_PG_DATABASE_URL", raising=False)
+
+    # Ausencia con REQUIRED=1 es fallo duro explícito.
+    monkeypatch.setenv("AUTO_AUDIT_PG_REQUIRED", "1")
+    with pytest.raises(AssertionError, match="audit_pg_database_url_missing"):
+        isolation.isolated_audit_pg_url()
+    monkeypatch.delenv("AUTO_AUDIT_PG_REQUIRED", raising=False)
 
     monkeypatch.setenv(
         "AUTO_AUDIT_PG_DATABASE_URL",
         "postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1",
     )
-    try:
+    with pytest.raises(AssertionError, match="audit_pg_not_isolated_database:bolsa_v1"):
         isolation.isolated_audit_pg_url()
-    except AssertionError as exc:
-        assert "audit_pg_not_isolated_database:bolsa_v1" in str(exc)
-    else:  # pragma: no cover - debe fallar cerrado
-        raise AssertionError("bolsa_v1 debió ser rechazada")
+
+    monkeypatch.setenv(
+        "AUTO_AUDIT_PG_DATABASE_URL",
+        "postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_otra",
+    )
+    with pytest.raises(AssertionError, match="audit_pg_database_not_allowed:bolsa_v1_otra"):
+        isolation.isolated_audit_pg_url()
 
     monkeypatch.setenv(
         "AUTO_AUDIT_PG_DATABASE_URL",

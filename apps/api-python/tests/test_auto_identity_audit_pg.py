@@ -11,9 +11,9 @@ con limpieza estricta):
   positivo trials→proposals), carga ``fills`` desde ``sim_fill_finance_context``
   y declara ``bindings`` como capa no medida (FAIL explícito).
 
-GOBIERNO DE HONESTIDAD: exige una base dedicada declarada en
-``AUTO_AUDIT_PG_DATABASE_URL``/``AUDIT_PG_DATABASE_URL``; nunca usa ``.env`` ni
-``bolsa_v1``. Sin variable queda ``NOT_RUN`` (skip); con
+GOBIERNO DE HONESTIDAD: exige una base dedicada declarada explícitamente en
+``AUTO_AUDIT_PG_DATABASE_URL`` (familia ``bolsa_v1_audit*``); nunca usa ``.env``,
+``DATABASE_URL`` ni ``bolsa_v1``. Sin variable queda ``NOT_RUN`` (skip); con
 ``AUTO_AUDIT_PG_REQUIRED=1`` el skip es FALLO DURO. Nunca abre el bridge LIVE.
 """
 
@@ -22,7 +22,6 @@ from __future__ import annotations
 import asyncio
 import importlib
 import json
-import os
 import sys
 import uuid
 from datetime import UTC, date, datetime
@@ -269,15 +268,34 @@ async def test_pg_same_ticker_canonical_orphan_and_casing_audit(
 
 
 @pytest.mark.asyncio
+async def test_audit_pg_readonly_session_verifies_destination_and_readonly() -> None:
+    """La sesión de auditoría verifica destino efectivo y ``transaction_read_only``."""
+    from sqlalchemy import text
+    from sqlalchemy.engine import make_url
+
+    from bolsa_infrastructure.database.audit_pg import with_audit_readonly_session
+
+    expected = (make_url(isolated_audit_pg_url()).database or "").strip()
+
+    async def _probe(session: AsyncSession) -> dict[str, str]:
+        actual = (await session.execute(text("SELECT current_database()"))).scalar_one()
+        readonly = (await session.execute(text("SHOW transaction_read_only"))).scalar_one()
+        return {"database": str(actual).strip(), "readonly": str(readonly).strip().lower()}
+
+    observed = await with_audit_readonly_session(_probe)
+    assert observed == {"database": expected, "readonly": "on"}
+
+
+@pytest.mark.asyncio
 async def test_pg_db_audit_maps_trial_hypothesis_real_fills_and_readonly_cli(
     audit_identity_pg_factory: async_sessionmaker[AsyncSession],
     capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Trials con ``hypothesis_id`` real, fills desde BD y CLI ``--db`` read-only."""
     from decimal import Decimal
 
     from bolsa_application.auto_identity_audit import audit_auto_identity
-    from bolsa_infrastructure.config import get_settings
     from bolsa_infrastructure.database.models.tables import (
         HypothesisRow,
         InstrumentRow,
@@ -294,9 +312,12 @@ async def test_pg_db_audit_maps_trial_hypothesis_real_fills_and_readonly_cli(
     now = datetime.now(UTC)
     bar_ts = datetime(2026, 1, 2, 17, 30, tzinfo=UTC)
     script_module = importlib.import_module("auto_identity_audit")
-    isolated_url = isolated_audit_pg_url()
-    old_database_url = os.environ.get("DATABASE_URL")
-    get_settings.cache_clear()
+    isolated_audit_pg_url()
+    # Prueba adversarial de aislamiento: DATABASE_URL apunta a la base operativa
+    # y la auditoría debe ignorarla por completo y usar solo AUTO_AUDIT_PG_DATABASE_URL.
+    monkeypatch.setenv(
+        "DATABASE_URL", "postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1"
+    )
 
     async with audit_identity_pg_factory() as session:
         session.add(
@@ -391,23 +412,17 @@ async def test_pg_db_audit_maps_trial_hypothesis_real_fills_and_readonly_cli(
         assert "identity_layer_unavailable:bindings" in joined
         assert result["layerCounts"]["fills"] >= 1
 
-        # Ejecución real de la CLI --db en transacción read-only contra la BD aislada.
-        os.environ["DATABASE_URL"] = isolated_url
-        get_settings.cache_clear()
-        code = script_module.main(["--db"])
+        # Implementación async invocada con await (sin anidar event loops) en read-only.
+        code = await script_module.run_audit(script_module._parse_args(["--db"]))
         captured = capsys.readouterr()
         assert code == 2  # bindings no medido ⇒ FAIL cerrado explícito
         report = json.loads(captured.out)["report"]
         assert report["overall"] == "FAIL"
+        assert report["inputs"]["mode"] == "db_readonly"
         report_issues = " ".join(str(item) for item in report.get("issues", []))
         assert "identity_layer_unavailable:bindings" in report_issues
         assert "identity_reference_missing:trials.proposalId" not in report_issues
     finally:
-        if old_database_url is None:
-            os.environ.pop("DATABASE_URL", None)
-        else:
-            os.environ["DATABASE_URL"] = old_database_url
-        get_settings.cache_clear()
         async with audit_identity_pg_factory() as session:
             await session.execute(
                 delete(SimFillFinanceContextRow).where(

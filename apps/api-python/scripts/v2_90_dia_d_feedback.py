@@ -438,7 +438,7 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
             errors=errors,
             gate=gate,
             meta={
-                "bump": "2.11.247-beta",
+                "bump": "2.11.248-beta",
                 "phase": "V2.90 DIA-D AUTO FEEDBACK",
                 "nature": "INVESTIGACION",
                 "account": str(args.account_id),

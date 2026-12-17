@@ -88,6 +88,12 @@ def _fixture_snapshot(args: argparse.Namespace) -> tuple[dict[str, Any], dict[st
 
 
 async def _load_db_snapshot() -> dict[str, Any]:
+    from sqlalchemy import select
+
+    from bolsa_application.auto_identity_audit import (
+        AUTO_IDENTITY_LAYERS,
+        IDENTITY_LAYER_STATUSES,
+    )
     from bolsa_infrastructure.database.models.tables import (
         AutoExitOrderRow,
         DecisionJournalEntryRow,
@@ -104,11 +110,6 @@ async def _load_db_snapshot() -> dict[str, Any]:
         StrategyVersionRow,
         TransactionRow,
     )
-    from bolsa_application.auto_identity_audit import (
-        AUTO_IDENTITY_LAYERS,
-        IDENTITY_LAYER_STATUSES,
-    )
-    from sqlalchemy import select
 
     if "unavailable" not in IDENTITY_LAYER_STATUSES:  # pragma: no cover - guard puro
         raise RuntimeError("identity_layer_status_contract_invalid")
@@ -313,7 +314,8 @@ async def _load_db_snapshot() -> dict[str, Any]:
     return await audit_common.with_readonly_session(_load)
 
 
-def _run(args: argparse.Namespace) -> int:
+async def run_audit(args: argparse.Namespace) -> int:
+    """Implementación asíncrona reutilizable (sin abrir event loops propios)."""
     try:
         audit_common.reject_write_mode(args)
     except SystemExit:
@@ -326,7 +328,7 @@ def _run(args: argparse.Namespace) -> int:
 
     try:
         if args.db:
-            snapshot = audit_common.run_async(_load_db_snapshot())
+            snapshot = await _load_db_snapshot()
             source_inputs: dict[str, Any] = {"mode": "db_readonly"}
         else:
             snapshot, source_inputs = _fixture_snapshot(args)
@@ -359,8 +361,9 @@ def _run(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Interfaz CLI síncrona: el event loop solo se crea en este borde."""
     args = _parse_args(argv)
-    return _run(args)
+    return audit_common.run_async(run_audit(args))
 
 
 if __name__ == "__main__":

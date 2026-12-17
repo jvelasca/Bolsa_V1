@@ -4,6 +4,18 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.248-beta] — **Remediación A-01 y conexión de auditoría aislada**
+
+**Naturaleza:** corrige los tres defectos detectados en la primera ejecución
+real de la suite PostgreSQL aislada de A-01: (1) conexión de auditoría
+explícita y fail-closed desde `AUTO_AUDIT_PG_DATABASE_URL` (sin `.env` ni
+`get_settings`/`DATABASE_URL`), con allowlist `bolsa_v1_audit*`, rechazo de
+`bolsa_v1`, verificación de `current_database()` y `transaction_read_only`;
+(2) interfaz async reutilizable `run_audit()` invocada con `await` desde
+pruebas y `main()` síncrono solo como borde CLI; (3) aislamiento de entorno en
+pruebas con `monkeypatch` y casos adversariales de base ausente/no permitida.
+Worker OFF. Sin migración (head `074`). Bump `2.11.247-beta` → `2.11.248-beta`.
+
 ## [2.11.247-beta] — **CI corrector: ruff I001 CPCV tip**
 
 **Naturaleza:** cierra el `python`/ruff rojo de `v2.88.246-beta` — I001
