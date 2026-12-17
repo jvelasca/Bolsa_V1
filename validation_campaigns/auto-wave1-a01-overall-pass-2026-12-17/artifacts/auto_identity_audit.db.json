@@ -1,0 +1,103 @@
+{
+  "evidenceHash": "sha256:4a1e4704f9df1e3b7cff14d56f3db65df17937910273e4d422187f486b14b594",
+  "generatedAtUtc": "2026-12-17T10:36:31.510887+00:00",
+  "report": {
+    "audit": "auto_identity",
+    "auditContract": "dia-d-sim-audit-v1",
+    "checks": [
+      {
+        "evidence": {
+          "instruments": 2,
+          "issues": [],
+          "tickerCollisions": {
+            "BBVA": [
+              "a01-evid20261217-inst-es",
+              "a01-evid20261217-inst-mx"
+            ]
+          }
+        },
+        "expected": "catálogo con instrumentId único/canónico; colisiones de ticker conservadas",
+        "id": "AUTO-ID-01",
+        "observed": "sin incidencias",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "issues": [],
+          "layerCounts": {
+            "bindings": 2,
+            "candidates": 2,
+            "evidences": 2,
+            "exits": 2,
+            "fills": 2,
+            "journal": 2,
+            "ohlcv": 2,
+            "pendingOrders": 2,
+            "proposals": 2,
+            "reservations": 2,
+            "sectorObservations": 2,
+            "transactions": 2,
+            "trials": 2,
+            "versions": 2
+          }
+        },
+        "expected": "todas las capas AUTO referencian instrumentId canónico (sin ticker join)",
+        "id": "AUTO-ID-02",
+        "observed": "sin incidencias",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "issues": []
+        },
+        "expected": "referencias entre capas consistentes en instrumentId",
+        "id": "AUTO-ID-03",
+        "observed": "sin incidencias",
+        "reason": null,
+        "status": "PASS"
+      }
+    ],
+    "code": {
+      "dirty": false,
+      "packageVersion": "0.1.0",
+      "sha": "a033cc70c6261330256509b37759b5f3157d2f4e"
+    },
+    "frozen": {
+      "bindingContextDigest": null,
+      "mode": null,
+      "policyIdentity": null,
+      "strategyIdentity": null
+    },
+    "inputs": {
+      "accountId": null,
+      "inputHash": "sha256:b220efbb2c69e0f54ac6a2d4fd965406c906cc336773995a86876e75e6268af3",
+      "instrumentCount": 2,
+      "mode": "db_readonly",
+      "schemaVersion": null,
+      "t0": null,
+      "t1": null,
+      "tickerCollisions": {
+        "BBVA": [
+          "a01-evid20261217-inst-es",
+          "a01-evid20261217-inst-mx"
+        ]
+      },
+      "universe": []
+    },
+    "issues": [],
+    "notMeasured": [],
+    "overall": "PASS",
+    "pit": {
+      "barsSource": null,
+      "currency": null,
+      "gaps": [],
+      "liquidity": {},
+      "sectorSources": []
+    },
+    "runId": null,
+    "schemaVersion": "auto-audit-v1"
+  },
+  "schemaVersion": "auto-audit-v1-envelope"
+}

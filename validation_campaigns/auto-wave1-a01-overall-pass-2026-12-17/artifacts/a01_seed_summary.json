@@ -1,0 +1,95 @@
+{
+  "action": "seed",
+  "alembicVersion": [
+    "080_auto_evidence_bindings"
+  ],
+  "database": "bolsa_v1_audit_a01",
+  "fixedAt": "2026-01-02T17:30:00+00:00",
+  "instruments": [
+    "a01-evid20261217-inst-es",
+    "a01-evid20261217-inst-mx"
+  ],
+  "profiles": [
+    "es",
+    "mx"
+  ],
+  "rowCounts": {
+    "bindings": {
+      "table": "auto_evidence_bindings",
+      "token": 2,
+      "total": 2
+    },
+    "candidates": {
+      "table": "strategy_candidates",
+      "token": 2,
+      "total": 2
+    },
+    "evidences": {
+      "table": "research_evidence",
+      "token": 2,
+      "total": 2
+    },
+    "exits": {
+      "table": "auto_exit_orders",
+      "token": 2,
+      "total": 2
+    },
+    "fills": {
+      "table": "sim_fill_finance_context",
+      "token": 2,
+      "total": 2
+    },
+    "instruments": {
+      "table": "instruments",
+      "token": 2,
+      "total": 2
+    },
+    "journal": {
+      "table": "decision_journal_entries",
+      "token": 2,
+      "total": 2
+    },
+    "ohlcv": {
+      "table": "ohlcv_bars",
+      "token": 2,
+      "total": 2
+    },
+    "pendingOrders": {
+      "table": "pending_orders",
+      "token": 2,
+      "total": 2
+    },
+    "proposals": {
+      "table": "estudio_daily_proposals",
+      "token": 2,
+      "total": 2
+    },
+    "reservations": {
+      "table": "portfolio_reservations",
+      "token": 2,
+      "total": 2
+    },
+    "sectorObservations": {
+      "table": "instrument_sector_observations",
+      "token": 2,
+      "total": 2
+    },
+    "transactions": {
+      "table": "transactions",
+      "token": 2,
+      "total": 2
+    },
+    "trials": {
+      "table": "research_trials",
+      "token": 2,
+      "total": 2
+    },
+    "versions": {
+      "table": "strategy_versions",
+      "token": 2,
+      "total": 2
+    }
+  },
+  "symbol": "BBVA",
+  "token": "evid20261217"
+}
