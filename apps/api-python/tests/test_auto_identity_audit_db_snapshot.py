@@ -135,6 +135,88 @@ def test_resolve_audit_database_url_requires_explicit_isolated_environment() -> 
         }
     )
     assert resolved == "postgresql+psycopg://u:p@h:5432/bolsa_v1_audit_a01"
+    for database in ("bolsa_v1_audit", "bolsa_v1_audit_a01", "bolsa_v1_auditx"):
+        assert resolve_audit_database_url(
+            {"AUTO_AUDIT_PG_DATABASE_URL": f"postgresql://u:p@h:5432/{database}"}
+        ) == f"postgresql+psycopg://u:p@h:5432/{database}"
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        "?dbname=bolsa_v1",
+        "?host=other-host",
+        "?hostaddr=127.0.0.1",
+        "?port=5432",
+        "?user=other",
+        "?password=other",
+        "?passfile=/tmp/pgpass",
+        "?service=other",
+        "?options=-c%20default_transaction_read_only=off",
+        "?sslmode=disable",
+        "?DBNAME=bolsa_v1",
+        "?dbname=bolsa_v1_audit_a01&dbname=bolsa_v1",
+        "?dbname=bolsa_v1&host=attacker",
+        "#fragment",
+    ],
+)
+def test_resolve_audit_database_url_rejects_query_and_fragment(suffix: str) -> None:
+    from bolsa_infrastructure.database.audit_pg import (
+        AuditDatabaseError,
+        resolve_audit_database_url,
+    )
+
+    url = f"postgresql://u:p@localhost:5432/bolsa_v1_audit_a01{suffix}"
+    with pytest.raises(AuditDatabaseError, match="audit_pg_url_query_not_allowed"):
+        resolve_audit_database_url({"AUTO_AUDIT_PG_DATABASE_URL": url})
+
+
+@pytest.mark.parametrize(
+    "database",
+    [
+        "bolsa_v1_audit/../bolsa_v1",
+        "bolsa_v1_audit%2F..%2Fbolsa_v1",
+        "bolsa_v1_audit..",
+        "bolsa_v1_audit%2e%2e",
+        "bolsa_v1_audit_a01%20",
+        "bolsa_v1_audit_a01%3Fdbname=bolsa_v1",
+        "bolsa_v1_audit_a01;host=evil",
+        "bolsa_v1_audit\\..\\bolsa_v1",
+        "BOLSA_V1_AUDIT_A01",
+        "bolsa_v1_audit-a01",
+        "bolsa_v1_audit.a01",
+    ],
+)
+def test_resolve_audit_database_url_rejects_ambiguous_database_names(database: str) -> None:
+    from bolsa_infrastructure.database.audit_pg import (
+        AuditDatabaseError,
+        resolve_audit_database_url,
+    )
+
+    url = f"postgresql://u:p@h:5432/{database}"
+    with pytest.raises(AuditDatabaseError, match="audit_pg_database_not_allowed"):
+        resolve_audit_database_url({"AUTO_AUDIT_PG_DATABASE_URL": url})
+
+
+def test_with_audit_readonly_session_rejects_query_url_before_creating_engine(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_infrastructure.database import audit_pg
+
+    monkeypatch.setenv(
+        audit_pg.AUDIT_PG_URL_ENV,
+        "postgresql://u:p@localhost:5432/bolsa_v1_audit_a01?dbname=bolsa_v1",
+    )
+    monkeypatch.setattr(audit_pg, "create_async_engine", _must_not_create_engine)
+    callback_invoked = False
+
+    async def _callback(_session: Any) -> None:
+        nonlocal callback_invoked
+        callback_invoked = True
+
+    with pytest.raises(audit_pg.AuditDatabaseError, match="audit_pg_url_query_not_allowed"):
+        asyncio.run(audit_pg.with_audit_readonly_session(_callback))
+    assert callback_invoked is False
 
 
 @pytest.mark.parametrize(
@@ -143,6 +225,18 @@ def test_resolve_audit_database_url_requires_explicit_isolated_environment() -> 
         (None, "audit_pg_database_url_missing"),
         ("postgresql://u:p@localhost:5432/bolsa_v1", "audit_pg_not_isolated_database:bolsa_v1"),
         ("postgresql://u:p@localhost:5432/otra_base", "audit_pg_database_not_allowed:otra_base"),
+        (
+            "postgresql://u:p@localhost:5432/bolsa_v1_audit_a01?dbname=bolsa_v1",
+            "audit_pg_url_query_not_allowed",
+        ),
+        (
+            "postgresql://u:p@localhost:5432/bolsa_v1_audit_a01?host=other-host",
+            "audit_pg_url_query_not_allowed",
+        ),
+        (
+            "postgresql://u:p@localhost:5432/bolsa_v1_audit/../bolsa_v1",
+            "audit_pg_database_not_allowed",
+        ),
     ],
 )
 def test_db_cli_rejects_invalid_audit_config_before_connecting(
