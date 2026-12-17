@@ -1,0 +1,55 @@
+{
+  "evidenceHash": "sha256:3dd26cd779fc722d583b7eee9ad3afe6dfd49805eadfcd4830f6be7dff01aad0",
+  "generatedAtUtc": "2026-12-17T09:22:53.777266+00:00",
+  "report": {
+    "audit": "auto_identity",
+    "auditContract": "dia-d-sim-audit-v1",
+    "checks": [
+      {
+        "evidence": {
+          "error": "identity_source_unavailable:AuditDatabaseError:audit_pg_database_not_allowed: bolsa_v1_audit_a01"
+        },
+        "expected": "fuente de identidad legible y etiquetada",
+        "id": "AUTO-ID-SOURCE",
+        "observed": "identity_source_unavailable:AuditDatabaseError:audit_pg_database_not_allowed: bolsa_v1_audit_a01",
+        "reason": null,
+        "status": "FAIL"
+      }
+    ],
+    "code": {
+      "dirty": false,
+      "packageVersion": "0.1.0",
+      "sha": "1a4248c36d90c3ea98477490cc9ab7bd55cf8e68"
+    },
+    "frozen": {
+      "bindingContextDigest": null,
+      "mode": null,
+      "policyIdentity": null,
+      "strategyIdentity": null
+    },
+    "inputs": {
+      "accountId": null,
+      "inputHash": null,
+      "mode": "db_readonly",
+      "schemaVersion": null,
+      "t0": null,
+      "t1": null,
+      "universe": []
+    },
+    "issues": [
+      "identity_source_unavailable:AuditDatabaseError:audit_pg_database_not_allowed: bolsa_v1_audit_a01"
+    ],
+    "notMeasured": [],
+    "overall": "FAIL",
+    "pit": {
+      "barsSource": null,
+      "currency": null,
+      "gaps": [],
+      "liquidity": {},
+      "sectorSources": []
+    },
+    "runId": null,
+    "schemaVersion": "auto-audit-v1"
+  },
+  "schemaVersion": "auto-audit-v1-envelope"
+}
