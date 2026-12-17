@@ -44,8 +44,12 @@ class AuditDatabaseError(RuntimeError):
 
 
 def normalize_pg_url(raw: str) -> str:
-    """Normaliza ``postgresql://``/``postgresql+psycopg://`` a psycopg async."""
-    return re.sub(r"^\s*postgresql(\+psycopg)?://", "postgresql+psycopg://", raw.strip())
+    """Normaliza ``postgresql://``/``postgresql+psycopg://`` a psycopg async.
+
+    No recorta espacios exteriores: la URL validada debe ser idéntica a la que
+    se utiliza para crear el engine.
+    """
+    return re.sub(r"^postgresql(\+psycopg)?://", "postgresql+psycopg://", raw)
 
 
 def resolve_audit_database_url(environ: Mapping[str, str] | None = None) -> str:
@@ -70,9 +74,11 @@ def resolve_audit_database_url(environ: Mapping[str, str] | None = None) -> str:
         raise AuditDatabaseError("audit_pg_url_invalid") from exc
     if parsed.query:
         raise AuditDatabaseError("audit_pg_url_query_not_allowed")
-    database = (parsed.database or "").strip()
+    database = parsed.database or ""
     if not database:
         raise AuditDatabaseError("audit_pg_database_missing")
+    if database != database.strip():
+        raise AuditDatabaseError(f"audit_pg_database_not_allowed:{database}")
     lowered = database.lower()
     if lowered == APPLICATION_DATABASE:
         raise AuditDatabaseError("audit_pg_not_isolated_database:bolsa_v1")
@@ -109,7 +115,7 @@ def _create_audit_engine(url: str) -> AsyncEngine:
 
 async def _verify_destination_and_readonly(session: AsyncSession, expected_db: str) -> None:
     actual = (await session.execute(text("SELECT current_database()"))).scalar_one()
-    actual_db = str(actual or "").strip()
+    actual_db = str(actual or "")
     if actual_db != expected_db:
         raise AuditDatabaseError(
             f"audit_pg_destination_mismatch:expected={expected_db}:actual={actual_db}"
@@ -129,7 +135,7 @@ async def with_audit_readonly_session[T](
     de invocar el callback y libera el engine siempre.
     """
     url = resolve_audit_database_url()
-    expected_db = (make_url(url).database or "").strip()
+    expected_db = make_url(url).database or ""
     engine = _create_audit_engine(url)
     factory = async_sessionmaker(engine, expire_on_commit=False)
     try:

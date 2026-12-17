@@ -198,6 +198,95 @@ def test_resolve_audit_database_url_rejects_ambiguous_database_names(database: s
         resolve_audit_database_url({"AUTO_AUDIT_PG_DATABASE_URL": url})
 
 
+@pytest.mark.parametrize(
+    "database",
+    [
+        " bolsa_v1_audit_a01",
+        "bolsa_v1_audit_a01 ",
+        "\tbolsa_v1_audit_a01",
+        "bolsa_v1_audit_a01\t",
+        "\nbolsa_v1_audit_a01",
+        "bolsa_v1_audit_a01\n",
+        "\rbolsa_v1_audit_a01",
+        "bolsa_v1_audit_a01\r",
+    ],
+)
+def test_resolve_audit_database_url_rejects_literal_whitespace_database_names(
+    database: str,
+) -> None:
+    from bolsa_infrastructure.database.audit_pg import (
+        AuditDatabaseError,
+        resolve_audit_database_url,
+    )
+
+    url = f"postgresql://u:p@h:5432/{database}"
+    with pytest.raises(AuditDatabaseError, match="audit_pg_database_not_allowed"):
+        resolve_audit_database_url({"AUTO_AUDIT_PG_DATABASE_URL": url})
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        " postgresql://u:p@h:5432/bolsa_v1_audit_a01",
+        "postgresql://u:p@h:5432/bolsa_v1_audit_a01 ",
+        "\tpostgresql://u:p@h:5432/bolsa_v1_audit_a01\n",
+    ],
+)
+def test_resolve_audit_database_url_rejects_outer_whitespace_url(url: str) -> None:
+    from bolsa_infrastructure.database.audit_pg import (
+        AuditDatabaseError,
+        resolve_audit_database_url,
+    )
+
+    with pytest.raises(
+        AuditDatabaseError,
+        match="audit_pg_(url_invalid|database_not_allowed)",
+    ):
+        resolve_audit_database_url({"AUTO_AUDIT_PG_DATABASE_URL": url})
+
+
+def test_with_audit_readonly_session_rejects_literal_space_db_before_creating_engine(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_infrastructure.database import audit_pg
+
+    monkeypatch.setenv(
+        audit_pg.AUDIT_PG_URL_ENV,
+        "postgresql://u:p@localhost:5432/ bolsa_v1_audit_a01",
+    )
+    monkeypatch.setattr(audit_pg, "create_async_engine", _must_not_create_engine)
+    callback_invoked = False
+
+    async def _callback(_session: Any) -> None:
+        nonlocal callback_invoked
+        callback_invoked = True
+
+    with pytest.raises(audit_pg.AuditDatabaseError, match="audit_pg_database_not_allowed"):
+        asyncio.run(audit_pg.with_audit_readonly_session(_callback))
+    assert callback_invoked is False
+
+
+def test_verify_destination_rejects_literal_whitespace_database_name() -> None:
+    from bolsa_infrastructure.database import audit_pg
+
+    class _ScalarResult:
+        def __init__(self, value: str) -> None:
+            self._value = value
+
+        def scalar_one(self) -> str:
+            return self._value
+
+    class _StubSession:
+        async def execute(self, _statement: Any) -> _ScalarResult:
+            return _ScalarResult(" bolsa_v1_audit_a01")
+
+    session: Any = _StubSession()
+    with pytest.raises(audit_pg.AuditDatabaseError, match="audit_pg_destination_mismatch"):
+        asyncio.run(
+            audit_pg._verify_destination_and_readonly(session, "bolsa_v1_audit_a01")
+        )
+
+
 def test_with_audit_readonly_session_rejects_query_url_before_creating_engine(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
