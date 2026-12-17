@@ -60,6 +60,20 @@ def test_include_object_hides_only_declared_objects() -> None:
     assert Base.metadata.tables, "Los metadatos deben cargarse"
 
 
+def test_auto_evidence_bindings_declares_durable_fks() -> None:
+    """Migración 080: la capa bindings tiene tabla durable con FKs canónicas."""
+    from bolsa_infrastructure.database.models import AutoEvidenceBindingRow
+
+    table = AutoEvidenceBindingRow.__table__
+    assert table.name == "auto_evidence_bindings"
+    assert "binding_id" in table.columns
+    foreign_keys = {fk.parent.name: fk for fk in table.foreign_keys}
+    assert foreign_keys["instrument_id"].target_fullname == "instruments.id"
+    assert foreign_keys["instrument_id"].ondelete == "CASCADE"
+    assert foreign_keys["evidence_id"].target_fullname == "research_evidence.id"
+    assert foreign_keys["evidence_id"].ondelete == "CASCADE"
+
+
 def test_active_profile_fk_is_restrict_not_set_null() -> None:
     """AUD-03: el borrado de un perfil asignado no puede desasignar cuentas por FK.
 

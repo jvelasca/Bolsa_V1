@@ -1133,6 +1133,53 @@ class ResearchEvidenceRow(Base):
     created_at: Mapped[datetime] = mapped_column("created_at", DateTime(timezone=True))
 
 
+class AutoEvidenceBindingRow(Base):
+    """Vínculo durable evidencia→instrumento auditado por A-01 (migración 080).
+
+    ``auto_evidence_bindings`` es la fuente durable de la capa ``bindings`` de la
+    auditoría de identidad AUTO. Cada fila ata un instrumento canónico
+    (``instrument_id`` → ``instruments.id``) a la evidencia que lo respalda
+    (``evidence_id`` → ``research_evidence.id``) y conserva trazabilidad mínima
+    (``strategy_definition_id`` opcional, ``source`` y ``created_at``). Si la tabla
+    falta o no se puede leer, la auditoría falla cerrada.
+    """
+
+    __tablename__ = "auto_evidence_bindings"
+    __table_args__ = (
+        UniqueConstraint(
+            "instrument_id",
+            "evidence_id",
+            name="auto_evidence_bindings_instrument_evidence_key",
+        ),
+        Index("auto_evidence_bindings_evidence_idx", "evidence_id"),
+    )
+
+    binding_id: Mapped[str] = mapped_column("binding_id", String, primary_key=True)
+    instrument_id: Mapped[str] = mapped_column(
+        "instrument_id",
+        ForeignKey(
+            "instruments.id",
+            ondelete="CASCADE",
+            name="auto_evidence_bindings_instrument_fkey",
+        ),
+        nullable=False,
+    )
+    evidence_id: Mapped[str] = mapped_column(
+        "evidence_id",
+        ForeignKey(
+            "research_evidence.id",
+            ondelete="CASCADE",
+            name="auto_evidence_bindings_evidence_fkey",
+        ),
+        nullable=False,
+    )
+    strategy_definition_id: Mapped[str | None] = mapped_column(
+        "strategy_definition_id", String, nullable=True
+    )
+    source: Mapped[str] = mapped_column(String, nullable=False, default="auto")
+    created_at: Mapped[datetime] = mapped_column("created_at", DateTime(timezone=True))
+
+
 class DiaDCycleVerificationRow(Base):
     """P2 — verificación DÍA-D ENLAZADA a un ciclo AUTO (durable, aditiva).
 

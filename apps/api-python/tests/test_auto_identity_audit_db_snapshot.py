@@ -4,7 +4,8 @@ Verifica el mapeo semántico de la carga BD:
 * ``ResearchTrialRow.hypothesis_id`` → ``hypothesisId`` (nunca ``proposalId``);
 * ``fills`` se cargan desde ``sim_fill_finance_context``;
 * ``reservations`` expone ``exitOrderId`` real (no un ``pendingOrderId`` inventado);
-* ``bindings`` se declara ``unavailable`` y la auditoría falla cerrada.
+* ``bindings`` se carga desde ``auto_evidence_bindings`` y se declara ``measured``;
+* una fuente de bindings ausente/ilegible sigue fallando cerrada.
 * La configuración de conexión de auditoría es explícita y fail-closed.
 """
 
@@ -42,7 +43,7 @@ class _FakeSession:
         return _FakeResult(self._rows_by_table.get(table_name, []))
 
 
-def test_db_snapshot_maps_trial_hypothesis_fills_and_unavailable_bindings(
+def test_db_snapshot_maps_trial_hypothesis_fills_and_measured_bindings(
     monkeypatch: Any,
 ) -> None:
     script = importlib.import_module("auto_identity_audit")
@@ -62,6 +63,7 @@ def test_db_snapshot_maps_trial_hypothesis_fills_and_unavailable_bindings(
         "research_evidence": [("ev-1", "inst-es", "trial-1")],
         "strategy_candidates": [("cand-1", "inst-es")],
         "strategy_versions": [("ver-1", "cand-1", "inst-es")],
+        "auto_evidence_bindings": [("bind-1", "inst-es", "ev-1")],
     }
 
     async def _fake_with_readonly_session(callback: Any) -> Any:
@@ -89,17 +91,47 @@ def test_db_snapshot_maps_trial_hypothesis_fills_and_unavailable_bindings(
     assert snapshot["reservations"] == [
         {"reservationId": "res-1", "instrumentId": "inst-es", "exitOrderId": "exit-1"}
     ]
+    assert snapshot["bindings"] == [
+        {"bindingId": "bind-1", "instrumentId": "inst-es", "evidenceId": "ev-1"}
+    ]
     assert set(snapshot["layerStatus"]) == set(AUTO_IDENTITY_LAYERS)
     assert snapshot["layerStatus"]["fills"] == "measured"
-    assert snapshot["layerStatus"]["bindings"] == "unavailable"
+    assert snapshot["layerStatus"]["bindings"] == "measured"
 
     result = audit_auto_identity(snapshot)
-    issues = set(result["issues"])
-    assert "identity_layer_unavailable:bindings" in issues
-    assert "identity_reference_missing:trials.proposalId" not in " ".join(issues)
-    # Las relaciones reales sembradas son coherentes.
-    assert not any(issue.startswith("identity_cross_layer_") for issue in issues)
+    assert result["issues"] == []
+    assert "identity_layer_unavailable:bindings" not in result["issues"]
     assert result["layerCounts"]["fills"] == 1
+    assert result["layerCounts"]["bindings"] == 1
+    assert {check["id"]: check["status"] for check in result["checks"]} == {
+        "AUTO-ID-01": "PASS",
+        "AUTO-ID-02": "PASS",
+        "AUTO-ID-03": "PASS",
+    }
+
+
+def test_db_cli_fails_closed_when_bindings_source_is_unreadable(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    script = importlib.import_module("auto_identity_audit")
+
+    async def _failing_with_readonly_session(_callback: Any) -> Any:
+        raise RuntimeError("auto_evidence_bindings missing or unreadable")
+
+    monkeypatch.setattr(
+        script.audit_common,
+        "with_readonly_session",
+        _failing_with_readonly_session,
+    )
+    code = asyncio.run(script.run_audit(script._parse_args(["--db"])))
+    captured = capsys.readouterr()
+    assert code == 2
+    report = json.loads(captured.out)["report"]
+    assert report["overall"] == "FAIL"
+    joined = " ".join(str(item) for item in report.get("issues", []))
+    assert "identity_source_unavailable:RuntimeError:" in joined
+    assert "auto_evidence_bindings missing or unreadable" in joined
 
 
 def test_resolve_audit_database_url_requires_explicit_isolated_environment() -> None:

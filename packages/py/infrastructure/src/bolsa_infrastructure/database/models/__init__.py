@@ -1,5 +1,6 @@
 from bolsa_infrastructure.database.models.tables import (
     AlertDeliveryRow,
+    AutoEvidenceBindingRow,
     AutoOpsJobRow,
     BacktestRunRow,
     BacktestTradeRow,
@@ -72,6 +73,7 @@ __all__ = [
     "AlertDeliveryRow",
     "BacktestRunRow",
     "BacktestTradeRow",
+    "AutoEvidenceBindingRow",
     "AutoOpsJobRow",
     "Base",
     "BeliefHistoryRow",

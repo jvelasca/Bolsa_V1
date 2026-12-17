@@ -90,11 +90,9 @@ def _fixture_snapshot(args: argparse.Namespace) -> tuple[dict[str, Any], dict[st
 async def _load_db_snapshot() -> dict[str, Any]:
     from sqlalchemy import select
 
-    from bolsa_application.auto_identity_audit import (
-        AUTO_IDENTITY_LAYERS,
-        IDENTITY_LAYER_STATUSES,
-    )
+    from bolsa_application.auto_identity_audit import AUTO_IDENTITY_LAYERS
     from bolsa_infrastructure.database.models.tables import (
+        AutoEvidenceBindingRow,
         AutoExitOrderRow,
         DecisionJournalEntryRow,
         EstudioDailyProposalRow,
@@ -110,9 +108,6 @@ async def _load_db_snapshot() -> dict[str, Any]:
         StrategyVersionRow,
         TransactionRow,
     )
-
-    if "unavailable" not in IDENTITY_LAYER_STATUSES:  # pragma: no cover - guard puro
-        raise RuntimeError("identity_layer_status_contract_invalid")
 
     async def _load(session: Any) -> dict[str, Any]:
         async def _rows(query: Any) -> list[Any]:
@@ -286,12 +281,23 @@ async def _load_db_snapshot() -> dict[str, Any]:
                 )
             )
         ]
-        # No existe tabla/columna durable de bindings de estrategia en el
-        # esquema actual: la capa se declara ``unavailable`` para fallar cerrada.
-        layer_status = {
-            layer: ("unavailable" if layer == "bindings" else "measured")
-            for layer in AUTO_IDENTITY_LAYERS
-        }
+        bindings = [
+            {
+                "bindingId": row[0],
+                "instrumentId": row[1],
+                "evidenceId": row[2],
+            }
+            for row in await _rows(
+                select(
+                    AutoEvidenceBindingRow.binding_id,
+                    AutoEvidenceBindingRow.instrument_id,
+                    AutoEvidenceBindingRow.evidence_id,
+                )
+            )
+        ]
+        # Todas las capas tienen fuente durable (migración 080 para ``bindings``).
+        # Una tabla ausente/ilegible aborta la carga y ``run_audit`` falla cerrado.
+        layer_status = {layer: "measured" for layer in AUTO_IDENTITY_LAYERS}
         return {
             "instruments": instruments,
             "ohlcv": ohlcv_ids,
@@ -307,7 +313,7 @@ async def _load_db_snapshot() -> dict[str, Any]:
             "transactions": transactions_rows,
             "fills": fills,
             "evidences": evidences,
-            "bindings": [],
+            "bindings": bindings,
             "layerStatus": layer_status,
         }
 

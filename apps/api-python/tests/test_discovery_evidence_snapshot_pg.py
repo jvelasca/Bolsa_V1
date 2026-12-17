@@ -40,7 +40,7 @@ _REQUIRED = "A14_GRAMMAR_PG_REQUIRED"
 # Revisión de cabeza del árbol de migraciones. Las pruebas de roundtrip hacen
 # ``upgrade head`` y comprueban que la cabeza es la esperada: al añadir una migración
 # nueva hay que actualizar SOLO esta constante (antes vivía duplicada en cada test).
-_ALEMBIC_HEAD = "079_opinion_data_quality"
+_ALEMBIC_HEAD = "080_auto_evidence_bindings"
 
 
 def _load_env() -> None:

@@ -9,7 +9,10 @@ con limpieza estricta):
   incoherente, conserva la cadena canónica cuando las referencias son limpias,
   mapea ``ResearchTrialRow.hypothesis_id`` como ``hypothesisId`` (sin falso
   positivo trials→proposals), carga ``fills`` desde ``sim_fill_finance_context``
-  y declara ``bindings`` como capa no medida (FAIL explícito).
+  y carga ``bindings`` desde ``auto_evidence_bindings`` como capa ``measured``;
+* la cadena completa de las 14 capas (dos BBVA con el mismo ticker) pasa la
+  auditoría y la CLI ``--db`` con ``overall=PASS``, mientras un binding cruzado
+  entre instrumentos distintos falla cerrado.
 
 GOBIERNO DE HONESTIDAD: exige una base dedicada declarada explícitamente en
 ``AUTO_AUDIT_PG_DATABASE_URL`` (familia ``bolsa_v1_audit*``); nunca usa ``.env``,
@@ -197,18 +200,17 @@ async def test_pg_same_ticker_canonical_orphan_and_casing_audit(
         snapshot = await script_module._load_db_snapshot()
         clean = _filter_snapshot(snapshot, {id_es, id_mx})
         clean_result = audit_auto_identity(clean)
-        # Sin fuente durable de bindings la capa se declara no medida: FAIL explícito,
-        # nunca un PASS vacío por lista vacía.
-        assert clean_result["issues"] == ["identity_layer_unavailable:bindings"]
+        # La capa bindings ya es durable y medida; el snapshot filtrado es coherente.
+        assert clean_result["issues"] == []
         assert clean_result["instrumentCount"] == 2
         assert clean_result["tickerCollisions"]["BBVA"] == [id_es, id_mx]
         assert clean_result["layerCounts"]["ohlcv"] >= 2
         assert clean_result["layerCounts"]["sectorObservations"] >= 2
         assert clean_result["layerCounts"]["journal"] >= 2
-        assert clean["layerStatus"]["bindings"] == "unavailable"
+        assert clean["layerStatus"]["bindings"] == "measured"
         statuses = {check["id"]: check["status"] for check in clean_result["checks"]}
         assert statuses["AUTO-ID-01"] == "PASS"
-        assert statuses["AUTO-ID-02"] == "FAIL"
+        assert statuses["AUTO-ID-02"] == "PASS"
         assert statuses["AUTO-ID-03"] == "PASS"
 
         # Referencias huérfanas y casing incoherente sembradas en capa journal (sin FK).
@@ -409,19 +411,22 @@ async def test_pg_db_audit_maps_trial_hypothesis_real_fills_and_readonly_cli(
         joined = " ".join(result["issues"])
         # hypothesis_id real (FK hypotheses) no se contrasta contra proposals.
         assert "identity_reference_missing:trials.proposalId" not in joined
-        assert "identity_layer_unavailable:bindings" in joined
+        assert "identity_layer_unavailable:bindings" not in joined
+        assert filtered["layerStatus"]["bindings"] == "measured"
+        assert result["issues"] == []
         assert result["layerCounts"]["fills"] >= 1
 
         # Implementación async invocada con await (sin anidar event loops) en read-only.
         code = await script_module.run_audit(script_module._parse_args(["--db"]))
         captured = capsys.readouterr()
-        assert code == 2  # bindings no medido ⇒ FAIL cerrado explícito
+        assert code == 0
         report = json.loads(captured.out)["report"]
-        assert report["overall"] == "FAIL"
+        assert report["overall"] == "PASS"
         assert report["inputs"]["mode"] == "db_readonly"
         report_issues = " ".join(str(item) for item in report.get("issues", []))
-        assert "identity_layer_unavailable:bindings" in report_issues
+        assert "identity_layer_unavailable:bindings" not in report_issues
         assert "identity_reference_missing:trials.proposalId" not in report_issues
+        assert report["issues"] == []
     finally:
         async with audit_identity_pg_factory() as session:
             await session.execute(
@@ -444,3 +449,95 @@ async def test_pg_db_audit_maps_trial_hypothesis_real_fills_and_readonly_cli(
                 delete(InstrumentRow).where(InstrumentRow.id == instrument_id)
             )
             await session.commit()
+
+
+@pytest.mark.asyncio
+async def test_pg_full_identity_chain_14_layers_measured_and_cross_binding_fails_closed(
+    audit_identity_pg_factory: async_sessionmaker[AsyncSession],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Cadena completa de 14 capas (dos BBVA) ⇒ overall=PASS; binding cruzado ⇒ FAIL."""
+    from bolsa_application.auto_identity_audit import (
+        AUTO_IDENTITY_LAYERS,
+        audit_auto_identity,
+    )
+    from bolsa_infrastructure.database.models.tables import AutoEvidenceBindingRow
+    from tests._a01_full_chain_seed import (
+        cleanup_full_identity_chain,
+        seed_full_identity_chain,
+    )
+
+    token = uuid.uuid4().hex[:10]
+    script_module = importlib.import_module("auto_identity_audit")
+    isolated_audit_pg_url()
+    try:
+        async with audit_identity_pg_factory() as session:
+            summary = await seed_full_identity_chain(session, token=token)
+            await session.commit()
+
+        id_es, id_mx = summary["instruments"]
+        snapshot = await script_module._load_db_snapshot()
+        filtered = _filter_snapshot(snapshot, {id_es, id_mx})
+        assert filtered["layerStatus"] == {
+            layer: "measured" for layer in AUTO_IDENTITY_LAYERS
+        }
+        result = audit_auto_identity(filtered)
+        assert result["issues"] == []
+        assert result["instrumentCount"] == 2
+        assert result["tickerCollisions"]["BBVA"] == [id_es, id_mx]
+        assert result["layerCounts"] == {layer: 2 for layer in AUTO_IDENTITY_LAYERS}
+        statuses = {check["id"]: check["status"] for check in result["checks"]}
+        assert statuses == {
+            "AUTO-ID-01": "PASS",
+            "AUTO-ID-02": "PASS",
+            "AUTO-ID-03": "PASS",
+        }
+
+        # CLI completa sobre la base aislada con las 14 capas sembradas: PASS real.
+        code = await script_module.run_audit(script_module._parse_args(["--db"]))
+        captured = capsys.readouterr()
+        assert code == 0
+        report = json.loads(captured.out)["report"]
+        assert report["overall"] == "PASS"
+        assert report["issues"] == []
+        assert report["inputs"]["mode"] == "db_readonly"
+
+        # Binding con instrumento y evidencia de instrumentos distintos: FK válidas,
+        # pero la auditoría de identidad debe fallar cerrada en AUTO-ID-03.
+        async with audit_identity_pg_factory() as session:
+            session.add(
+                AutoEvidenceBindingRow(
+                    binding_id=f"{summary['prefix']}bind-cross",
+                    instrument_id=id_es,
+                    evidence_id=f"{summary['prefix']}ev-mx",
+                    strategy_definition_id=None,
+                    source="synthetic-a01",
+                    created_at=datetime.now(UTC),
+                )
+            )
+            await session.commit()
+
+        snapshot2 = await script_module._load_db_snapshot()
+        filtered2 = _filter_snapshot(snapshot2, {id_es, id_mx})
+        broken = audit_auto_identity(filtered2)
+        broken_statuses = {check["id"]: check["status"] for check in broken["checks"]}
+        assert broken_statuses["AUTO-ID-03"] == "FAIL"
+        joined = " ".join(broken["issues"])
+        expected = (
+            "identity_cross_layer_instrument_mismatch:bindings.evidenceId"
+            f"->evidences:a01-{token}-ev-mx:{id_es}!={id_mx}"
+        )
+        assert expected in joined
+    finally:
+        async with audit_identity_pg_factory() as session:
+            await cleanup_full_identity_chain(session, token=token)
+            await session.commit()
+        async with audit_identity_pg_factory() as session:
+            remaining = (
+                await session.execute(
+                    select(AutoEvidenceBindingRow.binding_id).where(
+                        AutoEvidenceBindingRow.binding_id.like(f"a01-{token}-%")
+                    )
+                )
+            ).all()
+            assert remaining == []

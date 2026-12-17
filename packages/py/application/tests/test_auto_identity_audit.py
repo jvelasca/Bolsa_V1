@@ -163,6 +163,27 @@ def test_binding_to_missing_instrument_fails_closed() -> None:
     )
 
 
+def test_binding_cross_instrument_and_casing_fail_closed() -> None:
+    snapshot = _fixture()
+    snapshot["bindings"][0]["instrumentId"] = "inst-bbva-mx"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-03"] == "FAIL"
+    assert any(
+        "identity_cross_layer_instrument_mismatch:bindings.evidenceId"
+        "->evidences:ev-1:inst-bbva-mx!=inst-bbva-es" in issue
+        for issue in _issues(result)
+    )
+
+    snapshot = _fixture()
+    snapshot["bindings"][0]["instrumentId"] = "INST-BBVA-ES"
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "FAIL"
+    assert any(
+        "identity_instrument_casing:bindings:bind-1:INST-BBVA-ES->inst-bbva-es" in issue
+        for issue in _issues(result)
+    )
+
+
 def test_invalid_snapshot_fails_closed() -> None:
     result = audit_auto_identity(None)  # type: ignore[arg-type]
     assert _statuses(result)["AUTO-ID-01"] == "FAIL"
