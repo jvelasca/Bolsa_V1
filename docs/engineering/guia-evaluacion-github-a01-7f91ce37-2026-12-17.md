@@ -4,6 +4,7 @@
 - **Repo:** [`jvelasca/Bolsa_V1`](https://github.com/jvelasca/Bolsa_V1) (público) · **Rama:** `feat/dia-d-por-valor-simulador` (**no** `main`) · **Base `main`:** `04796120dc9148faea3963c9b0f295ce0d3a6d8b`
 - **Commit de código y pruebas:** `7f91ce37061f4d1d2a63792403cf918419e27002` (`7f91ce37`), padre `9189b09fa2134e4b2ad164097c44b6b016588212` (`9189b09f`).
 - **Commit de evidencia:** `9c50942d39a0f6b5860812e6fbd7df80627d3d85` (`9c50942d`), hijo directo de `7f91ce37`; solo añade documentación y la campaña `validation_campaigns/auto-wave1-a01-overall-pass-7f91ce37-2026-12-17/`, sin cambios de código ni de pruebas.
+- **Esta guía:** se publica por primera vez en el commit documental `5b24d7a9331d591788facb57c8ad69a6104353bd` (`5b24d7a9`), hijo directo de `9c50942d`, que solo añade este fichero. Enlace estable: [guía en la rama `feat/dia-d-por-valor-simulador`](https://github.com/jvelasca/Bolsa_V1/blob/feat/dia-d-por-valor-simulador/docs/engineering/guia-evaluacion-github-a01-7f91ce37-2026-12-17.md).
 - **Naturaleza:** documento de **entrada y orientación** para revisar desde GitHub, sin credenciales, la evidencia ya publicada en `9c50942d`. **No es un dictamen**, no re-ejecuta pruebas ni CI, no cierra `A-01`, no modifica la matriz maestra, no altera la campaña ni sus hashes y no cambia la gobernanza.
 - **Estado:** `PASS técnico` local reproducible sobre `7f91ce37`, coherente con el dictamen independiente comunicado sobre código y CI; **`A-01` NO CERRADO**; matriz maestra `0/65`; Gate 0 `BLOCKED`; PR #132 sin cambios; activación AUTO/PAPER no autorizada; dinero real no autorizado.
 
@@ -154,7 +155,7 @@ Resultado esperado: `overall: PASS`, `issues: []`, `notMeasured: []`, `code.sha=
 
 > Se ha publicado la evidencia local regenerada `overall=PASS` de `A-01` sobre el commit de código `7f91ce37`, en el commit documental `9c50942d` (hijo directo de `7f91ce37`, sin cambios de código ni de pruebas) de la rama `feat/dia-d-por-valor-simulador` de `jvelasca/Bolsa_V1`.
 >
-> Punto de entrada (solo lectura, sin credenciales): `docs/engineering/guia-evaluacion-github-a01-7f91ce37-2026-12-17.md` en [`9c50942d`](https://github.com/jvelasca/Bolsa_V1/blob/9c50942d39a0f6b5860812e6fbd7df80627d3d85/docs/engineering/guia-evaluacion-github-a01-7f91ce37-2026-12-17.md), con permalinks a todos los artefactos y logs fijados a ese SHA.
+> Punto de entrada (solo lectura, sin credenciales): [`docs/engineering/guia-evaluacion-github-a01-7f91ce37-2026-12-17.md`](https://github.com/jvelasca/Bolsa_V1/blob/feat/dia-d-por-valor-simulador/docs/engineering/guia-evaluacion-github-a01-7f91ce37-2026-12-17.md) en la rama `feat/dia-d-por-valor-simulador` (publicada por primera vez en el commit documental `5b24d7a9`, hijo directo de `9c50942d`), con permalinks a todos los artefactos y logs de la campaña fijados al SHA `9c50942d39a0f6b5860812e6fbd7df80627d3d85`.
 >
 > Qué puede verificar directamente desde GitHub:
 > - **Trazabilidad:** `9c50942d` es hijo directo de `7f91ce37` y su diff solo añade documentación y la campaña `validation_campaigns/auto-wave1-a01-overall-pass-7f91ce37-2026-12-17/` ([diff documental](https://github.com/jvelasca/Bolsa_V1/compare/7f91ce37061f4d1d2a63792403cf918419e27002...9c50942d39a0f6b5860812e6fbd7df80627d3d85)).
