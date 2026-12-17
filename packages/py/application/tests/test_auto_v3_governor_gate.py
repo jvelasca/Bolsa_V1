@@ -88,12 +88,14 @@ def _payloads(plan) -> list[dict]:
     return [dict(entry.payload) for entry in plan.journal_entries]
 
 
-def _normalized(plan) -> list[str]:
+def _normalized(plan, *, include_data_quality: bool = True) -> list[str]:
     """Payloads serializados con los identificadores aleatorios neutralizados."""
-    return [
-        re.sub(r"dec-[0-9a-f]+", "dec-X", json.dumps(payload, sort_keys=True))
-        for payload in _payloads(plan)
-    ]
+    normalized: list[str] = []
+    for payload in _payloads(plan):
+        if not include_data_quality:
+            payload.pop("dataQuality", None)
+        normalized.append(re.sub(r"dec-[0-9a-f]+", "dec-X", json.dumps(payload, sort_keys=True)))
+    return normalized
 
 
 # ── 1. Flag OFF: byte-idéntico ───────────────────────────────────────────────
@@ -113,9 +115,13 @@ def test_governor_off_ignores_drawdown_and_publishes_no_dimensions() -> None:
         as_of=_AS_OF,
     )
     # El camino por defecto ni mira el drawdown: misma decisión y mismo journal.
+    # El contrato de calidad (A-09) sí publica el drawdown medido como dato; no es una
+    # lectura del gobernador y se excluye de la comparación byte-a-byte del resto.
     assert with_drawdown.approved_symbols == without_drawdown.approved_symbols == ("AAA",)
     assert with_drawdown.governor_states == ()
-    assert _normalized(with_drawdown) == _normalized(without_drawdown)
+    assert _normalized(with_drawdown, include_data_quality=False) == _normalized(
+        without_drawdown, include_data_quality=False
+    )
     assert all("operationalState" not in payload for payload in _payloads(with_drawdown))
     for decision in with_drawdown.decisions:
         assert decision.operational_state is None
