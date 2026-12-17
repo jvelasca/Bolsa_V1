@@ -184,6 +184,44 @@ def test_binding_cross_instrument_and_casing_fail_closed() -> None:
     )
 
 
+def test_evidence_without_bindings_fails_closed_even_when_layer_is_measured() -> None:
+    snapshot = _fixture()
+    snapshot["bindings"] = []
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-02"] == "PASS"
+    assert _statuses(result)["AUTO-ID-03"] == "FAIL"
+    assert "identity_evidence_unbound:ev-1" in _issues(result)
+
+
+def test_extra_evidence_without_binding_fails_closed() -> None:
+    snapshot = _fixture()
+    snapshot["evidences"].append(
+        {
+            "evidenceId": "ev-2",
+            "instrumentId": "inst-bbva-es",
+            "trialId": "trial-1",
+        }
+    )
+    result = audit_auto_identity(snapshot)
+    assert _statuses(result)["AUTO-ID-03"] == "FAIL"
+    assert "identity_evidence_unbound:ev-2" in _issues(result)
+
+
+def test_empty_evidences_and_bindings_is_legitimate() -> None:
+    snapshot = _fixture()
+    snapshot["evidences"] = []
+    snapshot["bindings"] = []
+    result = audit_auto_identity(snapshot)
+    assert result["issues"] == []
+    assert _statuses(result) == {
+        "AUTO-ID-01": "PASS",
+        "AUTO-ID-02": "PASS",
+        "AUTO-ID-03": "PASS",
+    }
+    assert result["layerCounts"]["evidences"] == 0
+    assert result["layerCounts"]["bindings"] == 0
+
+
 def test_invalid_snapshot_fails_closed() -> None:
     result = audit_auto_identity(None)  # type: ignore[arg-type]
     assert _statuses(result)["AUTO-ID-01"] == "FAIL"

@@ -4,6 +4,22 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+## [2.11.249-beta] — **Bindings A-01: cobertura, productor atómico y backfill 081**
+
+**Naturaleza:** cierra los dos huecos de bindings detectados en la auditoría
+de `a033cc70`: (1) integridad de cobertura — `audit_auto_identity()` exige
+binding para toda fila de `evidences` (`identity_evidence_unbound:<label>`,
+`AUTO-ID-03=FAIL`, exit `2` en la CLI); una capa `bindings` vacía solo es
+válida si `evidences` también está vacía; (2) integridad de escritura —
+`SqlAlchemyResearchEvidenceRepository.insert_evidence()` crea el binding con el
+mismo `instrument_id` y `created_at` dentro de la misma transacción (si falla
+el binding se revierte la evidencia); (3) integridad histórica — migración
+`081_a01_bindings_backfill` (head Alembic `081_a01_bindings_backfill`) inserta
+de forma idempotente (`ON CONFLICT (instrument_id, evidence_id) DO NOTHING`,
+`source='a01_backfill_081'`) los vínculos ausentes y su downgrade elimina solo
+esas filas. Pruebas unitarias y PG actualizadas (19 unitarias A-01, schema
+contract/head). Worker OFF. Bump `2.11.248-beta` → `2.11.249-beta`.
+
 ## [2.11.248-beta] — **Remediación A-01 y conexión de auditoría aislada**
 
 **Naturaleza:** corrige los tres defectos detectados en la primera ejecución

@@ -541,3 +541,251 @@ async def test_pg_full_identity_chain_14_layers_measured_and_cross_binding_fails
                 )
             ).all()
             assert remaining == []
+
+
+@pytest.mark.asyncio
+async def test_pg_evidences_without_bindings_fails_closed(
+    audit_identity_pg_factory: async_sessionmaker[AsyncSession],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Eliminar bindings conservando evidencias ⇒ AUTO-ID-03 FAIL y exit 2."""
+    from bolsa_application.auto_identity_audit import audit_auto_identity
+    from bolsa_infrastructure.database.models.tables import (
+        AutoEvidenceBindingRow,
+        ResearchEvidenceRow,
+    )
+    from tests._a01_full_chain_seed import (
+        cleanup_full_identity_chain,
+        seed_full_identity_chain,
+    )
+
+    token = uuid.uuid4().hex[:10]
+    script_module = importlib.import_module("auto_identity_audit")
+    isolated_audit_pg_url()
+    try:
+        async with audit_identity_pg_factory() as session:
+            summary = await seed_full_identity_chain(session, token=token)
+            await session.commit()
+
+        id_es, id_mx = summary["instruments"]
+        prefix = summary["prefix"]
+        async with audit_identity_pg_factory() as session:
+            await session.execute(
+                delete(AutoEvidenceBindingRow).where(
+                    AutoEvidenceBindingRow.binding_id.like(f"{prefix}%")
+                )
+            )
+            await session.commit()
+
+        async with audit_identity_pg_factory() as session:
+            evidence_rows = (
+                await session.execute(
+                    select(ResearchEvidenceRow.id).where(
+                        ResearchEvidenceRow.id.like(f"{prefix}%")
+                    )
+                )
+            ).all()
+            assert len(evidence_rows) == 2
+
+        snapshot = await script_module._load_db_snapshot()
+        filtered = _filter_snapshot(snapshot, {id_es, id_mx})
+        assert filtered["layerStatus"]["bindings"] == "measured"
+        assert filtered["bindings"] == []
+        result = audit_auto_identity(filtered)
+        statuses = {check["id"]: check["status"] for check in result["checks"]}
+        assert statuses["AUTO-ID-03"] == "FAIL"
+        issues = " ".join(result["issues"])
+        assert "identity_evidence_unbound:" in issues
+        assert f"{prefix}ev-es" in issues
+        assert f"{prefix}ev-mx" in issues
+
+        code = await script_module.run_audit(script_module._parse_args(["--db"]))
+        captured = capsys.readouterr()
+        assert code == 2
+        report = json.loads(captured.out)["report"]
+        assert report["overall"] == "FAIL"
+        report_issues = " ".join(str(item) for item in report.get("issues", []))
+        assert "identity_evidence_unbound:" in report_issues
+    finally:
+        async with audit_identity_pg_factory() as session:
+            await cleanup_full_identity_chain(session, token=token)
+            await session.commit()
+
+
+@pytest.mark.asyncio
+async def test_pg_research_evidence_repository_inserts_durable_binding(
+    audit_identity_pg_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    """El repositorio real produce un binding atómico evidencia→instrumento."""
+    from bolsa_infrastructure.database.models.tables import (
+        AutoEvidenceBindingRow,
+        InstrumentRow,
+        ResearchEvidenceRow,
+    )
+    from bolsa_infrastructure.database.repositories.research_evidence_repository import (
+        SqlAlchemyResearchEvidenceRepository,
+    )
+
+    token = uuid.uuid4().hex[:10]
+    prefix = f"a01-{token}-"
+    instrument_id = f"{prefix}inst-prod"
+    evidence_id = f"{prefix}ev-prod"
+    now = datetime.now(UTC)
+    try:
+        async with audit_identity_pg_factory() as session:
+            session.add(
+                InstrumentRow(
+                    id=instrument_id,
+                    symbol="A01PROD",
+                    yahoo_symbol=f"A01PROD.{token}",
+                    isin=None,
+                    name="SYNTHETIC-PG-A01-PRODUCER",
+                    exchange="BMAD",
+                    country="ES",
+                    currency="EUR",
+                    type="stock",
+                    is_active=True,
+                    sector="FINANCIALS",
+                    profile_snapshot={},
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            await session.flush()
+            repo = SqlAlchemyResearchEvidenceRepository(session)
+            evidence = await repo.insert_evidence(
+                instrument_id=instrument_id,
+                level="L1",
+                source="synthetic-a01",
+                evidence_weight=1.0,
+                summary={},
+                evidence_id=evidence_id,
+            )
+            assert evidence.id == evidence_id
+            await session.commit()
+
+        async with audit_identity_pg_factory() as session:
+            bindings = (
+                await session.execute(
+                    select(AutoEvidenceBindingRow).where(
+                        AutoEvidenceBindingRow.evidence_id == evidence_id
+                    )
+                )
+            ).scalars().all()
+            evidence_row = (
+                await session.execute(
+                    select(ResearchEvidenceRow).where(
+                        ResearchEvidenceRow.id == evidence_id
+                    )
+                )
+            ).scalar_one()
+            assert len(bindings) == 1
+            assert bindings[0].instrument_id == instrument_id
+            assert bindings[0].source == "research_evidence_repository"
+            assert bindings[0].created_at == evidence_row.created_at
+    finally:
+        async with audit_identity_pg_factory() as session:
+            await session.execute(
+                delete(AutoEvidenceBindingRow).where(
+                    AutoEvidenceBindingRow.evidence_id == evidence_id
+                )
+            )
+            await session.execute(
+                delete(ResearchEvidenceRow).where(ResearchEvidenceRow.id == evidence_id)
+            )
+            await session.execute(
+                delete(InstrumentRow).where(InstrumentRow.id == instrument_id)
+            )
+            await session.commit()
+
+
+@pytest.mark.asyncio
+async def test_migration_081_backfills_missing_bindings_idempotently(
+    audit_identity_pg_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    """081 crea bindings para evidencias existentes sin duplicar en re-ejecución."""
+    from decimal import Decimal
+
+    from bolsa_infrastructure.database.migrations import downgrade_to, migrate_to
+    from bolsa_infrastructure.database.models.tables import (
+        AutoEvidenceBindingRow,
+        InstrumentRow,
+        ResearchEvidenceRow,
+    )
+
+    token = uuid.uuid4().hex[:10]
+    prefix = f"a01-{token}-"
+    instrument_id = f"{prefix}inst-backfill"
+    evidence_id = f"{prefix}ev-backfill"
+    now = datetime.now(UTC)
+    url = isolated_audit_pg_url()
+    try:
+        async with audit_identity_pg_factory() as session:
+            session.add(
+                InstrumentRow(
+                    id=instrument_id,
+                    symbol="A01BACK",
+                    yahoo_symbol=f"A01BACK.{token}",
+                    isin=None,
+                    name="SYNTHETIC-PG-A01-BACKFILL",
+                    exchange="BMAD",
+                    country="ES",
+                    currency="EUR",
+                    type="stock",
+                    is_active=True,
+                    sector="FINANCIALS",
+                    profile_snapshot={},
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            await session.flush()
+            session.add(
+                ResearchEvidenceRow(
+                    id=evidence_id,
+                    instrument_id=instrument_id,
+                    trial_id=None,
+                    hypothesis_id=None,
+                    edge_report_id=None,
+                    level="L1",
+                    source="synthetic-a01",
+                    evidence_weight=Decimal("1"),
+                    summary={},
+                    math_version=None,
+                    created_at=now,
+                )
+            )
+            await session.commit()
+
+        for _ in range(2):
+            await asyncio.to_thread(
+                downgrade_to, "080_auto_evidence_bindings", database_url=url
+            )
+            await asyncio.to_thread(migrate_to, "head", database_url=url)
+            async with audit_identity_pg_factory() as session:
+                bindings = (
+                    await session.execute(
+                        select(AutoEvidenceBindingRow).where(
+                            AutoEvidenceBindingRow.evidence_id == evidence_id
+                        )
+                    )
+                ).scalars().all()
+                assert len(bindings) == 1
+                assert bindings[0].binding_id == f"a01-backfill-{evidence_id}"
+                assert bindings[0].instrument_id == instrument_id
+                assert bindings[0].source == "a01_backfill_081"
+    finally:
+        await asyncio.to_thread(migrate_to, "head", database_url=url)
+        async with audit_identity_pg_factory() as session:
+            await session.execute(
+                delete(AutoEvidenceBindingRow).where(
+                    AutoEvidenceBindingRow.evidence_id == evidence_id
+                )
+            )
+            await session.execute(
+                delete(ResearchEvidenceRow).where(ResearchEvidenceRow.id == evidence_id)
+            )
+            await session.execute(
+                delete(InstrumentRow).where(InstrumentRow.id == instrument_id)
+            )
+            await session.commit()

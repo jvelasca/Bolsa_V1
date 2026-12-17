@@ -4,6 +4,12 @@ La clave es ``instrumentId`` canónico. El ticker nunca se usa como join cuando
 hay colisión (p. ej. dos instrumentos ``BBVA`` en mercados distintos se mantienen
 separados). Cualquier ID ausente, ambiguo, huérfano o con casing incoherente
 produce un issue y el informe queda ``FAIL`` (exit ``2`` en la CLI).
+
+Cobertura de bindings: toda fila de ``evidences`` debe tener al menos un binding
+en ``bindings`` con su mismo ``evidenceId``; si falta, se emite
+``identity_evidence_unbound:<label>`` en ``AUTO-ID-03``. Una capa ``bindings``
+vacía solo es legítima cuando ``evidences`` también está vacía; una capa
+``measured`` con cero filas no demuestra cobertura real por sí sola.
 """
 
 from __future__ import annotations
@@ -298,6 +304,21 @@ def audit_auto_identity(snapshot: Mapping[str, Any] | None) -> dict[str, Any]:
                         f"->{target_layer}:{ref_key}:{src_inst}!={target_inst}",
                     )
 
+    # Cobertura evidencia→binding: toda evidencia debe estar vinculada al menos
+    # una vez. Las referencias cruzadas ya verifican que el binding apunta al
+    # mismo instrumento que su evidencia; aquí se exige que el binding exista.
+    bound_evidence_ids: set[str] = set()
+    for binding_row in layer_rows.get("bindings", []):
+        evidence_ref = _field(binding_row, "evidenceId", "evidence_id")
+        if evidence_ref is not None and str(evidence_ref).strip():
+            bound_evidence_ids.add(str(evidence_ref).strip())
+    for evidence_row in layer_rows.get("evidences", []):
+        evidence_id = _field(evidence_row, "evidenceId", "evidence_id", "id")
+        evidence_key = str(evidence_id).strip() if evidence_id is not None else ""
+        if not evidence_key or evidence_key not in bound_evidence_ids:
+            label = str(evidence_row.get("__label__") or _label("evidences", evidence_row, 0))
+            _issue(cross_issues, f"identity_evidence_unbound:{label}")
+
     checks = [
         make_check(
             "AUTO-ID-01",
@@ -323,7 +344,10 @@ def audit_auto_identity(snapshot: Mapping[str, Any] | None) -> dict[str, Any]:
         make_check(
             "AUTO-ID-03",
             "PASS" if not cross_issues else "FAIL",
-            expected="referencias entre capas consistentes en instrumentId",
+            expected=(
+                "referencias entre capas consistentes en instrumentId y toda "
+                "evidencia con binding"
+            ),
             observed=_observed(sorted(set(cross_issues))),
             evidence={"issues": sorted(set(cross_issues))},
         ),

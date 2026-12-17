@@ -6,7 +6,10 @@ from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from bolsa_domain.entities.research_evidence import ResearchEvidence
-from bolsa_infrastructure.database.models import ResearchEvidenceRow
+from bolsa_infrastructure.database.models import (
+    AutoEvidenceBindingRow,
+    ResearchEvidenceRow,
+)
 from bolsa_infrastructure.ids import new_id
 
 
@@ -44,6 +47,7 @@ class SqlAlchemyResearchEvidenceRepository:
         evidence_id: str | None = None,
     ) -> ResearchEvidence:
         resolved_id = evidence_id or new_id()
+        created_at = datetime.now(UTC)
         row = ResearchEvidenceRow(
             id=resolved_id,
             instrument_id=instrument_id,
@@ -55,9 +59,23 @@ class SqlAlchemyResearchEvidenceRepository:
             evidence_weight=Decimal(str(evidence_weight)),
             summary=summary,
             math_version=math_version,
-            created_at=datetime.now(UTC),
+            created_at=created_at,
         )
         self._session.add(row)
+        await self._session.flush()
+        # Productor real de la capa ``bindings`` de A-01: cada evidencia insertada
+        # por el repositorio queda vinculada al mismo instrumento canónico en la
+        # misma transacción (si falla el binding, no se confirma la evidencia).
+        self._session.add(
+            AutoEvidenceBindingRow(
+                binding_id=new_id(),
+                instrument_id=instrument_id,
+                evidence_id=resolved_id,
+                strategy_definition_id=None,
+                source="research_evidence_repository",
+                created_at=created_at,
+            )
+        )
         await self._session.flush()
         return self._map(row)
 
