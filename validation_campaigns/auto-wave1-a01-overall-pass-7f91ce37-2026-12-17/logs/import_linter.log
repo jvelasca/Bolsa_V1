@@ -1,0 +1,24 @@
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 767 files, 4506 dependencies.
+--------------------------------------
+
+Domain no importa infra, analytics, application ni SDKs LLM KEPT
+SDKs LLM solo vÃ­a bolsa_ai (Proxy First) KEPT
+bolsa_ai no entra en domain KEPT
+analytics y market no se importan entre sÃ­ KEPT
+
+Contracts: 4 kept, 0 broken.

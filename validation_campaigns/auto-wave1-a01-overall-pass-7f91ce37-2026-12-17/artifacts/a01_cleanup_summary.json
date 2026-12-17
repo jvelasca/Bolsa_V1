@@ -1,0 +1,85 @@
+{
+  "action": "cleanup",
+  "alembicVersion": [
+    "081_a01_bindings_backfill"
+  ],
+  "database": "bolsa_v1_audit_a01",
+  "rowCounts": {
+    "bindings": {
+      "table": "auto_evidence_bindings",
+      "token": 0,
+      "total": 0
+    },
+    "candidates": {
+      "table": "strategy_candidates",
+      "token": 0,
+      "total": 0
+    },
+    "evidences": {
+      "table": "research_evidence",
+      "token": 0,
+      "total": 0
+    },
+    "exits": {
+      "table": "auto_exit_orders",
+      "token": 0,
+      "total": 0
+    },
+    "fills": {
+      "table": "sim_fill_finance_context",
+      "token": 0,
+      "total": 0
+    },
+    "instruments": {
+      "table": "instruments",
+      "token": 0,
+      "total": 0
+    },
+    "journal": {
+      "table": "decision_journal_entries",
+      "token": 0,
+      "total": 0
+    },
+    "ohlcv": {
+      "table": "ohlcv_bars",
+      "token": 0,
+      "total": 0
+    },
+    "pendingOrders": {
+      "table": "pending_orders",
+      "token": 0,
+      "total": 0
+    },
+    "proposals": {
+      "table": "estudio_daily_proposals",
+      "token": 0,
+      "total": 0
+    },
+    "reservations": {
+      "table": "portfolio_reservations",
+      "token": 0,
+      "total": 0
+    },
+    "sectorObservations": {
+      "table": "instrument_sector_observations",
+      "token": 0,
+      "total": 0
+    },
+    "transactions": {
+      "table": "transactions",
+      "token": 0,
+      "total": 0
+    },
+    "trials": {
+      "table": "research_trials",
+      "token": 0,
+      "total": 0
+    },
+    "versions": {
+      "table": "strategy_versions",
+      "token": 0,
+      "total": 0
+    }
+  },
+  "token": "evid7f91ce37"
+}

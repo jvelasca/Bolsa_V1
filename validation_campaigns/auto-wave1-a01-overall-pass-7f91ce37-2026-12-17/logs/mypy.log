@@ -1,0 +1,10 @@
+exit=1
+python.exe : C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\.venv\Scripts\python.exe: Error while finding 
+module specification for 'mypy.__main__' (ImportError: DLL load failed while importing mypy: Una directiva de Control 
+de aplicaciones bloqueó este archivo.)
+En línea: 1 Carácter: 558
++ ... wt; $out = (& $py -m mypy packages/py/domain/src packages/py/market/s ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\josea\... este archivo.):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

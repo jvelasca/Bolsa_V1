@@ -1,0 +1,7 @@
+run1: overall=PASS code.sha=7f91ce37061f4d1d2a63792403cf918419e27002 dirty=False evidenceHash=sha256:edd3b8ea7a3b2e66eabd71dc76798f01c26f56c78aee51656934c999e053af00 generatedAtUtc=2026-12-17T14:32:08.302012+00:00
+run2: overall=PASS code.sha=7f91ce37061f4d1d2a63792403cf918419e27002 dirty=False evidenceHash=sha256:edd3b8ea7a3b2e66eabd71dc76798f01c26f56c78aee51656934c999e053af00 generatedAtUtc=2026-12-17T14:32:09.300947+00:00
+identical report payload except generatedAtUtc: True
+identical evidenceHash: True
+seed token= evid7f91ce37 alembicVersion= ['081_a01_bindings_backfill'] all_token_2_total_2= True
+cleanup token= evid7f91ce37 all_token_0_total_0= True
+schemaVersion(top-level)= auto-audit-v1-envelope
