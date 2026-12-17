@@ -17,7 +17,8 @@
 ```bash
 git clone --branch feat/dia-d-por-valor-simulador https://github.com/jvelasca/Bolsa_V1.git
 cd Bolsa_V1
-git rev-parse HEAD                                  # 9c50942d... (el commit de evidencia declarado)
+git checkout --detach 9c50942d39a0f6b5860812e6fbd7df80627d3d85
+git rev-parse HEAD                                  # 9c50942d... (commit de evidencia declarado, no HEAD de la rama)
 git log --oneline -3                                # 9c50942d -> 7f91ce37 -> 9189b09f
 git diff --stat 7f91ce37 9c50942d                   # solo audit-pack + campaña (22 ficheros nuevos)
 git diff --stat 9189b09f 7f91ce37                   # 32 ficheros, +449 / -35
