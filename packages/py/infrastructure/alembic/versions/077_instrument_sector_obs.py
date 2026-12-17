@@ -11,7 +11,6 @@ Cadena: ``076_pap_autonomy_state``. Id ≤32 chars.
 from __future__ import annotations
 
 import sqlalchemy as sa
-
 from alembic import op
 
 revision = "077_instrument_sector_obs"

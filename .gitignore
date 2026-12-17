@@ -105,3 +105,8 @@ desktop.ini
 # `release-tag-ci.yml`): se generan en el runner, no se versionan. Un `artifacts/` local es
 # residuo de reproducir los pasos del job a mano.
 /artifacts/
+
+# Evidencia de campañas de validación: los logs declarados en sus manifiestos
+# `hashes.sha256` deben poder verificarse desde el checkout remoto.
+!validation_campaigns/**/logs/
+!validation_campaigns/**/logs/**

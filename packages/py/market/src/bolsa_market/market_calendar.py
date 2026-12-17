@@ -615,7 +615,7 @@ class MarketCalendarCatalog:
         path: str | Path,
         *,
         allow_fixtures: bool = False,
-    ) -> "MarketCalendarCatalog":
+    ) -> MarketCalendarCatalog:
         return cls(
             manifests=load_calendar_manifest_catalog(
                 path, allow_fixtures=allow_fixtures

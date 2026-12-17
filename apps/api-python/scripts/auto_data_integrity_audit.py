@@ -458,8 +458,9 @@ def _check_liquidity(
 
 
 async def _load_db_ohlcv() -> list[dict[str, Any]]:
-    from bolsa_infrastructure.database.models.tables import OhlcvBarRow
     from sqlalchemy import select
+
+    from bolsa_infrastructure.database.models.tables import OhlcvBarRow
 
     async def _load(session: Any) -> list[dict[str, Any]]:
         result = await session.execute(

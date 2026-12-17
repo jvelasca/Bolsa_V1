@@ -9,7 +9,6 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from bolsa_market.market_calendar import manifest_from_dict
 
 from bolsa_application.liquidity_pit import (
     LIQUIDITY_PIT_BASIS,
@@ -21,6 +20,7 @@ from bolsa_application.opening_permission import (
     opening_decision,
     resolve_policy_measurements,
 )
+from bolsa_market.market_calendar import manifest_from_dict
 
 ROOT = Path(__file__).resolve().parents[4]
 CALENDAR_FIXTURE = ROOT / "tests" / "fixtures" / "auto-wave1" / "calendar.json"

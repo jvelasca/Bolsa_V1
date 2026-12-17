@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
 from bolsa_application.dia_d_sim_audit import (
     aggregate_status,
     build_audit_report,

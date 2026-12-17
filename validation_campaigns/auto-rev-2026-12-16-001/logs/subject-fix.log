@@ -1,0 +1,54 @@
+﻿--- rev-parse HEAD ---
+28b5bea4b6185249f01a9ef03c2ea23d95ffb85a
+--- branch ---
+feat/dia-d-por-valor-simulador
+--- status --short ---
+?? docs/engineering/auditoria-maestra-auto-2026-12-16.md
+?? docs/engineering/protocolo-revision-aceptacion-auto-2026-12-16.md
+--- diff --quiet ---
+exit=0
+--- diff --name-status ---
+--- untracked files ---
+docs/engineering/auditoria-maestra-auto-2026-12-16.md
+docs/engineering/protocolo-revision-aceptacion-auto-2026-12-16.md
+--- fixed SHA types ---
+cat-file 04796120dc9148faea3963c9b0f295ce0d3a6d8b => commit
+cat-file 28b5bea4b6185249f01a9ef03c2ea23d95ffb85a => commit
+cat-file 41532bd1d48a99bd4ac3d5a82ebadc8826f12094 => commit
+--- merge bases ---
+main...HEAD base=04796120dc9148faea3963c9b0f295ce0d3a6d8b
+main...PR132 base=04796120dc9148faea3963c9b0f295ce0d3a6d8b
+left-right main...HEAD=0	10
+left-right main...PR132=0	3
+--- log main..HEAD ---
+28b5bea4 fix(dia-d): corrige tipado mypy de auditoría Gate 0
+a4b0115e feat(dia-d): captura PIT, auditoría Gate 0 y política AUTO por valor
+2c12e364 fix(auto): corrige auditoría del DÍA-D por valor y mypy del worker
+a502156e feat(auto): DÍA-D por valor con simulación AUTO D→hoy y reproductor
+7550754f docs(fase-0): fija estimador de rho, bootstrap exacto y cuadricula con huecos en O-4
+753a9165 docs(fase-0): precisa control multi-retardo y bootstrap por bloques en O-4
+c34964a9 docs(fase-0): cierra O-2 y O-4 con orden de estrategias e independencia estadistica
+f80dcd60 docs(fase-0): cierra precisiones de auditoria O-2 O-3 O-4 O-7
+d473f031 docs(fase-0): precisa reinversion, asignador y gates tras auditoria
+8f2a6ce4 docs(fase-0): diseno cartera AUTO autonoma y DIA-D integral
+--- PR132 diff files ---
+M	apps/api-python/src/bolsa_api/api/v1/routes/dia_d_sim.py
+M	apps/api-python/src/bolsa_api/background/dia_d_sim_run_worker.py
+A	apps/api-python/tests/test_dia_d_sim_value_run.py
+M	apps/web/api/openapi.json
+A	apps/web/e2e/gp-e2e-value-dia-d-sim-mock.spec.ts
+M	apps/web/src/api/schema.d.ts
+M	apps/web/src/features/auto-monitor/estudio-chain-evidence.tsx
+M	apps/web/src/features/auto-monitor/estudio-daily-ops-panel.test.tsx
+M	apps/web/src/features/auto-monitor/estudio-daily-ops-panel.tsx
+M	apps/web/src/features/auto-sim-walk/sim-walk-compare.tsx
+M	apps/web/src/features/auto-sim-walk/sim-walk-model.test.ts
+M	apps/web/src/features/auto-sim-walk/sim-walk-model.ts
+A	apps/web/src/features/auto-sim-walk/value-dia-d-simulator.test.tsx
+A	apps/web/src/features/auto-sim-walk/value-dia-d-simulator.tsx
+M	apps/web/src/features/trading/operations-panel-pnl-tone.test.tsx
+M	apps/web/src/features/trading/operations-panel.tsx
+M	apps/web/src/lib/api.ts
+M	packages/py/application/src/bolsa_application/dia_d_sim_runs.py
+--- package version candidates ---
+2.11.247-beta

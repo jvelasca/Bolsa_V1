@@ -497,8 +497,9 @@ def _check_golden() -> tuple[list[dict[str, Any]], list[str], dict[str, Any]]:
 
 
 async def _load_db_bars() -> list[dict[str, Any]]:
-    from bolsa_infrastructure.database.models.tables import OhlcvBarRow
     from sqlalchemy import select
+
+    from bolsa_infrastructure.database.models.tables import OhlcvBarRow
 
     async def _load(session: Any) -> list[dict[str, Any]]:
         result = await session.execute(

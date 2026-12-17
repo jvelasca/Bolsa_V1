@@ -85,13 +85,14 @@ def _bar_row_to_dict(
 
 
 async def _audit(args: argparse.Namespace) -> dict[str, Any]:
+    from sqlalchemy import select
+
     from bolsa_application.dia_d_sim_pit_audit import build_pit_integrity_report
     from bolsa_application.dia_d_sim_pit_preflight import PitPreflightInstrument
     from bolsa_infrastructure.database.models.tables import InstrumentRow, OhlcvBarRow
     from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
         SqlAlchemyInstrumentSectorObservationRepository,
     )
-    from sqlalchemy import select
 
     t0 = audit_common.parse_t0(args.t0)
     code = audit_common.collect_code_metadata()

@@ -538,11 +538,12 @@ def _check_indicator_cases(
 
 
 async def _load_db_counts() -> dict[str, int]:
+    from sqlalchemy import func, select
+
     from bolsa_infrastructure.database.models.tables import (
         InstrumentSectorObservationRow,
         OhlcvBarRow,
     )
-    from sqlalchemy import func, select
 
     async def _load(session: Any) -> dict[str, int]:
         ohlcv_count = (await session.execute(select(func.count()).select_from(OhlcvBarRow))).scalar_one()

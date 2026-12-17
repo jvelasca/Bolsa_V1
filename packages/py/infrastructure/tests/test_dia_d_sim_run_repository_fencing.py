@@ -8,11 +8,11 @@ from typing import Any
 from unittest.mock import AsyncMock
 
 import pytest
+
 from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_STATUS_COMPLETED,
     SIM_RUN_STATUS_RUNNING,
 )
-
 from bolsa_infrastructure.database.repositories.dia_d_sim_run_repository import (
     SqlAlchemyDiaDSimRunRepository,
 )

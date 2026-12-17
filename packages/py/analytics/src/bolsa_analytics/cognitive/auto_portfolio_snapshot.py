@@ -33,8 +33,9 @@ exposición (se devuelven vacíos, no ceros engañosos).
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Mapping
+from typing import Any
 
 from bolsa_analytics.cognitive.measurement import (
     MEASUREMENT_COMPLETE,

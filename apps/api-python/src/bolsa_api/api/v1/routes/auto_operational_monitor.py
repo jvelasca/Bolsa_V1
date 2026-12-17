@@ -24,19 +24,13 @@ from bolsa_api.api.dependencies import (
     get_db_session,
     resolve_account_scope_or_default,
 )
+from bolsa_api.schemas.data_quality import (
+    DataQualityContractDto,
+    validated_data_quality_or_missing,
+)
 from bolsa_application.auto_operational_monitor import (
     build_operational_monitor,
     read_operational_monitor,
-)
-from bolsa_api.schemas.data_quality import (
-    DataQualityContractDto,
-    DataQualityFieldBlockingDto,
-    DataQualityFieldDto,
-    DataQualityFieldProvenanceDto,
-    DataQualityPolicyDto,
-    DataQualityProvenanceDto,
-    DataQualitySummaryDto,
-    validated_data_quality_or_missing,
 )
 
 router = APIRouter()

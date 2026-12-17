@@ -10,13 +10,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+from bolsa_infrastructure.config import get_settings
 from bolsa_market.market_calendar import (
     CalendarError,
     MarketCalendarCatalog,
     MarketCalendarManifest,
 )
-
-from bolsa_infrastructure.config import get_settings
 
 
 def get_market_calendar_catalog() -> MarketCalendarCatalog:

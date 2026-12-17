@@ -138,8 +138,9 @@ async def _fetch_bars_le_t0(
     canonical_ids: list[str],
     t0: str,
 ) -> dict[str, list[dict[str, Any]]]:
-    from bolsa_infrastructure.database.models.tables import OhlcvBarRow
     from sqlalchemy import select
+
+    from bolsa_infrastructure.database.models.tables import OhlcvBarRow
 
     if not canonical_ids:
         return {}
@@ -247,12 +248,13 @@ def _currencies_from_run(
 
 
 async def _audit(args: argparse.Namespace) -> dict[str, Any]:
+    from sqlalchemy import select
+
     from bolsa_application.dia_d_sim_causality_audit import (
         build_db_causality_report,
         build_pack_causality_report,
     )
     from bolsa_infrastructure.database.models.tables import DiaDSimRunRow
-    from sqlalchemy import select
 
     code = audit_common.collect_code_metadata()
     if args.pack is not None:

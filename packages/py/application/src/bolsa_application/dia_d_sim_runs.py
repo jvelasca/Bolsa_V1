@@ -15,12 +15,6 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from typing import Any, Literal, Protocol
 
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_QUEUED,
-    SIM_RUN_STATUS_RUNNING,
-    DiaDSimRun,
-)
-
 from bolsa_application.dia_d_sim_lab_pool import (
     DEFAULT_LAB_POOL_TOP_K,
     HARD_MAX_LAB_POOL_TOP_K,
@@ -42,6 +36,11 @@ from bolsa_application.dia_d_sim_walk import (
     make_sim_run_inputs,
     run_mode_a,
     run_mode_b,
+)
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_QUEUED,
+    SIM_RUN_STATUS_RUNNING,
+    DiaDSimRun,
 )
 
 __all__ = [

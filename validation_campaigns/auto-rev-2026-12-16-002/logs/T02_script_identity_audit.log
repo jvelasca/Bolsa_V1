@@ -1,0 +1,63 @@
+COMMAND: uv run --no-sync python apps/api-python/scripts/sim_walk_identity_audit.py --t0 2026-11-02 --estudio --out validation_campaigns/auto-rev-2026-12-16-002/artifacts/scripts/identity-estudio.json
+ENV_EXTRA: {"DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+{
+  "audit": "identity",
+  "checks": [
+    {
+      "evidence": {
+        "universeMode": "estudio",
+        "universeSource": "lista:estudio"
+      },
+      "expected": "universo resoluble con identidad canónica única",
+      "id": "G0-PIT-10",
+      "observed": "estudio_list_empty",
+      "reason": null,
+      "status": "FAIL"
+    },
+    {
+      "evidence": {},
+      "expected": "misma identidad canónica en todas las capas",
+      "id": "G0-PIT-11",
+      "observed": "no ejecutado",
+      "reason": "estudio_list_empty",
+      "status": "NOT_RUN"
+    }
+  ],
+  "code": {
+    "dirty": true,
+    "packageVersion": "0.1.0",
+    "sha": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a"
+  },
+  "frozen": {
+    "bindingContextDigest": null,
+    "mode": null,
+    "policyIdentity": null,
+    "strategyIdentity": null
+  },
+  "inputs": {
+    "accountId": null,
+    "inputHash": null,
+    "schemaVersion": null,
+    "t0": "2026-11-02",
+    "t1": null,
+    "universe": [],
+    "universeMode": "estudio",
+    "universeSource": "lista:estudio"
+  },
+  "issues": [
+    "estudio_list_empty"
+  ],
+  "notMeasured": [],
+  "overall": "FAIL",
+  "pit": {
+    "barsSource": null,
+    "currency": null,
+    "gaps": [],
+    "liquidity": {},
+    "sectorSources": []
+  },
+  "runId": null,
+  "schemaVersion": "dia-d-sim-audit-v1"
+}
+
+EXIT=2

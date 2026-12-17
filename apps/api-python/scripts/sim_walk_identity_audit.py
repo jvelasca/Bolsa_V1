@@ -115,6 +115,8 @@ def _blocked_report(
 
 
 async def _audit(args: argparse.Namespace) -> dict[str, Any]:
+    from sqlalchemy import func, or_, select
+
     from bolsa_application.dia_d_sim_audit import build_audit_report
     from bolsa_application.dia_d_sim_identity_audit import audit_identity, collect_run_symbols
     from bolsa_infrastructure.database.models.tables import (
@@ -126,7 +128,6 @@ async def _audit(args: argparse.Namespace) -> dict[str, Any]:
         ResearchEvidenceRow,
         ResearchTrialRow,
     )
-    from sqlalchemy import func, or_, select
 
     t0 = audit_common.parse_t0(args.t0) if args.t0 else None
     code = audit_common.collect_code_metadata()

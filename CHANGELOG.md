@@ -14,7 +14,8 @@ explícita y fail-closed desde `AUTO_AUDIT_PG_DATABASE_URL` (sin `.env` ni
 (2) interfaz async reutilizable `run_audit()` invocada con `await` desde
 pruebas y `main()` síncrono solo como borde CLI; (3) aislamiento de entorno en
 pruebas con `monkeypatch` y casos adversariales de base ausente/no permitida.
-Worker OFF. Sin migración (head `074`). Bump `2.11.247-beta` → `2.11.248-beta`.
+Worker OFF. Sin migración nueva en este sello (head vigente
+`079_opinion_data_quality`). Bump `2.11.247-beta` → `2.11.248-beta`.
 
 ## [2.11.247-beta] — **CI corrector: ruff I001 CPCV tip**
 

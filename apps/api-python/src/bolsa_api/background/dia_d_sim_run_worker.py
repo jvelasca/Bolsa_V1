@@ -16,6 +16,9 @@ from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
 from bolsa_application.dia_d_sim_lab_pool import (
     DEFAULT_LAB_POOL_TOP_K,
     LAB_POOL_SOURCE_CLIENT,
@@ -49,8 +52,6 @@ from bolsa_infrastructure.database.repositories.instrument_identity_repository i
 from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
     SqlAlchemyInstrumentSectorObservationRepository,
 )
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 __all__ = [
     "lease_heartbeat_interval_seconds",
@@ -449,6 +450,8 @@ async def _resolve_durable_value_executable(
     instrument_id: str | None = None,
 ) -> tuple[dict[str, Any], str] | None:
     """Estrategia durable del valor (propuesta ESTUDIO as-of) si existe."""
+    from sqlalchemy import or_, select  # noqa: PLC0415
+
     from bolsa_analytics.signals.preset_catalog import (  # noqa: PLC0415
         is_valid_preset_key,
         strategy_definition_from_preset,
@@ -457,7 +460,6 @@ async def _resolve_durable_value_executable(
         EstudioDailyProposalRow,
         StrategyDefinitionRow,
     )
-    from sqlalchemy import or_, select  # noqa: PLC0415
 
     stmt = (
         select(EstudioDailyProposalRow)

@@ -10,9 +10,8 @@ Cadena: ``078_sector_obs_provenance``. Id ≤32 chars.
 from __future__ import annotations
 
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
-
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 revision = "079_opinion_data_quality"
 down_revision = "078_sector_obs_provenance"

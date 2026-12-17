@@ -17,6 +17,12 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
+from bolsa_analytics.cognitive.data_quality_contract import (
+    DATA_QUALITY_CONTRACT_VERSION,
+    build_data_quality_contract,
+    build_missing_data_quality_contract,
+    classify_freshness,
+)
 from bolsa_application.daily_opinion_hints import (
     OpenPositionMeasurement,
     OpinionHint,
@@ -28,12 +34,6 @@ from bolsa_application.daily_opinion_stance import (
     TOP_STALE_DAYS,
     StanceInput,
     compute_stance,
-)
-from bolsa_analytics.cognitive.data_quality_contract import (
-    DATA_QUALITY_CONTRACT_VERSION,
-    build_data_quality_contract,
-    build_missing_data_quality_contract,
-    classify_freshness,
 )
 from bolsa_domain.value_objects.timeframe import TimeFrame
 from bolsa_infrastructure.database.repositories.instrument_daily_opinion_repository import (

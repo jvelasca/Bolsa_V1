@@ -1,0 +1,7 @@
+COMMAND: uv run --no-sync pytest apps/api-python/tests/test_auto_simulation_worker.py apps/api-python/tests/test_auto_v2_worker_integration.py apps/api-python/tests/test_auto_engine_full_day_zero_human_intervention.py apps/api-python/tests/test_auto_env_flags_fail_closed.py apps/api-python/tests/test_auto_m6_m9_fail_closed.py -q
+ENV_EXTRA: {"DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+........................................................................ [ 56%]
+.......................................................                  [100%]
+127 passed in 2.74s
+
+EXIT=0

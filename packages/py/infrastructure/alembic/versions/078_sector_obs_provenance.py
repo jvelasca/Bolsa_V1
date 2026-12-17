@@ -11,7 +11,6 @@ Cadena: ``077_instrument_sector_obs``. Id ≤32 chars.
 from __future__ import annotations
 
 import sqlalchemy as sa
-
 from alembic import op
 
 revision = "078_sector_obs_provenance"

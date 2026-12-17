@@ -5,11 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_CANCELLED,
-    SIM_RUN_STATUS_QUEUED,
-    DiaDSimRun,
-)
 
 from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_CLIENT,
@@ -27,6 +22,11 @@ from bolsa_application.dia_d_sim_runs import (
     normalize_sim_run_payload,
 )
 from bolsa_application.dia_d_sim_walk import EDGE_BASIS_NOTE, SCHEMA_VERSION
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_CANCELLED,
+    SIM_RUN_STATUS_QUEUED,
+    DiaDSimRun,
+)
 
 
 def _bar(day: str, close: float = 100.0, *, open_: float | None = None) -> dict[str, Any]:

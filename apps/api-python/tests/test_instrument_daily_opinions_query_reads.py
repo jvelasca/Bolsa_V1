@@ -20,11 +20,11 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
-from bolsa_api.api.dependencies import get_daily_opinion_service, get_db_session
-from bolsa_api.api.v1.routes import instrument_daily_opinions as route
 from bolsa_analytics.cognitive.data_quality_contract import (
     validate_data_quality_contract,
 )
+from bolsa_api.api.dependencies import get_daily_opinion_service, get_db_session
+from bolsa_api.api.v1.routes import instrument_daily_opinions as route
 from bolsa_application.daily_opinion_service import DailyOpinionService
 from bolsa_infrastructure.database.repositories.instrument_daily_opinion_repository import (
     InstrumentDailyOpinionRecord,

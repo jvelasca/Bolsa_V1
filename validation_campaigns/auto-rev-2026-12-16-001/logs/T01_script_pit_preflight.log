@@ -1,0 +1,13 @@
+﻿COMMAND: uv run --no-sync python apps/api-python/scripts/dia_d_sim_pit_preflight.py --t0 2026-11-02 --estudio --out validation_campaigns/auto-rev-2026-12-16-001/artifacts/scripts/preflight-estudio-t0-2026-11-02.json
+{
+  "schemaVersion": "dia-d-sim-pit-preflight-v1",
+  "ok": false,
+  "t0": "2026-11-02",
+  "gaps": [
+    "estudio_list_empty"
+  ],
+  "instruments": [],
+  "universeMode": "estudio",
+  "universeSource": "lista:estudio"
+}
+EXIT=2

@@ -12,3 +12,9 @@
 *.webp binary
 *.woff binary
 *.woff2 binary
+
+# Evidencia de campañas: preservar los bytes exactos del fichero (LF o CRLF).
+# Los SHA-256 de sus manifiestos se calcularon sobre ese contenido; normalizar
+# a LF en el índice rompería la verificación desde el checkout remoto.
+validation_campaigns/** -text
+docs/engineering/auditoria-brecha-auto-2026-12-16.md -text

@@ -1,0 +1,5 @@
+﻿COMMAND: uv run --no-sync pytest apps/api-python/tests/test_auto_daily_chain_full_real_e2e_pg.py -q
+ENV: DATABASE_URL=validation_t18 AUTO_DAILY_CHAIN_E2E_PG_REQUIRED=1
+.                                                                        [100%]
+1 passed in 13.09s
+EXIT=0

@@ -1,0 +1,15 @@
+COMMAND: uv run --no-sync python apps/api-python/scripts/dia_d_sim_pit_preflight.py --t0 2026-11-02 --estudio --out validation_campaigns/auto-rev-2026-12-16-002/artifacts/scripts/preflight-estudio-t0-2026-11-02.json
+ENV_EXTRA: {"DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+{
+  "schemaVersion": "dia-d-sim-pit-preflight-v1",
+  "ok": false,
+  "t0": "2026-11-02",
+  "gaps": [
+    "estudio_list_missing"
+  ],
+  "instruments": [],
+  "universeMode": "estudio",
+  "universeSource": "lista:estudio"
+}
+
+EXIT=2

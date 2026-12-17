@@ -1,11 +1,6 @@
 from __future__ import annotations
 
 import pytest
-from bolsa_market.market_calendar import (
-    CalendarCoverageError,
-    CalendarError,
-    MarketCalendarManifest,
-)
 
 from bolsa_application.dia_d_sim_runs import artifact_to_result_dict
 from bolsa_application.dia_d_sim_walk import (
@@ -13,6 +8,11 @@ from bolsa_application.dia_d_sim_walk import (
     run_mode_a,
     run_mode_b,
     trading_calendar,
+)
+from bolsa_market.market_calendar import (
+    CalendarCoverageError,
+    CalendarError,
+    MarketCalendarManifest,
 )
 
 

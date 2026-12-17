@@ -1,0 +1,991 @@
+COMMAND: pnpm --filter @bolsa/web exec playwright test e2e/gp-e2e-v28865-auto-axe-mock.spec.ts e2e/gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts e2e/gp-e2e-value-dia-d-sim-mock.spec.ts e2e/gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts
+ENV_EXTRA: {"E2E_RUN":"1","DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+
+Running 54 tests using 8 workers
+
+node.exe : (node:41616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+En C:\Users\josea\AppData\Roaming\npm\pnpm.ps1: 24 Carácter: 5
++     & "node$exe"  "$basedir/node_modules/pnpm/bin/pnpm.cjs" $args
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:41616) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:40600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   2 e2e\gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts:36:3 › GP-E2E-S5 — puente AUTO → estrategia → DÍA-D › la operación muestra la estrategia #1 con sus indicadores y razón (P3) (1ms)
+  x   1 e2e\gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts:72:3 › GP-E2E-S5 — puente AUTO → estrategia → DÍA-D › «Verificar D→hoy» navega al verificador DÍA-D LAB con el instrumento y la EJECUTADA (P4) (1ms)
+  x   3 e2e\gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts:96:3 › GP-E2E-S5 — puente AUTO → estrategia → DÍA-D › sin estrategia ejecutada resoluble el CTA se inhabilita y declara el hueco (H6) (1ms)
+  x   8 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /trading @desktop (1ms)
+  x   5 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa?view=posiciones @desktop (2ms)
+  x   4 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /trading @móvil 390×844 (3ms)
+  x   6 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa @desktop (2ms)
+  x   7 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa @móvil 390×844 (3ms)
+(node:15088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   9 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa?view=posiciones @móvil 390×844 (1ms)
+  x  10 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /confirm @desktop (2ms)
+  x  11 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /confirm @móvil 390×844 (1ms)
+  x  12 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /research @desktop (1ms)
+  x  13 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /research @móvil 390×844 (2ms)
+  x  14 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /overview @desktop (4ms)
+  x  15 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /history @desktop (3ms)
+  x  16 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /history @móvil 390×844 (1ms)
+(node:11220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:40556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  17 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /overview @móvil 390×844 (1ms)
+  x  18 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /backtests @desktop (1ms)
+  x  20 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /backtests @móvil 390×844 (1ms)
+  x  19 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /accounts @desktop (2ms)
+  x  21 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /screeners @desktop (2ms)
+  x  22 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /accounts @móvil 390×844 (1ms)
+  x  23 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /screeners @móvil 390×844 (2ms)
+  x  24 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /alerts @desktop (2ms)
+(node:24052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  25 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /alerts @móvil 390×844 (1ms)
+  x  26 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /fiscal @desktop (1ms)
+  x  27 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /fiscal @móvil 390×844 (1ms)
+  x  28 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /operational-console @desktop (1ms)
+  x  29 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /operational-console @móvil 390×844 (1ms)
+  x  32 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /auto-monitor @desktop (2ms)
+  x  31 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments @desktop (2ms)
+  x  30 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /auto-monitor @móvil 390×844 (5ms)
+(node:31108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  33 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments @móvil 390×844 (1ms)
+  x  34 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments/inst-aapl @desktop (2ms)
+  x  35 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /decision-journal @desktop (2ms)
+  x  36 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto (2ms)
+  x  37 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /decision-journal @móvil 390×844 (2ms)
+  x  38 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments/inst-aapl @móvil 390×844 (1ms)
+  x  39 e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:341:3 › GP-E2E UI5-0 — rutas tocadas (axe) › command palette: overlay accesible (Ctrl+K) con un único dialog (1ms)
+  x  40 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/operar (1ms)
+(node:33460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  41 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/cartera (1ms)
+  x  42 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/operar/operacion/e2e-cycle-aaa (1ms)
+  x  43 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/analisis (1ms)
+  x  44 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/riesgo (2ms)
+  x  45 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto-monitor?mode=current (3ms)
+  x  47 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:94:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › responsive: móvil sin violaciones critical/serious (1ms)
+  x  46 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/sistema (1ms)
+  x  48 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:105:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › teclado: las pestañas de ANÁLISIS son operables con flechas (1ms)
+(node:18792) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:41240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11248) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  49 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:125:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › teclado/ratón: la AdminRail expandida certifica sus rótulos de grupo (1ms)
+  x  50 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:142:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › carga: el estado de carga es accesible y distinto del vacío (1ms)
+  x  51 e2e\gp-e2e-value-dia-d-sim-mock.spec.ts:304:3 › DÍA-D por valor — simulación AUTO D→hoy (mock) › CARTERA: la acción por posición abre el mismo simulador (1ms)
+  x  52 e2e\gp-e2e-value-dia-d-sim-mock.spec.ts:239:3 › DÍA-D por valor — simulación AUTO D→hoy (mock) › ESTUDIO: DÍA-D visible, lanzar, reproducir día a día y resumen (1ms)
+  x  53 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:155:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › error: el fallo no se disfraza de vacío y es accesible (1ms)
+  x  54 e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:171:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › vacío y no-medido: se declaran y siguen siendo accesibles (1ms)
+
+
+  1) e2e\gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts:36:3 › GP-E2E-S5 — puente AUTO → estrategia → DÍA-D › la operación muestra la estrategia #1 con sus indicadores y razón (P3) 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-s5-auto-dia-d-bridg-26718-sus-indicadores-y-razón-P3-\error-context.md
+
+  2) e2e\gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts:72:3 › GP-E2E-S5 — puente AUTO → estrategia → DÍA-D › «Verificar D→hoy» navega al verificador DÍA-D LAB con el instrumento y la EJECUTADA (P4) 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-s5-auto-dia-d-bridg-6e317-trumento-y-la-EJECUTADA-P4-\error-context.md
+
+  3) e2e\gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts:96:3 › GP-E2E-S5 — puente AUTO → estrategia → DÍA-D › sin estrategia ejecutada resoluble el CTA se inhabilita y declara el hueco (H6) 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-s5-auto-dia-d-bridg-e71d7-lita-y-declara-el-hueco-H6-\error-context.md
+
+  4) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /trading @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-ca5f6--serious-en-trading-desktop\error-context.md
+
+  5) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /trading @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-aa95a-us-en-trading-móvil-390×844\error-context.md
+
+  6) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-f58f3-cal-serious-en-mesa-desktop\error-context.md
+
+  7) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-37c18-rious-en-mesa-móvil-390×844\error-context.md
+
+  8) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa?view=posiciones @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-46a53-esa-view-posiciones-desktop\error-context.md
+
+  9) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa?view=posiciones @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-97dd6-ew-posiciones-móvil-390×844\error-context.md
+
+  10) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /confirm @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-0b3cb--serious-en-confirm-desktop\error-context.md
+
+  11) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /confirm @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-4f795-us-en-confirm-móvil-390×844\error-context.md
+
+  12) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /research @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-1cef7-serious-en-research-desktop\error-context.md
+
+  13) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /research @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-ac827-s-en-research-móvil-390×844\error-context.md
+
+  14) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /history @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-b041f--serious-en-history-desktop\error-context.md
+
+  15) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /history @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-c35f0-us-en-history-móvil-390×844\error-context.md
+
+  16) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /overview @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-73582-serious-en-overview-desktop\error-context.md
+
+  17) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /overview @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-22d19-s-en-overview-móvil-390×844\error-context.md
+
+  18) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /backtests @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-510e3-erious-en-backtests-desktop\error-context.md
+
+  19) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /backtests @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-4bdb5--en-backtests-móvil-390×844\error-context.md
+
+  20) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /accounts @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-ddbb9-serious-en-accounts-desktop\error-context.md
+
+  21) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /accounts @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-8d9dd-s-en-accounts-móvil-390×844\error-context.md
+
+  22) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /screeners @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-ccf1b-erious-en-screeners-desktop\error-context.md
+
+  23) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /screeners @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-7685f--en-screeners-móvil-390×844\error-context.md
+
+  24) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /alerts @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-6aea1-l-serious-en-alerts-desktop\error-context.md
+
+  25) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /alerts @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-b6329-ous-en-alerts-móvil-390×844\error-context.md
+
+  26) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /fiscal @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-2e1d7-l-serious-en-fiscal-desktop\error-context.md
+
+  27) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /fiscal @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-5902b-ous-en-fiscal-móvil-390×844\error-context.md
+
+  28) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /operational-console @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-fb487-operational-console-desktop\error-context.md
+
+  29) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /operational-console @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-e5b06-ional-console-móvil-390×844\error-context.md
+
+  30) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /auto-monitor @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-f18ac-ous-en-auto-monitor-desktop\error-context.md
+
+  31) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /auto-monitor @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-09aa1--auto-monitor-móvil-390×844\error-context.md
+
+  32) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-5bf5d-ious-en-instruments-desktop\error-context.md
+
+  33) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-11880-n-instruments-móvil-390×844\error-context.md
+
+  34) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments/inst-aapl @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-96275-struments-inst-aapl-desktop\error-context.md
+
+  35) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments/inst-aapl @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-532fb-nts-inst-aapl-móvil-390×844\error-context.md
+
+  36) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /decision-journal @desktop 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-a9ce0-en-decision-journal-desktop\error-context.md
+
+  37) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /decision-journal @móvil 390×844 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-ea125-ision-journal-móvil-390×844\error-context.md
+
+  38) e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:341:3 › GP-E2E UI5-0 — rutas tocadas (axe) › command palette: overlay accesible (Ctrl+K) con un único dialog 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-ui5-0-axe-touched-r-42a53--Ctrl-K-con-un-único-dialog\error-context.md
+
+  39) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-20585-es-critical-serious-en-auto\error-context.md
+
+  40) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/operar 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-15da4-ical-serious-en-auto-operar\error-context.md
+
+  41) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/operar/operacion/e2e-cycle-aaa 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-a7bd5-rar-operacion-e2e-cycle-aaa\error-context.md
+
+  42) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/cartera 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-b4209-cal-serious-en-auto-cartera\error-context.md
+
+  43) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/riesgo 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-8e3cd-ical-serious-en-auto-riesgo\error-context.md
+
+  44) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/analisis 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-7762f-al-serious-en-auto-analisis\error-context.md
+
+  45) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/sistema 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-ffa8c-cal-serious-en-auto-sistema\error-context.md
+
+  46) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto-monitor?mode=current 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-6b90b-n-auto-monitor-mode-current\error-context.md
+
+  47) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:94:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › responsive: móvil sin violaciones critical/serious 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-2a1e5-iolaciones-critical-serious\error-context.md
+
+  48) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:105:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › teclado: las pestañas de ANÁLISIS son operables con flechas 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-1b727-S-son-operables-con-flechas\error-context.md
+
+  49) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:125:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › teclado/ratón: la AdminRail expandida certifica sus rótulos de grupo 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-2ab3b-tifica-sus-rótulos-de-grupo\error-context.md
+
+  50) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:142:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › carga: el estado de carga es accesible y distinto del vacío 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-bf343-esible-y-distinto-del-vacío\error-context.md
+
+  51) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:155:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › error: el fallo no se disfraza de vacío y es accesible 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-18865-aza-de-vacío-y-es-accesible\error-context.md
+
+  52) e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:171:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › vacío y no-medido: se declaran y siguen siendo accesibles 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-v28865-auto-axe-moc-ff395--y-siguen-siendo-accesibles\error-context.md
+
+  53) e2e\gp-e2e-value-dia-d-sim-mock.spec.ts:239:3 › DÍA-D por valor — simulación AUTO D→hoy (mock) › ESTUDIO: DÍA-D visible, lanzar, reproducir día a día y resumen 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-value-dia-d-sim-moc-8cd65-roducir-día-a-día-y-resumen\error-context.md
+
+  54) e2e\gp-e2e-value-dia-d-sim-mock.spec.ts:304:3 › DÍA-D por valor — simulación AUTO D→hoy (mock) › CARTERA: la acción por posición abre el mismo simulador 
+
+    Error: browserType.launch: Executable doesn't exist at C:\Users\josea\AppData\Local\Temp\cursor-sandbox-cache\57cd707173c2e8f70f1c59bced697670\playwright\chromium_headless_shell-1234\chrome-headless-shell-win64\chrome-headless-shell.exe
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     pnpm exec playwright install                           ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results\gp-e2e-value-dia-d-sim-moc-26b3c-ión-abre-el-mismo-simulador\error-context.md
+
+  54 failed
+    e2e\gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts:36:3 › GP-E2E-S5 — puente AUTO → estrategia → DÍA-D › la operación muestra la estrategia #1 con sus indicadores y razón (P3) 
+    e2e\gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts:72:3 › GP-E2E-S5 — puente AUTO → estrategia → DÍA-D › «Verificar D→hoy» navega al verificador DÍA-D LAB con el instrumento y la EJECUTADA (P4) 
+    e2e\gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts:96:3 › GP-E2E-S5 — puente AUTO → estrategia → DÍA-D › sin estrategia ejecutada resoluble el CTA se inhabilita y declara el hueco (H6) 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /trading @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /trading @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa?view=posiciones @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /mesa?view=posiciones @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /confirm @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /confirm @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /research @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /research @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /history @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /history @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /overview @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /overview @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /backtests @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /backtests @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /accounts @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /accounts @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /screeners @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /screeners @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /alerts @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /alerts @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /fiscal @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /fiscal @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /operational-console @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /operational-console @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /auto-monitor @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /auto-monitor @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments/inst-aapl @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /instruments/inst-aapl @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /decision-journal @desktop 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:326:7 › GP-E2E UI5-0 — rutas tocadas (axe) › 0 critical/serious en /decision-journal @móvil 390×844 
+    e2e\gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts:341:3 › GP-E2E UI5-0 — rutas tocadas (axe) › command palette: overlay accesible (Ctrl+K) con un único dialog 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/operar 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/operar/operacion/e2e-cycle-aaa 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/cartera 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/riesgo 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/analisis 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto/sistema 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:85:5 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › 0 violaciones critical/serious en /auto-monitor?mode=current 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:94:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › responsive: móvil sin violaciones critical/serious 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:105:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › teclado: las pestañas de ANÁLISIS son operables con flechas 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:125:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › teclado/ratón: la AdminRail expandida certifica sus rótulos de grupo 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:142:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › carga: el estado de carga es accesible y distinto del vacío 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:155:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › error: el fallo no se disfraza de vacío y es accesible 
+    e2e\gp-e2e-v28865-auto-axe-mock.spec.ts:171:3 › GP-E2E-V28865 — AUTO 3.0 accesibilidad (axe) › vacío y no-medido: se declaran y siguen siendo accesibles 
+    e2e\gp-e2e-value-dia-d-sim-mock.spec.ts:239:3 › DÍA-D por valor — simulación AUTO D→hoy (mock) › ESTUDIO: DÍA-D visible, lanzar, reproducir día a día y resumen 
+    e2e\gp-e2e-value-dia-d-sim-mock.spec.ts:304:3 › DÍA-D por valor — simulación AUTO D→hoy (mock) › CARTERA: la acción por posición abre el mismo simulador 
+undefined
+C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command "playwright" not found
+
+EXIT=1

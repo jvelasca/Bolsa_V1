@@ -1,0 +1,13 @@
+Entorno de validacion campana auto-rev-2026-12-16-002
+os=win32 10.0.26300
+python=3.14.5
+uv=0.12.3
+node=v24.18.0
+pnpm=10.12.1
+postgresql=bolsa-postgres (local Docker, postgres:16-alpine)
+bases de validacion nuevas=bolsa_v1_auto_rev_20261216_002, bolsa_v1_auto_rev_20261216_002_t18, bolsa_v1_auto_rev_20261216_002_verify
+workersAutoPaper=OFF
+venue=virtual
+productionDatabaseWrites=ninguna
+Navegador Playwright: no se instala; se declara INCONCLUSIVE si falta el ejecutable.
+Ollama: entorno sin cambios; los skip no cuentan como PASS.

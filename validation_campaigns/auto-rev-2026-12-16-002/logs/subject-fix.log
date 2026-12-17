@@ -1,0 +1,26 @@
+--- rev-parse HEAD ---
+28b5bea4b6185249f01a9ef03c2ea23d95ffb85a
+--- branch ---
+feat/dia-d-por-valor-simulador
+--- status --short (excluyendo validation_campaigns) ---
+ M apps/api-python/tests/test_account_evidence_policy_pg.py
+ M apps/api-python/tests/test_auto_p7_lease_claim_pg.py
+ M apps/api-python/tests/test_auto_v57_auto16_applied_cost_pg.py
+ M apps/api-python/tests/test_auto_v88_27_durable_facts_idempotent_pg.py
+ M apps/api-python/tests/test_dia_d_cycle_verification_pg.py
+ M apps/api-python/tests/test_discovery_evidence_snapshot_pg.py
+ M apps/api-python/tests/test_signal_alerts_v111_pg.py
+ M apps/web/e2e/gp-e2e-value-dia-d-sim-mock.spec.ts
+ M apps/web/src/features/auto-sim-walk/value-dia-d-simulator.test.tsx
+ M apps/web/src/features/auto-sim-walk/value-dia-d-simulator.tsx
+ M apps/web/src/features/trading/operations-panel.tsx
+?? docs/engineering/auditoria-maestra-auto-2026-12-16.md
+?? docs/engineering/protocolo-revision-aceptacion-auto-2026-12-16.md
+--- diff rastreado ---
+11 ficheros modificados: 7 tests PG con guardas de head actualizadas y 4 ficheros web con correcciones T17 (formatos via formatPct/formatNumberWith, etiquetas de encabezado sin token prohibido, expectativas e2e actualizadas).
+--- base fija ---
+main 04796120dc9148faea3963c9b0f295ce0d3a6d8b
+local 28b5bea4b6185249f01a9ef03c2ea23d95ffb85a
+PR132 41532bd1d48a99bd4ac3d5a82ebadc8826f12094
+--- package version ---
+2.11.247-beta

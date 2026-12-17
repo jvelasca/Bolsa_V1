@@ -1,0 +1,6 @@
+COMMAND: uv run --no-sync pytest apps/api-python/tests/test_auto_identity_chain_battery_pg.py -q
+ENV_EXTRA: {"AUTO_IDENTITY_CHAIN_PG_REQUIRED":"1","DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+...                                                                      [100%]
+3 passed in 4.62s
+
+EXIT=0

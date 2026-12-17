@@ -2,6 +2,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import pytest
+
 from bolsa_market.market_calendar import (
     CalendarError,
     expected_last_daily_bar,

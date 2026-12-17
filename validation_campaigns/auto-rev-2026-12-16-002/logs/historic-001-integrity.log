@@ -1,0 +1,10 @@
+Verificacion de integridad de la campana historica auto-rev-2026-12-16-001
+Verificacion inicial UTC: 2026-12-16T11:07:27Z
+hashes.sha256 entries=80 mismatches=0
+evidence-manifest.json fileCount=79 listed=79 mismatches=0
+Resultado inicial: campana historica 001 intacta antes de iniciar la 002.
+
+Revalidacion final UTC: 2026-12-16T11:19:00Z (aprox.)
+hashes.sha256 entries=80 mismatches=0
+evidence-manifest.json fileCount=79 listed=79 mismatches=0
+Resultado final: campana historica 001 intacta tras ejecutar y evaluar la 002; su dictamen FAIL no se modifica.

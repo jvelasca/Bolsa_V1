@@ -1,0 +1,148 @@
+﻿COMMAND: uv run --no-sync pytest apps/api-python/tests/test_auto_daily_chain_full_real_e2e_pg.py -q
+ENV_EXTRA: {"AUTO_DAILY_CHAIN_E2E_PG_REQUIRED":"1"}
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________ test_signal_plan_cycle_and_dia_d_share_durable_identity ___________
+
+daily_chain_pg = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000282C3EB3980>
+tmp_path = WindowsPath('C:/Users/josea/AppData/Local/Temp/pytest-of-josea/pytest-2752/test_signal_plan_cycle_and_dia0')
+
+    def test_signal_plan_cycle_and_dia_d_share_durable_identity(
+        daily_chain_pg: None,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        """Cadena completa con PostgreSQL, worker y CLI REALES, sin skips silenciosos."""
+        instrument_id, day_b, closed_as_of = _prepare(monkeypatch)
+        monkeypatch.setenv("DIA_D_AUTO_DIR", str(tmp_path / "dia-d-auto"))
+        _patch_account_scope(monkeypatch)
+    
+>       result = asyncio.run(
+            _run_chain(
+                instrument_id=instrument_id,
+                day_b=day_b,
+                closed_as_of=closed_as_of,
+                dia_d_dir=tmp_path / "dia-d-auto",
+            )
+        )
+
+apps\api-python\tests\test_auto_daily_chain_full_real_e2e_pg.py:527: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+instrument_id = 'inst-rroute-0000000001', day_b = '2026-10-05'
+closed_as_of = '2026-10-04'
+dia_d_dir = WindowsPath('C:/Users/josea/AppData/Local/Temp/pytest-of-josea/pytest-2752/test_signal_plan_cycle_and_dia0/dia-d-auto')
+
+    async def _run_chain(
+        *,
+        instrument_id: str,
+        day_b: str,
+        closed_as_of: str,
+        dia_d_dir: Path,
+    ) -> dict[str, Any]:
+        """Siembra el mundo, ejecuta los jobs REALES y lee la evidencia por la app ASGI."""
+        from bolsa_api.background.auto_ops_job_worker import process_next_auto_ops_job
+        from bolsa_api.background.auto_simulation_worker import (
+            AutoSimRuntime,
+            AutoSimulationWorker,
+            load_active_strategy_decider,
+        )
+    
+        engine, factory = await chain.open_session_factory()
+        account_id: str | None = None
+        version_id: str | None = None
+        candidate_id: str | None = None
+        membership: list[str] | None = None
+        engine_id = f"auto-dailychain-{uuid.uuid4().hex[:10]}"
+        day_b1 = (date.fromisoformat(day_b) + timedelta(days=1)).isoformat()
+        try:
+            async with factory() as session:
+                account_id = await chain.seed_account(session)
+                # Fundamentales del PERFIL anclados a la frontera de decisión: con un
+                # ``fetchedAt`` posterior al día del parte el corte PIT los BLOQUEA (look-ahead)
+                # y el score fundamental desaparece — comportamiento correcto, pero dejaría el
+                # escenario sin la pata que el dato real sí permite medir.
+                await chain.seed_instrument(
+                    session,
+                    instrument_id,
+                    fundamentals=chain.strong_fundamentals(
+                        f"{closed_as_of}T00:00:00+00:00"
+                    ),
+                )
+            version_id, candidate_id = await chain.seed_active_strategy(
+                factory, instrument_id=instrument_id
+            )
+            async with factory() as session:
+                await chain.seed_edge_report(
+                    session, account_id=account_id, strategy_ref=version_id
+                )
+            # TOP vigente del valor: sin él el dictamen diario se queda en
+            # ``review_strategy``/``no_valid_top`` y nunca propone.
+            await chain.seed_strategy_top(factory, instrument_id=instrument_id)
+    
+            # Mundo del parte: 210 de contexto (SMA200 calculable) + ``D``. El HORIZONTE OOS
+            # (``B+1``..``B+20``) se siembra DESPUÉS del job diario: ``propose`` lee la última
+            # barra disponible y, si el futuro ya estuviera en la BD, el plan se construiría
+            # sobre un precio que aún no existe en la frontera de decisión.
+            bars = chain.closed_bar_rows(closed_as_of, closed_bars=_CONTEXT_BARS)
+            bars.append(
+                chain.current_bar_row(day_b, open_=_DAY_B_OPEN, close=chain.DAY_B_CLOSE)
+            )
+            await chain.seed_bars(factory, instrument_id, bars)
+            membership = await chain.seed_estudio_list(factory, instrument_id)
+    
+            async def _read_symbol() -> str:
+    
+                from bolsa_infrastructure.database.models.tables import InstrumentRow
+    
+                async with factory() as session:
+                    row = await session.get(InstrumentRow, instrument_id)
+                    assert row is not None, "el instrumento sembrado debe existir"
+                    return str(row.symbol)
+    
+            symbol = await _read_symbol()
+            headers = {"X-Account-Id": account_id}
+    
+            # ── 1. Job real estudio_daily por la ruta ASGI + worker real ────────
+            client = _client(factory)
+            async with client:
+                enqueued = await client.post(
+                    "/api/auto/ops-jobs",
+                    headers=headers,
+                    json={"kind": "estudio_daily", "day": closed_as_of, "payload": {}},
+                )
+                assert enqueued.status_code == 200, enqueued.text
+                daily_job_id = enqueued.json()["id"]
+                assert enqueued.json()["status"] == "queued"
+                # La cola declara la verdad del servidor también al encolar: el hueco ya está
+                # ocupado por ESTE trabajo (activo), que es la petición del usuario.
+                assert (enqueued.json().get("slot") or {}).get("matchesRequest") is True
+    
+                assert await process_next_auto_ops_job(factory) is True
+    
+                daily_job = (
+                    await client.get(f"/api/auto/ops-jobs/{daily_job_id}", headers=headers)
+                ).json()
+>               assert daily_job["status"] == "completed", daily_job.get("error")
+E               AssertionError: None
+E               assert 'queued' == 'completed'
+E                 
+E                 - completed
+E                 + queued
+
+apps\api-python\tests\test_auto_daily_chain_full_real_e2e_pg.py:251: AssertionError
+=========================== short test summary info ===========================
+FAILED apps\api-python\tests\test_auto_daily_chain_full_real_e2e_pg.py::test_signal_plan_cycle_and_dia_d_share_durable_identity
+1 failed in 3.34s
+EXIT=1

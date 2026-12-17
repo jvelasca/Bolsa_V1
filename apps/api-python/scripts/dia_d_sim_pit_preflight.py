@@ -87,6 +87,8 @@ def _universe_source_for_args(args: argparse.Namespace) -> tuple[str | None, str
 
 
 async def _run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
+    from sqlalchemy import select
+
     from bolsa_application.dia_d_sim_pit_preflight import (
         PitPreflightInstrument,
         build_pit_preflight_report,
@@ -95,7 +97,6 @@ async def _run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
         SqlAlchemyInstrumentSectorObservationRepository,
     )
-    from sqlalchemy import select
 
     t0 = audit_common.parse_t0(args.t0)
     mode_fallback, source_fallback = _universe_source_for_args(args)

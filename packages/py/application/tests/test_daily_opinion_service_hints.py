@@ -17,16 +17,16 @@ from typing import Any
 
 import pytest
 
+from bolsa_analytics.cognitive.data_quality_contract import (
+    validate_data_quality_contract,
+)
+from bolsa_application import daily_opinion_service as opinion_service_module
 from bolsa_application.daily_opinion_hints import (
     COMPOSITE_CHUNK,
     FUNDAMENTALS_CHUNK,
     OpinionHint,
     measure_opinion_hints,
 )
-from bolsa_analytics.cognitive.data_quality_contract import (
-    validate_data_quality_contract,
-)
-from bolsa_application import daily_opinion_service as opinion_service_module
 from bolsa_application.daily_opinion_service import SOURCE_ON_DEMAND, DailyOpinionService
 from bolsa_infrastructure.database.repositories.instrument_daily_opinion_repository import (
     InstrumentDailyOpinionRecord,

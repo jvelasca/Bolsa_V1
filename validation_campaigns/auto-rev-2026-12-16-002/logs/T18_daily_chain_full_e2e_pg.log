@@ -1,0 +1,6 @@
+COMMAND: uv run --no-sync pytest apps/api-python/tests/test_auto_daily_chain_full_real_e2e_pg.py -q
+ENV_EXTRA: {"AUTO_DAILY_CHAIN_E2E_PG_REQUIRED":"1","DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+.                                                                        [100%]
+1 passed in 11.35s
+
+EXIT=0

@@ -188,8 +188,9 @@ def create_readonly_database() -> tuple[Any, Any]:
     transacciones de solo lectura (``default_transaction_read_only`` a nivel de
     sesión), de modo que cualquier INSERT/UPDATE/DDL indirecto falla cerrado.
     """
-    from bolsa_infrastructure.database.session import create_engine, create_session_factory
     from sqlalchemy import event
+
+    from bolsa_infrastructure.database.session import create_engine, create_session_factory
 
     settings = load_runtime_settings()
     engine = create_engine(settings)
