@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "auto-wave1-a01-pg-remediation-campaign-report-v1",
+  "campaignId": "auto-wave1-a01-pg-remediacion-2026-12-17",
+  "generatedAtUtc": "2026-12-17T07:35:00Z",
+  "wave": "Remediacion de A-01 (arnes async, aislamiento de pruebas y conexion de auditoria segura) con nueva ejecucion PostgreSQL aislada en PASS tecnico local pendiente de dictamen independiente",
+  "previousCampaignsReadOnly": [
+    "validation_campaigns/auto-wave1-2026-12-16",
+    "validation_campaigns/auto-wave1-remediacion-2026-12-16",
+    "validation_campaigns/auto-wave1-remediacion-f1f3-2026-12-16",
+    "validation_campaigns/auto-wave1-a01-pg-2026-12-17"
+  ],
+  "previousCampaignIntegrity": "auto-wave1-2026-12-16 37/37 hashes OK; auto-wave1-remediacion-2026-12-16 19/19 hashes OK; auto-wave1-remediacion-f1f3-2026-12-16 25/25 hashes OK; auto-wave1-a01-pg-2026-12-17 9/9 hashes OK; ninguna modificada",
+  "baselineFile": "baseline.json",
+  "campaignStatus": "BLOCKED",
+  "technicalStatus": "PASS_A01_PG_PENDIENTE_DICTAMEN_INDEPENDIENTE",
+  "aggregationReason": "A-01 supera localmente la suite PostgreSQL aislada (3 passed, 0 skipped) y la suite A-01 completa (55 passed, 0 skipped) sobre b163a4c2 con AUTO_AUDIT_PG_REQUIRED=1, tras corregir A01-PG-01, A01-PG-02 y A01-ENV-01. La CLI --db es reproducible (mismo report/evidenceHash en dos ejecuciones), rechaza bolsa_v1 y URL ausente antes de crear engine y verifica destino/read-only. No se aplica cierre: falta dictamen independiente de A-01 y la campana permanece BLOCKED por Gate 0 PIT historico; la matriz maestra sigue 0/65.",
+  "code": {
+    "subject": "arbol-local",
+    "sha": "b163a4c245a014e1010c90bc704f972ffdde67f6",
+    "shortSha": "b163a4c2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-17T08:30:38+01:00",
+    "commitSubject": "fix(auto): remediacion A-01 conexion aislada y sello 2.11.248-beta",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "artifactsCodeSha": "b163a4c245a014e1010c90bc704f972ffdde67f6",
+    "artifactsCodeDirty": false,
+    "untrackedEvidenceExcluded": "validation_campaigns/ y docs/engineering/auditoria-independiente-remediacion-f1f3-ola1-2026-12-16.md",
+    "traceability": "Artefactos CLI generados desde arbol limpio b163a4c2 (dirty=false); sin repeticion de H-T1."
+  },
+  "independentAudit": {
+    "path": "docs/engineering/auditoria-independiente-remediacion-f1f3-ola1-2026-12-16.md",
+    "sha256": "sha256:9fe25d93ad299233ff77bd2e54e2fa17ed8d88a5055eaf1d9b3736c56e8c4489",
+    "result": "A-02/A-07/A-09 PASS independiente candidatos a cierre sobre 5639383f; A-01 INCONCLUSIVE en esa auditoria",
+    "a01Status": "PENDIENTE DE DICTAMEN INDEPENDIENTE sobre la nueva evidencia b163a4c2; A-01 NO CERRADO"
+  },
+  "environment": {
+    "os": "win32 10.0.26300",
+    "postgresContainer": "bolsa-postgres",
+    "isolatedDatabase": "bolsa_v1_audit_a01",
+    "applicationDatabase": "bolsa_v1",
+    "declaredEnvironment": {
+      "AUTO_AUDIT_PG_DATABASE_URL": "postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01",
+      "DATABASE_URL": "postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01 (solo para pytest; NO declarada en ejecuciones CLI standalone)",
+      "AUTO_AUDIT_PG_REQUIRED": "1 (suite de pruebas)"
+    },
+    "connectionPolicy": "URL exclusivamente desde AUTO_AUDIT_PG_DATABASE_URL; sin .env/DATABASE_URL/get_settings; allowlist bolsa_v1_audit*; rechazo de bolsa_v1 y ausencias; verificacion de current_database() y transaction_read_only=on antes de leer.",
+    "bolsaV1WritesAttribution": "Los cambios en pg_stat_database de bolsa_v1 durante la ventana de campana se atribuyen a procesos dev preexistentes activos desde 15-16/12 (run_dev.py PID 13532/42440, scheduler_worker PID 9012, queue_poll_worker PID 8808, dataset_watch PID 36348). No son escrituras de la campana: las pruebas usaron la base aislada y la CLI standalone se ejecuto sin DATABASE_URL y rechazo bolsa_v1. No se detuvieron procesos ajenos. Evidencia en logs/bolsa_v1_*.",
+    "fixtureBehavior": "El fixture PG migra a head la base aislada bolsa_v1_audit_a01 y siembra/limpia filas sinteticas; la auditoria/CLI no ejecuta migraciones ni escrituras.",
+    "venue": "virtual",
+    "workersAutoPaper": "OFF (no modificados por la campana)",
+    "moneyReal": "NO AUTORIZADO"
+  },
+  "fixturePolicy": {
+    "fixtureClass": "SYNTHETIC_TECHNICAL",
+    "isHistorical": false,
+    "validatesPitHistory": false,
+    "validatesEconomicResults": false,
+    "note": "Ningun resultado se presenta como validacion historica, PIT real ni economica."
+  },
+  "summary": {
+    "independentPassCandidates": ["A-02", "A-07", "A-09"],
+    "independentPassCount": 3,
+    "requirementsClosedAppliedToMaster": 0,
+    "historicalMatrixClosed": "0/65",
+    "a01TechnicalStatus": "PASS tecnico de campana sobre b163a4c2; pendiente dictamen independiente; NO CERRADO",
+    "a01SuiteResults": {
+      "postgresIsolated": "3 passed, 0 skipped (exit 0)",
+      "fullA01": "55 passed, 0 skipped (exit 0)"
+    },
+    "defectsResolved": ["A01-PG-01", "A01-PG-02", "A01-ENV-01"],
+    "candidatesRegisteredWithoutClosure": 3,
+    "notClosed": ["A-01", "A-02", "A-07", "A-09"]
+  },
+  "requirementResults": [
+    {
+      "requirementId": "A-01",
+      "checkFile": "checks/REQ-A-01.json",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS",
+      "verdict": "PASS TECNICO DE CAMPANA — PENDIENTE DICTAMEN INDEPENDIENTE; NO CERRADO",
+      "summary": "Defectos A01-PG-01/02/ENV-01 corregidos. Suite PG aislada 3 passed 0 skipped; suite A-01 completa 55 passed 0 skipped con AUTO_AUDIT_PG_REQUIRED=1. CLI --db reproducible (mismo evidenceHash en 2 ejecuciones), sin DATABASE_URL y con .env a bolsa_v1; rechaza bolsa_v1 y URL ausente antes de crear engine. Sin cierre aplicado."
+    },
+    {
+      "requirementId": "A-02",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS independiente",
+      "verdict": "CANDIDATO A CIERRE (PASS independiente registrado en campana previa; sin cierre aplicado)",
+      "summary": "Sin cambios en esta campana; se conserva el registro previo sin cierre."
+    },
+    {
+      "requirementId": "A-07",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS independiente",
+      "verdict": "CANDIDATO A CIERRE (PASS independiente registrado en campana previa; sin cierre aplicado)",
+      "summary": "Sin cambios en esta campana; se conserva el registro previo sin cierre."
+    },
+    {
+      "requirementId": "A-09",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS independiente",
+      "verdict": "CANDIDATO A CIERRE (PASS independiente registrado en campana previa; sin cierre aplicado)",
+      "summary": "Sin cambios en esta campana; se conserva el registro previo sin cierre."
+    }
+  ],
+  "governance": {
+    "masterMatrix": "0/65",
+    "gate0PitHistorical": "BLOCKED",
+    "pr132": "NO APROBADA",
+    "routeA": "APROBADA",
+    "routeB": "NO AUTORIZADA",
+    "autoPaperActivation": "NO AUTORIZADA",
+    "workers": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "closureApplied": false,
+    "previousCampaignsUntouched": true,
+    "planFileUntouched": true
+  }
+}

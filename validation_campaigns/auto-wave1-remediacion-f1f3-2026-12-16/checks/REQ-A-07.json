@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "auto-wave1-remediation-f1f3-requirement-check-v1",
+  "campaignId": "auto-wave1-remediacion-f1f3-2026-12-16",
+  "requirementId": "A-07",
+  "requirement": "Calendario de sesiones y festivos por mercado con manifiesto versionado, procedencia y digest; integrado en produccion, inputHash/replay y fail-closed fuera de cobertura o sin manifiesto.",
+  "closureCriterion": "Cargador de manifiestos con verificacion de digest y resolucion por venue; propagacion a repositorios/servicios/dependencias/DIA-D; produccion falla cerrada sin manifiesto, venue desconocido o fecha fuera de cobertura; run_mode_a/run_mode_b fallan cerrados por defecto sin manifiesto (legacy solo con opt-in explicito); sesion valida sin barra falla cerrada; replay cambia inputHash con manifiesto. El cierre formal queda a la espera de la nueva auditoria independiente.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T20:18:52+01:00",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidenceExcluded": "validation_campaigns/"
+  },
+  "checkStatus": "PASS",
+  "technicalStatus": "PASS",
+  "proposedVerdict": "CERRADO",
+  "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+  "summary": "F2 cambia allow_legacy_calendar a False por defecto en run_mode_a y run_mode_b; sin manifiesto falla cerrado con calendar_manifest_required y el camino legacy solo se conserva con allow_legacy_calendar=True explicito (tests herméticos). El calendario versionado con verificacion de digest y propagacion a produccion se mantiene. Suite A-07/F2 ampliada PASS (198 passed, superset de los 154 previos); auditoria de integridad PASS e idempotente.",
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest packages/py/market/tests/test_market_calendar.py packages/py/market/tests/test_market_calendar_manifest.py packages/py/application/tests/test_dia_d_sim_calendar_manifest.py packages/py/application/tests/test_dia_d_sim_walk.py packages/py/application/tests/test_dia_d_sim_runs.py packages/py/application/tests/test_dia_d_sim_audit.py packages/py/application/tests/test_dia_d_sim_mode_b_s50.py packages/py/application/tests/test_dia_d_sim_mode_b_s51.py packages/py/application/tests/test_dia_d_sim_lab_score.py packages/py/application/tests/test_dia_d_sim_walk_metrics.py packages/py/application/tests/test_get_instrument_data_status.py packages/py/application/tests/test_operational_context.py apps/api-python/tests/test_dia_d_sim_value_run.py apps/api-python/tests/test_dia_d_sim_gate0_scripts.py -q",
+        "environment": "Hermetico; manifiesto sintetico etiquetado BME bme-synthetic-2026.1; incluye pruebas fail-closed de run_mode_a/run_mode_b y opt-in legacy explicito; config/market-calendars sin manifiestos de produccion inventados",
+        "observed": "198 passed",
+        "exitCode": 0,
+        "log": "logs/A07_F2_calendar.log",
+        "logSha256": "sha256:57f98db6f095ff94df643eb07ac63f9262015933ac8f2e67505daf2db9c00111"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_data_integrity_audit.py --out validation_campaigns/auto-wave1-remediacion-f1f3-2026-12-16/artifacts/auto_data_integrity_audit.fixture.json",
+        "environment": "Modo fixture hermetico SYNTHETIC_TECHNICAL; read-only",
+        "observed": "overall=PASS, checks=17, AUTO-DI-CAL PASS (venue=BME, version=bme-synthetic-2026.1, digest=sha256:f74923f9ba30ab80110d8a31b36d4b0a3e6517c9d28b8bfb42f506cfd1d521f4), evidenceHash idempotente",
+        "exitCode": 0,
+        "log": "logs/A02_auto_data_integrity_audit.log",
+        "logSha256": "sha256:b63666b6a1e32291326c220ef84a3f6601f8bead83dedf147d91e72e7ca70164"
+      }
+    ]
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "run_mode_a y run_mode_b sin manifiesto ni allow_legacy_calendar fallan cerrados con CalendarError calendar_manifest_required",
+      "La compatibilidad legacy solo opera con opt-in explicito allow_legacy_calendar=True",
+      "Con manifiesto valido la ejecucion usa el calendario versionado",
+      "Manifiesto manipulado con digest incorrecto se rechaza; fuente/procedencia obligatorias",
+      "Fecha fuera de cobertura, venue desconocido o sesion valida sin barra fallan cerrado; replay cambia inputHash con manifiesto"
+    ],
+    "tests": [
+      "packages/py/application/tests/test_dia_d_sim_calendar_manifest.py",
+      "packages/py/application/tests/test_dia_d_sim_walk.py",
+      "packages/py/application/tests/test_dia_d_sim_mode_b_s50.py",
+      "packages/py/application/tests/test_dia_d_sim_mode_b_s51.py",
+      "packages/py/market/tests/test_market_calendar_manifest.py",
+      "packages/py/application/tests/test_dia_d_sim_runs.py"
+    ],
+    "observed": "PASS dentro de 198 passed",
+    "exitCode": 0,
+    "log": "logs/A07_F2_calendar.log"
+  },
+  "evidence": [
+    {
+      "path": "logs/A07_F2_calendar.log",
+      "type": "pytest-log",
+      "sha256": "sha256:57f98db6f095ff94df643eb07ac63f9262015933ac8f2e67505daf2db9c00111"
+    },
+    {
+      "path": "artifacts/auto_data_integrity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:aa3391c22add06f8ee7c480a3a5221562f13c44993f2712e72b2807f6ab7587f"
+    },
+    {
+      "path": "logs/A02_auto_data_integrity_audit.log",
+      "type": "cli-log",
+      "sha256": "sha256:b63666b6a1e32291326c220ef84a3f6601f8bead83dedf147d91e72e7ca70164"
+    }
+  ]
+}

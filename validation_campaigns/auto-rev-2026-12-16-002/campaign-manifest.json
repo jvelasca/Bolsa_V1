@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "dia-d-campaign-v1",
+  "campaignId": "auto-rev-2026-12-16-002",
+  "profile": "synthetic",
+  "createdAt": "2026-12-16T11:07:27Z",
+  "parentCampaignId": "auto-rev-2026-12-16-001",
+  "purpose": "Campana sucesora completa T01-T18 tras las correcciones de T11, T16 y T17; conserva intacta la evidencia historica de la campana 001 y no activa workers AUTO/PAPER ni modifica la PR #132",
+  "code": {
+    "subject": "arbol-local",
+    "baseSha": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "packageVersion": "2.11.247-beta",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:166aa8cabb452f286119e457234ccb68559bf20763257aa832e60f32f293095a",
+    "dirtyDiffHashMethod": "SHA-256 de la concatenacion ordenada (separador \\n, UTF-8) de lineas '<ruta>:<sha256-del-contenido>' de cada fichero rastreado modificado y no rastreado declarado, excluyendo validation_campaigns/, caches y artefactos generados; capturado antes de crear esta carpeta",
+    "trackedDiffClean": false,
+    "trackedModifiedFiles": [
+      "apps/api-python/tests/test_account_evidence_policy_pg.py",
+      "apps/api-python/tests/test_auto_p7_lease_claim_pg.py",
+      "apps/api-python/tests/test_auto_v57_auto16_applied_cost_pg.py",
+      "apps/api-python/tests/test_auto_v88_27_durable_facts_idempotent_pg.py",
+      "apps/api-python/tests/test_dia_d_cycle_verification_pg.py",
+      "apps/api-python/tests/test_discovery_evidence_snapshot_pg.py",
+      "apps/api-python/tests/test_signal_alerts_v111_pg.py",
+      "apps/web/e2e/gp-e2e-value-dia-d-sim-mock.spec.ts",
+      "apps/web/src/features/auto-sim-walk/value-dia-d-simulator.test.tsx",
+      "apps/web/src/features/auto-sim-walk/value-dia-d-simulator.tsx",
+      "apps/web/src/features/trading/operations-panel.tsx"
+    ],
+    "untrackedFiles": [
+      "docs/engineering/auditoria-maestra-auto-2026-12-16.md",
+      "docs/engineering/protocolo-revision-aceptacion-auto-2026-12-16.md"
+    ],
+    "attribution": {
+      "main": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+      "local": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+      "pr132": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094"
+    }
+  },
+  "environment": {
+    "os": "win32",
+    "osVersion": "10.0.26300",
+    "python": "3.14.5",
+    "uv": "0.12.3",
+    "node": "v24.18.0",
+    "pnpm": "10.12.1",
+    "database": "validation-dedicated",
+    "databaseUrlRef": "ENV:DIA_D_VALIDATION_DATABASE_URL",
+    "validationDatabases": [
+      "bolsa_v1_auto_rev_20261216_002",
+      "bolsa_v1_auto_rev_20261216_002_t18",
+      "bolsa_v1_auto_rev_20261216_002_verify"
+    ],
+    "migrationHead": "078_sector_obs_provenance",
+    "workersAutoPaper": "OFF",
+    "venue": "virtual"
+  },
+  "inputs": {
+    "accountId": "validation-account",
+    "universe": "LISTA_ESTUDIO",
+    "t0": "2026-11-02",
+    "t1": "2026-12-16",
+    "benchmark": "buy_and_hold",
+    "barsManifestHash": null,
+    "sectorPitExportHash": null
+  },
+  "frozen": {
+    "mode": "review",
+    "strategyIdentity": {},
+    "policyIdentity": {},
+    "bindingContextDigest": null,
+    "referenceDate": "2026-12-16",
+    "timezone": "Europe/Madrid",
+    "calendar": "market-calendar"
+  },
+  "execution": {
+    "maxDurationSeconds": 7200,
+    "perTestTimeoutSeconds": 600,
+    "cancelOnFirstFail": false,
+    "keepDatabaseOnFailure": true,
+    "outputRoot": "validation_campaigns"
+  },
+  "suites": [
+    "pit",
+    "identity",
+    "causality",
+    "execution",
+    "accounting",
+    "lifecycle",
+    "strategy",
+    "ui-e2e"
+  ]
+}

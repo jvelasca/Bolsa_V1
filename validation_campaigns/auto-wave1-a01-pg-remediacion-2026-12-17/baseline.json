@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "auto-wave1-a01-pg-remediation-baseline-v1",
+  "campaignId": "auto-wave1-a01-pg-remediacion-2026-12-17",
+  "generatedAtUtc": "2026-12-17T07:35:00Z",
+  "nature": "Remediacion de A-01 (A01-PG-01, A01-PG-02, A01-ENV-01) y nueva ejecucion de la suite PostgreSQL aislada y de la suite A-01 completa sobre el commit de codigo b163a4c2. No aplica cierres ni modifica la matriz maestra, Gate 0, PR #132, workers, autorizaciones ni campanas previas.",
+  "subject": {
+    "head": "b163a4c245a014e1010c90bc704f972ffdde67f6",
+    "shortHead": "b163a4c2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-17T08:30:38+01:00",
+    "commitSubject": "fix(auto): remediacion A-01 conexion aislada y sello 2.11.248-beta",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidenceExcluded": "validation_campaigns/ y docs/engineering/auditoria-independiente-remediacion-f1f3-ola1-2026-12-16.md se mantuvieron fuera del arbol durante la generacion de artefactos CLI; se incorporan en el commit posterior de evidencia.",
+    "artifactTraceability": "Los cuatro artefactos CLI declaran report.code.sha=b163a4c245a014e1010c90bc704f972ffdde67f6 y report.code.dirty=false. Evita el defecto H-T1 de campanas previas (artefactos pre-commit con dirty=true).",
+    "dirtyDiffNote": "Sin diff sucio en el momento de la generacion de artefactos. Los logs de pruebas no incorporan metadatos de codigo; su sujeto es el mismo HEAD limpio."
+  },
+  "attribution": {
+    "main": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+    "local": "b163a4c245a014e1010c90bc704f972ffdde67f6",
+    "pr132": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094",
+    "rule": "Los resultados se atribuyen al HEAD local limpio b163a4c2; no se atribuyen a main, a campanas previas ni a PR #132."
+  },
+  "previousCampaignsReadOnly": [
+    "validation_campaigns/auto-wave1-2026-12-16",
+    "validation_campaigns/auto-wave1-remediacion-2026-12-16",
+    "validation_campaigns/auto-wave1-remediacion-f1f3-2026-12-16",
+    "validation_campaigns/auto-wave1-a01-pg-2026-12-17"
+  ],
+  "historicalCampaignIntegrity": {
+    "auto-wave1-2026-12-16": {
+      "hashesChecked": 37,
+      "mismatches": 0,
+      "status": "OK",
+      "modified": false
+    },
+    "auto-wave1-remediacion-2026-12-16": {
+      "hashesChecked": 19,
+      "mismatches": 0,
+      "status": "OK",
+      "modified": false
+    },
+    "auto-wave1-remediacion-f1f3-2026-12-16": {
+      "hashesChecked": 25,
+      "mismatches": 0,
+      "status": "OK",
+      "modified": false
+    },
+    "auto-wave1-a01-pg-2026-12-17": {
+      "hashesChecked": 9,
+      "mismatches": 0,
+      "status": "OK",
+      "modified": false
+    },
+    "note": "Las cuatro campanas previas permanecen intactas; no se modifico ningun fichero de ellas."
+  },
+  "independentAuditReference": {
+    "path": "docs/engineering/auditoria-independiente-remediacion-f1f3-ola1-2026-12-16.md",
+    "sha256": "sha256:9fe25d93ad299233ff77bd2e54e2fa17ed8d88a5055eaf1d9b3736c56e8c4489",
+    "subject": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "result": "A-02, A-07 y A-09: PASS tecnico independiente, candidatos a cierre; A-01: INCONCLUSIVE / NO CERRADO",
+    "a01Note": "No existe dictamen independiente de A-01 sobre b163a4c2. La presente campana solo acredita PASS tecnico de ejecucion local; A-01 sigue NO CERRADO."
+  },
+  "environment": {
+    "os": "win32 10.0.26300",
+    "postgresContainer": "bolsa-postgres (contenedor local existente; no modificado)",
+    "isolatedDatabase": "bolsa_v1_audit_a01",
+    "applicationDatabase": "bolsa_v1",
+    "declaredEnvironmentForPytest": {
+      "AUTO_AUDIT_PG_DATABASE_URL": "postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01",
+      "DATABASE_URL": "postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01",
+      "AUTO_AUDIT_PG_REQUIRED": "1"
+    },
+    "declaredEnvironmentForCli": {
+      "AUTO_AUDIT_PG_DATABASE_URL": "postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01",
+      "DATABASE_URL": "NO DECLARADA (eliminada del proceso)",
+      "note": "La CLI se ejecuto sin DATABASE_URL y con .env del repositorio apuntando a bolsa_v1; la auditoria uso exclusivamente AUTO_AUDIT_PG_DATABASE_URL y verifico current_database() y transaction_read_only=on."
+    },
+    "databaseIsolation": {
+      "connectionResolver": "packages/py/infrastructure/src/bolsa_infrastructure/database/audit_pg.py",
+      "resolvesOnlyFrom": "AUTO_AUDIT_PG_DATABASE_URL",
+      "rejects": [
+        "variable ausente o vacia (audit_pg_database_url_missing)",
+        "bolsa_v1 (audit_pg_not_isolated_database:bolsa_v1)",
+        "cualquier base fuera de bolsa_v1_audit* (audit_pg_database_not_allowed:<db>)"
+      ],
+      "verifies": [
+        "SELECT current_database() coincide con la base de la URL (audit_pg_destination_mismatch)",
+        "SHOW transaction_read_only = on (audit_pg_readonly_not_enforced)"
+      ],
+      "forbiddenInputs": [
+        "DATABASE_URL",
+        "Settings/get_settings()",
+        ".env/load_dotenv()",
+        "AUDIT_PG_DATABASE_URL (variable legacy eliminada del arnes y del runtime)"
+      ]
+    },
+    "bolsaV1WritesAttribution": "Los contadores pg_stat_database de bolsa_v1 cambiaron durante la ventana de campana. La inspeccion de procesos y pg_stat_activity muestra un stack de desarrollo preexistente activo desde el 15-16/12 (run_dev.py PID 13532/42440 en :8000, scheduler_worker PID 9012, queue_poll_worker PID 8808, dia_d_sector_pit_dataset_watch.py PID 36348) con 12 sesiones abiertas sobre bolsa_v1. Dichas escrituras no son imputables a esta campana: las pruebas usaron DATABASE_URL apuntando a bolsa_v1_audit_a01, la CLI standalone se ejecuto sin DATABASE_URL, y la CLI rechazo bolsa_v1 y URL ausente antes de crear engine. Evidencia: logs/bolsa_v1_pg_stat_before.txt, logs/bolsa_v1_pg_stat_after.txt, logs/bolsa_v1_pg_stat_activity.txt, logs/bolsa_v1_background_processes.txt. No se detuvieron procesos ajenos a la campana.",
+    "fixtureBehavior": "El fixture de integracion audit_identity_pg_factory ejecuta migrate_to('head', database_url=bolsa_v1_audit_a01) y siembra/limpia filas sinteticas en la base aislada dedicada. La auditoria auto_identity_audit.py y su CLI --db no ejecutan migraciones ni escrituras (solo SELECT en transaccion read-only verificada).",
+    "venue": "virtual",
+    "workersAutoPaper": "OFF (no modificados por la campana; el stack dev preexistente no forma parte de esta ejecucion)",
+    "moneyReal": "NO AUTORIZADO"
+  },
+  "stateConserved": {
+    "masterMatrix": "0/65",
+    "gate0PitHistorical": "BLOCKED",
+    "routeA": "APROBADA",
+    "routeB": "NO AUTORIZADA",
+    "pr132": "NO APROBADA",
+    "autoPaperActivation": "NO AUTORIZADA",
+    "workers": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "requirementsClosedAppliedByCampaign": 0
+  },
+  "fixturePolicy": {
+    "fixtureClass": "SYNTHETIC_TECHNICAL",
+    "isHistorical": false,
+    "validatesPitHistory": false,
+    "validatesEconomicResults": false,
+    "note": "Datos sinteticos de prueba; no valida historia PIT real ni resultados economicos."
+  }
+}

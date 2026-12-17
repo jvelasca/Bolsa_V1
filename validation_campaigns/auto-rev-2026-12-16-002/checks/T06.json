@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "dia-d-sim-audit-v1",
+  "campaignId": "auto-rev-2026-12-16-002",
+  "profile": "synthetic",
+  "code": {
+    "subject": "arbol-local",
+    "sha": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "packageVersion": "2.11.247-beta",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:166aa8cabb452f286119e457234ccb68559bf20763257aa832e60f32f293095a"
+  },
+  "executedAtUtc": "2026-12-16T11:07:27Z",
+  "responsible": "revisión automatizada sobre protocolo",
+  "verifier": "pendiente de verificación independiente",
+  "activationAuthorized": false,
+  "checkId": "T06",
+  "group": "Correlación",
+  "requirementIds": ["B-03"],
+  "status": "PASS",
+  "subchecks": [
+    {
+      "observed": "22 passed",
+      "status": "PASS",
+      "name": "T06_correlation",
+      "exitCode": 0,
+      "log": "logs/T06_correlation.log"
+    }
+  ],
+  "notMeasured": ["Tests dedicados de correlación PIT", "CLI auto_correlation_audit.py"],
+  "limitations": ["Solo suite base de cartera v2 fases 1-2"]
+}

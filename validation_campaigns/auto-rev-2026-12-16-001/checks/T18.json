@@ -1,0 +1,67 @@
+﻿{
+    "schemaVersion":  "dia-d-sim-audit-v1",
+    "campaignId":  "auto-rev-2026-12-16-001",
+    "profile":  "synthetic",
+    "code":  {
+                 "subject":  "arbol-local",
+                 "sha":  "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+                 "packageVersion":  "2.11.247-beta",
+                 "dirty":  true,
+                 "dirtyDiffHash":  "sha256:7fa21fdcab073537265ebf4f243181e157655ae46080d04dba8a017baa510e05"
+             },
+    "executedAtUtc":  "2026-12-16T08:35:17Z",
+    "responsible":  "revisión automatizada sobre protocolo",
+    "verifier":  "pendiente de verificación independiente",
+    "activationAuthorized":  false,
+    "checkId":  "T18",
+    "group":  "E2E",
+    "requirementIds":  [
+                           "D-02",
+                           "H-09"
+                       ],
+    "status":  "NOT_RUN",
+    "subchecks":  [
+                      {
+                          "observed":  "1 failed en BD compartida por residuo de cola (status queued vs completed); repetido en BD aislada nueva",
+                          "status":  "FAIL",
+                          "name":  "T18_daily_chain_full_e2e_pg",
+                          "exitCode":  1,
+                          "log":  "logs/T18_daily_chain_full_e2e_pg.log"
+                      },
+                      {
+                          "observed":  "1 passed en BD aislada nueva bolsa_v1_auto_rev_20261216_t18",
+                          "status":  "PASS",
+                          "name":  "T18_daily_chain_full_e2e_pg_freshdb",
+                          "exitCode":  0,
+                          "log":  "logs/T18_daily_chain_full_e2e_pg_freshdb.log"
+                      },
+                      {
+                          "observed":  "2 passed",
+                          "status":  "PASS",
+                          "name":  "T18_scheduler_zero_human_pg",
+                          "exitCode":  0,
+                          "log":  "logs/T18_scheduler_zero_human_pg.log"
+                      },
+                      {
+                          "observed":  "2 passed",
+                          "status":  "PASS",
+                          "name":  "T18_engine_full_day_zero_human",
+                          "exitCode":  0,
+                          "log":  "logs/T18_engine_full_day_zero_human.log"
+                      },
+                      {
+                          "observed":  "Requiere servidor live/seed, navegador Playwright y Gate 0 PASS; no ejecutado",
+                          "status":  "NOT_RUN",
+                          "name":  "T18_live_playwright",
+                          "exitCode":  null,
+                          "log":  null
+                      }
+                  ],
+    "notMeasured":  [
+                        "E2E live PostgreSQL+API+worker+web",
+                        "Gate 0 desbloqueado"
+                    ],
+    "limitations":  [
+                        "E2E diario PG pasó en BD aislada nueva; live no ejecutado"
+                    ]
+}

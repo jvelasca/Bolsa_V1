@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "dia-d-sim-audit-v1",
+  "campaignId": "auto-rev-2026-12-16-002",
+  "profile": "synthetic",
+  "code": {
+    "subject": "arbol-local",
+    "sha": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "packageVersion": "2.11.247-beta",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:166aa8cabb452f286119e457234ccb68559bf20763257aa832e60f32f293095a"
+  },
+  "executedAtUtc": "2026-12-16T11:07:27Z",
+  "responsible": "revisión automatizada sobre protocolo",
+  "verifier": "pendiente de verificación independiente",
+  "activationAuthorized": false,
+  "checkId": "T12",
+  "group": "Recuperación",
+  "requirementIds": ["C-03", "C-05", "B-08"],
+  "status": "PASS",
+  "subchecks": [
+    {
+      "observed": "28 passed",
+      "status": "PASS",
+      "name": "T12_recovery_unit",
+      "exitCode": 0,
+      "log": "logs/T12_recovery_unit.log"
+    },
+    {
+      "observed": "5 passed",
+      "status": "PASS",
+      "name": "T12_hardkill_pg",
+      "exitCode": 0,
+      "log": "logs/T12_hardkill_pg.log"
+    },
+    {
+      "observed": "2 passed",
+      "status": "PASS",
+      "name": "T12_crash_injection_pg",
+      "exitCode": 0,
+      "log": "logs/T12_crash_injection_pg.log"
+    },
+    {
+      "observed": "2 passed",
+      "status": "PASS",
+      "name": "T12_multiprocess_pg",
+      "exitCode": 0,
+      "log": "logs/T12_multiprocess_pg.log"
+    }
+  ],
+  "notMeasured": ["Chaos de servicios caídos", "CLI auto_chaos_recovery.py", "Runbook de incidentes"],
+  "limitations": ["Crash/hardkill/reinicio aislados; sin chaos de servicios"]
+}

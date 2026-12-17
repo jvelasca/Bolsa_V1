@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "dia-d-sim-audit-v1",
+  "campaignId": "auto-rev-2026-12-16-002",
+  "profile": "synthetic",
+  "code": {
+    "subject": "arbol-local",
+    "sha": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "packageVersion": "2.11.247-beta",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:166aa8cabb452f286119e457234ccb68559bf20763257aa832e60f32f293095a"
+  },
+  "executedAtUtc": "2026-12-16T11:07:27Z",
+  "responsible": "revisión automatizada sobre protocolo",
+  "verifier": "pendiente de verificación independiente",
+  "activationAuthorized": false,
+  "checkId": "T11",
+  "group": "Concurrencia",
+  "requirementIds": ["C-03", "C-04"],
+  "status": "PASS",
+  "subchecks": [
+    {
+      "observed": "15 passed",
+      "status": "PASS",
+      "name": "T11_concurrency_unit",
+      "exitCode": 0,
+      "log": "logs/T11_concurrency_unit.log"
+    },
+    {
+      "observed": "4 passed; guarda de head actualizada a 078_sector_obs_provenance y roundtrip 063/062/head PASS",
+      "status": "PASS",
+      "name": "T11_lease_claim_pg",
+      "exitCode": 0,
+      "log": "logs/T11_lease_claim_pg.log"
+    },
+    {
+      "observed": "2 passed",
+      "status": "PASS",
+      "name": "T11_feedback_concurrency_pg",
+      "exitCode": 0,
+      "log": "logs/T11_feedback_concurrency_pg.log"
+    },
+    {
+      "observed": "4 passed en BD aislada nueva bolsa_v1_auto_rev_20261216_002_verify; confirma corrección de guarda de head 078",
+      "status": "PASS",
+      "name": "T11_lease_claim_pg_freshdb",
+      "exitCode": 0,
+      "log": "logs/T11_lease_claim_pg_freshdb.log"
+    }
+  ],
+  "notMeasured": ["Stress formal de concurrencia", "Fencing completo bajo caída"],
+  "limitations": ["Pruebas de concurrencia/lease PASS tras corrección de guarda; no cubre stress formal ni fencing completo"]
+}

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "auto-wave1-a01-pg-campaign-report-v1",
+  "campaignId": "auto-wave1-a01-pg-2026-12-17",
+  "generatedAtUtc": "2026-12-16T23:17:00Z",
+  "wave": "Registro de candidatos PASS independientes A-02/A-07/A-09 y ejecucion de PostgreSQL aislado para A-01",
+  "previousCampaignsReadOnly": [
+    "validation_campaigns/auto-wave1-2026-12-16",
+    "validation_campaigns/auto-wave1-remediacion-2026-12-16",
+    "validation_campaigns/auto-wave1-remediacion-f1f3-2026-12-16"
+  ],
+  "previousCampaignIntegrity": "auto-wave1-2026-12-16 37/37 hashes OK; auto-wave1-remediacion-2026-12-16 19/19 hashes OK; auto-wave1-remediacion-f1f3-2026-12-16 25/25 hashes OK; ninguna modificada",
+  "baselineFile": "baseline.json",
+  "adjudicationFile": "adjudicacion-candidatos.json",
+  "campaignStatus": "BLOCKED",
+  "technicalStatus": "FAIL_A01_PG",
+  "aggregationReason": "A-02, A-07 y A-09 cuentan con dictamen independiente PASS sobre el HEAD 5639383f y quedan registrados como candidatos a cierre SIN aplicarlo. A-01 no tiene dictamen independiente y la ejecucion real de su suite PostgreSQL aislada sobre la base dedicada bolsa_v1_audit_a01 fallo (1 failed, 1 passed en la suite PG; 2 failed, 48 passed en la suite A-01 completa por dos defectos de arnes/test). No se convierte a PASS. La campana permanece BLOCKED por Gate 0 PIT historico y la matriz maestra sigue 0/65.",
+  "code": {
+    "subject": "arbol-local",
+    "sha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "shortSha": "5639383f",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T20:18:52+01:00",
+    "commitSubject": "fix(auto): preparar auditoria F1-F3 y cerrar remediacion Ola 1",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidenceExcluded": "validation_campaigns/"
+  },
+  "independentAudit": {
+    "path": "docs/engineering/auditoria-independiente-remediacion-f1f3-ola1-2026-12-16.md",
+    "sha256": "sha256:9fe25d93ad299233ff77bd2e54e2fa17ed8d88a5055eaf1d9b3736c56e8c4489",
+    "result": "A-02/A-07/A-09 PASS independiente candidatos a cierre; A-01 INCONCLUSIVE",
+    "hT1Conserved": "Los artefactos CLI de campanas anteriores estan vinculados a 08925d4b; la reejecucion independiente sobre 5639383f es la evidencia autoritativa."
+  },
+  "environment": {
+    "os": "win32 10.0.26300",
+    "postgresContainer": "bolsa-postgres",
+    "isolatedDatabase": "bolsa_v1_audit_a01",
+    "applicationDatabase": "bolsa_v1 (no modificada; lectura read-only accidental en primera invocacion sin DATABASE_URL aislada)",
+    "declaredEnvironment": {
+      "AUTO_AUDIT_PG_DATABASE_URL": "postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01",
+      "DATABASE_URL": "postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01",
+      "AUTO_AUDIT_PG_REQUIRED": "1"
+    },
+    "venue": "virtual",
+    "workersAutoPaper": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "productionDatabaseWrites": "ninguna; auditoria CLI en transaccion read-only y base aislada dedicada"
+  },
+  "fixturePolicy": {
+    "fixtureClass": "SYNTHETIC_TECHNICAL",
+    "isHistorical": false,
+    "validatesPitHistory": false,
+    "validatesEconomicResults": false,
+    "note": "Ningun resultado se presenta como validacion historica, PIT real ni economica."
+  },
+  "summary": {
+    "independentPassCandidates": ["A-02", "A-07", "A-09"],
+    "independentPassCount": 3,
+    "requirementsClosedAppliedToMaster": 0,
+    "historicalMatrixClosed": "0/65",
+    "a01TechnicalStatus": "FAIL (suite PostgreSQL aislada ejecutada con fallos; no PASS)",
+    "candidatesRegisteredWithoutClosure": 3,
+    "notClosed": ["A-01", "A-02", "A-07", "A-09"]
+  },
+  "requirementResults": [
+    {
+      "requirementId": "A-01",
+      "checkFile": "checks/REQ-A-01.json",
+      "checkStatus": "FAIL",
+      "technicalStatus": "FAIL",
+      "verdict": "NO CERRADO — suite PG aislada con fallos; pendiente correccion y dictamen independiente",
+      "summary": "PG aislado ejecutado sobre bolsa_v1_audit_a01: suite PG 1 failed, 1 passed; suite A-01 completa 2 failed, 48 passed. Fallos: llamada sincrona a CLI --db dentro de test async (RuntimeError de event loop) y helper de aislamiento que asume variables de entorno ausentes. CLI --db standalone funciona read-only y falla cerrado esperado (exit 2, bindings unavailable)."
+    },
+    {
+      "requirementId": "A-02",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS independiente",
+      "verdict": "CANDIDATO A CIERRE (PASS independiente registrado; sin cierre aplicado)",
+      "summary": "Dictamen independiente F1/A-02 PASS sobre 5639383f; registro en adjudicacion-candidatos.json; hallazgos residuales H-F1-01/02/03 no bloqueantes documentados; closureApplied=false."
+    },
+    {
+      "requirementId": "A-07",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS independiente",
+      "verdict": "CANDIDATO A CIERRE (PASS independiente registrado; sin cierre aplicado)",
+      "summary": "Dictamen independiente F2/A-07 PASS sobre 5639383f; registro en adjudicacion-candidatos.json; excepcion acotada allow_legacy_calendar=True solo en arnes de causalidad documentada; closureApplied=false."
+    },
+    {
+      "requirementId": "A-09",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS independiente",
+      "verdict": "CANDIDATO A CIERRE (PASS independiente registrado; sin cierre aplicado)",
+      "summary": "Dictamen independiente F3/A-09 PASS sobre 5639383f; registro en adjudicacion-candidatos.json; observacion H-F1-02 en borde API no alcanzable documentada; closureApplied=false."
+    }
+  ],
+  "governance": {
+    "masterMatrix": "0/65",
+    "gate0PitHistorical": "BLOCKED",
+    "pr132": "NO APROBADA",
+    "routeA": "APROBADA",
+    "routeB": "NO AUTORIZADA",
+    "autoPaperActivation": "NO AUTORIZADA",
+    "workers": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "closureApplied": false,
+    "previousCampaignsUntouched": true,
+    "planFileUntouched": true
+  }
+}

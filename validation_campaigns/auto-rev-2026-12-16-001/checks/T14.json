@@ -1,0 +1,48 @@
+﻿{
+    "schemaVersion":  "dia-d-sim-audit-v1",
+    "campaignId":  "auto-rev-2026-12-16-001",
+    "profile":  "synthetic",
+    "code":  {
+                 "subject":  "arbol-local",
+                 "sha":  "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+                 "packageVersion":  "2.11.247-beta",
+                 "dirty":  true,
+                 "dirtyDiffHash":  "sha256:7fa21fdcab073537265ebf4f243181e157655ae46080d04dba8a017baa510e05"
+             },
+    "executedAtUtc":  "2026-12-16T08:35:17Z",
+    "responsible":  "revisión automatizada sobre protocolo",
+    "verifier":  "pendiente de verificación independiente",
+    "activationAuthorized":  false,
+    "checkId":  "T14",
+    "group":  "Estrategias",
+    "requirementIds":  [
+                           "D-02",
+                           "D-05",
+                           "F-01",
+                           "F-03"
+                       ],
+    "status":  "NOT_RUN",
+    "subchecks":  [
+                      {
+                          "observed":  "208 passed",
+                          "status":  "PASS",
+                          "name":  "T14_strategies",
+                          "exitCode":  0,
+                          "log":  "logs/T14_strategies.log"
+                      },
+                      {
+                          "observed":  "Gate 0 BLOCKED y PR #132 NO APROBADA impiden campaña Mode A/B con PIT real; scripts v2_101/v2_102/v2_219/v2_89 no ejecutados",
+                          "status":  "NOT_RUN",
+                          "name":  "T14_scripts_real",
+                          "exitCode":  null,
+                          "log":  null
+                      }
+                  ],
+    "notMeasured":  [
+                        "E2E worker real Modo A/B sin inyecciones",
+                        "Competición y walk-forward certificados"
+                    ],
+    "limitations":  [
+                        "Lógica/scripts base y tests; sin campaña certificada"
+                    ]
+}

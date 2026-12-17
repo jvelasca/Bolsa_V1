@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "auto-wave1-a01-pg-requirement-check-v1",
+  "campaignId": "auto-wave1-a01-pg-2026-12-17",
+  "requirementId": "A-01",
+  "requirement": "Identidad canonica consistente en todos los subsistemas; casing, colisiones y ambiguedad fail-closed; modo --db con capas reales y fallo cerrado ante capas no medidas.",
+  "closureCriterion": "auto_identity_audit.py read-only con JSON reproducible, --db mapeando hypothesisId/fills reales y declarando bindings no disponibles como FAIL explicito; suites hermeticas y PostgreSQL aislado PASS.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "shortSha": "5639383f",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T20:18:52+01:00",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidenceExcluded": "validation_campaigns/"
+  },
+  "checkStatus": "FAIL",
+  "technicalStatus": "FAIL",
+  "proposedVerdict": "NO CERRADO",
+  "verdict": "NO CERRADO — SUITE POSTGRESQL AISLADA CON FALLOS; PENDIENTE CORRECCION Y DICTAMEN INDEPENDIENTE",
+  "closureApplied": false,
+  "summary": "La base PostgreSQL dedicada bolsa_v1_audit_a01 fue creada y declarada con AUTO_AUDIT_PG_DATABASE_URL y AUTO_AUDIT_PG_REQUIRED=1 (mas DATABASE_URL aislada para la CLI). La suite PostgreSQL aislada se ejecuto realmente y fallo: 1 passed, 1 failed en test_auto_identity_audit_pg.py; la suite A-01 completa dio 2 failed, 48 passed. No se convierte a PASS ni se aplica cierre. La CLI --db ejecutada fuera de pytest funciona en solo lectura y devuelve FAIL cerrado esperado (exit 2).",
+  "reproducibleTest": {
+    "hermeticAndPostgresFullSuite": {
+      "command": "AUTO_AUDIT_PG_DATABASE_URL=postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01 DATABASE_URL=postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01 AUTO_AUDIT_PG_REQUIRED=1 uv run --no-sync pytest packages/py/application/tests/test_auto_identity_audit.py packages/py/infrastructure/tests/test_instrument_identity_repository.py apps/api-python/tests/test_auto_identity_audit_db_snapshot.py apps/api-python/tests/test_auto_identity_audit_pg.py apps/api-python/tests/test_auto_wave1_audit_clis.py -q -rs",
+      "environment": "PostgreSQL aislado bolsa_v1_audit_a01 en bolsa-postgres; AUTO_AUDIT_PG_REQUIRED=1; DATABASE_URL aislada declarada; sin red",
+      "observed": "2 failed, 48 passed, 2 warnings in 9.58s",
+      "exitCode": 1,
+      "log": "logs/A01_unit_identity_pg.log",
+      "logSha256": "sha256:63e14d4252f3025864edcfdb4c8df45a2cd57abc1787b2e0371b0ed5497d6428"
+    },
+    "postgresIsolatedSuite": {
+      "command": "AUTO_AUDIT_PG_DATABASE_URL=postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01 DATABASE_URL=postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01 AUTO_AUDIT_PG_REQUIRED=1 uv run --no-sync pytest apps/api-python/tests/test_auto_identity_audit_pg.py -q -rs",
+      "environment": "PostgreSQL aislado bolsa_v1_audit_a01; AUTO_AUDIT_PG_REQUIRED=1; DATABASE_URL aislada declarada",
+      "observed": "1 failed, 1 passed, 2 warnings in 1.74s (test_pg_same_ticker_canonical_orphan_and_casing_audit PASS; test_pg_db_audit_maps_trial_hypothesis_real_fills_and_readonly_cli FAIL)",
+      "exitCode": 1,
+      "status": "FAIL",
+      "notConvertedToPass": true,
+      "log": "logs/A01_pg_identity.log",
+      "logSha256": "sha256:025a45ace903babe19146de1d8529110a92a4b6c61b8f7a218e3c37915a03a49"
+    },
+    "standaloneDbCli": {
+      "command": "AUTO_AUDIT_PG_DATABASE_URL=postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01 DATABASE_URL=postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01 uv run --no-sync python apps/api-python/scripts/auto_identity_audit.py --db --out validation_campaigns/auto-wave1-a01-pg-2026-12-17/artifacts/auto_identity_audit.db.json",
+      "environment": "PostgreSQL aislado bolsa_v1_audit_a01 (vacia tras limpieza de la suite); lectura en transaccion read-only; sin .env override",
+      "observed": "exit 2; overall=FAIL; issues=[identity_catalog_empty, identity_layer_unavailable:bindings]; checks AUTO-ID-01 FAIL, AUTO-ID-02 FAIL, AUTO-ID-03 PASS; modo db_readonly",
+      "exitCode": 2,
+      "note": "Comportamiento fail-closed esperado de la CLI; no equivale a PASS de A-01 ni sustituye la suite PG fallida.",
+      "log": "logs/A01_auto_identity_audit_db_cli.log",
+      "logSha256": "sha256:e6d2b138f46f196cbd370dac214f4590b6d8d563fcb4e06e62945978c91c60ee",
+      "artifact": "artifacts/auto_identity_audit.db.json",
+      "artifactSha256": "sha256:324e70fc68087216cfcfd8056a4ef763474d87e9d988d9e834d8017ed2c56522"
+    }
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "ResearchTrialRow.hypothesis_id se mapea a hypothesisId y nunca a proposalId",
+      "fills se cargan desde SimFillFinanceContextRow; reservations exponen exitOrderId real",
+      "bindings sin fuente durable se declaran unavailable y la auditoria emite identity_layer_unavailable:bindings (FAIL explicito, no PASS vacio)",
+      "Clave de capa ausente/no declarada produce identity_layer_missing",
+      "El arnes PostgreSQL aislado rechaza bolsa_v1 y base vacia; sin variable explicita queda NOT_RUN"
+    ],
+    "observed": "Los casos hermeticos pasan; en la suite PG aislada real falla la ejecucion de la CLI --db dentro del test async. En la suite completa falla ademas el helper de aislamiento por asumir variables de entorno ausentes.",
+    "exitCode": 1
+  },
+  "failuresObserved": [
+    {
+      "id": "A01-PG-01",
+      "test": "apps/api-python/tests/test_auto_identity_audit_pg.py::test_pg_db_audit_maps_trial_hypothesis_real_fills_and_readonly_cli",
+      "observed": "AssertionError: assert 'identity_layer_unavailable:bindings' in 'identity_source_unavailable:RuntimeError:Cannot run the event loop while another loop is running'",
+      "cause": "El test async invoca sincronicamente script_module.main(['--db']); run_async abre un nuevo event loop (asyncio.Runner/asyncio.run) dentro del loop de pytest-asyncio ya activo, por lo que la CLI falla con identity_source_unavailable:RuntimeError antes de leer la BD.",
+      "effect": "La prueba de integracion PG de la CLI --db no pasa en ninguna ejecucion real de la suite; requiere correccion del test o del helper de ejecucion sincronica."
+    },
+    {
+      "id": "A01-PG-02",
+      "test": "apps/api-python/tests/test_auto_identity_audit_db_snapshot.py::test_audit_pg_isolation_helper_rejects_application_and_missing_db",
+      "observed": "AssertionError: assert 'postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01' is None",
+      "cause": "El test asume que AUTO_AUDIT_PG_DATABASE_URL y AUDIT_PG_DATABASE_URL no estan definidas en el entorno al inicio; sin embargo, la suite PG requiere declararlas. Al ejecutar la suite A-01 completa con la base aislada declarada, esa asercion inicial falla.",
+      "effect": "Incompatibilidad de la suite completa A-01 con el entorno PostgreSQL aislado declarado; requiere limpiar/monkeypatch inicial en el test."
+    }
+  ],
+  "environmentFindings": [
+    {
+      "id": "A01-ENV-01",
+      "description": "_load_db_snapshot usa with_readonly_session/load_runtime_settings, que leen DATABASE_URL (y load_dotenv override=False). Con AUTO_AUDIT_PG_DATABASE_URL declarada pero DATABASE_URL sin declarar, la CLI lee .env apuntando a bolsa_v1 (solo lectura) mientras los datos sinteticos se siembran en la base aislada. La primera invocacion fallo con identity_catalog_empty y trials vacios; no hubo escrituras en bolsa_v1. Se corrigio el entorno declarando tambien DATABASE_URL apuntando a la base aislada.",
+      "recommendation": "Hacer que _load_db_snapshot use explicitamente la URL aislada declarada o exigir/validar DATABASE_URL aislada en el arnes para evitar leer la base de aplicacion."
+    }
+  ],
+  "evidence": [
+    {
+      "path": "logs/A01_pg_identity.log",
+      "type": "pytest-pg-log",
+      "sha256": "sha256:025a45ace903babe19146de1d8529110a92a4b6c61b8f7a218e3c37915a03a49"
+    },
+    {
+      "path": "logs/A01_unit_identity_pg.log",
+      "type": "pytest-log",
+      "sha256": "sha256:63e14d4252f3025864edcfdb4c8df45a2cd57abc1787b2e0371b0ed5497d6428"
+    },
+    {
+      "path": "logs/A01_auto_identity_audit_db_cli.log",
+      "type": "cli-log",
+      "sha256": "sha256:e6d2b138f46f196cbd370dac214f4590b6d8d563fcb4e06e62945978c91c60ee"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.db.json",
+      "type": "audit-json",
+      "sha256": "sha256:324e70fc68087216cfcfd8056a4ef763474d87e9d988d9e834d8017ed2c56522"
+    }
+  ]
+}

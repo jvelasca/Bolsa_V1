@@ -1,0 +1,47 @@
+﻿{
+    "schemaVersion":  "dia-d-sim-audit-v1",
+    "campaignId":  "auto-rev-2026-12-16-001",
+    "profile":  "synthetic",
+    "code":  {
+                 "subject":  "arbol-local",
+                 "sha":  "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+                 "packageVersion":  "2.11.247-beta",
+                 "dirty":  true,
+                 "dirtyDiffHash":  "sha256:7fa21fdcab073537265ebf4f243181e157655ae46080d04dba8a017baa510e05"
+             },
+    "executedAtUtc":  "2026-12-16T08:35:17Z",
+    "responsible":  "revisión automatizada sobre protocolo",
+    "verifier":  "pendiente de verificación independiente",
+    "activationAuthorized":  false,
+    "checkId":  "T08",
+    "group":  "Ventas",
+    "requirementIds":  [
+                           "B-04",
+                           "B-05",
+                           "B-06",
+                           "C-06"
+                       ],
+    "status":  "PASS",
+    "subchecks":  [
+                      {
+                          "observed":  "89 passed",
+                          "status":  "PASS",
+                          "name":  "T08_sales_unit",
+                          "exitCode":  0,
+                          "log":  "logs/T08_sales_unit.log"
+                      },
+                      {
+                          "observed":  "4 passed",
+                          "status":  "PASS",
+                          "name":  "T08_exit_identity_pg",
+                          "exitCode":  0,
+                          "log":  "logs/T08_exit_identity_pg.log"
+                      }
+                  ],
+    "notMeasured":  [
+                        "E2E real de protección con worker y alarma máxima"
+                    ],
+    "limitations":  [
+                        "Sell gate y matrices locales; no E2E real"
+                    ]
+}

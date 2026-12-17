@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "auto-wave1-group-check-v1",
+  "campaignId": "auto-wave1-2026-12-16",
+  "group": "T03",
+  "name": "Indicadores",
+  "requirementIds": ["A-03", "A-10"],
+  "status": "PASS",
+  "reason": "Suites de indicadores/golden/no-lookahead y auditoría CLI de indicadores (warmup exacto, truncamiento, append/mutación futura, golden) PASS sobre fixtures sintéticos etiquetados. No acredita datos reales.",
+  "subchecks": [
+    {
+      "name": "T03_indicators_suites",
+      "status": "PASS",
+      "observed": "149 passed",
+      "exitCode": 0,
+      "log": "logs/T03_indicators.log",
+      "logSha256": "sha256:3b3505a988e395e6186da54b40b5b1d7df7655bdeb06243940f6e576997e3a4b"
+    },
+    {
+      "name": "T03_auto_indicator_cli",
+      "status": "PASS",
+      "observed": "auto_indicator_audit.py overall=PASS, checks=7 (AUTO-IND-SERIES/WARMUP/TRUNCATION/FUTURE-MUTATION/FUTURE-APPEND/FUTURE-BOUNDARY/GOLDEN), goldenCases=34, evidenceHash=sha256:d10bd80ea7c4ca18010e18b16ce65d5e8d5122cf76092ec74ddf74b9fa96bf74",
+      "exitCode": 0,
+      "log": "logs/A10_auto_indicator_audit.log",
+      "logSha256": "sha256:c35b43f0f52795f6b1f58d9ee1a92d1981f3e48207afb25973a0b7b8c6d030be"
+    },
+    {
+      "name": "T03_auto_lookahead_cli",
+      "status": "PASS",
+      "observed": "auto_lookahead_audit.py overall=PASS, checks=9 incluyendo mutación futura de barras, sector, calendario e indicadores; evidenceHash=sha256:20943f0e2e121178b28b10c5172f2768decf0315c8c60fab90a1d3c86043815f",
+      "exitCode": 0,
+      "log": "logs/A10_auto_lookahead_audit.log",
+      "logSha256": "sha256:04eefc584772676e52d78989a42dc2f37658ee3a4dfa426e4dfdc5a1c5afc0e9"
+    }
+  ],
+  "notMeasured": [
+    "Indicadores sobre datos reales de mercado"
+  ],
+  "limitations": [
+    "Golden y series sintéticas; no sustituyen validación PIT real dependiente de Gate 0"
+  ]
+}

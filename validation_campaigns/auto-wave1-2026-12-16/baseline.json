@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "auto-wave1-baseline-v1",
+  "campaignId": "auto-wave1-2026-12-16",
+  "generatedAtUtc": "2026-12-16T16:24:00Z",
+  "nature": "linea base de inicio de Ola 1 con fixtures sinteticos; no modifica Gate 0, PR #132, workers ni artefactos historicos",
+  "subject": {
+    "head": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "dirty": true,
+    "trackedModifiedFiles": [
+      "apps/api-python/tests/test_account_evidence_policy_pg.py",
+      "apps/api-python/tests/test_auto_p7_lease_claim_pg.py",
+      "apps/api-python/tests/test_auto_v57_auto16_applied_cost_pg.py",
+      "apps/api-python/tests/test_auto_v88_27_durable_facts_idempotent_pg.py",
+      "apps/api-python/tests/test_dia_d_cycle_verification_pg.py",
+      "apps/api-python/tests/test_discovery_evidence_snapshot_pg.py",
+      "apps/api-python/tests/test_signal_alerts_v111_pg.py",
+      "apps/web/e2e/gp-e2e-value-dia-d-sim-mock.spec.ts",
+      "apps/web/src/features/auto-sim-walk/value-dia-d-simulator.test.tsx",
+      "apps/web/src/features/auto-sim-walk/value-dia-d-simulator.tsx",
+      "apps/web/src/features/trading/operations-panel.tsx"
+    ],
+    "untrackedDeclaredFilesAtStart": [
+      "docs/engineering/auditoria-brecha-auto-2026-12-16.md",
+      "docs/engineering/auditoria-maestra-auto-2026-12-16.md",
+      "docs/engineering/plan-certificacion-fuente-sectorial-historica-2026-12-16.md",
+      "docs/engineering/protocolo-revision-aceptacion-auto-2026-12-16.md"
+    ],
+    "excludedFromDirtyHash": [
+      "validation_campaigns/",
+      "caches",
+      "artefactos generados"
+    ],
+    "dirtyDiffHashCurrent": "sha256:b5789ee78ef3883263bf6e2400feb29ad83020eeff7a00eec638403960879716",
+    "dirtyDiffHashMethod": "SHA-256 de la concatenacion ordenada de lineas '<ruta>:<sha256-del-contenido>' UTF-8 de cada fichero rastreado modificado y no rastreado declarado, excluyendo validation_campaigns/, caches y artefactos generados; capturado antes de crear los cambios de Ola 1",
+    "dirtyDiffHashCapturedAtStartOfWave": true
+  },
+  "attribution": {
+    "main": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+    "local": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "pr132": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094",
+    "rule": "Los resultados de Ola 1 se atribuyen al arbol local con dirtyDiffHash declarado; no se atribuyen a main ni a la PR #132."
+  },
+  "environment": {
+    "os": "win32",
+    "database": "fixtures-hermeticos; PG aislado solo si la suite lo exige",
+    "workersAutoPaper": "OFF",
+    "venue": "virtual",
+    "moneyReal": "NO AUTORIZADO"
+  },
+  "historicalArtifactsPolicy": {
+    "readOnlyHistoricalCampaigns": [
+      "validation_campaigns/auto-gap-2026-12-16",
+      "validation_campaigns/auto-rev-2026-12-16-001",
+      "validation_campaigns/auto-rev-2026-12-16-002"
+    ],
+    "dirtyDiffHashHistoricalNotRecalculated": true,
+    "gatesUntouched": true
+  },
+  "stateConserved": {
+    "autoAutonomous": "No aceptado",
+    "gate0PitHistorical": "BLOCKED",
+    "routeA": "APROBADA",
+    "routeB": "NO AUTORIZADA",
+    "pr132": "NO APROBADA",
+    "autoPaperActivation": "NO AUTORIZADA",
+    "workers": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "requirementsClosedAtStart": "0/65"
+  },
+  "wave1Requirements": [
+    "A-01",
+    "A-02",
+    "A-03",
+    "A-05",
+    "A-07",
+    "A-09",
+    "A-10"
+  ],
+  "fixturePolicy": {
+    "fixtureClass": "SYNTHETIC_TECHNICAL",
+    "isHistorical": false,
+    "validatesPitHistory": false,
+    "validatesEconomicResults": false,
+    "note": "Los fixtures de Ola 1 son tecnicos y sinteticos; no validan historia PIT real ni resultados economicos."
+  }
+}

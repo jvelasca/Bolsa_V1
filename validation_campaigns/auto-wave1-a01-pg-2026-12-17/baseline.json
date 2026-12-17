@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "auto-wave1-a01-pg-baseline-v1",
+  "campaignId": "auto-wave1-a01-pg-2026-12-17",
+  "generatedAtUtc": "2026-12-16T23:17:00Z",
+  "nature": "Registro documental de los candidatos a cierre con PASS independiente (A-02, A-07, A-09) y ejecucion de la suite PostgreSQL aislada de A-01 sobre una base dedicada nueva. No aplica cierres, no modifica la matriz maestra, el protocolo, campanas previas, Gate 0, PR #132, workers ni autorizaciones.",
+  "subject": {
+    "head": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "shortHead": "5639383f",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T20:18:52+01:00",
+    "commitSubject": "fix(auto): preparar auditoria F1-F3 y cerrar remediacion Ola 1",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidencePath": "validation_campaigns/",
+    "dirtyDiffNote": "Arbol rastreado limpio. validation_campaigns/ y el informe independiente no rastreado en docs/engineering/ son evidencia documental excluida del arbol de codigo auditado."
+  },
+  "attribution": {
+    "main": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+    "previousLocalBaseline": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "local": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "pr132": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094",
+    "rule": "Los resultados se atribuyen al HEAD local limpio indicado; no se atribuyen a main, a campanas previas ni a PR #132."
+  },
+  "independentAuditReference": {
+    "path": "docs/engineering/auditoria-independiente-remediacion-f1f3-ola1-2026-12-16.md",
+    "sha256": "sha256:9fe25d93ad299233ff77bd2e54e2fa17ed8d88a5055eaf1d9b3736c56e8c4489",
+    "subject": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "result": "A-02, A-07 y A-09: PASS tecnico independiente, candidatos a cierre; A-01: INCONCLUSIVE / NO CERRADO",
+    "traceabilityNote": "H-T1 se conserva expresamente: los artefactos CLI de campanas anteriores declaran report.code.sha=08925d4b; la reejecucion independiente sobre 5639383f es la evidencia autoritativa para el dictamen."
+  },
+  "environment": {
+    "os": "win32 10.0.26300",
+    "postgresContainer": "bolsa-postgres (contenedor local existente; no modificado)",
+    "isolatedDatabase": "bolsa_v1_audit_a01 (creada nueva, propietario bolsa, en el mismo contenedor local)",
+    "applicationDatabase": "bolsa_v1 (no modificada; solo lectura accidental en la primera invocacion sin DATABASE_URL aislada)",
+    "declaredEnvironment": {
+      "AUTO_AUDIT_PG_DATABASE_URL": "postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01",
+      "DATABASE_URL": "postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01",
+      "AUTO_AUDIT_PG_REQUIRED": "1"
+    },
+    "databaseNote": "La CLI _load_db_snapshot usa get_settings()/DATABASE_URL (con load_dotenv override=False). Sin DATABASE_URL apuntando a la base aislada, la primera invocacion leyo .env (bolsa_v1) en transaccion READ ONLY y la suite fallo con identity_catalog_empty y trials vacios; no hubo escrituras. Se declaro tambien DATABASE_URL aislada para la ejecucion valida.",
+    "venue": "virtual",
+    "workersAutoPaper": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "productionDatabaseWrites": "ninguna; base aislada dedicada y auditorias read-only"
+  },
+  "historicalCampaignIntegrity": {
+    "auto-wave1-2026-12-16": {
+      "hashesChecked": 37,
+      "status": "OK",
+      "modified": false
+    },
+    "auto-wave1-remediacion-2026-12-16": {
+      "hashesChecked": 19,
+      "status": "OK",
+      "modified": false
+    },
+    "auto-wave1-remediacion-f1f3-2026-12-16": {
+      "hashesChecked": 25,
+      "status": "OK",
+      "modified": false
+    },
+    "note": "Las tres campanas previas permanecen intactas; no se modifico ningun fichero de ellas."
+  },
+  "stateConserved": {
+    "masterMatrix": "0/65",
+    "gate0PitHistorical": "BLOCKED",
+    "routeA": "APROBADA",
+    "routeB": "NO AUTORIZADA",
+    "pr132": "NO APROBADA",
+    "autoPaperActivation": "NO AUTORIZADA",
+    "workers": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "requirementsClosedAppliedByCampaign": 0
+  },
+  "fixturePolicy": {
+    "fixtureClass": "SYNTHETIC_TECHNICAL",
+    "isHistorical": false,
+    "validatesPitHistory": false,
+    "validatesEconomicResults": false,
+    "note": "Datos sinteticos de prueba; no valida historia PIT real ni resultados economicos."
+  }
+}

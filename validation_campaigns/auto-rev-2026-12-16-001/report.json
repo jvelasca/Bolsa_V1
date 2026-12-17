@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "dia-d-campaign-report-v1",
+  "campaignId": "auto-rev-2026-12-16-001",
+  "profile": "synthetic",
+  "createdAtUtc": "2026-12-16T08:35:17Z",
+  "generatedAtUtc": "2026-12-16T08:44:04Z",
+  "campaignStatus": "FAIL",
+  "aggregationReason": "Existen checks obligatorios FAIL (T11, T16, T17); Gate 0 permanece BLOCKED como prerrequisito duro y no se declara PASS parcial.",
+  "code": {
+    "subject": "arbol-local",
+    "sha": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "packageVersion": "2.11.247-beta",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:7fa21fdcab073537265ebf4f243181e157655ae46080d04dba8a017baa510e05",
+    "dirtyDiffHashMethod": "SHA-256 de la concatenacion ordenada de '<ruta>:<sha256-contenido>' de los ficheros no rastreados declarados; git diff rastreado vacio",
+    "untrackedFilesAtStart": [
+      "docs/engineering/auditoria-maestra-auto-2026-12-16.md",
+      "docs/engineering/protocolo-revision-aceptacion-auto-2026-12-16.md"
+    ],
+    "fixedShas": {
+      "main": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+      "local": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+      "pr132": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094"
+    },
+    "pr132DiffFileCount": 18
+  },
+  "environment": {
+    "os": "win32",
+    "python": "3.14.5",
+    "uv": "0.12.3",
+    "node": "v24.18.0",
+    "pnpm": "10.12.1",
+    "postgresql": "bolsa-postgres (local Docker, postgres:16-alpine)",
+    "validationDatabases": [
+      "bolsa_v1_auto_rev_20261216",
+      "bolsa_v1_auto_rev_20261216_t18",
+      "bolsa_v1_auto_rev_20261216_verify"
+    ],
+    "workersAutoPaper": "OFF",
+    "venue": "virtual",
+    "productionDatabaseWrites": "ninguna; todas las suites pytest se ejecutaron con DATABASE_URL apuntando a bases aisladas de validacion"
+  },
+  "summary": {
+    "groupsTotal": 18,
+    "groupsPass": 9,
+    "groupsInconclusive": 4,
+    "groupsFail": 3,
+    "groupsNotRun": 2,
+    "requirementsTotal": 65,
+    "requirementsClosed": 0,
+    "artifactsRequired": "21 scripts (0/21) y 16 documentos AUTO_*.md (0/16) en el sujeto auditado"
+  },
+  "groupResults": [
+    {"group": "T01", "name": "Datos", "status": "INCONCLUSIVE", "checkFile": "checks/T01.json", "summary": "Unitarios PIT 142 PASS y PG real 6 PASS; scripts read-only sobre BD aislada vacia no acreditan cobertura historica; sin export no hay dry-run; Gate 0 BLOCKED."},
+    {"group": "T02", "name": "Identidad", "status": "INCONCLUSIVE", "checkFile": "checks/T02.json", "summary": "Unitario 2 PASS, bateria PG 3 PASS, residual PG 1 PASS; script de identidad sobre BD vacia; falta cobertura transversal."},
+    {"group": "T03", "name": "Indicadores", "status": "PASS", "checkFile": "checks/T03.json", "summary": "149 PASS herméticos/golden; sin CLI independiente ni mutación sistemática."},
+    {"group": "T04", "name": "Seleccion", "status": "PASS", "checkFile": "checks/T04.json", "summary": "92 PASS; casos unitarios/sintéticos, sin property-based ni worker real."},
+    {"group": "T05", "name": "Capital", "status": "PASS", "checkFile": "checks/T05.json", "summary": "46 unitarios + 2 concurrencia PG + 5 reservas PG PASS; falta ledger independiente y campana property-based."},
+    {"group": "T06", "name": "Correlacion", "status": "PASS", "checkFile": "checks/T06.json", "summary": "22 PASS de suite base de cartera v2; no hay test dedicado ni CLI."},
+    {"group": "T07", "name": "Compras", "status": "PASS", "checkFile": "checks/T07.json", "summary": "127 PASS; mayoria hermetica con flags/mocks, no acredita worker real con PIT real."},
+    {"group": "T08", "name": "Ventas", "status": "PASS", "checkFile": "checks/T08.json", "summary": "89 unitarios + 4 PG de identidad de salida PASS; falta E2E de proteccion con worker real y alarma maxima."},
+    {"group": "T09", "name": "Ejecucion", "status": "PASS", "checkFile": "checks/T09.json", "summary": "78 unitarios + 3 golden day PG + 4 fill cycle seal PG PASS; falta conciliacion independiente."},
+    {"group": "T10", "name": "Persistencia", "status": "PASS", "checkFile": "checks/T10.json", "summary": "40 unitarios + 4 durables PG PASS; falta combinacion crash/reintento con contabilidad independiente."},
+    {"group": "T11", "name": "Concurrencia", "status": "FAIL", "checkFile": "checks/T11.json", "summary": "15 unitarios y 2 PG PASS; falla test_migration_063_roundtrip_adds_and_drops_the_lease_columns (espera head 074, recibe 078_sector_obs_provenance); confirmado en BD nueva."},
+    {"group": "T12", "name": "Recuperacion", "status": "PASS", "checkFile": "checks/T12.json", "summary": "28 unitarios + 5 hardkill PG + 2 crash injection PG + 2 multiprocess PG PASS; sin chaos de servicios ni runbook."},
+    {"group": "T13", "name": "PAPER", "status": "INCONCLUSIVE", "checkFile": "checks/T13.json", "summary": "10 unitarios + 1 PG del certificador PASS en BD aislada sin material real; sin campana PAPER real ni scripts de campaña."},
+    {"group": "T14", "name": "Estrategias", "status": "NOT_RUN", "checkFile": "checks/T14.json", "summary": "208 tests PASS; scripts y campana Mode A/B con PIT real no ejecutados por Gate 0 BLOCKED y PR #132 NO APROBADA."},
+    {"group": "T15", "name": "IA", "status": "INCONCLUSIVE", "checkFile": "checks/T15.json", "summary": "28 PASS y 1 skipped (Ollama vacio/modelo ausente); ai_authoring 3 PASS; un skip no cuenta como PASS."},
+    {"group": "T16", "name": "Seguridad", "status": "FAIL", "checkFile": "checks/T16.json", "summary": "76 unitarios + 26 auth/DB + 6 cuentas cerradas PG PASS; falla test_head_and_schema_are_the_ones_the_store_needs (espera head 074, recibe 078_sector_obs_provenance); confirmado en BD nueva."},
+    {"group": "T17", "name": "UI", "status": "FAIL", "checkFile": "checks/T17.json", "summary": "Web unitario 2 failed/3067 passed (format-ratchet 133>131 en position-operating-summary.tsx; DIA-D en operations-panel.tsx); foco AUTO 645 PASS; Playwright mock INCONCLUSIVE por navegador Chromium ausente en cache."},
+    {"group": "T18", "name": "E2E", "status": "NOT_RUN", "checkFile": "checks/T18.json", "summary": "Cadena diaria PG 1 PASS en BD aislada nueva; scheduler PG 2 PASS; motor dia completo 2 PASS; Playwright live no ejecutado (servidor/seed/navegador/Gate 0)."}
+  ],
+  "mandatoryFailures": [
+    {
+      "check": "T11_lease_claim_pg",
+      "file": "apps/api-python/tests/test_auto_p7_lease_claim_pg.py",
+      "test": "test_migration_063_roundtrip_adds_and_drops_the_lease_columns",
+      "observed": "assert '078_sector_obs_provenance' == '074_dia_d_sim_runs'",
+      "result": "1 failed, 3 passed",
+      "reproducedFreshDatabase": true
+    },
+    {
+      "check": "T16_account_evidence_pg",
+      "file": "apps/api-python/tests/test_account_evidence_policy_pg.py",
+      "test": "test_head_and_schema_are_the_ones_the_store_needs",
+      "observed": "assert '078_sector_obs_provenance' == '074_dia_d_sim_runs'",
+      "result": "1 failed, 6 passed",
+      "reproducedFreshDatabase": true
+    },
+    {
+      "check": "T17_web_unit",
+      "file": "apps/web/src/lib/format-ratchet.test.ts",
+      "test": "ratchet toFixed(2) en componentes > no crece por encima de la linea base (131)",
+      "observed": "toFixed(2) en src/features: 133 (linea base 131); src/features/trading/position-operating-summary.tsx",
+      "result": "failed"
+    },
+    {
+      "check": "T17_web_unit",
+      "file": "apps/web/src/features/barrido-global-first-level.test.tsx",
+      "test": "Cartera · operations-panel.tsx no expone tokens prohibidos fuera de TechnicalDetail",
+      "observed": "expected [] but received ['DÍA-D']",
+      "result": "failed"
+    }
+  ],
+  "inconclusiveOrNotRun": [
+    "T01/T02 scripts read-only sobre BD aislada vacia: exit 2 fail-closed por estudio_list_empty/universo vacio; no acredita Gate 0",
+    "T01 dry-run importador: NO ejecutado por ausencia de export historico",
+    "T13 campana PAPER real: NO RUN; solo certificador en BD aislada sin material",
+    "T14 scripts Mode A/B con PIT real: NO RUN por Gate 0 BLOCKED y PR #132 NO APROBADA",
+    "T15 test_golden_and_ollama.py: 1 skipped (Ollama vacio o modelo ausente)",
+    "T17 Playwright mock: 54 fallos por ejecutable Chromium ausente en cache del entorno, no evaluable como fallo de producto",
+    "T18 Playwright live: NO RUN por requerir servidor/seed, navegador y Gate 0 PASS"
+  ],
+  "notes": [
+    "T18_daily_chain_full_e2e_pg fallo inicialmente en BD compartida por residuo de cola (queued vs completed); repetido en BD aislada nueva bolsa_v1_auto_rev_20261216_t18 => 1 passed.",
+    "T11_lease_claim_pg y T16_account_evidence_pg se repitieron en BD aislada nueva bolsa_v1_auto_rev_20261216_verify y mantuvieron el mismo fallo de guarda de head 078 vs 074.",
+    "No se modifico codigo, tests, configuracion, migraciones, ADRs ni PROJECT_STATE.md; solo se creo validation_campaigns/auto-rev-2026-12-16-001/ y se anadio el registro de revision en docs/engineering/auditoria-maestra-auto-2026-12-16.md."
+  ],
+  "gate0": {
+    "status": "BLOCKED",
+    "t0": "2026-11-02",
+    "candidates": {
+      "C1": "POR_VALIDAR",
+      "C2": "POR_VALIDAR",
+      "C3": "POR_VALIDAR",
+      "C4": "POR_VALIDAR"
+    },
+    "validatedExportHash": null,
+    "conclusion": "No existe export historico verificable <= 2026-11-02; no se retrofecha retrieved_at; Gate 0 NO SUPERADO."
+  },
+  "requirements": {
+    "closed": 0,
+    "total": 65,
+    "adjudicationFile": "checks/REQUIREMENTS-ADJUDICATION.json",
+    "preservedStates": "Los 65 estados previos de la matriz maestra se conservan; ninguno pasa a CERRADO."
+  },
+  "statesConserved": {
+    "autoAutonomo": "No aceptado",
+    "gate0PitHistorico": "BLOCKED",
+    "pr132": "NO APROBADA",
+    "scriptsAutoPropuestos": "0/21",
+    "documentosAutoPropuestos": "0/16",
+    "activacionAutoPaper": "No autorizada",
+    "cambiosCodigoDerivados": "Ninguno"
+  },
+  "acceptance": {
+    "technical": "NO CONCEDIDA para AUTO integral",
+    "operational": "NO CONCEDIDA",
+    "activationAuthorization": "NO AUTORIZADA",
+    "pr132Merge": "NO AUTORIZADO",
+    "realMoney": "NO AUTORIZADO"
+  },
+  "evidence": {
+    "manifest": "campaign-manifest.json",
+    "checksDir": "checks/",
+    "logsDir": "logs/",
+    "artifactsDir": "artifacts/",
+    "hashesFile": "hashes.sha256",
+    "evidenceManifest": "evidence-manifest.json",
+    "dictamen": "dictamen.md"
+  },
+  "responsible": "revision automatizada sobre protocolo",
+  "verifier": "pendiente de verificacion independiente",
+  "activationAuthorized": false
+}

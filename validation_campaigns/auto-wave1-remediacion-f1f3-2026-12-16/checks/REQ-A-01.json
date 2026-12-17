@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "auto-wave1-remediation-f1f3-requirement-check-v1",
+  "campaignId": "auto-wave1-remediacion-f1f3-2026-12-16",
+  "requirementId": "A-01",
+  "requirement": "Identidad canonica consistente en todos los subsistemas; casing, colisiones y ambiguedad fail-closed; modo --db con capas reales y fallo cerrado ante capas no medidas.",
+  "closureCriterion": "auto_identity_audit.py read-only con JSON reproducible, --db mapeando hypothesisId/fills reales y declarando bindings no disponibles como FAIL explicito; suites hermeticas y PostgreSQL aislado PASS.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T20:18:52+01:00",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidenceExcluded": "validation_campaigns/"
+  },
+  "checkStatus": "INCONCLUSIVE",
+  "technicalStatus": "INCONCLUSIVE",
+  "proposedVerdict": "NO CERRADO",
+  "verdict": "PENDIENTE_PG_AISLADO_Y_VERIFICADOR_INDEPENDIENTE",
+  "summary": "Implementacion hermética PASS (48 passed, 2 skipped): snapshot --db con hypothesisId real, fills desde sim_fill_finance_context, bindings unavailable con FAIL explicito, capas ausentes rechazadas y rechazo de bolsa_v1. La suite PostgreSQL aislada queda NOT_RUN (2 skipped) porque AUTO_AUDIT_PG_DATABASE_URL/AUDIT_PG_DATABASE_URL no se declaro; no se convierte NOT_RUN en PASS ni se usa bolsa_v1. Las auditorias CLI son read-only e idempotentes en report/evidenceHash.",
+  "reproducibleTest": {
+    "hermetic": [
+      {
+        "command": "uv run pytest packages/py/application/tests/test_auto_identity_audit.py packages/py/infrastructure/tests/test_instrument_identity_repository.py apps/api-python/tests/test_auto_identity_audit_db_snapshot.py apps/api-python/tests/test_auto_identity_audit_pg.py apps/api-python/tests/test_auto_wave1_audit_clis.py -q",
+        "environment": "Hermetico + PostgreSQL aislado NO declarado; sin red; la suite PG aislada se omite y reporta NOT_RUN",
+        "observed": "48 passed, 2 skipped",
+        "exitCode": 0,
+        "log": "logs/A01_unit_identity.log",
+        "logSha256": "sha256:908ccf3285d2e19dcb9610ca3eb2feada9d80faeb6458f19d48f5fac0ca92dee"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_identity_audit.py --out validation_campaigns/auto-wave1-remediacion-f1f3-2026-12-16/artifacts/auto_identity_audit.fixture.json",
+        "environment": "Modo fixture hermetico SYNTHETIC_TECHNICAL; read-only; ejecucion duplicada para idempotencia",
+        "observed": "overall=PASS, checks=3 (AUTO-ID-01/02/03), tickerCollisions={BBVA:[inst-bbva-es,inst-bbva-mx]} separados por instrumentId, issues=[], evidenceHash=sha256:47642317c8ba2853cdd81a41b86f3848675ba210dc8b39a7a0f886e117b4b318; report y evidenceHash identicos en 2 ejecuciones (solo cambia generatedAtUtc)",
+        "exitCode": 0,
+        "log": "logs/A01_auto_identity_audit.log",
+        "logSha256": "sha256:1b445dce8c7511d01226cd8e3588a21d014cf3308453246fa7546d252d454603",
+        "idempotencyLog": "logs/A01_auto_identity_audit.idempotency.log",
+        "idempotencyLogSha256": "sha256:a6e68a8f3c15393b4fafb4315c605b3a00175e29d30cdbcffcb09744e5a2a5ea"
+      }
+    ],
+    "postgresIsolated": {
+      "status": "NOT_RUN",
+      "command": "uv run pytest apps/api-python/tests/test_auto_identity_audit_pg.py -q -rs",
+      "environment": "AUTO_AUDIT_PG_DATABASE_URL/AUDIT_PG_DATABASE_URL no declarado; no se usa .env ni bolsa_v1",
+      "observed": "2 skipped: PostgreSQL de auditoria aislada no declarado (AUTO_AUDIT_PG_DATABASE_URL): NOT_RUN",
+      "exitCode": 0,
+      "log": "logs/A01_pg_identity_NOT_RUN.log",
+      "logSha256": "sha256:0a3a1351255332d559d1d76fe3b9cd258c9e1e8e9e894c7e63b74de77d4551f0",
+      "notConvertedToPass": true
+    }
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "ResearchTrialRow.hypothesis_id se mapea a hypothesisId y nunca a proposalId",
+      "fills se cargan desde SimFillFinanceContextRow; reservations exponen exitOrderId real",
+      "bindings sin fuente durable se declaran unavailable y la auditoria emite identity_layer_unavailable:bindings (FAIL explicito, no PASS vacio)",
+      "Clave de capa ausente/no declarada produce identity_layer_missing",
+      "El arnes PostgreSQL aislado rechaza bolsa_v1 y base vacia; sin variable explicita queda NOT_RUN"
+    ],
+    "tests": [
+      "apps/api-python/tests/test_auto_identity_audit_db_snapshot.py::test_db_snapshot_maps_trial_hypothesis_fills_and_unavailable_bindings",
+      "apps/api-python/tests/test_auto_identity_audit_db_snapshot.py::test_audit_pg_isolation_helper_rejects_application_and_missing_db",
+      "packages/py/application/tests/test_auto_identity_audit.py",
+      "apps/api-python/tests/test_auto_identity_audit_pg.py"
+    ],
+    "observed": "Casos hermeticos PASS dentro de 48 passed; casos PostgreSQL aislado NOT_RUN (2 skipped)",
+    "exitCode": 0,
+    "log": "logs/A01_unit_identity.log, logs/A01_pg_identity_NOT_RUN.log"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/auto_identity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:84b5f1c936f01f993342e45ad5d4598c4afb31c044e50823ee75230c680a6e67"
+    },
+    {
+      "path": "logs/A01_unit_identity.log",
+      "type": "pytest-log",
+      "sha256": "sha256:908ccf3285d2e19dcb9610ca3eb2feada9d80faeb6458f19d48f5fac0ca92dee"
+    },
+    {
+      "path": "logs/A01_pg_identity_NOT_RUN.log",
+      "type": "pytest-pg-log",
+      "sha256": "sha256:0a3a1351255332d559d1d76fe3b9cd258c9e1e8e9e894c7e63b74de77d4551f0"
+    },
+    {
+      "path": "logs/A01_auto_identity_audit.log",
+      "type": "cli-log",
+      "sha256": "sha256:1b445dce8c7511d01226cd8e3588a21d014cf3308453246fa7546d252d454603"
+    },
+    {
+      "path": "logs/A01_auto_identity_audit.idempotency.log",
+      "type": "idempotency-log",
+      "sha256": "sha256:a6e68a8f3c15393b4fafb4315c605b3a00175e29d30cdbcffcb09744e5a2a5ea"
+    }
+  ]
+}

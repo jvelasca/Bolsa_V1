@@ -1,0 +1,204 @@
+{
+  "audit": "pit-integrity",
+  "checks": [
+    {
+      "evidence": {
+        "instruments": 0,
+        "issues": [
+          "preflight:universe_empty",
+          "universe_empty"
+        ]
+      },
+      "expected": "observación de sector histórica disponible con as_of <= t0",
+      "id": "G0-PIT-01",
+      "observed": "universe_empty; preflight:universe_empty",
+      "reason": null,
+      "status": "FAIL"
+    },
+    {
+      "evidence": {
+        "futureObservationRows": 0,
+        "issues": [],
+        "selected": {}
+      },
+      "expected": "selección PIT estricta <= t0; filas futuras ignoradas",
+      "id": "G0-PIT-02",
+      "observed": "sin incidencias",
+      "reason": null,
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "historyRows": 0,
+        "issues": []
+      },
+      "expected": "procedencia completa y retrieved_at válido entre as_of y t0",
+      "id": "G0-PIT-03",
+      "observed": "sin incidencias",
+      "reason": null,
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "forbiddenSources": [
+          "catalog",
+          "catalog.sector",
+          "catalog_current",
+          "catalog_current_sector",
+          "current_catalog",
+          "current_catalog_sector",
+          "instrument_current_sector",
+          "instruments.current",
+          "instruments.sector",
+          "instruments_current",
+          "instruments_sector"
+        ],
+        "issues": [],
+        "selectedMatchesCatalogCurrent": {}
+      },
+      "expected": "fuente histórica verificable; catálogo actual/backdating prohibido",
+      "id": "G0-PIT-04",
+      "observed": "sin incidencias",
+      "reason": null,
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "issues": []
+      },
+      "expected": "sin conflictos ni duplicados mismo instrumento/día",
+      "id": "G0-PIT-05",
+      "observed": "sin incidencias",
+      "reason": null,
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "issues": [],
+        "liquidity": {}
+      },
+      "expected": "ADV20 completo: >=20 sesiones válidas y liquidez > 0 <= t0",
+      "id": "G0-PIT-06",
+      "observed": "sin incidencias",
+      "reason": null,
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "futureBarsSeen": 0,
+        "issues": [
+          "universe_empty"
+        ],
+        "syntheticProbeDay": "2026-11-03"
+      },
+      "expected": "barras OHLCV futuras no alteran la liquidez <= t0",
+      "id": "G0-PIT-07",
+      "observed": "universe_empty",
+      "reason": null,
+      "status": "FAIL"
+    },
+    {
+      "evidence": {
+        "currencies": [],
+        "issues": [
+          "universe_empty"
+        ]
+      },
+      "expected": "universo en una única divisa ISO-4217 conocida",
+      "id": "G0-PIT-08",
+      "observed": "universe_empty",
+      "reason": null,
+      "status": "FAIL"
+    },
+    {
+      "evidence": {
+        "issues": [
+          "estudio_list_missing",
+          "universe_empty"
+        ],
+        "resolved": {}
+      },
+      "expected": "resolución canónica única para cada identificador",
+      "id": "G0-PIT-10",
+      "observed": "estudio_list_missing; universe_empty",
+      "reason": null,
+      "status": "FAIL"
+    },
+    {
+      "evidence": {
+        "canonicalIds": [],
+        "issues": []
+      },
+      "expected": "referencias de sector y barras usan la identidad canónica",
+      "id": "G0-PIT-11",
+      "observed": "sin incidencias",
+      "reason": null,
+      "status": "PASS"
+    },
+    {
+      "evidence": {
+        "gaps": [
+          "universe_empty"
+        ],
+        "ok": false
+      },
+      "expected": "preflight sin huecos obligatorios",
+      "id": "G0-PIT-PREFLIGHT",
+      "observed": "universe_empty",
+      "reason": null,
+      "status": "FAIL"
+    }
+  ],
+  "code": {
+    "dirty": true,
+    "packageVersion": "0.1.0",
+    "sha": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a"
+  },
+  "frozen": {
+    "bindingContextDigest": null,
+    "mode": null,
+    "policyIdentity": null,
+    "strategyIdentity": null
+  },
+  "inputs": {
+    "accountId": null,
+    "inputHash": null,
+    "schemaVersion": null,
+    "t0": "2026-11-02",
+    "t1": null,
+    "universe": [],
+    "universeMode": "estudio",
+    "universeSource": "lista:estudio"
+  },
+  "issues": [
+    "estudio_list_missing",
+    "preflight:universe_empty",
+    "universe_empty"
+  ],
+  "notMeasured": [],
+  "overall": "FAIL",
+  "pit": {
+    "barsSource": "postgres:ohlcv_bars:1d",
+    "currency": null,
+    "futureBarsSeen": 0,
+    "futureObservationsSeen": 0,
+    "gaps": [
+      "universe_empty"
+    ],
+    "liquidity": {},
+    "preflight": {
+      "gaps": [
+        "universe_empty"
+      ],
+      "instruments": [],
+      "ok": false,
+      "schemaVersion": "dia-d-sim-pit-preflight-v1",
+      "t0": "2026-11-02"
+    },
+    "sectorSources": [],
+    "universeMode": "estudio",
+    "universeSource": "lista:estudio"
+  },
+  "runId": null,
+  "schemaVersion": "dia-d-sim-audit-v1"
+}

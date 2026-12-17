@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "auto-wave1-remediation-f1f3-requirement-check-v1",
+  "campaignId": "auto-wave1-remediacion-f1f3-2026-12-16",
+  "requirementId": "A-09",
+  "requirement": "Propagacion real del contrato de calidad decision/journal -> DTO API/OpenAPI -> tipos compartidos -> UI; paridad Python/TS de hash canonico y rechazo de contratos manipulados; sin relleno a 0.",
+  "closureCriterion": "instrument_daily_opinions persiste dataQuality (migracion 079, modelo, repositorio, servicio fail-closed y DTO no nulo); OpenAPI/schema regenerados; opinion.dataQuality llega a buildDecisionExplainView y DecisionExplainPanel con rechazo de contratos manipulados y ausencia fail-closed. El cierre formal queda a la espera de la nueva auditoria independiente.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T20:18:52+01:00",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidenceExcluded": "validation_campaigns/"
+  },
+  "checkStatus": "PASS",
+  "technicalStatus": "PASS",
+  "proposedVerdict": "CERRADO",
+  "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+  "summary": "F3 anade migracion 079_opinion_data_quality (data_quality JSONB nullable, filas historicas NULL sin inventar datos), mapeo/upsert del repositorio, contrato medido en DailyOpinionService con captura fail-closed a contrato de ausencia, DTO InstrumentDailyOpinionDto con DataQualityContractDto y validador compartido (missing -> decision_quality_missing; invalido -> decision_quality_invalid:*), OpenAPI/schema regenerados y propagacion opinion.dataQuality -> cockpit -> DecisionExplainPanel verificada con contratos validos, ausentes y manipulados. Pruebas: 47 Python F3, 87 web dirigidos, 3096 web completos, 1041 shared (+1 todo), typechecks y contract:check PASS.",
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest packages/py/application/tests/test_daily_opinion_service_hints.py packages/py/application/tests/test_daily_opinion_stance.py packages/py/application/tests/test_daily_opinion_telemetry.py packages/py/infrastructure/tests/test_instrument_daily_opinion_data_quality_mapping.py packages/py/infrastructure/tests/test_alembic_global_head_and_revision_id_length.py apps/api-python/tests/test_instrument_daily_opinions_query_reads.py apps/api-python/tests/test_instrument_daily_opinion_quality_dto.py apps/api-python/tests/test_auto_operational_monitor_dto.py -q",
+        "environment": "Hermetico; servicio/repositorio/DTO/alembic head 079; sin PostgreSQL real",
+        "observed": "47 passed",
+        "exitCode": 0,
+        "log": "logs/F3_opinion_contract.log",
+        "logSha256": "sha256:5330aaa76302300f24de6c6aac4324710d154f82330e0a3842644cd208e76fcf"
+      },
+      {
+        "command": "pnpm --filter @bolsa/web exec vitest run src/features/auto/data-quality-contract.test.ts src/features/auto/data-quality-pipeline.integration.test.tsx src/features/auto/auto-no-trade-panel.test.tsx src/features/trading/decision-explain-panel.test.tsx src/features/trading/operativa-cockpit-card.test.tsx src/features/auto-sim-walk/value-dia-d-simulator.test.tsx --maxWorkers=6",
+        "environment": "Vitest jsdom; vectores compartidos tests/fixtures/data-quality/vectors.json; sin red",
+        "observed": "87 passed en 6 ficheros",
+        "exitCode": 0,
+        "log": "logs/F3_web_targeted.log",
+        "logSha256": "sha256:73012cffdfde72e1e5139d6f1586d38c88008354c52b94a32549a0a17b83ae8b"
+      },
+      {
+        "command": "pnpm --filter @bolsa/web test -- --run --maxWorkers=6",
+        "environment": "Vitest jsdom completo del workspace web con maxWorkers=6 documentado",
+        "observed": "414 ficheros passed, 3096 tests passed",
+        "exitCode": 0,
+        "log": "logs/A09_web_full_vitest.log",
+        "logSha256": "sha256:94e33f40686de9f01e9700fe036070d699523ad3678d5df148ac6487193cec6c"
+      },
+      {
+        "command": "pnpm --filter @bolsa/shared test -- --run --maxWorkers=6",
+        "environment": "Vitest completo de tipos/logica compartida",
+        "observed": "108 ficheros passed, 1041 tests passed | 1 todo",
+        "exitCode": 0,
+        "log": "logs/A09_shared_vitest.log",
+        "logSha256": "sha256:297edf44bccdf92b552ad68498e4dcc44d776107d7feb13ed9e5360c0c46caf4"
+      },
+      {
+        "command": "pnpm --filter @bolsa/shared typecheck && pnpm --filter @bolsa/web typecheck",
+        "environment": "tsc --noEmit (shared) y tsc -b --noEmit (web) tras regenerar schema.d.ts",
+        "observed": "exit 0 sin errores",
+        "exitCode": 0,
+        "log": "logs/A09_shared_typecheck.log, logs/A09_web_typecheck.log",
+        "logSha256": "sha256:11f5debef923d1416a69905122e60723ab8c6bc5a75c402d36ae2d50419ac42a, sha256:e41113fe37d1a074b6856697e6f8f03617cc4a932ca5ea88930457c9ae120dce"
+      },
+      {
+        "command": "pnpm --filter @bolsa/web contract:check",
+        "environment": "Regeneracion de OpenAPI y schema.d.ts y comparacion contra ficheros versionados",
+        "observed": "contract:check OK — openapi.json y schema.d.ts coinciden",
+        "exitCode": 0,
+        "log": "logs/F3_contract_check.log",
+        "logSha256": "sha256:3bc6addbc027cad22c6cd2a4dd8f8cf468f339d0717fe5545b6fc789ae529a40"
+      }
+    ]
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "Servicio construye contrato medido (eod_bar, top, io_score, fa_score, ta_score, position_open), lo persiste y el repositorio lo devuelve; captura fail-closed si la construccion falla",
+      "DTO valido roundtrip; ausente -> decision_quality_missing; manipulado -> decision_quality_invalid:*; nunca dataQuality null",
+      "POST /instrument-daily-opinions/query y GET /instruments/{id}/daily-opinion devuelven contrato validado no nulo",
+      "opinion.dataQuality valido llega a buildDecisionExplainView y cockpit; ausente declara ausencia fail-closed; manipulado se rechaza sin publicar 999",
+      "Migracion 079 con head lineal unico y revision <=32 caracteres"
+    ],
+    "tests": [
+      "packages/py/application/tests/test_daily_opinion_service_hints.py",
+      "packages/py/infrastructure/tests/test_instrument_daily_opinion_data_quality_mapping.py",
+      "packages/py/infrastructure/tests/test_alembic_global_head_and_revision_id_length.py",
+      "apps/api-python/tests/test_instrument_daily_opinion_quality_dto.py",
+      "apps/api-python/tests/test_instrument_daily_opinions_query_reads.py",
+      "apps/web/src/features/trading/operativa-cockpit-card.test.tsx",
+      "apps/web/src/features/trading/decision-explain-panel.test.tsx"
+    ],
+    "observed": "PASS dentro de 47 Python F3, 87 web dirigidos, 3096 web completos y 1041 shared",
+    "exitCode": 0,
+    "log": "logs/F3_opinion_contract.log, logs/F3_web_targeted.log, logs/A09_web_full_vitest.log, logs/A09_shared_vitest.log"
+  },
+  "evidence": [
+    {
+      "path": "logs/F3_opinion_contract.log",
+      "type": "pytest-log",
+      "sha256": "sha256:5330aaa76302300f24de6c6aac4324710d154f82330e0a3842644cd208e76fcf"
+    },
+    {
+      "path": "logs/F3_web_targeted.log",
+      "type": "vitest-log",
+      "sha256": "sha256:73012cffdfde72e1e5139d6f1586d38c88008354c52b94a32549a0a17b83ae8b"
+    },
+    {
+      "path": "logs/A09_web_full_vitest.log",
+      "type": "vitest-log",
+      "sha256": "sha256:94e33f40686de9f01e9700fe036070d699523ad3678d5df148ac6487193cec6c"
+    },
+    {
+      "path": "logs/A09_shared_vitest.log",
+      "type": "vitest-log",
+      "sha256": "sha256:297edf44bccdf92b552ad68498e4dcc44d776107d7feb13ed9e5360c0c46caf4"
+    },
+    {
+      "path": "logs/A09_shared_typecheck.log",
+      "type": "typecheck-log",
+      "sha256": "sha256:11f5debef923d1416a69905122e60723ab8c6bc5a75c402d36ae2d50419ac42a"
+    },
+    {
+      "path": "logs/A09_web_typecheck.log",
+      "type": "typecheck-log",
+      "sha256": "sha256:e41113fe37d1a074b6856697e6f8f03617cc4a932ca5ea88930457c9ae120dce"
+    },
+    {
+      "path": "logs/F3_contract_check.log",
+      "type": "contract-check-log",
+      "sha256": "sha256:3bc6addbc027cad22c6cd2a4dd8f8cf468f339d0717fe5545b6fc789ae529a40"
+    }
+  ]
+}

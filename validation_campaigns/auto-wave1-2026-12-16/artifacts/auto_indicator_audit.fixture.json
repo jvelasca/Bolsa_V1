@@ -1,0 +1,176 @@
+{
+  "evidenceHash": "sha256:d10bd80ea7c4ca18010e18b16ce65d5e8d5122cf76092ec74ddf74b9fa96bf74",
+  "generatedAtUtc": "2026-12-16T16:49:35.833487+00:00",
+  "report": {
+    "audit": "auto_indicator",
+    "auditContract": "dia-d-sim-audit-v1",
+    "checks": [
+      {
+        "evidence": {
+          "appendedRows": 42,
+          "issues": [],
+          "originalRows": 35
+        },
+        "expected": "añadir barras futuras no altera los puntos ya calculados",
+        "id": "AUTO-IND-FUTURE-APPEND",
+        "observed": "prefijo invariante",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "asOf": "2026-02-20T23:59:59+01:00",
+          "futureRows": []
+        },
+        "expected": "ningún punto de la serie de indicadores posterior a asOf",
+        "id": "AUTO-IND-FUTURE-BOUNDARY",
+        "observed": "sin puntos futuros",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "cutoffIndex": 30,
+          "cutoffTimestamp": "2026-02-13T17:30:00+01:00",
+          "issues": []
+        },
+        "expected": "mutar barras posteriores al corte no altera indicadores hasta el corte",
+        "id": "AUTO-IND-FUTURE-MUTATION",
+        "observed": "prefijo invariante",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "casesChecked": 34,
+          "goldenPath": "C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\packages\\py\\analytics\\tests\\fixtures\\indicator_golden.json",
+          "issues": []
+        },
+        "expected": "todas las líneas coinciden con el golden de indicadores",
+        "id": "AUTO-IND-GOLDEN",
+        "observed": "cases=34 conformes",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "issues": [],
+          "rows": 35
+        },
+        "expected": "serie sintética con timestamps estrictamente crecientes y valores finitos",
+        "id": "AUTO-IND-SERIES",
+        "observed": "serie íntegra",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "cutoffsChecked": 34,
+          "indicators": [
+            "ema:main",
+            "macd:main",
+            "macd_signal:main",
+            "rsi:main",
+            "sma:main"
+          ],
+          "issues": []
+        },
+        "expected": "truncar la serie al corte reproduce exactamente el prefijo completo",
+        "id": "AUTO-IND-TRUNCATION",
+        "observed": "cutoffs=34 invariantes",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "ema": {
+            "expectedFirstTimestamp": "2026-01-08T17:30:00+01:00",
+            "firstTimestamp": "2026-01-08T17:30:00+01:00",
+            "minBars": 5,
+            "points": 31,
+            "pointsBeforeWarmupComplete": 0
+          },
+          "macd": {
+            "expectedFirstTimestamp": "2026-02-09T17:30:00+01:00",
+            "firstTimestamp": "2026-02-09T17:30:00+01:00",
+            "minBars": 26,
+            "points": 10,
+            "pointsBeforeWarmupComplete": 0
+          },
+          "macd_signal": {
+            "expectedFirstIndex": 33,
+            "firstIndex": 33,
+            "minBars": 34,
+            "points": 2
+          },
+          "rsi": {
+            "expectedFirstTimestamp": "2026-01-23T17:30:00+01:00",
+            "firstTimestamp": "2026-01-23T17:30:00+01:00",
+            "minBars": 15,
+            "points": 21,
+            "pointsBeforeWarmupComplete": 0
+          },
+          "sma": {
+            "expectedFirstTimestamp": "2026-01-08T17:30:00+01:00",
+            "firstTimestamp": "2026-01-08T17:30:00+01:00",
+            "minBars": 5,
+            "points": 31,
+            "pointsBeforeWarmupComplete": 0
+          }
+        },
+        "expected": "sin valores antes del warmup exacto (sma5=5, ema5=5, rsi14=15, macd=26, macd_signal=34) y sin ventana incompleta",
+        "id": "AUTO-IND-WARMUP",
+        "observed": "warmup exacto",
+        "reason": null,
+        "status": "PASS"
+      }
+    ],
+    "code": {
+      "dirty": true,
+      "packageVersion": "0.1.0",
+      "sha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2"
+    },
+    "frozen": {
+      "bindingContextDigest": null,
+      "mode": null,
+      "policyIdentity": null,
+      "strategyIdentity": null
+    },
+    "inputs": {
+      "accountId": null,
+      "fixtureClass": "SYNTHETIC_TECHNICAL",
+      "fixtureVersion": "auto-wave1-fixtures-v1",
+      "goldenCases": 34,
+      "inputHash": "sha256:0e19642330cef5a36655b6d3f2d02a38fdf0116ff7e82f61c7772fe7fdae4864",
+      "mode": "fixture",
+      "schemaVersion": null,
+      "seriesRows": 35,
+      "t0": null,
+      "t1": null,
+      "universe": [],
+      "warmup": {
+        "ema": 5,
+        "macd": [
+          12,
+          26,
+          9
+        ],
+        "rsi": 14,
+        "sma": 5
+      }
+    },
+    "issues": [],
+    "notMeasured": [],
+    "overall": "PASS",
+    "pit": {
+      "barsSource": null,
+      "currency": null,
+      "gaps": [],
+      "liquidity": {},
+      "sectorSources": []
+    },
+    "runId": null,
+    "schemaVersion": "auto-audit-v1"
+  },
+  "schemaVersion": "auto-audit-v1-envelope"
+}

@@ -1,0 +1,100 @@
+{
+  "evidenceHash": "sha256:7c30b049c65ceb3e8526c648347954c08ba8c28d88171e5570fe0d15a96194d3",
+  "generatedAtUtc": "2026-12-17T07:31:30.286101+00:00",
+  "report": {
+    "audit": "auto_identity",
+    "auditContract": "dia-d-sim-audit-v1",
+    "checks": [
+      {
+        "evidence": {
+          "instruments": 0,
+          "issues": [
+            "identity_catalog_empty"
+          ],
+          "tickerCollisions": {}
+        },
+        "expected": "catálogo con instrumentId único/canónico; colisiones de ticker conservadas",
+        "id": "AUTO-ID-01",
+        "observed": "identity_catalog_empty",
+        "reason": null,
+        "status": "FAIL"
+      },
+      {
+        "evidence": {
+          "issues": [
+            "identity_layer_unavailable:bindings"
+          ],
+          "layerCounts": {
+            "bindings": 0,
+            "candidates": 0,
+            "evidences": 0,
+            "exits": 0,
+            "fills": 0,
+            "journal": 0,
+            "ohlcv": 0,
+            "pendingOrders": 0,
+            "proposals": 0,
+            "reservations": 0,
+            "sectorObservations": 0,
+            "transactions": 0,
+            "trials": 0,
+            "versions": 0
+          }
+        },
+        "expected": "todas las capas AUTO referencian instrumentId canónico (sin ticker join)",
+        "id": "AUTO-ID-02",
+        "observed": "identity_layer_unavailable:bindings",
+        "reason": null,
+        "status": "FAIL"
+      },
+      {
+        "evidence": {
+          "issues": []
+        },
+        "expected": "referencias entre capas consistentes en instrumentId",
+        "id": "AUTO-ID-03",
+        "observed": "sin incidencias",
+        "reason": null,
+        "status": "PASS"
+      }
+    ],
+    "code": {
+      "dirty": false,
+      "packageVersion": "0.1.0",
+      "sha": "b163a4c245a014e1010c90bc704f972ffdde67f6"
+    },
+    "frozen": {
+      "bindingContextDigest": null,
+      "mode": null,
+      "policyIdentity": null,
+      "strategyIdentity": null
+    },
+    "inputs": {
+      "accountId": null,
+      "inputHash": "sha256:06fbb107843a306ee7d70bbb3fb580be153dcdf0291c8e82a1fb0ae026a2ccf1",
+      "instrumentCount": 0,
+      "mode": "db_readonly",
+      "schemaVersion": null,
+      "t0": null,
+      "t1": null,
+      "tickerCollisions": {},
+      "universe": []
+    },
+    "issues": [
+      "identity_catalog_empty",
+      "identity_layer_unavailable:bindings"
+    ],
+    "notMeasured": [],
+    "overall": "FAIL",
+    "pit": {
+      "barsSource": null,
+      "currency": null,
+      "gaps": [],
+      "liquidity": {},
+      "sectorSources": []
+    },
+    "runId": null,
+    "schemaVersion": "auto-audit-v1"
+  },
+  "schemaVersion": "auto-audit-v1-envelope"
+}

@@ -1,0 +1,600 @@
+﻿{
+    "schemaVersion":  "dia-d-sim-audit-v1",
+    "campaignId":  "auto-rev-2026-12-16-001",
+    "code":  {
+                 "sha":  "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+                 "dirty":  true,
+                 "dirtyDiffHash":  "sha256:7fa21fdcab073537265ebf4f243181e157655ae46080d04dba8a017baa510e05"
+             },
+    "reviewedAtUtc":  "2026-12-16T08:35:17Z",
+    "totalRequirements":  65,
+    "closedCount":  0,
+    "rule":  "Protocolo §3.2: CERRADO solo con SHA inequívoco + prueba reproducible PASS + prueba adversaria específica + evidencia persistida hasheada + criterio de cierre/dependencias + sin autorización de activación; falta de una condición conserva estado anterior",
+    "requirements":  [
+                         {
+                             "id":  "A-01",
+                             "requirement":  "Identidad canónica consistente en todos los subsistemas; casing, colisiones y ambigüedad fail-closed",
+                             "priorState":  "EXISTE / no transversal",
+                             "newState":  "EXISTE / no transversal",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 PIT histórico BLOCKED; sin export histórico verificable \u003c= 2026-11-02; T01/T02 INCONCLUSIVE; falta triangulación completa y ficha de cierre",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "A-02",
+                             "requirement":  "Contrato común de calidad datos adjunto a cada decisión; distinguir 0, null, vacío, desconocido, no evaluado, no disponible",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 PIT histórico BLOCKED; sin export histórico verificable \u003c= 2026-11-02; T01/T02 INCONCLUSIVE; falta triangulación completa y ficha de cierre",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "A-03",
+                             "requirement":  "OHLCV íntegro: duplicados, ausentes, futuras y corruptas",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 PIT histórico BLOCKED; sin export histórico verificable \u003c= 2026-11-02; T01/T02 INCONCLUSIVE; falta triangulación completa y ficha de cierre",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "A-04",
+                             "requirement":  "PIT de sectores con procedencia, versión, `retrieved_at`, unicidad `(instrument_id, as_of)` y sin backdating",
+                             "priorState":  "BLOQUEADO para aceptación",
+                             "newState":  "BLOQUEADO para aceptación",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 PIT histórico BLOCKED; sin export histórico verificable \u003c= 2026-11-02; T01/T02 INCONCLUSIVE; falta triangulación completa y ficha de cierre",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "A-05",
+                             "requirement":  "Liquidez ADV20 con sesiones válidas anteriores a la decisión; moneda coherente",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 PIT histórico BLOCKED; sin export histórico verificable \u003c= 2026-11-02; T01/T02 INCONCLUSIVE; falta triangulación completa y ficha de cierre",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "A-06",
+                             "requirement":  "Universo histórico reproducible (altas, bajas, exclusiones, supervivencia)",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 PIT histórico BLOCKED; sin export histórico verificable \u003c= 2026-11-02; T01/T02 INCONCLUSIVE; falta triangulación completa y ficha de cierre",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "A-07",
+                             "requirement":  "Calendario de sesiones y festivos por mercado",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 PIT histórico BLOCKED; sin export histórico verificable \u003c= 2026-11-02; T01/T02 INCONCLUSIVE; falta triangulación completa y ficha de cierre",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "A-08",
+                             "requirement":  "Normalización de divisa y conversión PIT verificable",
+                             "priorState":  "PARCIAL / limitado",
+                             "newState":  "PARCIAL / limitado",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 PIT histórico BLOCKED; sin export histórico verificable \u003c= 2026-11-02; T01/T02 INCONCLUSIVE; falta triangulación completa y ficha de cierre",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "A-09",
+                             "requirement":  "Frescura y calidad diferenciadas; dato inexistente, obsoleto y no medido",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 PIT histórico BLOCKED; sin export histórico verificable \u003c= 2026-11-02; T01/T02 INCONCLUSIVE; falta triangulación completa y ficha de cierre",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "A-10",
+                             "requirement":  "T01–T03 y scripts `auto_data_integrity_audit.py`, `auto_identity_audit.py`, `auto_lookahead_audit.py`, `auto_indicator_audit.py`",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 PIT histórico BLOCKED; sin export histórico verificable \u003c= 2026-11-02; T01/T02 INCONCLUSIVE; falta triangulación completa y ficha de cierre",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "B-01",
+                             "requirement":  "Capital de referencia `C_ref`, capital disponible `D_t`, comprometido, reservas, exposición total/por instrumento, límites diarios/semanales, histéresis",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR (solo local)",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR (solo local)",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T04-T09 PASS parciales sin ledger independiente ni property-based/campaña; falta prueba adversaria específica y verificador independiente",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "B-02",
+                             "requirement":  "Asignador determinista proporcional en `Decimal`, prioridad, exposición y riesgo agregado",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR (solo local)",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR (solo local)",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T04-T09 PASS parciales sin ledger independiente ni property-based/campaña; falta prueba adversaria específica y verificador independiente",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "B-03",
+                             "requirement":  "Correlación PIT por pares, clústeres y límite de concentración",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR (solo local)",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR (solo local)",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T04-T09 PASS parciales sin ledger independiente ni property-based/campaña; falta prueba adversaria específica y verificador independiente",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "B-04",
+                             "requirement":  "Rebalanceo económico con costes, bandas e histéresis; rotación con hurdle",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR (solo local)",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR (solo local)",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T04-T09 PASS parciales sin ledger independiente ni property-based/campaña; falta prueba adversaria específica y verificador independiente",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "B-05",
+                             "requirement":  "Gate de ventas en dos categorías: protección obligatoria (reduce-only, exenta de mínimos/máximos discrecionales) vs rebalanceo discrecional (sujeto a límites, bandas y hurdle)",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T04-T09 PASS parciales sin ledger independiente ni property-based/campaña; falta prueba adversaria específica y verificador independiente",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "B-06",
+                             "requirement":  "Prioridad de seguridad: protección \u003e conciliación \u003e riesgo \u003e salidas \u003e entradas",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T04-T09 PASS parciales sin ledger independiente ni property-based/campaña; falta prueba adversaria específica y verificador independiente",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "B-07",
+                             "requirement":  "Contabilidad independiente: `Equity = Cash + MarketValue(Positions)` con reservas y pendientes definidos sin doble contabilización",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T04-T09 PASS parciales sin ledger independiente ni property-based/campaña; falta prueba adversaria específica y verificador independiente",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "B-08",
+                             "requirement":  "Reconstrucción exacta tras reinicio y bloqueo de entradas si el estado no puede verificarse",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T04-T09 PASS parciales sin ledger independiente ni property-based/campaña; falta prueba adversaria específica y verificador independiente",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "B-09",
+                             "requirement":  "Veredicto de cartera propio (robusta, en observación, no validada, refutada, pendiente de PAPER) separado del veredicto por estrategia",
+                             "priorState":  "AUSENTE",
+                             "newState":  "AUSENTE",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T04-T09 PASS parciales sin ledger independiente ni property-based/campaña; falta prueba adversaria específica y verificador independiente",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "B-10",
+                             "requirement":  "Feedback de cartera hacia política y estrategia (circuito separado)",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T04-T09 PASS parciales sin ledger independiente ni property-based/campaña; falta prueba adversaria específica y verificador independiente",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "C-01",
+                             "requirement":  "Máquina de estados formal de posición, solo avance, transiciones prohibidas explícitas",
+                             "priorState":  "EXISTE / no certificada integralmente",
+                             "newState":  "EXISTE / no certificada integralmente",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T11 FAIL por guarda de migración 078 vs 074; faltan stress/chaos/runbook y E2E de protección con worker real",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "C-02",
+                             "requirement":  "Entrada y reserva, orden pendiente, ejecución completa/parcial, rechazo, cancelación, reintento, protección, salida discrecional, stop/objetivo, rebalanceo, cierre por restricción",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T11 FAIL por guarda de migración 078 vs 074; faltan stress/chaos/runbook y E2E de protección con worker real",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "C-03",
+                             "requirement":  "Idempotencia durable de ciclos, fills, reservas y outbox; sin duplicación por reintentos",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T11 FAIL por guarda de migración 078 vs 074; faltan stress/chaos/runbook y E2E de protección con worker real",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "C-04",
+                             "requirement":  "Concurrencia de workers, lease con fencing, exclusión mutua y claim de ciclo",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T11 FAIL por guarda de migración 078 vs 074; faltan stress/chaos/runbook y E2E de protección con worker real",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "C-05",
+                             "requirement":  "Recuperación tras crash, hardkill, reinicio cruzado y fallo de servicio",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T11 FAIL por guarda de migración 078 vs 074; faltan stress/chaos/runbook y E2E de protección con worker real",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "C-06",
+                             "requirement":  "Conciliación de órdenes, posiciones y estados; prioridad de protección y alarma máxima",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T11 FAIL por guarda de migración 078 vs 074; faltan stress/chaos/runbook y E2E de protección con worker real",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "D-01",
+                             "requirement":  "Certificación del método DÍA-D as-run (8 condiciones) y de cohorte",
+                             "priorState":  "EXISTE como método",
+                             "newState":  "EXISTE como método",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 BLOCKED; sin campaña PAPER real ni E2E Modo A/B sin inyecciones; T13 INCONCLUSIVE y T14 NOT_RUN",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "D-02",
+                             "requirement":  "DÍA-D Sim Walk Modo A (política congelada) y Modo B (reselección PIT con pool LAB), libro virtual MTM, costes",
+                             "priorState":  "PARCIAL / no aprobado",
+                             "newState":  "PARCIAL / no aprobado",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 BLOCKED; sin campaña PAPER real ni E2E Modo A/B sin inyecciones; T13 INCONCLUSIVE y T14 NOT_RUN",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "D-03",
+                             "requirement":  "Replay histórico de decisiones AUTO reproducible con entradas, versiones y hash",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 BLOCKED; sin campaña PAPER real ni E2E Modo A/B sin inyecciones; T13 INCONCLUSIVE y T14 NOT_RUN",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "D-04",
+                             "requirement":  "Evidencia PAPER longitudinal y campaña: ≥4 días naturales, ≥2 épocas de régimen, ≥32 ciclos medibles, `UNKNOWN != 0`",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 BLOCKED; sin campaña PAPER real ni E2E Modo A/B sin inyecciones; T13 INCONCLUSIVE y T14 NOT_RUN",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "D-05",
+                             "requirement":  "Competición de estrategias y walk-forward con validación temporal independiente, regímenes y benchmark",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 BLOCKED; sin campaña PAPER real ni E2E Modo A/B sin inyecciones; T13 INCONCLUSIVE y T14 NOT_RUN",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "D-06",
+                             "requirement":  "Separación entre veredicto por estrategia y veredicto de cartera",
+                             "priorState":  "AUSENTE",
+                             "newState":  "AUSENTE",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 BLOCKED; sin campaña PAPER real ni E2E Modo A/B sin inyecciones; T13 INCONCLUSIVE y T14 NOT_RUN",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "D-07",
+                             "requirement":  "Gates de aceptación DÍA-D 0–5 con reglas FAIL/INCONCLUSIVE/NOT_RUN/PASS",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "Gate 0 BLOCKED; sin campaña PAPER real ni E2E Modo A/B sin inyecciones; T13 INCONCLUSIVE y T14 NOT_RUN",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "E-01",
+                             "requirement":  "Proveedor IA desacoplado, fallback seguro y auditoría de llamadas",
+                             "priorState":  "EXISTE",
+                             "newState":  "EXISTE",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T15 INCONCLUSIVE por skip Ollama; faltan cinco roles formales, paquete reproducible y auditorías CLI",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "E-02",
+                             "requirement":  "IA 1 · Diagnóstico de anomalías, datos incompletos, degradación y errores",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T15 INCONCLUSIVE por skip Ollama; faltan cinco roles formales, paquete reproducible y auditorías CLI",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "E-03",
+                             "requirement":  "IA 2 · Investigación de por qué una estrategia funciona o deja de funcionar",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T15 INCONCLUSIVE por skip Ollama; faltan cinco roles formales, paquete reproducible y auditorías CLI",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "E-04",
+                             "requirement":  "IA 3 · Generación de candidatos sin modificar la estrategia activa",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T15 INCONCLUSIVE por skip Ollama; faltan cinco roles formales, paquete reproducible y auditorías CLI",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "E-05",
+                             "requirement":  "IA 4 · Evaluación comparativa de candidatos contra activa y controles bajo validación temporal independiente",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T15 INCONCLUSIVE por skip Ollama; faltan cinco roles formales, paquete reproducible y auditorías CLI",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "E-06",
+                             "requirement":  "IA 5 · Gobierno y explicación: diferencias, evidencia, incertidumbre, autorización humana y explicación de rechazo",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T15 INCONCLUSIVE por skip Ollama; faltan cinco roles formales, paquete reproducible y auditorías CLI",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "E-07",
+                             "requirement":  "Controles duros IA: no cambiar límites, no activar dinero real, no crear órdenes, no reescribir evidencia, no usar futuro, no autovalidarse, no autopromocionarse",
+                             "priorState":  "PARCIAL / controles implementados",
+                             "newState":  "PARCIAL / controles implementados",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T15 INCONCLUSIVE por skip Ollama; faltan cinco roles formales, paquete reproducible y auditorías CLI",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "E-08",
+                             "requirement":  "Ciclo gobernado de mejora: diagnóstico → investigación → candidatos → PIT/walk-forward → validación independiente → shadow/PAPER → promoción autorizada",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T15 INCONCLUSIVE por skip Ollama; faltan cinco roles formales, paquete reproducible y auditorías CLI",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "F-01",
+                             "requirement":  "Ciclo de vida de estrategia (`estudio` → `laboratorio` → `coach` → `finalista` → `validacion` → `promocion` → `active`)",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T14 NOT_RUN; sin campaña certificada, canary/rollback ni rotación durable",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "F-02",
+                             "requirement":  "Promoción solo con aprobación humana explícita; `activationAllowed` falso; ninguna IA se autopromociona",
+                             "priorState":  "EXISTE como control",
+                             "newState":  "EXISTE como control",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T14 NOT_RUN; sin campaña certificada, canary/rollback ni rotación durable",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "F-03",
+                             "requirement":  "Shadow, PAPER y validación longitudinal antes de cambiar política activa",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T14 NOT_RUN; sin campaña certificada, canary/rollback ni rotación durable",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "F-04",
+                             "requirement":  "Canary/despliegue controlado, monitorización, rollback y conservación de versión anterior",
+                             "priorState":  "AUSENTE como certificación",
+                             "newState":  "AUSENTE como certificación",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T14 NOT_RUN; sin campaña certificada, canary/rollback ni rotación durable",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "F-05",
+                             "requirement":  "Verificación periódica, degradación y retirada de estrategia",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T14 NOT_RUN; sin campaña certificada, canary/rollback ni rotación durable",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "G-01",
+                             "requirement":  "Kill-switch dual: latch en memoria + persistencia durable; congelación fail-closed",
+                             "priorState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "newState":  "IMPLEMENTADO SIN CERTIFICAR",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T16 FAIL por guarda de migración 078 vs 074; faltan auto_side_effects_audit, kill-switch E2E y runbook",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "G-02",
+                             "requirement":  "Aislamiento de cuentas, auth y permisos; ninguna ejecución no autorizada",
+                             "priorState":  "EXISTE / parcialmente certificado",
+                             "newState":  "EXISTE / parcialmente certificado",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T16 FAIL por guarda de migración 078 vs 074; faltan auto_side_effects_audit, kill-switch E2E y runbook",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "G-03",
+                             "requirement":  "Reconciliación de cartera/órdenes/posiciones, estados explícitos y `UNKNOWN != 0`",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T16 FAIL por guarda de migración 078 vs 074; faltan auto_side_effects_audit, kill-switch E2E y runbook",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "G-04",
+                             "requirement":  "Evidencia inmutable, hashes y cadena artefacto-decisión-motor",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T16 FAIL por guarda de migración 078 vs 074; faltan auto_side_effects_audit, kill-switch E2E y runbook",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "G-05",
+                             "requirement":  "Invariantes de políticas y límites; límites no modificables por IA/estrategia",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T16 FAIL por guarda de migración 078 vs 074; faltan auto_side_effects_audit, kill-switch E2E y runbook",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "G-06",
+                             "requirement":  "Diagnóstico unificado de salud, incidentes, alertas y próximos procesos",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T16 FAIL por guarda de migración 078 vs 074; faltan auto_side_effects_audit, kill-switch E2E y runbook",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "G-07",
+                             "requirement":  "Agregación de gates de aceptación y certificación de versión",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T16 FAIL por guarda de migración 078 vs 074; faltan auto_side_effects_audit, kill-switch E2E y runbook",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "G-08",
+                             "requirement":  "Pruebas adversariales/side effects sin escrituras reales",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T16 FAIL por guarda de migración 078 vs 074; faltan auto_side_effects_audit, kill-switch E2E y runbook",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-01",
+                             "requirement":  "Navegación AUTO comprensible: estado, cartera, operativa, riesgo, análisis, sistema y detalle de operación",
+                             "priorState":  "EXISTE / parcial",
+                             "newState":  "EXISTE / parcial",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-02",
+                             "requirement":  "Pantalla principal / Centro de control: estado operativo, worker, último ciclo, conciliación, calidad de datos, versión política/estrategia, salud, cartera, actividad y mejora continua",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-03",
+                             "requirement":  "Pantalla Cartera: distribución, posiciones, sector, correlaciones, riesgo, efectivo/reservas, concentración, protección, evolución histórica",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-04",
+                             "requirement":  "Pantalla Operativa: órdenes, entradas, salidas, fills, decisiones y por qué",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-05",
+                             "requirement":  "Pantalla Inteligencia IA: diagnósticos, hipótesis, experimentos, candidatos, propuestas, estado y explicación de rechazo",
+                             "priorState":  "AUSENTE",
+                             "newState":  "AUSENTE",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-06",
+                             "requirement":  "Pantalla Rendimiento: P\u0026L realizado/no realizado, costes, neto, drawdown, volatilidad, exposición, win rate, expectancy, regímenes, sectores, benchmark, muestra y `INCONCLUSIVE`",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-07",
+                             "requirement":  "Datos, Seguridad, Evidencias y Laboratorio como pantallas/unificación",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-08",
+                             "requirement":  "Accesibilidad WCAG 2.2 AA, responsive, lenguaje financiero, moneda visible, 0 ≠ ausencia, vetos explicados, gráficos con escalas/fechas/unidades, tablas filtrables/ordenables",
+                             "priorState":  "PARCIAL",
+                             "newState":  "PARCIAL",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-09",
+                             "requirement":  "T17/T18: UI fiel al backend y E2E completo sin inyección de datos (PostgreSQL + API + worker + web)",
+                             "priorState":  "PARCIAL / no certificado",
+                             "newState":  "PARCIAL / no certificado",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-10",
+                             "requirement":  "16 documentos `AUTO_*.md` propuestos",
+                             "priorState":  "AUSENTE como contrato",
+                             "newState":  "AUSENTE como contrato",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         },
+                         {
+                             "id":  "H-11",
+                             "requirement":  "Trazabilidad por cambio: ADR, migración, regresión, evidencia reproducible, estado, changelog, rollback, relación commit-versión-estrategia-política-artefacto",
+                             "priorState":  "PARCIAL / proceso no cerrado",
+                             "newState":  "PARCIAL / proceso no cerrado",
+                             "closure":  "NO CERRADO",
+                             "reason":  "T17 FAIL (2 tests web; Playwright INCONCLUSIVE); faltan pantallas y WCAG 2.2 AA/E2E real; 0/16 documentos AUTO_*.md",
+                             "activationAuthorized":  false
+                         }
+                     ]
+}
