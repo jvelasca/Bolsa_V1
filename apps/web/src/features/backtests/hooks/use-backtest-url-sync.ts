@@ -99,7 +99,7 @@ export function useBacktestUrlSync(params: UseBacktestUrlSyncParams): void {
     ) {
       setResultFocus(focus);
     }
-  }, [searchParams, onBacktestsRoute]);
+  }, [searchParams, onBacktestsRoute, setResultFocus]);
 
   // ADR-019 U2: ?verify=1 → Análisis técnico + host Verificar (sesión LAB)
   useEffect(() => {
@@ -141,7 +141,14 @@ export function useBacktestUrlSync(params: UseBacktestUrlSyncParams): void {
         prev.query === nav.q ? prev : { ...prev, query: nav.q ?? "" },
       );
     }
-  }, [searchParams, onBacktestsRoute]);
+  }, [
+    searchParams,
+    onBacktestsRoute,
+    setLibraryFocusPreset,
+    setLibraryFocusStrategyId,
+    setMineFilters,
+    setStrategiesListFilter,
+  ]);
 
   // Deep-link: ?focus=monitor → abrir Monitor Finalistas (CORE-R cola)
   useEffect(() => {
@@ -164,7 +171,7 @@ export function useBacktestUrlSync(params: UseBacktestUrlSyncParams): void {
     if (isOpenAnalysisQuery(searchParams.get("openAnalysis"))) {
       setPreferOpenAnalysis(true);
     }
-  }, [searchParams, runIdFromUrl, onBacktestsRoute]);
+  }, [searchParams, runIdFromUrl, onBacktestsRoute, setPreferOpenAnalysis]);
 
   useEffect(() => {
     if (!onBacktestsRoute) return;
@@ -205,6 +212,8 @@ export function useBacktestUrlSync(params: UseBacktestUrlSyncParams): void {
     listsQuery.isSuccess,
     listsQuery.data,
     setSearchParams,
+    setUniverseMode,
+    setListId,
   ]);
 
   // Deep-link: /backtests?runId=… (Research → resultado).
@@ -213,7 +222,7 @@ export function useBacktestUrlSync(params: UseBacktestUrlSyncParams): void {
   useEffect(() => {
     if (!onBacktestsRoute || !runIdFromUrl) return;
     setSelectedId((prev) => (prev === runIdFromUrl ? prev : runIdFromUrl));
-  }, [runIdFromUrl, onBacktestsRoute]);
+  }, [runIdFromUrl, onBacktestsRoute, setSelectedId]);
 
   useEffect(() => {
     if (!runIdFromUrl || !detail?.id || detail.id !== runIdFromUrl) return;

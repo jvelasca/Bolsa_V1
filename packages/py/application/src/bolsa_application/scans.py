@@ -1,6 +1,7 @@
 """Use-case RunScan y modelos de resultado."""
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from bolsa_analytics.features.compute_bridge import materialize_feature_snapshot
@@ -53,7 +54,10 @@ from bolsa_domain.repositories.strategy_definition_repository import StrategyDef
 from bolsa_domain.value_objects.timeframe import TimeFrame
 from bolsa_infrastructure.database.repositories.list_repository import SqlAlchemyListRepository
 from bolsa_infrastructure.ids import new_id
-from bolsa_market.market_calendar import expected_last_daily_bar
+from bolsa_market.market_calendar import (
+    canonical_calendar_venue,
+    expected_last_daily_bar,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -361,14 +365,21 @@ class RunScan:
                         )
                     last_sync = await self._instruments.get_last_sync_detail(instrument_id)
                     if hybrid_mode and tf == TimeFrame.D1:
+                        calendar_venue = canonical_calendar_venue(
+                            instrument.exchange,
+                            yahoo_symbol=instrument.yahoo_symbol,
+                            symbol=instrument.symbol,
+                            country=instrument.country,
+                        )
                         manifest = (
-                            self._calendar_manifest_resolver(instrument.exchange)
+                            self._calendar_manifest_resolver(calendar_venue)
                             if self._calendar_manifest_resolver is not None
                             else None
                         )
                         expected_last_bar_iso = expected_last_daily_bar(
-                            exchange=instrument.exchange,
+                            exchange=calendar_venue,
                             country=instrument.country,
+                            as_of=datetime.now(UTC),
                             manifest=manifest,
                             allow_legacy=self._allow_legacy_calendar,
                         ).isoformat()

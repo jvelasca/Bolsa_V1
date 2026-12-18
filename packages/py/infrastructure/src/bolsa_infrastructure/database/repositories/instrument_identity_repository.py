@@ -32,6 +32,9 @@ class CanonicalInstrument:
     instrument_id: str
     symbol: str
     currency: str | None
+    exchange: str | None = None
+    country: str | None = None
+    yahoo_symbol: str | None = None
 
 
 class InstrumentResolutionError(RuntimeError):
@@ -61,6 +64,9 @@ async def resolve_canonical_instruments(
         InstrumentRow.id,
         InstrumentRow.symbol,
         InstrumentRow.currency,
+        InstrumentRow.exchange,
+        InstrumentRow.country,
+        InstrumentRow.yahoo_symbol,
     ).where(
         or_(
             func.lower(InstrumentRow.id).in_(lowered),
@@ -70,7 +76,7 @@ async def resolve_canonical_instruments(
     rows = (await session.execute(stmt)).all()
     by_id: dict[str, list[CanonicalInstrument]] = {}
     by_symbol: dict[str, list[CanonicalInstrument]] = {}
-    for instrument_id, symbol, currency in rows:
+    for instrument_id, symbol, currency, exchange, country, yahoo_symbol in rows:
         canonical_id = str(instrument_id or "").strip()
         if not canonical_id:
             continue
@@ -81,6 +87,21 @@ async def resolve_canonical_instruments(
             currency=(
                 str(currency).strip()
                 if isinstance(currency, str) and currency.strip()
+                else None
+            ),
+            exchange=(
+                str(exchange).strip()
+                if isinstance(exchange, str) and exchange.strip()
+                else None
+            ),
+            country=(
+                str(country).strip()
+                if isinstance(country, str) and country.strip()
+                else None
+            ),
+            yahoo_symbol=(
+                str(yahoo_symbol).strip()
+                if isinstance(yahoo_symbol, str) and yahoo_symbol.strip()
                 else None
             ),
         )
@@ -109,6 +130,9 @@ async def resolve_canonical_instruments(
             instrument_id=match.instrument_id,
             symbol=match.symbol,
             currency=match.currency,
+            exchange=match.exchange,
+            country=match.country,
+            yahoo_symbol=match.yahoo_symbol,
         )
         existing = out.get(key)
         if existing is not None and existing.instrument_id != candidate.instrument_id:

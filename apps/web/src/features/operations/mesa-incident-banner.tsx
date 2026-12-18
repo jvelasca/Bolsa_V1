@@ -68,7 +68,10 @@ export function MesaIncidentBanner({
 }) {
   const qc = useQueryClient();
   const incidentsQuery = useActiveOperationalIncidents(accountId);
-  const incidents = incidentsQuery.data?.data.incidents ?? [];
+  const incidents = useMemo(
+    () => incidentsQuery.data?.data.incidents ?? [],
+    [incidentsQuery.data?.data.incidents],
+  );
   const [internalPanelOpen, setInternalPanelOpen] = useState(false);
   const panelOpen = panelOpenProp ?? internalPanelOpen;
   const setPanelOpen = onPanelOpenChange ?? setInternalPanelOpen;

@@ -1,0 +1,107 @@
+{
+  "coverageEnd": "2027-12-31",
+  "coverageStart": "2024-01-01",
+  "digest": "sha256:76a894ea99af39da21e03f7814e8ebabe962a576258c4142d8eaad51b34c5efe",
+  "fixtureClass": null,
+  "holidays": [
+    "2024-01-01",
+    "2024-03-29",
+    "2024-04-01",
+    "2024-05-01",
+    "2024-12-25",
+    "2024-12-26",
+    "2025-01-01",
+    "2025-04-18",
+    "2025-04-21",
+    "2025-05-01",
+    "2025-12-25",
+    "2025-12-26",
+    "2026-01-01",
+    "2026-04-03",
+    "2026-04-06",
+    "2026-05-01",
+    "2026-12-25",
+    "2027-01-01",
+    "2027-03-26",
+    "2027-03-29"
+  ],
+  "partialCloses": [
+    {
+      "closeTime": "14:05",
+      "date": "2024-12-24",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:05",
+      "date": "2024-12-31",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:05",
+      "date": "2025-12-24",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:05",
+      "date": "2025-12-31",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:05",
+      "date": "2026-12-24",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:05",
+      "date": "2026-12-31",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:05",
+      "date": "2027-12-24",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:05",
+      "date": "2027-12-31",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    }
+  ],
+  "provenance": {
+    "calendarCode": "XBRU",
+    "equivalentCalendarCodes": ["XBRU"],
+    "generator": "scripts/generate_market_calendar_manifests.py",
+    "holidaysDerivedFrom": "weekdays in coverage absent from exchange schedule",
+    "packageVersion": "4.13.4",
+    "partialClosesDerivedFrom": "sessions whose local open/close differ from regular hours",
+    "provider": "exchange-calendars",
+    "regularHoursDerivedFrom": "mode of local open/close times across coverage",
+    "scheduleSource": "exchange_calendars.get_calendar('XBRU', start='2024-01-01', end='2027-12-31')",
+    "timezone": "Europe/Brussels"
+  },
+  "regularCloseTime": "17:30",
+  "regularOpenTime": "09:00",
+  "regularPostCloseTime": "17:35",
+  "schemaVersion": "market-calendar-manifest-v1",
+  "source": "exchange-calendars",
+  "sourceVersion": "exchange-calendars==4.13.4 (XBRU)",
+  "timezone": "Europe/Brussels",
+  "venue": "EURONEXT_BRUSSELS",
+  "version": "ec-4.13.4-2024-2027"
+}

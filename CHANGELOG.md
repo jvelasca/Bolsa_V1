@@ -52,6 +52,44 @@ All notable releases of Bolsa V1.
 - **Seguridad:** no se activan flags `AUTO_*`/`PAPER_*` ni cambia
   `activationAllowed=false`; no se autoriza operativa real. Sin bump de versión.
 
+### Remediación de limitaciones pendientes (Docker, ESLint, E2E y calendarios A-07)
+
+- **Verificación Python en Docker Linux:** nuevo `scripts/py-check-docker.mjs` y
+  scripts `imports:py:docker` / `test:py:vectorbt:docker` con
+  `ghcr.io/astral-sh/uv:python3.12-bookworm`, `UV_PROJECT_ENVIRONMENT=/tmp/venv`
+  y `uv sync --frozen`; resultados locales `4 contracts kept, 0 broken` y
+  `4 passed` en `test_vectorbt_optuna.py` sin tocar `.venv` ni `uv.lock`.
+- **ESLint sin warnings:** corregidos los 24 avisos
+  `react-hooks/exhaustive-deps` en hooks/controladores/paneles de backtests,
+  gráficos, diario, mesa, operaciones y listas; `pnpm --filter @bolsa/web lint`
+  queda con `0 errors, 0 warnings`, `typecheck` OK y Vitest `423` archivos /
+  `3165` tests.
+- **E2E mock desbloqueados:** `openAutoDesk` abre «Evidencia» y el `<details>`
+  `auto-desk-summary`; v25/v26/v28/v29 sustituyen `test.skip` e `if (desk)` por
+  aserciones reales y se completan fixtures de foco de gráfico y Hoy Posiciones
+  vacío; snapshots `win32` de v29 actualizados. Resultado: `44 passed, 13 skipped`
+  (los 13 de Estudios, omitidos por diseño).
+- **Calendarios A-07 reales:** `canonical_calendar_venue()` normaliza aliases y
+  sufijos Yahoo; se provisionan 8 manifiestos `market-calendar-manifest-v1`
+  (`BME`, `XETRA`, `EURONEXT_PARIS`, `BORSA_ITALIANA`, `EURONEXT_AMSTERDAM`,
+  `EURONEXT_BRUSSELS`, `NASDAQ_HELSINKI`, `US`) generados con
+  `exchange-calendars==4.13.4` pinneado y validables con
+  `scripts/generate_market_calendar_manifests.py --check`; worker DÍA-D y
+  llamadores de frescura resuelven venue real y fallan cerrados ante ambigüedad
+  o fuera de cobertura; `expected_last_daily_bar` usa `as_of` por defecto.
+- **Verificación local (2026-12-18):** Pytest completo en Docker (Ruff + 6
+  suites de `packages/py/*/tests` y `apps/api-python/tests`, incluido
+  `test_vectorbt_optuna.py`): **8404 passed, 15 skipped, 0 failed**; mypy `666`
+  ficheros sin incidencias; smoke estricto con
+  `MARKET_CALENDAR_ALLOW_LEGACY=false` (sin tocar `.env`): `/api/lists` 200 (4),
+  `/api/lists/estudio/quotes` 200 (81 filas: 15 `current`, 66 `stale`),
+  `/api/instruments` 200 (206 filas: 113 `current`, 73 `stale`, 20 `empty`);
+  smoke de UI en `:5173`: Listas/Estudio con frescura real por manifiesto y panel
+  AUTO visible tras abrir «Evidencia». Detalle en
+  [`remediacion-limitaciones-pendientes-2026-12-18.md`](docs/engineering/remediacion-limitaciones-pendientes-2026-12-18.md).
+  Son comprobaciones locales; no certificación de CI remoto. No se tocan
+  Estudios, Gate 0 PIT, flags AUTO/PAPER ni `activationAllowed=false`.
+
 ### Cierre de la UI y el flujo DÍA-D por valor
 
 - **Alcance:** Cartera transmite `diaD` como fecha de apertura derivada de las

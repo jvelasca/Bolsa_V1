@@ -36,12 +36,6 @@ async function screenshotIfPresent(page: Page, testId: string, name: string) {
   await expect(first).toHaveScreenshot(name, SNAPSHOT);
 }
 
-async function openDeskOrSkip(page: Page) {
-  const desk = await openAutoDesk(page);
-  test.skip(desk == null, "AUTO desk not mounted in this mock");
-  return desk!;
-}
-
 test.describe("GP-E2E-V29 — visual + contrast", () => {
   test("V2.50 snapshots 1366 light: six cabin surfaces", async ({
     browser,
@@ -87,9 +81,7 @@ test.describe("GP-E2E-V29 — visual + contrast", () => {
       "1366-light-position-card-hud.png",
     );
     const desk = await openAutoDesk(page);
-    if (desk) {
-      await expect(desk).toHaveScreenshot("1366-light-auto-desk.png", SNAPSHOT);
-    }
+    await expect(desk).toHaveScreenshot("1366-light-auto-desk.png", SNAPSHOT);
     await screenshotIfPresent(
       page,
       "chart-focus-toggle",
@@ -139,9 +131,7 @@ test.describe("GP-E2E-V29 — visual + contrast", () => {
       "1366-dark-position-card.png",
     );
     const desk = await openAutoDesk(page);
-    if (desk) {
-      await expect(desk).toHaveScreenshot("1366-dark-auto-desk.png", SNAPSHOT);
-    }
+    await expect(desk).toHaveScreenshot("1366-dark-auto-desk.png", SNAPSHOT);
     await screenshotIfPresent(
       page,
       "chart-focus-toggle",
@@ -181,12 +171,10 @@ test.describe("GP-E2E-V29 — visual + contrast", () => {
         `${vp.name}-light-cockpit.png`,
       );
       const desk = await openAutoDesk(page);
-      if (desk) {
-        await expect(desk).toHaveScreenshot(
-          `${vp.name}-light-auto-desk.png`,
-          SNAPSHOT,
-        );
-      }
+      await expect(desk).toHaveScreenshot(
+        `${vp.name}-light-auto-desk.png`,
+        SNAPSHOT,
+      );
       await context.close();
     });
   }
@@ -207,7 +195,7 @@ test.describe("GP-E2E-V29 — visual + contrast", () => {
         timeout: 15_000,
       });
       await assertReadableContrast(page.getByTestId("operativa-cockpit"));
-      const desk = await openDeskOrSkip(page);
+      const desk = await openAutoDesk(page);
       await assertReadableContrast(
         desk.getByTestId("auto-desk-arm-state-label"),
       );

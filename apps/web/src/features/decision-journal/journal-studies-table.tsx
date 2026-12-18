@@ -173,7 +173,6 @@ export function JournalStudiesTable({
   }, [layout, favorites]);
 
   const visible = visibleJournalStudyColumns(layout);
-  const visibleColumnKey = visible.map((column) => column.id).join(",");
   const gridTemplate = buildJournalStudyGridTemplate(visible);
   const gridMinWidth = journalStudyGridMinWidth(visible);
 
@@ -188,7 +187,7 @@ export function JournalStudiesTable({
       }
     }
     return samples;
-  }, [studies, visibleColumnKey]);
+  }, [studies, layout]);
 
   useEffect(() => {
     if (!autoFitColumns || studies.length === 0) return;

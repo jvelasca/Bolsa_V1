@@ -765,5 +765,8 @@ export function useBacktestAssistantEffects(
     instrumentTop?.status,
     instrumentTop?.id,
     instrumentTop?.version,
+    assistantChainRef,
+    setAssistantProgress,
+    setAssistantStatus,
   ]);
 }

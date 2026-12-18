@@ -34,7 +34,7 @@ class _FakeSession:
 
 @pytest.mark.asyncio
 async def test_resolves_lowercase_object_id_uppercase_key_and_ticker() -> None:
-    session = _FakeSession([(_REAL_ID, "OR", "EUR")])
+    session = _FakeSession([(_REAL_ID, "OR", "EUR", "BME", "ES", "OR.MC")])
     resolved = await resolve_canonical_instruments(
         session,  # type: ignore[arg-type]
         [_REAL_ID, _REAL_ID.upper(), "or"],
@@ -44,6 +44,9 @@ async def test_resolves_lowercase_object_id_uppercase_key_and_ticker() -> None:
         assert item.instrument_id == _REAL_ID
         assert item.symbol == "OR"
         assert item.currency == "EUR"
+        assert item.exchange == "BME"
+        assert item.country == "ES"
+        assert item.yahoo_symbol == "OR.MC"
 
 
 @pytest.mark.asyncio
@@ -56,8 +59,8 @@ async def test_missing_and_ambiguous_fail_closed() -> None:
         )
     ambiguous = _FakeSession(
         [
-            ("02f4563312794f9a813d60f1a", "SAN", "EUR"),
-            ("03f4563312794f9a813d60f1b", "SAN", "USD"),
+            ("02f4563312794f9a813d60f1a", "SAN", "EUR", "BME", "ES", "SAN.MC"),
+            ("03f4563312794f9a813d60f1b", "SAN", "USD", "US", "US", "SAN"),
         ]
     )
     with pytest.raises(InstrumentResolutionError, match="pit_instrument_ambiguous:SAN"):
@@ -70,8 +73,8 @@ async def test_missing_and_ambiguous_fail_closed() -> None:
 async def test_same_ticker_instruments_resolved_by_canonical_id_are_not_merged() -> None:
     session = _FakeSession(
         [
-            ("inst-bbva-es", "BBVA", "EUR"),
-            ("inst-bbva-mx", "BBVA", "MXN"),
+            ("inst-bbva-es", "BBVA", "EUR", "BME", "ES", "BBVA.MC"),
+            ("inst-bbva-mx", "BBVA", "MXN", "BMV", "MX", "BBVA.MX"),
         ]
     )
     resolved = await resolve_canonical_instruments(

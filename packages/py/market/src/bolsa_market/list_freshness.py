@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Literal
 
 from bolsa_market.market_calendar import MarketCalendarManifest, expected_last_daily_bar
@@ -29,7 +29,7 @@ def resolve_list_freshness(
     expected = expected_last_daily_bar(
         exchange=exchange,
         country=country,
-        as_of=as_of,
+        as_of=as_of if as_of is not None else datetime.now(UTC),
         manifest=manifest,
         allow_legacy=allow_legacy,
     ).isoformat()

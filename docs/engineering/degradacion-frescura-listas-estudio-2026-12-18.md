@@ -121,3 +121,27 @@ vetado con `liquidity_pit:unavailable` incluso cuando el calendario estaba resue
   divisa, corte estricto, mínimo de 20 sesiones y ADV positivo, pero no dispone de
   detección de huecos de sesión del calendario versionado; es una concesión local
   explícita, nunca el modo de producción.
+
+## Remediación posterior (2026-12-18)
+
+- **Manifiestos reales A-07 provisionados:** `config/market-calendars/` contiene
+  8 manifiestos (`BME`, `XETRA`, `EURONEXT_PARIS`, `BORSA_ITALIANA`,
+  `EURONEXT_AMSTERDAM`, `EURONEXT_BRUSSELS`, `NASDAQ_HELSINKI`, `US`) generados
+  con `exchange-calendars==4.13.4` pinneado, cobertura 2024-01-01…2027-12-31,
+  festivos, cierres parciales y digest SHA-256 verificable con
+  `scripts/generate_market_calendar_manifests.py --check`.
+- **Resolución canónica por venue:** `canonical_calendar_venue()` normaliza
+  aliases (`BMAD`/`MC`, `XETR`, `XPAR`, `XMIL`, `XAMS`, `XBRU`, `XHEL`, `NYQ`…)
+  y sufijos Yahoo (`.MC`, `.DE`, `.PA`, `.MI`, `.AS`, `.BR`, `.HE`); los
+  llamadores de frescura y el worker DÍA-D resuelven el manifiesto del venue real
+  y mantienen fail-closed ante ambigüedad o fuera de cobertura.
+- **Verificación estricta local:** con `MARKET_CALENDAR_ALLOW_LEGACY=false` en
+  el proceso API (sin modificar `.env`), `GET /api/lists/estudio/quotes` (81
+  filas: 15 `current`, 66 `stale`) y `GET /api/instruments` (206 filas: 113
+  `current`, 73 `stale`, 20 `empty`) responden 200 con frescura calculada por
+  manifiesto; `/trading` muestra la frescura real y el panel AUTO tras abrir
+  «Evidencia».
+- **Límites residuales:** `UNKNOWN` o venues sin manifiesto siguen fail-closed y
+  la UI de visualización puede degradar a `unknown`; la verificación es local y
+  reproducible, no certificación de CI remoto. Detalle completo en
+  [`remediacion-limitaciones-pendientes-2026-12-18.md`](remediacion-limitaciones-pendientes-2026-12-18.md).

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   CandlestickSeries,
@@ -35,7 +35,10 @@ export function DecisionStudyChart({
     queryKey: ["ohlcv", study.instrumentId, timeframe, "journal-study"],
     queryFn: () => api.getOhlcv(study.instrumentId, 120, timeframe),
   });
-  const bars = ohlcvQuery.data?.data ?? [];
+  const bars = useMemo(
+    () => ohlcvQuery.data?.data ?? [],
+    [ohlcvQuery.data?.data],
+  );
 
   useEffect(() => {
     const el = containerRef.current;

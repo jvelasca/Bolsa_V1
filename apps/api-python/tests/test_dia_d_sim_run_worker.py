@@ -1276,3 +1276,151 @@ async def test_process_next_fails_when_progress_curve_mismatch(
     assert _FakeRunRepo.completed is None
     assert _FakeRunRepo.failed is not None
     assert "progress_inconsistent" in _FakeRunRepo.failed[1]
+
+
+def test_universe_calendar_venue_resolves_single_and_rejects_mixed_or_unresolved() -> None:
+    from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
+        CanonicalInstrument,
+    )
+
+    def _instrument(
+        key: str,
+        exchange: str | None,
+        *,
+        symbol: str | None = None,
+        country: str | None = "ES",
+    ) -> CanonicalInstrument:
+        return CanonicalInstrument(
+            key=key,
+            instrument_id=key.lower(),
+            symbol=symbol or key,
+            currency="EUR",
+            exchange=exchange,
+            country=country,
+        )
+
+    instruments = {
+        "SAN": _instrument("SAN", "BME", symbol="SAN.MC"),
+        "CHAOS": _instrument("CHAOS", "BMAD", symbol="CHAOS_ES"),
+    }
+    venue, error = worker._universe_calendar_venue(instruments, ["SAN", "CHAOS"])
+    assert (venue, error) == ("BME", None)
+
+    us_instruments = {
+        "AAPL": _instrument("AAPL", "UNKNOWN", symbol="AAPL", country="US"),
+    }
+    assert worker._universe_calendar_venue(us_instruments, ["AAPL"]) == ("US", None)
+
+    mixed = {
+        "SAN": _instrument("SAN", "BME", symbol="SAN.MC"),
+        "SAP": _instrument("SAP", "XETRA", symbol="SAP.DE", country="DE"),
+    }
+    venue, error = worker._universe_calendar_venue(mixed, ["SAN", "SAP"])
+    assert venue is None
+    assert error is not None and error.startswith("mixed_venues:")
+
+    missing = {"SAN": _instrument("SAN", None)}
+    venue, error = worker._universe_calendar_venue(missing, ["SAN"])
+    assert venue is None
+    assert error == "instrument_exchange_missing:SAN"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("venue", ["BME", "XETRA", "US"])
+async def test_run_dia_d_resolves_calendar_manifest_for_pack_venue(
+    monkeypatch: pytest.MonkeyPatch,
+    venue: str,
+) -> None:
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    monkeypatch.setattr(worker, "lease_heartbeat_interval_seconds", lambda **_: 60.0)
+
+    async def _fake_resolve(_run: DiaDSimRun, _session: Any) -> dict[str, Any]:
+        return {
+            "_calendarVenue": venue,
+            "t0": "2026-01-01",
+            "t1": "2026-01-02",
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+            "barsBySymbol": {},
+            "barsSource": worker.BARS_SOURCE_CLIENT,
+        }
+
+    monkeypatch.setattr(worker, "_resolve_pack", _fake_resolve)
+    seen: dict[str, Any] = {}
+
+    def _fake_execute(pack: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
+        assert "_calendarVenue" not in pack
+        assert "_calendarVenueError" not in pack
+        seen["manifest"] = kwargs["calendar_manifest_resolver"]()
+        return {"aborted": False, "inputHash": "x", "schemaVersion": "dia-d-sim-walk-v5"}
+
+    monkeypatch.setattr(worker, "execute_sim_walk_pack", _fake_execute)
+    monkeypatch.setattr(
+        worker,
+        "_resolve_runtime_calendar_manifest",
+        lambda resolved_venue: {"venue": resolved_venue},
+    )
+    result = await worker.run_dia_d_sim_run(_run(), _FakeFactory())  # type: ignore[arg-type]
+    assert result["inputHash"] == "x"
+    assert seen["manifest"] == {"venue": venue}
+
+
+@pytest.mark.asyncio
+async def test_run_dia_d_fails_closed_without_calendar_venue(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_market.market_calendar import CalendarError
+
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    monkeypatch.setattr(worker, "lease_heartbeat_interval_seconds", lambda **_: 60.0)
+
+    async def _fake_resolve(_run: DiaDSimRun, _session: Any) -> dict[str, Any]:
+        return {
+            "t0": "2026-01-01",
+            "t1": "2026-01-02",
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+            "barsBySymbol": {},
+            "barsSource": worker.BARS_SOURCE_CLIENT,
+        }
+
+    monkeypatch.setattr(worker, "_resolve_pack", _fake_resolve)
+
+    def _fake_execute(_pack: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
+        kwargs["calendar_manifest_resolver"]()
+        return {}
+
+    monkeypatch.setattr(worker, "execute_sim_walk_pack", _fake_execute)
+    with pytest.raises(CalendarError, match="dia_d_calendar_venue_required"):
+        await worker.run_dia_d_sim_run(_run(), _FakeFactory())  # type: ignore[arg-type]
+
+
+@pytest.mark.asyncio
+async def test_run_dia_d_fails_closed_with_unresolved_calendar_venue(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_market.market_calendar import CalendarError
+
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    monkeypatch.setattr(worker, "lease_heartbeat_interval_seconds", lambda **_: 60.0)
+
+    async def _fake_resolve(_run: DiaDSimRun, _session: Any) -> dict[str, Any]:
+        return {
+            "_calendarVenueError": "instrument_exchange_missing:AAA",
+            "t0": "2026-01-01",
+            "t1": "2026-01-02",
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+            "barsBySymbol": {},
+            "barsSource": worker.BARS_SOURCE_CLIENT,
+        }
+
+    monkeypatch.setattr(worker, "_resolve_pack", _fake_resolve)
+
+    def _fake_execute(_pack: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
+        kwargs["calendar_manifest_resolver"]()
+        return {}
+
+    monkeypatch.setattr(worker, "execute_sim_walk_pack", _fake_execute)
+    with pytest.raises(CalendarError, match="dia_d_calendar_venue_unresolved"):
+        await worker.run_dia_d_sim_run(_run(), _FakeFactory())  # type: ignore[arg-type]

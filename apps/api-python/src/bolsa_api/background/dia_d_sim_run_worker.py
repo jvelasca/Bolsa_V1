@@ -168,6 +168,40 @@ async def _freeze_pit_binding_context(
     pack["sectors"] = {sym: row["sector"] for sym, row in context.items()}
 
 
+def _universe_calendar_venue(
+    instruments: Mapping[str, Any],
+    universe: list[str],
+) -> tuple[str | None, str | None]:
+    """Resuelve el venue de calendario del run desde los instrumentos canónicos."""
+    from bolsa_market.market_calendar import (  # noqa: PLC0415
+        CalendarError,
+        canonical_calendar_venue,
+    )
+
+    venues: set[str] = set()
+    for sym in universe:
+        instrument = instruments.get(sym)
+        if instrument is None:
+            return None, f"instrument_missing:{sym}"
+        exchange = str(getattr(instrument, "exchange", "") or "").strip()
+        if not exchange:
+            return None, f"instrument_exchange_missing:{sym}"
+        try:
+            venues.add(
+                canonical_calendar_venue(
+                    exchange,
+                    yahoo_symbol=getattr(instrument, "yahoo_symbol", None),
+                    symbol=getattr(instrument, "symbol", None),
+                    country=getattr(instrument, "country", None),
+                )
+            )
+        except CalendarError as exc:
+            return None, f"{exc}:{sym}"
+    if len(venues) != 1:
+        return None, "mixed_venues:" + ",".join(sorted(venues))
+    return next(iter(venues)), None
+
+
 async def _resolve_pack(
     run: DiaDSimRun,
     session: AsyncSession,
@@ -235,6 +269,11 @@ async def _resolve_pack(
     t0 = str(pack.get("t0") or "")[:10]
     t1 = str(pack.get("t1") or "")[:10]
     instruments = await resolve_canonical_instruments(session, universe)
+    calendar_venue, calendar_venue_error = _universe_calendar_venue(instruments, universe)
+    if calendar_venue:
+        pack["_calendarVenue"] = calendar_venue
+    elif calendar_venue_error:
+        pack["_calendarVenueError"] = calendar_venue_error
     canonical_ids = sorted(
         {instruments[sym].instrument_id for sym in universe if sym in instruments}
     )
@@ -763,6 +802,22 @@ async def run_dia_d_sim_run(
 
         bars_source = str(pack.get("barsSource") or BARS_SOURCE_CLIENT)
         pack_lab = str(pack.get("labPoolSource") or "").strip()
+        calendar_venue = str(pack.pop("_calendarVenue", "") or "").strip()
+        calendar_venue_error = str(pack.pop("_calendarVenueError", "") or "").strip()
+
+        def _run_calendar_resolver() -> Any:
+            if calendar_venue_error:
+                from bolsa_market.market_calendar import CalendarError  # noqa: PLC0415
+
+                raise CalendarError(
+                    f"dia_d_calendar_venue_unresolved:{calendar_venue_error}"
+                )
+            if not calendar_venue:
+                from bolsa_market.market_calendar import CalendarError  # noqa: PLC0415
+
+                raise CalendarError("dia_d_calendar_venue_required")
+            return _resolve_runtime_calendar_manifest(calendar_venue)
+
         result = await asyncio.to_thread(
             execute_sim_walk_pack,
             pack,
@@ -773,7 +828,7 @@ async def run_dia_d_sim_run(
             ),
             should_abort=cancel_event.is_set,
             on_day_progress=lambda p: progress_q.put(dict(p)),
-            calendar_manifest_resolver=_resolve_runtime_calendar_manifest,
+            calendar_manifest_resolver=_run_calendar_resolver,
         )
         return result
     finally:
@@ -786,12 +841,12 @@ async def run_dia_d_sim_run(
             pass
 
 
-def _resolve_runtime_calendar_manifest() -> Any:
-    from bolsa_infrastructure.market_calendar_catalog import (
-        resolve_runtime_calendar_manifest_default,
-    )
+def _resolve_runtime_calendar_manifest(venue: str | None = None) -> Any:
+    from bolsa_infrastructure import market_calendar_catalog
 
-    return resolve_runtime_calendar_manifest_default()
+    if venue:
+        return market_calendar_catalog.resolve_runtime_calendar_manifest(venue)
+    return market_calendar_catalog.resolve_runtime_calendar_manifest_default()
 
 
 def _validate_curve_progress(result: dict[str, Any]) -> None:

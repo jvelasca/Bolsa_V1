@@ -14,6 +14,7 @@ from typing import Any, Literal, Protocol
 from bolsa_analytics.cognitive.position_state import PositionState
 from bolsa_market.market_calendar import (
     SessionState,
+    canonical_calendar_venue,
     expected_last_daily_bar,
     resolve_session_state,
     session_is_open,
@@ -323,13 +324,17 @@ class OhlcvMarketDataPort:
         except Exception:  # noqa: BLE001
             bar_date = None
 
+        calendar_exchange = canonical_calendar_venue(
+            self._exchange, country=self._country
+        )
         manifest = self._calendar_manifest
         if manifest is None and self._calendar_manifest_resolver is not None:
-            manifest = self._calendar_manifest_resolver(self._exchange)
+            manifest = self._calendar_manifest_resolver(calendar_exchange)
+        effective_now = self._now if self._now is not None else datetime.now(UTC)
         expected = expected_last_daily_bar(
-            exchange=self._exchange,
+            exchange=calendar_exchange,
             country=self._country,
-            as_of=self._now,
+            as_of=effective_now,
             manifest=manifest,  # type: ignore[arg-type]
             allow_legacy=self._allow_legacy_calendar,
         )
@@ -337,9 +342,9 @@ class OhlcvMarketDataPort:
             last_price=close, bar_date=bar_date, expected=expected
         )
         session = resolve_session_state(
-            exchange=self._exchange,
+            exchange=calendar_exchange,
             country=self._country,
-            as_of=self._now,
+            as_of=effective_now,
             manifest=manifest,  # type: ignore[arg-type]
             allow_legacy=self._allow_legacy_calendar,
         )
@@ -391,13 +396,16 @@ class OperationalContextBuilder:
         trail_hint: bool = False,
         trail_stop: float | None = None,
     ) -> OperationalContext:
+        calendar_exchange = canonical_calendar_venue(
+            self._exchange, country=self._country
+        )
         manifest = self._calendar_manifest
         if manifest is None and self._calendar_manifest_resolver is not None:
-            manifest = self._calendar_manifest_resolver(self._exchange)
+            manifest = self._calendar_manifest_resolver(calendar_exchange)
         session = resolve_session_state(
-            exchange=self._exchange,
+            exchange=calendar_exchange,
             country=self._country,
-            as_of=self._now,
+            as_of=self._now if self._now is not None else datetime.now(UTC),
             manifest=manifest,  # type: ignore[arg-type]
             allow_legacy=self._allow_legacy_calendar,
         )

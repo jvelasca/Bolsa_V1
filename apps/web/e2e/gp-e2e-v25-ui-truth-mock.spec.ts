@@ -14,6 +14,7 @@ import {
   E2E_SKIP_REASON,
   installMercadoApiMocks,
 } from "./fixtures";
+import { openAutoDesk } from "./helpers/cabin-cert";
 
 const VIEWPORTS = [
   { name: "desktop", width: 1920, height: 1080 },
@@ -50,11 +51,7 @@ test.describe("GP-E2E-V25 — UI Truth / responsive / touch", () => {
       timeout: 15_000,
     });
     const toggle = page.getByTestId("chart-focus-toggle");
-    const count = await toggle.count();
-    test.skip(
-      count === 0,
-      "chart focus toggle not mounted without plan levels",
-    );
+    await expect(toggle).toBeVisible({ timeout: 15_000 });
     const box = await toggle
       .getByTestId("chart-focus-mode-simple")
       .boundingBox();
@@ -73,12 +70,7 @@ test.describe("GP-E2E-V25 — UI Truth / responsive / touch", () => {
     await expect(page.getByTestId("operativa-cockpit")).toBeVisible({
       timeout: 15_000,
     });
-    const desk = page.getByTestId("auto-desk-panel");
-    const deskCount = await desk.count();
-    test.skip(deskCount === 0, "AUTO desk not mounted in this mock");
-    const summary = desk.getByTestId("auto-desk-summary");
-    const open = await desk.evaluate((el) => (el as HTMLDetailsElement).open);
-    if (!open) await summary.click();
+    const desk = await openAutoDesk(page);
     const autoMode = desk.getByTestId("auto-desk-mode-auto");
     await expect(autoMode).toBeVisible();
     const box = await autoMode.boundingBox();
@@ -94,12 +86,7 @@ test.describe("GP-E2E-V25 — UI Truth / responsive / touch", () => {
     await expect(page.getByTestId("operativa-cockpit")).toBeVisible({
       timeout: 15_000,
     });
-    const desk = page.getByTestId("auto-desk-panel");
-    const deskCount = await desk.count();
-    test.skip(deskCount === 0, "AUTO desk not mounted in this mock");
-    const summary = desk.getByTestId("auto-desk-summary");
-    const open = await desk.evaluate((el) => (el as HTMLDetailsElement).open);
-    if (!open) await summary.click();
+    const desk = await openAutoDesk(page);
     await desk.getByTestId("auto-desk-mode-auto").click();
     const form = desk.getByTestId("demo-book-auto-arm-form");
     await expect(form).toBeVisible();
@@ -122,12 +109,7 @@ test.describe("GP-E2E-V25 — UI Truth / responsive / touch", () => {
       timeout: 15_000,
     });
     const toggle = page.getByTestId("chart-focus-toggle");
-    const count = await toggle.count();
-    test.skip(
-      count === 0,
-      "chart focus toggle not mounted without plan levels",
-    );
-    await expect(toggle).toBeVisible();
+    await expect(toggle).toBeVisible({ timeout: 15_000 });
     const box = await toggle
       .getByTestId("chart-focus-mode-simple")
       .boundingBox();
@@ -156,12 +138,7 @@ test.describe("GP-E2E-V25 — UI Truth / responsive / touch", () => {
       await expect(page.getByTestId("operativa-cockpit")).toBeVisible({
         timeout: 15_000,
       });
-      const desk = page.getByTestId("auto-desk-panel");
-      const deskCount = await desk.count();
-      test.skip(deskCount === 0, "AUTO desk not mounted in this mock");
-      const summary = desk.getByTestId("auto-desk-summary");
-      const open = await desk.evaluate((el) => (el as HTMLDetailsElement).open);
-      if (!open) await summary.click();
+      const desk = await openAutoDesk(page);
       await expect(desk.getByTestId("auto-desk-plan-preview")).toBeVisible();
       await expect(desk.getByTestId("auto-desk-autonomy")).toBeVisible();
     });

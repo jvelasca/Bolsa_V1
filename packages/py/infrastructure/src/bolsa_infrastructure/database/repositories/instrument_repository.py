@@ -18,7 +18,11 @@ from bolsa_infrastructure.database.models import DataSyncLogRow, InstrumentRow, 
 from bolsa_infrastructure.instrument_search import normalize_isin
 from bolsa_market.instrument_fundamentals import parse_fundamentals_from_profile_snapshot
 from bolsa_market.list_freshness import resolve_list_freshness
-from bolsa_market.market_calendar import CalendarError, MarketCalendarManifest
+from bolsa_market.market_calendar import (
+    CalendarError,
+    MarketCalendarManifest,
+    canonical_calendar_venue,
+)
 
 
 def _finite_float(value: Any) -> float | None:
@@ -153,25 +157,35 @@ class SqlAlchemyInstrumentRepository:
             last_sync = last_syncs.get(instrument.id)
             last_close, change_pct = price_changes.get(instrument.id, (None, None))
             last_bar_date = last_bar_dates.get(instrument.id)
-            exchange_key = instrument.exchange
-            if exchange_key not in manifests_by_exchange:
+            try:
+                calendar_venue: str | None = canonical_calendar_venue(
+                    instrument.exchange,
+                    yahoo_symbol=instrument.yahoo_symbol,
+                    symbol=instrument.symbol,
+                    country=instrument.country,
+                )
+            except CalendarError:
+                calendar_venue = None
+            cache_key = calendar_venue or f"unresolved::{instrument.exchange}::{instrument.symbol}"
+            if cache_key not in manifests_by_exchange:
                 try:
-                    manifests_by_exchange[exchange_key] = (
-                        self._calendar_manifest_resolver(exchange_key)
+                    manifests_by_exchange[cache_key] = (
+                        self._calendar_manifest_resolver(calendar_venue)
                         if self._calendar_manifest_resolver is not None
+                        and calendar_venue is not None
                         else None
                     )
                 except CalendarError:
                     # Lectura de visualización: sin calendario no se rompe la lista;
                     # se degrada la frescura a unknown (o a legacy si hay opt-in).
-                    manifests_by_exchange[exchange_key] = None
-            manifest = manifests_by_exchange[exchange_key]
+                    manifests_by_exchange[cache_key] = None
+            manifest = manifests_by_exchange[cache_key]
             try:
                 freshness, expected = resolve_list_freshness(
                     bar_count=bar_count,
                     last_bar_date=last_bar_date,
                     last_sync_status=last_sync.status if last_sync else None,
-                    exchange=instrument.exchange,
+                    exchange=calendar_venue or instrument.exchange,
                     country=instrument.country,
                     manifest=manifest,
                     allow_legacy=self._allow_legacy_calendar,

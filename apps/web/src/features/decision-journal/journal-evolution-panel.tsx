@@ -83,7 +83,10 @@ export function JournalEvolutionPanel({
     staleTime: 60_000,
   });
 
-  const studies = historyQuery.data?.data.studies ?? [];
+  const studies = useMemo(
+    () => historyQuery.data?.data.studies ?? [],
+    [historyQuery.data?.data.studies],
+  );
   const meta = historyQuery.data?.data;
   const learning = learningQuery.data?.data;
 

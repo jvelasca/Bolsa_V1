@@ -202,6 +202,19 @@ export type BacktestListAutoController = {
   ) => Promise<void>;
 };
 
+function persistListAutoPauseSnapshot(
+  campaign: ListAutoCampaign,
+  board: ListAutoBoardState,
+  freshnessMemory: Map<string, string>,
+): void {
+  const snap = buildListAutoPausedSnapshot({
+    campaign,
+    board,
+    freshnessMemory,
+  });
+  if (snap) saveListAutoPausedSnapshot(snap);
+}
+
 export function createBacktestListAutoController(
   ctx: BacktestListAutoControllerCtx,
 ): BacktestListAutoController {
@@ -261,12 +274,11 @@ export function createBacktestListAutoController(
     campaign: ListAutoCampaign,
     board: ListAutoBoardState,
   ) {
-    const snap = buildListAutoPausedSnapshot({
+    persistListAutoPauseSnapshot(
       campaign,
       board,
-      freshnessMemory: listAutoFreshnessMemoryRef.current,
-    });
-    if (snap) saveListAutoPausedSnapshot(snap);
+      listAutoFreshnessMemoryRef.current,
+    );
   }
 
   function clearPersistedListAutoPause() {
@@ -764,7 +776,6 @@ export function useBacktestListAutoEffects(
     setTab,
     pauseListAuto,
     resumeListAuto,
-    persistListAutoPauseNow,
     startListAutoCampaign,
     symbolForInstrument,
     currentFinalistsInputFingerprint,
@@ -825,14 +836,21 @@ export function useBacktestListAutoEffects(
       symbol,
       detail: assistantStatus,
     });
-  }, [listAutoBoard, listAutoUi, assistantStatus, listId, listDetail?.name]);
+  }, [
+    listAutoBoard,
+    listAutoUi,
+    assistantStatus,
+    listId,
+    listDetail?.name,
+    listAutoRef,
+  ]);
 
   // Si las quotes llegan después de crear el tablero, corrige columna VALOR.
   useEffect(() => {
     setListAutoBoard((prev) =>
       prev ? enrichListAutoBoardLabels(prev, instrumentLabels) : prev,
     );
-  }, [instrumentLabels]);
+  }, [instrumentLabels, setListAutoBoard]);
 
   // ADR-024: Supervisión ON/OFF + ticks capas media/lenta → Lista AUTO + exclusiones.
   useEffect(() => {
@@ -946,7 +964,19 @@ export function useBacktestListAutoEffects(
       window.removeEventListener("bolsa-estudio-lane-tick", onLaneTick);
       window.removeEventListener("bolsa-estudio-unsubscribe", onUnsubscribe);
     };
-  }, []);
+  }, [
+    listAutoExcludedIdsRef,
+    listAutoRef,
+    listAutoStartOverridesRef,
+    setAssistantPrefs,
+    setAssistantStatus,
+    setListAutoBoard,
+    setListAutoStartToken,
+    setListId,
+    setResultFocus,
+    setUniverseMode,
+    supervisionStartPendingRef,
+  ]);
 
   useEffect(() => {
     const pending = supervisionStartPendingRef.current;
@@ -1023,8 +1053,12 @@ export function useBacktestListAutoEffects(
     if (!campaign?.paused || !listAutoBoard?.paused) return;
     if (listAutoBoard.done || listAutoBoard.aborted) return;
     if (listAutoBoard.rows.some((r) => r.phase === "running")) return;
-    persistListAutoPauseNow(campaign, listAutoBoard);
-  }, [listAutoBoard]);
+    persistListAutoPauseSnapshot(
+      campaign,
+      listAutoBoard,
+      listAutoFreshnessMemoryRef.current,
+    );
+  }, [listAutoBoard, listAutoRef, listAutoFreshnessMemoryRef]);
 
   // Lista AUTO: arranque explícito por token (aunque instrumentId no cambie).
   useEffect(() => {

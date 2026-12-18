@@ -869,7 +869,7 @@ def _build_pit_liquidity_source(session: AsyncSession) -> Any:
     from bolsa_application.liquidity_pit import PitLiquidityError, compute_pit_adv20
     from bolsa_domain.ohlcv_time import parse_bar_timestamp
     from bolsa_domain.value_objects.timeframe import TimeFrame
-    from bolsa_market.market_calendar import CalendarError
+    from bolsa_market.market_calendar import CalendarError, canonical_calendar_venue
 
     ohlcv_repo = get_ohlcv_repository(session)
     instrument_repo = get_instrument_repository(session)
@@ -902,7 +902,13 @@ def _build_pit_liquidity_source(session: AsyncSession) -> Any:
             ]
             manifest = None
             try:
-                manifest = resolver(instrument.exchange)
+                calendar_venue = canonical_calendar_venue(
+                    instrument.exchange,
+                    yahoo_symbol=instrument.yahoo_symbol,
+                    symbol=instrument.symbol,
+                    country=instrument.country,
+                )
+                manifest = resolver(calendar_venue)
             except CalendarError:
                 manifest = None
             return compute_pit_adv20(

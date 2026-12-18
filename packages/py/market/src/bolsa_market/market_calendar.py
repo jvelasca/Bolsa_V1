@@ -30,14 +30,140 @@ CALENDAR_MANIFEST_SCHEMA_VERSION = "market-calendar-manifest-v1"
 
 _EXCHANGE_TIMEZONES: dict[str, ZoneInfo] = {
     "BME": ZoneInfo("Europe/Madrid"),
+    "BMAD": ZoneInfo("Europe/Madrid"),
+    "XMAD": ZoneInfo("Europe/Madrid"),
     "MC": ZoneInfo("Europe/Madrid"),
     "MAD": ZoneInfo("Europe/Madrid"),
+    "XETRA": ZoneInfo("Europe/Berlin"),
+    "XETR": ZoneInfo("Europe/Berlin"),
+    "EURONEXT_PARIS": ZoneInfo("Europe/Paris"),
+    "XPAR": ZoneInfo("Europe/Paris"),
+    "BORSA_ITALIANA": ZoneInfo("Europe/Rome"),
+    "XMIL": ZoneInfo("Europe/Rome"),
+    "EURONEXT_AMSTERDAM": ZoneInfo("Europe/Amsterdam"),
+    "XAMS": ZoneInfo("Europe/Amsterdam"),
+    "EURONEXT_BRUSSELS": ZoneInfo("Europe/Brussels"),
+    "XBRU": ZoneInfo("Europe/Brussels"),
+    "NASDAQ_HELSINKI": ZoneInfo("Europe/Helsinki"),
+    "XHEL": ZoneInfo("Europe/Helsinki"),
+    "US": ZoneInfo("America/New_York"),
+    "NYQ": ZoneInfo("America/New_York"),
     "NYSE": ZoneInfo("America/New_York"),
+    "XNYS": ZoneInfo("America/New_York"),
     "NASDAQ": ZoneInfo("America/New_York"),
+    "XNAS": ZoneInfo("America/New_York"),
     "NMS": ZoneInfo("America/New_York"),
     "LSE": ZoneInfo("Europe/London"),
     "LON": ZoneInfo("Europe/London"),
 }
+
+# A-07 — alias de exchange y sufijos Yahoo → venue canónico del catálogo.
+# Mantener sincronizado con ``config/market-calendars/*.json`` y el generador
+# ``scripts/generate_market_calendar_manifests.py``.
+CALENDAR_VENUE_BY_EXCHANGE: dict[str, str] = {
+    "BME": "BME",
+    "BMAD": "BME",
+    "MC": "BME",
+    "MAD": "BME",
+    "MADRID": "BME",
+    "XMAD": "BME",
+    "XETRA": "XETRA",
+    "XETR": "XETRA",
+    "ETR": "XETRA",
+    "XPAR": "EURONEXT_PARIS",
+    "PAR": "EURONEXT_PARIS",
+    "PARIS": "EURONEXT_PARIS",
+    "EURONEXT_PARIS": "EURONEXT_PARIS",
+    "XMIL": "BORSA_ITALIANA",
+    "MIL": "BORSA_ITALIANA",
+    "BIT": "BORSA_ITALIANA",
+    "BORSA_ITALIANA": "BORSA_ITALIANA",
+    "EURONEXT_MILAN": "BORSA_ITALIANA",
+    "XAMS": "EURONEXT_AMSTERDAM",
+    "AMS": "EURONEXT_AMSTERDAM",
+    "EURONEXT_AMSTERDAM": "EURONEXT_AMSTERDAM",
+    "XBRU": "EURONEXT_BRUSSELS",
+    "BRU": "EURONEXT_BRUSSELS",
+    "EURONEXT_BRUSSELS": "EURONEXT_BRUSSELS",
+    "XHEL": "NASDAQ_HELSINKI",
+    "HEL": "NASDAQ_HELSINKI",
+    "NASDAQ_HELSINKI": "NASDAQ_HELSINKI",
+    "US": "US",
+    "NYQ": "US",
+    "NYSE": "US",
+    "XNYS": "US",
+    "NAS": "US",
+    "NASDAQ": "US",
+    "XNAS": "US",
+    "NMS": "US",
+}
+
+CALENDAR_VENUE_BY_YAHOO_SUFFIX: dict[str, str] = {
+    ".MC": "BME",
+    ".DE": "XETRA",
+    ".PA": "EURONEXT_PARIS",
+    ".MI": "BORSA_ITALIANA",
+    ".AS": "EURONEXT_AMSTERDAM",
+    ".BR": "EURONEXT_BRUSSELS",
+    ".HE": "NASDAQ_HELSINKI",
+}
+
+_UNRESOLVED_EXCHANGE_TOKENS = frozenset({"", "UNKNOWN", "UNSPECIFIED", "N/A", "NA", "-"})
+_US_COUNTRY_TOKENS = frozenset({"US", "USA", "UNITED STATES"})
+
+
+def canonical_calendar_venue(
+    exchange: str | None = None,
+    *,
+    yahoo_symbol: str | None = None,
+    symbol: str | None = None,
+    country: str | None = None,
+) -> str:
+    """Normaliza exchange/sufijo/símbolo al venue canónico del catálogo A-07.
+
+    Resolución:
+    1. ``exchange`` explícito alias conocido (p. ej. ``BMAD`` → ``BME``).
+    2. Sufijo Yahoo conocido (``.PA`` → ``EURONEXT_PARIS``, etc.).
+    3. ``UNKNOWN``/vacío + país EE.UU. → venue canónico ``US``.
+    Si exchange y sufijo apuntan a venues distintos, o no hay forma no ambigua
+    de resolver el venue, falla cerrado con ``CalendarError``.
+    """
+    raw_exchange = str(exchange or "").strip().upper()
+    exchange_venue = (
+        None
+        if raw_exchange in _UNRESOLVED_EXCHANGE_TOKENS
+        else CALENDAR_VENUE_BY_EXCHANGE.get(raw_exchange)
+    )
+    suffix_venues: set[str] = set()
+    for candidate in (yahoo_symbol, symbol):
+        text = str(candidate or "").strip().upper()
+        if "." not in text:
+            continue
+        suffix = "." + text.rsplit(".", 1)[-1]
+        mapped = CALENDAR_VENUE_BY_YAHOO_SUFFIX.get(suffix)
+        if mapped is not None:
+            suffix_venues.add(mapped)
+    if len(suffix_venues) > 1:
+        raise CalendarError(
+            "calendar_venue_ambiguous:symbol_suffixes:" + ",".join(sorted(suffix_venues))
+        )
+    suffix_venue = next(iter(suffix_venues)) if suffix_venues else None
+    if exchange_venue and suffix_venue and exchange_venue != suffix_venue:
+        raise CalendarError(
+            "calendar_venue_ambiguous:"
+            f"exchange={raw_exchange}:{exchange_venue}:suffix={suffix_venue}"
+        )
+    venue = exchange_venue or suffix_venue
+    if venue is not None:
+        return venue
+    if str(country or "").strip().upper() in _US_COUNTRY_TOKENS:
+        return "US"
+    raise CalendarError(
+        "calendar_venue_unresolved:"
+        f"exchange={raw_exchange or 'EMPTY'}:"
+        f"symbol={str(yahoo_symbol or symbol or '').strip().upper() or 'EMPTY'}:"
+        f"country={str(country or '').strip().upper() or 'EMPTY'}"
+    )
 
 
 class CalendarError(ValueError):
@@ -627,7 +753,14 @@ class MarketCalendarCatalog:
         return tuple(sorted(self.manifests))
 
     def require(self, venue: str) -> MarketCalendarManifest:
-        key = venue_prefix(venue)
+        try:
+            key = canonical_calendar_venue(venue)
+        except CalendarError:
+            key = venue_prefix(venue)
+        if key not in self.manifests:
+            # Compatibilidad directa con catálogos que ya usen el nombre canónico.
+            raw_key = venue_prefix(venue)
+            key = raw_key if raw_key in self.manifests else key
         found = self.manifests.get(key)
         if found is None:
             raise CalendarCoverageError(
@@ -641,6 +774,8 @@ class MarketCalendarCatalog:
 
 __all__ = [
     "CALENDAR_MANIFEST_SCHEMA_VERSION",
+    "CALENDAR_VENUE_BY_EXCHANGE",
+    "CALENDAR_VENUE_BY_YAHOO_SUFFIX",
     "CalendarCoverageError",
     "CalendarError",
     "CalendarPartialClose",
@@ -652,6 +787,7 @@ __all__ = [
     "SessionState",
     "calendar_input_descriptor",
     "calendar_manifest_digest",
+    "canonical_calendar_venue",
     "expected_last_daily_bar",
     "expected_last_daily_bar_for_manifest",
     "load_calendar_manifest_catalog",

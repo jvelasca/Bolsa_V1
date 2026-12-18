@@ -72,6 +72,57 @@ async def test_estudio_quotes_degrades_to_unknown_without_manifest(
                 await restore_estudio(factory, originals)
 
 
+def _is_calendar_resolvable_venue(row: dict) -> bool:
+    exchange = str(row.get("exchange") or "").upper()
+    symbol = str(row.get("yahooSymbol") or row.get("yahoo_symbol") or row.get("symbol") or "").upper()
+    if exchange in {"BME", "BMAD", "MC", "XETRA", "NYQ", "NYSE", "NASDAQ"}:
+        return True
+    return symbol.endswith((".MC", ".DE", ".PA", ".MI", ".AS", ".BR", ".HE"))
+
+
+@pytest.mark.asyncio
+async def test_estudio_quotes_and_instruments_use_real_manifests_freshness(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("MARKET_CALENDAR_MANIFESTS_DIR", "config/market-calendars")
+    monkeypatch.setenv("MARKET_CALENDAR_ALLOW_LEGACY", "false")
+    get_settings.cache_clear()
+    app = create_app()
+    try:
+        async with lifespan(app):
+            transport = ASGITransport(app=app)
+            async with AsyncClient(transport=transport, base_url="http://test") as client:
+                instruments = await client.get("/api/instruments")
+                assert instruments.status_code == 200, instruments.text
+                rows = instruments.json()["data"]
+                row = next(row for row in rows if _is_calendar_resolvable_venue(row))
+                instrument_id = row["id"]
+                factory = app.state.session_factory  # type: ignore[attr-defined]
+                originals = await add_to_estudio(factory, [instrument_id])
+                try:
+                    response = await client.get("/api/lists/estudio/quotes")
+                    assert response.status_code == 200, response.text
+                    quote = next(
+                        item for item in response.json()["data"] if item["id"] == instrument_id
+                    )
+                    assert quote["meta"]["freshnessStatus"] != "unknown"
+                    assert quote["meta"]["expectedLastBarDate"] is not None
+
+                    refreshed = await client.get("/api/instruments")
+                    assert refreshed.status_code == 200, refreshed.text
+                    listed = next(
+                        item
+                        for item in refreshed.json()["data"]
+                        if item["id"] == instrument_id
+                    )
+                    assert listed["meta"]["freshnessStatus"] != "unknown"
+                    assert listed["meta"]["expectedLastBarDate"] is not None
+                finally:
+                    await restore_estudio(factory, originals)
+    finally:
+        get_settings.cache_clear()
+
+
 @pytest.mark.asyncio
 async def test_estudio_quotes_uses_legacy_calendar_with_opt_in(
     empty_calendar_env: Path,

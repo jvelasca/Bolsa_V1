@@ -14,6 +14,7 @@ import {
   installHoyPaperDayApiMocks,
   installMercadoApiMocks,
 } from "./fixtures";
+import { openAutoDesk } from "./helpers/cabin-cert";
 
 test.describe("GP-E2E-V26 — UI Truth Hoy mock", () => {
   test.beforeEach(async ({ page }) => {
@@ -30,13 +31,7 @@ test.describe("GP-E2E-V26 — UI Truth Hoy mock", () => {
       0,
     );
 
-    const auto = page.getByTestId("auto-desk-panel");
-    const autoCount = await auto.count();
-    test.skip(
-      autoCount === 0,
-      "AUTO desk not mounted without position journey",
-    );
-    await auto.getByTestId("auto-desk-summary").click();
+    const auto = await openAutoDesk(page);
     await expect(auto.getByTestId("auto-desk-plan-preview")).toBeVisible();
   });
 
@@ -47,13 +42,9 @@ test.describe("GP-E2E-V26 — UI Truth Hoy mock", () => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto("/hoy");
     const empty = page.getByTestId("daily-desk-empty-posiciones");
-    const emptyCount = await empty.count();
     const attention = page.getByTestId("daily-desk-items-requiere_accion");
-    const attentionCount = await attention.count();
-    test.skip(
-      emptyCount === 0 || attentionCount === 0,
-      "needs empty Posiciones + items in Atención",
-    );
+    await expect(empty).toBeVisible({ timeout: 15_000 });
+    await expect(attention).toBeVisible();
     await expect(empty).not.toHaveText(/Sin posiciones abiertas/i);
     await expect(empty).toContainText(/Atención/i);
   });
