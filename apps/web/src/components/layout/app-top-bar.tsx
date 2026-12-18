@@ -44,6 +44,7 @@ import {
 import { UniverseChip } from "@/features/platform/universe-chip";
 import { AccountScopeSelector } from "@/features/accounts/account-scope-selector";
 import { OperativeModeChip } from "@/components/layout/operative-mode-chip";
+import { ValueDiaDTopBarChip } from "@/features/auto-sim-walk/value-dia-d-top-bar-chip";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
@@ -570,6 +571,7 @@ export function AppTopBar() {
       />
 
       <div className="ml-auto flex items-center gap-1">
+        <ValueDiaDTopBarChip />
         <button
           type="button"
           onClick={() => requestOpenCommandPalette()}

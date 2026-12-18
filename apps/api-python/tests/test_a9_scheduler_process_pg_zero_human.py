@@ -560,6 +560,12 @@ async def test_a9_scheduler_process_full_day_pg_zero_human(
             # detectaría. Se apaga y se manda el estado fuera del repo.
             "WINDOW_DAY_WATCH_ENABLED": "0",
             "WINDOW_DAY_WATCH_DIR": str(_WINDOW_DAY_WATCH_TEST_DIR),
+            # Aislamiento: este test certifica el simulador AUTO, no la cola
+            # ``auto_ops_jobs``. Sin esto el arranque del scheduler encola
+            # ``estudio_daily`` para todas las cuentas activas de la BD compartida y
+            # deja trabajos que otros tests (p. ej. la cadena diaria E2E) reclamarían.
+            "ESTUDIO_EOD_OPINION_ENABLED": "0",
+            "AUTO_OPS_JOB_WORKER_ENABLED": "0",
         }
     )
 
@@ -800,6 +806,9 @@ async def test_a9_scheduler_process_restart_with_open_protected_position_pg(
             # Ver el escenario de día completo: el latido del vigía nunca va al repo.
             "WINDOW_DAY_WATCH_ENABLED": "0",
             "WINDOW_DAY_WATCH_DIR": str(_WINDOW_DAY_WATCH_TEST_DIR),
+            # Aislamiento de la cola global (ver escenario de día completo arriba).
+            "ESTUDIO_EOD_OPINION_ENABLED": "0",
+            "AUTO_OPS_JOB_WORKER_ENABLED": "0",
         }
     )
 

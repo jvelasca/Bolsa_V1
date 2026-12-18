@@ -15,6 +15,7 @@ export type AutoSectionId =
   | "cartera"
   | "riesgo"
   | "analisis"
+  | "simular"
   | "sistema";
 
 export type AutoSectionCopy = {
@@ -56,6 +57,11 @@ export const AUTO_SECTION_COPY: Record<AutoSectionId, AutoSectionCopy> = {
     title: "Análisis",
     description:
       "Qué ha pasado y qué se puede aprender: resultados, evidencia de cada estrategia e investigación. Aquí se explica; no se opera.",
+  },
+  simular: {
+    title: "Simular valor · viaje en el tiempo D→hoy",
+    description:
+      "Elige un valor de tu Cartera o de Estudio y una fecha pasada (el día D). AUTO vuelve a esa fecha y opera día a día hasta hoy con su política real, en dinero virtual: verás qué habría hecho cada día y con qué resultado, y podrás aplicar lo aprendido a la operativa actual.",
   },
   sistema: {
     title: "Sistema",

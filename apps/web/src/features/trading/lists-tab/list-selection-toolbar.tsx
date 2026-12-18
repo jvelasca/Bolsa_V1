@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   ArrowDownWideNarrow,
   Eraser,
+  History,
   LineChart,
   ListMinus,
   ListPlus,
@@ -30,7 +31,10 @@ export function ListSelectionToolbar({
   onOpenCharts,
   onUpdateSelected,
   onClear,
+  onSimulateSingle,
 }: {
+  /** Con exactamente un valor seleccionado: abre su viaje DÍA-D → hoy. */
+  onSimulateSingle?: () => void;
   count: number;
   viewingEstudio: boolean;
   viewingVisualizados: boolean;
@@ -120,6 +124,18 @@ export function ListSelectionToolbar({
         >
           <LineChart className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
           Abrir gráficos
+        </button>
+      ) : null}
+      {count === 1 && onSimulateSingle ? (
+        <button
+          type="button"
+          className="inline-flex shrink-0 items-center gap-1 rounded border border-red-600/50 bg-red-600/10 px-2 py-1.5 font-semibold text-red-700 hover:bg-red-600/20 dark:text-red-300"
+          onClick={onSimulateSingle}
+          title="Viaja a un día D pasado y mira cómo habría operado AUTO este valor día a día hasta hoy"
+          data-testid="list-selection-simulate"
+        >
+          <History className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
+          Simular D→hoy
         </button>
       ) : null}
       {viewingEstudio ? (

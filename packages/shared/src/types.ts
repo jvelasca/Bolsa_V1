@@ -98,7 +98,12 @@ export interface OhlcvBarDto {
   source: MarketDataProviderId;
 }
 
-export type ListDataFreshnessStatus = "current" | "stale" | "empty" | "error";
+export type ListDataFreshnessStatus =
+  | "current"
+  | "stale"
+  | "empty"
+  | "error"
+  | "unknown";
 
 export interface InstrumentListMetaDto {
   barCount: number;

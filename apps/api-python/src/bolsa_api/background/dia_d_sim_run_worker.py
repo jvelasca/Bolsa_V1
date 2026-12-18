@@ -3,6 +3,11 @@
 OFF por defecto (``DIA_D_SIM_RUN_WORKER_ENABLED=false``). Carga pack hermético
 del payload o resuelve ``savedPolicyId`` / política activa + OHLCV desde BD.
 Cancel cooperativo entre días vía ``progress.cancelRequested``.
+
+``DIA_D_SIM_RUN_WORKER_ENABLED=true`` solo habilita este worker de simulación
+DÍA-D por valor: es un control independiente de ``AUTO_SIMULATION_WORKER_ENABLED``
+y de los workers PAPER, y no autoriza ejecución real (``activationAllowed=false``
+se mantiene).
 """
 
 from __future__ import annotations

@@ -59,8 +59,10 @@ __all__ = [
     "EnqueueSimRunOutcome",
     "GetDiaDSimRun",
     "ListDiaDSimRuns",
+    "VALUE_VERDICT_MIN_CLOSED_ROUND_TRIPS",
     "artifact_to_result_dict",
     "compute_ohlcv_liquidity_context",
+    "derive_value_verdict",
     "execute_sim_walk_pack",
     "normalize_currency_code",
     "normalize_sim_run_payload",
@@ -72,6 +74,9 @@ __all__ = [
     "strategy_identity_from_executable",
     "strategy_identity_gaps",
 ]
+
+# Umbrales del veredicto por valor (alineados con value-dia-d-feedback-model.ts).
+VALUE_VERDICT_MIN_CLOSED_ROUND_TRIPS = 2
 
 _POLICY_META_KEYS = (
     "accountId",
@@ -603,6 +608,118 @@ def normalize_sim_run_payload(
         else:
             out["labPoolSource"] = LAB_POOL_SOURCE_RESEARCH_TRIALS
     return out
+
+
+def _metric_number(metrics: Mapping[str, Any] | None, *keys: str) -> float | None:
+    if not metrics:
+        return None
+    for key in keys:
+        value = metrics.get(key)
+        if isinstance(value, bool):
+            continue
+        if isinstance(value, (int, float)) and math.isfinite(float(value)):
+            return float(value)
+    return None
+
+
+def _proposed_action(kind: str) -> dict[str, str]:
+    copy = {
+        "dia_d_confirmed": (
+            "Confirmar estrategia del valor",
+            "Registra que la estrategia batió a comprar y mantener desde el DÍA-D.",
+        ),
+        "dia_d_refuted": (
+            "Refutar estrategia del valor",
+            "Registra que la estrategia NO funcionó desde el DÍA-D.",
+        ),
+        "relab_enqueued": (
+            "Encolar re-lab (reoptimizar parámetros)",
+            "Pide al laboratorio recalcular los mejores parámetros del valor con datos hasta hoy.",
+        ),
+    }
+    label, detail = copy[kind]
+    return {"kind": kind, "label": label, "detail": detail}
+
+
+def derive_value_verdict(
+    *,
+    metrics: Mapping[str, Any] | None,
+    strategy_identity: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Veredicto sellado en servidor para un run por valor (CONFIRMED / REFUTED / INCONCLUSIVE).
+
+    No aplica nada a la política activa: solo propone señales gobernadas
+    (``dia_d_confirmed`` / ``dia_d_refuted`` / ``relab_enqueued``) para que la UI
+    las muestre y el operador las confirme.
+    """
+    net = _metric_number(metrics, "netReturnPct", "netReturn", "totalReturn")
+    excess = _metric_number(metrics, "excessVsBuyHoldPct", "excessVsBuyHold")
+    trips_raw = (metrics or {}).get("closedRoundTrips") if metrics else None
+    closed = len(trips_raw) if isinstance(trips_raw, Sequence) else 0
+    identity = dict(strategy_identity or {})
+    raw_seed = identity.get("seed")
+    seed: Mapping[str, Any] = raw_seed if isinstance(raw_seed, Mapping) else {}
+    strategy_id = (
+        str(identity.get("strategyDefinitionId") or "").strip()
+        or str(seed.get("strategyDefinitionId") or "").strip()
+        or None
+    )
+    strategy_version = (
+        str(identity.get("strategyVersion") or "").strip()
+        or str(seed.get("strategyVersion") or "").strip()
+        or None
+    )
+    base: dict[str, Any] = {
+        "netReturnPct": net,
+        "excessVsBuyHoldPct": excess,
+        "closedRoundTrips": closed,
+        "minClosedRoundTrips": VALUE_VERDICT_MIN_CLOSED_ROUND_TRIPS,
+        "strategyDefinitionId": strategy_id,
+        "strategyVersion": strategy_version,
+        "source": "server",
+    }
+    if net is None or excess is None:
+        return {
+            **base,
+            "verdict": "INCONCLUSIVE",
+            "signal": None,
+            "reason": "metrics_missing",
+            "proposedActions": [_proposed_action("relab_enqueued")],
+        }
+    if closed < VALUE_VERDICT_MIN_CLOSED_ROUND_TRIPS:
+        return {
+            **base,
+            "verdict": "INCONCLUSIVE",
+            "signal": None,
+            "reason": "insufficient_closed_round_trips",
+            "proposedActions": [_proposed_action("relab_enqueued")],
+        }
+    if net > 0 and excess > 0:
+        return {
+            **base,
+            "verdict": "CONFIRMED",
+            "signal": "dia_d_confirmed",
+            "reason": "beats_buy_and_hold",
+            "proposedActions": [_proposed_action("dia_d_confirmed")],
+        }
+    if net < 0 or excess < 0:
+        return {
+            **base,
+            "verdict": "REFUTED",
+            "signal": "dia_d_refuted",
+            "reason": "negative_net_return" if net < 0 else "lags_buy_and_hold",
+            "proposedActions": [
+                _proposed_action("dia_d_refuted"),
+                _proposed_action("relab_enqueued"),
+            ],
+        }
+    return {
+        **base,
+        "verdict": "INCONCLUSIVE",
+        "signal": None,
+        "reason": "flat_result",
+        "proposedActions": [_proposed_action("relab_enqueued")],
+    }
 
 
 def artifact_to_result_dict(
@@ -1199,6 +1316,11 @@ def execute_sim_walk_pack(
     result["strategyIdentity"] = strategy_identity
     if value_symbol:
         result["valueSymbol"] = value_symbol
+        metrics = result.get("metrics")
+        result["valueVerdict"] = derive_value_verdict(
+            metrics=metrics if isinstance(metrics, Mapping) else None,
+            strategy_identity=strategy_identity,
+        )
     result["policyIdentity"] = {
         "frozen": True,
         "source": (

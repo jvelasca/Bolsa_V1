@@ -14,6 +14,8 @@ import bolsa_api.background.dia_d_sim_run_worker as worker
 from bolsa_application.dia_d_sim_lab_reselect import SimLabCandidate
 from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_POSTGRES,
+    VALUE_VERDICT_MIN_CLOSED_ROUND_TRIPS,
+    derive_value_verdict,
     execute_sim_walk_pack,
     normalize_sim_run_payload,
 )
@@ -456,3 +458,60 @@ def test_execute_value_run_includes_identity_policy_and_gaps() -> None:
     assert "durable_identity_selected_as_of_t0" in result["declaredGaps"]
     assert result["dailyCurve"]
     assert result["barsSource"] == BARS_SOURCE_POSTGRES
+    verdict = result["valueVerdict"]
+    assert verdict["source"] == "server"
+    assert verdict["verdict"] in {"CONFIRMED", "REFUTED", "INCONCLUSIVE"}
+    assert verdict["strategyDefinitionId"] == "def-v"
+    assert isinstance(verdict["proposedActions"], list)
+    assert verdict["proposedActions"]
+    assert "feedbackActions" in result or result.get("feedbackActions") is None
+
+
+def test_derive_value_verdict_confirmed_when_beats_buy_hold() -> None:
+    verdict = derive_value_verdict(
+        metrics={
+            "netReturnPct": 12.5,
+            "excessVsBuyHoldPct": 4.0,
+            "closedRoundTrips": [{"symbol": "AAA"}, {"symbol": "AAA"}],
+        },
+        strategy_identity={
+            "strategyDefinitionId": "def-1",
+            "strategyVersion": "3",
+        },
+    )
+    assert verdict["verdict"] == "CONFIRMED"
+    assert verdict["signal"] == "dia_d_confirmed"
+    assert verdict["reason"] == "beats_buy_and_hold"
+    assert verdict["proposedActions"][0]["kind"] == "dia_d_confirmed"
+    assert verdict["strategyDefinitionId"] == "def-1"
+    assert verdict["strategyVersion"] == "3"
+    assert verdict["minClosedRoundTrips"] == VALUE_VERDICT_MIN_CLOSED_ROUND_TRIPS
+
+
+def test_derive_value_verdict_refuted_and_relab_when_lags() -> None:
+    verdict = derive_value_verdict(
+        metrics={
+            "netReturnPct": 1.0,
+            "excessVsBuyHoldPct": -2.5,
+            "closedRoundTrips": [{}, {}],
+        }
+    )
+    assert verdict["verdict"] == "REFUTED"
+    assert verdict["signal"] == "dia_d_refuted"
+    assert verdict["reason"] == "lags_buy_and_hold"
+    kinds = [row["kind"] for row in verdict["proposedActions"]]
+    assert kinds == ["dia_d_refuted", "relab_enqueued"]
+
+
+def test_derive_value_verdict_inconclusive_without_enough_trips() -> None:
+    verdict = derive_value_verdict(
+        metrics={
+            "netReturnPct": 8.0,
+            "excessVsBuyHoldPct": 3.0,
+            "closedRoundTrips": [{"symbol": "AAA"}],
+        }
+    )
+    assert verdict["verdict"] == "INCONCLUSIVE"
+    assert verdict["signal"] is None
+    assert verdict["reason"] == "insufficient_closed_round_trips"
+    assert verdict["proposedActions"][0]["kind"] == "relab_enqueued"

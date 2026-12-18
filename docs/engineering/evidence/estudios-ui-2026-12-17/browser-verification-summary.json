@@ -1,0 +1,45 @@
+{
+  "tabs": [
+    "¿Qué ha pasado?",
+    "¿Por qué?",
+    "¿Está funcionando?",
+    "Estudios",
+    "¿Qué aprendemos?"
+  ],
+  "listText": "Centro de estudios\n\nInvestigación, comparación y auditoría de estudios. Solo lectura: no activa AUTO/PAPER ni autoriza dinero real.\n\nFecha de referencia: 2026-12-17 (Europe/Madrid)\n\nActualizar\n\n2 estudios disponibles · orden estable de catálogo\n\nNuevo estudio sintético\nComparar seleccionados (0)\n\nSelecciona al menos dos estudios para habilitar la comparación.\n\nLista de estudios con estado de validación, calidad de datos y pruebas\nComparar\tEstudio\tFecha de ejecución\tPeriodo\tUniverso\tEstado / validación\tCalidad de datos\tEstrategia y política\tPruebas\tAcciones\n\t\n\nAlpha\n\nstudy-alpha\n\nPerfil: synthe",
+  "listAxeViolations": 0,
+  "detailAxeViolations": 0,
+  "detailText": "← Volver al centro de estudios\nAnálisis detallado\nWalk-forward\nEvidencias\nExportar evidencia\nAlpha\n\nIdentificador: study-alpha\n\nSuperado\nCompletado\nPerfil: synthetic\nModo B competitivo (N=3): competencia entre candidatos del pool top-K con score trial_score_cpcv_v1 + K penalty; no equivale a LAB CPCV/PBO completo.\nFecha de ejecución\n2026-12-15T10:00:00Z (Europe/Madrid)\nPeriodo\n2020-01-02 → 2025-12-31 (Europe/Madrid)\nUniverso\n2 instrumentos (AAA, BBB)\nEstrategia\nmomentum_v1 · 1.0 · strat-hash-alpha\nPolítica\npolicy_v1\nBenchmark\nIBEX 35\nCostes\nreference_costs\nDivisa\nEUR\nVersión / commit\n0.1.0 · abc123def456\nResultado general\n\nRentabilidad neta\n\n12,50 %\n\nNeto de costes declarados\n\nRentabilidad bruta\n\n14,10 %\n\nBruto, antes de costes\n\nCAGR\n\n7,30 %\n\nDrawdown máximo\n\n-8,20 %\n\nSharpe\n\n1,25\n\nSortino\n\n1,70\n\nProfit Factor\n\n1,80\n\nOperaciones\n\n42\n\nExposición media\n\n65,00 %\n\nEvolución del capital\n\nDivisa: EUR\n\nCursor temporal compartido (equity · drawdown · exposición): 2024-01-01\nEvolución del capital (equity)\n\nSerie completa · Divisa: EUR\n\nCursor 2024-01-01: 100.000,00 EUR\n\nDrawdown\n\nSerie completa · Divisa: EUR\n\nCursor 2024-01-01: 0,00 %\n\nExposición de cartera\n\nSerie completa · Divisa: EUR\n\nCu",
+  "responsive": {
+    "1600x900": {
+      "scrollWidth": 1600,
+      "clientWidth": 1600
+    },
+    "1920x1080": {
+      "scrollWidth": 1920,
+      "clientWidth": 1920
+    },
+    "1366x768": {
+      "scrollWidth": 1366,
+      "clientWidth": 1366
+    }
+  },
+  "walkForwardText": "Walk-forward\n\nCambios de candidata entre ventanas\n\nVentana 2: candidata momentum_v2\nVentanas de entrenamiento y evaluación fuera de muestra\nVentana\tCandidata\tHash\tEntrenamiento\tTest\tRentabilidad OOS\tDrawdown\tOperaciones\tCostes\tResultado\tCalidad de datos\nVentana 1\tmomentum_v1\tstrat-hash-alpha\t2020-01-02 → 2022-12-30\t2023-01-02 → 2023-12-29\t5,10 %\t-3,20 %\t18\t320,00 EUR\tSuperado\tPIT PASS\nVentana 2\tmomentum_v2\tstrat-hash-beta\t2021-01-04 → 2023-12-29\t2024-01-02 → 2024-12-31\t7,40 %\t-4,10 %\t24\t480,00 E",
+  "evidenceAxeViolations": 0,
+  "exportMatchesRendered": true,
+  "exportBytes": 7494,
+  "compareAxeViolations": 0,
+  "compareText": "← Volver al centro de estudios\n\nComparando 2 estudios · solo lectura\n\nNo son directamente comparables\n\nRevisa el panel de diferencias antes de extraer conclusiones.\n\nDiferencias de condiciones entre estudios\nCondición\tAlpha\tBeta distinto\nPeriodo\t2020-01-02 → 2025-12-31 (Europe/Madrid)\t2021-01-04 → 2025-12-31 (Europe/Madrid)\nUniverso\tAAA,BBB\tAAA,BBB,CCC\nBenchmark\tIBEX 35\tS&P 500\nCostes\treference_costs\tbroker_costs\nTabla comparativa de estrategias y estudios\nEstudio\tEstado\tPosición\tRentabilidad neta\tDrawdown máximo\tSharpe\tProfit Factor\tOperaciones\tPeriodos independientes\tCostes\tCalidad de datos\tAcciones\nAlpha\tSuperado\t#1\t12,50 %\t-8,20 %\t1,25\t1,80\t42\t12\treference_costs\tPIT: Superado · ADV20: 98,50 %\tExportar JSON\nBeta distinto\tSuperado\t#2\t12,50 %\t-8,20 %\t1,25\t1,80\t42\t12\tbroker_costs\tPIT: Supe",
+  "diaDAxeViolations": 0,
+  "evidenciaAxeViolations": 0,
+  "autoMonitorUrl": "http://localhost:5173/auto-monitor",
+  "autoMonitorText": "Monitor AUTO\n\nCadena completa SIGNAL → TOP-N → RIESGO → RESERVA → ORDEN → FILL → PROTECCIÓN → LIQUIDACIÓN → CICLO CERRADO desde el estado durable. Read-only.\n\nUn paso sin traza durable se declara NO MEDIDO; nunca se rellena con 0.\n\nVentana actual\nOperación\nDÍA-D AUTO\nDÍA-D as-run\nWalker DÍA-D\nVigilancia\nOperativa diaria\nActualizar\nAAA · 29 sep · Largo · Cerrada\nDetalle técnico\n\n¿Por qué se abrió? → ¿Qué hizo AUTO? → ¿Cómo va? → ¿Qué aprendemos?\n\nAAA · 29 sep · Largo · Cerrada\nBBB · 29 sep · Largo · Precio aplicado\n\nHISTORIA DE ESTA OPERACIÓN\n\nAviso de entrada\nHECHO\n2026-09-29T20:00:00Z\nrank: 1\nElegida entre las mejores\nHECHO\n2026-09-29T20:00:01Z\nDecisión de cartera\nSIN DATO TODAVÍA\nno hay tr",
+  "autoMonitorAxeViolations": 0,
+  "tradingAxeViolations": 0,
+  "tradingLayout": {
+    "riskWidth": 308.03125,
+    "scrollHeight": 768,
+    "innerHeight": 768,
+    "hasVerticalScrollbar": false
+  }
+}

@@ -374,3 +374,15 @@ Endurecido en S3 (`2.11.227`, obs. 1–4 del veredicto `v2.88.226`):
   optimize.
 - Presentar el replay de los modos A/B como `PAPER_CONFIRMED` o como autorización
   de dinero real.
+
+## Precisión de seguridad — cierre UI DÍA-D por valor (2026-12-17)
+
+- El cierre de la UI y el flujo DÍA-D por valor (`/auto/simular-valor`) no cambia
+  el estado de autorización de AUTO ni la autorización de operativa real.
+- `DIA_D_SIM_RUN_WORKER_ENABLED=true` solo habilita el worker de simulación
+  DÍA-D por valor: es un control independiente de `AUTO_SIMULATION_WORKER_ENABLED`
+  y de los workers PAPER (`PAPER_D_EXECUTE`), que siguen apagados por defecto.
+- `activationAllowed=false` se mantiene para la operativa real. Un replay
+  favorable no es `PAPER_CONFIRMED` ni autoriza dinero real.
+- Las verificaciones (Vitest, Pytest, E2E mock) son comprobaciones locales, no
+  verificación independiente del repositorio ni certificación de CI remoto.

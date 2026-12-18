@@ -4,6 +4,73 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+### Listas de valores, frescura degradada y operativa sobre «Estudio»
+
+- **Lecturas de visualización sin 500 por calendario A-07 ausente:** `GET /api/lists`,
+  `GET /api/lists/{id}/quotes`, `GET /api/instruments` y búsqueda degradan la frescura
+  a `unknown` con `expectedLastBarDate=null` cuando no hay manifiesto. El panel de
+  listas muestra el error real sin estados vacíos engañosos, `ListSyncStatusCell`
+  representa `unknown` con tooltip informativo y `/auto/simular-valor` distingue el
+  error de consulta del estado vacío real.
+- **Opt-in local de calendario legado:** `MARKET_CALENDAR_ALLOW_LEGACY` (default
+  `false`; producción fail-closed) habilita el calendario legado en repositorios de
+  instrumentos/listas, gate manual (`GetInstrumentDataStatus`), scan, contexto
+  operacional, `OhlcvMarketDataPort` y la fuente PIT de liquidez del trade manual.
+  Documentado en `.env.example`; activado solo en el `.env` local.
+- **Operativa manual sobre Estudio:** `POST /api/portfolio/trade`, el Confirm SEMI
+  y `FillPendingOrder` reciben ahora la fuente A-05 `liquidity_pit` (ADV20 PIT sobre
+  OHLCV diarias) en lugar de vetar siempre con `liquidity_pit:unavailable`; con
+  opt-in legacy permiten compra y venta manual sobre un miembro de Estudio y sin
+  opt-in siguen fail-closed (`sanity:unavailable`).
+- **Operativa AUTO sobre Estudio:** el job diario `estudio_daily` se encola para
+  **cada** cuenta activa del owner (dedupe por cuenta/día) y las allowlists CSV de
+  `estudio_watch`/`auto_orchestrator_worker` aceptan IDs o símbolos/yahoo del catálogo
+  antes de intersectar con el universo canónico Estudio, manteniendo fail-closed.
+- **Pestaña Estudios oculta:** se retira de `ANALISIS_TABS` hasta que exista contrato
+  backend (`/api/auto/estudios` no existe); `?tab=estudios` cae al tab por defecto y
+  el E2E mock queda omitido.
+- **Verificación local (2026-12-18):** Pytest dirigido de ambos lotes y suite
+  completa (unidades + integración/workers sobre PostgreSQL local, omitiendo
+  `test_vectorbt_optuna.py` por bloqueo DLL/AppLocker de Windows sobre
+  `llvmlite.dll`): **8373 passed, 15 skipped, 0 failed**; Ruff `All checks passed`;
+  mypy `666` ficheros sin incidencias; Vitest completo `423` archivos / `3165`
+  tests en verde; `pnpm --filter web typecheck` OK y `pnpm --filter web lint` con
+  `0 errors` (24 warnings preexistentes); Playwright E2E mock `7 passed, 13 skipped`
+  (Estudios omitido por diseño); prueba real de UI en `:5173` (`/trading` con 4
+  listas y 81 filas de Estudio sin 500, `/auto/analisis` con 4 pestañas y fallback de
+  `?tab=estudios`, `/auto/simular-valor` con picker Cartera/Estudio, banner,
+  reproducción y realimentación, y `/auto-monitor` sin errores de consola).
+  Defectos detectados y corregidos durante la verificación: falta de propagación de
+  `liquidity_pit` en Confirm/FillPendingOrder; caché global de constituents
+  SP100/STOXX sin teardown que contaminaba `test_lists.py` con una colisión de
+  `instruments`; tres tests async de `live_a7` sin marca `pytest.mark.asyncio`; y el
+  scheduler de `test_a9_scheduler_process_pg_zero_human.py` encolando
+  `estudio_daily` para cuentas activas y contaminando la cola global que reclamaba el
+  E2E de cadena diaria. Limitación local documentada: `import-linter` bloqueado por
+  `grimp._rustgrimp`. Son comprobaciones locales, no verificación independiente ni
+  certificación de CI remoto.
+- **Seguridad:** no se activan flags `AUTO_*`/`PAPER_*` ni cambia
+  `activationAllowed=false`; no se autoriza operativa real. Sin bump de versión.
+
+### Cierre de la UI y el flujo DÍA-D por valor
+
+- **Alcance:** Cartera transmite `diaD` como fecha de apertura derivada de las
+  transacciones; Estudio, listas y monitor convergen en `/auto/simular-valor`;
+  el banner diferencia fecha simulada y hoy real; película día a día y
+  realimentación con confirmación; `valueVerdict` en el resultado del run con
+  `dia_d_confirmed`, `dia_d_refuted`, `INCONCLUSIVE` y estado de re-etiquetado;
+  E2E mock de Cartera → simulador → banner → reproducción → Aplicar con
+  confirmación.
+- **Verificación local:** Pytest `13 passed` en
+  `test_dia_d_sim_value_run.py`; Vitest `45 passed` (8 archivos); E2E mock
+  `2 passed`. Son comprobaciones locales, no verificación independiente ni
+  certificación de CI remoto.
+- **Seguridad:** `DIA_D_SIM_RUN_WORKER_ENABLED=true` solo habilita el worker de
+  simulación DÍA-D por valor; es independiente de los workers AUTO/PAPER y no
+  autoriza ejecución real (`activationAllowed=false` se mantiene). El estado de
+  autorización de AUTO no cambia.
+- Sin bump de versión ni sello de evidencia.
+
 ## [2.11.249-beta] — **Bindings A-01: cobertura, productor atómico y backfill 081**
 
 **Naturaleza:** cierra los dos huecos de bindings detectados en la auditoría

@@ -721,3 +721,10 @@ body {
   animation: bolsa-price-flash-down 0.45s ease-out;
   border-radius: 2px;
 }
+
+/* Centro de estudios — foco visible explícito en todos los controles (UI-ACC-03). */
+[data-testid="estudios-center"]
+  :is(button, input, summary, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

@@ -3,8 +3,9 @@
 Antes (v2.88) este worker era un **tick vacío**: no tenía universo de servidor y el batch
 solo se podía disparar por HTTP. Ahora:
 
-* Una vez al día UTC y por la cuenta por defecto del owner, ENCOLA el job ``estudio_daily``
-  en ``auto_ops_jobs`` (índice único parcial ⇒ nunca hay dos jobs activos del mismo día).
+* Una vez al día UTC y por **cada cuenta activa del owner**, ENCOLA el job
+  ``estudio_daily`` en ``auto_ops_jobs`` (índice único parcial ⇒ nunca hay dos jobs
+  activos del mismo día para la misma cuenta).
 * El trabajo real lo ejecuta ``auto_ops_job_worker`` (universo ESTUDIO → opiniones
   ``eod_batch`` → propuestas dry-run), con progreso y desenlace durables.
 * Dedupe de día: si ya hay un job del día en ``queued|running|completed`` no se repite; si
@@ -52,59 +53,67 @@ async def enqueue_daily_estudio_job(
     session_factory: async_sessionmaker[AsyncSession],
     *,
     now: datetime | None = None,
-) -> str | None:
-    """Encola el job del día si procede. Devuelve el id encolado o ``None``."""
+) -> list[str]:
+    """Encola el job del día por cada cuenta activa del owner si procede.
+
+    Devuelve la lista de ids encolados (vacía si no procede o no hay cuentas).
+    """
     moment = now or datetime.now(UTC)
     day = moment.date().isoformat()
+    enqueued_ids: list[str] = []
     async with session_factory() as session:
-        account_id = await SqlAlchemyAccountRepository(
-            session
-        ).resolve_default_account_for_owner()
-        if not account_id:
+        accounts = await SqlAlchemyAccountRepository(session).list_active_accounts()
+        account_ids = [str(account.id) for account in accounts if account.id]
+        if not account_ids:
             logger.info(
-                "ESTUDIO_EOD_OPINION sin cuenta activa del owner: no se encola el job diario"
+                "ESTUDIO_EOD_OPINION sin cuentas activas del owner: no se encola el job diario"
             )
-            return None
+            return []
 
         repo = SqlAlchemyAutoOpsJobRepository(session)
-        existing = await repo.list_for_day(
-            kind=JOB_KIND_ESTUDIO_DAILY, day=day, account_id=account_id
-        )
-        if existing:
-            latest = existing[0]
-            if latest.status in (
-                JOB_STATUS_QUEUED,
-                JOB_STATUS_RUNNING,
-                JOB_STATUS_COMPLETED,
-            ):
-                logger.debug(
-                    "ESTUDIO_EOD_OPINION job del %s ya en estado %s; no se duplica",
-                    day,
-                    latest.status,
-                )
-                return None
-            if len(existing) >= _MAX_ATTEMPTS_PER_DAY:
-                logger.warning(
-                    "ESTUDIO_EOD_OPINION %s intento(s) fallidos el %s: no se reintenta hoy",
-                    len(existing),
-                    day,
-                )
-                return None
+        for account_id in account_ids:
+            existing = await repo.list_for_day(
+                kind=JOB_KIND_ESTUDIO_DAILY, day=day, account_id=account_id
+            )
+            if existing:
+                latest = existing[0]
+                if latest.status in (
+                    JOB_STATUS_QUEUED,
+                    JOB_STATUS_RUNNING,
+                    JOB_STATUS_COMPLETED,
+                ):
+                    logger.debug(
+                        "ESTUDIO_EOD_OPINION job del %s ya en estado %s para cuenta %s; no se duplica",
+                        day,
+                        latest.status,
+                        account_id,
+                    )
+                    continue
+                if len(existing) >= _MAX_ATTEMPTS_PER_DAY:
+                    logger.warning(
+                        "ESTUDIO_EOD_OPINION %s intento(s) fallidos el %s para cuenta %s: no se reintenta hoy",
+                        len(existing),
+                        day,
+                        account_id,
+                    )
+                    continue
 
-        job = await EnqueueAutoOpsJob(repo).execute(
-            kind=JOB_KIND_ESTUDIO_DAILY,
-            account_id=account_id,
-            day=day,
-            payload={"enqueuedBy": "scheduler", "accountId": account_id},
-        )
-        await session.commit()
-        logger.info(
-            "ESTUDIO_EOD_OPINION encolado job %s (%s · cuenta %s)",
-            job.id,
-            day,
-            account_id,
-        )
-        return job.id
+            job = await EnqueueAutoOpsJob(repo).execute(
+                kind=JOB_KIND_ESTUDIO_DAILY,
+                account_id=account_id,
+                day=day,
+                payload={"enqueuedBy": "scheduler", "accountId": account_id},
+            )
+            enqueued_ids.append(job.id)
+            logger.info(
+                "ESTUDIO_EOD_OPINION encolado job %s (%s · cuenta %s)",
+                job.id,
+                day,
+                account_id,
+            )
+        if enqueued_ids:
+            await session.commit()
+    return enqueued_ids
 
 
 async def estudio_eod_opinion_worker_loop(

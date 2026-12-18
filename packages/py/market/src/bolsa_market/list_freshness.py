@@ -7,7 +7,7 @@ from typing import Literal
 
 from bolsa_market.market_calendar import MarketCalendarManifest, expected_last_daily_bar
 
-ListFreshnessStatus = Literal["current", "stale", "empty", "error"]
+ListFreshnessStatus = Literal["current", "stale", "empty", "error", "unknown"]
 
 
 def resolve_list_freshness(
@@ -20,8 +20,12 @@ def resolve_list_freshness(
     manifest: MarketCalendarManifest | None = None,
     as_of: datetime | None = None,
     allow_legacy: bool = False,
-) -> tuple[ListFreshnessStatus, str]:
-    """Devuelve (estado, fecha esperada ISO YYYY-MM-DD)."""
+) -> tuple[ListFreshnessStatus, str | None]:
+    """Devuelve (estado, fecha esperada ISO YYYY-MM-DD o ``None`` si no determinable).
+
+    Sin manifiesto ni opt-in explícito sigue lanzando ``CalendarError`` (fail-closed);
+    los llamadores de visualización capturan ese error y degradan a ``unknown``.
+    """
     expected = expected_last_daily_bar(
         exchange=exchange,
         country=country,

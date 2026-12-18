@@ -4,13 +4,7 @@
  * Falsable: si vuelve `(pos.unrealizedPnl ?? 0) >= 0`, la posición sin mark
  * observable sale `positive` y esta prueba falla.
  */
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -63,6 +57,7 @@ vi.mock("@/features/mesa/position-route-panel", () => ({
 }));
 
 const getPortfolio = vi.fn();
+const getTransactions = vi.fn();
 const getDecisionBoard = vi.fn();
 const getDecisionStudies = vi.fn();
 const createDiaDSimRun = vi.fn();
@@ -73,6 +68,7 @@ const listSavedPortfolioAutoPolicies = vi.fn();
 vi.mock("@/lib/api", () => ({
   api: {
     getPortfolio: (...args: unknown[]) => getPortfolio(...args),
+    getTransactions: (...args: unknown[]) => getTransactions(...args),
     getDecisionBoard: (...args: unknown[]) => getDecisionBoard(...args),
     getDecisionStudies: (...args: unknown[]) => getDecisionStudies(...args),
     createDiaDSimRun: (...args: unknown[]) => createDiaDSimRun(...args),
@@ -125,6 +121,20 @@ function position(overrides: Partial<PositionDto> = {}): PositionDto {
 
 function renderPanel(pos: PositionDto) {
   getPortfolio.mockResolvedValue({ data: { positions: [pos] } });
+  getTransactions.mockResolvedValue({
+    data: [
+      {
+        id: "tx-open",
+        type: "buy",
+        instrumentId: pos.instrumentId,
+        symbol: pos.symbol,
+        quantity: pos.quantity,
+        price: pos.avgCost,
+        total: pos.quantity * pos.avgCost,
+        executedAt: "2025-06-15T14:30:00.000Z",
+      },
+    ],
+  });
   getDecisionBoard.mockResolvedValue({ data: { decisionSessions: [] } });
   getDecisionStudies.mockResolvedValue({ data: { studies: [] } });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -154,43 +164,20 @@ describe("OperationsPanel · P&L (P2-01)", () => {
     expect(cell.textContent).toContain("-12,50");
   });
 
-  it("cada posición de CARTERA abre el DÍA-D simulado reutilizando el componente compartido", async () => {
-    const queued = {
-      id: "run-value-aapl",
-      accountId: "acc-1",
-      status: "queued",
-      payload: { valueSymbol: "AAPL", mode: "B" },
-      progress: {},
-      result: {},
-      error: null,
-      attempt: 0,
-      created: true,
-    };
-    createDiaDSimRun.mockResolvedValueOnce(queued);
-    getDiaDSimRun.mockResolvedValueOnce(queued);
-    listSavedPortfolioAutoPolicies.mockResolvedValueOnce([]);
+  it("cada posición de CARTERA enlaza al viaje en el tiempo D→hoy del valor", async () => {
     renderPanel(position());
 
-    fireEvent.click(await screen.findByTestId("ops-value-sim-AAPL"));
-    const sim = await screen.findByTestId("value-dia-d-simulator");
-    expect(sim.getAttribute("data-symbol")).toBe("AAPL");
-    expect(
-      screen.getByTestId("value-dia-d-sim-default-date-note").textContent,
-    ).toContain("30 días");
-
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
-    await waitFor(() => expect(createDiaDSimRun).toHaveBeenCalledTimes(1));
-    const body = createDiaDSimRun.mock.calls[0]?.[0];
-    expect(body).toMatchObject({
-      universe: ["AAPL"],
-      valueSymbol: "AAPL",
-      mode: "B",
+    const link = await screen.findByTestId("ops-value-sim-AAPL");
+    expect(link.textContent).toBe("Simular D→hoy");
+    await waitFor(() => {
+      const href = link.getAttribute("href") ?? "";
+      expect(href.startsWith("/auto/simular-valor?")).toBe(true);
+      const params = new URLSearchParams(href.split("?")[1]);
+      expect(params.get("symbol")).toBe("AAPL");
+      expect(params.get("instrumentId")).toBe("inst-1");
+      expect(params.get("from")).toBe("cartera");
+      expect(params.get("diaD")).toBe("2025-06-15");
     });
-    expect(body).not.toHaveProperty("preset");
-    expect(body).not.toHaveProperty("executables");
-    expect(body).not.toHaveProperty("barsBySymbol");
-
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-close"));
-    expect(screen.queryByTestId("ops-value-sim-row-AAPL")).toBeNull();
+    expect(createDiaDSimRun).not.toHaveBeenCalled();
   });
 });

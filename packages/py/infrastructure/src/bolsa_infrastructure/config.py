@@ -239,6 +239,15 @@ class Settings(BaseSettings):
         default="config/market-calendars",
         validation_alias="MARKET_CALENDAR_MANIFESTS_DIR",
     )
+    # A-07 — opt-in EXPLÍCITO solo para compatibilidad local/dev: permite que las
+    # rutas operativas (gate manual, contexto operacional, scan, workers AUTO ya
+    # existentes) usen el calendario legado cuando no hay manifiesto provisionado.
+    # Default ``False`` ⇒ producción sigue fail-closed. Las lecturas de
+    # visualización (listas/catálogo/búsqueda) degradan frescura a ``unknown`` sin
+    # depender de este flag.
+    market_calendar_allow_legacy: bool = Field(
+        default=False, validation_alias="MARKET_CALENDAR_ALLOW_LEGACY"
+    )
     # D2 — batch EOD dictámenes Estudio. ON por defecto desde v2.89 (opt-out con
     # ``ESTUDIO_EOD_OPINION_ENABLED=false``); una vez al día encola el job ``estudio_daily``.
     estudio_eod_opinion_enabled: bool = Field(
@@ -267,7 +276,10 @@ class Settings(BaseSettings):
     auto_ops_dia_d_timeout_seconds: float = Field(
         default=1800.0, validation_alias="AUTO_OPS_DIA_D_TIMEOUT_SECONDS"
     )
-    #: ADR-056 S3 — worker de runs Sim Walk. OFF por defecto (igual que workers AUTO).
+    #: ADR-056 S3 — worker de runs Sim Walk. OFF por defecto.
+    #: Control INDEPENDIENTE de los workers AUTO/PAPER: habilitar este flag solo
+    #: desencola runs de simulación DÍA-D por valor y no autoriza ejecución real
+    #: (``activationAllowed=false`` se mantiene).
     dia_d_sim_run_worker_enabled: bool = Field(
         default=False, validation_alias="DIA_D_SIM_RUN_WORKER_ENABLED"
     )

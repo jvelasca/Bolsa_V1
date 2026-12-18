@@ -855,19 +855,85 @@ def get_execute_gated_portfolio_trade_use_case(session: AsyncSession) -> Any:
         lifecycle_outbox=PostgresLifecycleOutboxStore(session),
         portfolio_auto_policy=PostgresPortfolioAutoPolicyStore(session),
         reservation_store=PostgresReservationStore(session),
+        liquidity_pit=_build_pit_liquidity_source(session),
     )
 
 
-def _runtime_calendar_resolver() -> Any:
-    from bolsa_infrastructure.market_calendar_catalog import runtime_calendar_resolver
+def _build_pit_liquidity_source(session: AsyncSession) -> Any:
+    """A-05 en runtime: ADV20 PIT sobre OHLCV diarias y manifiesto A-07.
 
-    return runtime_calendar_resolver()
+    Mantiene el fail-closed A-05 por defecto; solo con
+    ``MARKET_CALENDAR_ALLOW_LEGACY=true`` (opt-in local/dev) acepta series sin
+    manifiesto para que el gate manual siga siendo operable en local.
+    """
+    from bolsa_application.liquidity_pit import PitLiquidityError, compute_pit_adv20
+    from bolsa_domain.ohlcv_time import parse_bar_timestamp
+    from bolsa_domain.value_objects.timeframe import TimeFrame
+    from bolsa_market.market_calendar import CalendarError
+
+    ohlcv_repo = get_ohlcv_repository(session)
+    instrument_repo = get_instrument_repository(session)
+    resolver = _runtime_calendar_resolver()
+    allow_legacy = _calendar_allow_legacy()
+
+    class _RuntimePitLiquiditySource:
+        async def get_adv20_pit(self, instrument_id: str, *, as_of: str) -> Any:
+            instrument = await instrument_repo.get_by_id(instrument_id)
+            if instrument is None:
+                raise PitLiquidityError("liquidity_pit:instrument_missing")
+            bars = await ohlcv_repo.get_bars(
+                instrument_id,
+                timeframe=TimeFrame.D1,
+                limit=400,
+            )
+            rows = [
+                {
+                    "instrumentId": instrument_id,
+                    "timeframe": "1d",
+                    "timestamp": parse_bar_timestamp(bar.timestamp).isoformat(),
+                    "open": bar.open,
+                    "high": bar.high,
+                    "low": bar.low,
+                    "close": bar.close,
+                    "volume": bar.volume,
+                    "currency": instrument.currency,
+                }
+                for bar in bars
+            ]
+            manifest = None
+            try:
+                manifest = resolver(instrument.exchange)
+            except CalendarError:
+                manifest = None
+            return compute_pit_adv20(
+                rows,
+                instrument_id=instrument_id,
+                as_of=as_of,
+                currency=instrument.currency,
+                calendar_manifest=manifest,
+                allow_legacy_calendar=allow_legacy,
+            )
+
+    return _RuntimePitLiquiditySource()
+
+
+def _runtime_calendar_resolver() -> Any:
+    from bolsa_infrastructure.market_calendar_catalog import (
+        runtime_calendar_resolver_optional,
+    )
+
+    return runtime_calendar_resolver_optional()
+
+
+def _calendar_allow_legacy() -> bool:
+    return bool(get_settings().market_calendar_allow_legacy)
 
 
 def get_instrument_repository(session: AsyncSession) -> SqlAlchemyInstrumentRepository:
     return SqlAlchemyInstrumentRepository(
         session,
         calendar_manifest_resolver=_runtime_calendar_resolver(),
+        allow_legacy_calendar=_calendar_allow_legacy(),
     )
 
 
@@ -954,7 +1020,11 @@ def get_mkl_sync_repository(session: AsyncSession) -> SqlAlchemyMklSyncRepositor
 
 
 def get_list_repository(session: AsyncSession) -> SqlAlchemyListRepository:
-    return SqlAlchemyListRepository(session)
+    return SqlAlchemyListRepository(
+        session,
+        calendar_manifest_resolver=_runtime_calendar_resolver(),
+        allow_legacy_calendar=_calendar_allow_legacy(),
+    )
 
 
 def get_alert_repository(session: AsyncSession) -> SqlAlchemyAlertRepository:
@@ -1195,6 +1265,7 @@ def get_instrument_data_status_use_case(session: AsyncSession) -> GetInstrumentD
         get_instrument_detail_use_case(session),
         settings.xtb_bridge_url,
         calendar_manifest_resolver=_runtime_calendar_resolver(),
+        allow_legacy_calendar=_calendar_allow_legacy(),
     )
 
 
@@ -1332,6 +1403,7 @@ def get_run_scan_use_case(session: AsyncSession) -> RunScan:
         event_bus=get_platform_event_bus(session),
         fundamentals_batch_refresher=RefreshFundamentalsBatch(instruments),
         calendar_manifest_resolver=_runtime_calendar_resolver(),
+        allow_legacy_calendar=_calendar_allow_legacy(),
     )
 
 
@@ -1694,6 +1766,7 @@ async def get_confirm_intent_use_case(session: AsyncSession) -> Any:
         incident_store=get_operational_incident_store(session),
         live_order_store=PostgresLiveOrderStore(session),
         instrument_data_status=get_instrument_data_status_use_case(session),
+        liquidity_pit=_build_pit_liquidity_source(session),
     )
 
 
@@ -1843,14 +1916,17 @@ def get_operational_context_builder(session: AsyncSession) -> Any:
     from bolsa_application.submit_intent_store import PostgresSubmitIntentStore
 
     resolver = _runtime_calendar_resolver()
+    allow_legacy = _calendar_allow_legacy()
     return OperationalContextBuilder(
         OhlcvMarketDataPort(
             get_ohlcv_repository(session),
             calendar_manifest_resolver=resolver,
+            allow_legacy_calendar=allow_legacy,
         ),
         portfolio_recon=get_portfolio_recon_lookup(session),
         execution_truth=SubmitIntentExecutionTruth(PostgresSubmitIntentStore(session)),
         calendar_manifest_resolver=resolver,
+        allow_legacy_calendar=allow_legacy,
     )
 
 
@@ -2082,6 +2158,7 @@ async def get_fill_pending_order_use_case(session: AsyncSession) -> FillPendingO
         lifecycle_outbox=PostgresLifecycleOutboxStore(session),
         portfolio_auto_policy=PostgresPortfolioAutoPolicyStore(session),
         reservation_store=PostgresReservationStore(session),
+        liquidity_pit=_build_pit_liquidity_source(session),
     )
 
 

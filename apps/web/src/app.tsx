@@ -34,6 +34,7 @@ const {
   AutoOperacionPage,
   AutoOperarPage,
   AutoRiesgoPage,
+  AutoSimularValorPage,
   AutoSistemaPage,
   ChartWorkspacePage,
   ConfirmPage,
@@ -152,6 +153,10 @@ const router = createBrowserRouter([
           { path: "cartera", element: route(<AutoCarteraPage />) },
           { path: "riesgo", element: route(<AutoRiesgoPage />) },
           { path: "analisis", element: route(<AutoAnalisisPage />) },
+          {
+            path: "simular-valor",
+            element: route(<AutoSimularValorPage />),
+          },
           { path: "sistema", element: route(<AutoSistemaPage />) },
         ],
       },

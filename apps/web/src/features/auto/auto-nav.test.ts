@@ -19,12 +19,14 @@ import {
   AUTO_OPERAR_PATH,
   AUTO_RIESGO_PATH,
   AUTO_ROOT_PATH,
+  AUTO_SIMULAR_VALOR_PATH,
   AUTO_SISTEMA_PATH,
   autoDiaDHref,
   autoOperacionHref,
   autoSectionFromPathname,
   autoSectionLabel,
   autoTechnicalDetailHref,
+  valueDiaDSimHref,
 } from "@/features/auto/auto-nav";
 import { DAILY_NAV_ORDER, MESA_LABEL } from "@/features/confirm/daily-nav";
 
@@ -38,6 +40,7 @@ describe("auto-nav — contrato de secciones", () => {
       "actividad",
       "riesgo",
       "analisis",
+      "simular",
       "sistema",
     ]);
     expect(AUTO_NAV.items.map((i) => i.label)).toEqual([
@@ -47,6 +50,7 @@ describe("auto-nav — contrato de secciones", () => {
       "Actividad",
       "Riesgo",
       "Análisis",
+      "Simular valor",
       "Sistema",
     ]);
   });
@@ -61,6 +65,7 @@ describe("auto-nav — contrato de secciones", () => {
     expect(AUTO_NAV_SECONDARY.map((i) => i.label)).toEqual([
       "Riesgo",
       "Análisis",
+      "Simular valor",
       "Sistema",
     ]);
     expect(AUTO_NAV_PRIMARY.every((i) => i.tier === "primary")).toBe(true);
@@ -69,8 +74,32 @@ describe("auto-nav — contrato de secciones", () => {
     expect(AUTO_NAV_SECONDARY.map((i) => i.path)).toEqual([
       "/auto/riesgo",
       "/auto/analisis",
+      "/auto/simular-valor",
       "/auto/sistema",
     ]);
+  });
+
+  it("construye el deep-link de la simulación DÍA-D por valor", () => {
+    const href = valueDiaDSimHref({
+      symbol: " aapl ",
+      diaD: "2026-03-12T00:00:00Z",
+      instrumentId: "ins-1",
+      from: "cartera",
+    });
+    expect(href.startsWith(`${AUTO_SIMULAR_VALOR_PATH}?`)).toBe(true);
+    const params = new URLSearchParams(href.split("?")[1]);
+    expect(params.get("symbol")).toBe("AAPL");
+    expect(params.get("diaD")).toBe("2026-03-12");
+    expect(params.get("instrumentId")).toBe("ins-1");
+    expect(params.get("from")).toBe("cartera");
+    const bare = new URLSearchParams(
+      valueDiaDSimHref({ symbol: "SAN" }).split("?")[1],
+    );
+    expect(bare.get("diaD")).toBeNull();
+    expect(bare.get("from")).toBeNull();
+    expect(autoSectionFromPathname(AUTO_SIMULAR_VALOR_PATH)?.id).toBe(
+      "simular",
+    );
   });
 
   it("vive bajo /auto y no colisiona con las puertas L1 (ADR-040)", () => {

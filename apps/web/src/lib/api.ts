@@ -406,6 +406,54 @@ export const api = {
     };
   },
 
+  /**
+   * Aplica UNA señal tipada de realimentación gobernada (auditada en servidor).
+   * La UI sólo la llama tras confirmación explícita del usuario.
+   */
+  applyPortfolioAutoFeedback: async (
+    accountId: string,
+    body: {
+      kind: "dia_d_confirmed" | "dia_d_refuted" | "relab_enqueued";
+      instrumentId: string;
+      strategyDefinitionId?: string | null;
+      strategyVersion?: string | null;
+      evidenceCount?: number;
+      detail?: string | null;
+    },
+  ) => {
+    const response = await fetch(
+      `${API_URL}/api/portfolio-auto-feedback/apply`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Account-Id": accountId,
+        },
+        credentials: "include",
+        body: JSON.stringify(body),
+      },
+    );
+    if (!response.ok) {
+      let detail: unknown;
+      try {
+        detail = await response.json();
+      } catch {
+        detail = undefined;
+      }
+      throw new ApiError(
+        formatApiErrorDetail(detail) ?? response.statusText,
+        response.status,
+      );
+    }
+    return (await response.json()) as {
+      actions: Array<Record<string, unknown>>;
+      buyFrozen: string[];
+      pendingRelab: string[];
+      weights: Record<string, number>;
+      manualHold: boolean;
+    };
+  },
+
   /** OE-1 — scorecard SEMI + AUTO (read-only; measure ≠ Accept). */
   getOpsSelfEval: (accountId?: string, lookbackDays = 120) =>
     call<{

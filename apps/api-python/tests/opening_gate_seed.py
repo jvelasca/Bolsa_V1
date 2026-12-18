@@ -26,9 +26,14 @@ from bolsa_infrastructure.ids import new_id
 
 _FLAT_BAR_COUNT = 120
 _FLAT_BAR_PRICE = 10.0
+_FLAT_BAR_VOLUME = 1_000_000
 
 
-def _flat_daily_bars(*, end: date | None = None) -> list[OhlcvBar]:
+def _flat_daily_bars(
+    *,
+    end: date | None = None,
+    volume: int = _FLAT_BAR_VOLUME,
+) -> list[OhlcvBar]:
     """Serie plana sin saltos >50% — pasa sanity_opening_veto_reason (DS-05)."""
     last = end or datetime.now(UTC).date()
     start = last - timedelta(days=_FLAT_BAR_COUNT - 1)
@@ -42,7 +47,7 @@ def _flat_daily_bars(*, end: date | None = None) -> list[OhlcvBar]:
                 high=_FLAT_BAR_PRICE,
                 low=_FLAT_BAR_PRICE,
                 close=_FLAT_BAR_PRICE,
-                volume=1000,
+                volume=volume,
             )
         )
         day += timedelta(days=1)
@@ -54,6 +59,8 @@ async def seed_http_opening_allow(
     client: AsyncClient,
     account_id: str,
     instrument_id: str,
+    *,
+    volume: int = _FLAT_BAR_VOLUME,
 ) -> None:
     now = datetime.now(UTC).isoformat().replace("+00:00", "Z")
     tenure_id = f"mt-i1-{uuid4().hex[:16]}"
@@ -85,7 +92,7 @@ async def seed_http_opening_allow(
         await session.execute(
             delete(OhlcvBarRow).where(OhlcvBarRow.instrument_id == instrument_id)
         )
-        for bar in _flat_daily_bars():
+        for bar in _flat_daily_bars(volume=volume):
             session.add(
                 OhlcvBarRow(
                     id=new_id(),

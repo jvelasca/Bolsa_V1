@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 
+from bolsa_application.confirm_recommendation import ConfirmRecommendationIntent
 from bolsa_application.liquidity_pit import (
     LIQUIDITY_PIT_BASIS,
     OhlcvPitLiquiditySource,
@@ -205,6 +206,20 @@ def test_calendar_required() -> None:
             currency="EUR",
             calendar_manifest=None,
         )
+
+
+def test_calendar_legacy_opt_in_accepts_bars_without_manifest() -> None:
+    quote = compute_pit_adv20(
+        _session_bars(20),
+        instrument_id="inst-pit",
+        as_of=CUTOFF,
+        currency="EUR",
+        calendar_manifest=None,
+        allow_legacy_calendar=True,
+    )
+    assert quote.sessions == 20
+    assert quote.adv_usd == pytest.approx(PRICE * VOLUME)
+    assert quote.calendar_version is None
 
 
 def test_currency_unknown_or_mixed_fails_closed() -> None:
@@ -408,3 +423,42 @@ async def test_protective_sell_does_not_require_pit_liquidity() -> None:
     )
     # Puede vetar por otros gates de la cartera, pero nunca por liquidity_pit.
     assert not any("liquidity_pit" in reason for reason in decision.reasons)
+
+
+@pytest.mark.asyncio
+async def test_confirm_passes_explicit_pit_port_to_opening_gate() -> None:
+    """Regresión: el Confirm SEMI debe usar el puerto PIT inyectado, no el catálogo."""
+    class _Trade:
+        async def execute(self, **kwargs: Any) -> Any:
+            return SimpleNamespace(transaction_id="tx-confirm-pit")
+
+    port = _PitPort(_quote(currency="USD"))
+    uc = ConfirmRecommendationIntent(
+        execute_trade=_Trade(),
+        portfolio_summary=_Summary(),
+        instruments=_CatalogHighAdvNoPit(),
+        liquidity_pit=port,
+    )
+    result = await uc.execute(
+        recommendation_raw={
+            "decisionId": "dec-confirm-pit",
+            "instrumentId": "inst-1",
+            "action": "recommend_long",
+            "suggestedQuantity": 10.0,
+            "suggestedPrice": 10.0,
+            "tradePlan": {
+                "decisionId": "dec-confirm-pit",
+                "instrumentId": "inst-1",
+                "direction": "long",
+                "status": "TRIGGERED",
+                "quantity": 10.0,
+                "entry": 10.0,
+                "structuralStop": 9.8,
+                "riskAmount": 2.0,
+            },
+        },
+        account_id="acc-1",
+        execute=True,
+    )
+    assert result["trade"]["status"] == "executed", result
+    assert port.calls and port.calls[0][0] == "inst-1"

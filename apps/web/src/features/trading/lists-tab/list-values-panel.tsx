@@ -32,6 +32,7 @@ import {
 } from "@bolsa/shared";
 
 import { api, ApiError } from "@/lib/api";
+import { valueDiaDSimHref } from "@/features/auto/auto-nav";
 import { fetchInstrumentQuotesChunked } from "@/lib/chunked-quotes";
 
 import { requestChartReflow } from "@/features/charts/chart-utils";
@@ -884,9 +885,18 @@ export function ListValuesPanel() {
     (activeVirtual === VIRTUAL_LIST_PORTFOLIO && portfolioQuery.isLoading) ||
     (!activeVirtual && quotesQuery.isLoading);
 
-  const isError =
-    (activeVirtual === VIRTUAL_LIST_PORTFOLIO && portfolioQuery.isError) ||
-    (!activeVirtual && quotesQuery.isError);
+  const activeError = listsQuery.isError
+    ? listsQuery.error
+    : activeVirtual === VIRTUAL_LIST_PORTFOLIO && portfolioQuery.isError
+      ? portfolioQuery.error
+      : !activeVirtual && quotesQuery.isError
+        ? quotesQuery.error
+        : null;
+  const isError = activeError !== null;
+  const errorDetail =
+    activeError instanceof Error && activeError.message.trim()
+      ? activeError.message.trim()
+      : null;
 
   const estudioInstrumentIdsKey = viewingEstudio
     ? listInstruments
@@ -997,7 +1007,10 @@ export function ListValuesPanel() {
             instrumentIds={selectableItems.map((item) => item.id)}
           >
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              {viewingEstudio && !isLoading && listInstruments.length > 0 ? (
+              {viewingEstudio &&
+              !isLoading &&
+              !isError &&
+              listInstruments.length > 0 ? (
                 <EstudioListSupervisionBanner progress={estudioProgress} />
               ) : null}
               <div
@@ -1007,10 +1020,18 @@ export function ListValuesPanel() {
                 {isLoading && (
                   <p className="p-2 text-xs text-muted-foreground">Cargando…</p>
                 )}
-                {isError && (
-                  <p className="p-2 text-xs text-destructive">
-                    Error al cargar lista
-                  </p>
+                {isError && !isLoading && (
+                  <div
+                    className="space-y-0.5 p-2 text-xs text-destructive"
+                    role="alert"
+                  >
+                    <p>Error al cargar lista</p>
+                    {errorDetail ? (
+                      <p className="text-[11px] text-destructive/80">
+                        {errorDetail}
+                      </p>
+                    ) : null}
+                  </div>
                 )}
 
                 {activeVirtual !== VIRTUAL_LIST_PENDING_ORDERS &&
@@ -1041,6 +1062,7 @@ export function ListValuesPanel() {
 
                 {activeVirtual === VIRTUAL_LIST_PORTFOLIO &&
                   !isLoading &&
+                  !isError &&
                   positions.length === 0 && (
                     <p className="p-4 text-center text-xs text-muted-foreground">
                       Sin posiciones en cartera — ejecuta una compra desde el
@@ -1050,6 +1072,7 @@ export function ListValuesPanel() {
 
                 {activeVirtual === VIRTUAL_LIST_PENDING_ORDERS &&
                   !isLoading &&
+                  !isError &&
                   pendingBuyOrders.length === 0 && (
                     <p className="p-4 text-center text-xs text-muted-foreground">
                       Sin compras pendientes — crea una orden limitada desde el
@@ -1059,6 +1082,7 @@ export function ListValuesPanel() {
 
                 {viewingVisualizados &&
                   !isLoading &&
+                  !isError &&
                   visualizationListItems.length === 0 && (
                     <p className="p-4 text-center text-xs text-muted-foreground">
                       Aquí solo aparecen los valores con pestaña de gráfico
@@ -1070,6 +1094,7 @@ export function ListValuesPanel() {
 
                 {viewingEstudio &&
                   !isLoading &&
+                  !isError &&
                   listInstruments.length === 0 && (
                     <p className="p-4 text-center text-xs text-muted-foreground">
                       Selecciona valores en Visualizados, IBEX u otra lista y
@@ -1142,6 +1167,23 @@ export function ListValuesPanel() {
           onReorderByIo={() => void reorderSelectedChartsByIo()}
           onOpenCharts={openSelectedCharts}
           onUpdateSelected={(opts) => void updateSelectedInstruments(opts)}
+          onSimulateSingle={() => {
+            const [onlyId] = [...selectedInstrumentIds];
+            const item = selectableItems.find((it) => it.id === onlyId);
+            if (!item) return;
+            navigate(
+              valueDiaDSimHref({
+                symbol: item.symbol,
+                instrumentId: item.id,
+                from:
+                  activeVirtual === VIRTUAL_LIST_PORTFOLIO
+                    ? "cartera"
+                    : viewingEstudio
+                      ? "estudio"
+                      : "lista",
+              }),
+            );
+          }}
           onClear={() => {
             setSelectedInstrumentIds(new Set());
             selectionAnchorIndexRef.current = null;
@@ -1192,6 +1234,7 @@ function SortedApiList({
           key={item.id}
           item={item}
           processSubtitle={processSubtitle}
+          simFrom={processSubtitle ? "estudio" : "lista"}
           isChartActive={activeInstrumentId === item.id}
           isListSource={isListSource(item.id)}
           onOpenChart={() => onOpenChart(item.id, item.symbol)}
@@ -1326,6 +1369,7 @@ function PortfolioKeyboardList({
             key={pos.id}
             item={item}
             subtitle={subtitle}
+            simFrom="cartera"
             isChartActive={activeInstrumentId === item.id}
             isListSource={isListSource(item.id)}
             onOpenChart={() => onOpenChart(item.id, item.symbol)}

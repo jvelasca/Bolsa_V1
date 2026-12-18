@@ -149,6 +149,7 @@ def compute_pit_adv20(
     min_sessions: int = LIQUIDITY_PIT_MIN_SESSIONS,
     source: str = "ohlcv_pit",
     source_version: str = LIQUIDITY_PIT_SOURCE_VERSION,
+    allow_legacy_calendar: bool = False,
 ) -> PitLiquidityQuote:
     """ADV20 PIT estricto: valida OHLCV, excluye el día del corte y exige 20 sesiones.
 
@@ -172,8 +173,9 @@ def compute_pit_adv20(
     except ValueError as exc:
         raise PitLiquidityError("liquidity_pit:as_of_invalid") from exc
     if calendar_manifest is None:
-        raise PitLiquidityError("liquidity_pit:calendar_unavailable")
-    if not callable(getattr(calendar_manifest, "trading_days", None)):
+        if not allow_legacy_calendar:
+            raise PitLiquidityError("liquidity_pit:calendar_unavailable")
+    elif not callable(getattr(calendar_manifest, "trading_days", None)):
         raise PitLiquidityError("liquidity_pit:calendar_invalid")
 
     report = validate_ohlcv_bars(
@@ -246,6 +248,7 @@ class OhlcvPitLiquiditySource:
         min_sessions: int = LIQUIDITY_PIT_MIN_SESSIONS,
         source: str = "ohlcv_pit",
         source_version: str = LIQUIDITY_PIT_SOURCE_VERSION,
+        allow_legacy_calendar: bool = False,
     ) -> None:
         self._bars_loader = bars_loader
         self._calendar_manifest = calendar_manifest
@@ -254,6 +257,7 @@ class OhlcvPitLiquiditySource:
         self._min_sessions = min_sessions
         self._source = source
         self._source_version = source_version
+        self._allow_legacy_calendar = bool(allow_legacy_calendar)
 
     async def get_adv20_pit(self, instrument_id: str, *, as_of: str) -> PitLiquidityQuote:
         loaded = self._bars_loader(instrument_id)
@@ -282,6 +286,7 @@ class OhlcvPitLiquiditySource:
             min_sessions=self._min_sessions,
             source=self._source,
             source_version=self._source_version,
+            allow_legacy_calendar=self._allow_legacy_calendar,
         )
 
 

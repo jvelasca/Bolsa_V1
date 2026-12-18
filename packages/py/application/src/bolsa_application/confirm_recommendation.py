@@ -196,6 +196,7 @@ class ConfirmRecommendationIntent:
         lifecycle_recon: Any | None = None,
         incident_store: Any | None = None,
         instrument_data_status: Any | None = None,
+        liquidity_pit: Any | None = None,
         journal_writer: Any | None = None,
         position_from_fill: Any | None = None,
         position_from_exit: Any | None = None,
@@ -247,6 +248,7 @@ class ConfirmRecommendationIntent:
             incident_store=incident_store,
             instrument_data_status=instrument_data_status,
             resolve_broker_venue=self._resolve_broker_venue_for_account,
+            liquidity_pit=liquidity_pit,
         )
         self._risk = RiskGateCoordinator()
         self._exit = ExitGateCoordinator(

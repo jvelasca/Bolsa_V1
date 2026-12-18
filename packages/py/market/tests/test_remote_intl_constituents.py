@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import httpx
 import pytest
 
@@ -41,9 +43,9 @@ def test_symbol_parts_strips_slash_and_whitespace(
 
 
 @pytest.fixture(autouse=True)
-
-def _clear() -> None:
-
+def _clear() -> Iterator[None]:
+    clear_remote_intl_constituents_cache()
+    yield
     clear_remote_intl_constituents_cache()
 
 

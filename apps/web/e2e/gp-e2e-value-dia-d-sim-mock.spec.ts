@@ -136,8 +136,35 @@ function completedRun(symbol: string, payload: Record<string, unknown>) {
         excessVsBuyHoldPct: 7.0,
         returnBasis: "net_reference_costs",
         curveBasis: "mark_to_market",
-        closedRoundTrips: [{ symbol }],
+        closedRoundTrips: [{ symbol }, { symbol }],
       },
+      valueVerdict: {
+        verdict: "CONFIRMED",
+        signal: "dia_d_confirmed",
+        reason: "beats_buy_and_hold",
+        netReturnPct: 12.5,
+        excessVsBuyHoldPct: 7.0,
+        closedRoundTrips: 2,
+        minClosedRoundTrips: 2,
+        strategyDefinitionId: "def-e2e",
+        strategyVersion: "1",
+        proposedActions: [
+          {
+            kind: "dia_d_confirmed",
+            label: "Confirmar estrategia del valor",
+            detail: "Registra que la estrategia batió a comprar y mantener.",
+          },
+        ],
+        source: "server",
+      },
+      feedbackActions: [
+        {
+          kind: "reweight_up",
+          applied: true,
+          reason: "in_sim",
+          weightMultiplier: 1.1,
+        },
+      ],
       notes: ["DINERO VIRTUAL · no escribe política activa."],
     },
     error: null,
@@ -158,8 +185,9 @@ async function installValueSimRoutes(
   await installAutoDailyFlowMocks(page);
   const state: {
     lastPost: Record<string, unknown> | null;
+    lastFeedback: Record<string, unknown> | null;
     run: ReturnType<typeof completedRun> | null;
-  } = { lastPost: null, run: null };
+  } = { lastPost: null, lastFeedback: null, run: null };
 
   await page.route("**/api/portfolio-auto-policy/saved", async (route) => {
     await route.fulfill({
@@ -231,7 +259,51 @@ async function installValueSimRoutes(
         }),
       });
     });
+    await page.route("**/api/portfolio/transactions**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: [
+            {
+              id: "tx-open-aapl",
+              type: "buy",
+              instrumentId: "inst-aapl-e2e",
+              symbol: "AAPL",
+              quantity: 10,
+              price: 100,
+              total: 1000,
+              executedAt: "2025-06-15T14:30:00.000Z",
+            },
+          ],
+        }),
+      });
+    });
   }
+
+  await page.route("**/api/portfolio-auto-feedback/apply", async (route) => {
+    const body = JSON.parse(route.request().postData() ?? "{}") as Record<
+      string,
+      unknown
+    >;
+    state.lastFeedback = body;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        actions: [{ kind: body.kind, applied: true }],
+      }),
+    });
+  });
+
+  await page.route("**/api/research/dia-d-session-evidence", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+
   return state;
 }
 
@@ -301,7 +373,7 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     ).toContainText("research_trials_top_k");
   });
 
-  test("CARTERA: la acción por posición abre el mismo simulador", async ({
+  test("CARTERA: la acción por posición abre el viaje con DÍA-D = apertura", async ({
     page,
   }) => {
     test.skip(!e2eEnabled(), E2E_SKIP_REASON);
@@ -312,17 +384,36 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
 
     const action = page.getByTestId("ops-value-sim-AAPL");
     await expect(action).toBeVisible();
+    await expect
+      .poll(async () => action.getAttribute("href"))
+      .toContain("diaD=2025-06-15");
     await action.click();
+
+    await expect(page).toHaveURL(/\/auto\/simular-valor\?/);
+    const pageRoot = page.getByTestId("auto-simular-valor-page");
+    await expect(pageRoot).toBeVisible();
 
     const sim = page.getByTestId("value-dia-d-simulator");
     await expect(sim).toBeVisible();
     await expect(sim).toHaveAttribute("data-symbol", "AAPL");
-    await expect(
-      sim.getByTestId("value-dia-d-sim-default-date-note"),
-    ).toContainText("30 días");
+    await expect(sim.getByTestId("value-dia-d-sim-date")).toHaveValue(
+      "2025-06-15",
+    );
+    await expect(sim.getByTestId("value-dia-d-sim-dia-d-origin")).toContainText(
+      "apertura",
+    );
+
     await sim.getByTestId("value-dia-d-sim-launch").click();
     await expect.poll(() => state.lastPost?.valueSymbol ?? null).toBe("AAPL");
     expect(state.lastPost?.universe).toEqual(["AAPL"]);
+    expect(state.lastPost?.t0).toBe("2025-06-15");
+
+    const banner = page.getByTestId("value-dia-d-banner");
+    await expect(banner).toBeVisible();
+    await expect(banner.getByTestId("value-dia-d-banner-today")).toBeVisible();
+    await expect(
+      banner.getByTestId("value-dia-d-banner-simulated"),
+    ).toBeVisible();
 
     await expect(sim.getByTestId("value-dia-d-sim-player")).toBeVisible();
     await sim.getByTestId("value-dia-d-sim-next").click();
@@ -331,7 +422,19 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     );
     await sim.getByTestId("value-dia-d-sim-next").click();
     await expect(sim.getByTestId("value-dia-d-sim-summary")).toContainText(
-      "+12.50%",
+      "+12,50 %",
     );
+
+    const feedback = page.getByTestId("value-dia-d-feedback");
+    await expect(feedback).toBeVisible();
+    await expect(feedback).toHaveAttribute("data-verdict", "CONFIRMED");
+    await feedback
+      .getByTestId("value-dia-d-feedback-apply-dia_d_confirmed")
+      .click();
+    await page.getByTestId("confirm-action-accept").click();
+    await expect
+      .poll(() => state.lastFeedback?.kind ?? null)
+      .toBe("dia_d_confirmed");
+    expect(state.lastFeedback?.instrumentId).toBe("inst-aapl-e2e");
   });
 });

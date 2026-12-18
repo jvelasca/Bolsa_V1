@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
  *
  * Si lo bajas, ajusta ``BASELINE`` en el mismo PR para que el suelo no se pierda.
  */
-const BASELINE = 131;
+const BASELINE = 130;
 const FEATURES_ROOT = resolve(process.cwd(), "src/features");
 const TO_FIXED_TWO = /\.toFixed\(\s*2\s*\)/g;
 const CODE_FILE = /\.(ts|tsx)$/;

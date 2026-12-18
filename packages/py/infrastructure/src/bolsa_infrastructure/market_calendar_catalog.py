@@ -38,7 +38,36 @@ def resolve_runtime_calendar_manifest(venue: str) -> MarketCalendarManifest:
 
 
 def runtime_calendar_resolver() -> Callable[[str], MarketCalendarManifest]:
+    """Resolver estricto (fail-closed): lanza ``CalendarError`` sin manifiesto."""
     return resolve_runtime_calendar_manifest
+
+
+def runtime_calendar_allow_legacy() -> bool:
+    """Opt-in explícito local/dev (``MARKET_CALENDAR_ALLOW_LEGACY``; default OFF)."""
+    return bool(get_settings().market_calendar_allow_legacy)
+
+
+def runtime_calendar_resolver_optional() -> Callable[[str], MarketCalendarManifest | None]:
+    """Resolver de runtime para APIs/workers con degradación controlada.
+
+    * Con ``MARKET_CALENDAR_ALLOW_LEGACY=false`` (default) devuelve el resolver
+      estricto: sin manifiesto falla cerrado con ``CalendarError``.
+    * Con ``MARKET_CALENDAR_ALLOW_LEGACY=true`` devuelve un resolver que resuelve
+      el manifiesto si está disponible y devuelve ``None`` si falta catálogo,
+      venue o cobertura; los llamadores deben propagar ``allow_legacy=True`` para
+      que ``expected_last_daily_bar``/``resolve_session_state`` usen el calendario
+      legado. Es un opt-in local/dev, nunca un default de producción.
+    """
+    if not runtime_calendar_allow_legacy():
+        return resolve_runtime_calendar_manifest
+
+    def _resolve_optional(venue: str) -> MarketCalendarManifest | None:
+        try:
+            return resolve_runtime_calendar_manifest(venue)
+        except CalendarError:
+            return None
+
+    return _resolve_optional
 
 
 def resolve_runtime_calendar_manifest_default() -> MarketCalendarManifest:

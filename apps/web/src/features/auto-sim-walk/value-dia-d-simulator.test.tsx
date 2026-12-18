@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ValueDiaDSimulator } from "@/features/auto-sim-walk/value-dia-d-simulator";
@@ -221,11 +222,13 @@ function renderSim(
   const defaultDiaD = "defaultDiaD" in props ? props.defaultDiaD : "2024-01-02";
   const ui = (
     <QueryClientProvider client={client}>
-      <ValueDiaDSimulator
-        symbol={props.symbol ?? "AAA"}
-        defaultDiaD={defaultDiaD}
-        onClose={props.onClose}
-      />
+      <MemoryRouter>
+        <ValueDiaDSimulator
+          symbol={props.symbol ?? "AAA"}
+          defaultDiaD={defaultDiaD}
+          onClose={props.onClose}
+        />
+      </MemoryRouter>
     </QueryClientProvider>
   );
   const view = render(ui);
@@ -241,11 +244,13 @@ function renderSim(
         "defaultDiaD" in nextProps ? nextProps.defaultDiaD : "2024-01-02";
       view.rerender(
         <QueryClientProvider client={client}>
-          <ValueDiaDSimulator
-            symbol={nextProps.symbol ?? "AAA"}
-            defaultDiaD={nextDefaultDiaD}
-            onClose={nextProps.onClose}
-          />
+          <MemoryRouter>
+            <ValueDiaDSimulator
+              symbol={nextProps.symbol ?? "AAA"}
+              defaultDiaD={nextDefaultDiaD}
+              onClose={nextProps.onClose}
+            />
+          </MemoryRouter>
         </QueryClientProvider>,
       );
     },

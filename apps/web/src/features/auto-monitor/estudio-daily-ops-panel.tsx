@@ -494,6 +494,8 @@ function ValueDiaDSection({
           <ValueDiaDSimulator
             symbol={symbol}
             defaultDiaD={day ?? value.asOfBarDate ?? null}
+            instrumentId={value.instrumentId}
+            origin="estudio"
           />
         ) : (
           <p

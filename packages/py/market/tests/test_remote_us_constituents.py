@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import httpx
 import pytest
 
@@ -17,9 +19,9 @@ from bolsa_market.indices.wikipedia_constituents import (
 
 
 @pytest.fixture(autouse=True)
-
-def _clear_cache() -> None:
-
+def _clear_cache() -> Iterator[None]:
+    clear_remote_constituents_cache()
+    yield
     clear_remote_constituents_cache()
 
 

@@ -18,7 +18,7 @@ from bolsa_infrastructure.database.models import DataSyncLogRow, InstrumentRow, 
 from bolsa_infrastructure.instrument_search import normalize_isin
 from bolsa_market.instrument_fundamentals import parse_fundamentals_from_profile_snapshot
 from bolsa_market.list_freshness import resolve_list_freshness
-from bolsa_market.market_calendar import MarketCalendarManifest
+from bolsa_market.market_calendar import CalendarError, MarketCalendarManifest
 
 
 def _finite_float(value: Any) -> float | None:
@@ -147,25 +147,37 @@ class SqlAlchemyInstrumentRepository:
         price_changes = await self._batch_price_changes(ids)
 
         items: list[InstrumentWithMeta] = []
+        manifests_by_exchange: dict[str, MarketCalendarManifest | None] = {}
         for instrument in instruments:
             bar_count = bar_counts.get(instrument.id, 0)
             last_sync = last_syncs.get(instrument.id)
             last_close, change_pct = price_changes.get(instrument.id, (None, None))
             last_bar_date = last_bar_dates.get(instrument.id)
-            manifest = (
-                self._calendar_manifest_resolver(instrument.exchange)
-                if self._calendar_manifest_resolver is not None
-                else None
-            )
-            freshness, expected = resolve_list_freshness(
-                bar_count=bar_count,
-                last_bar_date=last_bar_date,
-                last_sync_status=last_sync.status if last_sync else None,
-                exchange=instrument.exchange,
-                country=instrument.country,
-                manifest=manifest,
-                allow_legacy=self._allow_legacy_calendar,
-            )
+            exchange_key = instrument.exchange
+            if exchange_key not in manifests_by_exchange:
+                try:
+                    manifests_by_exchange[exchange_key] = (
+                        self._calendar_manifest_resolver(exchange_key)
+                        if self._calendar_manifest_resolver is not None
+                        else None
+                    )
+                except CalendarError:
+                    # Lectura de visualización: sin calendario no se rompe la lista;
+                    # se degrada la frescura a unknown (o a legacy si hay opt-in).
+                    manifests_by_exchange[exchange_key] = None
+            manifest = manifests_by_exchange[exchange_key]
+            try:
+                freshness, expected = resolve_list_freshness(
+                    bar_count=bar_count,
+                    last_bar_date=last_bar_date,
+                    last_sync_status=last_sync.status if last_sync else None,
+                    exchange=instrument.exchange,
+                    country=instrument.country,
+                    manifest=manifest,
+                    allow_legacy=self._allow_legacy_calendar,
+                )
+            except CalendarError:
+                freshness, expected = "unknown", None
             items.append(
                 InstrumentWithMeta(
                     id=instrument.id,
@@ -222,6 +234,47 @@ class SqlAlchemyInstrumentRepository:
             isin=row.isin,
             is_active=row.is_active,
         )
+
+    async def get_ids_by_symbols_or_yahoo(self, tokens: list[str]) -> dict[str, str]:
+        """Mapa token (símbolo o yahoo_symbol, case-insensitive) → instrument_id.
+
+        Solo activos. Las claves devueltas están normalizadas a MAYÚSCULAS; si un
+        ticker coincide con varias filas (p. ej. ``SAN``), el orden es determinista
+        por ``id`` y el llamador debe seguir validando pertenencia a ESTUDIO.
+        """
+        normalized: list[str] = []
+        seen: set[str] = set()
+        for raw in tokens:
+            token = str(raw or "").strip().upper()
+            if not token or token in seen:
+                continue
+            seen.add(token)
+            normalized.append(token)
+        if not normalized:
+            return {}
+        stmt = (
+            select(
+                InstrumentRow.symbol,
+                InstrumentRow.yahoo_symbol,
+                InstrumentRow.id,
+            )
+            .where(
+                InstrumentRow.is_active.is_(True),
+                or_(
+                    func.upper(InstrumentRow.symbol).in_(normalized),
+                    func.upper(InstrumentRow.yahoo_symbol).in_(normalized),
+                ),
+            )
+            .order_by(InstrumentRow.id.asc())
+        )
+        result = await self._session.execute(stmt)
+        mapping: dict[str, str] = {}
+        for symbol, yahoo_symbol, instrument_id in result.all():
+            for candidate in (symbol, yahoo_symbol):
+                key = str(candidate or "").strip().upper()
+                if key:
+                    mapping.setdefault(key, str(instrument_id))
+        return mapping
 
     async def get_ids_by_yahoo_symbols(self, yahoo_symbols: list[str]) -> dict[str, str]:
         """Mapa yahoo_symbol (tal cual) → instrument_id para activos encontrados."""

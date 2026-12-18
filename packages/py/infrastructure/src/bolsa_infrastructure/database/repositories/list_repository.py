@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, cast
@@ -82,9 +83,24 @@ class SqlAlchemyListRepository:
 
     ESTUDIO_PERSONAL_LEGACY_NAME = "Estudio personal"
 
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        *,
+        calendar_manifest_resolver: Callable[[str], Any] | None = None,
+        allow_legacy_calendar: bool = False,
+    ) -> None:
 
         self._session = session
+        self._calendar_manifest_resolver = calendar_manifest_resolver
+        self._allow_legacy_calendar = allow_legacy_calendar
+
+    def _instrument_repo(self) -> SqlAlchemyInstrumentRepository:
+        return SqlAlchemyInstrumentRepository(
+            self._session,
+            calendar_manifest_resolver=self._calendar_manifest_resolver,
+            allow_legacy_calendar=self._allow_legacy_calendar,
+        )
 
     def _summary(self, row: InstrumentListRow, item_count: int) -> InstrumentListSummary:
 
@@ -479,7 +495,7 @@ class SqlAlchemyListRepository:
 
         yahoo_symbols = [yahoo for _, yahoo, _ in IBEX35_CURATED]
 
-        instrument_repo = SqlAlchemyInstrumentRepository(self._session)
+        instrument_repo = self._instrument_repo()
 
         by_yahoo = await instrument_repo.get_ids_by_yahoo_symbols(yahoo_symbols)
 
@@ -589,7 +605,7 @@ class SqlAlchemyListRepository:
 
             return []
 
-        instrument_repo = SqlAlchemyInstrumentRepository(self._session)
+        instrument_repo = self._instrument_repo()
 
         return await instrument_repo.get_quotes_by_ids(detail.instrument_ids)
 

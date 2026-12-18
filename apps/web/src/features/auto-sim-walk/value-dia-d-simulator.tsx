@@ -9,9 +9,26 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { useActiveAccount } from "@/features/accounts/use-active-account";
+import {
+  valueDiaDSimHref,
+  type ValueDiaDSimOrigin,
+} from "@/features/auto/auto-nav";
+import {
+  parseSimFeedbackActions,
+  parseValueVerdict,
+  VALUE_VERDICT_COPY,
+  type ValueVerdictView,
+} from "@/features/auto-sim-walk/value-dia-d-feedback-model";
+import { ValueDiaDFeedbackPanel } from "@/features/auto-sim-walk/value-dia-d-feedback-panel";
+import { ValueDiaDReplayMovie } from "@/features/auto-sim-walk/value-dia-d-replay-movie";
+import {
+  useValueDiaDSessionStore,
+  type ValueDiaDSessionPhase,
+} from "@/stores/value-dia-d-session-store";
 import {
   honestyCopyForMode,
   SIM_WALK_HONESTY_LABEL,
@@ -204,14 +221,63 @@ export type ValueDiaDSimulatorProps = {
   defaultDiaD?: string | null;
   onClose?: () => void;
   compact?: boolean;
+  /**
+   * `page`: experiencia completa (banner sincronizado, película de velas como en
+   * Backtesting y realimentación). `card`: tarjeta embebida con enlace a la página.
+   */
+  variant?: "card" | "page";
+  /** Instrumento resuelto (velas de la película y realimentación). */
+  instrumentId?: string | null;
+  /** Explica de dónde sale el DÍA-D por defecto (p. ej. apertura de la posición). */
+  defaultDiaDNote?: string | null;
+  /** Origen del enlace a la página completa (tarjeta embebida). */
+  origin?: ValueDiaDSimOrigin | null;
 };
+
+function phaseForStatus(status: string | null): ValueDiaDSessionPhase {
+  switch (status) {
+    case "queued":
+      return "queued";
+    case "running":
+      return "running";
+    case "completed":
+      return "completed";
+    case "failed":
+      return "failed";
+    case "cancelled":
+      return "cancelled";
+    default:
+      return "setup";
+  }
+}
+
+function effectiveModeForEvidence(
+  honestyLabel: string | null,
+  fallback: SimWalkMode,
+): SimWalkMode {
+  if (honestyLabel === SIM_WALK_HONESTY_LABEL_B) return SIM_WALK_MODE_B;
+  if (honestyLabel === SIM_WALK_HONESTY_LABEL) return SIM_WALK_MODE_A;
+  return fallback;
+}
+
+function progressPct(used: number | null, total: number | null): number | null {
+  if (used == null || total == null || total <= 0) return null;
+  return Math.max(0, Math.min(100, Math.round((used / total) * 100)));
+}
 
 export function ValueDiaDSimulator({
   symbol,
   defaultDiaD,
   onClose,
   compact = false,
+  variant = "card",
+  instrumentId = null,
+  defaultDiaDNote = null,
+  origin = null,
 }: ValueDiaDSimulatorProps) {
+  const isPage = variant === "page";
+  const openSession = useValueDiaDSessionStore((s) => s.open);
+  const updateSession = useValueDiaDSessionStore((s) => s.update);
   const { effectiveAccountId } = useActiveAccount();
   const accountId = effectiveAccountId;
   const qc = useQueryClient();
@@ -326,6 +392,129 @@ export function ValueDiaDSimulator({
     readRunPayloadDate(run, "t1") ?? frozenLaunch?.today ?? today;
   const evidenceSymbol = frozenLaunch?.symbol ?? normalizedSymbol;
   const evidenceRunId = frozenLaunch?.runId ?? run?.id ?? null;
+
+  const policyLabel = useMemo(() => {
+    if (!savedPolicyId) return "Política activa congelada";
+    const saved = (savedQ.data ?? []).find((row) => row.id === savedPolicyId);
+    return `Política guardada «${saved?.name || savedPolicyId}»`;
+  }, [savedPolicyId, savedQ.data]);
+
+  const sessionPhase = phaseForStatus(status);
+  const sessionDiaD = runDiaD ?? diaD;
+  useEffect(() => {
+    if (!isPage) return;
+    const current = useValueDiaDSessionStore.getState().session;
+    if (!current || current.symbol !== normalizedSymbol) {
+      openSession({
+        symbol: normalizedSymbol,
+        diaD: sessionDiaD,
+        today: runToday,
+        mode,
+        policyLabel,
+        phase: sessionPhase,
+        runId: run?.id ?? null,
+      });
+      return;
+    }
+    const patch: Parameters<typeof updateSession>[0] = {
+      diaD: sessionDiaD,
+      today: runToday,
+      mode,
+      policyLabel,
+      phase: sessionPhase,
+      runId: run?.id ?? null,
+    };
+    if (sessionPhase !== "completed") {
+      patch.cursorDay = progress.day ?? null;
+      patch.cursorIndex =
+        progress.usedTradingDays != null
+          ? Math.max(0, progress.usedTradingDays - 1)
+          : null;
+      patch.totalDays = progress.requestedTradingDays ?? null;
+    }
+    updateSession(patch);
+  }, [
+    isPage,
+    normalizedSymbol,
+    sessionDiaD,
+    runToday,
+    mode,
+    policyLabel,
+    sessionPhase,
+    run?.id,
+    progress.day,
+    progress.usedTradingDays,
+    progress.requestedTradingDays,
+    openSession,
+    updateSession,
+  ]);
+
+  const verdict: ValueVerdictView = useMemo(
+    () => parseValueVerdict(run?.result, result),
+    [run?.result, result],
+  );
+  const simFeedbackActions = useMemo(
+    () => parseSimFeedbackActions(run?.result),
+    [run?.result],
+  );
+
+  const saveEvidence = async () => {
+    if (!instrumentId) throw new Error("Sin instrumento resuelto");
+    const net = verdict.netReturnPct ?? 0;
+    const finalRow = result.dailyCurve.at(-1) ?? null;
+    const closed = verdict.closedRoundTrips;
+    const fills = result.dailyCurve.reduce(
+      (count, row) => count + row.fills.length,
+      0,
+    );
+    const verdictCopy = VALUE_VERDICT_COPY[verdict.verdict];
+    await api.persistDiaDSessionEvidence({
+      instrumentId,
+      symbol: evidenceSymbol,
+      mode: `auto-sim-walk-${effectiveModeForEvidence(result.honestyLabel, mode)}`,
+      strategyLabel: "Operativa AUTO (Sim Walk por valor)",
+      diaD: runDiaD ?? diaD,
+      endDate: runToday,
+      engine: "sim_walk_value",
+      evidence: {
+        schemaVersion: "dia_d_session_evidence_v1",
+        band: verdictCopy.band,
+        confidence:
+          verdict.verdict === "INCONCLUSIVE"
+            ? "LOW"
+            : closed >= 2 * verdict.minClosedRoundTrips
+              ? "MEDIUM"
+              : "LOW",
+        claims: [
+          `Run ${evidenceRunId ?? "?"}: ${verdictCopy.title}.`,
+          `Retorno neto ${formatPct(net)}, exceso vs B&H ${
+            verdict.excessVsBuyHoldPct == null
+              ? "?"
+              : formatPct(verdict.excessVsBuyHoldPct)
+          }, ${closed} operaciones cerradas.`,
+        ],
+        warnings: result.declaredGaps.map((gap) => `hueco declarado: ${gap}`),
+        metrics: {
+          mode: `auto-sim-walk-${mode}`,
+          returnPct: net,
+          maxDrawdownPct: metricNumber(result.metrics, "maxDrawdown") ?? 0,
+          tradeCount: fills,
+          finalEquity: finalRow?.equity ?? 0,
+          autoReturnPct: net,
+          returnDeltaVsAutoPct: 0,
+          accepted: 0,
+          rejected: 0,
+        },
+        paragraphs: [
+          `Simulación DÍA-D por valor de ${evidenceSymbol} desde ${runDiaD ?? diaD} hasta ${runToday} con la política AUTO congelada.`,
+          `Veredicto ${verdict.verdict}: ${verdictCopy.title}.`,
+          "Dinero virtual; decisiones al cierre y fills en la apertura siguiente con costes de referencia.",
+        ],
+        disclaimer:
+          "Simulación con dinero virtual. No es PAPER ni autoriza dinero real.",
+      },
+    });
+  };
 
   const createM = useMutation({
     mutationFn: async () => {
@@ -467,17 +656,33 @@ export function ValueDiaDSimulator({
             PIT. El servidor resuelve la estrategia; si no puede, falla cerrado.
           </p>
         </div>
-        {onClose ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={onClose}
-            data-testid="value-dia-d-sim-close"
-          >
-            Cerrar
-          </Button>
-        ) : null}
+        <div className="flex items-center gap-1.5">
+          {!isPage ? (
+            <Link
+              to={valueDiaDSimHref({
+                symbol: normalizedSymbol,
+                diaD: isIsoDate(defaultDiaD) ? defaultDiaD : null,
+                instrumentId,
+                from: origin,
+              })}
+              className="rounded border border-red-600/60 bg-red-600/10 px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-600/20 dark:text-red-300"
+              data-testid="value-dia-d-sim-open-page"
+            >
+              Abrir viaje en el tiempo (pantalla completa)
+            </Link>
+          ) : null}
+          {onClose ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={onClose}
+              data-testid="value-dia-d-sim-close"
+            >
+              Cerrar
+            </Button>
+          ) : null}
+        </div>
       </header>
 
       <div
@@ -556,6 +761,14 @@ export function ValueDiaDSimulator({
             </select>
           </label>
         </div>
+        {defaultDiaDNote && !usingDefaultDiaD ? (
+          <p
+            className="text-[11px] text-muted-foreground"
+            data-testid="value-dia-d-sim-dia-d-origin"
+          >
+            {defaultDiaDNote}
+          </p>
+        ) : null}
         {usingDefaultDiaD ? (
           <p
             className="text-[11px] text-muted-foreground"
@@ -721,15 +934,37 @@ export function ValueDiaDSimulator({
               </Button>
             ) : null}
           </div>
+          {active ? (
+            <ValueDiaDRunProgress
+              status={run.status}
+              diaD={runDiaD ?? diaD}
+              today={runToday}
+              day={progress.day}
+              used={progress.usedTradingDays}
+              total={progress.requestedTradingDays}
+            />
+          ) : null}
           {run.status === "queued" ? (
-            <p
-              className="text-xs text-muted-foreground"
+            <div
+              className="space-y-1 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs"
               data-testid="value-dia-d-sim-worker-off"
             >
-              En cola. El worker de simulación está apagado por defecto
-              (DIA_D_SIM_RUN_WORKER_ENABLED=false): un run en cola no avanza
-              hasta que un operador lo encienda en local.
-            </p>
+              <p className="font-semibold">
+                En cola: esperando al motor de simulación.
+              </p>
+              <p className="text-muted-foreground">
+                El worker de simulación está apagado por defecto
+                (DIA_D_SIM_RUN_WORKER_ENABLED=false): un run en cola no avanza
+                hasta que un operador lo encienda. En local, copia{" "}
+                <code className="rounded bg-muted px-1 font-mono text-[10px]">
+                  DIA_D_SIM_RUN_WORKER_ENABLED=true
+                </code>{" "}
+                desde{" "}
+                <code className="rounded bg-muted px-1">.env.example</code> a tu{" "}
+                <code className="rounded bg-muted px-1">.env</code> y reinicia
+                la API.
+              </p>
+            </div>
           ) : null}
           {pollPaused ? (
             <div
@@ -777,18 +1012,137 @@ export function ValueDiaDSimulator({
             </p>
           ) : null}
           {completed ? (
-            <ValueDiaDMovie
-              curve={result.dailyCurve}
-              today={runToday}
-              result={result}
+            isPage && instrumentId && evidenceRunId ? (
+              <ValueDiaDReplayMovie
+                runId={evidenceRunId}
+                symbol={evidenceSymbol}
+                instrumentId={instrumentId}
+                result={result}
+                initialCapital={initialCapitalOf(run)}
+                renderDayCard={(row, prev) => (
+                  <ValueDiaDDayCard row={row} prevRow={prev} />
+                )}
+                renderSummary={(finalRow) => (
+                  <ValueDiaDSummary
+                    result={result}
+                    finalRow={finalRow}
+                    curve={result.dailyCurve}
+                    totalFills={result.dailyCurve.reduce(
+                      (count, dayRow) => count + dayRow.fills.length,
+                      0,
+                    )}
+                    today={runToday}
+                    symbol={evidenceSymbol}
+                    diaD={runDiaD}
+                    runId={evidenceRunId}
+                  />
+                )}
+                fallback={
+                  <ValueDiaDMovie
+                    curve={result.dailyCurve}
+                    today={runToday}
+                    result={result}
+                    symbol={evidenceSymbol}
+                    diaD={runDiaD}
+                    runId={evidenceRunId}
+                  />
+                }
+              />
+            ) : (
+              <ValueDiaDMovie
+                curve={result.dailyCurve}
+                today={runToday}
+                result={result}
+                symbol={evidenceSymbol}
+                diaD={runDiaD}
+                runId={evidenceRunId}
+                syncSession={isPage}
+              />
+            )
+          ) : null}
+          {completed && isPage ? (
+            <ValueDiaDFeedbackPanel
+              verdict={verdict}
+              simActions={simFeedbackActions}
               symbol={evidenceSymbol}
-              diaD={runDiaD}
+              instrumentId={instrumentId}
               runId={evidenceRunId}
+              diaD={runDiaD}
+              today={runToday}
+              onSaveEvidence={instrumentId ? saveEvidence : null}
             />
+          ) : null}
+          {completed && !isPage ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="value-dia-d-sim-verdict-hint"
+            >
+              Veredicto: {VALUE_VERDICT_COPY[verdict.verdict].title}. Abre el
+              viaje en el tiempo a pantalla completa para aplicar la
+              realimentación.
+            </p>
           ) : null}
         </div>
       ) : null}
     </section>
+  );
+}
+
+function initialCapitalOf(run: DiaDSimRunDto | null): number | null {
+  const payload = run ? asRecord(run.payload) : null;
+  const raw = payload?.initialCapital;
+  return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+}
+
+function ValueDiaDRunProgress({
+  status,
+  diaD,
+  today,
+  day,
+  used,
+  total,
+}: {
+  status: string;
+  diaD: string;
+  today: string;
+  day: string | null;
+  used: number | null;
+  total: number | null;
+}) {
+  const pct = progressPct(used, total);
+  return (
+    <div
+      className="space-y-1 rounded-md border border-border/70 px-3 py-2 text-xs"
+      data-testid="value-dia-d-sim-progress-bar"
+      data-status={status}
+    >
+      <p className="font-medium">
+        {status === "running"
+          ? `Simulando ${day ?? diaD}… la APP está operando día a día`
+          : "Preparando el viaje al DÍA-D…"}
+      </p>
+      <div
+        className="relative h-2 overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-label="Progreso de la simulación"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct ?? 0}
+      >
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-red-600 transition-[width] duration-500"
+          style={{ width: `${pct ?? 0}%` }}
+        />
+      </div>
+      <div className="flex justify-between font-mono text-[10px] text-muted-foreground">
+        <span>DÍA-D {diaD}</span>
+        <span>
+          {used != null && total != null ? `${used}/${total} días` : "—"}
+          {pct != null ? ` · ${pct}%` : ""}
+        </span>
+        <span>HOY {today}</span>
+      </div>
+    </div>
   );
 }
 
@@ -799,6 +1153,7 @@ function ValueDiaDMovie({
   symbol,
   diaD,
   runId,
+  syncSession = false,
 }: {
   curve: SimWalkDailyRow[];
   today: string;
@@ -806,11 +1161,23 @@ function ValueDiaDMovie({
   symbol: string;
   diaD: string | null;
   runId: string | null;
+  syncSession?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const indexRef = useRef(0);
+  const updateSession = useValueDiaDSessionStore((s) => s.update);
+
+  useEffect(() => {
+    if (!syncSession || curve.length === 0) return;
+    const clampedIndex = Math.min(index, curve.length - 1);
+    updateSession({
+      cursorDay: curve[clampedIndex]?.day ?? null,
+      cursorIndex: clampedIndex,
+      totalDays: curve.length,
+    });
+  }, [syncSession, index, curve, updateSession]);
 
   useEffect(() => {
     setIndex(0);
@@ -858,15 +1225,7 @@ function ValueDiaDMovie({
 
   const clamped = Math.min(index, curve.length - 1);
   const row = curve[clamped] as SimWalkDailyRow;
-  const prevRow = clamped > 0 ? curve[clamped - 1] : null;
-  const changePct =
-    prevRow &&
-    prevRow.equity != null &&
-    prevRow.equity !== 0 &&
-    row.equity != null
-      ? ((row.equity - prevRow.equity) / prevRow.equity) * 100
-      : null;
-  const positionEntries = Object.entries(row.positions);
+  const prevRow = clamped > 0 ? (curve[clamped - 1] ?? null) : null;
   const atEnd = clamped === curve.length - 1;
   const startDay = diaD ?? SIM_WALK_GAP;
   const totalFills = curve.reduce(
@@ -991,116 +1350,7 @@ function ValueDiaDMovie({
 
       <EquityCurve curve={curve} cursor={clamped} />
 
-      <div
-        className="grid gap-1 text-xs sm:grid-cols-2"
-        data-testid="value-dia-d-sim-day-card"
-        data-day={row.day}
-      >
-        <div>
-          <span className="text-muted-foreground">Variación: </span>
-          <span className="font-mono" data-testid="value-dia-d-sim-change">
-            {fmtPctMetric(changePct)}
-          </span>
-        </div>
-        <div>
-          <span className="text-muted-foreground">Régimen: </span>
-          <span>{row.regime ?? SIM_WALK_GAP}</span>
-        </div>
-        <div>
-          <span className="text-muted-foreground">Caja: </span>
-          <span className="font-mono" data-testid="value-dia-d-sim-cash">
-            {formatOptionalNumber(row.cash)}
-          </span>
-        </div>
-        <div>
-          <span className="text-muted-foreground">Equity (MTM): </span>
-          <span className="font-mono" data-testid="value-dia-d-sim-equity">
-            {formatOptionalNumber(row.equity)}
-          </span>
-        </div>
-        <div className="sm:col-span-2">
-          <span className="text-muted-foreground">Posiciones marcadas: </span>
-          <span className="font-mono" data-testid="value-dia-d-sim-positions">
-            {positionEntries.length === 0
-              ? SIM_WALK_GAP
-              : positionEntries
-                  .map(([sym, qty]) => {
-                    const mark = row.marks[sym];
-                    return `${sym}: ${qty} @ ${fmtMark(mark)}`;
-                  })
-                  .join(" · ")}
-          </span>
-        </div>
-        <div>
-          <span className="text-muted-foreground">Compras aprobadas: </span>
-          <span data-testid="value-dia-d-sim-approved-buys">
-            {row.approvedBuys.join(", ") || SIM_WALK_GAP}
-          </span>
-        </div>
-        <div>
-          <span className="text-muted-foreground">Ventas aprobadas: </span>
-          <span data-testid="value-dia-d-sim-approved-sells">
-            {row.approvedSells.join(", ") || SIM_WALK_GAP}
-          </span>
-        </div>
-        <div className="sm:col-span-2">
-          <span className="text-muted-foreground">Motivos de salida: </span>
-          <span
-            className="font-mono"
-            data-testid="value-dia-d-sim-exit-reasons"
-          >
-            {row.exitReasonCodes.join(", ") || SIM_WALK_GAP}
-          </span>
-        </div>
-        <div className="sm:col-span-2">
-          <span className="text-muted-foreground">Fills: </span>
-          <span className="font-mono" data-testid="value-dia-d-sim-fills">
-            {row.fills.length === 0
-              ? SIM_WALK_GAP
-              : row.fills.map(formatFill).join(" · ")}
-          </span>
-        </div>
-        <div className="sm:col-span-2">
-          <span className="text-muted-foreground">Fills en cola: </span>
-          <span
-            className="font-mono"
-            data-testid="value-dia-d-sim-queued-fills"
-          >
-            {row.queuedFills.length === 0
-              ? SIM_WALK_GAP
-              : row.queuedFills
-                  .map(
-                    (fill) =>
-                      `${fill.side ?? "?"} ${fill.symbol ?? "?"} ${
-                        fill.quantity ?? "?"
-                      } → ${fill.fillDay ?? SIM_WALK_GAP}${
-                        fill.status ? ` (${fill.status})` : ""
-                      }`,
-                  )
-                  .join(" · ")}
-          </span>
-        </div>
-        <div className="sm:col-span-2">
-          <span className="text-muted-foreground">Vetos: </span>
-          <span className="font-mono" data-testid="value-dia-d-sim-vetos">
-            {row.vetoReasonCodes.join(", ") || SIM_WALK_GAP}
-          </span>
-        </div>
-        <div>
-          <span className="text-muted-foreground">
-            Cupo gastado día/semana:{" "}
-          </span>
-          <span className="font-mono" data-testid="value-dia-d-sim-caps">
-            {row.daySpent == null && row.weekSpent == null
-              ? SIM_WALK_GAP
-              : `${fmtFixed(row.daySpent)} / ${fmtFixed(row.weekSpent)}`}
-          </span>
-        </div>
-        <div>
-          <span className="text-muted-foreground">Decisiones: </span>
-          <span>{row.decisions ?? SIM_WALK_GAP}</span>
-        </div>
-      </div>
+      <ValueDiaDDayCard row={row} prevRow={prevRow} />
 
       {atEnd ? (
         <ValueDiaDSummary
@@ -1114,6 +1364,127 @@ function ValueDiaDMovie({
           runId={runId}
         />
       ) : null}
+    </div>
+  );
+}
+
+function ValueDiaDDayCard({
+  row,
+  prevRow,
+}: {
+  row: SimWalkDailyRow;
+  prevRow: SimWalkDailyRow | null;
+}) {
+  const changePct =
+    prevRow &&
+    prevRow.equity != null &&
+    prevRow.equity !== 0 &&
+    row.equity != null
+      ? ((row.equity - prevRow.equity) / prevRow.equity) * 100
+      : null;
+  const positionEntries = Object.entries(row.positions);
+  return (
+    <div
+      className="grid gap-1 text-xs sm:grid-cols-2"
+      data-testid="value-dia-d-sim-day-card"
+      data-day={row.day}
+    >
+      <div>
+        <span className="text-muted-foreground">Variación: </span>
+        <span className="font-mono" data-testid="value-dia-d-sim-change">
+          {fmtPctMetric(changePct)}
+        </span>
+      </div>
+      <div>
+        <span className="text-muted-foreground">Régimen: </span>
+        <span>{row.regime ?? SIM_WALK_GAP}</span>
+      </div>
+      <div>
+        <span className="text-muted-foreground">Caja: </span>
+        <span className="font-mono" data-testid="value-dia-d-sim-cash">
+          {formatOptionalNumber(row.cash)}
+        </span>
+      </div>
+      <div>
+        <span className="text-muted-foreground">Equity (MTM): </span>
+        <span className="font-mono" data-testid="value-dia-d-sim-equity">
+          {formatOptionalNumber(row.equity)}
+        </span>
+      </div>
+      <div className="sm:col-span-2">
+        <span className="text-muted-foreground">Posiciones marcadas: </span>
+        <span className="font-mono" data-testid="value-dia-d-sim-positions">
+          {positionEntries.length === 0
+            ? SIM_WALK_GAP
+            : positionEntries
+                .map(([sym, qty]) => {
+                  const mark = row.marks[sym];
+                  return `${sym}: ${qty} @ ${fmtMark(mark)}`;
+                })
+                .join(" · ")}
+        </span>
+      </div>
+      <div>
+        <span className="text-muted-foreground">Compras aprobadas: </span>
+        <span data-testid="value-dia-d-sim-approved-buys">
+          {row.approvedBuys.join(", ") || SIM_WALK_GAP}
+        </span>
+      </div>
+      <div>
+        <span className="text-muted-foreground">Ventas aprobadas: </span>
+        <span data-testid="value-dia-d-sim-approved-sells">
+          {row.approvedSells.join(", ") || SIM_WALK_GAP}
+        </span>
+      </div>
+      <div className="sm:col-span-2">
+        <span className="text-muted-foreground">Motivos de salida: </span>
+        <span className="font-mono" data-testid="value-dia-d-sim-exit-reasons">
+          {row.exitReasonCodes.join(", ") || SIM_WALK_GAP}
+        </span>
+      </div>
+      <div className="sm:col-span-2">
+        <span className="text-muted-foreground">Fills: </span>
+        <span className="font-mono" data-testid="value-dia-d-sim-fills">
+          {row.fills.length === 0
+            ? SIM_WALK_GAP
+            : row.fills.map(formatFill).join(" · ")}
+        </span>
+      </div>
+      <div className="sm:col-span-2">
+        <span className="text-muted-foreground">Fills en cola: </span>
+        <span className="font-mono" data-testid="value-dia-d-sim-queued-fills">
+          {row.queuedFills.length === 0
+            ? SIM_WALK_GAP
+            : row.queuedFills
+                .map(
+                  (fill) =>
+                    `${fill.side ?? "?"} ${fill.symbol ?? "?"} ${
+                      fill.quantity ?? "?"
+                    } → ${fill.fillDay ?? SIM_WALK_GAP}${
+                      fill.status ? ` (${fill.status})` : ""
+                    }`,
+                )
+                .join(" · ")}
+        </span>
+      </div>
+      <div className="sm:col-span-2">
+        <span className="text-muted-foreground">Vetos: </span>
+        <span className="font-mono" data-testid="value-dia-d-sim-vetos">
+          {row.vetoReasonCodes.join(", ") || SIM_WALK_GAP}
+        </span>
+      </div>
+      <div>
+        <span className="text-muted-foreground">Cupo gastado día/semana: </span>
+        <span className="font-mono" data-testid="value-dia-d-sim-caps">
+          {row.daySpent == null && row.weekSpent == null
+            ? SIM_WALK_GAP
+            : `${fmtFixed(row.daySpent)} / ${fmtFixed(row.weekSpent)}`}
+        </span>
+      </div>
+      <div>
+        <span className="text-muted-foreground">Decisiones: </span>
+        <span>{row.decisions ?? SIM_WALK_GAP}</span>
+      </div>
     </div>
   );
 }

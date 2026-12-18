@@ -120,6 +120,7 @@ class ExecuteGatedPortfolioTrade:
         lifecycle_outbox: Any | None = None,
         portfolio_auto_policy: Any | None = None,
         reservation_store: Any | None = None,
+        liquidity_pit: Any | None = None,
     ) -> None:
         self._execute_trade = execute_trade
         self._portfolio_summary = portfolio_summary
@@ -138,6 +139,7 @@ class ExecuteGatedPortfolioTrade:
         self._lifecycle_outbox = lifecycle_outbox
         self._portfolio_auto_policy = portfolio_auto_policy
         self._reservation_store = reservation_store
+        self._liquidity_pit = liquidity_pit
 
     async def execute(
         self,
@@ -203,6 +205,7 @@ class ExecuteGatedPortfolioTrade:
                 broker_venue=venue,
                 portfolio_auto_policy=self._portfolio_auto_policy,
                 buy_period_budget=buy_period_budget,
+                liquidity_pit=self._liquidity_pit,
             )
             if not decision.allowed:
                 raise OpeningVetoedError("risk_veto", decision.reasons)

@@ -39,7 +39,9 @@ import {
   pickSubmitIntentForInstrument,
   useInFlightSubmitIntents,
 } from "@/features/operations/use-in-flight-submit-intents";
-import { ValueDiaDSimulator } from "@/features/auto-sim-walk/value-dia-d-simulator";
+import { Link } from "react-router-dom";
+import { valueDiaDSimHref } from "@/features/auto/auto-nav";
+import { positionOpenDateFromTransactions } from "@/features/auto-sim-walk/sim-walk-to-replay";
 
 type OperationsTab = "open" | "pending";
 
@@ -97,7 +99,6 @@ export function OperationsPanel({
 } = {}) {
   const [tab, setTab] = useState<OperationsTab>("open");
   const [accountWide, setAccountWide] = useState(false);
-  const [simSymbol, setSimSymbol] = useState<string | null>(null);
 
   const {
     pendingOrders,
@@ -134,6 +135,12 @@ export function OperationsPanel({
     queryFn: () => api.getPortfolio(),
 
     staleTime: 15_000,
+  });
+
+  const transactionsQuery = useQuery({
+    queryKey: ["portfolio-transactions", accountScope, 500],
+    queryFn: () => api.getTransactions(500),
+    staleTime: 30_000,
   });
 
   const boardQuery = useQuery({
@@ -177,6 +184,19 @@ export function OperationsPanel({
         : allPositions,
     [allPositions, scopeInstrumentId],
   );
+  const openDateByInstrument = useMemo(() => {
+    const txs = transactionsQuery.data?.data ?? [];
+    const map = new Map<string, string>();
+    for (const pos of allPositions) {
+      const openDate = positionOpenDateFromTransactions(
+        txs,
+        pos.instrumentId,
+        pos.symbol,
+      );
+      if (openDate) map.set(pos.instrumentId, openDate);
+    }
+    return map;
+  }, [allPositions, transactionsQuery.data]);
 
   const scopedPending = useMemo(
     () =>
@@ -408,22 +428,21 @@ export function OperationsPanel({
                               portfolioReconStatus={portfolioReconStatus}
                               className="items-end"
                             />
-                            <button
-                              type="button"
-                              className="shrink-0 rounded border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground hover:text-foreground"
-                              onClick={() =>
-                                setSimSymbol((current) =>
-                                  current === pos.symbol ? null : pos.symbol,
-                                )
-                              }
-                              aria-expanded={simSymbol === pos.symbol}
+                            <Link
+                              to={valueDiaDSimHref({
+                                symbol: pos.symbol,
+                                instrumentId: pos.instrumentId,
+                                diaD:
+                                  openDateByInstrument.get(pos.instrumentId) ??
+                                  null,
+                                from: "cartera",
+                              })}
+                              className="shrink-0 rounded border border-red-600/50 bg-red-600/5 px-1.5 py-0.5 text-[10px] font-medium text-red-700 hover:bg-red-600/15 dark:text-red-300"
                               data-testid={`ops-value-sim-${pos.symbol}`}
-                              title="Simulación AUTO desde una fecha hasta hoy con dinero virtual"
+                              title="Viaja a la fecha de apertura (día D) y mira cómo habría operado AUTO este valor día a día hasta hoy, con dinero virtual"
                             >
-                              {simSymbol === pos.symbol
-                                ? "Ocultar simulación"
-                                : "Simular un día"}
-                            </button>
+                              Simular D→hoy
+                            </Link>
                           </div>
                         </td>
                       </tr>
@@ -436,21 +455,6 @@ export function OperationsPanel({
                               portfolioReconStatus={portfolioReconStatus}
                               orderPending={orderPending ?? undefined}
                               submitIntent={submitIntent}
-                            />
-                          </td>
-                        </tr>
-                      ) : null}
-                      {simSymbol === pos.symbol ? (
-                        <tr
-                          className="border-b border-border/50 bg-muted/10"
-                          data-testid={`ops-value-sim-row-${pos.symbol}`}
-                        >
-                          <td colSpan={9} className="px-2 py-2">
-                            <ValueDiaDSimulator
-                              key={`${pos.id}-${pos.symbol}`}
-                              symbol={pos.symbol}
-                              compact
-                              onClose={() => setSimSymbol(null)}
                             />
                           </td>
                         </tr>
