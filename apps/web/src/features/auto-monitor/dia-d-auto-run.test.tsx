@@ -169,7 +169,11 @@ describe("DiaDAutoPanel — ejecutar DÍA-D ahora", () => {
       payload: {},
       progress: { phase: "replay", percent: 40 },
       result: {},
-      error: "El replay DÍA-D falló (exit 2): boom",
+      error:
+        "El replay DÍA-D falló (exit 2): C:\\repo\\v2_89.py:688: DeprecationWarning: " +
+        "WindowsSelectorEventLoopPolicy deprecated\n" +
+        "  asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())\n" +
+        "# BLOQUEADO: no se pudo ejercitar el DÍA-D AUTO (RuntimeError: sin sesión)",
       attempt: 1,
       createdAt: null,
       startedAt: null,
@@ -183,7 +187,10 @@ describe("DiaDAutoPanel — ejecutar DÍA-D ahora", () => {
 
     const error = await findByTestIdSlow("dia-d-auto-job-error");
     expect(error.getAttribute("role")).toBe("alert");
-    expect(error.textContent).toContain("exit 2");
+    expect(error.textContent).toContain("# BLOQUEADO");
+    expect(error.textContent).toContain("sin sesión");
+    expect(error.textContent).not.toContain("DeprecationWarning");
+    expect(error.textContent).not.toContain("set_event_loop_policy");
 
     const stale = await findByTestIdSlow("dia-d-auto-stale-artifact");
     expect(stale.textContent).toContain("2026-09-30");

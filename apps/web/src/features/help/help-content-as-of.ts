@@ -172,5 +172,10 @@
  * @see docs/engineering/lists-universes-design-2026-07-30.md
  * @see docs/engineering/seguimiento-ui-proveedores-2026-10-29.md
  * @see docs/engineering/handoff-061-ventana-bd-2026-10-29.md
+ *
+ * **2026-12-19** — Viaje DÍA-D por valor: Simular valor con horizonte 1 año /
+ * 5 años / máximo certificado, contrafactual vs walk-forward, gate de calidad,
+ * FA as-of D y realimentación automática con diario. LAB Verificar D→hoy sigue
+ * siendo otro instrumento.
  */
-export const HELP_CONTENT_AS_OF = "2026-10-29" as const;
+export const HELP_CONTENT_AS_OF = "2026-12-19" as const;

@@ -1,12 +1,12 @@
 /**
  * AUTO · SIMULAR VALOR — viaje en el tiempo DÍA-D → hoy para un valor de CARTERA o ESTUDIO.
  *
- * Igual que «Verificar D→hoy» de Backtesting, pero con la operativa COMPLETA de la APP
- * (Sim Walk: política congelada, régimen, vetos, cupos, reselección top-K): se fija un
- * DÍA-D, AUTO opera día a día hasta hoy en dinero virtual y la película muestra qué hizo y
- * con qué resultado. Al final, la realimentación propone (no impone) ajustes para hoy.
+ * Estudio largo por valor: gate de calidad, horizonte 1 año / 5 años / máximo certificado,
+ * contrafactual (reglas de hoy) o walk-forward (embudo ≤ D, opera #1). Distinto de
+ * Verificar D→hoy del Laboratorio. Dinero virtual. Tras run certificable, realimentación
+ * automática con diario.
  *
- * URL: `?symbol=SYM&diaD=YYYY-MM-DD&instrumentId=…&from=cartera|estudio|lista|monitor`.
+ * URL: `?symbol=SYM&diaD=YYYY-MM-DD&instrumentId=…&from=cartera|estudio|lista|monitor|mercado`.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -35,6 +35,7 @@ const ORIGIN_LABEL: Record<ValueDiaDSimOrigin, string> = {
   estudio: "Estudio",
   lista: "Lista",
   monitor: "Monitor",
+  mercado: "Mercado",
 };
 
 function isIsoDate(value: string | null): value is string {
@@ -57,6 +58,12 @@ export function AutoSimularValorPage() {
   const instrumentIdParam = params.get("instrumentId")?.trim() || null;
   const fromParam = params.get("from") as ValueDiaDSimOrigin | null;
   const [manualSymbol, setManualSymbol] = useState("");
+  const [pickerQuery, setPickerQuery] = useState("");
+  const [showPicker, setShowPicker] = useState(false);
+
+  useEffect(() => {
+    if (!symbol) setShowPicker(false);
+  }, [symbol]);
 
   const fullBleed = useValueDiaDSessionStore(
     (s) => s.session?.fullBleed ?? false,
@@ -110,6 +117,27 @@ export function AutoSimularValorPage() {
     ? (options.find((opt) => opt.symbol === symbol) ?? null)
     : null;
   const inPortfolio = known?.origin === "cartera";
+
+  const filteredOptions: PickerOption[] = useMemo(() => {
+    const query = pickerQuery.trim().toLowerCase();
+    const matched = query
+      ? options.filter(
+          (opt) =>
+            opt.symbol.toLowerCase().includes(query) ||
+            opt.name.toLowerCase().includes(query),
+        )
+      : options;
+    if (known && !matched.some((opt) => opt.symbol === known.symbol)) {
+      return [known, ...matched];
+    }
+    return matched;
+  }, [options, pickerQuery, known]);
+  const carteraOptions = filteredOptions.filter(
+    (opt) => opt.origin === "cartera",
+  );
+  const estudioOptions = filteredOptions.filter(
+    (opt) => opt.origin === "estudio",
+  );
 
   const searchQuery = useQuery({
     queryKey: ["instrument-search", symbol],
@@ -167,6 +195,7 @@ export function AutoSimularValorPage() {
     if (opt.instrumentId) next.set("instrumentId", opt.instrumentId);
     if (opt.origin) next.set("from", opt.origin);
     setParams(next);
+    setShowPicker(false);
   };
 
   const exitToToday = () => {
@@ -194,58 +223,146 @@ export function AutoSimularValorPage() {
 
       <ValueDiaDBanner onExit={exitToToday} />
 
-      {!fullBleed ? (
+      {!fullBleed && symbol && !showPicker ? (
         <section
-          className="space-y-2 rounded-lg border border-border bg-card px-4 py-3"
-          data-testid="simular-valor-picker"
-          aria-label="Elegir valor"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-2.5"
+          data-testid="simular-valor-active-value"
+          aria-label="Valor seleccionado"
         >
           <p className="text-sm font-semibold">
-            {symbol ? `Valor en estudio: ${symbol}` : "1 · Elige el valor"}
+            Valor en estudio: {symbol}
+            {known?.name ? ` · ${known.name}` : ""}
             {fromParam ? (
               <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
                 desde {ORIGIN_LABEL[fromParam] ?? fromParam}
               </span>
             ) : null}
           </p>
-          <div className="flex flex-wrap gap-1.5">
-            {options.map((opt) => (
-              <button
-                key={opt.symbol}
-                type="button"
-                onClick={() => selectSymbol(opt)}
-                className={cn(
-                  "rounded-md border px-2 py-1 text-xs",
-                  opt.symbol === symbol
-                    ? "border-red-600 bg-red-600 text-white"
-                    : "border-border hover:bg-accent",
-                )}
-                title={opt.name}
-                data-testid={`simular-valor-option-${opt.symbol}`}
-                data-origin={opt.origin}
-              >
-                {opt.symbol}
-                <span className="ml-1 text-[9px] uppercase opacity-70">
-                  {opt.origin === "cartera" ? "cartera" : "estudio"}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setShowPicker(true)}
+            data-testid="simular-valor-change"
+          >
+            Cambiar valor
+          </Button>
+        </section>
+      ) : null}
+
+      {!fullBleed && (!symbol || showPicker) ? (
+        <section
+          className="space-y-2 rounded-lg border border-border bg-card px-4 py-3"
+          data-testid="simular-valor-picker"
+          aria-label="Elegir valor"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold">
+              {symbol
+                ? `Valor en estudio: ${symbol}${known?.name ? ` · ${known.name}` : ""}`
+                : "1 · Elige el valor"}
+              {fromParam ? (
+                <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                  desde {ORIGIN_LABEL[fromParam] ?? fromParam}
                 </span>
-              </button>
-            ))}
-            {options.length === 0 && !pickerLoading && pickerFailed ? (
-              <p
-                className="text-xs text-destructive"
-                role="alert"
-                data-testid="simular-valor-picker-error"
+              ) : null}
+            </p>
+            {symbol ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setShowPicker(false)}
+                data-testid="simular-valor-picker-close"
               >
-                No se pudieron cargar los valores de {pickerFailedSources}.
-                Puedes escribir un símbolo manualmente.
-              </p>
-            ) : null}
-            {options.length === 0 && !pickerLoading && !pickerFailed ? (
-              <p className="text-xs text-muted-foreground">
-                No hay valores en Cartera ni en Estudio. Escribe un símbolo.
-              </p>
+                Listo
+              </Button>
             ) : null}
           </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+            <label className="min-w-[12rem] flex-1 text-xs">
+              Buscar en Cartera o Estudio
+              <input
+                value={pickerQuery}
+                onChange={(event) => setPickerQuery(event.target.value)}
+                placeholder="Símbolo o nombre (p. ej. ACS)"
+                className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-sm"
+                aria-label="Buscar valor"
+                data-testid="simular-valor-search"
+              />
+            </label>
+            <label className="min-w-[16rem] flex-[2] text-xs">
+              Listado de valores
+              <select
+                className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-sm"
+                size={8}
+                value={symbol ?? ""}
+                aria-label="Elegir valor de Cartera o Estudio"
+                data-testid="simular-valor-listbox"
+                onChange={(event) => {
+                  const nextSymbol = event.target.value.trim().toUpperCase();
+                  const opt = options.find((row) => row.symbol === nextSymbol);
+                  if (opt) selectSymbol(opt);
+                }}
+              >
+                <option value="" disabled>
+                  {pickerLoading ? "Cargando valores…" : "Selecciona un valor"}
+                </option>
+                {carteraOptions.length > 0 ? (
+                  <optgroup label="Cartera">
+                    {carteraOptions.map((opt) => (
+                      <option
+                        key={`cartera-${opt.symbol}`}
+                        value={opt.symbol}
+                        data-testid={`simular-valor-option-${opt.symbol}`}
+                        data-origin={opt.origin}
+                      >
+                        {opt.symbol} · {opt.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
+                {estudioOptions.length > 0 ? (
+                  <optgroup label="Estudio">
+                    {estudioOptions.map((opt) => (
+                      <option
+                        key={`estudio-${opt.symbol}`}
+                        value={opt.symbol}
+                        data-testid={`simular-valor-option-${opt.symbol}`}
+                        data-origin={opt.origin}
+                      >
+                        {opt.symbol} · {opt.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
+              </select>
+            </label>
+          </div>
+          {options.length === 0 && !pickerLoading && pickerFailed ? (
+            <p
+              className="text-xs text-destructive"
+              role="alert"
+              data-testid="simular-valor-picker-error"
+            >
+              No se pudieron cargar los valores de {pickerFailedSources}. Puedes
+              escribir un símbolo manualmente.
+            </p>
+          ) : null}
+          {options.length === 0 && !pickerLoading && !pickerFailed ? (
+            <p className="text-xs text-muted-foreground">
+              No hay valores en Cartera ni en Estudio. Escribe un símbolo.
+            </p>
+          ) : null}
+          {options.length > 0 && filteredOptions.length === 0 ? (
+            <p
+              className="text-xs text-muted-foreground"
+              data-testid="simular-valor-search-empty"
+            >
+              Ningún valor de Cartera o Estudio coincide con «
+              {pickerQuery.trim()}».
+            </p>
+          ) : null}
           <form
             className="flex flex-wrap items-center gap-2"
             onSubmit={(event) => {
@@ -290,7 +407,8 @@ export function AutoSimularValorPage() {
           className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground"
           data-testid="simular-valor-empty"
         >
-          Elige un valor de tu Cartera o de Estudio para viajar a su DÍA-D.
+          Elige un valor en el listado de Cartera o Estudio, o búscalo, para
+          viajar a su DÍA-D.
         </p>
       )}
     </div>

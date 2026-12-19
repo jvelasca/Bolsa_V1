@@ -1,6 +1,6 @@
 # Premisas de proyecto — Bolsa V1
 
-> **AsOf:** 2026-08-22 · **AsOf (operativa §5):** 2026-10-03 · **AsOf (prioridades de producto §6):** 2026-10-08 · **AsOf (alcance monetario §7):** 2026-10-19 · **AsOf (§7.5 cartera AUTO + walker DÍA-D):** 2026-12-11 · **AsOf (§7.6 cartera AUTO autónoma y DÍA-D integral):** 2026-12-15  
+> **AsOf:** 2026-08-22 · **AsOf (operativa §5):** 2026-10-03 · **AsOf (prioridades de producto §6):** 2026-10-08 · **AsOf (alcance monetario §7):** 2026-10-19 · **AsOf (§7.5 cartera AUTO + walker DÍA-D):** 2026-12-11 · **AsOf (§7.6 cartera AUTO autónoma y DÍA-D integral):** 2026-12-15 · **AsOf (§7.7 viaje DÍA-D por valor):** 2026-12-19  
 > **Qué es:** reglas de producto y de ingeniería que aplican a **todo** el monorepo.  
 > **Para quién:** equipo, auditores externos, quien retome el código.  
 > No sustituye ADRs: las ADRs deciden arquitectura; estas premisas fijan _cómo se trabaja y se documenta_.
@@ -88,6 +88,7 @@ R-12 entregó Track A–C, R12-409, EXEC-B-CONC, R12-SCHED, R12-ACCOUNTS, R12-AU
 | Responsive (chart / trading)                          | [RESPONSIVE_PREMISES.md](./RESPONSIVE_PREMISES.md)                                                                                                      |
 | Cuentas DEMO vs Paper                                 | [account-premises-demo-vs-paper-2026-07-31.md](./engineering/account-premises-demo-vs-paper-2026-07-31.md)                                              |
 | Backtesting DÍA D                                     | [backtesting-dia-d-premises-2026-07-31.md](./engineering/backtesting-dia-d-premises-2026-07-31.md)                                                      |
+| **Viaje DÍA-D por valor (estudio largo + realimentación)** | §7.7 de este archivo · [premisa](./engineering/viaje-en-el-tiempo-dia-d-premisa-estudio-2026-12-19.md) · [ADR-056](./adr/056-dia-d-sim-walk.md) |
 | LAB ≠ TRADING                                         | [ADR-019](./adr/019-dual-universes-lab-vs-trading.md) · [diseño](./engineering/dual-universes-lab-trading-design-2026-08-02.md)                         |
 | Freeze post-auditorías                                | [post-audit-decision-freeze-2026-08-03.md](./engineering/post-audit-decision-freeze-2026-08-03.md)                                                      |
 | Orquestación / relevo / anti-alucinación (R-8)        | §4 de este archivo · [plan R-8](./engineering/plan-r8-prevencion-riesgo-2026-08-20.md)                                                                  |
@@ -522,6 +523,30 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
     implementación (política completa y asignador, gestión autónoma, DÍA-D
     histórico, UI/informe y aprendizaje gobernado) solo se abre tras aprobar el
     diseño y en fases cerradas. La versión `v2.88.247-beta` permanece sellada.
+
+### 7.7 Extensión 2026-12-19 — Viaje DÍA-D por valor (estudio largo)
+
+> Ratificada con el propietario. **No** relaja §7.1–§7.6. Detalle:
+> [premisa del estudio](./engineering/viaje-en-el-tiempo-dia-d-premisa-estudio-2026-12-19.md).
+
+1. **Propósito.** El viaje por valor reconstruye cómo habría operado la APP
+   (embudo, TOP-3, Lab, mandato #1, compras/ventas, FA) desde D hasta hoy, en
+   dinero virtual, y realimenta la operativa.
+2. **Calidad primero.** Sin identidad, venue, barras certificadas y `adj_close`
+   declarado, el estudio largo no se lanza.
+3. **Dos experimentos.** Contrafactual (reglas de hoy hacia atrás) y
+   walk-forward (embudo ≤ D). Nunca un solo equity mezclado.
+4. **Horizonte.** Lo limita el mercado certificado, no la fecha del primer
+   `research_trials`. Pedir 5 años y obtener ~36 sesiones por recorte de ledger
+   no es este estudio.
+5. **Un libro, opera #1.** #2 y #3 son sucesión. Re-embudo semanal o por
+   degradación. FA distress veta compra.
+6. **Realimentación.** Tras run certificable, cambios virtuales automáticos con
+   diario detallado. Run parcial no escribe. No es PAPER ni dinero real.
+7. **LAB Verificar D→hoy** sigue siendo otro instrumento (#1 congelada, sin
+   re-Lab en C).
+8. **Cartera AUTO 4–5 años** (§7.6) va **después** del estudio por valor y
+   solo con universo certificado.
 
 ---
 

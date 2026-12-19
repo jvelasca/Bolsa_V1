@@ -1,9 +1,41 @@
 {
   "coverageEnd": "2027-12-31",
-  "coverageStart": "2024-01-01",
-  "digest": "sha256:70664f659f2afc07f1402516f34c37bea81844bc9738a0c9514601d95a72eb92",
+  "coverageStart": "2019-01-01",
+  "digest": "sha256:5510a63ec58c4d26af339a596ccf73578260002eafbc4a0d234824e62a62d7ef",
   "fixtureClass": null,
   "holidays": [
+    "2019-01-01",
+    "2019-04-19",
+    "2019-04-22",
+    "2019-05-01",
+    "2019-06-10",
+    "2019-10-03",
+    "2019-12-24",
+    "2019-12-25",
+    "2019-12-26",
+    "2019-12-31",
+    "2020-01-01",
+    "2020-04-10",
+    "2020-04-13",
+    "2020-05-01",
+    "2020-06-01",
+    "2020-12-24",
+    "2020-12-25",
+    "2020-12-31",
+    "2021-01-01",
+    "2021-04-02",
+    "2021-04-05",
+    "2021-05-24",
+    "2021-12-24",
+    "2021-12-31",
+    "2022-04-15",
+    "2022-04-18",
+    "2022-12-26",
+    "2023-04-07",
+    "2023-04-10",
+    "2023-05-01",
+    "2023-12-25",
+    "2023-12-26",
     "2024-01-01",
     "2024-03-29",
     "2024-04-01",
@@ -34,6 +66,41 @@
     "2027-12-31"
   ],
   "partialCloses": [
+    {
+      "closeTime": "14:00",
+      "date": "2019-12-30",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:00",
+      "date": "2020-12-30",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:00",
+      "date": "2021-12-30",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:00",
+      "date": "2022-12-30",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:00",
+      "date": "2023-12-29",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
     {
       "closeTime": "14:00",
       "date": "2024-12-30",
@@ -72,7 +139,7 @@
     "partialClosesDerivedFrom": "sessions whose local open/close differ from regular hours",
     "provider": "exchange-calendars",
     "regularHoursDerivedFrom": "mode of local open/close times across coverage",
-    "scheduleSource": "exchange_calendars.get_calendar('XETR', start='2024-01-01', end='2027-12-31')",
+    "scheduleSource": "exchange_calendars.get_calendar('XETR', start='2019-01-01', end='2027-12-31')",
     "timezone": "Europe/Berlin"
   },
   "regularCloseTime": "17:30",
@@ -83,5 +150,5 @@
   "sourceVersion": "exchange-calendars==4.13.4 (XETR)",
   "timezone": "Europe/Berlin",
   "venue": "XETRA",
-  "version": "ec-4.13.4-2024-2027"
+  "version": "ec-4.13.4-2019-2027"
 }

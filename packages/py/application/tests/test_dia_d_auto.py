@@ -16,6 +16,13 @@ import json
 
 from bolsa_application.dia_d_auto import (
     CHAIN_STEPS,
+    DAY_RESOLUTION_AFTER_LAST_BAR,
+    DAY_RESOLUTION_BEFORE_RANGE,
+    DAY_RESOLUTION_EXACT,
+    DAY_RESOLUTION_INVALID_DAY,
+    DAY_RESOLUTION_NO_BARS,
+    DAY_RESOLUTION_NO_PRIOR_CONTEXT,
+    DAY_RESOLUTION_PRIOR_SESSION,
     SCHEMA_VERSION,
     VERDICT_DIVERGENT,
     VERDICT_MATCH,
@@ -27,6 +34,7 @@ from bolsa_application.dia_d_auto import (
     cycle_closure_summary,
     finite_number,
     normalize_day,
+    resolve_dia_d_session,
     summarize_comparison,
     values_equal,
 )
@@ -248,3 +256,81 @@ def test_artifact_declares_infinite_values_as_gaps_and_stays_deterministic() -> 
     assert artifact["summary"]["verdict"] == VERDICT_PARTIAL
     # JSON estándar: nada de Infinity.
     assert "Infinity" not in json.dumps(artifact)
+
+
+# ── Resolución transparente de sesión D (día no hábil) ──────────────────────────
+
+
+def test_resolve_session_for_new_year_holiday_uses_prior_trading_day() -> None:
+    bars = ["2024-12-30", "2024-12-31", "2025-01-02"]
+    result = resolve_dia_d_session("2025-01-01", bars)
+    assert result["requestedDay"] == "2025-01-01"
+    assert result["sessionDay"] == "2024-12-31"
+    assert result["adjusted"] is True
+    assert result["reason"] == DAY_RESOLUTION_PRIOR_SESSION
+    assert result["firstBarDay"] == "2024-12-30"
+    assert result["lastBarDay"] == "2025-01-02"
+    assert result["barDays"] == 3
+
+
+def test_resolve_session_for_weekend_uses_previous_friday() -> None:
+    bars = ["2025-01-02", "2025-01-03", "2025-01-06"]
+    result = resolve_dia_d_session("2025-01-04", bars)
+    assert result["sessionDay"] == "2025-01-03"
+    assert result["adjusted"] is True
+    assert result["reason"] == DAY_RESOLUTION_PRIOR_SESSION
+
+
+def test_resolve_session_after_last_bar_uses_last_available_session() -> None:
+    bars = ["2025-01-02", "2025-01-03"]
+    result = resolve_dia_d_session("2025-06-01", bars)
+    assert result["sessionDay"] == "2025-01-03"
+    assert result["adjusted"] is True
+    assert result["reason"] == DAY_RESOLUTION_AFTER_LAST_BAR
+
+
+def test_resolve_session_exact_day_is_not_adjusted() -> None:
+    bars = ["2025-01-02", "2025-01-03"]
+    result = resolve_dia_d_session("2025-01-03", bars)
+    assert result["sessionDay"] == "2025-01-03"
+    assert result["adjusted"] is False
+    assert result["reason"] == DAY_RESOLUTION_EXACT
+
+
+def test_resolve_session_fails_closed_before_range() -> None:
+    result = resolve_dia_d_session("2024-01-01", ["2025-01-02", "2025-01-03"])
+    assert result["sessionDay"] is None
+    assert result["adjusted"] is False
+    assert result["reason"] == DAY_RESOLUTION_BEFORE_RANGE
+
+
+def test_resolve_session_fails_closed_when_first_bar_has_no_context() -> None:
+    result = resolve_dia_d_session("2025-01-02", ["2025-01-02", "2025-01-03"])
+    assert result["sessionDay"] is None
+    assert result["reason"] == DAY_RESOLUTION_NO_PRIOR_CONTEXT
+    single = resolve_dia_d_session("2025-01-02", ["2025-01-02"])
+    assert single["sessionDay"] is None
+    assert single["reason"] == DAY_RESOLUTION_NO_PRIOR_CONTEXT
+
+
+def test_resolve_session_fails_closed_on_empty_or_invalid_calendar() -> None:
+    empty = resolve_dia_d_session("2025-01-01", [])
+    assert empty["sessionDay"] is None
+    assert empty["reason"] == DAY_RESOLUTION_NO_BARS
+    invalid = resolve_dia_d_session("no-es-fecha", ["2025-01-02", "2025-01-03"])
+    assert invalid["sessionDay"] is None
+    assert invalid["reason"] == DAY_RESOLUTION_INVALID_DAY
+
+
+def test_resolve_session_is_deterministic_under_order_duplicates_and_timestamps() -> None:
+    bars_a = ["2024-12-30", "2024-12-31", "2025-01-02"]
+    bars_b = [
+        "2025-01-02T00:00:00Z",
+        "2024-12-31T00:00:00Z",
+        "2024-12-31",
+        "2024-12-30",
+        "  ",
+    ]
+    assert resolve_dia_d_session("2025-01-01", bars_a) == resolve_dia_d_session(
+        "2025-01-01", bars_b
+    )

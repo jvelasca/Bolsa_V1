@@ -7,10 +7,6 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from fastapi import HTTPException
-
-import bolsa_api.api.v1.routes.dia_d_sim as route
-import bolsa_api.background.dia_d_sim_run_worker as worker
 from bolsa_application.dia_d_sim_lab_reselect import SimLabCandidate
 from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_POSTGRES,
@@ -22,6 +18,10 @@ from bolsa_application.dia_d_sim_runs import (
 from bolsa_application.dia_d_sim_signal_provider import FrozenExecutableBinding
 from bolsa_application.portfolio_auto_policy import PortfolioAutoPolicy
 from bolsa_domain.entities.dia_d_sim_run import SIM_RUN_STATUS_QUEUED, DiaDSimRun
+from fastapi import HTTPException
+
+import bolsa_api.api.v1.routes.dia_d_sim as route
+import bolsa_api.background.dia_d_sim_run_worker as worker
 
 
 def _policy() -> dict[str, Any]:
@@ -179,6 +179,42 @@ def test_normalize_value_symbol_rejects_other_universe_and_client_strategy() -> 
         )
 
 
+def test_create_payload_accepts_value_instrument_id_and_sector_fallback() -> None:
+    payload = route._create_payload(
+        route.DiaDSimRunCreateDto(
+            t0="2026-11-18",
+            t1="2026-12-18",
+            valueSymbol="san",
+            valueInstrumentId="  cmvqgdwcp0000xn4gvuf7pqvl  ",
+            allowSectorAsOfFallback=True,
+        )
+    )
+    assert payload["valueSymbol"] == "SAN"
+    assert payload["universe"] == ["SAN"]
+    assert payload["valueInstrumentId"] == "cmvqgdwcp0000xn4gvuf7pqvl"
+    assert payload["allowSectorAsOfFallback"] is True
+
+    with pytest.raises(ValueError, match="valueInstrumentId requiere valueSymbol"):
+        route._create_payload(
+            route.DiaDSimRunCreateDto(
+                t0="2026-11-18",
+                t1="2026-12-18",
+                valueInstrumentId="cmvqgdwcp0000xn4gvuf7pqvl",
+            )
+        )
+    generic = route._create_payload(
+        route.DiaDSimRunCreateDto(
+            t0="2026-11-18",
+            t1="2026-12-18",
+            universe=["SAN"],
+            allowSectorAsOfFallback=True,
+        )
+    )
+    assert generic["allowSectorAsOfFallback"] is True
+    assert "valueSymbol" not in generic
+    assert generic["universe"] == ["SAN"]
+
+
 @pytest.mark.asyncio
 async def test_create_value_run_defaults_mode_b_and_freezes_active_policy(
     monkeypatch: pytest.MonkeyPatch,
@@ -275,18 +311,42 @@ async def test_create_value_run_rejects_client_preset(
 
 
 @pytest.mark.asyncio
-async def test_value_strategy_mode_b_resolves_trials_pool(
+async def test_value_strategy_mode_b_resolves_headless_funnel(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from bolsa_application.dia_d_study_funnel import StudyFunnelResult
+
     candidates = (
         _candidate(def_id="def-hi", version="1"),
         _candidate(def_id="def-lo", version="2"),
+        _candidate(def_id="def-third", version="3"),
     )
 
-    async def _fake_fetch(**_kwargs: Any) -> Any:
-        return SimpleNamespace(candidates=candidates)
+    def _fake_funnel(**_kwargs: Any) -> StudyFunnelResult:
+        top3 = tuple(
+            {
+                "rank": index,
+                "presetKey": cand.binding.strategy_preset_key,
+                "strategyDefinitionId": cand.binding.strategy_definition_id,
+                "score": 1.0 - index * 0.1,
+                "executable": dict(cand.binding.executable),
+            }
+            for index, cand in enumerate(candidates, start=1)
+        )
+        return StudyFunnelResult(
+            as_of="2026-01-15",
+            symbol="AAA",
+            top3=top3,
+            operating=dict(top3[0]),
+            candidates=candidates,
+            gaps=(),
+            notes=("funnel=headless_pit_v1",),
+        )
 
-    monkeypatch.setattr(worker, "_fetch_research_trials_candidates", _fake_fetch)
+    monkeypatch.setattr(
+        "bolsa_application.dia_d_study_funnel.run_study_funnel_as_of",
+        _fake_funnel,
+    )
     pack: dict[str, Any] = {
         "mode": "B",
         "t0": "2026-01-15",
@@ -294,22 +354,20 @@ async def test_value_strategy_mode_b_resolves_trials_pool(
         "universe": ["AAA"],
         "valueSymbol": "AAA",
         "labPoolTopK": 2,
+        "barsBySymbol": {"AAA": [_bar("2026-01-15")]},
     }
     await worker._resolve_value_strategy(
         pack, session=object(), symbol="AAA", account_id="acc-1"  # type: ignore[arg-type]
     )
-    assert pack["labPoolSource"] == "research_trials_top_k"
-    assert pack["labPoolTopK"] == 2
-    assert len(pack["labCandidates"]) == 2
+    assert pack["labPoolSource"] == "study_funnel_pit"
+    assert pack["studyFunnelWalk"] is True
+    assert len(pack["labCandidates"]) == 3
     assert pack["executables"]["AAA"]["id"] == "def-hi"
     identity = pack["strategyIdentity"]
-    assert identity["source"] == "research_trials_top_k"
+    assert identity["source"] == "study_funnel_pit"
     assert identity["mode"] == "B"
-    assert {c["strategyDefinitionId"] for c in identity["candidates"]} == {
-        "def-hi",
-        "def-lo",
-    }
-    assert pack["declaredGaps"] == []
+    assert identity["selection"] == "headless_funnel_as_of_d"
+    assert len(identity["top3"]) == 3
 
 
 @pytest.mark.asyncio
@@ -343,18 +401,26 @@ async def test_value_strategy_mode_a_uses_durable_identity_not_default_preset(
 
 
 @pytest.mark.asyncio
-async def test_value_strategy_mode_b_without_trials_uses_durable_singleton(
+async def test_value_strategy_mode_b_without_funnel_fails_closed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    async def _empty_fetch(**_kwargs: Any) -> Any:
-        return SimpleNamespace(candidates=())
+    from bolsa_application.dia_d_study_funnel import StudyFunnelResult
 
-    async def _durable(**_kwargs: Any) -> tuple[dict[str, Any], str]:
-        exe = dict(_candidate(def_id="durable-1", version="3").binding.executable)
-        return exe, "durable_value_strategy_definition"
+    def _empty_funnel(**_kwargs: Any) -> StudyFunnelResult:
+        return StudyFunnelResult(
+            as_of="2026-01-15",
+            symbol="AAA",
+            top3=(),
+            operating=None,
+            candidates=(),
+            gaps=("funnel_insufficient_bars",),
+            notes=("funnel=headless_pit_v1",),
+        )
 
-    monkeypatch.setattr(worker, "_fetch_research_trials_candidates", _empty_fetch)
-    monkeypatch.setattr(worker, "_resolve_durable_value_executable", _durable)
+    monkeypatch.setattr(
+        "bolsa_application.dia_d_study_funnel.run_study_funnel_as_of",
+        _empty_funnel,
+    )
     pack: dict[str, Any] = {
         "mode": "B",
         "t0": "2026-01-15",
@@ -363,12 +429,10 @@ async def test_value_strategy_mode_b_without_trials_uses_durable_singleton(
         "valueSymbol": "AAA",
         "labPoolTopK": 3,
     }
-    await worker._resolve_value_strategy(
-        pack, session=object(), symbol="AAA", account_id="acc-1"  # type: ignore[arg-type]
-    )
-    assert "labCandidates" not in pack
-    assert pack["executables"]["AAA"]["id"] == "durable-1"
-    assert "mode_b_without_research_trials" in pack["declaredGaps"]
+    with pytest.raises(worker.ValueStrategyNotResolvedError, match="embudo headless"):
+        await worker._resolve_value_strategy(
+            pack, session=object(), symbol="AAA", account_id="acc-1"  # type: ignore[arg-type]
+        )
 
 
 @pytest.mark.asyncio
@@ -452,6 +516,9 @@ def test_execute_value_run_includes_identity_policy_and_gaps() -> None:
         allow_legacy_calendar=True,
     )
     assert result["valueSymbol"] == "SIM"
+    assert result["studyExperiment"] == "counterfactual"
+    assert result["metrics"]["studyExperiment"] == "counterfactual"
+    assert result["honestyLabel"] == "hindsight"
     assert result["strategyIdentity"]["strategyDefinitionId"] == "def-v"
     assert result["policyIdentity"]["frozen"] is True
     assert result["policyIdentity"]["knobs"]["enabled"] is True
@@ -465,6 +532,43 @@ def test_execute_value_run_includes_identity_policy_and_gaps() -> None:
     assert isinstance(verdict["proposedActions"], list)
     assert verdict["proposedActions"]
     assert "feedbackActions" in result or result.get("feedbackActions") is None
+
+
+def test_execute_value_run_mode_b_labels_walk_forward() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 8)]
+    bars = {"SIM": [_bar(d, 100.0 + i, open_=99.0 + i) for i, d in enumerate(days)]}
+    cand = _candidate(symbol="SIM", def_id="def-wf", version="1")
+    result = execute_sim_walk_pack(
+        {
+            "mode": "B",
+            "t0": days[0],
+            "t1": days[-1],
+            "universe": ["SIM"],
+            "valueSymbol": "SIM",
+            "policy": _policy(),
+            "barsBySymbol": bars,
+            "bindingContext": _binding_context("SIM", days[0]),
+            "labCandidates": [
+                {
+                    "symbol": "SIM",
+                    "rank": 1,
+                    "score": 1.0,
+                    "executable": dict(cand.binding.executable),
+                    "strategyDefinitionId": "def-wf",
+                    "strategyVersion": "1",
+                    "presetKey": "sma_crossover",
+                }
+            ],
+            "labPoolSource": "study_funnel_pit",
+        },
+        bars_source=BARS_SOURCE_POSTGRES,
+        lab_pool_source="study_funnel_pit",
+        allow_legacy_calendar=True,
+    )
+    assert result["studyExperiment"] == "walk_forward"
+    assert result["metrics"]["studyExperiment"] == "walk_forward"
+    assert result["honestyLabel"] == "walk-forward"
+    assert result["valueSymbol"] == "SIM"
 
 
 def test_derive_value_verdict_confirmed_when_beats_buy_hold() -> None:

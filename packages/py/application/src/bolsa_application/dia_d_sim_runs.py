@@ -15,12 +15,19 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from typing import Any, Literal, Protocol
 
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_QUEUED,
+    SIM_RUN_STATUS_RUNNING,
+    DiaDSimRun,
+)
+
 from bolsa_application.dia_d_sim_lab_pool import (
     DEFAULT_LAB_POOL_TOP_K,
     HARD_MAX_LAB_POOL_TOP_K,
     LAB_POOL_SOURCE_CLIENT,
     LAB_POOL_SOURCE_EXECUTABLES_FALLBACK,
     LAB_POOL_SOURCE_RESEARCH_TRIALS,
+    LAB_POOL_SOURCE_STUDY_FUNNEL,
     clamp_lab_pool_top_k,
     max_lab_pool_cardinality_per_symbol,
     parse_lab_candidates_payload,
@@ -37,11 +44,6 @@ from bolsa_application.dia_d_sim_walk import (
     run_mode_a,
     run_mode_b,
 )
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_QUEUED,
-    SIM_RUN_STATUS_RUNNING,
-    DiaDSimRun,
-)
 
 __all__ = [
     "BARS_SOURCE_CLIENT",
@@ -51,6 +53,8 @@ __all__ = [
     "LIQUIDITY_BASIS_OHLCV_ADV",
     "MAX_BARS_PER_SYMBOL",
     "MAX_CLIENT_PACK_BYTES",
+    "MAX_DIA_D_SIM_TRADING_DAYS",
+    "MAX_SERVER_BARS_PER_SYMBOL",
     "MAX_UNIVERSE_SYMBOLS",
     "MIN_LIQUIDITY_ADV_SESSIONS",
     "CancelDiaDSimRun",
@@ -145,6 +149,11 @@ BARS_SOURCE_CLIENT = "client_supplied"
 BARS_SOURCE_POSTGRES = "postgres:ohlcv_bars"
 MAX_UNIVERSE_SYMBOLS = 64
 MAX_BARS_PER_SYMBOL = 800
+# Tope defensivo de lectura servidor/BD (payload interno trusted_pg): ~24 años de
+# sesiones diarias. El tope de 800 se mantiene para packs enviados por cliente.
+MAX_SERVER_BARS_PER_SYMBOL = 6000
+# Tope de seguridad de sesiones de una simulación DÍA-D (separa del default 260).
+MAX_DIA_D_SIM_TRADING_DAYS = 5000
 MAX_CLIENT_PACK_BYTES = 2_000_000
 LIQUIDITY_ADV_WINDOW_SESSIONS = 20
 MIN_LIQUIDITY_ADV_SESSIONS = 20
@@ -387,7 +396,10 @@ def normalize_sim_run_payload(
     """Valida/normaliza el payload de create. Fail-closed ante ventana inválida."""
     data = dict(raw or {})
     trusted_pg = execution_bars_source == BARS_SOURCE_POSTGRES
-    trusted_lab = execution_lab_pool_source == LAB_POOL_SOURCE_RESEARCH_TRIALS
+    trusted_lab = execution_lab_pool_source in {
+        LAB_POOL_SOURCE_RESEARCH_TRIALS,
+        LAB_POOL_SOURCE_STUDY_FUNNEL,
+    }
     mode = str(data.get("mode") or "A").strip().upper() or "A"
     if mode not in ("A", "B"):
         raise ValueError("mode debe ser A (hindsight) o B (walk-forward)")
@@ -406,6 +418,23 @@ def normalize_sim_run_payload(
     value_symbol = normalize_value_symbol(
         data.get("valueSymbol") or data.get("value_symbol")
     )
+    raw_value_instrument_id = data.get("valueInstrumentId")
+    if raw_value_instrument_id is None:
+        raw_value_instrument_id = data.get("value_instrument_id")
+    value_instrument_id = ""
+    if raw_value_instrument_id is not None:
+        if not isinstance(raw_value_instrument_id, str):
+            raise ValueError("valueInstrumentId debe ser texto")
+        value_instrument_id = raw_value_instrument_id.strip()
+        if len(value_instrument_id) > 128:
+            raise ValueError("valueInstrumentId supera 128 caracteres")
+        if value_instrument_id and not value_symbol:
+            raise ValueError("valueInstrumentId requiere valueSymbol")
+    raw_allow_sector_fallback = data.get("allowSectorAsOfFallback")
+    if raw_allow_sector_fallback is None:
+        raw_allow_sector_fallback = data.get("allow_sector_as_of_fallback", False)
+    if not isinstance(raw_allow_sector_fallback, bool):
+        raise ValueError("allowSectorAsOfFallback debe ser booleano")
     if value_symbol and not trusted_pg:
         if data.get("preset"):
             raise ValueError(
@@ -474,6 +503,10 @@ def normalize_sim_run_payload(
     }
     if value_symbol:
         out["valueSymbol"] = value_symbol
+        if value_instrument_id:
+            out["valueInstrumentId"] = value_instrument_id
+    if raw_allow_sector_fallback:
+        out["allowSectorAsOfFallback"] = True
     if trusted_pg:
         strategy_identity = data.get("strategyIdentity")
         if isinstance(strategy_identity, Mapping):
@@ -533,13 +566,13 @@ def normalize_sim_run_payload(
             )
         if not trusted_pg:
             _reject_untrusted_bars_source(data)
+        bar_limit = MAX_SERVER_BARS_PER_SYMBOL if trusted_pg else MAX_BARS_PER_SYMBOL
         for sym, rows in bars_map.items():
             if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
                 raise ValueError(f"barsBySymbol[{sym}] debe ser una lista de barras")
-            if len(rows) > MAX_BARS_PER_SYMBOL:
+            if len(rows) > bar_limit:
                 raise ValueError(
-                    f"barsBySymbol[{sym}] supera el tope de "
-                    f"{MAX_BARS_PER_SYMBOL} barras"
+                    f"barsBySymbol[{sym}] supera el tope de {bar_limit} barras"
                 )
         out["barsBySymbol"] = bars_map
         if not trusted_pg:
@@ -599,14 +632,14 @@ def normalize_sim_run_payload(
                 _reject_untrusted_lab_pool_source(data)
                 out["labPoolSource"] = LAB_POOL_SOURCE_CLIENT
             else:
-                out["labPoolSource"] = LAB_POOL_SOURCE_RESEARCH_TRIALS
+                out["labPoolSource"] = execution_lab_pool_source
     elif data.get("labPoolSource"):
         if not trusted_lab:
             _reject_untrusted_lab_pool_source(data)
             # Bare CLIENT without candidates is a no-op stamp (mirror barsSource).
             out["labPoolSource"] = LAB_POOL_SOURCE_CLIENT
         else:
-            out["labPoolSource"] = LAB_POOL_SOURCE_RESEARCH_TRIALS
+            out["labPoolSource"] = execution_lab_pool_source
     return out
 
 
@@ -795,7 +828,7 @@ def _context_value(row: Mapping[str, Any], *keys: str) -> Any:
     return None
 
 
-def _validate_pit_date(raw: Any, *, as_of_date: date) -> str | None:
+def _validate_iso_date(raw: Any) -> str | None:
     text = str(raw or "").strip()[:10]
     if not text:
         return None
@@ -803,9 +836,16 @@ def _validate_pit_date(raw: Any, *, as_of_date: date) -> str | None:
         parsed = date.fromisoformat(text)
     except ValueError:
         return None
-    if parsed > as_of_date:
-        return None
     return parsed.isoformat()
+
+
+def _validate_pit_date(raw: Any, *, as_of_date: date) -> str | None:
+    parsed = _validate_iso_date(raw)
+    if parsed is None:
+        return None
+    if date.fromisoformat(parsed) > as_of_date:
+        return None
+    return parsed
 
 
 def _binding_context_entry(
@@ -813,6 +853,7 @@ def _binding_context_entry(
     symbol: str,
     *,
     as_of: str,
+    allow_sector_as_of_fallback: bool = False,
 ) -> dict[str, Any]:
     """Valida y normaliza el contexto PIT congelado de un símbolo (fail-closed)."""
     sym = str(symbol or "").strip().upper()
@@ -838,9 +879,11 @@ def _binding_context_entry(
     sector = str(_context_value(row, "sector") or "").strip()
     if not sector:
         missing.append("sector")
-    sector_as_of = _validate_pit_date(
-        _context_value(row, "sectorAsOf", "sector_as_of"),
-        as_of_date=as_of_date,
+    raw_sector_as_of = _context_value(row, "sectorAsOf", "sector_as_of")
+    sector_as_of = (
+        _validate_iso_date(raw_sector_as_of)
+        if allow_sector_as_of_fallback
+        else _validate_pit_date(raw_sector_as_of, as_of_date=as_of_date)
     )
     if sector_as_of is None:
         missing.append("sectorAsOf")
@@ -968,13 +1011,19 @@ def _bindings_from_executables(
     *,
     binding_context: Mapping[str, Any] | None,
     as_of: str,
+    allow_sector_as_of_fallback: bool = False,
 ) -> dict[str, FrozenExecutableBinding]:
     out: dict[str, FrozenExecutableBinding] = {}
     for symbol, raw in executables.items():
         if not isinstance(raw, Mapping):
             continue
         sym = str(symbol).strip().upper()
-        entry = _binding_context_entry(binding_context, sym, as_of=as_of)
+        entry = _binding_context_entry(
+            binding_context,
+            sym,
+            as_of=as_of,
+            allow_sector_as_of_fallback=allow_sector_as_of_fallback,
+        )
         out[sym] = _binding_from_context(
             FrozenExecutableBinding(
                 executable=dict(raw),
@@ -999,11 +1048,15 @@ def _lab_pool_from_executables(
     *,
     binding_context: Mapping[str, Any] | None,
     as_of: str,
+    allow_sector_as_of_fallback: bool = False,
 ) -> tuple[SimLabCandidate, ...]:
     """Último fallback Mode B: un candidato por símbolo (score=None; sin competencia)."""
     pool: list[SimLabCandidate] = []
     for symbol, binding in _bindings_from_executables(
-        executables, binding_context=binding_context, as_of=as_of
+        executables,
+        binding_context=binding_context,
+        as_of=as_of,
+        allow_sector_as_of_fallback=allow_sector_as_of_fallback,
     ).items():
         pool.append(SimLabCandidate(symbol=symbol, binding=binding, score=None))
     return tuple(pool)
@@ -1014,11 +1067,15 @@ def _lab_pool_with_context(
     *,
     binding_context: Mapping[str, Any] | None,
     as_of: str,
+    allow_sector_as_of_fallback: bool = False,
 ) -> tuple[SimLabCandidate, ...]:
     out: list[SimLabCandidate] = []
     for cand in candidates:
         entry = _binding_context_entry(
-            binding_context, cand.symbol, as_of=as_of
+            binding_context,
+            cand.symbol,
+            as_of=as_of,
+            allow_sector_as_of_fallback=allow_sector_as_of_fallback,
         )
         out.append(
             replace(cand, binding=_binding_from_context(cand.binding, entry))
@@ -1043,6 +1100,7 @@ def resolve_mode_b_lab_pool(
     universe: Sequence[str],
     binding_context: Mapping[str, Any] | None = None,
     as_of: str = "",
+    allow_sector_as_of_fallback: bool = False,
 ) -> tuple[tuple[SimLabCandidate, ...], str, int]:
     """Resuelve pool Mode B: client/prebuilt multi → fallback executables N=1.
 
@@ -1059,6 +1117,7 @@ def resolve_mode_b_lab_pool(
         if source not in (
             LAB_POOL_SOURCE_CLIENT,
             LAB_POOL_SOURCE_RESEARCH_TRIALS,
+            LAB_POOL_SOURCE_STUDY_FUNNEL,
         ):
             source = LAB_POOL_SOURCE_CLIENT
         return parsed, source or LAB_POOL_SOURCE_CLIENT, top_k
@@ -1068,6 +1127,7 @@ def resolve_mode_b_lab_pool(
             executables,
             binding_context=binding_context,
             as_of=as_of,
+            allow_sector_as_of_fallback=allow_sector_as_of_fallback,
         ),
         LAB_POOL_SOURCE_EXECUTABLES_FALLBACK,
         top_k,
@@ -1137,6 +1197,7 @@ def execute_sim_walk_pack(
     calendar_manifest: Any | None = None,
     calendar_manifest_resolver: Callable[[], Any] | None = None,
     allow_legacy_calendar: bool = False,
+    window_resolution: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Ejecuta Modo A o B desde un pack hermético (policy + barras + executables).
 
@@ -1148,6 +1209,10 @@ def execute_sim_walk_pack(
         calendar_manifest = calendar_manifest_resolver()
     resolved_source = str(bars_source or "").strip() or BARS_SOURCE_CLIENT
     resolved_lab = str(lab_pool_source or "").strip() or None
+    study_fa_by_day = pack.get("studyFaByDay") if isinstance(pack, Mapping) else None
+    study_funnel_walk = bool(pack.get("studyFunnelWalk")) if isinstance(pack, Mapping) else False
+    study_funnel_seed = pack.get("studyFunnel") if isinstance(pack, Mapping) else None
+    quality_gate = pack.get("qualityGate") if isinstance(pack, Mapping) else None
     payload = normalize_sim_run_payload(
         pack,
         execution_bars_source=(
@@ -1156,8 +1221,9 @@ def execute_sim_walk_pack(
             else None
         ),
         execution_lab_pool_source=(
-            LAB_POOL_SOURCE_RESEARCH_TRIALS
-            if resolved_lab == LAB_POOL_SOURCE_RESEARCH_TRIALS
+            resolved_lab
+            if resolved_lab
+            in {LAB_POOL_SOURCE_RESEARCH_TRIALS, LAB_POOL_SOURCE_STUDY_FUNNEL}
             else None
         ),
     )
@@ -1211,10 +1277,12 @@ def execute_sim_walk_pack(
         binding_context_raw if isinstance(binding_context_raw, Mapping) else {}
     )
     as_of = str(payload["t0"])
+    allow_sector_as_of_fallback = bool(payload.get("allowSectorAsOfFallback"))
     bindings = _bindings_from_executables(
         executables,
         binding_context=binding_context_map,
         as_of=as_of,
+        allow_sector_as_of_fallback=allow_sector_as_of_fallback,
     )
     inputs = make_sim_run_inputs(
         policy=dict(policy),
@@ -1241,11 +1309,13 @@ def execute_sim_walk_pack(
             universe=tuple(payload["universe"]),
             binding_context=binding_context_map,
             as_of=as_of,
+            allow_sector_as_of_fallback=allow_sector_as_of_fallback,
         )
         lab_pool = _lab_pool_with_context(
             lab_pool,
             binding_context=binding_context_map,
             as_of=as_of,
+            allow_sector_as_of_fallback=allow_sector_as_of_fallback,
         )
         result_lab_source = lab_source
         result_lab_top_k = lab_top_k
@@ -1259,11 +1329,50 @@ def execute_sim_walk_pack(
     )
     for sym in context_symbols:
         used_context[sym] = _binding_context_entry(
-            binding_context_map, sym, as_of=as_of
+            binding_context_map,
+            sym,
+            as_of=as_of,
+            allow_sector_as_of_fallback=allow_sector_as_of_fallback,
         )
     sector_by_symbol: dict[str, str] | None = {
         sym: str(row["sector"]) for sym, row in used_context.items()
     } or None
+    fa_map = study_fa_by_day if isinstance(study_fa_by_day, Mapping) else None
+
+    def _fa_gate(day: str, symbol: str) -> Mapping[str, Any] | None:
+        if fa_map is None:
+            if value_symbol:
+                return {"missing": True, "distress": False, "reason": "fa_pit_missing"}
+            return None
+        row = fa_map.get(day) or fa_map.get(str(day)[:10])
+        if isinstance(row, Mapping):
+            inner = (
+                row.get(symbol)
+                if symbol in row and isinstance(row.get(symbol), Mapping)
+                else row
+            )
+            return inner if isinstance(inner, Mapping) else row
+        return {"missing": True, "distress": False, "reason": "fa_pit_missing"}
+
+    funnel_trace: list[dict[str, Any]] = []
+    last_funnel: dict[str, Any] = (
+        dict(study_funnel_seed) if isinstance(study_funnel_seed, Mapping) else {}
+    )
+
+    def _refresh_lab_pool(day: str) -> tuple[SimLabCandidate, ...]:
+        from bolsa_application.dia_d_study_funnel import (  # noqa: PLC0415
+            run_study_funnel_as_of,
+        )
+
+        symbol = str(value_symbol or (payload.get("universe") or ["?"])[0])
+        bars = bars_by_symbol.get(symbol) or []
+        built = run_study_funnel_as_of(symbol=symbol, bars=bars, as_of=day)
+        last_funnel.clear()
+        last_funnel.update(built.as_dict())
+        funnel_trace.append(built.as_dict())
+        return built.candidates
+
+    fa_gate = _fa_gate if (value_symbol and fa_map is not None) else None
     if mode == "B":
         # Seed bindings 1/symbol; first weekly rebind overwrites from the pool.
         provider_b = RebindingExecutableSimSignalProvider(bindings=dict(bindings))
@@ -1283,6 +1392,9 @@ def execute_sim_walk_pack(
             on_day_progress=on_day_progress,
             calendar_manifest=calendar_manifest,
             allow_legacy_calendar=allow_legacy_calendar,
+            fa_gate=fa_gate,
+            refresh_lab_pool=_refresh_lab_pool if study_funnel_walk else None,
+            funnel_trace=funnel_trace,
         )
     else:
         provider_a = FrozenExecutableSimSignalProvider(bindings=bindings)
@@ -1298,6 +1410,7 @@ def execute_sim_walk_pack(
             on_day_progress=on_day_progress,
             calendar_manifest=calendar_manifest,
             allow_legacy_calendar=allow_legacy_calendar,
+            fa_gate=fa_gate,
         )
     result = artifact_to_result_dict(
         artifact,
@@ -1334,6 +1447,10 @@ def execute_sim_walk_pack(
     result["bindingContextDigest"] = _binding_context_digest(used_context)
     declared_gaps = list(payload.get("declaredGaps") or [])
     declared_gaps.extend(strategy_identity_gaps(strategy_identity))
+    if allow_sector_as_of_fallback and any(
+        str(row.get("sectorAsOf") or "") > as_of for row in used_context.values()
+    ):
+        declared_gaps.append("pit_sector_missing_as_of_fallback")
     if mode == "B" and (
         result_lab_source == LAB_POOL_SOURCE_EXECUTABLES_FALLBACK
         or (result_lab_max is not None and result_lab_max <= 1)
@@ -1342,7 +1459,155 @@ def execute_sim_walk_pack(
     result["declaredGaps"] = sorted(
         {str(gap).strip() for gap in declared_gaps if str(gap).strip()}
     )
+    if isinstance(quality_gate, Mapping):
+        result["qualityGate"] = dict(quality_gate)
+        if quality_gate.get("passed") is False:
+            gaps = set(result.get("declaredGaps") or [])
+            gaps.update(str(r) for r in (quality_gate.get("reasons") or []) if str(r).strip())
+            result["declaredGaps"] = sorted(gaps)
+        for gap in quality_gate.get("gaps") or []:
+            if str(gap).strip():
+                gaps = set(result.get("declaredGaps") or [])
+                gaps.add(str(gap).strip())
+                result["declaredGaps"] = sorted(gaps)
+    if last_funnel:
+        result["studyFunnel"] = dict(last_funnel)
+    if funnel_trace:
+        result["studyFunnelHistory"] = list(funnel_trace)
+    if value_symbol:
+        study_experiment = "walk_forward" if mode == "B" else "counterfactual"
+        result["studyExperiment"] = study_experiment
+        metrics_payload = result.get("metrics")
+        if isinstance(metrics_payload, Mapping):
+            metrics_with_experiment = dict(metrics_payload)
+            metrics_with_experiment["studyExperiment"] = study_experiment
+            result["metrics"] = metrics_with_experiment
+        fa_missing_days = 0
+        if isinstance(fa_map, Mapping):
+            for row in fa_map.values():
+                if isinstance(row, Mapping) and row.get("missing"):
+                    fa_missing_days += 1
+        if isinstance(fa_map, Mapping) and fa_missing_days:
+            gaps = set(result.get("declaredGaps") or [])
+            gaps.add("fa_pit_missing")
+            result["declaredGaps"] = sorted(gaps)
+        result["priceBasis"] = "close"
+        result["priceBasisNote"] = (
+            "El walk marca a close; adj_close se exige en el gate de calidad "
+            "y los splits/dividendos quedan declarados, no reescritos en fills."
+        )
+        fa_veto_days = 0
+        for row in result.get("dailyCurve") or []:
+            if isinstance(row, Mapping) and row.get("faVetoes"):
+                fa_veto_days += 1
+        result["faVetoDays"] = fa_veto_days
+        checkpoints: list[dict[str, Any]] = []
+        last_week: str | None = None
+        from bolsa_application.dia_d_sim_signal_provider import iso_week_key
+
+        for row in result.get("dailyCurve") or []:
+            if not isinstance(row, Mapping):
+                continue
+            day = str(row.get("day") or "")[:10]
+            if not day:
+                continue
+            week = iso_week_key(day)
+            if week == last_week:
+                continue
+            last_week = week
+            checkpoints.append(
+                {
+                    "day": day,
+                    "week": week,
+                    "equity": row.get("equity"),
+                    "cash": row.get("cash"),
+                }
+            )
+        if checkpoints:
+            result["studyCheckpoints"] = checkpoints
+    else:
+        # Fuera del estudio por valor no hay experimento que declarar: hueco
+        # explícito, nunca inferido.
+        result["studyExperiment"] = None
+    if window_resolution is not None:
+        _apply_window_resolution_to_result(result, window_resolution)
+    if bool(result.get("truncated")):
+        gaps = set(result.get("declaredGaps") or [])
+        gaps.add("trading_days_truncated_by_max_trading_days")
+        result["declaredGaps"] = sorted(str(gap) for gap in gaps if str(gap))
     return result
+
+
+def _window_resolution_note(resolution: Mapping[str, Any]) -> str:
+    requested = resolution.get("requestedWindow")
+    requested = requested if isinstance(requested, Mapping) else {}
+    effective = resolution.get("effectiveWindow")
+    effective = effective if isinstance(effective, Mapping) else {}
+    fallback = resolution.get("windowFallback")
+    fallback = fallback if isinstance(fallback, Mapping) else {}
+    reasons_raw = fallback.get("reasons")
+    reasons = (
+        [str(r) for r in reasons_raw if str(r).strip()]
+        if isinstance(reasons_raw, Sequence) and not isinstance(reasons_raw, (str, bytes))
+        else []
+    )
+    req_t0 = str(requested.get("t0") or "")
+    req_t1 = str(requested.get("t1") or "")
+    eff_t0 = str(effective.get("t0") or "")
+    eff_t1 = str(effective.get("t1") or "")
+    sessions = effective.get("sessions")
+    note = (
+        f"Ventana DÍA-D: solicitado {req_t0}..{req_t1}; "
+        f"simulado {eff_t0}..{eff_t1} ({sessions} sesiones)"
+    )
+    if reasons:
+        note += "; motivos: " + ", ".join(reasons)
+    backfill = fallback.get("backfill")
+    if isinstance(backfill, Mapping) and backfill.get("attempted"):
+        detail = str(backfill.get("detail") or "").strip()
+        note += (
+            f"; backfill proveedor: {backfill.get('status') or 'unknown'}"
+            + (f" ({detail})" if detail else "")
+        )
+    return note
+
+
+def _apply_window_resolution_to_result(
+    result: dict[str, Any], resolution: Mapping[str, Any]
+) -> None:
+    requested = resolution.get("requestedWindow")
+    effective = resolution.get("effectiveWindow")
+    fallback = resolution.get("windowFallback")
+    if isinstance(requested, Mapping):
+        result["requestedWindow"] = {
+            "t0": str(requested.get("t0") or ""),
+            "t1": str(requested.get("t1") or ""),
+        }
+    if isinstance(effective, Mapping):
+        sessions = effective.get("sessions")
+        result["effectiveWindow"] = {
+            "t0": str(effective.get("t0") or ""),
+            "t1": str(effective.get("t1") or ""),
+            "sessions": int(sessions) if isinstance(sessions, (int, float)) else sessions,
+        }
+    if isinstance(fallback, Mapping):
+        result["windowFallback"] = dict(fallback)
+    gaps = set(str(gap).strip() for gap in (result.get("declaredGaps") or []) if str(gap).strip())
+    limited = bool(fallback.get("limited")) if isinstance(fallback, Mapping) else False
+    if limited:
+        gaps.add("requested_range_clamped_to_available")
+    if isinstance(fallback, Mapping):
+        backfill = fallback.get("backfill")
+        if isinstance(backfill, Mapping) and backfill.get("attempted") and str(
+            backfill.get("status") or ""
+        ) in {"failed", "unavailable"}:
+            gaps.add("requested_range_backfill_unavailable")
+    result["declaredGaps"] = sorted(gaps)
+    notes = list(result.get("notes") or [])
+    note = _window_resolution_note(resolution)
+    if note:
+        notes.append(note)
+    result["notes"] = notes
 
 
 class EnqueueDiaDSimRun:

@@ -1,6 +1,6 @@
 # Ayuda en la app — coordinación con trackers y docs
 
-> **Sync:** `HELP_CONTENT_AS_OF` = **2026-10-19** (tip producto **v2.11-beta** · package `1.40.0-beta` · Confirm LIVE VIRTUAL (simulado) · `LIVE_EXECUTION_UNLOCKED` default off · camino usuario **«Del activo a la operación»** · UI ≠ settlement · `PAPER_D_EXECUTE` off · Accept estricto abierto · W+5 **0/5** · ADR-047 Accepted: régimen **por valor** · guía nueva «cómo se elige la operativa de un valor»)  
+> **Sync:** `HELP_CONTENT_AS_OF` = **2026-12-19** (viaje DÍA-D por valor: Simular valor con horizonte 1 año / 5 años / máximo certificado · contrafactual vs walk-forward · gate de calidad · FA as-of D · realimentación automática con diario · LAB Verificar D→hoy es otro instrumento)  
 > Nav L1: **Hoy** · **Mercado** (terminal) · **Cartera** · **Asesor** · **Laboratorio**. Firma en Hoy → Confirmar (`/confirm`). Señales bajo Mercado. Consola / Decisiones / Journal no son puertas L1.  
 > Mesa diaria: **Hoy** = inbox por atención · **Mercado** = cockpit (verdad entrada/posición/salida) · **Confirmar** = única firma · misma CTA/frase/hint entre superficies · entradas bloqueadas fail-closed. Menús: **Laboratorio** (`/backtests`) · **Asesor**. **AUTO cuenta** = UI BETA-D (`ACTIVAR AUTO` + `PAPER_D_EXECUTE` opt-in, default off). SEMI: _La app propone operaciones sobre tu Universo. Tú las firmas aquí. Nunca se envían solas._ En Ayuda (Guía, **Flujo y módulos**, Trading) — **«Del activo a la operación»** + **«Hoy»** + «En pocas palabras» + «Cómo probar» + `<details>` experto. Tips «?» de mesa en Operativa / Confirmar. Confirm en **panel lateral** desde Operativa / chip F3.  
 > **Cierre etapa (auditoría):** [engineering/stage-audit-lab-dia-d-mandate-2026-08-02.md](./engineering/stage-audit-lab-dia-d-mandate-2026-08-02.md).  
@@ -54,7 +54,11 @@ LIVE capital **cerrado**. LIVE de estudio = **VIRTUAL** hasta APP 100% probada. 
 
 **Cartera AUTO (2026-12, ADR-054):** política durable en servidor (bandas € + %), auto-adopción de mandatos y feedback gobernado; workers **OFF** por defecto. Config en cuenta / API `/api/portfolio-auto-policy`.
 
-**Walker DÍA-D (2026-12, ADR-055):** en **Monitor AUTO** → pestaña **Walker DÍA-D** (`?mode=walk`). Anclas T0 y avanzas D0, D1,… comparando **planificado** vs **mercado** (OHLCV/B&H) y **libro AUTO** (histórico vs contrafactual). Read-only; no ejecuta órdenes. El **Simulador DÍA-D (Sim Walk)** (ADR-056, tip `2.11.220`) es otro producto: bucle headless Modo A (libro virtual, fill D+1, proveedor PIT, métricas de reparto y decision-diff); sizing a `close(D)` sin lookahead de `open(D+1)` en la señal; aún sin UI ni API async (S3–S4). Runner: `v2_219_dia_d_sim_walk_s21.py`.
+**Walker DÍA-D (2026-12, ADR-055):** en **Monitor AUTO** → pestaña **Walker DÍA-D** (`?mode=walk`). Anclas T0 y avanzas D0, D1,… comparando **planificado** vs **mercado** (OHLCV/B&H) y **libro AUTO** (histórico vs contrafactual). Read-only; no ejecuta órdenes.
+
+**Viaje DÍA-D por valor (2026-12-19):** en AUTO → **Simular valor** (`/auto/simular-valor`). Eliges un valor en el listado (o lo buscas por símbolo/nombre), un horizonte (1 año / 5 años / máximo certificado) y un experimento etiquetado: **contrafactual** (reglas de hoy hacia atrás) o **walk-forward** (embudo ≤ cada D, opera Finalista #1, re-embudo semanal). Primero el valor debe pasar el gate de calidad de datos. El informe, las métricas y el JSON exportado llevan la etiqueta del experimento. Tras un run certificable la APP aplica cambios virtuales y deja un diario (qué, cuándo, por qué). Un run parcial solo informa: no escribe operativa. La realimentación es virtual y no enciende AUTO ni PAPER. Premisa: [viaje DÍA-D estudio](./engineering/viaje-en-el-tiempo-dia-d-premisa-estudio-2026-12-19.md). Motor: Sim Walk [ADR-056](./adr/056-dia-d-sim-walk.md) (UI y API async **sí** existen). **Verificar D→hoy** del Laboratorio es otro instrumento: #1 congelada, sin re-Lab.
+
+**Simulador DÍA-D (Sim Walk, ADR-056):** libro virtual, fill D+1, política congelada. No sustituye LAB Verificar ni el walker.
 
 ## Nomenclatura de producto
 

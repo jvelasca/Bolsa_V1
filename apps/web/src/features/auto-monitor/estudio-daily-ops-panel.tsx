@@ -421,6 +421,11 @@ function ValueDiaDSection({
     chainValue,
     barDate: value.asOfBarDate,
   });
+  // El Sim Walk exige DÍA-D ANTERIOR a hoy: si el día derivado es hoy/futuro (p. ej.
+  // ``asOfBarDate`` del parte) se deja en null para que el simulador aplique su fecha
+  // de respaldo declarada (30 días antes) en lugar de enviar una fecha rechazada.
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const simDefaultDiaD = day && day < todayIso ? day : null;
   const tabId = (id: ValueDiaDTab) => `${tabIdPrefix}-tab-${id}`;
   const panelId = (id: ValueDiaDTab) => `${tabIdPrefix}-panel-${id}`;
   const onTabKeyDown = (
@@ -493,7 +498,7 @@ function ValueDiaDSection({
         ) : symbol ? (
           <ValueDiaDSimulator
             symbol={symbol}
-            defaultDiaD={day ?? value.asOfBarDate ?? null}
+            defaultDiaD={simDefaultDiaD}
             instrumentId={value.instrumentId}
             origin="estudio"
           />

@@ -5,6 +5,8 @@
  * es la FECHA SIMULADA (cursor de la película), no hoy, y cuánto queda hasta hoy real.
  */
 
+import { Clock } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   useValueDiaDSessionStore,
@@ -50,12 +52,18 @@ export function ValueDiaDBanner({ onExit }: { onExit?: () => void }) {
       )
     : 0;
   const remaining = daysBetween(simulatedDay, session.today);
+  const active =
+    session.phase === "setup" ||
+    session.phase === "queued" ||
+    session.phase === "running";
+  const indeterminate = session.phase === "running" && !hasCursor;
 
   return (
     <div
       className="sticky top-0 z-30 space-y-1.5 rounded-lg border-2 border-red-600 bg-red-600 px-3 py-2 text-white shadow-md"
       role="status"
       aria-live="polite"
+      aria-busy={active ? "true" : undefined}
       data-testid="value-dia-d-banner"
       data-phase={session.phase}
       data-simulated-day={simulatedDay}
@@ -69,9 +77,18 @@ export function ValueDiaDBanner({ onExit }: { onExit?: () => void }) {
           {session.policyLabel} · modo {session.mode}
         </span>
         <span
-          className="rounded border border-white/40 bg-black/15 px-1.5 py-0.5 text-[10px]"
+          className="inline-flex items-center gap-1 rounded border border-white/40 bg-black/15 px-1.5 py-0.5 text-[10px]"
           data-testid="value-dia-d-banner-phase"
         >
+          {active ? (
+            <Clock
+              className={cn(
+                "h-3 w-3 shrink-0",
+                session.phase === "running" && "animate-pulse",
+              )}
+              aria-hidden
+            />
+          ) : null}
           {PHASE_LABEL[session.phase]}
         </span>
         <span className="opacity-90">
@@ -151,15 +168,25 @@ export function ValueDiaDBanner({ onExit }: { onExit?: () => void }) {
           aria-label="Avance DÍA-D → hoy"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={progressPct}
+          {...(indeterminate
+            ? {
+                "aria-valuetext":
+                  "Simulación en curso: sin dato de avance todavía",
+              }
+            : { "aria-valuenow": progressPct })}
           data-testid="value-dia-d-banner-progress"
+          data-indeterminate={indeterminate ? "true" : undefined}
         >
-          <div
-            className={cn(
-              "absolute inset-y-0 left-0 rounded-full bg-white transition-[width] duration-200",
-            )}
-            style={{ width: `${progressPct}%` }}
-          />
+          {indeterminate ? (
+            <div className="dia-d-progress-indeterminate absolute inset-y-0 w-1/3 rounded-full bg-white/90" />
+          ) : (
+            <div
+              className={cn(
+                "absolute inset-y-0 left-0 rounded-full bg-white transition-[width] duration-200",
+              )}
+              style={{ width: `${progressPct}%` }}
+            />
+          )}
         </div>
         <div className="flex justify-between font-mono text-[10px] opacity-90">
           <span>DÍA-D {formatDay(session.diaD)}</span>

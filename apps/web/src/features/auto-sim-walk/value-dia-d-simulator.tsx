@@ -8,6 +8,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Clock } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -21,6 +22,7 @@ import {
   parseSimFeedbackActions,
   parseValueVerdict,
   VALUE_VERDICT_COPY,
+  VALUE_VERDICT_REASON_COPY,
   type ValueVerdictView,
 } from "@/features/auto-sim-walk/value-dia-d-feedback-model";
 import { ValueDiaDFeedbackPanel } from "@/features/auto-sim-walk/value-dia-d-feedback-panel";
@@ -30,9 +32,6 @@ import {
   type ValueDiaDSessionPhase,
 } from "@/stores/value-dia-d-session-store";
 import {
-  honestyCopyForMode,
-  SIM_WALK_HONESTY_LABEL,
-  SIM_WALK_HONESTY_LABEL_B,
   SIM_WALK_MODE_A,
   SIM_WALK_MODE_B,
   SIM_WALK_VIRTUAL_MONEY,
@@ -42,7 +41,7 @@ import {
   formatMetricValue,
   formatOptionalNumber,
   formatSimWalkProgress,
-  honestyLabelOrDefault,
+  formatWindowFallbackWarning,
   isSimWalkActive,
   isSimWalkPollPaused,
   metricNumber,
@@ -53,6 +52,9 @@ import {
   SIM_WALK_POLL_PAUSED_QUEUED,
   simWalkRefetchIntervalMs,
   statusLabel,
+  STUDY_EXPERIMENT_COUNTERFACTUAL,
+  STUDY_EXPERIMENT_WALK_FORWARD,
+  studyExperimentLabel,
   type DiaDSimRunDto,
   type SimWalkDailyRow,
   type SimWalkFill,
@@ -60,11 +62,14 @@ import {
 } from "@/features/auto-sim-walk/sim-walk-model";
 import { api } from "@/lib/api";
 import { formatNumberWith, formatPct } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 const SAVED_POLICIES_KEY = "saved-portfolio-auto-policies";
 const VALUE_RUN_KEY = "value-dia-d-sim-run";
 const DEFAULT_POLICY_LABEL = "Política activa (congelada al lanzar)";
-const FALLBACK_DIA_D_DAYS = 30;
+const FALLBACK_DIA_D_YEARS = 5;
+const HORIZON_ONE_YEAR_DAYS = 365;
+const HORIZON_FIVE_YEAR_DAYS = 365 * 5;
 
 export const VALUE_DIA_D_SIM_HONESTY_BANNER =
   "No es PAPER ni autoriza dinero real. La fecha simulada es un cursor de reproducción (no cambia el reloj real de la app)." as const;
@@ -89,7 +94,12 @@ function shiftIsoDate(date: string, days: number): string {
 }
 
 function defaultDiaDDate(today: string): string {
-  return shiftIsoDate(today, -FALLBACK_DIA_D_DAYS);
+  const base = new Date(`${today}T00:00:00Z`);
+  if (!Number.isFinite(base.getTime())) {
+    return shiftIsoDate(today, -HORIZON_FIVE_YEAR_DAYS);
+  }
+  base.setUTCFullYear(base.getUTCFullYear() - FALLBACK_DIA_D_YEARS);
+  return base.toISOString().slice(0, 10);
 }
 
 function previousIsoDate(today: string): string {
@@ -117,6 +127,26 @@ function normalizeRunSymbol(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim().toUpperCase();
   return trimmed ? trimmed : null;
+}
+
+function normalizeInstrumentId(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().toLowerCase();
+  return trimmed ? trimmed : null;
+}
+
+/**
+ * Un run con `valueInstrumentId` canónico pertenece al instrumento seleccionado
+ * aunque el ticker mostrado en la tarjeta haya cambiado (p. ej. SAN -> SAN.PA).
+ */
+function runMatchesInstrumentId(
+  run: DiaDSimRunDto,
+  instrumentId: string | null | undefined,
+): boolean {
+  const selected = normalizeInstrumentId(instrumentId);
+  if (!selected) return false;
+  const payload = asRecord(run.payload);
+  return normalizeInstrumentId(payload?.valueInstrumentId) === selected;
 }
 
 function declaredRunSymbols(run: DiaDSimRunDto): {
@@ -251,13 +281,32 @@ function phaseForStatus(status: string | null): ValueDiaDSessionPhase {
   }
 }
 
-function effectiveModeForEvidence(
-  honestyLabel: string | null,
-  fallback: SimWalkMode,
-): SimWalkMode {
-  if (honestyLabel === SIM_WALK_HONESTY_LABEL_B) return SIM_WALK_MODE_B;
-  if (honestyLabel === SIM_WALK_HONESTY_LABEL) return SIM_WALK_MODE_A;
-  return fallback;
+function modeForStudyExperiment(
+  experiment: string | null | undefined,
+): SimWalkMode | null {
+  const key = String(experiment ?? "").trim();
+  if (key === STUDY_EXPERIMENT_WALK_FORWARD) return SIM_WALK_MODE_B;
+  if (key === STUDY_EXPERIMENT_COUNTERFACTUAL) return SIM_WALK_MODE_A;
+  return null;
+}
+
+function evidenceModeForExperiment(
+  experiment: string | null | undefined,
+): string {
+  const resolved = modeForStudyExperiment(experiment);
+  return resolved ? `auto-sim-walk-${resolved}` : "auto-sim-walk-unknown";
+}
+
+function studyExperimentForEvidence(
+  experiment: string | null | undefined,
+): "walk_forward" | "counterfactual" | null {
+  const key = String(experiment ?? "").trim();
+  if (key === STUDY_EXPERIMENT_WALK_FORWARD)
+    return STUDY_EXPERIMENT_WALK_FORWARD;
+  if (key === STUDY_EXPERIMENT_COUNTERFACTUAL) {
+    return STUDY_EXPERIMENT_COUNTERFACTUAL;
+  }
+  return null;
 }
 
 function progressPct(used: number | null, total: number | null): number | null {
@@ -283,16 +332,19 @@ export function ValueDiaDSimulator({
   const qc = useQueryClient();
   const today = useMemo(() => isoToday(), []);
   const normalizedSymbol = symbol.trim().toUpperCase();
-  const initialDiaD = isIsoDate(defaultDiaD)
-    ? defaultDiaD
-    : defaultDiaDDate(today);
+  // El DÍA-D debe ser anterior a HOY: una fecha de ciclo/vela igual a hoy (o futura) no
+  // sirve como inicio de simulación; en ese caso se usa la fecha de respaldo declarada.
+  const validDefaultDiaD =
+    isIsoDate(defaultDiaD) && defaultDiaD < today ? defaultDiaD : null;
+  const initialDiaD = validDefaultDiaD ?? defaultDiaDDate(today);
 
-  const usingDefaultDiaD = !isIsoDate(defaultDiaD);
+  const usingDefaultDiaD = validDefaultDiaD === null;
   const maxDiaD = useMemo(() => previousIsoDate(today), [today]);
 
   const [diaD, setDiaD] = useState(initialDiaD);
   const [mode, setMode] = useState<SimWalkMode>(SIM_WALK_MODE_B);
   const [savedPolicyId, setSavedPolicyId] = useState("");
+  const [allowSectorFallback, setAllowSectorFallback] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [createdNote, setCreatedNote] = useState<string | null>(null);
   const [runId, setRunId] = useState<string | null>(null);
@@ -303,6 +355,7 @@ export function ValueDiaDSimulator({
   );
   const detailPollStartedRef = useRef<number | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [showActiveConfig, setShowActiveConfig] = useState(false);
 
   useEffect(() => {
     setDiaD(initialDiaD);
@@ -314,6 +367,7 @@ export function ValueDiaDSimulator({
     setCreatedNote(null);
     setError(null);
     setSavedPolicyId("");
+    setAllowSectorFallback(true);
     setFrozenLaunch(null);
     setSymbolConflict(null);
     detailPollStartedRef.current = null;
@@ -355,15 +409,14 @@ export function ValueDiaDSimulator({
   });
 
   const rawRun = detailQ.data ?? immediateRun;
+  const rawRunBelongs =
+    rawRun != null &&
+    (runBelongsToSymbol(rawRun, normalizedSymbol) ||
+      runMatchesInstrumentId(rawRun, instrumentId));
   const derivedConflict =
-    rawRun && !runBelongsToSymbol(rawRun, normalizedSymbol)
-      ? conflictForRun(rawRun, normalizedSymbol)
-      : null;
+    rawRun && !rawRunBelongs ? conflictForRun(rawRun, normalizedSymbol) : null;
   const activeConflict = symbolConflict ?? derivedConflict;
-  const run =
-    rawRun && !activeConflict && runBelongsToSymbol(rawRun, normalizedSymbol)
-      ? rawRun
-      : null;
+  const run = rawRun && !activeConflict && rawRunBelongs ? rawRun : null;
   const status = run?.status ?? null;
   const active = isSimWalkActive(status);
 
@@ -385,11 +438,33 @@ export function ValueDiaDSimulator({
   const pollPaused =
     active && isSimWalkPollPaused(status, detailPollStartedRef.current, nowMs);
 
+  useEffect(() => {
+    if (!active) setShowActiveConfig(false);
+  }, [active]);
+
   const result = useMemo(() => parseSimWalkResult(run?.result), [run?.result]);
   const progress = parseSimWalkProgress(run?.progress);
-  const runDiaD = readRunPayloadDate(run, "t0") ?? frozenLaunch?.diaD ?? null;
-  const runToday =
+  const requestedT0 =
+    readRunPayloadDate(run, "t0") ?? frozenLaunch?.diaD ?? diaD;
+  const requestedT1 =
     readRunPayloadDate(run, "t1") ?? frozenLaunch?.today ?? today;
+  const effectiveT0 = result.effectiveWindow?.t0 ?? null;
+  const effectiveT1 = result.effectiveWindow?.t1 ?? null;
+  const runDiaD = effectiveT0 ?? requestedT0 ?? null;
+  const runToday = effectiveT1 ?? requestedT1;
+  const requestedWindow = result.requestedWindow ?? {
+    t0: requestedT0,
+    t1: requestedT1,
+  };
+  const effectiveWindowForDisplay = result.effectiveWindow ?? {
+    t0: runDiaD ?? requestedT0,
+    t1: runToday,
+    sessions: result.dailyCurve.length > 0 ? result.dailyCurve.length : null,
+  };
+  const rangeFallbackWarning = formatWindowFallbackWarning(result, {
+    requestedWindow,
+    effectiveWindow: effectiveWindowForDisplay,
+  });
   const evidenceSymbol = frozenLaunch?.symbol ?? normalizedSymbol;
   const evidenceRunId = frozenLaunch?.runId ?? run?.id ?? null;
 
@@ -460,6 +535,10 @@ export function ValueDiaDSimulator({
 
   const saveEvidence = async () => {
     if (!instrumentId) throw new Error("Sin instrumento resuelto");
+    const evidenceMode = evidenceModeForExperiment(result.studyExperiment);
+    const evidenceExperiment = studyExperimentForEvidence(
+      result.studyExperiment,
+    );
     const net = verdict.netReturnPct ?? 0;
     const finalRow = result.dailyCurve.at(-1) ?? null;
     const closed = verdict.closedRoundTrips;
@@ -471,13 +550,14 @@ export function ValueDiaDSimulator({
     await api.persistDiaDSessionEvidence({
       instrumentId,
       symbol: evidenceSymbol,
-      mode: `auto-sim-walk-${effectiveModeForEvidence(result.honestyLabel, mode)}`,
+      mode: evidenceMode,
       strategyLabel: "Operativa AUTO (Sim Walk por valor)",
       diaD: runDiaD ?? diaD,
       endDate: runToday,
       engine: "sim_walk_value",
       evidence: {
         schemaVersion: "dia_d_session_evidence_v1",
+        studyExperiment: evidenceExperiment,
         band: verdictCopy.band,
         confidence:
           verdict.verdict === "INCONCLUSIVE"
@@ -493,9 +573,26 @@ export function ValueDiaDSimulator({
               : formatPct(verdict.excessVsBuyHoldPct)
           }, ${closed} operaciones cerradas.`,
         ],
-        warnings: result.declaredGaps.map((gap) => `hueco declarado: ${gap}`),
+        warnings: [
+          ...result.declaredGaps.map((gap) => `hueco declarado: ${gap}`),
+          ...(result.studyExperiment
+            ? []
+            : [
+                "studyExperiment ausente: no se infiere el tipo de experimento.",
+              ]),
+          ...(rangeFallbackWarning ? [rangeFallbackWarning] : []),
+          ...(result.truncated
+            ? [
+                "La simulación se truncó por el tope de días de trading; no cubre todo el rango disponible.",
+              ]
+            : []),
+        ],
+        requestedWindow,
+        effectiveWindow: result.effectiveWindow ?? effectiveWindowForDisplay,
+        windowFallback: result.windowFallback,
         metrics: {
-          mode: `auto-sim-walk-${mode}`,
+          mode: evidenceMode,
+          studyExperiment: evidenceExperiment,
           returnPct: net,
           maxDrawdownPct: metricNumber(result.metrics, "maxDrawdown") ?? 0,
           tradeCount: fills,
@@ -551,16 +648,20 @@ export function ValueDiaDSimulator({
         diaD,
         today,
       };
+      const resolvedInstrumentId = instrumentId?.trim() || null;
       const created = await api.createDiaDSimRun({
         t0: diaD,
         t1: today,
         universe: [normalizedSymbol],
         valueSymbol: normalizedSymbol,
+        ...(resolvedInstrumentId
+          ? { valueInstrumentId: resolvedInstrumentId }
+          : {}),
+        ...(allowSectorFallback ? { allowSectorAsOfFallback: true } : {}),
         mode,
         computeContrast: false,
         savedPolicyId: saved || null,
         initialCapital: 100000,
-        maxTradingDays: 260,
         ...(mode === SIM_WALK_MODE_B ? { labPoolTopK: 5 } : {}),
       });
       return { created, launch };
@@ -569,7 +670,7 @@ export function ValueDiaDSimulator({
       setError(null);
       setSymbolConflict(null);
       const conflict = conflictForRun(created, launch.symbol);
-      if (conflict) {
+      if (conflict && !runMatchesInstrumentId(created, instrumentId)) {
         setRunId(null);
         setImmediateRun(null);
         setFrozenLaunch(null);
@@ -619,13 +720,25 @@ export function ValueDiaDSimulator({
     void qc.invalidateQueries({ queryKey: [VALUE_RUN_KEY, accountId, runId] });
   };
 
-  const effectiveMode: SimWalkMode =
-    result.honestyLabel === SIM_WALK_HONESTY_LABEL_B
-      ? SIM_WALK_MODE_B
-      : result.honestyLabel === SIM_WALK_HONESTY_LABEL
-        ? SIM_WALK_MODE_A
-        : mode;
-  const honestyCopy = honestyCopyForMode(effectiveMode);
+  const declaredExperimentMode = modeForStudyExperiment(result.studyExperiment);
+  const terminalRun = run != null && !isSimWalkActive(run.status);
+  const effectiveMode: SimWalkMode | null =
+    declaredExperimentMode ?? (terminalRun ? null : mode);
+  const honestyCopy =
+    effectiveMode === SIM_WALK_MODE_B
+      ? {
+          title: "Walk-forward: cómo habría operado la APP",
+          body: "En cada D se reconstruye el embudo con datos ≤ D, opera la Finalista #1 y #2/#3 quedan de sucesión. Re-embudo semanal o si #1 se degrada. FA as-of D veta compras. Distinto de Verificar D→hoy (LAB) y del Mode B CPCV-lite.",
+        }
+      : effectiveMode === SIM_WALK_MODE_A
+        ? {
+            title: "Contrafactual: reglas de hoy hacia atrás",
+            body: "Congela la Finalista #1, la política y las reglas de hoy, y recorre el mercado pasado con datos ≤ cada D. No recorta el horizonte por la fecha del primer trial. Etiqueta: si hoy aplicara estas reglas hacia atrás.",
+          }
+        : {
+            title: "Experimento sin dato declarado",
+            body: "El resultado no declara studyExperiment. No se infiere si fue walk-forward o contrafactual; el hueco queda visible.",
+          };
   const runError = formatRunError(run?.error);
   const cancelError =
     cancelM.error instanceof Error
@@ -634,6 +747,44 @@ export function ValueDiaDSimulator({
         ? "No se pudo cancelar el run."
         : null;
   const completed = status === "completed";
+  const sectorAsOfDates = useMemo(() => {
+    const ctx = result.bindingContext;
+    if (!ctx) return [];
+    const dates = new Set<string>();
+    for (const row of Object.values(ctx)) {
+      const raw = row.sectorAsOf;
+      if (typeof raw === "string" && raw.trim()) dates.add(raw.trim());
+    }
+    return Array.from(dates).sort();
+  }, [result.bindingContext]);
+  const sectorFallbackGap = result.declaredGaps.includes(
+    "pit_sector_missing_as_of_fallback",
+  );
+  const symbolMismatchGap = result.declaredGaps.includes(
+    "pit_instrument_symbol_mismatch",
+  );
+
+  const activeRunProgress =
+    run && !activeConflict && active ? (
+      <ValueDiaDRunProgress
+        status={run.status}
+        diaD={runDiaD ?? diaD}
+        today={runToday}
+        day={progress.day}
+        used={progress.usedTradingDays}
+        total={progress.requestedTradingDays}
+        progressLabel={formatSimWalkProgress(progress)}
+        startedAt={run.startedAt ?? null}
+        createdAt={run.createdAt ?? null}
+        cancelPending={cancelM.isPending}
+        onCancel={() => {
+          cancelM.reset();
+          if (runId) cancelM.mutate(runId);
+        }}
+        pollPaused={pollPaused}
+        onResumePoll={resumePolling}
+      />
+    ) : null;
 
   return (
     <section
@@ -688,7 +839,7 @@ export function ValueDiaDSimulator({
       <div
         role="note"
         data-testid="value-dia-d-sim-honesty"
-        data-mode={effectiveMode}
+        data-mode={effectiveMode ?? "unknown"}
         className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
       >
         <p
@@ -704,174 +855,276 @@ export function ValueDiaDSimulator({
         >
           {SIM_WALK_VIRTUAL_MONEY}
         </p>
-        <p
-          className="mt-0.5 text-muted-foreground"
-          data-testid="value-dia-d-sim-honesty-scope"
+        <details
+          className="mt-1 text-[11px] text-muted-foreground"
+          data-testid="value-dia-d-sim-scope-details"
         >
-          {VALUE_DIA_D_SIM_HONESTY_BANNER}
-        </p>
+          <summary className="cursor-pointer select-none font-medium">
+            Alcance y límites
+          </summary>
+          <div className="mt-1 space-y-1">
+            <p data-testid="value-dia-d-sim-honesty-scope">
+              {VALUE_DIA_D_SIM_HONESTY_BANNER}
+            </p>
+            <p>
+              El POST solo envía símbolo, instrumento, fechas, política (activa
+              o guardada), modo y el opt-in de fallback sectorial: nunca preset,
+              ejecutables ni barras.
+            </p>
+            <p data-testid="value-dia-d-sim-range-fallback-hint">
+              Los rangos de muchos meses o años se intentan completar con el
+              proveedor; si no hay datos PIT suficientes, se simula con el
+              máximo disponible y se avisa del rango solicitado frente al
+              efectivo.
+            </p>
+          </div>
+        </details>
       </div>
 
-      <form
-        className="space-y-2 rounded-md border border-border/70 p-3"
-        data-testid="value-dia-d-sim-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setError(null);
-          setSymbolConflict(null);
-          setCreatedNote(null);
-          createM.mutate();
-        }}
-      >
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-medium" data-testid="value-dia-d-sim-today">
-            Hoy real {today}
-          </span>
+      {activeRunProgress}
+
+      {active ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/70 px-3 py-2 text-xs">
           <span className="text-muted-foreground">
-            · fecha fin fija = hoy real
+            {showActiveConfig
+              ? "Configuración visible mientras la simulación está en curso."
+              : "Configuración plegada mientras la simulación está en curso."}
           </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => setShowActiveConfig((open) => !open)}
+            data-testid="value-dia-d-sim-toggle-config"
+          >
+            {showActiveConfig ? "Ocultar configuración" : "Ver configuración"}
+          </Button>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <label className="text-xs">
-            DÍA-D (fecha de inicio)
-            <input
-              type="date"
-              className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-sm"
-              value={diaD}
-              max={maxDiaD}
-              onChange={(event) => setDiaD(event.target.value)}
-              data-testid="value-dia-d-sim-date"
-              required
-            />
-          </label>
-          <label className="text-xs">
-            Política
-            <select
-              className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-sm"
-              value={savedPolicyId}
-              onChange={(event) => setSavedPolicyId(event.target.value)}
-              data-testid="value-dia-d-sim-policy"
+      ) : null}
+
+      {!active || showActiveConfig ? (
+        <form
+          className="space-y-2 rounded-md border border-border/70 p-3"
+          data-testid="value-dia-d-sim-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setError(null);
+            setSymbolConflict(null);
+            setCreatedNote(null);
+            createM.mutate();
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-medium" data-testid="value-dia-d-sim-today">
+              Hoy real {today}
+            </span>
+            <span className="text-muted-foreground">
+              · fecha fin fija = hoy real
+            </span>
+          </div>
+          <div
+            className="flex flex-wrap gap-2 text-xs"
+            data-testid="value-dia-d-sim-horizon"
+          >
+            <span className="font-medium">Horizonte</span>
+            <button
+              type="button"
+              className="rounded-md border border-border px-2 py-0.5"
+              data-testid="value-dia-d-sim-horizon-1y"
+              onClick={() =>
+                setDiaD(shiftIsoDate(today, -HORIZON_ONE_YEAR_DAYS))
+              }
             >
-              <option value="">{DEFAULT_POLICY_LABEL}</option>
-              {(savedQ.data ?? []).map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.name || row.id}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {defaultDiaDNote && !usingDefaultDiaD ? (
-          <p
-            className="text-[11px] text-muted-foreground"
-            data-testid="value-dia-d-sim-dia-d-origin"
-          >
-            {defaultDiaDNote}
-          </p>
-        ) : null}
-        {usingDefaultDiaD ? (
-          <p
-            className="text-[11px] text-muted-foreground"
-            data-testid="value-dia-d-sim-default-date-note"
-          >
-            Sin fecha de referencia del ciclo o de la posición: se usa una fecha
-            de inicio predeterminada ({FALLBACK_DIA_D_DAYS} días antes de hoy:{" "}
-            {initialDiaD}).
-          </p>
-        ) : null}
-        {savedQ.isLoading ? (
-          <p
-            className="text-[11px] text-muted-foreground"
-            data-testid="value-dia-d-sim-policies-loading"
-          >
-            Cargando políticas guardadas…
-          </p>
-        ) : null}
-        {savedQ.isError ? (
-          <p
-            role="alert"
-            className="text-[11px] text-destructive"
-            data-testid="value-dia-d-sim-policies-error"
-          >
-            No se pudieron cargar las políticas guardadas de esta cuenta. Esto
-            no significa que no existan: se puede lanzar con la política activa.
-          </p>
-        ) : null}
-        {savedQ.isSuccess && (savedQ.data ?? []).length === 0 ? (
-          <p
-            className="text-[11px] text-muted-foreground"
-            data-testid="value-dia-d-sim-policies-empty"
-          >
-            No hay políticas guardadas para esta cuenta.
-          </p>
-        ) : null}
-        <fieldset className="space-y-1" data-testid="value-dia-d-sim-mode">
-          <legend className="text-xs font-medium">Modo del motor</legend>
-          <div className="flex flex-wrap gap-4 text-xs">
-            <label className="flex items-center gap-1.5">
+              1 año
+            </button>
+            <button
+              type="button"
+              className="rounded-md border border-border px-2 py-0.5"
+              data-testid="value-dia-d-sim-horizon-5y"
+              onClick={() => setDiaD(defaultDiaDDate(today))}
+            >
+              5 años
+            </button>
+            <button
+              type="button"
+              className="rounded-md border border-border px-2 py-0.5"
+              data-testid="value-dia-d-sim-horizon-max"
+              onClick={() => setDiaD("2019-01-01")}
+            >
+              Máximo certificado
+            </button>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="text-xs">
+              DÍA-D (fecha de inicio)
               <input
-                type="radio"
-                name={`value-dia-d-mode-${normalizedSymbol}`}
-                value={SIM_WALK_MODE_B}
-                checked={mode === SIM_WALK_MODE_B}
-                onChange={() => setMode(SIM_WALK_MODE_B)}
-                data-testid="value-dia-d-sim-mode-b"
+                type="date"
+                className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-sm"
+                value={diaD}
+                max={maxDiaD}
+                onChange={(event) => setDiaD(event.target.value)}
+                data-testid="value-dia-d-sim-date"
+                required
               />
-              B (walk-forward, por defecto)
             </label>
-            <label className="flex items-center gap-1.5">
-              <input
-                type="radio"
-                name={`value-dia-d-mode-${normalizedSymbol}`}
-                value={SIM_WALK_MODE_A}
-                checked={mode === SIM_WALK_MODE_A}
-                onChange={() => setMode(SIM_WALK_MODE_A)}
-                data-testid="value-dia-d-sim-mode-a"
-              />
-              A (hindsight — solo retrospectiva avanzada)
+            <label className="text-xs">
+              Política
+              <select
+                className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-sm"
+                value={savedPolicyId}
+                onChange={(event) => setSavedPolicyId(event.target.value)}
+                data-testid="value-dia-d-sim-policy"
+              >
+                <option value="">{DEFAULT_POLICY_LABEL}</option>
+                {(savedQ.data ?? []).map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name || row.id}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
-        </fieldset>
-        <p className="text-[11px] text-muted-foreground">
-          El POST solo envía símbolo, fechas, política (activa o guardada) y
-          modo: nunca preset, ejecutables ni barras.
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="submit"
-            size="sm"
-            disabled={!accountId || createM.isPending}
-            data-testid="value-dia-d-sim-launch"
-          >
-            {createM.isPending ? "Encolando…" : "Simular DÍA-D → hoy"}
-          </Button>
-          {!accountId ? (
-            <span
-              className="text-xs text-muted-foreground"
-              data-testid="value-dia-d-sim-no-account"
+          <div className="space-y-1">
+            <label className="flex items-center gap-1.5 text-xs">
+              <input
+                type="checkbox"
+                checked={allowSectorFallback}
+                onChange={(event) =>
+                  setAllowSectorFallback(event.target.checked)
+                }
+                data-testid="value-dia-d-sim-sector-fallback"
+              />
+              <span>Permitir fallback sectorial declarado</span>
+            </label>
+            <details
+              className="text-[11px] text-muted-foreground"
+              data-testid="value-dia-d-sim-sector-fallback-details"
             >
-              Sin cuenta activa no se puede lanzar la simulación.
-            </span>
+              <summary className="cursor-pointer select-none">
+                Detalles del fallback sectorial
+              </summary>
+              <p className="mt-1">
+                Activado por defecto: si no hay observación de sector ≤ DÍA-D,
+                usa la última disponible y marca el hueco{" "}
+                <code className="rounded bg-muted px-1 font-mono text-[10px]">
+                  pit_sector_missing_as_of_fallback
+                </code>{" "}
+                en el resultado (no fabrica historial PIT; la liquidez sigue
+                siendo ≤ DÍA-D). Desmárcalo para exigir observación PIT estricta
+                ≤ DÍA-D (falla cerrado si falta).
+              </p>
+            </details>
+          </div>
+          {defaultDiaDNote && !usingDefaultDiaD ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="value-dia-d-sim-dia-d-origin"
+            >
+              {defaultDiaDNote}
+            </p>
           ) : null}
-        </div>
-        {error ? (
-          <p
-            role="alert"
-            className="text-xs text-destructive"
-            data-testid="value-dia-d-sim-error"
-          >
-            {error}
-          </p>
-        ) : null}
-        {createdNote ? (
-          <p
-            className="text-xs text-muted-foreground"
-            data-testid="value-dia-d-sim-launch-note"
-          >
-            {createdNote}
-          </p>
-        ) : null}
-      </form>
+          {usingDefaultDiaD ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="value-dia-d-sim-default-date-note"
+            >
+              Sin fecha de referencia del ciclo o de la posición: se usa el
+              horizonte de estudio de {FALLBACK_DIA_D_YEARS} años ({initialDiaD}
+              ). El recorte real lo declara el servidor (solicitado vs
+              simulado).
+            </p>
+          ) : null}
+          {savedQ.isLoading ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="value-dia-d-sim-policies-loading"
+            >
+              Cargando políticas guardadas…
+            </p>
+          ) : null}
+          {savedQ.isError ? (
+            <p
+              role="alert"
+              className="text-[11px] text-destructive"
+              data-testid="value-dia-d-sim-policies-error"
+            >
+              No se pudieron cargar las políticas guardadas de esta cuenta. Esto
+              no significa que no existan: se puede lanzar con la política
+              activa.
+            </p>
+          ) : null}
+          {savedQ.isSuccess && (savedQ.data ?? []).length === 0 ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="value-dia-d-sim-policies-empty"
+            >
+              No hay políticas guardadas para esta cuenta.
+            </p>
+          ) : null}
+          <fieldset className="space-y-1" data-testid="value-dia-d-sim-mode">
+            <legend className="text-xs font-medium">Modo del motor</legend>
+            <div className="flex flex-wrap gap-4 text-xs">
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name={`value-dia-d-mode-${normalizedSymbol}`}
+                  value={SIM_WALK_MODE_B}
+                  checked={mode === SIM_WALK_MODE_B}
+                  onChange={() => setMode(SIM_WALK_MODE_B)}
+                  data-testid="value-dia-d-sim-mode-b"
+                />
+                Walk-forward: cómo habría operado la APP (por defecto)
+              </label>
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name={`value-dia-d-mode-${normalizedSymbol}`}
+                  value={SIM_WALK_MODE_A}
+                  checked={mode === SIM_WALK_MODE_A}
+                  onChange={() => setMode(SIM_WALK_MODE_A)}
+                  data-testid="value-dia-d-sim-mode-a"
+                />
+                Contrafactual: reglas de hoy hacia atrás
+              </label>
+            </div>
+          </fieldset>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={!accountId || createM.isPending}
+              data-testid="value-dia-d-sim-launch"
+            >
+              {createM.isPending ? "Encolando…" : "Simular DÍA-D → hoy"}
+            </Button>
+            {!accountId ? (
+              <span
+                className="text-xs text-muted-foreground"
+                data-testid="value-dia-d-sim-no-account"
+              >
+                Sin cuenta activa no se puede lanzar la simulación.
+              </span>
+            ) : null}
+          </div>
+          {error ? (
+            <p
+              role="alert"
+              className="text-xs text-destructive"
+              data-testid="value-dia-d-sim-error"
+            >
+              {error}
+            </p>
+          ) : null}
+          {createdNote ? (
+            <p
+              className="text-xs text-muted-foreground"
+              data-testid="value-dia-d-sim-launch-note"
+            >
+              {createdNote}
+            </p>
+          ) : null}
+        </form>
+      ) : null}
 
       {activeConflict ? (
         <div
@@ -908,41 +1161,18 @@ export function ValueDiaDSimulator({
 
       {run && !activeConflict ? (
         <div className="space-y-2" data-testid="value-dia-d-sim-run">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span data-testid="value-dia-d-sim-status">
-              Estado: {statusLabel(run.status)}
-            </span>
-            <span
-              className="text-muted-foreground"
-              data-testid="value-dia-d-sim-progress"
-            >
-              Progreso: {formatSimWalkProgress(progress)}
-            </span>
-            {active ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  cancelM.reset();
-                  if (runId) cancelM.mutate(runId);
-                }}
-                disabled={cancelM.isPending}
-                data-testid="value-dia-d-sim-cancel"
+          {!active ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span data-testid="value-dia-d-sim-status">
+                Estado: {statusLabel(run.status)}
+              </span>
+              <span
+                className="text-muted-foreground"
+                data-testid="value-dia-d-sim-progress"
               >
-                {cancelM.isPending ? "Cancelando…" : "Cancelar"}
-              </Button>
-            ) : null}
-          </div>
-          {active ? (
-            <ValueDiaDRunProgress
-              status={run.status}
-              diaD={runDiaD ?? diaD}
-              today={runToday}
-              day={progress.day}
-              used={progress.usedTradingDays}
-              total={progress.requestedTradingDays}
-            />
+                Progreso: {formatSimWalkProgress(progress)}
+              </span>
+            </div>
           ) : null}
           {run.status === "queued" ? (
             <div
@@ -966,27 +1196,6 @@ export function ValueDiaDSimulator({
               </p>
             </div>
           ) : null}
-          {pollPaused ? (
-            <div
-              className="flex flex-wrap items-center gap-2 text-xs"
-              data-testid="value-dia-d-sim-poll-paused"
-            >
-              <span className="text-muted-foreground">
-                {status === "queued"
-                  ? SIM_WALK_POLL_PAUSED_QUEUED
-                  : "Se ha dejado de refrescar el run en curso. Pulsa Reanudar para volver a consultar."}
-              </span>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={resumePolling}
-                data-testid="value-dia-d-sim-poll-resume"
-              >
-                Reanudar
-              </Button>
-            </div>
-          ) : null}
           {cancelError ? (
             <p
               role="alert"
@@ -1005,11 +1214,79 @@ export function ValueDiaDSimulator({
               {runError}
             </p>
           ) : null}
-          {active && !pollPaused ? (
-            <p className="text-xs text-muted-foreground">
-              Simulación en curso o pendiente de worker; el resultado aparecerá
-              cuando el run termine.
-            </p>
+          {completed &&
+          result.windowFallback?.limited &&
+          rangeFallbackWarning ? (
+            <div
+              role="note"
+              className="space-y-1 rounded-md border border-amber-500/60 bg-amber-500/10 px-3 py-2 text-xs"
+              data-testid="value-dia-d-sim-range-fallback-warning"
+              data-requested-t0={requestedWindow.t0}
+              data-requested-t1={requestedWindow.t1}
+              data-effective-t0={effectiveWindowForDisplay.t0}
+              data-effective-t1={effectiveWindowForDisplay.t1}
+            >
+              <p className="font-semibold">
+                Rango solicitado limitado al máximo de datos disponible.
+              </p>
+              <p className="text-muted-foreground">{rangeFallbackWarning}</p>
+            </div>
+          ) : null}
+          {completed && result.truncated ? (
+            <div
+              role="note"
+              className="space-y-1 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs"
+              data-testid="value-dia-d-sim-truncated-warning"
+            >
+              <p className="font-semibold">
+                Simulación truncada por el tope de días de trading.
+              </p>
+              <p className="text-muted-foreground">
+                La curva diaria se cortó en el límite configurado; no cubre todo
+                el rango disponible. Revisa el rango efectivo y los huecos
+                declarados.
+              </p>
+            </div>
+          ) : null}
+          {completed && sectorFallbackGap ? (
+            <div
+              role="note"
+              className="space-y-1 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs"
+              data-testid="value-dia-d-sim-sector-fallback-warning"
+            >
+              <p className="font-semibold">
+                Hueco PIT declarado: sector sin observación ≤ DÍA-D.
+              </p>
+              <p className="text-muted-foreground">
+                No había observación sectorial con fecha ≤ {runDiaD ?? diaD}. Se
+                usó la última disponible
+                {sectorAsOfDates.length > 0
+                  ? ` (sectorAsOf: ${sectorAsOfDates.join(", ")})`
+                  : ""}
+                . El resto del contexto (liquidez) sigue siendo PIT ≤ DÍA-D y el
+                hueco queda registrado en declaredGaps.
+              </p>
+            </div>
+          ) : null}
+          {completed && symbolMismatchGap ? (
+            <div
+              role="note"
+              className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
+              data-testid="value-dia-d-sim-symbol-mismatch-warning"
+            >
+              <p className="font-semibold">
+                Aviso de identidad: el ticker solicitado no coincidía con el
+                símbolo canónico del instrumento.
+              </p>
+              <p className="text-muted-foreground">
+                La simulación usa la identidad canónica del instrumento
+                seleccionado y declara el hueco
+                <code className="ml-1 rounded bg-muted px-1 font-mono text-[10px]">
+                  pit_instrument_symbol_mismatch
+                </code>
+                .
+              </p>
+            </div>
           ) : null}
           {completed ? (
             isPage && instrumentId && evidenceRunId ? (
@@ -1057,6 +1334,7 @@ export function ValueDiaDSimulator({
                 diaD={runDiaD}
                 runId={evidenceRunId}
                 syncSession={isPage}
+                showSummary={isPage}
               />
             )
           ) : null}
@@ -1069,18 +1347,52 @@ export function ValueDiaDSimulator({
               runId={evidenceRunId}
               diaD={runDiaD}
               today={runToday}
+              journal={result.feedbackJournal}
+              feedbackApplied={result.feedbackApplied}
               onSaveEvidence={instrumentId ? saveEvidence : null}
             />
           ) : null}
           {completed && !isPage ? (
-            <p
-              className="text-[11px] text-muted-foreground"
-              data-testid="value-dia-d-sim-verdict-hint"
+            <div
+              className="space-y-2"
+              data-testid="value-dia-d-sim-card-verdict"
+              data-verdict={verdict.verdict}
             >
-              Veredicto: {VALUE_VERDICT_COPY[verdict.verdict].title}. Abre el
-              viaje en el tiempo a pantalla completa para aplicar la
-              realimentación.
-            </p>
+              <div className="rounded-md border border-border bg-card px-3 py-2 text-xs">
+                <p className="font-semibold">
+                  Veredicto: {VALUE_VERDICT_COPY[verdict.verdict].title}
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  {VALUE_VERDICT_REASON_COPY[verdict.reason] ?? verdict.reason}
+                  {verdict.proposedActions.length > 0
+                    ? ` · ${verdict.proposedActions.length} acción(es) propuesta(s) para aplicar en pantalla completa`
+                    : " · sin acciones propuestas"}
+                  .
+                </p>
+              </div>
+              {result.dailyCurve.length > 0 ? (
+                <ValueDiaDSummary
+                  result={result}
+                  finalRow={result.dailyCurve[result.dailyCurve.length - 1]!}
+                  curve={result.dailyCurve}
+                  totalFills={result.dailyCurve.reduce(
+                    (count, dayRow) => count + dayRow.fills.length,
+                    0,
+                  )}
+                  today={runToday}
+                  symbol={evidenceSymbol}
+                  diaD={runDiaD}
+                  runId={evidenceRunId}
+                />
+              ) : null}
+              <p
+                className="text-[11px] text-muted-foreground"
+                data-testid="value-dia-d-sim-verdict-hint"
+              >
+                Abre el viaje en el tiempo a pantalla completa para ver la
+                película de velas y aplicar la realimentación.
+              </p>
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -1094,6 +1406,22 @@ function initialCapitalOf(run: DiaDSimRunDto | null): number | null {
   return typeof raw === "number" && Number.isFinite(raw) ? raw : null;
 }
 
+function parseTimestampMs(raw: string | null | undefined): number | null {
+  if (!raw) return null;
+  const parsed = Date.parse(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function formatElapsedClock(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const mm = String(minutes).padStart(2, "0");
+  const ss = String(seconds).padStart(2, "0");
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
 function ValueDiaDRunProgress({
   status,
   diaD,
@@ -1101,6 +1429,13 @@ function ValueDiaDRunProgress({
   day,
   used,
   total,
+  progressLabel,
+  startedAt,
+  createdAt,
+  cancelPending,
+  onCancel,
+  pollPaused,
+  onResumePoll,
 }: {
   status: string;
   diaD: string;
@@ -1108,40 +1443,166 @@ function ValueDiaDRunProgress({
   day: string | null;
   used: number | null;
   total: number | null;
+  progressLabel: string;
+  startedAt: string | null;
+  createdAt: string | null;
+  cancelPending: boolean;
+  onCancel: () => void;
+  pollPaused: boolean;
+  onResumePoll: () => void;
 }) {
+  const running = status === "running";
+  const queued = status === "queued";
   const pct = progressPct(used, total);
+  const indeterminate = running && pct == null;
+  const timeBaseMs = parseTimestampMs(
+    running ? startedAt : queued ? createdAt : null,
+  );
+  const [clockNow, setClockNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (timeBaseMs == null) return;
+    setClockNow(Date.now());
+    const id = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [timeBaseMs]);
+
+  const elapsed =
+    timeBaseMs != null ? formatElapsedClock(clockNow - timeBaseMs) : null;
+
   return (
     <div
-      className="space-y-1 rounded-md border border-border/70 px-3 py-2 text-xs"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      className={cn(
+        "space-y-2 rounded-md border px-3 py-2.5 text-xs",
+        queued
+          ? "border-amber-500/50 bg-amber-500/10"
+          : "border-red-600/40 bg-red-600/5",
+      )}
       data-testid="value-dia-d-sim-progress-bar"
       data-status={status}
+      data-indeterminate={indeterminate ? "true" : undefined}
     >
-      <p className="font-medium">
-        {status === "running"
-          ? `Simulando ${day ?? diaD}… la APP está operando día a día`
-          : "Preparando el viaje al DÍA-D…"}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex min-w-0 items-center gap-1.5 font-semibold">
+          <Clock
+            className={cn(
+              "h-4 w-4 shrink-0",
+              running
+                ? "animate-pulse text-red-600 dark:text-red-300"
+                : "text-amber-700 dark:text-amber-300",
+            )}
+            aria-hidden
+          />
+          <span>
+            {running
+              ? `Simulando ${day ?? diaD}… la APP está operando día a día`
+              : queued
+                ? "En cola: esperando turno de simulación"
+                : "Preparando el viaje al DÍA-D…"}
+          </span>
+        </p>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {elapsed ? (
+            <span
+              className={cn(
+                "rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums",
+                queued
+                  ? "bg-amber-500/15 text-amber-800 dark:text-amber-200"
+                  : "bg-red-600/10 text-red-700 dark:text-red-300",
+              )}
+              data-testid="value-dia-d-sim-elapsed"
+              title={
+                running ? "Tiempo desde que arrancó el run" : "Tiempo en cola"
+              }
+            >
+              {running ? "En curso" : "En cola"} · {elapsed}
+            </span>
+          ) : null}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={onCancel}
+            disabled={cancelPending}
+            data-testid="value-dia-d-sim-cancel"
+          >
+            {cancelPending ? "Cancelando…" : "Cancelar"}
+          </Button>
+        </div>
+      </div>
+
       <div
-        className="relative h-2 overflow-hidden rounded-full bg-muted"
+        className={cn(
+          "relative h-2 overflow-hidden rounded-full",
+          queued ? "bg-amber-950/15 dark:bg-amber-100/15" : "bg-muted",
+        )}
         role="progressbar"
         aria-label="Progreso de la simulación"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={pct ?? 0}
+        {...(indeterminate
+          ? { "aria-valuetext": "Sin dato de avance todavía" }
+          : { "aria-valuenow": pct ?? 0 })}
       >
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-red-600 transition-[width] duration-500"
-          style={{ width: `${pct ?? 0}%` }}
-        />
+        {indeterminate ? (
+          <div className="dia-d-progress-indeterminate absolute inset-y-0 w-1/3 rounded-full bg-red-600" />
+        ) : (
+          <div
+            className={cn(
+              "absolute inset-y-0 left-0 rounded-full transition-[width] duration-500",
+              queued ? "bg-amber-500" : "bg-red-600",
+            )}
+            style={{ width: `${pct ?? 0}%` }}
+          />
+        )}
       </div>
-      <div className="flex justify-between font-mono text-[10px] text-muted-foreground">
+
+      <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 font-mono text-[10px] text-muted-foreground">
         <span>DÍA-D {diaD}</span>
         <span>
           {used != null && total != null ? `${used}/${total} días` : "—"}
-          {pct != null ? ` · ${pct}%` : ""}
+          {pct != null
+            ? ` · ${pct}%`
+            : indeterminate
+              ? " · sin avance declarado"
+              : ""}
         </span>
         <span>HOY {today}</span>
       </div>
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+        <span data-testid="value-dia-d-sim-status">
+          Estado: {statusLabel(status)}
+        </span>
+        <span data-testid="value-dia-d-sim-progress">
+          Progreso: {progressLabel}
+        </span>
+      </div>
+
+      {pollPaused ? (
+        <div
+          className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-2 text-xs"
+          data-testid="value-dia-d-sim-poll-paused"
+        >
+          <span className="text-muted-foreground">
+            {queued
+              ? SIM_WALK_POLL_PAUSED_QUEUED
+              : "Se ha dejado de refrescar el run en curso. Pulsa Reanudar para volver a consultar."}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={onResumePoll}
+            data-testid="value-dia-d-sim-poll-resume"
+          >
+            Reanudar
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -1154,6 +1615,7 @@ function ValueDiaDMovie({
   diaD,
   runId,
   syncSession = false,
+  showSummary = true,
 }: {
   curve: SimWalkDailyRow[];
   today: string;
@@ -1162,6 +1624,7 @@ function ValueDiaDMovie({
   diaD: string | null;
   runId: string | null;
   syncSession?: boolean;
+  showSummary?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -1352,7 +1815,7 @@ function ValueDiaDMovie({
 
       <ValueDiaDDayCard row={row} prevRow={prevRow} />
 
-      {atEnd ? (
+      {showSummary && atEnd ? (
         <ValueDiaDSummary
           result={result}
           finalRow={row}
@@ -1692,6 +2155,7 @@ function ValueDiaDSummary({
   const buyHold = metricNumber(metrics, "buyHold");
   const excess = metricNumber(metrics, "excessVsBuyHold");
   const finalPositions = Object.entries(finalRow.positions);
+  const rangeFallbackWarning = formatWindowFallbackWarning(result);
 
   const exportEvidence = () => {
     try {
@@ -1702,21 +2166,41 @@ function ValueDiaDSummary({
       ) {
         return;
       }
+      const experimentLabel = studyExperimentLabel(result.studyExperiment);
       const payload = {
         kind: "value_dia_d_sim_evidence",
         readOnly: true,
         virtualMoney: true,
+        activationAllowed: false,
         runId: runId ?? null,
         symbol,
         diaD: diaD ?? null,
         today,
+        studyExperiment: result.studyExperiment ?? null,
+        studyExperimentLabel: experimentLabel,
+        requestedWindow: result.requestedWindow,
+        effectiveWindow: result.effectiveWindow,
+        windowFallback: result.windowFallback,
+        qualityGate: result.qualityGate ?? null,
+        declaredGaps: result.declaredGaps,
+        feedbackApplied: result.feedbackApplied ?? null,
         run: {
           dailyCurve: curve,
           metrics: result.metrics,
           strategyIdentity: result.strategyIdentity,
           policyIdentity: result.policyIdentity,
           declaredGaps: result.declaredGaps,
+          warnings: [
+            ...(rangeFallbackWarning ? [rangeFallbackWarning] : []),
+            ...(result.truncated
+              ? [
+                  "La simulación se truncó por el tope de días de trading; no cubre todo el rango disponible.",
+                ]
+              : []),
+          ],
           honestyLabel: result.honestyLabel,
+          studyExperiment: result.studyExperiment ?? null,
+          studyExperimentLabel: experimentLabel,
           notes: result.notes,
         },
       };
@@ -1799,6 +2283,12 @@ function ValueDiaDSummary({
           </dd>
         </div>
         <div>
+          <dt className="text-muted-foreground">Experimento</dt>
+          <dd data-testid="value-dia-d-sim-summary-experiment">
+            {studyExperimentLabel(result.studyExperiment)}
+          </dd>
+        </div>
+        <div>
           <dt className="text-muted-foreground">Fills (ejecuciones)</dt>
           <dd className="font-mono" data-testid="value-dia-d-sim-summary-fills">
             <span data-testid="value-dia-d-sim-summary-trades">
@@ -1842,7 +2332,7 @@ function ValueDiaDSummary({
         <div>
           <dt className="text-muted-foreground">Etiqueta de honestidad</dt>
           <dd data-testid="value-dia-d-sim-summary-honesty">
-            {honestyLabelOrDefault(result.honestyLabel)}
+            {result.honestyLabel ?? SIM_WALK_GAP}
           </dd>
         </div>
         <div>
@@ -1878,6 +2368,29 @@ function ValueDiaDSummary({
           {result.declaredGaps.length === 0
             ? "ninguno declarado"
             : result.declaredGaps.join(", ")}
+        </p>
+        <p
+          className="text-[10px]"
+          data-testid="value-dia-d-sim-study-experiment"
+        >
+          Experimento: {studyExperimentLabel(result.studyExperiment)}
+          {result.studyExperiment ? ` (${result.studyExperiment})` : ""}
+          {result.priceBasis ? ` · precios ${result.priceBasis}` : ""}
+          {result.faVetoDays != null
+            ? ` · días con veto FA ${result.faVetoDays}`
+            : ""}
+        </p>
+        <p
+          className="font-mono text-[10px] whitespace-pre-wrap"
+          data-testid="value-dia-d-sim-quality-gate"
+        >
+          Gate de calidad: {fmtJsonOrGap(result.qualityGate ?? null)}
+        </p>
+        <p
+          className="font-mono text-[10px] whitespace-pre-wrap"
+          data-testid="value-dia-d-sim-study-funnel"
+        >
+          Embudo / TOP-3: {fmtJsonOrGap(result.studyFunnel ?? null)}
         </p>
         {result.notes.length > 0 ? (
           <ul className="list-disc pl-4 text-[10px] text-muted-foreground">

@@ -159,6 +159,45 @@ class SqlAlchemyInstrumentSectorObservationRepository:
             as_of=as_of,
         )
 
+    async def latest_available(
+        self,
+        instrument_ids: Sequence[str],
+    ) -> dict[str, InstrumentSectorObservation]:
+        """Observación más reciente existente por instrumento (sin corte PIT).
+
+        Solo debe usarse en un fallback PIT declarado y visible: conserva la
+        fecha real de la observación, nunca la sustituye por ``t0``.
+        """
+        wanted = sorted(
+            {str(instrument_id).strip() for instrument_id in instrument_ids if str(instrument_id).strip()}
+        )
+        if not wanted:
+            return {}
+        stmt = (
+            select(
+                InstrumentSectorObservationRow.instrument_id,
+                InstrumentSectorObservationRow.as_of,
+                InstrumentSectorObservationRow.sector,
+                InstrumentSectorObservationRow.source,
+                InstrumentSectorObservationRow.source_reference,
+                InstrumentSectorObservationRow.source_version,
+                InstrumentSectorObservationRow.retrieved_at,
+            )
+            .where(InstrumentSectorObservationRow.instrument_id.in_(wanted))
+            .order_by(
+                InstrumentSectorObservationRow.instrument_id.asc(),
+                InstrumentSectorObservationRow.as_of.desc(),
+            )
+        )
+        rows = (await self._session.execute(stmt)).all()
+        return latest_sector_observations(
+            [
+                (r[0], r[1], r[2], r[3], r[4], r[5], r[6])
+                for r in rows
+            ],
+            as_of="9999-12-31",
+        )
+
     async def list_for_instruments(
         self,
         instrument_ids: Sequence[str],

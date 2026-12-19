@@ -50,5 +50,59 @@ describe("ValueDiaDBanner", () => {
       "aria-valuenow",
       "25",
     );
+    expect(
+      screen.getByTestId("value-dia-d-banner-progress"),
+    ).not.toHaveAttribute("data-indeterminate");
+    expect(
+      screen.getByTestId("value-dia-d-banner-phase").querySelector("svg"),
+    ).toBeNull();
+  });
+
+  it("running sin cursor usa reloj y barra indeterminada sin porcentaje falso", () => {
+    useValueDiaDSessionStore.getState().open({
+      symbol: "AAPL",
+      diaD: "2024-01-02",
+      today: "2024-03-01",
+      mode: "B",
+      policyLabel: "política activa",
+      phase: "running",
+      runId: "run-1",
+    });
+
+    render(<ValueDiaDBanner />);
+
+    const banner = screen.getByTestId("value-dia-d-banner");
+    expect(banner.getAttribute("aria-busy")).toBe("true");
+    const phase = screen.getByTestId("value-dia-d-banner-phase");
+    expect(phase.textContent).toContain("Simulando día a día");
+    expect(phase.querySelector("svg")).not.toBeNull();
+    const bar = screen.getByTestId("value-dia-d-banner-progress");
+    expect(bar.getAttribute("data-indeterminate")).toBe("true");
+    expect(bar).toHaveAttribute(
+      "aria-valuetext",
+      "Simulación en curso: sin dato de avance todavía",
+    );
+    expect(bar).not.toHaveAttribute("aria-valuenow");
+  });
+
+  it("queued no anima avance y mantiene la barra en cero", () => {
+    useValueDiaDSessionStore.getState().open({
+      symbol: "AAPL",
+      diaD: "2024-01-02",
+      today: "2024-03-01",
+      mode: "B",
+      policyLabel: "política activa",
+      phase: "queued",
+      runId: "run-1",
+    });
+
+    render(<ValueDiaDBanner />);
+
+    const phase = screen.getByTestId("value-dia-d-banner-phase");
+    expect(phase.textContent).toContain("En cola");
+    expect(phase.querySelector("svg")).not.toBeNull();
+    const bar = screen.getByTestId("value-dia-d-banner-progress");
+    expect(bar).not.toHaveAttribute("data-indeterminate");
+    expect(bar).toHaveAttribute("aria-valuenow", "0");
   });
 });

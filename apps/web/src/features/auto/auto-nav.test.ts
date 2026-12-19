@@ -97,6 +97,15 @@ describe("auto-nav — contrato de secciones", () => {
     );
     expect(bare.get("diaD")).toBeNull();
     expect(bare.get("from")).toBeNull();
+    const fromMercado = new URLSearchParams(
+      valueDiaDSimHref({
+        symbol: "SAN",
+        instrumentId: "ins-san",
+        from: "mercado",
+      }).split("?")[1],
+    );
+    expect(fromMercado.get("from")).toBe("mercado");
+    expect(fromMercado.get("instrumentId")).toBe("ins-san");
     expect(autoSectionFromPathname(AUTO_SIMULAR_VALOR_PATH)?.id).toBe(
       "simular",
     );

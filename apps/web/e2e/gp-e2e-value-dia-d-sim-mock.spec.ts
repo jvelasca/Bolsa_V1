@@ -17,7 +17,12 @@ import {
   installAutoDailyFlowMocks,
 } from "./fixtures";
 
-function completedRun(symbol: string, payload: Record<string, unknown>) {
+function completedRun(
+  symbol: string,
+  payload: Record<string, unknown>,
+  opts: { partial?: boolean } = {},
+) {
+  const partial = opts.partial === true;
   return {
     id: "value-sim-e2e",
     accountId: "default-account-seed",
@@ -26,11 +31,26 @@ function completedRun(symbol: string, payload: Record<string, unknown>) {
     progress: {
       day: "2024-01-04",
       index: 2,
-      usedTradingDays: 3,
+      usedTradingDays: partial ? 36 : 3,
       requestedTradingDays: 3,
     },
     result: {
-      honestyLabel: "walk-forward",
+      honestyLabel: payload.mode === "A" ? "hindsight" : "walk-forward",
+      studyExperiment: payload.mode === "A" ? "counterfactual" : "walk_forward",
+      feedbackApplied: !partial,
+      feedbackJournal: partial
+        ? []
+        : [
+            {
+              id: "ddj-e2e-1",
+              action: "reweight_up",
+              when: "2026-12-19T10:00:00Z",
+              why: "El viaje DÍA-D confirmó neto y exceso vs B&H positivos.",
+              runId: "value-sim-e2e",
+              experiment:
+                payload.mode === "A" ? "counterfactual" : "walk_forward",
+            },
+          ],
       labPoolSource: "research_trials_top_k",
       labPoolMaxPerSymbol: 1,
       valueSymbol: symbol,
@@ -39,7 +59,9 @@ function completedRun(symbol: string, payload: Record<string, unknown>) {
         candidates: ["def-e2e"],
       },
       policyIdentity: { frozen: true, source: "policy_frozen_in_run" },
-      declaredGaps: ["lab_pool_singleton_no_competition"],
+      declaredGaps: partial
+        ? ["fa_pit_missing"]
+        : ["lab_pool_singleton_no_competition"],
       dailyCurve: [
         {
           day: "2024-01-02",
@@ -178,9 +200,26 @@ function completedRun(symbol: string, payload: Record<string, unknown>) {
   };
 }
 
+async function advancePageSimToToday(page: Page) {
+  const movie = page.getByTestId("value-dia-d-movie");
+  const player = page.getByTestId("value-dia-d-sim-player");
+  await expect(movie.or(player)).toBeVisible();
+  if (await movie.isVisible()) {
+    await page.getByLabel("Barra siguiente").click();
+    await page.getByLabel("Barra siguiente").click();
+    await expect(
+      page.getByTestId("value-dia-d-movie-reached-today"),
+    ).toBeVisible();
+    return;
+  }
+  await player.getByTestId("value-dia-d-sim-next").click();
+  await player.getByTestId("value-dia-d-sim-next").click();
+  await expect(page.getByTestId("value-dia-d-sim-summary")).toBeVisible();
+}
+
 async function installValueSimRoutes(
   page: Page,
-  opts: { portfolioPosition?: boolean } = {},
+  opts: { portfolioPosition?: boolean; partial?: boolean } = {},
 ) {
   await installAutoDailyFlowMocks(page);
   const state: {
@@ -188,6 +227,20 @@ async function installValueSimRoutes(
     lastFeedback: Record<string, unknown> | null;
     run: ReturnType<typeof completedRun> | null;
   } = { lastPost: null, lastFeedback: null, run: null };
+
+  await page.route("**/api/lists/estudio/quotes", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        data: [
+          { id: "inst-aapl-e2e", symbol: "AAPL", name: "Apple E2E" },
+          { id: "inst-acs-e2e", symbol: "ACS", name: "ACS Actividades" },
+          { id: "inst-gap-e2e", symbol: "GAP", name: "Gap E2E" },
+        ],
+      }),
+    });
+  });
 
   await page.route("**/api/portfolio-auto-policy/saved", async (route) => {
     await route.fulfill({
@@ -211,7 +264,7 @@ async function installValueSimRoutes(
         typeof body.valueSymbol === "string"
           ? body.valueSymbol.toUpperCase()
           : "AAPL";
-      state.run = completedRun(symbol, body);
+      state.run = completedRun(symbol, body, { partial: opts.partial });
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -222,7 +275,9 @@ async function installValueSimRoutes(
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(state.run ?? completedRun("AAPL", {})),
+      body: JSON.stringify(
+        state.run ?? completedRun("AAPL", {}, { partial: opts.partial }),
+      ),
     });
   });
 
@@ -322,6 +377,35 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     // La verificación de un día sigue visible y conserva su testid.
     await expect(row.getByTestId("estudio-chain-dia-d-verify")).toBeVisible();
 
+    // Verificación DÍA-D del valor: evidencia completa (9 pasos, OOS, límites, alcance).
+    await row.getByTestId("estudio-chain-dia-d-verify").click();
+    const artifact = row.getByTestId("estudio-chain-dia-d-artifact");
+    await expect(artifact).toBeVisible();
+    await expect(
+      artifact.locator('[data-testid="estudio-chain-dia-d-step"]'),
+    ).toHaveCount(9);
+    await expect(artifact.getByTestId("estudio-chain-dia-d-oos")).toContainText(
+      "cerrados 1",
+    );
+    await expect(
+      artifact.getByTestId("estudio-chain-dia-d-limits"),
+    ).toContainText("Sandbox read-only");
+    await expect(
+      artifact.getByTestId("estudio-chain-dia-d-artifact-scope"),
+    ).toHaveAttribute("data-scope-kind", "watch");
+    await expect(
+      artifact.getByTestId("estudio-chain-dia-d-artifact-scope"),
+    ).toHaveAttribute("data-scope-instruments", "AAPL");
+
+    // Día festivo manual: se declara la sesión anterior resuelta.
+    await row.getByTestId("estudio-chain-dia-d-day-input").fill("2025-01-01");
+    await expect(
+      row.getByTestId("estudio-chain-dia-d-session-resolution"),
+    ).toContainText("D solicitado 2025-01-01");
+    await expect(
+      row.getByTestId("estudio-chain-dia-d-session-resolution"),
+    ).toContainText("2024-12-31");
+
     await row.getByTestId("estudio-value-dia-d-tab-simulate").click();
     const sim = row.getByTestId("value-dia-d-simulator");
     await expect(sim).toBeVisible();
@@ -349,6 +433,13 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     await expect(sim.getByTestId("value-dia-d-sim-day-counter")).toHaveText(
       "día 1/3",
     );
+    // En la tarjeta ESTUDIO el resumen y veredicto aparecen al completar (sin avanzar).
+    const summary = sim.getByTestId("value-dia-d-sim-summary");
+    await expect(summary).toBeVisible();
+    await expect(summary).toContainText("+12,50 %");
+    await expect(
+      sim.getByTestId("value-dia-d-sim-card-verdict"),
+    ).toHaveAttribute("data-verdict", "CONFIRMED");
 
     await sim.getByTestId("value-dia-d-sim-next").click();
     await expect(sim.getByTestId("value-dia-d-sim-sequence")).toContainText(
@@ -362,7 +453,6 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     await expect(sim.getByTestId("value-dia-d-sim-day-counter")).toHaveText(
       "día 3/3",
     );
-    const summary = sim.getByTestId("value-dia-d-sim-summary");
     await expect(summary).toBeVisible();
     await expect(summary).toContainText("+12,50 %");
     await expect(
@@ -371,6 +461,45 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     await expect(
       sim.getByTestId("value-dia-d-sim-strategy-identity"),
     ).toContainText("research_trials_top_k");
+  });
+
+  test("ESTUDIO sin ciclo: el valor GAP arranca con fecha pasada y muestra resumen en tarjeta", async ({
+    page,
+  }) => {
+    test.skip(!e2eEnabled(), E2E_SKIP_REASON);
+    const state = await installValueSimRoutes(page);
+    await page.goto("/auto-monitor?mode=daily");
+
+    const row = page.locator(
+      "[data-testid='estudio-daily-value'][data-symbol='GAP']",
+    );
+    await expect(row).toBeVisible();
+    await row.getByTestId("estudio-value-dia-d-tab-simulate").click();
+
+    const sim = row.getByTestId("value-dia-d-simulator");
+    await expect(sim).toBeVisible();
+    const today = new Date().toISOString().slice(0, 10);
+    const expectedFallback = (() => {
+      const d = new Date(`${today}T00:00:00.000Z`);
+      d.setUTCFullYear(d.getUTCFullYear() - 5);
+      return d.toISOString().slice(0, 10);
+    })();
+    const dateInput = sim.getByTestId("value-dia-d-sim-date");
+    await expect(dateInput).toHaveValue(expectedFallback);
+    expect((await dateInput.inputValue()) < today).toBe(true);
+    await expect(
+      sim.getByTestId("value-dia-d-sim-default-date-note"),
+    ).toContainText("5 años");
+
+    await sim.getByTestId("value-dia-d-sim-launch").click();
+    await expect.poll(() => state.lastPost?.valueSymbol ?? null).toBe("GAP");
+    expect(state.lastPost?.t0).toBe(expectedFallback);
+    expect(state.lastPost?.t0).not.toBe(today);
+    expect(state.lastPost?.universe).toEqual(["GAP"]);
+
+    const summary = sim.getByTestId("value-dia-d-sim-summary");
+    await expect(summary).toBeVisible();
+    await expect(sim.getByTestId("value-dia-d-sim-card-verdict")).toBeVisible();
   });
 
   test("CARTERA: la acción por posición abre el viaje con DÍA-D = apertura", async ({
@@ -415,12 +544,7 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
       banner.getByTestId("value-dia-d-banner-simulated"),
     ).toBeVisible();
 
-    await expect(sim.getByTestId("value-dia-d-sim-player")).toBeVisible();
-    await sim.getByTestId("value-dia-d-sim-next").click();
-    await expect(sim.getByTestId("value-dia-d-sim-sequence")).toContainText(
-      "2024-01-03",
-    );
-    await sim.getByTestId("value-dia-d-sim-next").click();
+    await advancePageSimToToday(page);
     await expect(sim.getByTestId("value-dia-d-sim-summary")).toContainText(
       "+12,50 %",
     );
@@ -428,13 +552,100 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     const feedback = page.getByTestId("value-dia-d-feedback");
     await expect(feedback).toBeVisible();
     await expect(feedback).toHaveAttribute("data-verdict", "CONFIRMED");
-    await feedback
-      .getByTestId("value-dia-d-feedback-apply-dia_d_confirmed")
-      .click();
-    await page.getByTestId("confirm-action-accept").click();
-    await expect
-      .poll(() => state.lastFeedback?.kind ?? null)
-      .toBe("dia_d_confirmed");
-    expect(state.lastFeedback?.instrumentId).toBe("inst-aapl-e2e");
+    await expect(feedback).toContainText("activationAllowed=false");
+    await expect(
+      feedback.getByTestId("value-dia-d-feedback-journal-reweight_up"),
+    ).toBeVisible();
+    await expect(
+      page.getByTestId("value-dia-d-sim-summary-experiment"),
+    ).toContainText("Walk-forward");
+  });
+
+  test("SIMULAR VALOR: listbox, buscador, horizonte 5 años y etiquetas de experimento", async ({
+    page,
+  }) => {
+    test.skip(!e2eEnabled(), E2E_SKIP_REASON);
+    const state = await installValueSimRoutes(page);
+    await page.goto("/auto/simular-valor");
+
+    const picker = page.getByTestId("simular-valor-picker");
+    await expect(picker).toBeVisible();
+    await expect(page.getByTestId("simular-valor-listbox")).toBeVisible();
+    await expect(page.getByTestId("simular-valor-search")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^ACS/ })).toHaveCount(0);
+
+    await page.getByTestId("simular-valor-search").fill("ACS");
+    await expect(
+      page.getByRole("option", { name: /ACS · ACS Actividades/ }),
+    ).toBeVisible();
+    await expect(page.getByRole("option", { name: /AAPL/ })).toHaveCount(0);
+    await page.getByTestId("simular-valor-listbox").selectOption("ACS");
+
+    await expect(page).toHaveURL(/symbol=ACS/);
+    await expect(picker).toContainText("Valor en estudio: ACS");
+
+    const sim = page.getByTestId("value-dia-d-simulator");
+    await expect(sim).toBeVisible();
+    const today = new Date().toISOString().slice(0, 10);
+    const fiveYears = (() => {
+      const d = new Date(`${today}T00:00:00.000Z`);
+      d.setUTCFullYear(d.getUTCFullYear() - 5);
+      return d.toISOString().slice(0, 10);
+    })();
+    await expect(sim.getByTestId("value-dia-d-sim-date")).toHaveValue(
+      fiveYears,
+    );
+    await sim.getByTestId("value-dia-d-sim-horizon-1y").click();
+    const oneYear = (() => {
+      const d = new Date(`${today}T00:00:00.000Z`);
+      d.setUTCDate(d.getUTCDate() - 365);
+      return d.toISOString().slice(0, 10);
+    })();
+    await expect(sim.getByTestId("value-dia-d-sim-date")).toHaveValue(oneYear);
+    await sim.getByTestId("value-dia-d-sim-horizon-5y").click();
+    await expect(sim.getByTestId("value-dia-d-sim-date")).toHaveValue(
+      fiveYears,
+    );
+
+    await expect(
+      sim.getByTestId("value-dia-d-sim-honesty-title"),
+    ).toContainText("Walk-forward");
+    await sim.getByTestId("value-dia-d-sim-mode-a").click();
+    await expect(
+      sim.getByTestId("value-dia-d-sim-honesty-title"),
+    ).toContainText("Contrafactual");
+
+    await sim.getByTestId("value-dia-d-sim-launch").click();
+    await expect.poll(() => state.lastPost?.valueSymbol ?? null).toBe("ACS");
+    expect(state.lastPost?.mode).toBe("A");
+    await advancePageSimToToday(page);
+    await expect(
+      page.getByTestId("value-dia-d-sim-summary-experiment"),
+    ).toContainText("Contrafactual");
+    await expect(page.getByTestId("value-dia-d-feedback")).toContainText(
+      "activationAllowed=false",
+    );
+  });
+
+  test("SIMULAR VALOR: un run parcial no escribe diario ni aplica feedback", async ({
+    page,
+  }) => {
+    test.skip(!e2eEnabled(), E2E_SKIP_REASON);
+    const state = await installValueSimRoutes(page, { partial: true });
+    await page.goto(
+      "/auto/simular-valor?symbol=GAP&instrumentId=inst-gap-e2e&from=estudio",
+    );
+    const sim = page.getByTestId("value-dia-d-simulator");
+    await expect(sim).toBeVisible();
+    await sim.getByTestId("value-dia-d-sim-launch").click();
+    await expect.poll(() => state.lastPost?.valueSymbol ?? null).toBe("GAP");
+    await advancePageSimToToday(page);
+    const feedback = page.getByTestId("value-dia-d-feedback");
+    await expect(feedback).toBeVisible();
+    await expect(
+      feedback.getByTestId("value-dia-d-feedback-journal-empty"),
+    ).toContainText("solo informe");
+    await expect(feedback).toContainText("activationAllowed=false");
+    expect(state.lastFeedback).toBeNull();
   });
 });

@@ -59,6 +59,7 @@ export type SimWalkDailyRow = {
   exitReasonCodes: string[];
   queuedFills: SimWalkQueuedFill[];
   vetoReasonCodes: string[];
+  faVetoes?: string[];
   regime: string | null;
   decisions: number | null;
   daySpent: number | null;
@@ -70,6 +71,27 @@ export type SimWalkProgress = {
   index: number | null;
   usedTradingDays: number | null;
   requestedTradingDays: number | null;
+};
+
+export type SimWalkWindow = {
+  t0: string;
+  t1: string;
+};
+
+export type SimWalkEffectiveWindow = SimWalkWindow & {
+  sessions: number | null;
+};
+
+export type SimWalkWindowBackfill = {
+  attempted: boolean | null;
+  status: string | null;
+  detail: string | null;
+};
+
+export type SimWalkWindowFallback = {
+  limited: boolean;
+  reasons: string[];
+  backfill: SimWalkWindowBackfill | null;
 };
 
 export type SimWalkResultView = {
@@ -84,12 +106,25 @@ export type SimWalkResultView = {
   metrics: Record<string, unknown> | null;
   strategyIdentity: Record<string, unknown> | null;
   policyIdentity: Record<string, unknown> | null;
+  bindingContext: Record<string, Record<string, unknown>> | null;
+  requestedWindow: SimWalkWindow | null;
+  effectiveWindow: SimWalkEffectiveWindow | null;
+  windowFallback: SimWalkWindowFallback | null;
   declaredGaps: string[];
   notes: string[];
   dailyCurve: SimWalkDailyRow[];
   signalEvalStats: Record<string, unknown> | null;
   contrast: unknown[] | null;
   decisionContrast: Record<string, unknown> | null;
+  qualityGate?: Record<string, unknown> | null;
+  studyFunnel?: Record<string, unknown> | null;
+  studyFunnelHistory?: unknown[] | null;
+  studyExperiment?: string | null;
+  priceBasis?: string | null;
+  faVetoDays?: number | null;
+  studyCheckpoints?: unknown[] | null;
+  feedbackJournal?: unknown[] | null;
+  feedbackApplied?: boolean | null;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -200,6 +235,19 @@ export function formatSimWalkProgress(progress: SimWalkProgress): string {
   return parts.join(" · ") || SIM_WALK_GAP;
 }
 
+function parseBindingContext(
+  raw: unknown,
+): Record<string, Record<string, unknown>> | null {
+  const rec = asRecord(raw);
+  if (!rec) return null;
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const [key, value] of Object.entries(rec)) {
+    const row = asRecord(value);
+    if (row) out[key] = row;
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
 function parseNumberRecord(raw: unknown): Record<string, number> {
   const rec = asRecord(raw) ?? {};
   const out: Record<string, number> = {};
@@ -266,10 +314,47 @@ function parseDailyRow(raw: unknown): SimWalkDailyRow | null {
     exitReasonCodes: asStringList(rec.exitReasonCodes),
     queuedFills,
     vetoReasonCodes: asStringList(rec.vetoReasonCodes),
+    faVetoes: asStringList(rec.faVetoes),
     regime: asString(rec.regime),
     decisions: asNumber(rec.decisions),
     daySpent: asNumber(rec.daySpent),
     weekSpent: asNumber(rec.weekSpent),
+  };
+}
+
+function parseWindow(raw: unknown): SimWalkWindow | null {
+  const rec = asRecord(raw);
+  if (!rec) return null;
+  const t0 = asString(rec.t0);
+  const t1 = asString(rec.t1);
+  if (!t0 || !t1) return null;
+  return { t0, t1 };
+}
+
+function parseEffectiveWindow(raw: unknown): SimWalkEffectiveWindow | null {
+  const base = parseWindow(raw);
+  if (!base) return null;
+  const rec = asRecord(raw);
+  return { ...base, sessions: asNumber(rec?.sessions) };
+}
+
+function parseWindowFallback(raw: unknown): SimWalkWindowFallback | null {
+  const rec = asRecord(raw);
+  if (!rec) return null;
+  const backfillRec = asRecord(rec.backfill);
+  return {
+    limited: rec.limited === true,
+    reasons: asStringList(rec.reasons),
+    backfill: backfillRec
+      ? {
+          attempted:
+            typeof backfillRec.attempted === "boolean"
+              ? backfillRec.attempted
+              : null,
+          status: asString(backfillRec.status),
+          detail: asString(backfillRec.detail),
+        }
+      : null,
   };
 }
 
@@ -288,12 +373,25 @@ export function parseSimWalkResult(raw: unknown): SimWalkResultView {
       metrics: null,
       strategyIdentity: null,
       policyIdentity: null,
+      bindingContext: null,
+      requestedWindow: null,
+      effectiveWindow: null,
+      windowFallback: null,
       declaredGaps: [],
       notes: [],
       dailyCurve: [],
       signalEvalStats: null,
       contrast: null,
       decisionContrast: null,
+      qualityGate: null,
+      studyFunnel: null,
+      studyFunnelHistory: null,
+      studyExperiment: null,
+      priceBasis: null,
+      faVetoDays: null,
+      studyCheckpoints: null,
+      feedbackJournal: null,
+      feedbackApplied: null,
     };
   }
   const curveRaw = rec.dailyCurve;
@@ -316,13 +414,108 @@ export function parseSimWalkResult(raw: unknown): SimWalkResultView {
     metrics,
     strategyIdentity: asRecord(rec.strategyIdentity),
     policyIdentity: asRecord(rec.policyIdentity),
+    bindingContext: parseBindingContext(rec.bindingContext),
+    requestedWindow: parseWindow(rec.requestedWindow),
+    effectiveWindow: parseEffectiveWindow(rec.effectiveWindow),
+    windowFallback: parseWindowFallback(rec.windowFallback),
     declaredGaps: asStringList(rec.declaredGaps),
     notes: asStringList(rec.notes),
     dailyCurve,
     signalEvalStats: asRecord(rec.signalEvalStats),
     contrast,
     decisionContrast: asRecord(rec.decisionContrast),
+    qualityGate: asRecord(rec.qualityGate),
+    studyFunnel: asRecord(rec.studyFunnel),
+    studyFunnelHistory: Array.isArray(rec.studyFunnelHistory)
+      ? rec.studyFunnelHistory
+      : null,
+    studyExperiment: asString(rec.studyExperiment),
+    priceBasis: asString(rec.priceBasis),
+    faVetoDays: asNumber(rec.faVetoDays),
+    studyCheckpoints: Array.isArray(rec.studyCheckpoints)
+      ? rec.studyCheckpoints
+      : null,
+    feedbackJournal: Array.isArray(rec.feedbackJournal)
+      ? rec.feedbackJournal
+      : null,
+    feedbackApplied:
+      typeof rec.feedbackApplied === "boolean" ? rec.feedbackApplied : null,
   };
+}
+
+const WINDOW_FALLBACK_REASON_COPY: Record<string, string> = {
+  calendar_coverage_start:
+    "el calendario versionado no cubre fechas anteriores a su inicio de cobertura",
+  calendar_coverage_end:
+    "el calendario versionado no cubre fechas posteriores a su fin de cobertura",
+  strategy_pit_available_from:
+    "no hay estrategia PIT resoluble para el valor antes de esa fecha",
+  funnel_warmup_sessions:
+    "el embudo walk-forward necesita 60 sesiones previas; el inicio se desplazó y se declara",
+  bars_history_start: "las barras históricas disponibles empiezan más tarde",
+  liquidity_lookback_min_sessions:
+    "faltan sesiones previas para completar la liquidez mínima (20 sesiones ≤ DÍA-D)",
+  bars_gap_skipped:
+    "se omitieron sesiones sin barra para usar el tramo contiguo disponible",
+  bars_history_end: "no hay barra disponible hasta la fecha fin solicitada",
+  max_trading_days_safety_cap:
+    "se alcanzó el tope de seguridad de sesiones de la simulación",
+  backfill_failed:
+    "el proveedor falló al intentar completar el histórico faltante",
+  backfill_unavailable:
+    "el proveedor de histórico no estaba disponible para completar el rango",
+};
+
+export function formatWindowFallbackReason(reason: string): string {
+  const key = reason.trim();
+  return WINDOW_FALLBACK_REASON_COPY[key] ?? key;
+}
+
+export function formatWindowFallbackWarning(
+  result: SimWalkResultView,
+  opts?: {
+    requestedWindow?: SimWalkWindow | null;
+    effectiveWindow?: SimWalkEffectiveWindow | null;
+  },
+): string | null {
+  const fallback = result.windowFallback;
+  if (!fallback?.limited) return null;
+  const requested = result.requestedWindow ?? opts?.requestedWindow ?? null;
+  const effective = result.effectiveWindow ?? opts?.effectiveWindow ?? null;
+  const sessions =
+    effective?.sessions ??
+    (result.dailyCurve.length > 0 ? result.dailyCurve.length : null);
+  const reqLabel =
+    requested != null ? `${requested.t0} → ${requested.t1}` : SIM_WALK_GAP;
+  const effLabel =
+    effective != null ? `${effective.t0} → ${effective.t1}` : SIM_WALK_GAP;
+  const parts = [
+    `No se ha podido simular el rango total solicitado. Solicitado: ${reqLabel}.`,
+    `Simulado con el máximo de datos disponible: ${effLabel}${
+      sessions != null ? ` (${sessions} sesiones)` : ""
+    }.`,
+  ];
+  if (fallback.reasons.length > 0) {
+    parts.push(
+      `Motivos: ${fallback.reasons.map(formatWindowFallbackReason).join("; ")}.`,
+    );
+  }
+  const backfill = fallback.backfill;
+  if (backfill?.attempted) {
+    const detail = backfill.detail ? ` (${backfill.detail})` : "";
+    if (backfill.status === "completed") {
+      parts.push(
+        `Se completó el histórico faltante con el proveedor${detail}.`,
+      );
+    } else {
+      parts.push(
+        `Se intentó completar histórico con el proveedor y no fue posible (estado: ${
+          backfill.status ?? "desconocido"
+        })${detail}.`,
+      );
+    }
+  }
+  return parts.join(" ");
 }
 
 /** Aliases compatibles para métricas (backend actual primero). */
@@ -363,6 +556,32 @@ export function formatOptionalNumber(value: number | null): string {
 
 export function honestyLabelOrDefault(label: string | null): string {
   return label ?? SIM_WALK_HONESTY_LABEL;
+}
+
+export const STUDY_EXPERIMENT_WALK_FORWARD = "walk_forward" as const;
+export const STUDY_EXPERIMENT_COUNTERFACTUAL = "counterfactual" as const;
+
+export const STUDY_EXPERIMENT_LABEL_WALK_FORWARD =
+  "Walk-forward: cómo habría operado la APP" as const;
+export const STUDY_EXPERIMENT_LABEL_COUNTERFACTUAL =
+  "Contrafactual: reglas de hoy hacia atrás" as const;
+
+/**
+ * Etiqueta humana del experimento del viaje por valor.
+ * No infiere contrafactual ni walk-forward si falta el dato: declara hueco.
+ * La única fuente es `studyExperiment`; `honestyLabel` no se usa como sustituto.
+ */
+export function studyExperimentLabel(
+  experiment: string | null | undefined,
+): string {
+  const key = String(experiment ?? "").trim();
+  if (key === STUDY_EXPERIMENT_WALK_FORWARD) {
+    return STUDY_EXPERIMENT_LABEL_WALK_FORWARD;
+  }
+  if (key === STUDY_EXPERIMENT_COUNTERFACTUAL) {
+    return STUDY_EXPERIMENT_LABEL_COUNTERFACTUAL;
+  }
+  return SIM_WALK_GAP;
 }
 
 export function parseUniverse(raw: string): string[] {

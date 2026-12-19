@@ -740,6 +740,7 @@ def run_mode_a(
     on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
     calendar_manifest: Any | None = None,
     allow_legacy_calendar: bool = False,
+    fa_gate: Callable[[str, str], Mapping[str, Any] | None] | None = None,
 ) -> SimRunArtifact:
     """Bucle headless Modo A: decide en close(D), fill en open(D+1), libro virtual.
 
@@ -785,6 +786,7 @@ def run_mode_a(
         closed_loop_feedback=False,
         calendar_manifest=calendar_manifest,
         allow_legacy_calendar=allow_legacy_calendar,
+        fa_gate=fa_gate,
     )
 
 
@@ -814,6 +816,9 @@ def run_mode_b(
     lab_pool_top_k: int | None = None,
     calendar_manifest: Any | None = None,
     allow_legacy_calendar: bool = False,
+    fa_gate: Callable[[str, str], Mapping[str, Any] | None] | None = None,
+    refresh_lab_pool: Callable[[str], Sequence[Any]] | None = None,
+    funnel_trace: list[dict[str, Any]] | None = None,
 ) -> SimRunArtifact:
     """Bucle headless Modo B (S5.1/S5.2): LAB PIT semanal + feedback cerrado.
 
@@ -889,18 +894,63 @@ def run_mode_b(
         pool_source = str(lab_pool_source or "").strip() or "unspecified"
         pool_top_k = int(lab_pool_top_k) if lab_pool_top_k is not None else max_per_sym
 
+        pool_holder: dict[str, tuple[Any, ...]] = {"candidates": tuple(candidates)}
+
+        def _pool_rank1_degraded(day: str, pool: tuple[Any, ...]) -> bool:
+            if not pool:
+                return True
+            batch = score_sim_lab_candidates_on_pit_bars(
+                pool,
+                bars_by_symbol=bars_by_symbol,
+                as_of=day,
+                initial_cash=score_cash,
+                pool_k=pool_top_k,
+            )
+            scored = [c for c in batch.candidates if c.score is not None]
+            if not scored:
+                return True
+            scored.sort(key=lambda c: float(c.score or 0.0), reverse=True)
+            return float(scored[0].score or 0.0) < 0.0
+
         def _before_day(day: str) -> None:
             week_key = iso_week_key(day)
-            pool = candidates
-            if rescore_on_rebind and week_state["key"] != week_key:
+            week_changed = week_state["key"] != week_key
+            degraded = False
+            if (
+                refresh_lab_pool is not None
+                and not week_changed
+                and week_state["key"] is not None
+            ):
+                degraded = _pool_rank1_degraded(day, pool_holder["candidates"])
+            if refresh_lab_pool is not None and (week_changed or degraded):
+                refreshed = tuple(refresh_lab_pool(day) or ())
+                if refreshed:
+                    pool_holder["candidates"] = refreshed
+                    if funnel_trace is not None:
+                        funnel_trace.append(
+                            {
+                                "asOf": day,
+                                "reason": (
+                                    "rank1_degraded" if degraded else "iso_week_or_start"
+                                ),
+                                "topK": len(refreshed),
+                            }
+                        )
+                if degraded:
+                    # Fuerza rebind mid-week: apply_weekly solo rebinda al cambiar ISO.
+                    week_state["key"] = None
+                    week_changed = True
+            pool = pool_holder["candidates"]
+            if rescore_on_rebind and week_changed:
                 batch = score_sim_lab_candidates_on_pit_bars(
-                    candidates,
+                    pool,
                     bars_by_symbol=bars_by_symbol,
                     as_of=day,
                     initial_cash=score_cash,
                     pool_k=pool_top_k,
                 )
                 pool = batch.candidates
+                pool_holder["candidates"] = tuple(pool)
                 accumulate_score_failures(
                     score_failure_rows,
                     score_failure_seen,
@@ -956,9 +1006,16 @@ def run_mode_b(
             f"(reselector={reselector_id}; no stub).",
             pool_honesty,
             k_penalty_honesty,
-            "S5.2 Modo B: lab pool membership fixed at t0 "
-            "(research_trials ledger / is_score); weekly path rescores only "
-            "— no mid-walk pool growth.",
+            (
+                "S5.2 Modo B: lab pool membership fixed at t0 "
+                "(research_trials ledger / is_score); weekly path rescores only "
+                "— no mid-walk pool growth."
+                if refresh_lab_pool is None
+                else (
+                    "Viaje DÍA-D walk-forward: re-embudo headless en frontera "
+                    "ISO con barras ≤ D; TOP-3 se reconstruye, no se relee el ledger."
+                )
+            ),
             "S5.2 Modo B: membership ranking inherits selection bias of "
             "research_trials; ≠ CPCV/OOS selection quality.",
             f"labCandidatesDigest={cand_digest}",
@@ -1011,6 +1068,7 @@ def run_mode_b(
         score_failures=score_failure_rows,
         calendar_manifest=calendar_manifest,
         allow_legacy_calendar=allow_legacy_calendar,
+        fa_gate=fa_gate,
     )
     total_sf = int(score_failure_counters.get("total", 0))
     truncated_sf = int(score_failure_counters.get("truncated", 0))
@@ -1050,6 +1108,7 @@ def _run_sim_walk_loop(
     score_failures: Sequence[Mapping[str, Any]] | list[Mapping[str, Any]] | None = None,
     calendar_manifest: Any | None = None,
     allow_legacy_calendar: bool = False,
+    fa_gate: Callable[[str, str], Mapping[str, Any] | None] | None = None,
 ) -> SimRunArtifact:
 
     from bolsa_analytics.cognitive.position_state import (  # noqa: PLC0415
@@ -1374,6 +1433,38 @@ def _run_sim_walk_loop(
             approved_sells.append(symbol)
             exit_reason_codes.extend(reasons)
 
+        if fa_gate is not None:
+            for symbol, pos in list(positions_state.items()):
+                remaining = float(getattr(pos, "remaining_quantity", 0.0) or 0.0)
+                if remaining <= 0 or symbol in pending_sell_symbols:
+                    continue
+                fa_row = fa_gate(day, symbol) or {}
+                if not fa_row:
+                    continue
+                if bool(fa_row.get("missing")):
+                    veto_note = "fa_pit_missing"
+                elif bool(fa_row.get("distress")):
+                    veto_note = "fa_distress"
+                else:
+                    continue
+                mark = marks.get(symbol)
+                if mark is None or next_day is None:
+                    continue
+                pending.append(
+                    PendingFill(
+                        symbol=symbol,
+                        side="SELL",
+                        quantity=remaining,
+                        fill_day=next_day,
+                        decision_day=day,
+                        decision_price=float(mark),
+                        exit_reason_codes=(veto_note,),
+                    )
+                )
+                pending_sell_symbols.add(symbol)
+                approved_sells.append(symbol)
+                exit_reason_codes.append(veto_note)
+
         # (b–d) Rebind stub (Mode B) + señales PIT + plan_v2_tick (entradas).
         if before_day_signals is not None:
             before_day_signals(day)
@@ -1423,6 +1514,7 @@ def _run_sim_walk_loop(
         approved_symbols: list[str] = []
         veto_codes: list[str] = []
         queued: list[dict[str, Any]] = []
+        fa_vetoes_today: list[str] = []
         sid_by_symbol: dict[str, str | None] = {}
         for sig in signals:
             sym = str(getattr(sig, "instrument_id", "") or "").strip()
@@ -1440,6 +1532,16 @@ def _run_sim_walk_loop(
             qty = _quantity_from_decision(decision)
             if not symbol or qty <= 0:
                 continue
+            if fa_gate is not None:
+                fa_row = fa_gate(day, symbol) or {}
+                if bool(fa_row.get("missing")):
+                    veto_codes.append("fa_pit_missing")
+                    fa_vetoes_today.append("fa_pit_missing")
+                    continue
+                if bool(fa_row.get("distress")):
+                    veto_codes.append("fa_distress")
+                    fa_vetoes_today.append("fa_distress")
+                    continue
             approved_symbols.append(symbol)
             if next_day is None:
                 queued.append(
@@ -1490,6 +1592,7 @@ def _run_sim_walk_loop(
             "exitReasonCodes": sorted(set(exit_reason_codes)),
             "queuedFills": queued,
             "vetoReasonCodes": sorted(set(veto_codes)),
+            "faVetoes": sorted(set(fa_vetoes_today)),
             "decisions": len(getattr(plan, "decisions", ()) or ()),
             "regime": day_regime,
         }

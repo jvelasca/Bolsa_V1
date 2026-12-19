@@ -526,6 +526,11 @@ class AutoSimulationWorker(
         # ``not_attributed``: nunca se infiere por símbolo.
         daily_proposal_source: (Callable[[str, str, Sequence[str]], Awaitable[Any]] | None) = None,
         daily_proposal_sink: Callable[[list[dict[str, Any]]], Awaitable[Any]] | None = None,
+        # Viaje DÍA-D: FA as-of hoy veta compras AUTO. Sin fuente (hermético) Δ = 0.
+        fa_gate_source: (
+            Callable[[Sequence[str], str], Awaitable[Mapping[str, Mapping[str, Any]]]]
+            | None
+        ) = None,
         # AUTO-1b: espejo durable de las RESERVAS de cartera (``portfolio_reservations``).
         # Con él, las reservas vivas son la autoridad de ``reserved_cash``/``pending_risk``
         # y ``execution_events`` queda como reconciliación de arranque. Sin él (camino
@@ -926,6 +931,11 @@ class AutoSimulationWorker(
         self._daily_proposal_sink: Callable[[list[dict[str, Any]]], Awaitable[Any]] | None = (
             daily_proposal_sink
         )
+        self._fa_gate_source: (
+            Callable[[Sequence[str], str], Awaitable[Mapping[str, Mapping[str, Any]]]]
+            | None
+        ) = fa_gate_source
+        self._v2_fa_gates: dict[str, Mapping[str, Any]] = {}
         # Foto de propuestas adoptables de la BARRA corriente (se relee al cambiar de barra).
         self._v2_bar_proposals: dict[str, dict[str, Any]] = {}
         self._v2_bar_proposals_bar: str = ""
@@ -1669,6 +1679,7 @@ class AutoSimulationWorker(
         # Handoff ESTUDIO → AUTO: las propuestas pendientes de la barra de decisión. Se
         # leen ANTES de construir las señales (la identidad adoptada viaja en la señal).
         await self._v2_load_daily_proposals()
+        await self._v2_load_fa_gates()
         portfolio_feedback, feedback_load_failed = await self._v2_load_portfolio_feedback()
         if (
             portfolio_feedback is not None
@@ -2241,6 +2252,32 @@ class AutoSimulationWorker(
                 bar,
             )
 
+    async def _v2_load_fa_gates(self) -> None:
+        """Carga FA as-of la barra cerrada. Sin fuente, no veta (camino hermético)."""
+        self._v2_fa_gates = {}
+        source = self._fa_gate_source
+        if source is None:
+            return
+        as_of = self._v2_closed_bar_as_of() or ""
+        symbols = [s.strip() for s in _watch_symbols() if s.strip()]
+        if not as_of or not symbols:
+            return
+        try:
+            loaded = await source(symbols, as_of)
+        except Exception:  # noqa: BLE001 — FA ilegible ⇒ no hay compra
+            logger.exception("auto_sim FA gate load failed (fail-closed)")
+            self._v2_fa_gates = {
+                sym: {"missing": True, "distress": False, "reason": "fa_pit_missing"}
+                for sym in symbols
+            }
+            return
+        if isinstance(loaded, Mapping):
+            self._v2_fa_gates = {
+                str(key): dict(value)
+                for key, value in loaded.items()
+                if isinstance(value, Mapping)
+            }
+
     async def _v2_cycle_risk(self, fills: Sequence[Any]) -> dict[str, CycleRisk] | None:
         """AUTO-9/AUTO-10 — denominador de R, coste y RÉGIMEN por CICLO.
 
@@ -2799,6 +2836,23 @@ class AutoSimulationWorker(
                         )
                         if fill_price is not None:
                             settle_price = Decimal(str(fill_price))
+                if held > 0 and self._fa_gate_source is not None:
+                    fa_row = self._v2_fa_gates.get(symbol) or self._v2_fa_gates.get(
+                        str(symbol).strip().upper()
+                    )
+                    fa_exit = None
+                    if not isinstance(fa_row, Mapping) or bool(fa_row.get("missing")):
+                        fa_exit = "fa_pit_missing"
+                    elif bool(fa_row.get("distress")):
+                        fa_exit = "fa_distress"
+                    if fa_exit and v2_pkg is None:
+                        v2_pkg = DecisionPackage(
+                            action="SELL",
+                            instrument_id=symbol,
+                            quantity=float(held),
+                            source=fa_exit,
+                        )
+                        reasons.append(fa_exit)
             else:
                 prot = protection_exit_reason(
                     self._protection,
@@ -2910,6 +2964,19 @@ class AutoSimulationWorker(
             if action == "BUY" and self._book_equity_snapshot.unreadable:
                 _veto("book_equity_unreadable")
                 continue
+            if action == "BUY" and self._fa_gate_source is not None:
+                fa_row = self._v2_fa_gates.get(symbol) or self._v2_fa_gates.get(
+                    str(symbol).strip().upper()
+                )
+                if not isinstance(fa_row, Mapping):
+                    _veto("fa_pit_missing")
+                    continue
+                if bool(fa_row.get("missing")):
+                    _veto("fa_pit_missing")
+                    continue
+                if bool(fa_row.get("distress")):
+                    _veto("fa_distress")
+                    continue
             if action == "SELL" and held <= 0:
                 if self._v2_active_portfolio_policy is not None:
                     from bolsa_application.portfolio_sell_gate import (  # noqa: PLC0415
@@ -3407,6 +3474,10 @@ class AutoSimulationWorker(
         # Handoff durable ESTUDIO → AUTO (migración 058), atado a la MISMA sesión del tick.
         daily_proposal_source: (Callable[[str, str, Sequence[str]], Awaitable[Any]] | None) = None,
         daily_proposal_sink: Callable[[list[dict[str, Any]]], Awaitable[Any]] | None = None,
+        fa_gate_source: (
+            Callable[[Sequence[str], str], Awaitable[Mapping[str, Mapping[str, Any]]]]
+            | None
+        ) = None,
         # Fase 0 · ADR-054: política de cartera AUTO (misma sesión del tick).
         portfolio_auto_policy_store: Any = None,
         # ADR-057 §11: estado durable de autonomía, atado a la MISMA sesión del tick.
@@ -3460,6 +3531,7 @@ class AutoSimulationWorker(
         prev_adaptive_gate_store = self._adaptive_gate_store
         prev_daily_proposal_source = self._daily_proposal_source
         prev_daily_proposal_sink = self._daily_proposal_sink
+        prev_fa_gate_source = self._fa_gate_source
         prev_portfolio_policy_store = self._portfolio_auto_policy_store
         prev_portfolio_autonomy_store = self._portfolio_autonomy_store
         # W2 · Fase A: el seam de la barra queda ENCENDIDO todo el turno durable y se
@@ -3510,6 +3582,9 @@ class AutoSimulationWorker(
             )
             self._daily_proposal_sink = (
                 daily_proposal_sink if daily_proposal_sink is not None else prev_daily_proposal_sink
+            )
+            self._fa_gate_source = (
+                fa_gate_source if fa_gate_source is not None else prev_fa_gate_source
             )
             # E2: la fuente de ATR del tick se enlaza igual que el régimen (misma sesión).
             self._v2_atr_source = atr_source if atr_source is not None else prev_atr
@@ -3707,6 +3782,7 @@ class AutoSimulationWorker(
             self._adaptive_gate_store = prev_adaptive_gate_store
             self._daily_proposal_source = prev_daily_proposal_source
             self._daily_proposal_sink = prev_daily_proposal_sink
+            self._fa_gate_source = prev_fa_gate_source
             self._portfolio_auto_policy_store = prev_portfolio_policy_store
             self._portfolio_autonomy_store = prev_portfolio_autonomy_store
             self._v2_bar_short_circuit = prev_bar_short_circuit

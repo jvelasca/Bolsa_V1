@@ -9,15 +9,6 @@ from __future__ import annotations
 import logging
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from bolsa_api.api.dependencies import (
-    get_account_id_header,
-    get_db_session,
-    resolve_account_scope_or_default,
-)
 from bolsa_application.dia_d_sim_runs import (
     CancelDiaDSimRun,
     EnqueueDiaDSimRun,
@@ -29,6 +20,15 @@ from bolsa_application.dia_d_sim_runs import (
 from bolsa_domain.entities.dia_d_sim_run import DiaDSimRun
 from bolsa_infrastructure.database.repositories.dia_d_sim_run_repository import (
     SqlAlchemyDiaDSimRunRepository,
+)
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from bolsa_api.api.dependencies import (
+    get_account_id_header,
+    get_db_session,
+    resolve_account_scope_or_default,
 )
 
 router = APIRouter()
@@ -75,6 +75,10 @@ class DiaDSimRunCreateDto(BaseModel):
     max_trading_days: int | None = Field(default=None, alias="maxTradingDays")
     mode: str | None = None
     value_symbol: str | None = Field(default=None, alias="valueSymbol")
+    value_instrument_id: str | None = Field(default=None, alias="valueInstrumentId")
+    allow_sector_as_of_fallback: bool = Field(
+        default=False, alias="allowSectorAsOfFallback"
+    )
     preset: str | None = None
     executables: dict[str, Any] | None = None
     bars_by_symbol: dict[str, Any] | None = Field(default=None, alias="barsBySymbol")
@@ -142,6 +146,14 @@ def _create_payload(body: DiaDSimRunCreateDto) -> dict[str, Any]:
             )
         payload["valueSymbol"] = value_symbol
         payload["universe"] = [value_symbol]
+        value_instrument_id = str(body.value_instrument_id or "").strip()
+        if value_instrument_id:
+            payload["valueInstrumentId"] = value_instrument_id
+    else:
+        if str(body.value_instrument_id or "").strip():
+            raise ValueError("valueInstrumentId requiere valueSymbol")
+    if body.allow_sector_as_of_fallback:
+        payload["allowSectorAsOfFallback"] = True
     if body.policy is not None:
         payload["policy"] = body.policy
     if body.saved_policy_id:

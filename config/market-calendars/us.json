@@ -1,9 +1,55 @@
 {
   "coverageEnd": "2027-12-31",
-  "coverageStart": "2024-01-01",
-  "digest": "sha256:0b8b86b1eafddf5f5136f92230dec38062605692aad1a921da5681da6f6c02e8",
+  "coverageStart": "2019-01-01",
+  "digest": "sha256:47e88acf748e3236668d77d37294823a0f7bed55fe38961401ea9bde99d706b8",
   "fixtureClass": null,
   "holidays": [
+    "2019-01-01",
+    "2019-01-21",
+    "2019-02-18",
+    "2019-04-19",
+    "2019-05-27",
+    "2019-07-04",
+    "2019-09-02",
+    "2019-11-28",
+    "2019-12-25",
+    "2020-01-01",
+    "2020-01-20",
+    "2020-02-17",
+    "2020-04-10",
+    "2020-05-25",
+    "2020-07-03",
+    "2020-09-07",
+    "2020-11-26",
+    "2020-12-25",
+    "2021-01-01",
+    "2021-01-18",
+    "2021-02-15",
+    "2021-04-02",
+    "2021-05-31",
+    "2021-07-05",
+    "2021-09-06",
+    "2021-11-25",
+    "2021-12-24",
+    "2022-01-17",
+    "2022-02-21",
+    "2022-04-15",
+    "2022-05-30",
+    "2022-06-20",
+    "2022-07-04",
+    "2022-09-05",
+    "2022-11-24",
+    "2022-12-26",
+    "2023-01-02",
+    "2023-01-16",
+    "2023-02-20",
+    "2023-04-07",
+    "2023-05-29",
+    "2023-06-19",
+    "2023-07-04",
+    "2023-09-04",
+    "2023-11-23",
+    "2023-12-25",
     "2024-01-01",
     "2024-01-15",
     "2024-02-19",
@@ -47,6 +93,69 @@
     "2027-12-24"
   ],
   "partialCloses": [
+    {
+      "closeTime": "13:00",
+      "date": "2019-07-03",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "13:00",
+      "date": "2019-11-29",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "13:00",
+      "date": "2019-12-24",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "13:00",
+      "date": "2020-11-27",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "13:00",
+      "date": "2020-12-24",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "13:00",
+      "date": "2021-11-26",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "13:00",
+      "date": "2022-11-25",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "13:00",
+      "date": "2023-07-03",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "13:00",
+      "date": "2023-11-24",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
     {
       "closeTime": "13:00",
       "date": "2024-07-03",
@@ -120,7 +229,7 @@
     "partialClosesDerivedFrom": "sessions whose local open/close differ from regular hours",
     "provider": "exchange-calendars",
     "regularHoursDerivedFrom": "mode of local open/close times across coverage",
-    "scheduleSource": "exchange_calendars.get_calendar('XNYS', start='2024-01-01', end='2027-12-31')",
+    "scheduleSource": "exchange_calendars.get_calendar('XNYS', start='2019-01-01', end='2027-12-31')",
     "timezone": "America/New_York"
   },
   "regularCloseTime": "16:00",
@@ -131,5 +240,5 @@
   "sourceVersion": "exchange-calendars==4.13.4 (XNYS)",
   "timezone": "America/New_York",
   "venue": "US",
-  "version": "ec-4.13.4-2024-2027"
+  "version": "ec-4.13.4-2019-2027"
 }

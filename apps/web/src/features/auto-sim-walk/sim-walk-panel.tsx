@@ -23,6 +23,7 @@ import {
   formatMetricValue,
   formatOptionalNumber,
   formatSimWalkProgress,
+  formatWindowFallbackWarning,
   honestyLabelOrDefault,
   isSimWalkActive,
   isSimWalkPollPaused,
@@ -267,7 +268,8 @@ function SimWalkLaunchForm({
   const [initialCapital, setInitialCapital] = useState("100000");
   const [slippageBps, setSlippageBps] = useState("5");
   const [seed, setSeed] = useState("0");
-  const [maxTradingDays, setMaxTradingDays] = useState("260");
+  const [maxTradingDays, setMaxTradingDays] = useState("");
+  const [allowSectorFallback, setAllowSectorFallback] = useState(true);
   const [labPoolTopK, setLabPoolTopK] = useState("5");
   const [computeContrast, setComputeContrast] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -287,6 +289,16 @@ function SimWalkLaunchForm({
       }
       const saved = savedPolicyId.trim();
       const topK = Number(labPoolTopK);
+      const maxDaysRaw = maxTradingDays.trim();
+      const parsedMaxDays = maxDaysRaw === "" ? null : Number(maxDaysRaw);
+      if (
+        parsedMaxDays != null &&
+        (!Number.isFinite(parsedMaxDays) || parsedMaxDays < 1)
+      ) {
+        throw new Error(
+          "Máx. días debe ser un número positivo o quedar vacío.",
+        );
+      }
       return api.createDiaDSimRun({
         t0,
         t1,
@@ -297,7 +309,10 @@ function SimWalkLaunchForm({
         initialCapital: Number(initialCapital),
         slippageBps: Number(slippageBps),
         seed: Number(seed),
-        maxTradingDays: Number(maxTradingDays),
+        ...(parsedMaxDays != null
+          ? { maxTradingDays: Math.round(parsedMaxDays) }
+          : {}),
+        ...(allowSectorFallback ? { allowSectorAsOfFallback: true } : {}),
         ...(mode === SIM_WALK_MODE_B
           ? {
               labPoolTopK: Number.isFinite(topK)
@@ -472,10 +487,11 @@ function SimWalkLaunchForm({
           />
         </label>
         <label className="text-sm">
-          Máx. días (tope 260)
+          Máx. días (vacío = todos los disponibles)
           <input
             type="number"
-            max={260}
+            min={1}
+            placeholder="todos los disponibles"
             className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1"
             value={maxTradingDays}
             onChange={(e) => setMaxTradingDays(e.target.value)}
@@ -483,6 +499,20 @@ function SimWalkLaunchForm({
           />
         </label>
       </div>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="mt-0.5"
+          checked={allowSectorFallback}
+          onChange={(e) => setAllowSectorFallback(e.target.checked)}
+          data-testid="sim-walk-sector-fallback"
+        />
+        <span>
+          Permitir fallback sectorial declarado (activado por defecto): si no
+          hay observación de sector ≤ DÍA-D, usar la última disponible y
+          declarar el hueco en el resultado.
+        </span>
+      </label>
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -492,6 +522,11 @@ function SimWalkLaunchForm({
         />
         Contraste con el libro real (opcional)
       </label>
+      <p className="text-xs text-muted-foreground">
+        Los rangos largos se intentan completar con el proveedor; si no hay
+        datos PIT suficientes, se simula con el máximo disponible y se avisa del
+        rango solicitado frente al efectivo.
+      </p>
       <Button
         type="submit"
         disabled={createM.isPending}
@@ -599,6 +634,7 @@ function SimWalkRunView({
 }) {
   const queued = run.status === "queued";
   const canCancel = isSimWalkActive(run.status);
+  const rangeFallbackWarning = formatWindowFallbackWarning(result);
 
   return (
     <div className="space-y-4" data-testid="sim-walk-run-view">
@@ -669,6 +705,18 @@ function SimWalkRunView({
         >
           {run.error}
         </p>
+      ) : null}
+      {rangeFallbackWarning ? (
+        <div
+          role="note"
+          className="space-y-1 rounded-md border border-amber-500/60 bg-amber-500/10 px-3 py-2 text-xs"
+          data-testid="sim-walk-range-fallback-warning"
+        >
+          <p className="font-semibold">
+            Rango solicitado limitado al máximo de datos disponible.
+          </p>
+          <p className="text-muted-foreground">{rangeFallbackWarning}</p>
+        </div>
       ) : null}
       <SimWalkPlayer curve={result.dailyCurve} />
       <SimWalkDetail result={result} />

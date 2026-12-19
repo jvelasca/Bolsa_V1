@@ -671,6 +671,54 @@ function autoEstudioChainMock(asOf: string) {
   };
 }
 
+const DIA_D_MOCK_STEPS = [
+  "SIGNAL",
+  "TOP_N",
+  "RISK",
+  "RESERVATION",
+  "ORDER",
+  "FILL",
+  "PROTECTION",
+  "SETTLEMENT",
+  "CYCLE_CLOSED",
+] as const;
+
+/** Evidencia determinista de los 9 pasos: la última etapa queda como hueco medido. */
+function diaDMockSteps() {
+  return DIA_D_MOCK_STEPS.map((step) =>
+    step === "CYCLE_CLOSED"
+      ? {
+          step,
+          declared: 1,
+          executed: null,
+          verdict: "NOT_MEASURED",
+          measurement: "UNKNOWN",
+        }
+      : {
+          step,
+          declared: 1,
+          executed: 1,
+          verdict: "MATCH",
+          measurement: "COMPLETE",
+        },
+  );
+}
+
+function diaDSessionResolution(day: string) {
+  const adjusted = day === "2025-01-01";
+  const sessionDay = adjusted ? "2024-12-31" : day;
+  return {
+    sessionDay,
+    requestedDay: day,
+    dayResolution: {
+      requestedDay: day,
+      sessionDay,
+      adjusted,
+      reason: adjusted ? "prior_session" : "exact",
+    },
+  };
+}
+
 /** DÍA-D propio del valor (`GET /api/auto/dia-d-replay/{day}/value/{symbol}`). */
 function autoDiaDReplayValueMock(day: string, symbol: string) {
   const normalized = symbol.trim().toUpperCase();
@@ -691,6 +739,7 @@ function autoDiaDReplayValueMock(day: string, symbol: string) {
       notes: ["artifact_not_found"],
     };
   }
+  const session = diaDSessionResolution(day);
   return {
     available: true,
     readOnly: true,
@@ -700,24 +749,43 @@ function autoDiaDReplayValueMock(day: string, symbol: string) {
     schemaVersion: "dia-d-auto-v2",
     summary: {
       verdict: "PARTIAL",
-      match: 1,
+      match: 8,
       divergent: 0,
-      notMeasured: 0,
-      steps: 1,
+      notMeasured: 1,
+      steps: 9,
     },
-    steps: [
-      {
-        step: "signal",
-        declared: "buy",
-        executed: "buy",
-        verdict: "MATCH",
-        measurement: "COMPLETE",
-      },
+    steps: diaDMockSteps(),
+    oos: {
+      closedCount: 1,
+      openCount: 0,
+      realizedRTotal: 0.5,
+      unmeasuredCount: 0,
+      realized: [],
+      open: [],
+    },
+    meta: {
+      account: E2E_ACCOUNT_ID,
+      watch: [normalized],
+      day,
+      requestedDay: session.requestedDay,
+      sessionDay: session.sessionDay,
+      dayResolution: session.dayResolution,
+    },
+    limits: [
+      "Sandbox read-only: no ejecuta órdenes reales.",
+      "Verificación acotada al watch del valor (solo hechos durables del símbolo).",
+      ...(session.sessionDay !== day
+        ? [
+            `Sesión resuelta: D solicitado ${day} → sesión ${session.sessionDay}.`,
+          ]
+        : []),
     ],
-    oos: null,
-    meta: { account: E2E_ACCOUNT_ID, watch: [normalized] },
-    limits: [],
-    executedDetail: {},
+    executedDetail: {
+      scope: { kind: "watch", instrumentIds: [normalized] },
+      cycleId: "e2e-cycle-1",
+      planId: "plan-e2e-1",
+      signalId: "signal-e2e-1",
+    },
     notes: [],
   };
 }
@@ -758,30 +826,47 @@ function autoOpsJobMock(input: {
   };
 }
 
-/** Artefacto DÍA-D mínimo y determinista para el recorrido manual del mock. */
+/** Artefacto DÍA-D determinista con evidencia completa para el recorrido manual del mock. */
 function autoDiaDReplayArtifactMock(day: string) {
+  const session = diaDSessionResolution(day);
   return {
     available: true,
     readOnly: true,
     day,
-    summary: { verdict: "PARTIAL", match: 1, divergent: 0, notMeasured: 0 },
-    steps: [
-      {
-        step: "signal",
-        declared: "buy",
-        executed: "buy",
-        verdict: "MATCH",
-        measurement: "COMPLETE",
-      },
-    ],
-    oos: null,
+    summary: {
+      verdict: "PARTIAL",
+      match: 8,
+      divergent: 0,
+      notMeasured: 1,
+      steps: 9,
+    },
+    steps: diaDMockSteps(),
+    oos: {
+      closedCount: 1,
+      openCount: 0,
+      realizedRTotal: 0.5,
+      unmeasuredCount: 0,
+      realized: [],
+      open: [],
+    },
     meta: {
       account: E2E_ACCOUNT_ID,
       versionA: "e2e",
-      replayStart: day,
-      replayEnd: day,
+      replayStart: session.sessionDay,
+      replayEnd: session.sessionDay,
+      day,
+      requestedDay: session.requestedDay,
+      sessionDay: session.sessionDay,
+      dayResolution: session.dayResolution,
     },
-    limits: [],
+    limits: [
+      "Sandbox read-only: no ejecuta órdenes reales.",
+      ...(session.sessionDay !== day
+        ? [
+            `Sesión resuelta: D solicitado ${day} → sesión ${session.sessionDay}.`,
+          ]
+        : []),
+    ],
     notes: [],
   };
 }

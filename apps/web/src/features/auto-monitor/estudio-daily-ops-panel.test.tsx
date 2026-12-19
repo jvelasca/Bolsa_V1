@@ -1179,6 +1179,7 @@ describe("EstudioDailyOpsPanel", () => {
       t0: "2026-10-16",
       universe: ["AAA"],
       valueSymbol: "AAA",
+      valueInstrumentId: "inst-1",
       mode: "B",
     });
   });
@@ -1680,4 +1681,259 @@ describe("EstudioDailyOpsPanel", () => {
       aaa?.querySelector('[data-testid="estudio-chain-read-gaps"]'),
     ).toBeNull();
   });
+
+  it("el DÍA-D por valor muestra los 9 pasos, OOS, límites, alcance, identidades y sesión resuelta", async () => {
+    const fullArtifact = {
+      ...DIA_D_VALUE_ARTIFACT,
+      day: "2025-01-01",
+      summary: {
+        verdict: "PARTIAL",
+        match: 8,
+        divergent: 0,
+        notMeasured: 1,
+        steps: 9,
+      },
+      steps: [
+        "SIGNAL",
+        "TOP_N",
+        "RISK",
+        "RESERVATION",
+        "ORDER",
+        "FILL",
+        "PROTECTION",
+        "SETTLEMENT",
+        "CYCLE_CLOSED",
+      ].map((step) =>
+        step === "CYCLE_CLOSED"
+          ? {
+              step,
+              declared: 1,
+              executed: null,
+              verdict: "NOT_MEASURED",
+              measurement: "UNKNOWN",
+            }
+          : {
+              step,
+              declared: 1,
+              executed: 1,
+              verdict: "MATCH",
+              measurement: "COMPLETE",
+            },
+      ),
+      oos: {
+        closedCount: 1,
+        openCount: 0,
+        realizedRTotal: 0.5,
+        unmeasuredCount: 0,
+        realized: [],
+        open: [],
+      },
+      meta: {
+        account: "acc-1",
+        watch: ["AAA"],
+        day: "2025-01-01",
+        requestedDay: "2025-01-01",
+        sessionDay: "2024-12-31",
+        dayResolution: {
+          requestedDay: "2025-01-01",
+          sessionDay: "2024-12-31",
+          adjusted: true,
+          reason: "prior_session",
+        },
+      },
+      limits: ["Sandbox read-only", "Sesión resuelta al día anterior"],
+      executedDetail: {
+        scope: { kind: "watch", instrumentIds: ["AAA"] },
+        cycleId: "cycle-1",
+        planId: "plan-1",
+        signalId: "signal-1",
+      },
+    };
+    vi.mocked(api.getAutoDiaDReplayValue).mockResolvedValueOnce(
+      fullArtifact as never,
+    );
+    renderPanel();
+
+    const rows = await screen.findAllByTestId("estudio-daily-value");
+    const aaa = rows.find((row) => row.getAttribute("data-symbol") === "AAA");
+    fireEvent.click(
+      aaa?.querySelector(
+        '[data-testid="estudio-chain-dia-d-verify"]',
+      ) as HTMLButtonElement,
+    );
+
+    await screen.findByTestId("estudio-chain-dia-d-artifact");
+    const steps = screen.getByTestId("estudio-chain-dia-d-steps");
+    expect(
+      steps.querySelectorAll('[data-testid="estudio-chain-dia-d-step"]'),
+    ).toHaveLength(9);
+    expect(screen.getByTestId("estudio-chain-dia-d-oos").textContent).toContain(
+      "cerrados 1",
+    );
+    expect(
+      screen.getByTestId("estudio-chain-dia-d-limits").textContent,
+    ).toContain("Sesión resuelta al día anterior");
+    expect(
+      screen.getByTestId("estudio-chain-dia-d-level1").textContent,
+    ).toContain("8/9 pasos medidos");
+    const scope = screen.getByTestId("estudio-chain-dia-d-artifact-scope");
+    expect(scope.getAttribute("data-scope-kind")).toBe("watch");
+    expect(scope.getAttribute("data-scope-instruments")).toBe("AAA");
+    expect(scope.textContent).toContain("solo watch verificado (AAA)");
+    const meta = screen.getByTestId("estudio-chain-dia-d-artifact-meta");
+    expect(meta.getAttribute("data-artifact-session-day")).toBe("2024-12-31");
+    const resolution = screen.getByTestId(
+      "estudio-chain-dia-d-session-resolution",
+    );
+    expect(resolution.textContent).toContain("D solicitado 2025-01-01");
+    expect(resolution.textContent).toContain("2024-12-31");
+    const identities = screen.getByTestId("estudio-chain-dia-d-identities");
+    expect(identities.textContent).toContain("cycle-1");
+    expect(identities.textContent).toContain("plan-1");
+    expect(identities.textContent).toContain("signal-1");
+  });
+
+  it("permite elegir el día D manualmente y declara su origen", async () => {
+    renderPanel();
+
+    const rows = await screen.findAllByTestId("estudio-daily-value");
+    const aaa = rows.find((row) => row.getAttribute("data-symbol") === "AAA");
+    const block = () =>
+      aaa?.querySelector('[data-testid="estudio-chain-dia-d"]');
+    const input = aaa?.querySelector<HTMLInputElement>(
+      '[data-testid="estudio-chain-dia-d-day-input"]',
+    );
+    expect(input?.value).toBe("2026-10-16");
+
+    fireEvent.change(input as HTMLInputElement, {
+      target: { value: "2025-01-01" },
+    });
+    expect(block()?.getAttribute("data-day")).toBe("2025-01-01");
+    expect(block()?.getAttribute("data-day-source")).toBe("manual");
+    expect(
+      aaa?.querySelector('[data-testid="estudio-chain-dia-d-day-reset"]'),
+    ).toBeTruthy();
+
+    fireEvent.click(
+      aaa?.querySelector(
+        '[data-testid="estudio-chain-dia-d-verify"]',
+      ) as HTMLButtonElement,
+    );
+    await waitFor(() =>
+      expect(api.createAutoDiaDValueReplayJob).toHaveBeenCalledWith({
+        day: "2025-01-01",
+        symbol: "AAA",
+      }),
+    );
+  });
+
+  it("un valor sin ciclo con vela de HOY no envía hoy al Sim Walk: usa la fecha de respaldo", async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const expected = new Date(`${today}T00:00:00Z`);
+    expected.setUTCDate(expected.getUTCDate() - 30);
+    const fallback = expected.toISOString().slice(0, 10);
+    const withTodayBar = structuredClone(REPORT);
+    withTodayBar.values[1] = {
+      ...withTodayBar.values[1]!,
+      asOfBarDate: today,
+    };
+    vi.mocked(api.getAutoEstudioDaily).mockResolvedValueOnce({
+      asOf: "2026-10-18",
+      accountId: "acc-1",
+      job: null,
+      latestJob: null,
+      report: withTodayBar,
+      notes: [],
+    } as never);
+    const queuedSim = {
+      id: "sim-bbb",
+      accountId: "acc-1",
+      status: "queued",
+      payload: { valueSymbol: "BBB", mode: "B" },
+      progress: {},
+      result: {},
+      error: null,
+      attempt: 0,
+      created: true,
+    };
+    vi.mocked(api.createDiaDSimRun).mockResolvedValueOnce(queuedSim as never);
+    vi.mocked(api.getDiaDSimRun).mockResolvedValueOnce(queuedSim as never);
+    renderPanel();
+
+    const rows = await screen.findAllByTestId("estudio-daily-value");
+    const bbb = rows.find((row) => row.getAttribute("data-symbol") === "BBB");
+    fireEvent.click(
+      bbb?.querySelector(
+        '[data-testid="estudio-value-dia-d-tab-simulate"]',
+      ) as HTMLButtonElement,
+    );
+    const sim = await screen.findByTestId("value-dia-d-simulator");
+    const date = sim.querySelector<HTMLInputElement>(
+      '[data-testid="value-dia-d-sim-date"]',
+    );
+    expect(date?.value).toBe(fallback);
+    expect(date?.value).not.toBe(today);
+
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await waitFor(() => expect(api.createDiaDSimRun).toHaveBeenCalledTimes(1));
+    const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
+    expect(body).toMatchObject({
+      t0: fallback,
+      valueSymbol: "BBB",
+      valueInstrumentId: "inst-2",
+    });
+    expect(body?.t0).not.toBe(today);
+  });
+
+  it("los 81 valores de un parte tipo ESTUDIO muestran su sección DÍA-D", async () => {
+    const many = structuredClone(REPORT);
+    many.scannedCount = 81;
+    many.values = Array.from({ length: 81 }, (_, index) => ({
+      instrumentId: `inst-${index + 1}`,
+      symbol: `S${String(index + 1).padStart(3, "0")}`,
+      status: "no_signal",
+      reason: "stance:hold_watch",
+      asOfBarDate: "2026-10-17",
+      computedAt: "2026-10-18T20:00:00+00:00",
+      opinion: {
+        stance: "hold_watch",
+        dictamenStars: 2,
+        channel: "none",
+        autoSource: null,
+        reasons: [],
+        gateStatus: "PASS",
+        engineVersion: "opinion_v1",
+      },
+      indicators: {
+        io: null,
+        fa: null,
+        ta: null,
+        confidence: null,
+        regime: null,
+      },
+      plan: null,
+      whyNot: [],
+      strategy: null,
+    }));
+    vi.mocked(api.getAutoEstudioDaily).mockResolvedValueOnce({
+      asOf: "2026-10-18",
+      accountId: "acc-1",
+      job: null,
+      latestJob: null,
+      report: many,
+      notes: [],
+    } as never);
+    renderPanel();
+
+    const rows = await screen.findAllByTestId(
+      "estudio-daily-value",
+      {},
+      { timeout: 10_000 },
+    );
+    expect(rows).toHaveLength(81);
+    expect(screen.getAllByTestId("estudio-value-dia-d-section")).toHaveLength(
+      81,
+    );
+    expect(screen.getAllByTestId("estudio-chain-dia-d")).toHaveLength(81);
+  }, 20_000);
 });

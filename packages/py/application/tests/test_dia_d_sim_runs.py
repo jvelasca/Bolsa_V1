@@ -5,11 +5,17 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_CANCELLED,
+    SIM_RUN_STATUS_QUEUED,
+    DiaDSimRun,
+)
 
 from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_CLIENT,
     BARS_SOURCE_POSTGRES,
     MAX_BARS_PER_SYMBOL,
+    MAX_SERVER_BARS_PER_SYMBOL,
     MAX_UNIVERSE_SYMBOLS,
     BindingContextIncompleteError,
     CancelDiaDSimRun,
@@ -17,16 +23,12 @@ from bolsa_application.dia_d_sim_runs import (
     EnqueueSimRunOutcome,
     GetDiaDSimRun,
     ListDiaDSimRuns,
+    _binding_context_entry,
     compute_ohlcv_liquidity_context,
     execute_sim_walk_pack,
     normalize_sim_run_payload,
 )
 from bolsa_application.dia_d_sim_walk import EDGE_BASIS_NOTE, SCHEMA_VERSION
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_CANCELLED,
-    SIM_RUN_STATUS_QUEUED,
-    DiaDSimRun,
-)
 
 
 def _bar(day: str, close: float = 100.0, *, open_: float | None = None) -> dict[str, Any]:
@@ -336,6 +338,75 @@ def test_normalize_rejects_forged_postgres_bars_source() -> None:
         )
 
 
+def test_normalize_value_instrument_id_and_sector_fallback_opt_in() -> None:
+    out = normalize_sim_run_payload(
+        {
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "valueSymbol": "san",
+            "valueInstrumentId": "  cmvqgdwcp0000xn4gvuf7pqvl  ",
+            "allowSectorAsOfFallback": True,
+            "policy": _policy(),
+        }
+    )
+    assert out["valueSymbol"] == "SAN"
+    assert out["valueInstrumentId"] == "cmvqgdwcp0000xn4gvuf7pqvl"
+    assert out["allowSectorAsOfFallback"] is True
+
+    default = normalize_sim_run_payload(
+        {
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "valueSymbol": "SAN",
+            "policy": _policy(),
+        }
+    )
+    assert "valueInstrumentId" not in default
+    assert "allowSectorAsOfFallback" not in default
+
+    with pytest.raises(ValueError, match="valueInstrumentId requiere valueSymbol"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "universe": ["AAA"],
+                "valueInstrumentId": "inst-1",
+                "policy": _policy(),
+            }
+        )
+    generic = normalize_sim_run_payload(
+        {
+            "t0": "2026-01-01",
+            "t1": "2026-01-10",
+            "universe": ["AAA"],
+            "allowSectorAsOfFallback": True,
+            "policy": _policy(),
+        }
+    )
+    assert generic["allowSectorAsOfFallback"] is True
+    assert "valueSymbol" not in generic
+    with pytest.raises(ValueError, match="allowSectorAsOfFallback debe ser booleano"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "valueSymbol": "SAN",
+                "allowSectorAsOfFallback": "true",
+                "policy": _policy(),
+            }
+        )
+    with pytest.raises(ValueError, match="valueInstrumentId debe ser texto"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2026-01-01",
+                "t1": "2026-01-10",
+                "valueSymbol": "SAN",
+                "valueInstrumentId": 123,
+                "policy": _policy(),
+            }
+        )
+
+
 def test_normalize_execution_postgres_applies_bar_cap_only() -> None:
     rows = [_bar(f"2024-06-{(i % 28) + 1:02d}") for i in range(MAX_BARS_PER_SYMBOL)]
     out = normalize_sim_run_payload(
@@ -350,6 +421,87 @@ def test_normalize_execution_postgres_applies_bar_cap_only() -> None:
     )
     assert "barsSource" not in out
     assert len(out["barsBySymbol"]["AAA"]) == MAX_BARS_PER_SYMBOL
+
+
+def test_normalize_execution_postgres_allows_server_bar_cap_above_client_cap() -> None:
+    rows = [_bar("2024-06-03") for _ in range(MAX_BARS_PER_SYMBOL + 250)]
+    assert len(rows) < MAX_SERVER_BARS_PER_SYMBOL
+    out = normalize_sim_run_payload(
+        {
+            "t0": "2020-01-01",
+            "t1": "2026-12-18",
+            "universe": ["AAA"],
+            "policy": _policy(),
+            "barsBySymbol": {"AAA": rows},
+        },
+        execution_bars_source=BARS_SOURCE_POSTGRES,
+    )
+    assert len(out["barsBySymbol"]["AAA"]) == len(rows)
+
+    too_many = [_bar("2024-06-03") for _ in range(MAX_SERVER_BARS_PER_SYMBOL + 1)]
+    with pytest.raises(ValueError, match="supera el tope"):
+        normalize_sim_run_payload(
+            {
+                "t0": "2020-01-01",
+                "t1": "2026-12-18",
+                "universe": ["AAA"],
+                "policy": _policy(),
+                "barsBySymbol": {"AAA": too_many},
+            },
+            execution_bars_source=BARS_SOURCE_POSTGRES,
+        )
+
+
+def test_execute_sim_walk_pack_applies_window_resolution_contract() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 16)]
+    bars = {
+        "SIM": [
+            _bar(day, close=100.0 + i, open_=99.0 + i) for i, day in enumerate(days)
+        ]
+    }
+    resolution = {
+        "requestedWindow": {"t0": "2020-01-01", "t1": "2026-06-15"},
+        "effectiveWindow": {"t0": days[0], "t1": days[-1], "sessions": len(days)},
+        "windowFallback": {
+            "limited": True,
+            "reasons": ["strategy_pit_available_from", "backfill_failed"],
+            "backfill": {
+                "attempted": True,
+                "status": "failed",
+                "detail": "AAA:failed:timeout",
+            },
+        },
+    }
+    result = execute_sim_walk_pack(
+        {
+            "t0": days[0],
+            "t1": days[-1],
+            "universe": ["SIM"],
+            "policy": _policy(),
+            "barsBySymbol": bars,
+            "bindingContext": _binding_context("SIM", days[0]),
+            "preset": "sma_crossover",
+            "maxTradingDays": 30,
+        },
+        account_id="acc-window",
+        allow_legacy_calendar=True,
+        window_resolution=resolution,
+    )
+    assert result["requestedWindow"] == {"t0": "2020-01-01", "t1": "2026-06-15"}
+    assert result["effectiveWindow"] == {
+        "t0": days[0],
+        "t1": days[-1],
+        "sessions": len(days),
+    }
+    assert result["windowFallback"] == resolution["windowFallback"]
+    assert "requested_range_clamped_to_available" in result["declaredGaps"]
+    assert "requested_range_backfill_unavailable" in result["declaredGaps"]
+    assert any(
+        "solicitado 2020-01-01..2026-06-15" in note
+        and "simulado 2026-06-01..2026-06-15 (15 sesiones)" in note
+        and "strategy_pit_available_from" in note
+        for note in result["notes"]
+    )
 
 
 def test_execute_sim_walk_pack_mode_b_walk_forward() -> None:
@@ -655,6 +807,46 @@ def test_execute_pack_rejects_context_from_after_t0() -> None:
                 "preset": "sma_crossover",
             }
         )
+
+
+def test_binding_context_sector_fallback_is_declared_and_opt_in() -> None:
+    days = [f"2026-06-{i:02d}" for i in range(1, 6)]
+    context = _binding_context("SIM", days[0])
+    context["SIM"]["sectorAsOf"] = "2026-06-02"
+    with pytest.raises(BindingContextIncompleteError, match=r"SIM.*sectorAsOf"):
+        _binding_context_entry(context, "SIM", as_of=days[0])
+    entry = _binding_context_entry(
+        context,
+        "SIM",
+        as_of=days[0],
+        allow_sector_as_of_fallback=True,
+    )
+    assert entry["sectorAsOf"] == "2026-06-02"
+    assert entry["liquidityAsOf"] == days[0]
+
+    from bolsa_analytics.signals.preset_catalog import strategy_definition_from_preset
+
+    bars = {sym: [_bar(day, close=100.0 + i) for i, day in enumerate(days)] for sym in ("SIM",)}
+    result = execute_sim_walk_pack(
+        {
+            "t0": days[0],
+            "t1": days[-1],
+            "universe": ["SIM"],
+            "policy": _policy(),
+            "barsBySymbol": bars,
+            "executables": {
+                "SIM": strategy_definition_from_preset("sma_crossover", ["SIM"])
+            },
+            "bindingContext": context,
+            "valueSymbol": "SIM",
+            "allowSectorAsOfFallback": True,
+        },
+        bars_source=BARS_SOURCE_POSTGRES,
+        allow_legacy_calendar=True,
+    )
+    assert "pit_sector_missing_as_of_fallback" in result["declaredGaps"]
+    assert result["bindingContext"]["SIM"]["sectorAsOf"] == "2026-06-02"
+    assert result["bindingContext"]["SIM"]["liquidityAsOf"] == days[0]
 
 
 def test_compute_ohlcv_liquidity_is_strictly_pit() -> None:

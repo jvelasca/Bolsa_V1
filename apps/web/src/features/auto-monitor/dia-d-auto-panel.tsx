@@ -37,6 +37,31 @@ function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/**
+ * Reduce el error de un job a su causa legible: las líneas `DeprecationWarning` de
+ * Python (p. ej. `asyncio.set_event_loop_policy`) no son el motivo del fallo y no
+ * deben tapar la línea `# BLOQUEADO: …`. Espejo de `_compact_error_tail` del worker
+ * para jobs históricos que ya tengan el error ruidoso guardado en la cola.
+ */
+export function compactJobError(raw: string | null | undefined): string {
+  const lines = String(raw ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.length === 0) return "sin detalle";
+  const blocked = [...lines]
+    .reverse()
+    .find((line) => line.startsWith("# BLOQUEADO"));
+  if (blocked) return blocked;
+  const useful = lines.filter(
+    (line) =>
+      !line.includes("DeprecationWarning") &&
+      !line.includes("set_event_loop_policy") &&
+      !line.includes("WindowsSelectorEventLoopPolicy"),
+  );
+  return useful[useful.length - 1] ?? lines[lines.length - 1]!;
+}
+
 /** Un valor no medido es `NO MEDIDO`; nunca un `0` de relleno. */
 export function formatDiaDValue(value: unknown): string {
   if (value === null || value === undefined) return "NO MEDIDO";
@@ -46,10 +71,16 @@ export function formatDiaDValue(value: unknown): string {
   return String(value);
 }
 
-function VerdictBadge({ verdict }: { verdict: string }) {
+function VerdictBadge({
+  verdict,
+  testIdPrefix = "dia-d-auto",
+}: {
+  verdict: string;
+  testIdPrefix?: string;
+}) {
   return (
     <span
-      data-testid="dia-d-auto-step-verdict"
+      data-testid={`${testIdPrefix}-step-verdict`}
       data-verdict={verdict}
       className={cn(
         "rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
@@ -61,10 +92,16 @@ function VerdictBadge({ verdict }: { verdict: string }) {
   );
 }
 
-function StepRow({ row }: { row: DiaDAutoStepDto }) {
+function StepRow({
+  row,
+  testIdPrefix = "dia-d-auto",
+}: {
+  row: DiaDAutoStepDto;
+  testIdPrefix?: string;
+}) {
   return (
     <tr
-      data-testid="dia-d-auto-step"
+      data-testid={`${testIdPrefix}-step`}
       data-step={row.step}
       data-verdict={row.verdict}
       className="border-t border-border/50"
@@ -79,12 +116,102 @@ function StepRow({ row }: { row: DiaDAutoStepDto }) {
         {formatDiaDValue(row.executed)}
       </td>
       <td className="py-1.5 pr-3">
-        <VerdictBadge verdict={row.verdict} />
+        <VerdictBadge verdict={row.verdict} testIdPrefix={testIdPrefix} />
       </td>
       <td className="py-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
         {row.measurement}
       </td>
     </tr>
+  );
+}
+
+/**
+ * Tabla canónica de los 9 pasos de la cadena AUTO (declarado vs ejecutado vs veredicto).
+ * Reutilizada por el sandbox global y por la verificación DÍA-D de cada valor en ESTUDIO.
+ */
+export function DiaDStepsTable({
+  steps,
+  testIdPrefix = "dia-d-auto",
+}: {
+  steps: DiaDAutoStepDto[] | undefined;
+  testIdPrefix?: string;
+}) {
+  return (
+    <table className="w-full" data-testid={`${testIdPrefix}-steps`}>
+      <thead>
+        <tr className="text-left text-[10px] uppercase tracking-wide text-muted-foreground">
+          <th className="pb-1 pr-3 font-semibold">Paso</th>
+          <th className="pb-1 pr-3 font-semibold">Declarado</th>
+          <th className="pb-1 pr-3 font-semibold">Ejecutado</th>
+          <th className="pb-1 pr-3 font-semibold">Veredicto</th>
+          <th className="pb-1 font-semibold">Medición</th>
+        </tr>
+      </thead>
+      <tbody>
+        {(steps ?? []).map((row) => (
+          <StepRow key={row.step} row={row} testIdPrefix={testIdPrefix} />
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** Tarjeta OOS real del ciclo de D (reutilizable por sandbox y verificación por valor). */
+export function DiaDOosCard({
+  oos,
+  testIdPrefix = "dia-d-auto",
+}: {
+  oos: DiaDAutoReplayDto["oos"] | undefined;
+  testIdPrefix?: string;
+}) {
+  if (!oos) return null;
+  return (
+    <Card className="rounded-xl border border-border bg-card">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm">OOS real del ciclo de D</CardTitle>
+      </CardHeader>
+      <CardContent
+        className="space-y-1 text-[11px]"
+        data-testid={`${testIdPrefix}-oos`}
+      >
+        <p className="tabular-nums text-muted-foreground">
+          cerrados {formatDiaDValue(oos.closedCount)} · vivos{" "}
+          {formatDiaDValue(oos.openCount)} · R{" "}
+          {formatDiaDValue(oos.realizedRTotal)} · n/d{" "}
+          {formatDiaDValue(oos.unmeasuredCount)}
+        </p>
+        {(oos.realized ?? []).length === 0 && (oos.open ?? []).length === 0 ? (
+          <p className="text-muted-foreground">
+            El ciclo abierto en D no se cerró dentro del horizonte simulado.
+          </p>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Límites declarados del artefacto (reutilizable por sandbox y verificación por valor). */
+export function DiaDLimitsCard({
+  limits,
+  testIdPrefix = "dia-d-auto",
+}: {
+  limits: string[] | undefined;
+  testIdPrefix?: string;
+}) {
+  if (!limits || limits.length === 0) return null;
+  return (
+    <Card className="rounded-xl border border-amber-500/30 bg-amber-500/5">
+      <CardContent className="py-3" data-testid={`${testIdPrefix}-limits`}>
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+          Límites declarados
+        </p>
+        <ul className="mt-1 space-y-0.5 text-[11px] text-muted-foreground">
+          {limits.map((limit) => (
+            <li key={limit}>- {limit}</li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -196,7 +323,7 @@ function DiaDReplayLaunch({
           data-testid="dia-d-auto-job-error"
           className="text-xs text-destructive"
         >
-          La última ejecución falló: {job?.error ?? "sin detalle"}
+          La última ejecución falló: {compactJobError(job?.error)}
         </p>
       ) : null}
 
@@ -243,7 +370,13 @@ function DiaDReplayLaunch({
  * titular es «Evidencia insuficiente». El veredicto del artefacto se mantiene visible como
  * dato, no como certificación.
  */
-export function DiaDLevelOneSummary({ detail }: { detail: DiaDAutoReplayDto }) {
+export function DiaDLevelOneSummary({
+  detail,
+  testIdPrefix = "dia-d-auto",
+}: {
+  detail: DiaDAutoReplayDto;
+  testIdPrefix?: string;
+}) {
   const steps = detail.steps ?? [];
   const measured = steps.filter((row) => row.measurement === "COMPLETE").length;
   // O-3 — `null` NO es `0`: un `oos` ausente es un hueco de medición y se lee como tal.
@@ -267,7 +400,7 @@ export function DiaDLevelOneSummary({ detail }: { detail: DiaDAutoReplayDto }) {
 
   return (
     <section
-      data-testid="dia-d-auto-level1"
+      data-testid={`${testIdPrefix}-level1`}
       data-insufficient={String(insufficient)}
       className={cn(
         "space-y-1 rounded-lg border px-3 py-2",
@@ -278,7 +411,7 @@ export function DiaDLevelOneSummary({ detail }: { detail: DiaDAutoReplayDto }) {
     >
       <div className="flex flex-wrap items-center gap-2">
         <span
-          data-testid="dia-d-auto-level1-headline"
+          data-testid={`${testIdPrefix}-level1-headline`}
           data-verdict={insufficient ? "INSUFFICIENT" : verdict}
           className={cn(
             "rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
@@ -372,6 +505,7 @@ function DiaDArtifactProvenance({
               {meta.horizonDays != null
                 ? `${String(meta.horizonDays)} d`
                 : absentDataLabel()}
+              {meta.sessionDay ? ` · sesión ${String(meta.sessionDay)}` : ""}
             </p>
           ) : (
             <p className="text-[11px] text-muted-foreground">
@@ -486,6 +620,15 @@ export function DiaDAutoSandbox() {
             </div>
           ) : null}
 
+          <p
+            className="text-[10px] text-muted-foreground"
+            data-testid="dia-d-auto-session-hint"
+          >
+            Si la fecha no es una sesión con barra D1 (festivo o fin de semana),
+            el replay se ejecuta sobre la sesión anterior y la resolución queda
+            declarada en el artefacto.
+          </p>
+
           {symbolContext ? (
             <p
               className="rounded border border-border bg-muted/40 px-2 py-1 text-[10px] text-muted-foreground"
@@ -506,6 +649,28 @@ export function DiaDAutoSandbox() {
       </Card>
 
       <DiaDArtifactProvenance job={jobState.job} detail={detail ?? null} />
+
+      {detail?.available &&
+      detail.meta?.sessionDay &&
+      String(detail.meta.sessionDay) !== String(detail.day) ? (
+        <p
+          role="status"
+          className="rounded-md border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-[11px] text-sky-700 dark:text-sky-300"
+          data-testid="dia-d-auto-session-resolution"
+          data-requested-day={String(detail.meta.requestedDay ?? detail.day)}
+          data-session-day={String(detail.meta.sessionDay)}
+        >
+          D solicitado <strong>{String(detail.day)}</strong> no tiene barra D1
+          (no es sesión): se verificó la sesión anterior{" "}
+          <strong>{String(detail.meta.sessionDay)}</strong>
+          {detail.meta?.dayResolution &&
+          typeof detail.meta.dayResolution === "object" &&
+          (detail.meta.dayResolution as { reason?: string }).reason
+            ? ` · motivo: ${String((detail.meta.dayResolution as { reason?: string }).reason)}`
+            : ""}
+          .
+        </p>
+      ) : null}
 
       {daysQuery.isLoading ? (
         <p
@@ -587,67 +752,12 @@ export function DiaDAutoSandbox() {
             </CardHeader>
             <CardContent className="space-y-3">
               <DiaDLevelOneSummary detail={detail} />
-              <table className="w-full" data-testid="dia-d-auto-steps">
-                <thead>
-                  <tr className="text-left text-[10px] uppercase tracking-wide text-muted-foreground">
-                    <th className="pb-1 pr-3 font-semibold">Paso</th>
-                    <th className="pb-1 pr-3 font-semibold">Declarado</th>
-                    <th className="pb-1 pr-3 font-semibold">Ejecutado</th>
-                    <th className="pb-1 pr-3 font-semibold">Veredicto</th>
-                    <th className="pb-1 font-semibold">Medición</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(detail.steps ?? []).map((row) => (
-                    <StepRow key={row.step} row={row} />
-                  ))}
-                </tbody>
-              </table>
+              <DiaDStepsTable steps={detail.steps} />
             </CardContent>
           </Card>
 
-          {detail.oos ? (
-            <Card className="rounded-xl border border-border bg-card">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">
-                  OOS real del ciclo de D
-                </CardTitle>
-              </CardHeader>
-              <CardContent
-                className="space-y-1 text-[11px]"
-                data-testid="dia-d-auto-oos"
-              >
-                <p className="tabular-nums text-muted-foreground">
-                  cerrados {detail.oos.closedCount} · vivos{" "}
-                  {detail.oos.openCount} · R{" "}
-                  {formatDiaDValue(detail.oos.realizedRTotal)} · n/d{" "}
-                  {detail.oos.unmeasuredCount}
-                </p>
-                {(detail.oos.realized ?? []).length === 0 &&
-                (detail.oos.open ?? []).length === 0 ? (
-                  <p className="text-muted-foreground">
-                    El ciclo abierto en D no se cerró dentro del horizonte
-                    simulado.
-                  </p>
-                ) : null}
-              </CardContent>
-            </Card>
-          ) : null}
-
-          {detail.limits && detail.limits.length > 0 ? (
-            <Card className="rounded-xl border border-amber-500/30 bg-amber-500/5">
-              <CardContent className="py-3" data-testid="dia-d-auto-limits">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400">
-                  Límites declarados
-                </p>
-                <ul className="mt-1 space-y-0.5 text-[11px] text-muted-foreground">
-                  {detail.limits.map((limit) => (
-                    <li key={limit}>- {limit}</li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          ) : null}
+          <DiaDOosCard oos={detail.oos} />
+          <DiaDLimitsCard limits={detail.limits} />
         </>
       ) : null}
     </div>

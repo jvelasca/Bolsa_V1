@@ -175,7 +175,12 @@ export function autoDiaDHref(input?: {
   return `${AUTO_ANALISIS_PATH}?${params.toString()}`;
 }
 
-export type ValueDiaDSimOrigin = "cartera" | "estudio" | "lista" | "monitor";
+export type ValueDiaDSimOrigin =
+  | "cartera"
+  | "estudio"
+  | "lista"
+  | "monitor"
+  | "mercado";
 
 /**
  * Deep-link a la simulación DÍA-D por valor. `diaD` y `instrumentId` son opcionales:

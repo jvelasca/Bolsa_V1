@@ -435,6 +435,13 @@ body {
 
 /* Panel estrecho: atajos + ⚙ en segunda rail alineada a la derecha */
 @container chart-workspace (max-width: 47.99rem) {
+  /* La fila de datos ocupa todo el ancho antes del salto de rail; sin esto
+     `flex-basis: 0` la colapsa a 0px y las zonas se solapan entre sí. */
+  .chart-toolbar-chart--adaptive .chart-toolbar-chart-data {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
   .chart-toolbar-chart--adaptive .chart-toolbar-chart-rail-break {
     display: block;
   }
@@ -487,6 +494,28 @@ body {
     min-width: 0;
     flex: 1 1 auto;
     max-width: 100%;
+  }
+}
+
+/* Progreso DÍA-D: barra indeterminada mientras el servidor no declara avance */
+@keyframes dia-d-indeterminate {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.dia-d-progress-indeterminate {
+  animation: dia-d-indeterminate 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dia-d-progress-indeterminate {
+    animation: none;
+    left: 30%;
+    width: 40%;
   }
 }
 

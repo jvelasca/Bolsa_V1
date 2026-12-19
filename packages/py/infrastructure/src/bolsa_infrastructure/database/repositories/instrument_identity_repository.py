@@ -20,6 +20,7 @@ from bolsa_infrastructure.database.models import InstrumentRow
 __all__ = [
     "CanonicalInstrument",
     "InstrumentResolutionError",
+    "resolve_canonical_instrument_by_id",
     "resolve_canonical_instruments",
 ]
 
@@ -45,15 +46,97 @@ def _logical_key(raw: object) -> str:
     return str(raw or "").strip().upper()
 
 
+def _canonical_from_row(
+    instrument_id: object,
+    symbol: object,
+    currency: object,
+    exchange: object,
+    country: object,
+    yahoo_symbol: object,
+    *,
+    key: str,
+) -> CanonicalInstrument:
+    return CanonicalInstrument(
+        key=key,
+        instrument_id=str(instrument_id or "").strip(),
+        symbol=str(symbol or "").strip(),
+        currency=(
+            str(currency).strip()
+            if isinstance(currency, str) and currency.strip()
+            else None
+        ),
+        exchange=(
+            str(exchange).strip()
+            if isinstance(exchange, str) and exchange.strip()
+            else None
+        ),
+        country=(
+            str(country).strip()
+            if isinstance(country, str) and country.strip()
+            else None
+        ),
+        yahoo_symbol=(
+            str(yahoo_symbol).strip()
+            if isinstance(yahoo_symbol, str) and yahoo_symbol.strip()
+            else None
+        ),
+    )
+
+
+async def resolve_canonical_instrument_by_id(
+    session: AsyncSession,
+    identifier: str,
+) -> CanonicalInstrument:
+    """Resuelve un ``instruments.id`` activo exacto (sin pasar por ambigüedad de ticker).
+
+    - Id inexistente o inactivo ⇒ ``pit_instrument_unknown:<key>``.
+    - Id activo único ⇒ fila canónica con su símbolo real.
+    """
+    key = _logical_key(identifier)
+    if not key:
+        raise InstrumentResolutionError("pit_instrument_unknown:")
+    stmt = select(
+        InstrumentRow.id,
+        InstrumentRow.symbol,
+        InstrumentRow.currency,
+        InstrumentRow.exchange,
+        InstrumentRow.country,
+        InstrumentRow.yahoo_symbol,
+    ).where(
+        func.lower(InstrumentRow.id) == key.lower(),
+        InstrumentRow.is_active.is_(True),
+    )
+    rows = (await session.execute(stmt)).all()
+    if not rows:
+        raise InstrumentResolutionError(f"pit_instrument_unknown:{key}")
+    if len(rows) > 1:
+        raise InstrumentResolutionError(f"pit_instrument_ambiguous:{key}")
+    instrument_id, symbol, currency, exchange, country, yahoo_symbol = rows[0]
+    resolved = _canonical_from_row(
+        instrument_id,
+        symbol,
+        currency,
+        exchange,
+        country,
+        yahoo_symbol,
+        key=key,
+    )
+    if not resolved.instrument_id:
+        raise InstrumentResolutionError(f"pit_instrument_unknown:{key}")
+    return resolved
+
+
 async def resolve_canonical_instruments(
     session: AsyncSession,
     identifiers: Sequence[str],
 ) -> dict[str, CanonicalInstrument]:
-    """Resuelve cada identificador (id o ticker) a un instrumento canónico.
+    """Resuelve cada identificador (id o ticker) a un instrumento canónico activo.
 
     - Busca por ``lower(instruments.id)`` o ``lower(instruments.symbol)``.
     - El ``id`` tiene prioridad sobre el ticker.
-    - Ticker duplicado o id inexistente ⇒ ``InstrumentResolutionError``.
+    - Solo filas activas: un duplicado inactivo no genera ambigüedad.
+    - Ticker duplicado ⇒ ``pit_instrument_ambiguous``; inexistente ⇒
+      ``pit_instrument_missing``.
     - La clave del mapa resultante es el identificador normalizado a mayúsculas.
     """
     keys = [_logical_key(item) for item in identifiers if _logical_key(item)]
@@ -68,10 +151,11 @@ async def resolve_canonical_instruments(
         InstrumentRow.country,
         InstrumentRow.yahoo_symbol,
     ).where(
+        InstrumentRow.is_active.is_(True),
         or_(
             func.lower(InstrumentRow.id).in_(lowered),
             func.lower(InstrumentRow.symbol).in_(lowered),
-        )
+        ),
     )
     rows = (await session.execute(stmt)).all()
     by_id: dict[str, list[CanonicalInstrument]] = {}
@@ -80,30 +164,14 @@ async def resolve_canonical_instruments(
         canonical_id = str(instrument_id or "").strip()
         if not canonical_id:
             continue
-        resolved = CanonicalInstrument(
+        resolved = _canonical_from_row(
+            instrument_id,
+            symbol,
+            currency,
+            exchange,
+            country,
+            yahoo_symbol,
             key="",
-            instrument_id=canonical_id,
-            symbol=str(symbol or "").strip(),
-            currency=(
-                str(currency).strip()
-                if isinstance(currency, str) and currency.strip()
-                else None
-            ),
-            exchange=(
-                str(exchange).strip()
-                if isinstance(exchange, str) and exchange.strip()
-                else None
-            ),
-            country=(
-                str(country).strip()
-                if isinstance(country, str) and country.strip()
-                else None
-            ),
-            yahoo_symbol=(
-                str(yahoo_symbol).strip()
-                if isinstance(yahoo_symbol, str) and yahoo_symbol.strip()
-                else None
-            ),
         )
         by_id.setdefault(canonical_id.lower(), []).append(resolved)
         symbol_key = str(symbol or "").strip().lower()

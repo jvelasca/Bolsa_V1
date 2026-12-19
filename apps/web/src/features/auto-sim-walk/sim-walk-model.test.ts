@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import { SIM_WALK_HONESTY_LABEL } from "@/features/auto-sim-walk/sim-walk-honesty";
 import {
   formatSimWalkProgress,
+  formatWindowFallbackWarning,
   honestyLabelOrDefault,
+  studyExperimentLabel,
+  STUDY_EXPERIMENT_LABEL_COUNTERFACTUAL,
+  STUDY_EXPERIMENT_LABEL_WALK_FORWARD,
   isSimWalkActive,
   isSimWalkPollPaused,
   metricNumber,
@@ -154,12 +158,81 @@ describe("sim-walk-model", () => {
     expect(honestyLabelOrDefault(empty.honestyLabel)).toBe(
       SIM_WALK_HONESTY_LABEL,
     );
+    expect(studyExperimentLabel(empty.studyExperiment)).toBe(SIM_WALK_GAP);
+  });
+
+  it("etiqueta walk-forward y contrafactual sin mezclarlos", () => {
+    expect(studyExperimentLabel("walk_forward")).toBe(
+      STUDY_EXPERIMENT_LABEL_WALK_FORWARD,
+    );
+    expect(studyExperimentLabel("counterfactual")).toBe(
+      STUDY_EXPERIMENT_LABEL_COUNTERFACTUAL,
+    );
+    expect(studyExperimentLabel(null)).toBe(SIM_WALK_GAP);
+    expect(studyExperimentLabel(undefined)).toBe(SIM_WALK_GAP);
+    expect(studyExperimentLabel("")).toBe(SIM_WALK_GAP);
+    expect(studyExperimentLabel("desconocido")).toBe(SIM_WALK_GAP);
+  });
+
+  it("no infiere el experimento desde honestyLabel si falta studyExperiment", () => {
+    const result = parseSimWalkResult({
+      honestyLabel: "hindsight",
+      metrics: {},
+    });
+    expect(result.studyExperiment).toBeNull();
+    expect(studyExperimentLabel(result.studyExperiment)).toBe(SIM_WALK_GAP);
+    expect(studyExperimentLabel(result.studyExperiment)).not.toContain(
+      "Contrafactual",
+    );
   });
 
   it("universo se normaliza y queued/running son activos", () => {
     expect(parseUniverse("san.mc, ITX.MC")).toEqual(["SAN.MC", "ITX.MC"]);
     expect(isSimWalkActive("queued")).toBe(true);
     expect(isSimWalkActive("completed")).toBe(false);
+  });
+
+  it("parsea ventana solicitada/efectiva y compone aviso de rango limitado", () => {
+    const result = parseSimWalkResult({
+      requestedWindow: { t0: "2020-01-01", t1: "2026-12-19" },
+      effectiveWindow: {
+        t0: "2026-10-30",
+        t1: "2026-12-18",
+        sessions: 35,
+      },
+      windowFallback: {
+        limited: true,
+        reasons: ["strategy_pit_available_from"],
+        backfill: {
+          attempted: true,
+          status: "completed",
+          detail: "bars_added=12",
+        },
+      },
+    });
+    expect(result.requestedWindow).toEqual({
+      t0: "2020-01-01",
+      t1: "2026-12-19",
+    });
+    expect(result.effectiveWindow).toEqual({
+      t0: "2026-10-30",
+      t1: "2026-12-18",
+      sessions: 35,
+    });
+    expect(result.windowFallback?.limited).toBe(true);
+    const warning = formatWindowFallbackWarning(result);
+    expect(warning).toContain("Solicitado: 2020-01-01 → 2026-12-19");
+    expect(warning).toContain(
+      "Simulado con el máximo de datos disponible: 2026-10-30 → 2026-12-18 (35 sesiones)",
+    );
+    expect(warning).toContain("estrategia PIT");
+    expect(warning).toContain("Se completó el histórico");
+
+    const unlimited = parseSimWalkResult({
+      windowFallback: { limited: false, reasons: [] },
+    });
+    expect(formatWindowFallbackWarning(unlimited)).toBeNull();
+    expect(parseSimWalkResult({}).requestedWindow).toBeNull();
   });
 
   it("polling se corta tras el tope de queued/running", () => {

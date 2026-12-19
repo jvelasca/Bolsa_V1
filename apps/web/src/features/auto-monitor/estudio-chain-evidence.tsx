@@ -14,6 +14,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import type { components } from "@/api/schema";
 import type {
   EstudioChainCycleV1,
   EstudioChainResponseV1,
@@ -37,9 +38,18 @@ import {
   diaDValueReplayQueryKey,
   useDiaDValueReplayJob,
 } from "@/features/auto-monitor/use-dia-d-value-replay";
+import {
+  compactJobError,
+  DiaDLimitsCard,
+  DiaDLevelOneSummary,
+  DiaDOosCard,
+  DiaDStepsTable,
+} from "@/features/auto-monitor/dia-d-auto-panel";
 import { useActiveAccount } from "@/features/accounts/use-active-account";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+type DiaDAutoReplayDto = components["schemas"]["DiaDAutoReplayDto"];
 
 type AuditValue = {
   resultR?: {
@@ -219,10 +229,15 @@ export function DiaDValueVerification({
 }) {
   const { effectiveAccountId } = useActiveAccount();
   const symbol = value.symbol?.trim().toUpperCase() ?? null;
-  const { day, source } = diaDValueDay({
+  const derivedDay = diaDValueDay({
     chainValue,
     barDate: value.asOfBarDate,
   });
+  const [manualDay, setManualDay] = useState("");
+  const manualDayTrim = manualDay.trim();
+  const day = manualDayTrim || derivedDay.day;
+  const source = manualDayTrim ? "manual" : derivedDay.source;
+  const todayIso = new Date().toISOString().slice(0, 10);
   const [open, setOpen] = useState(false);
   const replay = useDiaDValueReplayJob(day, symbol);
 
@@ -257,7 +272,24 @@ export function DiaDValueVerification({
       ? `día de entrada del ciclo (${day})`
       : source === "bar"
         ? `vela del parte (${day})`
-        : "sin día declarado";
+        : source === "manual"
+          ? `día elegido manualmente (${day})`
+          : "sin día declarado";
+  const executedDetail = (artifact?.executedDetail ?? {}) as Record<
+    string,
+    unknown
+  >;
+  const scope = (executedDetail.scope ?? null) as {
+    kind?: unknown;
+    instrumentIds?: unknown;
+  } | null;
+  const scopeIds = Array.isArray(scope?.instrumentIds)
+    ? (scope?.instrumentIds as unknown[]).map(String)
+    : [];
+  const scopeKind = scope?.kind != null ? String(scope.kind) : "";
+  const artMeta = artifact?.meta ?? {};
+  const artifactSessionDay = String(artMeta.sessionDay ?? "");
+  const artifactDay = String(artMeta.day ?? artifact?.day ?? "");
 
   return (
     <div
@@ -271,6 +303,28 @@ export function DiaDValueVerification({
           DÍA-D del valor
         </span>
         <span className="text-[10px] text-muted-foreground">{dayLabel}</span>
+        <label className="flex items-center gap-1 text-[10px] text-muted-foreground">
+          Día D
+          <input
+            type="date"
+            value={day ?? ""}
+            max={todayIso}
+            onChange={(event) => setManualDay(event.target.value)}
+            data-testid="estudio-chain-dia-d-day-input"
+            aria-label="Día D para la verificación del valor"
+            className="h-6 rounded border border-border bg-background px-1 text-[10px] tabular-nums"
+          />
+        </label>
+        {manualDayTrim ? (
+          <button
+            type="button"
+            className="text-[10px] text-muted-foreground underline"
+            data-testid="estudio-chain-dia-d-day-reset"
+            onClick={() => setManualDay("")}
+          >
+            usar día derivado ({derivedDay.day ?? absentDataLabel()})
+          </button>
+        ) : null}
         <Button
           type="button"
           size="sm"
@@ -326,7 +380,19 @@ export function DiaDValueVerification({
         >
           job {replay.job.status} · {replay.job.day} · intento{" "}
           {replay.job.attempt}
-          {replay.job.error ? ` · ${replay.job.error}` : ""}
+          {replay.job.error ? ` · ${compactJobError(replay.job.error)}` : ""}
+        </p>
+      ) : null}
+
+      {replay.job?.status === "failed" ? (
+        <p
+          role="alert"
+          data-testid="estudio-chain-dia-d-job-failed"
+          className="text-[10px] text-destructive"
+        >
+          La última verificación DÍA-D falló:{" "}
+          {compactJobError(replay.job.error)}. Un fallo no borra el artefacto
+          anterior.
         </p>
       ) : null}
 
@@ -359,18 +425,21 @@ export function DiaDValueVerification({
         ) : artifact && artifact.available ? (
           <div
             data-testid="estudio-chain-dia-d-artifact"
-            className="space-y-0.5 text-[10px]"
+            className="space-y-2 text-[10px]"
           >
             <p className="font-mono">
               verificación {textOrAbsent(artifact.summary?.verdict)} · pasos{" "}
               {artifact.summary?.steps ?? absentDataLabel()} · conciliación{" "}
-              {artifact.summary?.match ?? absentDataLabel()}
+              {artifact.summary?.match ?? absentDataLabel()} · divergen{" "}
+              {artifact.summary?.divergent ?? absentDataLabel()} · n/d{" "}
+              {artifact.summary?.notMeasured ?? absentDataLabel()}
             </p>
             <p
               className="text-muted-foreground"
               data-testid="estudio-chain-dia-d-artifact-meta"
               data-artifact-account={String(artifact.meta?.account ?? "")}
               data-artifact-day={String(artifact.meta?.day ?? "")}
+              data-artifact-session-day={artifactSessionDay}
               data-artifact-watch={
                 Array.isArray(artifact.meta?.watch)
                   ? (artifact.meta?.watch as unknown[]).map(String).join(",")
@@ -379,12 +448,77 @@ export function DiaDValueVerification({
             >
               artefacto {textOrAbsent(artifact.artifactModifiedAt)} · cuenta{" "}
               {String(artifact.meta?.account ?? absentDataLabel())} · día{" "}
-              {String(artifact.meta?.day ?? absentDataLabel())} · watch real{" "}
+              {String(artifact.meta?.day ?? absentDataLabel())} · sesión{" "}
+              {artifactSessionDay || absentDataLabel()} · watch real{" "}
               {Array.isArray(artifact.meta?.watch) &&
               (artifact.meta?.watch as unknown[]).length > 0
                 ? (artifact.meta?.watch as unknown[]).map(String).join(",")
                 : absentDataLabel()}
             </p>
+            {artifactSessionDay && artifactSessionDay !== artifactDay ? (
+              <p
+                role="status"
+                className="rounded border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-[10px] text-sky-700 dark:text-sky-300"
+                data-testid="estudio-chain-dia-d-session-resolution"
+                data-requested-day={artifactDay}
+                data-session-day={artifactSessionDay}
+              >
+                D solicitado {artifactDay} no tiene barra D1 (no es sesión): se
+                verificó la sesión anterior {artifactSessionDay}.
+              </p>
+            ) : null}
+            <p
+              className="text-muted-foreground"
+              data-testid="estudio-chain-dia-d-artifact-scope"
+              data-scope-kind={scopeKind}
+              data-scope-instruments={scopeIds.join(",")}
+            >
+              alcance ejecutado:{" "}
+              {scopeKind === "watch"
+                ? `solo watch verificado (${scopeIds.join(",") || absentDataLabel()})`
+                : scopeKind === "account"
+                  ? "cuenta completa (sin filtro por valor)"
+                  : "alcance no declarado por el artefacto"}
+            </p>
+            <p
+              className="font-mono text-muted-foreground"
+              data-testid="estudio-chain-dia-d-identities"
+            >
+              identidades durables: cycleId{" "}
+              {textOrAbsent(
+                executedDetail.cycleId != null
+                  ? String(executedDetail.cycleId)
+                  : null,
+              )}{" "}
+              · planId{" "}
+              {textOrAbsent(
+                executedDetail.planId != null
+                  ? String(executedDetail.planId)
+                  : null,
+              )}{" "}
+              · signalId{" "}
+              {textOrAbsent(
+                executedDetail.signalId != null
+                  ? String(executedDetail.signalId)
+                  : null,
+              )}
+            </p>
+            <DiaDLevelOneSummary
+              detail={artifact as unknown as DiaDAutoReplayDto}
+              testIdPrefix="estudio-chain-dia-d"
+            />
+            <DiaDStepsTable
+              steps={artifact.steps}
+              testIdPrefix="estudio-chain-dia-d"
+            />
+            <DiaDOosCard
+              oos={artifact.oos as unknown as DiaDAutoReplayDto["oos"]}
+              testIdPrefix="estudio-chain-dia-d"
+            />
+            <DiaDLimitsCard
+              limits={artifact.limits}
+              testIdPrefix="estudio-chain-dia-d"
+            />
           </div>
         ) : artifact ? (
           <p

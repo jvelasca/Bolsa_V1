@@ -1,37 +1,11 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { ValueDiaDFeedbackPanel } from "@/features/auto-sim-walk/value-dia-d-feedback-panel";
 import type { ValueVerdictView } from "@/features/auto-sim-walk/value-dia-d-feedback-model";
 
-const applyPortfolioAutoFeedback = vi.fn();
-
-vi.mock("@/features/accounts/use-active-account", () => ({
-  useActiveAccount: () => ({
-    account: null,
-    effectiveAccountId: "acc-1",
-    accounts: [],
-    isLoading: false,
-  }),
-}));
-
-vi.mock("@/lib/api", () => ({
-  api: {
-    applyPortfolioAutoFeedback: (...args: unknown[]) =>
-      applyPortfolioAutoFeedback(...args),
-  },
-}));
-
 afterEach(() => {
   cleanup();
-  vi.clearAllMocks();
 });
 
 const verdict: ValueVerdictView = {
@@ -54,10 +28,9 @@ const verdict: ValueVerdictView = {
   source: "server",
 };
 
-function renderPanel() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    <QueryClientProvider client={qc}>
+describe("ValueDiaDFeedbackPanel", () => {
+  it("muestra el diario ya aplicado y no pide confirmación", () => {
+    render(
       <ValueDiaDFeedbackPanel
         verdict={verdict}
         simActions={[]}
@@ -66,39 +39,53 @@ function renderPanel() {
         runId="run-1"
         diaD="2024-01-02"
         today="2024-03-01"
+        feedbackApplied
+        journal={[
+          {
+            id: "ddj_1",
+            action: "reweight_up",
+            when: "2026-12-19T10:00:00Z",
+            why: "El viaje DÍA-D confirmó neto y exceso vs B&H positivos.",
+            runId: "run-1",
+            experiment: "walk_forward",
+          },
+        ]}
         onSaveEvidence={null}
-      />
-    </QueryClientProvider>,
-  );
-}
-
-describe("ValueDiaDFeedbackPanel", () => {
-  it("no aplica nada hasta confirmar el diálogo", async () => {
-    applyPortfolioAutoFeedback.mockResolvedValue({ actions: [{ kind: "ok" }] });
-    renderPanel();
-
-    fireEvent.click(
-      screen.getByTestId("value-dia-d-feedback-apply-dia_d_confirmed"),
+      />,
     );
-    expect(applyPortfolioAutoFeedback).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByTestId("confirm-action-cancel"));
-    expect(applyPortfolioAutoFeedback).not.toHaveBeenCalled();
-
-    fireEvent.click(
-      screen.getByTestId("value-dia-d-feedback-apply-dia_d_confirmed"),
+    expect(
+      screen.getByTestId("value-dia-d-feedback-journal-reweight_up")
+        .textContent,
+    ).toContain("subió el peso");
+    expect(screen.getByTestId("value-dia-d-feedback").textContent).toContain(
+      "walk_forward",
     );
-    fireEvent.click(screen.getByTestId("confirm-action-accept"));
-
-    await waitFor(() =>
-      expect(applyPortfolioAutoFeedback).toHaveBeenCalledWith(
-        "acc-1",
-        expect.objectContaining({
-          kind: "dia_d_confirmed",
-          instrumentId: "inst-1",
-          strategyDefinitionId: "def-1",
-        }),
-      ),
+    expect(screen.getByTestId("value-dia-d-feedback").textContent).toContain(
+      "activationAllowed=false",
     );
+    expect(
+      screen.queryByTestId("value-dia-d-feedback-apply-dia_d_confirmed"),
+    ).toBeNull();
+  });
+
+  it("un run parcial declara que no se escribió operativa", () => {
+    render(
+      <ValueDiaDFeedbackPanel
+        verdict={verdict}
+        simActions={[]}
+        symbol="AAPL"
+        instrumentId="inst-1"
+        runId="run-1"
+        diaD="2024-01-02"
+        today="2024-03-01"
+        feedbackApplied={false}
+        journal={[]}
+        onSaveEvidence={null}
+      />,
+    );
+    expect(
+      screen.getByTestId("value-dia-d-feedback-journal-empty").textContent,
+    ).toContain("No se escribió operativa");
   });
 });

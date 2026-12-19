@@ -1,26 +1,21 @@
 /**
- * Realimentación DÍA-D por valor: veredicto + acciones propuestas + evidencia.
+ * Diario de realimentación automática del viaje DÍA-D por valor.
  *
- * Cierra el bucle «viajar al pasado → ver cómo opera la APP → adaptar la operativa de
- * hoy». Ninguna acción se aplica sola: cada «Aplicar» abre una confirmación y sólo
- * entonces llama a `POST /api/portfolio-auto-feedback/apply` (auditado en servidor).
+ * Tras un run certificable el servidor aplica los cambios virtuales y deja
+ * asientos (qué, cuándo, por qué, antes/después). El panel muestra lo ya
+ * aplicado. Un run parcial solo informa: no escribe operativa.
  */
 
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
-import { ConfirmActionDialog } from "@/components/ui/confirm-action-dialog";
-import { useActiveAccount } from "@/features/accounts/use-active-account";
 import {
   VALUE_VERDICT_COPY,
   VALUE_VERDICT_REASON_COPY,
   type SimFeedbackActionView,
-  type ValueProposedAction,
   type ValueVerdictView,
 } from "@/features/auto-sim-walk/value-dia-d-feedback-model";
 import { SIM_WALK_GAP } from "@/features/auto-sim-walk/sim-walk-model";
-import { api } from "@/lib/api";
 import { formatNumberWith, formatPct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +27,8 @@ export type ValueDiaDFeedbackPanelProps = {
   runId: string | null;
   diaD: string | null;
   today: string;
+  journal?: unknown[] | null;
+  feedbackApplied?: boolean | null;
   /** Persiste la evidencia del run en servidor; `null` si no hay instrumento. */
   onSaveEvidence: (() => Promise<void>) | null;
 };
@@ -47,8 +44,15 @@ const SIM_ACTION_COPY: Record<string, string> = {
   freeze_buys: "congeló compras del valor",
   unfreeze_buys: "levantó el bloqueo de compras",
   enqueue_relab: "pidió re-lab del valor",
+  replace_finalist_1: "sustituyó la Finalista #1",
+  fa_veto_note: "dejó constancia del veto FA",
   skipped: "ajuste omitido",
 };
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
 
 export function ValueDiaDFeedbackPanel({
   verdict,
@@ -58,56 +62,16 @@ export function ValueDiaDFeedbackPanel({
   runId,
   diaD,
   today,
+  journal = null,
+  feedbackApplied = null,
   onSaveEvidence,
 }: ValueDiaDFeedbackPanelProps) {
-  const { effectiveAccountId } = useActiveAccount();
-  const qc = useQueryClient();
-  const [pending, setPending] = useState<ValueProposedAction | null>(null);
-  const [applied, setApplied] = useState<Record<string, string>>({});
-  const [error, setError] = useState<string | null>(null);
   const [evidenceState, setEvidenceState] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
 
   const copy = VALUE_VERDICT_COPY[verdict.verdict];
-  const canApply = Boolean(effectiveAccountId && instrumentId);
-
-  const applyM = useMutation({
-    mutationFn: async (action: ValueProposedAction) => {
-      if (!effectiveAccountId || !instrumentId) {
-        throw new Error(
-          "Falta cuenta activa o instrumento resuelto: no se aplica nada.",
-        );
-      }
-      return api.applyPortfolioAutoFeedback(effectiveAccountId, {
-        kind: action.kind,
-        instrumentId,
-        strategyDefinitionId: verdict.strategyDefinitionId,
-        strategyVersion: verdict.strategyVersion,
-        evidenceCount: Math.max(1, verdict.closedRoundTrips),
-        detail: `value_dia_d_sim run=${runId ?? "?"} ${symbol} ${diaD ?? "?"}→${today} verdict=${verdict.verdict}`,
-      });
-    },
-    onSuccess: (response, action) => {
-      setError(null);
-      const kinds = response.actions
-        .map((row) => String(row.kind ?? row.action ?? ""))
-        .filter(Boolean);
-      setApplied((prev) => ({
-        ...prev,
-        [action.kind]:
-          kinds.length > 0
-            ? `Aplicado: ${kinds.join(", ")}`
-            : "Registrado (la política no requirió cambios)",
-      }));
-      void qc.invalidateQueries({ queryKey: ["portfolio-auto-feedback"] });
-    },
-    onError: (err) => {
-      setError(
-        err instanceof Error ? err.message : "No se pudo aplicar la acción.",
-      );
-    },
-  });
+  const entries = Array.isArray(journal) ? journal : [];
 
   return (
     <section
@@ -118,12 +82,15 @@ export function ValueDiaDFeedbackPanel({
     >
       <header className="space-y-0.5">
         <p className="text-sm font-semibold">
-          Realimentación · ¿qué aprendemos para operar hoy?
+          Diario de realimentación · qué cambió en la APP
         </p>
         <p className="text-xs text-muted-foreground">
           Lo que hizo la APP desde el DÍA-D {diaD ?? SIM_WALK_GAP} hasta hoy{" "}
-          {today} se convierte en una propuesta. Nada se aplica sin tu
-          confirmación.
+          {today} realimenta la operativa virtual de {symbol}. Los cambios se
+          aplican solos cuando el run es certificable y quedan registrados.
+          Replay favorable no es PAPER ni autoriza dinero real. La
+          realimentación es virtual: no enciende AUTO ni PAPER
+          (`activationAllowed=false`).
         </p>
       </header>
 
@@ -186,70 +153,44 @@ export function ValueDiaDFeedbackPanel({
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-medium">Acciones propuestas para hoy</p>
-        {verdict.proposedActions.length === 0 ? (
-          <p className="text-[11px] text-muted-foreground">
-            Sin acciones propuestas.
+        <p className="text-xs font-medium">Asientos ya aplicados</p>
+        {feedbackApplied === false || entries.length === 0 ? (
+          <p
+            className="text-[11px] text-muted-foreground"
+            data-testid="value-dia-d-feedback-journal-empty"
+          >
+            {feedbackApplied === false
+              ? "Run parcial o no certificable: solo informe. No se escribió operativa."
+              : "Sin asientos de diario en este resultado."}
           </p>
         ) : (
-          <ul className="space-y-2">
-            {verdict.proposedActions.map((action) => (
-              <li
-                key={action.kind}
-                className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-border/70 px-2.5 py-2"
-                data-testid={`value-dia-d-feedback-action-${action.kind}`}
-              >
-                <div className="min-w-0 flex-1 text-xs">
-                  <p className="font-semibold">{action.label}</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {action.detail}
-                  </p>
-                  {applied[action.kind] ? (
-                    <p
-                      className="mt-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
-                      data-testid={`value-dia-d-feedback-applied-${action.kind}`}
-                    >
-                      {applied[action.kind]}
-                    </p>
-                  ) : null}
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={
-                    action.kind === "dia_d_refuted" ? "outline" : "default"
-                  }
-                  disabled={
-                    !canApply ||
-                    applyM.isPending ||
-                    Boolean(applied[action.kind])
-                  }
-                  onClick={() => {
-                    setError(null);
-                    setPending(action);
-                  }}
-                  data-testid={`value-dia-d-feedback-apply-${action.kind}`}
+          <ul className="space-y-2" data-testid="value-dia-d-feedback-journal">
+            {entries.map((raw, index) => {
+              const row = asRecord(raw);
+              const action = String(row?.action ?? "cambio");
+              return (
+                <li
+                  key={String(row?.id ?? `${action}-${index}`)}
+                  className="rounded-md border border-border/70 px-2.5 py-2 text-xs"
+                  data-testid={`value-dia-d-feedback-journal-${action}`}
                 >
-                  {applied[action.kind] ? "Aplicado" : "Aplicar"}
-                </Button>
-              </li>
-            ))}
+                  <p className="font-semibold">
+                    {SIM_ACTION_COPY[action] ?? action}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {String(row?.when ?? SIM_WALK_GAP)} ·{" "}
+                    {String(row?.why ?? "sin motivo declarado")}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">
+                    run {String(row?.runId ?? runId ?? SIM_WALK_GAP)} ·{" "}
+                    {String(row?.experiment ?? SIM_WALK_GAP)}
+                    {instrumentId ? ` · ${instrumentId}` : ""}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         )}
-        {!canApply ? (
-          <p className="text-[11px] text-muted-foreground">
-            Para aplicar hace falta cuenta activa e instrumento resuelto.
-          </p>
-        ) : null}
-        {error ? (
-          <p
-            role="alert"
-            className="text-[11px] text-destructive"
-            data-testid="value-dia-d-feedback-error"
-          >
-            {error}
-          </p>
-        ) : null}
       </div>
 
       {onSaveEvidence ? (
@@ -280,24 +221,6 @@ export function ValueDiaDFeedbackPanel({
           ) : null}
         </div>
       ) : null}
-
-      <ConfirmActionDialog
-        open={pending != null}
-        title={pending ? `${pending.label} · ${symbol}` : ""}
-        description={
-          pending
-            ? `${pending.detail} Se registrará en la realimentación gobernada de la cuenta (auditada). Basado en la simulación ${diaD ?? "?"} → ${today}.`
-            : undefined
-        }
-        confirmLabel="Aplicar"
-        destructive={pending?.kind === "dia_d_refuted"}
-        onCancel={() => setPending(null)}
-        onConfirm={() => {
-          const action = pending;
-          setPending(null);
-          if (action) applyM.mutate(action);
-        }}
-      />
     </section>
   );
 }

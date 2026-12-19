@@ -3909,3 +3909,39 @@ class StrategyVerificationRunRow(Base):
     )
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     created_at: Mapped[datetime] = mapped_column("created_at", DateTime(timezone=True))
+
+
+class DiaDStudyFeedbackJournalRow(Base):
+    """Diario durable de realimentación automática del viaje DÍA-D (migración 082)."""
+
+    __tablename__ = "dia_d_study_feedback_journal"
+    __table_args__ = (
+        Index(
+            "ix_dia_d_study_feedback_journal_account_created",
+            "account_id",
+            "created_at",
+        ),
+        Index("ix_dia_d_study_feedback_journal_run", "run_id"),
+    )
+
+    id: Mapped[str] = mapped_column("id", String, primary_key=True)
+    account_id: Mapped[str] = mapped_column(
+        "account_id",
+        String,
+        ForeignKey(
+            "investment_accounts.id",
+            ondelete="CASCADE",
+            name="dia_d_study_feedback_journal_account_fkey",
+        ),
+        nullable=False,
+    )
+    run_id: Mapped[str] = mapped_column("run_id", String, nullable=False)
+    instrument_id: Mapped[str] = mapped_column("instrument_id", String, nullable=False)
+    symbol: Mapped[str] = mapped_column("symbol", String, nullable=False)
+    experiment: Mapped[str] = mapped_column("experiment", String, nullable=False)
+    action: Mapped[str] = mapped_column("action", String, nullable=False)
+    why: Mapped[str] = mapped_column("why", Text, nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )

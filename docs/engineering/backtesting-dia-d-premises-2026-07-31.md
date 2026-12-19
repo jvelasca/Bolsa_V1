@@ -11,6 +11,12 @@
 **distinto** del DÍA D LAB A·B·C de este documento — ver [ADR-055](../adr/055-dia-d-walk-calendario-realidad-c.md)
 y [PROJECT_PREMISES §7.5](../PROJECT_PREMISES.md). No sustituye Verificar D→hoy.
 
+**Enmienda 2026-12-19:** el **viaje DÍA-D por valor** (`/auto/simular-valor`) es otro instrumento:
+horizonte largo, un libro, opera #1, re-embudo semanal o por degradación, FA as-of D y
+realimentación con diario. **No** cambia Verificar D→hoy: aquí C sigue con #1 congelada y
+re-Lab prohibido. Premisa: [viaje-en-el-tiempo-dia-d-premisa-estudio-2026-12-19.md](./viaje-en-el-tiempo-dia-d-premisa-estudio-2026-12-19.md)
+· [PROJECT_PREMISES §7.7](../PROJECT_PREMISES.md).
+
 ---
 
 ## 0b. Enmienda 2026-08-02 — Modo A (supersede híbrido UI)

@@ -211,7 +211,84 @@ describe("SimWalkPanel", () => {
     expect(body).not.toHaveProperty("barsSource");
     expect(body?.policy).toBeUndefined();
     expect(body?.savedPolicyId).toBeNull();
+    expect(body?.allowSectorAsOfFallback).toBe(true);
+    expect(body).not.toHaveProperty("maxTradingDays");
+    expect(
+      screen.getByTestId("sim-walk-max-days").getAttribute("max"),
+    ).toBeNull();
     expect(api.getPortfolioAutoPolicy).not.toHaveBeenCalled();
+  });
+
+  it("envía maxTradingDays solo si se informa y permite desmarcar fallback sectorial", async () => {
+    vi.mocked(api.createDiaDSimRun).mockResolvedValue({
+      id: "run-days",
+      accountId: "acc-1",
+      status: "queued",
+      payload: {},
+      progress: {},
+      result: {},
+      attempt: 0,
+      created: true,
+    });
+    renderPanel();
+    fireEvent.change(screen.getByTestId("sim-walk-universe"), {
+      target: { value: "SAN.MC" },
+    });
+    fireEvent.change(screen.getByTestId("sim-walk-max-days"), {
+      target: { value: "500" },
+    });
+    fireEvent.click(screen.getByTestId("sim-walk-sector-fallback"));
+    fireEvent.click(screen.getByTestId("sim-walk-submit"));
+    await waitFor(() => {
+      expect(api.createDiaDSimRun).toHaveBeenCalled();
+    });
+    const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
+    expect(body?.maxTradingDays).toBe(500);
+    expect(body).not.toHaveProperty("allowSectorAsOfFallback");
+  });
+
+  it("run completado con ventana limitada muestra aviso de rango solicitado vs efectivo", async () => {
+    state.runs = [
+      {
+        id: "run-short",
+        accountId: "acc-1",
+        status: "completed",
+        payload: { t0: "2020-01-01", t1: "2026-12-19" },
+        progress: { usedTradingDays: 1, requestedTradingDays: 1 },
+        result: {
+          honestyLabel: "walk-forward",
+          dailyCurve: [],
+          metrics: {},
+          notes: [],
+          requestedWindow: { t0: "2020-01-01", t1: "2026-12-19" },
+          effectiveWindow: {
+            t0: "2026-10-30",
+            t1: "2026-12-18",
+            sessions: 35,
+          },
+          windowFallback: {
+            limited: true,
+            reasons: ["strategy_pit_available_from"],
+            backfill: {
+              attempted: true,
+              status: "unavailable",
+              detail: "provider_disabled",
+            },
+          },
+        },
+        attempt: 1,
+      },
+    ];
+    renderPanel("/auto/sistema?tab=sim-walk&run=run-short");
+    const warning = await screen.findByTestId(
+      "sim-walk-range-fallback-warning",
+    );
+    expect(warning.getAttribute("role")).toBe("note");
+    expect(warning.textContent).toContain("2020-01-01 → 2026-12-19");
+    expect(warning.textContent).toContain("2026-10-30 → 2026-12-18");
+    expect(warning.textContent).toContain("35 sesiones");
+    expect(warning.textContent).toContain("estrategia PIT");
+    expect(warning.textContent).toContain("no fue posible");
   });
 
   it("Modo B: banner walk-forward, nota CPCV_v1 + K penalty y POST mode B", async () => {

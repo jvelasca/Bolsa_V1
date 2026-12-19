@@ -8,6 +8,7 @@ import pytest
 
 from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
     InstrumentResolutionError,
+    resolve_canonical_instrument_by_id,
     resolve_canonical_instruments,
 )
 
@@ -88,3 +89,35 @@ async def test_same_ticker_instruments_resolved_by_canonical_id_are_not_merged()
 
     with pytest.raises(InstrumentResolutionError, match="pit_instrument_ambiguous:BBVA"):
         await resolve_canonical_instruments(session, ["BBVA"])  # type: ignore[arg-type]
+
+
+@pytest.mark.asyncio
+async def test_resolve_by_id_returns_exact_active_row_and_unknown_fails_closed() -> None:
+    session = _FakeSession(
+        [("sanofi-id", "SAN.PA", "EUR", "UNKNOWN", "FR", "SAN.PA")]
+    )
+    resolved = await resolve_canonical_instrument_by_id(
+        session,  # type: ignore[arg-type]
+        "SANOFI-ID",
+    )
+    assert resolved.key == "SANOFI-ID"
+    assert resolved.instrument_id == "sanofi-id"
+    assert resolved.symbol == "SAN.PA"
+    # La consulta exige fila activa para que un duplicado inactivo no resuelva.
+    assert "is_active" in str(session.statements[0])
+
+    missing = _FakeSession([])
+    with pytest.raises(
+        InstrumentResolutionError, match="pit_instrument_unknown:NO-EXISTE"
+    ):
+        await resolve_canonical_instrument_by_id(
+            missing,  # type: ignore[arg-type]
+            "no-existe",
+        )
+
+
+@pytest.mark.asyncio
+async def test_general_resolution_filters_active_instruments() -> None:
+    session = _FakeSession([(_REAL_ID, "OR", "EUR", "BME", "ES", "OR.MC")])
+    await resolve_canonical_instruments(session, ["OR"])  # type: ignore[arg-type]
+    assert "is_active" in str(session.statements[0])

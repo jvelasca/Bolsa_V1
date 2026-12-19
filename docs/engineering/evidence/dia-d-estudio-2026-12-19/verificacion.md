@@ -1,0 +1,93 @@
+# Verificación DÍA-D estudio por valor — 2026-12-19
+
+Pasada local sobre el árbol de trabajo. Cifras medidas en esta corrida; no es un sello de versión. Worker SIM, PAPER y AUTO real permanecen apagados. `activationAllowed=false`. Cartera AUTO 4–5 años sigue fuera de alcance.
+
+## Acceso DÍA-D desde Mercado, progreso visible y limpieza UI (2026-12-19, sin sello ni bump)
+
+Alcance de esta pasada: solo UI/accesibilidad y un ajuste CSS de layout; sin cambios de motor, contrato, backend ni persistencia. Worker SIM, PAPER y AUTO real siguen apagados; `activationAllowed=false`.
+
+- **Acceso directo en Mercado:** `ChartDiaDLink` en la barra del gráfico (`data-testid="chart-dia-d-link"`) junto al valor activo, con icono `History`, etiqueta `DÍA-D`, `title`/`aria-label` explícitos y destino `valueDiaDSimHref({ symbol, instrumentId, from: "mercado" })`. `ValueDiaDSimOrigin` admite `mercado` y la página muestra `desde Mercado`.
+- **Layout de la barra del gráfico:** al verificar en navegador se detectó que, en paneles de 32–48rem, `.chart-toolbar-chart-data` quedaba con `flex-basis: 0` y ancho 0px porque el salto de rail ocupaba toda la fila; las zonas se solapaban y el enlace DÍA-D no era clicable. Se corrigió en `index.css` dando a la fila de datos `flex: 1 1 100%` en ese contenedor. Verificado que el enlace es visible, clicable y sin desbordamiento horizontal a 1440 y 519 px.
+- **Progreso DÍA-D:** `ValueDiaDRunProgress` usa `role="status"`, `aria-live="polite"`, `aria-busy`, icono `Clock` y tiempo transcurrido calculado solo con `startedAt` (running) o `createdAt` (queued); si falta la fecha no se inventa tiempo. Barra determinada solo con `usedTradingDays`/`requestedTradingDays` reales (`aria-valuenow` y ancho reales). En `running` sin avance declarado pinta barra indeterminada animada con `aria-valuetext="Sin dato de avance todavía"` y sin `aria-valuenow` falso. En `queued` usa estado ámbar estático, sin animación de avance, y conserva el aviso del worker apagado. Cancelar y el aviso de poll pausado/Reanudar viven en la misma tarjeta.
+- **Banner de sesión:** reloj junto a la fase cuando hay run activo; barra indeterminada solo si `running` sin cursor real; con cursor mantiene el porcentaje y `aria-valuenow` existentes.
+- **Limpieza visual:** el picker se pliega a una fila compacta con `Valor en estudio` y botón `Cambiar valor` cuando ya hay símbolo (se conservan sus testids al desplegarlo). Mientras hay un run activo la tarjeta de progreso se muestra antes de la configuración y el formulario queda plegado con `Ver configuración`. La explicación del fallback sectorial y los textos de alcance/POST/rango quedan en `<details>` (`Detalles del fallback sectorial`, `Alcance y límites`) conservando todos los `data-testid`.
+
+### Batería de esta pasada
+
+| Comprobación | Comando / alcance | Resultado |
+| --- | --- | --- |
+| Typecheck web | `pnpm --filter @bolsa/web exec tsc -b` | OK |
+| Vitest focalizado | `chart-dia-d-link`, `auto-nav`, `auto-simular-valor-page`, `value-dia-d-simulator`, `value-dia-d-banner` | **54 passed** (5 ficheros) |
+| Vitest afectado | `src/features/auto`, `src/features/auto-sim-walk`, `src/features/charts` | **859 passed**, 1 fallo previo ajeno: `estudio-daily-ops-panel.test.tsx` espera hoy−30d (`2026-11-19`) frente al respaldo de 5 años (`2021-12-19`); no toca los ficheros modificados |
+| ESLint ficheros tocados | enlace, barra, nav, página, simulador, banner y tests | 0 errores |
+
+### Navegador real (stack local, API en `:3002`)
+
+- `/trading` a 1440×900 y 519×800: enlace DÍA-D visible y clicable (`href=/auto/simular-valor?symbol=SAN&instrumentId=…&from=mercado`), sin `overflowX`; clic real navega a `/auto/simular-valor?...&from=mercado`.
+- `/auto/simular-valor?symbol=SAN&from=mercado`: fila compacta «Valor en estudio: SAN · Banco Santander · desde Mercado», `Cambiar valor`, picker desplegable, formulario visible sin run activo y `<details>` cerrados. Sin `overflowX` a 1440 y 519.
+- Mock de red para estados activos (sin lanzar runs reales): `running` con `2/10` → barra al 20% (ancho real 209/1046 px), `aria-valuenow=20`, reloj `En curso · 01:41`, configuración plegada y `Ver configuración` funcional. `running` sin avance → `data-indeterminate=true`, `aria-valuenow` ausente, `animation-name: dia-d-indeterminate` (1.4s), sin reloj inventado, banner también indeterminado. `queued` → estado ámbar sin animación, `En cola · 01:12`, `aria-valuenow=0`, aviso de worker visible, banner en cola sin animación. Sin `overflowX` a 519.
+- Consola: sin errores de runtime nuevos de estos componentes (los errores registrados son de red/API ya existentes en local).
+
+Capturas nuevas en esta carpeta: `06-mercado-dia-d-1440.png`, `07-mercado-dia-d-519.png`, `08-simular-valor-limpio-1440.png`, `09-simular-valor-limpio-519.png`, `10-progreso-running-1440.png`, `11-progreso-indeterminado-1440.png`, `12-progreso-queued-1440.png`, `13-progreso-queued-519.png`.
+
+## Distinciones del dictamen
+
+| Área del auditor | Qué debe quedar visible | Tests que lo cubren | Resultado |
+| --- | --- | --- | --- |
+| Walk-forward ≠ contrafactual | Resumen, métricas y JSON llevan `studyExperiment` y etiqueta humana. Si falta el dato, hueco; no se inventa hindsight. | `sim-walk-model.test.ts` (`etiqueta walk-forward y contrafactual sin mezclarlos`); Vitest simulador (`el contrafactual etiqueta métricas…`); `test_dia_d_sim_value_run.py` (`mode A` → `counterfactual`, `mode B` → `walk_forward`); E2E mock picker + CARTERA; E2E gráfico picker/horizontes/etiquetas | PASS |
+| Run parcial no realimenta | Backend aborta en `study_run_is_certifiable`. Sin asientos ni `apply_feedback_signal`. UI: «solo informe». | `test_persist_partial_run_does_not_apply_feedback`; Vitest panel y simulador parcial; E2E mock «run parcial no escribe diario» | PASS |
+| Realimentación virtual ≠ AUTO real | Worker SIM off por defecto; copy y panel declaran dinero virtual y `activationAllowed=false`. | `test_worker_stays_off_by_default`; E2E CARTERA y parcial; panel Vitest | PASS |
+| Calidad fail-closed | Gate de calidad bloquea el estudio largo. | `test_dia_d_study_quality.py`; `test_resolve_pack_value_quality_gate_blocks_long_study` | PASS |
+| FA as-of D | Pack posterior a D = missing; distress bloquea compra; con posición, reduce. | `test_dia_d_study_fa.py`; `test_dia_d_study_walk_fa.py` | PASS |
+| Embudo walk-forward | TOP-3 as-of sin barras futuras; mínimo 60 barras PIT. | `test_dia_d_study_funnel.py` | PASS |
+| Contrafactual no recorta por trial | Horizonte largo usa mercado certificado. | `test_resolve_pack_long_value_range_uses_certified_market_not_trial_date` | PASS |
+| Selector compacto | Buscador + listbox; sin muro de chips; símbolo manual. | Vitest `auto-simular-valor-page.test.tsx`; E2E mock y gráfico picker | PASS |
+
+## Endurecimiento tras dictamen (2026-12-19)
+
+Revisión local de las dos garantías señaladas; se cerraron dos huecos que contradecían el dictamen:
+
+- **`studyExperiment` sin inferencia:** `studyExperimentLabel` ya no cae a `honestyLabel`; si falta o es inválido devuelve `Sin dato todavía`. El banner de resultado terminal tampoco infiere desde el modo elegido en UI. El resultado backend declara `studyExperiment: null` fuera del estudio por valor y lo copia en `metrics.studyExperiment` para el estudio por valor. La exportación y la evidencia de sesión (`DiaDSessionEvidenceV1Dto`) conservan el valor declarado o `null`; el modo de evidencia ya no se deriva del modo de UI.
+- **Realimentación fail-closed:** `study_run_is_certifiable` exige `studyExperiment` válido (`walk_forward` o `counterfactual`). `persist_study_feedback_after_run` rechaza ausencia (`study_experiment_missing`) y discrepancia con el resultado (`study_experiment_mismatch`), declara el hueco en `declaredGaps` y no escribe diario ni aplica señal. El worker ya no rellena `experiment` con `"walk_forward"`: pasa únicamente el declarado por el resultado.
+- Tests nuevos: `test_missing_study_experiment_is_not_certifiable`, `test_persist_missing_study_experiment_declares_gap_and_skips`, `test_persist_experiment_mismatch_fails_closed`, `test_process_next_passes_declared_experiment_without_inference` (parametrizado), `no infiere el experimento desde honestyLabel si falta studyExperiment`, `sin studyExperiment declara hueco aunque haya honestyLabel o modo A`, `guardar evidencia conserva studyExperiment en modo y métricas` y asserts de `metrics.studyExperiment` en value run.
+
+## Batería ejecutada (2026-12-19)
+
+| Suite | Comando / alcance | Resultado |
+| --- | --- | --- |
+| Python DÍA-D | calidad, FA, embudo, feedback, walk FA, `test_dia_d_sim_walk.py`, `test_dia_d_sim_runs.py`, worker, value run | **140 passed** |
+| Vitest | modelo/simulador/feedback/honesty/panel/picker | **66 passed** (7 ficheros) |
+| Playwright mock + gráficos | `E2E_RUN=1` · `gp-e2e-value-dia-d-sim` | **8 passed** (pasada previa; no re-ejecutado aquí por falta de navegador) |
+| Typecheck web | `pnpm --filter @bolsa/web typecheck` | OK |
+| ESLint tocados | picker, simulador, modelo, panel, specs E2E | 0 errores |
+| Ruff tests Python tocados | feedback, FA, walk FA, value run, worker | All checks passed |
+
+Los 125 tests comunicados en una pasada anterior no sustituyen esta corrida.
+
+## UI real (stack local arriba)
+
+`http://localhost:5173/auto/simular-valor` con API en `:3002`:
+
+- Buscador `ACS` deja solo `ACS · ACS` en el listbox de Estudio.
+- Al elegir ACS: URL con `symbol=ACS` e `instrumentId`, «Valor en estudio: ACS · ACS».
+- Horizonte por defecto **5 años** (`2021-12-19` con hoy `2026-12-19`). **1 año** → `2025-12-19`; **5 años** vuelve a `2021-12-19`.
+- Etiqueta por defecto: «Walk-forward: cómo habría operado la APP». Modo A: «Contrafactual: reglas de hoy hacia atrás».
+- Banner: dinero virtual; AUTO inactivo.
+
+No se lanzó un run real de 5 años en esta verificación de navegador (calidad/PIT pueden fallar cerrado; no se inventan barras).
+
+## Capturas
+
+- `00-simular-valor-picker.png` — picker compacto (mock).
+- `01-estudio-sim-svg-player.png` — reproductor SVG en ESTUDIO.
+- `02-value-dia-d-movie-inicial.png` — película al primer día.
+- `03-value-dia-d-movie-hoy.png` — película al llegar a HOY.
+- `04-horizontes-etiquetas.png` — ACS, 5 años, contrafactual.
+- `05-diario-aplicado.png` — mismo recorrido al HOY (el diario queda bajo el pliegue; el E2E afirma el asiento `reweight_up` y `activationAllowed=false`).
+
+## Fuera de alcance (sin cambio)
+
+- Cartera AUTO 4–5 años.
+- Encender worker SIM, PAPER o AUTO real.
+- Completar sector PIT o FA anterior a `2022-12-31`.
+- Inventar barras o retrofechar fundamentales.

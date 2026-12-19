@@ -386,3 +386,13 @@ Endurecido en S3 (`2.11.227`, obs. 1–4 del veredicto `v2.88.226`):
   favorable no es `PAPER_CONFIRMED` ni autoriza dinero real.
 - Las verificaciones (Vitest, Pytest, E2E mock) son comprobaciones locales, no
   verificación independiente del repositorio ni certificación de CI remoto.
+
+## Enmienda 2026-12-19 — viaje de estudio por valor
+
+El producto `/auto/simular-valor` deja de presentarse como un replay de 12 meses /
+260 días. El estudio largo usa horizonte 1 año / 5 años / máximo certificado,
+gate de calidad, contrafactual sin recorte por fecha de trial, walk-forward con
+embudo reconstruido ≤ D, veto FA as-of D y realimentación automática con diario.
+Premisa: [viaje DÍA-D](../engineering/viaje-en-el-tiempo-dia-d-premisa-estudio-2026-12-19.md)
+· [PROJECT_PREMISES §7.7](../PROJECT_PREMISES.md). Mode B CPCV-lite **no** se
+presenta como Lab completo.

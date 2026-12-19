@@ -8548,6 +8548,11 @@ export interface components {
         };
         /** DiaDSimRunCreateDto */
         DiaDSimRunCreateDto: {
+            /**
+             * Allowsectorasoffallback
+             * @default false
+             */
+            allowSectorAsOfFallback: boolean;
             /** Barsbysymbol */
             barsBySymbol?: {
                 [key: string]: unknown;
@@ -8599,6 +8604,8 @@ export interface components {
             t1: string;
             /** Universe */
             universe?: string[];
+            /** Valueinstrumentid */
+            valueInstrumentId?: string | null;
             /** Valuesymbol */
             valueSymbol?: string | null;
         };

@@ -1515,6 +1515,8 @@ async def day_durable_chain_counts(
     session: Any,
     account_id: str,
     day: str,
+    *,
+    instrument_ids: Sequence[str] | None = None,
 ) -> dict[str, int | None]:
     """Cuenta los hechos durables de la cadena para el día ``day`` (``[00:00, +24h)`` UTC).
 
@@ -1522,6 +1524,9 @@ async def day_durable_chain_counts(
     —compatible con el lado DECLARADO del artefacto DÍA-D, que también son cuentas— o ``None``
     si la lectura de la fuente falla (hueco declarado, nunca un ``0`` fabricado). Se usa para
     cerrar los huecos que ``v2_89`` declaraba en el lado EJECUTADO.
+
+    ``instrument_ids`` acota TODAS las cuentas al watch del replay. Sin él el alcance es la
+    cuenta completa (compatibilidad con el modo día completo).
     """
     from sqlalchemy import func, select
 
@@ -1531,59 +1536,60 @@ async def day_durable_chain_counts(
         Top3OpportunityRow,
     )
 
+    scope_ids = sorted({str(item).strip() for item in (instrument_ids or []) if str(item).strip()})
     start = datetime.fromisoformat(f"{day}T00:00:00+00:00")
     end = start + timedelta(days=1)
 
     async def _count_event(event_type: str) -> int | None:
-        try:
-            return int(
-                await session.scalar(
-                    select(func.count())
-                    .select_from(DecisionJournalEntryRow)
-                    .where(
-                        DecisionJournalEntryRow.account_id == account_id,
-                        DecisionJournalEntryRow.event_type == event_type,
-                        DecisionJournalEntryRow.created_at >= start,
-                        DecisionJournalEntryRow.created_at < end,
-                    )
-                )
-                or 0
+        stmt = (
+            select(func.count())
+            .select_from(DecisionJournalEntryRow)
+            .where(
+                DecisionJournalEntryRow.account_id == account_id,
+                DecisionJournalEntryRow.event_type == event_type,
+                DecisionJournalEntryRow.created_at >= start,
+                DecisionJournalEntryRow.created_at < end,
             )
+        )
+        if scope_ids:
+            stmt = stmt.where(DecisionJournalEntryRow.instrument_id.in_(scope_ids))
+        try:
+            return int(await session.scalar(stmt) or 0)
         except Exception:  # noqa: BLE001 — fuente ilegible: hueco declarado.
             return None
 
     async def _count_top3() -> int | None:
-        try:
-            return int(
-                await session.scalar(
-                    select(func.count())
-                    .select_from(Top3OpportunityRow)
-                    .where(
-                        Top3OpportunityRow.run_id.like(f"top3-{account_id}-%"),
-                        Top3OpportunityRow.created_at >= start,
-                        Top3OpportunityRow.created_at < end,
-                    )
-                )
-                or 0
+        stmt = (
+            select(func.count())
+            .select_from(Top3OpportunityRow)
+            .where(
+                Top3OpportunityRow.run_id.like(f"top3-{account_id}-%"),
+                Top3OpportunityRow.created_at >= start,
+                Top3OpportunityRow.created_at < end,
             )
+        )
+        if scope_ids:
+            stmt = stmt.where(Top3OpportunityRow.asset_id.in_(scope_ids))
+        try:
+            return int(await session.scalar(stmt) or 0)
         except Exception:  # noqa: BLE001 — fuente ilegible: hueco declarado.
             return None
 
     async def _count_risked_reservations() -> int | None:
-        try:
-            return int(
-                await session.scalar(
-                    select(func.count())
-                    .select_from(PortfolioReservationRow)
-                    .where(
-                        PortfolioReservationRow.account_id == account_id,
-                        PortfolioReservationRow.created_at >= start,
-                        PortfolioReservationRow.created_at < end,
-                        PortfolioReservationRow.reserved_risk.is_not(None),
-                    )
-                )
-                or 0
+        stmt = (
+            select(func.count())
+            .select_from(PortfolioReservationRow)
+            .where(
+                PortfolioReservationRow.account_id == account_id,
+                PortfolioReservationRow.created_at >= start,
+                PortfolioReservationRow.created_at < end,
+                PortfolioReservationRow.reserved_risk.is_not(None),
             )
+        )
+        if scope_ids:
+            stmt = stmt.where(PortfolioReservationRow.instrument_id.in_(scope_ids))
+        try:
+            return int(await session.scalar(stmt) or 0)
         except Exception:  # noqa: BLE001 — fuente ilegible: hueco declarado.
             return None
 

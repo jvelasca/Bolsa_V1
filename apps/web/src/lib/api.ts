@@ -1452,6 +1452,8 @@ export const api = {
     t1: string;
     universe: string[];
     valueSymbol?: string | null;
+    valueInstrumentId?: string | null;
+    allowSectorAsOfFallback?: boolean;
     mode?: string;
     computeContrast?: boolean;
     policy?: Record<string, unknown> | null;
@@ -1472,10 +1474,18 @@ export const api = {
         initialCapital: body.initialCapital ?? null,
         slippageBps: body.slippageBps ?? null,
         seed: body.seed ?? null,
-        maxTradingDays: body.maxTradingDays ?? null,
       };
+      if (body.maxTradingDays != null) {
+        payload.maxTradingDays = body.maxTradingDays;
+      }
       if (body.valueSymbol) {
         payload.valueSymbol = body.valueSymbol;
+      }
+      if (body.valueInstrumentId) {
+        payload.valueInstrumentId = body.valueInstrumentId;
+      }
+      if (body.allowSectorAsOfFallback) {
+        payload.allowSectorAsOfFallback = true;
       }
       if (body.policy != null) {
         payload.policy = body.policy;

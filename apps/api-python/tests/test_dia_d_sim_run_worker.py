@@ -9,12 +9,12 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-
-import bolsa_api.background.dia_d_sim_run_worker as worker
 from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_STATUS_RUNNING,
     DiaDSimRun,
 )
+
+import bolsa_api.background.dia_d_sim_run_worker as worker
 
 
 class _FakeSessions:
@@ -237,6 +237,52 @@ async def test_process_next_completes_when_not_aborted_even_if_cancel_flag(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("declared", "expected"),
+    [("counterfactual", "counterfactual"), (None, "")],
+)
+async def test_process_next_passes_declared_experiment_without_inference(
+    monkeypatch: pytest.MonkeyPatch,
+    declared: str | None,
+    expected: str,
+) -> None:
+    monkeypatch.setattr(worker, "get_settings", lambda: _settings())
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    run = _run()
+    run.payload["valueSymbol"] = "AAA"
+    run.payload["valueInstrumentId"] = "inst-aaa"
+    _FakeRunRepo.run = run
+
+    async def _fake_run(_run: DiaDSimRun, _factory: Any) -> dict[str, Any]:
+        result: dict[str, Any] = {
+            "aborted": False,
+            "inputHash": "exp-1",
+            "schemaVersion": "dia-d-sim-walk-v5",
+            "valueSymbol": "AAA",
+            "usedTradingDays": 1,
+            "dailyCurve": [{"day": "2026-01-01"}],
+        }
+        if declared is not None:
+            result["studyExperiment"] = declared
+        return result
+
+    captured: dict[str, Any] = {}
+
+    async def _fake_persist(_session: Any, **kwargs: Any) -> list[Any]:
+        captured.update(kwargs)
+        return []
+
+    monkeypatch.setattr(worker, "run_dia_d_sim_run", _fake_run)
+    monkeypatch.setattr(
+        "bolsa_application.dia_d_study_feedback.persist_study_feedback_after_run",
+        _fake_persist,
+    )
+    assert await worker.process_next_dia_d_sim_run(_FakeFactory()) is True  # type: ignore[arg-type]
+    assert captured["experiment"] == expected
+    assert _FakeRunRepo.completed is not None
+
+
+@pytest.mark.asyncio
 async def test_process_next_cancels_when_aborted(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -295,8 +341,9 @@ async def test_resolve_pack_injects_active_policy_when_missing(
         universe: list[str],
         t0: str,
         bars_by_symbol: dict[str, list[Any]],
+        allow_sector_as_of_fallback: bool = False,
     ) -> None:
-        del bars_by_symbol, t0
+        del bars_by_symbol, t0, allow_sector_as_of_fallback
         pack["bindingContext"] = {sym: {"sector": "tech"} for sym in universe}
 
     monkeypatch.setattr(worker, "_freeze_pit_binding_context", _fake_freeze)
@@ -362,8 +409,9 @@ async def test_resolve_pack_skips_active_load_when_policy_frozen(
         universe: list[str],
         t0: str,
         bars_by_symbol: dict[str, list[Any]],
+        allow_sector_as_of_fallback: bool = False,
     ) -> None:
-        del bars_by_symbol, t0
+        del bars_by_symbol, t0, allow_sector_as_of_fallback
         pack["bindingContext"] = {sym: {"sector": "tech"} for sym in universe}
 
     monkeypatch.setattr(worker, "_freeze_pit_binding_context", _fake_freeze)
@@ -1424,3 +1472,801 @@ async def test_run_dia_d_fails_closed_with_unresolved_calendar_venue(
     monkeypatch.setattr(worker, "execute_sim_walk_pack", _fake_execute)
     with pytest.raises(CalendarError, match="dia_d_calendar_venue_unresolved"):
         await worker.run_dia_d_sim_run(_run(), _FakeFactory())  # type: ignore[arg-type]
+
+
+def _twenty_bars() -> list[dict[str, Any]]:
+    from datetime import date, timedelta
+
+    start = date(2026, 1, 1)
+    return [
+        {
+            "timestamp": f"{(start + timedelta(days=i)).isoformat()}T00:00:00Z",
+            "open": 10.0,
+            "high": 10.0,
+            "low": 10.0,
+            "close": 10.0,
+            "volume": 100.0,
+        }
+        for i in range(20)
+    ]
+
+
+@pytest.mark.asyncio
+async def test_freeze_pit_context_sector_fallback_opt_in_declares_gap(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
+        CanonicalInstrument,
+    )
+    from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
+        InstrumentSectorObservation,
+    )
+
+    calls: dict[str, Any] = {}
+    available = {
+        "aaa": InstrumentSectorObservation(
+            instrument_id="aaa",
+            as_of="2026-12-18",
+            sector="financial services",
+            source="instrument_sector_observations",
+            source_reference="ref",
+            source_version="v1",
+            retrieved_at="2026-12-18T10:00:00+00:00",
+        )
+    }
+
+    class _SectorRepo:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def latest_as_of(
+            self, instrument_ids: list[str], *, as_of: str
+        ) -> dict[str, InstrumentSectorObservation]:
+            calls["as_of_ids"] = list(instrument_ids)
+            calls["as_of"] = as_of
+            return {}
+
+        async def latest_available(
+            self, instrument_ids: list[str]
+        ) -> dict[str, InstrumentSectorObservation]:
+            calls["available_ids"] = list(instrument_ids)
+            return dict(available)
+
+    monkeypatch.setattr(
+        worker, "SqlAlchemyInstrumentSectorObservationRepository", _SectorRepo
+    )
+    instruments = {
+        "AAA": CanonicalInstrument(
+            key="AAA",
+            instrument_id="aaa",
+            symbol="AAA",
+            currency="EUR",
+            exchange="BME",
+        )
+    }
+    bars = {"AAA": _twenty_bars()}
+
+    with pytest.raises(RuntimeError, match="pit_sector_missing:AAA"):
+        await worker._freeze_pit_binding_context(
+            {},
+            object(),  # type: ignore[arg-type]
+            universe=["AAA"],
+            t0="2026-01-20",
+            bars_by_symbol=bars,
+            instruments=instruments,
+        )
+    assert "available_ids" not in calls
+
+    pack: dict[str, Any] = {"declaredGaps": ["durable_identity_selected_as_of_t0"]}
+    await worker._freeze_pit_binding_context(
+        pack,
+        object(),  # type: ignore[arg-type]
+        universe=["AAA"],
+        t0="2026-01-20",
+        bars_by_symbol=bars,
+        instruments=instruments,
+        allow_sector_as_of_fallback=True,
+    )
+    assert calls["as_of"] == "2026-01-20"
+    assert calls["available_ids"] == ["aaa"]
+    ctx = pack["bindingContext"]["AAA"]
+    assert ctx["sector"] == "financial services"
+    # Se conserva la fecha real de la observación, nunca se falsea a t0.
+    assert ctx["sectorAsOf"] == "2026-12-18"
+    assert ctx["liquidityAsOf"] == "2026-01-20"
+    assert pack["declaredGaps"] == [
+        "durable_identity_selected_as_of_t0",
+        "pit_sector_missing_as_of_fallback",
+    ]
+
+    # Con opt-in pero sin ninguna observación disponible sigue fallando cerrado.
+    available.clear()
+    with pytest.raises(RuntimeError, match="pit_sector_missing:AAA"):
+        await worker._freeze_pit_binding_context(
+            {},
+            object(),  # type: ignore[arg-type]
+            universe=["AAA"],
+            t0="2026-01-20",
+            bars_by_symbol=bars,
+            instruments=instruments,
+            allow_sector_as_of_fallback=True,
+        )
+
+
+class _BarSession:
+    def __init__(self, rows: list[tuple[Any, ...]]) -> None:
+        self._rows = rows
+
+    async def execute(self, _stmt: Any) -> Any:
+        rows = self._rows
+
+        class _Result:
+            def all(self) -> list[tuple[Any, ...]]:
+                return list(rows)
+
+        return _Result()
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_uses_value_instrument_id_without_symbol_ambiguity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import UTC, datetime
+
+    from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
+        CanonicalInstrument,
+    )
+
+    canonical = CanonicalInstrument(
+        key="SAN",
+        instrument_id="santander-id",
+        symbol="SAN",
+        currency="EUR",
+        exchange="BME",
+        country="ES",
+        yahoo_symbol="SAN.MC",
+    )
+
+    async def _by_id(_session: Any, identifier: str) -> CanonicalInstrument:
+        assert identifier == "santander-id"
+        return canonical
+
+    async def _never_by_symbol(*_a: Any, **_k: Any) -> Any:
+        raise AssertionError("no debe resolver por ticker cuando hay valueInstrumentId")
+
+    captured: dict[str, Any] = {}
+
+    async def _fake_freeze(pack: dict[str, Any], *_a: Any, **kwargs: Any) -> None:
+        captured["universe"] = list(kwargs["universe"])
+        captured["instruments"] = dict(kwargs["instruments"])
+        captured["allow"] = kwargs.get("allow_sector_as_of_fallback")
+        pack["bindingContext"] = {}
+
+    async def _fake_strategy(
+        pack: dict[str, Any], _session: Any, symbol: str, **kwargs: Any
+    ) -> None:
+        captured["strategy_symbol"] = symbol
+        captured["canonical_ids"] = dict(kwargs.get("canonical_ids") or {})
+
+    monkeypatch.setattr(worker, "resolve_canonical_instrument_by_id", _by_id)
+    monkeypatch.setattr(worker, "resolve_canonical_instruments", _never_by_symbol)
+    monkeypatch.setattr(worker, "_freeze_pit_binding_context", _fake_freeze)
+    monkeypatch.setattr(worker, "_resolve_value_strategy", _fake_strategy)
+    _stub_value_study_gates(monkeypatch)
+
+    bar_rows = [
+        (
+            "santander-id",
+            datetime(2026, 1, day, tzinfo=UTC),
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            100.0,
+        )
+        for day in range(1, 21)
+    ]
+    run = DiaDSimRun(
+        id="run-by-id",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "mode": "A",
+            "t0": "2026-01-20",
+            "t1": "2026-02-01",
+            "universe": ["SAN"],
+            "valueSymbol": "SAN",
+            "valueInstrumentId": "santander-id",
+            "policy": {"enabled": True},
+        },
+        attempt=1,
+    )
+    pack = await worker._resolve_pack(run, _BarSession(bar_rows))  # type: ignore[arg-type]
+    assert captured["universe"] == ["SAN"]
+    assert captured["instruments"]["SAN"].instrument_id == "santander-id"
+    assert captured["strategy_symbol"] == "SAN"
+    assert captured["canonical_ids"] == {"SAN": "santander-id"}
+    assert "pit_instrument_symbol_mismatch" not in (pack.get("declaredGaps") or [])
+    assert len(pack["barsBySymbol"]["SAN"]) == 20
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_value_instrument_id_mismatch_uses_canonical_symbol_and_declares_gap(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import UTC, datetime
+
+    from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
+        CanonicalInstrument,
+    )
+
+    canonical = CanonicalInstrument(
+        key="SANOFI-ID",
+        instrument_id="sanofi-id",
+        symbol="SAN.PA",
+        currency="EUR",
+        exchange="UNKNOWN",
+        country="FR",
+        yahoo_symbol="SAN.PA",
+    )
+
+    async def _by_id(_session: Any, _identifier: str) -> CanonicalInstrument:
+        return canonical
+
+    async def _never_by_symbol(*_a: Any, **_k: Any) -> Any:
+        raise AssertionError("no debe resolver por ticker cuando hay valueInstrumentId")
+
+    captured: dict[str, Any] = {}
+
+    async def _fake_freeze(pack: dict[str, Any], *_a: Any, **kwargs: Any) -> None:
+        captured["universe"] = list(kwargs["universe"])
+        captured["instruments"] = dict(kwargs["instruments"])
+        pack["bindingContext"] = {}
+
+    async def _fake_strategy(
+        pack: dict[str, Any], _session: Any, symbol: str, **kwargs: Any
+    ) -> None:
+        captured["strategy_symbol"] = symbol
+        captured["canonical_ids"] = dict(kwargs.get("canonical_ids") or {})
+
+    monkeypatch.setattr(worker, "resolve_canonical_instrument_by_id", _by_id)
+    monkeypatch.setattr(worker, "resolve_canonical_instruments", _never_by_symbol)
+    monkeypatch.setattr(worker, "_freeze_pit_binding_context", _fake_freeze)
+    monkeypatch.setattr(worker, "_resolve_value_strategy", _fake_strategy)
+    _stub_value_study_gates(monkeypatch)
+
+    bar_rows = [
+        (
+            "sanofi-id",
+            datetime(2026, 1, day, tzinfo=UTC),
+            10.0,
+            10.0,
+            10.0,
+            10.0,
+            100.0,
+        )
+        for day in range(1, 21)
+    ]
+    run = DiaDSimRun(
+        id="run-mismatch",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "mode": "A",
+            "t0": "2026-01-20",
+            "t1": "2026-02-01",
+            "universe": ["SAN"],
+            "valueSymbol": "SAN",
+            "valueInstrumentId": "sanofi-id",
+            "policy": {"enabled": True},
+        },
+        attempt=1,
+    )
+    pack = await worker._resolve_pack(run, _BarSession(bar_rows))  # type: ignore[arg-type]
+    assert pack["valueSymbol"] == "SAN.PA"
+    assert pack["universe"] == ["SAN.PA"]
+    assert captured["universe"] == ["SAN.PA"]
+    assert captured["strategy_symbol"] == "SAN.PA"
+    assert captured["canonical_ids"] == {"SAN.PA": "sanofi-id"}
+    assert "pit_instrument_symbol_mismatch" in pack["declaredGaps"]
+    assert len(pack["barsBySymbol"]["SAN.PA"]) == 20
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_unknown_value_instrument_id_fails_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
+        InstrumentResolutionError,
+    )
+
+    async def _missing(_session: Any, identifier: str) -> Any:
+        raise InstrumentResolutionError(
+            f"pit_instrument_unknown:{identifier.upper()}"
+        )
+
+    monkeypatch.setattr(worker, "resolve_canonical_instrument_by_id", _missing)
+    run = DiaDSimRun(
+        id="run-unknown",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "mode": "A",
+            "t0": "2026-01-20",
+            "t1": "2026-02-01",
+            "universe": ["SAN"],
+            "valueSymbol": "SAN",
+            "valueInstrumentId": "no-existe",
+            "policy": {"enabled": True},
+        },
+        attempt=1,
+    )
+    with pytest.raises(
+        InstrumentResolutionError, match="pit_instrument_unknown:NO-EXISTE"
+    ):
+        await worker._resolve_pack(run, _BarSession([]))  # type: ignore[arg-type]
+
+
+class _WeekdayManifest:
+    def __init__(self) -> None:
+        from datetime import date
+
+        self.coverage_start = date(2019, 1, 1)
+        self.coverage_end = date(2027, 12, 31)
+
+    def trading_days(self, start: Any, end: Any) -> list[Any]:
+        from datetime import timedelta
+
+        out = []
+        cursor = start
+        while cursor <= end:
+            if cursor.weekday() < 5:
+                out.append(cursor)
+            cursor += timedelta(days=1)
+        return out
+
+
+def _weekdays(start: Any, end: Any) -> list[Any]:
+    from datetime import timedelta
+
+    out = []
+    cursor = start
+    while cursor <= end:
+        if cursor.weekday() < 5:
+            out.append(cursor)
+        cursor += timedelta(days=1)
+    return out
+
+
+class _WindowSession:
+    """Sesión fake para resolución de ventana: barras + scalar PIT."""
+
+    def __init__(
+        self,
+        instrument_id: str,
+        days: list[Any],
+        scalar_returns: list[Any] | None = None,
+    ) -> None:
+        self.instrument_id = instrument_id
+        self.days = sorted(days)
+        self._scalar_returns = list(scalar_returns or [])
+        self.scalar_calls = 0
+        self.execute_calls = 0
+
+    async def scalar(self, _stmt: Any) -> Any:
+        idx = self.scalar_calls
+        self.scalar_calls += 1
+        if idx < len(self._scalar_returns):
+            return self._scalar_returns[idx]
+        return None
+
+    async def execute(self, _stmt: Any) -> Any:
+        from datetime import UTC, datetime
+
+        self.execute_calls += 1
+        rows = [
+            (
+                self.instrument_id,
+                datetime(day.year, day.month, day.day, tzinfo=UTC),
+                10.0,
+                10.0,
+                10.0,
+                10.0,
+                1000.0,
+            )
+            for day in self.days
+        ]
+
+        class _Result:
+            def all(self_inner) -> list[tuple[Any, ...]]:
+                return list(rows)
+
+        return _Result()
+
+
+def _window_instrument(symbol: str = "AAA", *, instrument_id: str = "aaa") -> Any:
+    from bolsa_infrastructure.database.repositories.instrument_identity_repository import (
+        CanonicalInstrument,
+    )
+
+    return CanonicalInstrument(
+        key=symbol,
+        instrument_id=instrument_id,
+        symbol=symbol,
+        currency="EUR",
+        exchange="BME",
+        country="ES",
+        yahoo_symbol=f"{symbol}.MC",
+    )
+
+
+def _stub_value_study_gates(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def _fake_quality(*_a: Any, **_k: Any) -> dict[str, Any]:
+        return {
+            "passed": True,
+            "reasons": [],
+            "gaps": [],
+            "venue": "BME",
+            "barCount": 100,
+            "firstBar": None,
+            "lastBar": None,
+            "adjCloseRatio": 1.0,
+            "details": {},
+        }
+
+    async def _fake_fa(
+        _session: Any, pack: dict[str, Any], *_a: Any, **_k: Any
+    ) -> None:
+        pack["studyFaByDay"] = {}
+
+    monkeypatch.setattr(worker, "_evaluate_pack_quality", _fake_quality)
+    monkeypatch.setattr(worker, "_attach_study_fa_by_day", _fake_fa)
+
+
+def _patch_window_dependencies(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    instruments: dict[str, Any],
+    captured: dict[str, Any] | None = None,
+) -> None:
+    async def _fake_resolve(_session: Any, _universe: Any) -> dict[str, Any]:
+        return dict(instruments)
+
+    async def _fake_freeze(pack: dict[str, Any], *_a: Any, **kwargs: Any) -> None:
+        if captured is not None:
+            captured["freeze"] = dict(kwargs)
+        pack["bindingContext"] = {}
+
+    async def _fake_strategy(
+        pack: dict[str, Any], _session: Any, _symbol: str, **kwargs: Any
+    ) -> None:
+        if captured is not None:
+            captured["strategy"] = {"symbol": _symbol, **kwargs}
+        pack.setdefault("executables", {})
+
+    monkeypatch.setattr(worker, "resolve_canonical_instruments", _fake_resolve)
+    monkeypatch.setattr(worker, "_freeze_pit_binding_context", _fake_freeze)
+    monkeypatch.setattr(worker, "_resolve_value_strategy", _fake_strategy)
+    monkeypatch.setattr(
+        worker, "_resolve_runtime_calendar_manifest", lambda _venue: _WeekdayManifest()
+    )
+    _stub_value_study_gates(monkeypatch)
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_long_value_range_uses_certified_market_not_trial_date(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import date, timedelta
+
+    requested_start = date(2020, 1, 1)
+    certified_start = date(2021, 10, 27)
+    requested_end = date(2026, 12, 19)
+    lookback_start = certified_start - timedelta(days=200)
+    days = _weekdays(lookback_start, date(2026, 12, 18))
+    session = _WindowSession("santander-id", days)
+    instruments = {
+        "SAN": _window_instrument("SAN", instrument_id="santander-id"),
+    }
+    captured: dict[str, Any] = {}
+    _patch_window_dependencies(monkeypatch, instruments=instruments, captured=captured)
+    run = DiaDSimRun(
+        id="run-san-long",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "mode": "A",
+            "t0": requested_start.isoformat(),
+            "t1": requested_end.isoformat(),
+            "universe": ["SAN"],
+            "valueSymbol": "SAN",
+            "policy": {"enabled": True},
+            "maxTradingDays": 10,
+        },
+        attempt=1,
+    )
+    pack = await worker._resolve_pack(run, session)  # type: ignore[arg-type]
+    resolution = pack["_windowResolution"]
+    assert resolution["requestedWindow"] == {
+        "t0": requested_start.isoformat(),
+        "t1": requested_end.isoformat(),
+    }
+    assert "strategy_pit_available_from" not in resolution["windowFallback"]["reasons"]
+    assert pack["t0"] < "2026-10-30"
+    assert pack["t0"].startswith("2021-")
+    assert pack["t1"] == "2026-12-18"
+    assert resolution["effectiveWindow"]["sessions"] > 200
+    assert pack["maxTradingDays"] == resolution["effectiveWindow"]["sessions"]
+    assert pack["studyExperiment"] == "counterfactual"
+    assert len(pack["barsBySymbol"]["SAN"]) > 200
+    assert captured["strategy"]["symbol"] == "SAN"
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_value_quality_gate_blocks_long_study(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import date, timedelta
+
+    requested_start = date(2021, 10, 27)
+    requested_end = date(2026, 12, 18)
+    lookback_start = requested_start - timedelta(days=200)
+    days = _weekdays(lookback_start, requested_end)
+    session = _WindowSession("acs-id", days)
+    instruments = {
+        "ACS": _window_instrument("ACS", instrument_id="acs-id"),
+    }
+    _patch_window_dependencies(monkeypatch, instruments=instruments)
+
+    async def _fail_quality(*_a: Any, **_k: Any) -> dict[str, Any]:
+        return {
+            "passed": False,
+            "reasons": ["quality_adj_close_missing", "quality_weekend_bars"],
+            "gaps": [],
+            "venue": "BME",
+            "barCount": 156,
+            "firstBar": "2026-07-02",
+            "lastBar": "2026-12-18",
+            "adjCloseRatio": 0.23,
+            "details": {},
+        }
+
+    monkeypatch.setattr(worker, "_evaluate_pack_quality", _fail_quality)
+    run = DiaDSimRun(
+        id="run-acs-quality",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "mode": "A",
+            "t0": requested_start.isoformat(),
+            "t1": requested_end.isoformat(),
+            "universe": ["ACS"],
+            "valueSymbol": "ACS",
+            "policy": {"enabled": True},
+        },
+        attempt=1,
+    )
+    with pytest.raises(RuntimeError, match="quality_gate_failed"):
+        await worker._resolve_pack(run, session)  # type: ignore[arg-type]
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_covered_range_has_no_window_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import date, timedelta
+
+    requested_start = date(2026, 11, 2)
+    requested_end = date(2026, 12, 18)
+    lookback_start = requested_start - timedelta(days=200)
+    days = _weekdays(lookback_start, requested_end)
+    session = _WindowSession("santander-id", days)
+    instruments = {
+        "SAN": _window_instrument("SAN", instrument_id="santander-id"),
+    }
+    _patch_window_dependencies(monkeypatch, instruments=instruments)
+    run = DiaDSimRun(
+        id="run-san-covered",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "mode": "A",
+            "t0": requested_start.isoformat(),
+            "t1": requested_end.isoformat(),
+            "universe": ["SAN"],
+            "valueSymbol": "SAN",
+            "policy": {"enabled": True},
+            "maxTradingDays": 5,
+        },
+        attempt=1,
+    )
+    pack = await worker._resolve_pack(run, session)  # type: ignore[arg-type]
+    resolution = pack["_windowResolution"]
+    assert resolution["windowFallback"]["limited"] is False
+    assert resolution["windowFallback"]["reasons"] == []
+    assert resolution["effectiveWindow"]["t0"] == requested_start.isoformat()
+    assert resolution["effectiveWindow"]["t1"] == requested_end.isoformat()
+    assert resolution["effectiveWindow"]["sessions"] > 5
+    assert pack["t0"] == requested_start.isoformat()
+    assert pack["t1"] == requested_end.isoformat()
+    assert pack["maxTradingDays"] == resolution["effectiveWindow"]["sessions"]
+    assert pack["studyExperiment"] == "counterfactual"
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_backfill_success_expands_start(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import date
+
+    requested_start = date(2026, 11, 2)
+    requested_end = date(2026, 12, 18)
+    all_days = _weekdays(date(2026, 1, 1), requested_end)
+    gap_start, gap_end = date(2026, 11, 3), date(2026, 11, 10)
+    initial_days = [day for day in all_days if not (gap_start <= day <= gap_end)]
+    session = _WindowSession("aaa", initial_days)
+    backfill_calls: list[dict[str, Any]] = []
+
+    async def _fake_backfill(
+        _session: Any,
+        _instrument: Any,
+        *,
+        from_date: date,
+        to_date: date,
+    ) -> dict[str, Any]:
+        backfill_calls.append({"from": from_date, "to": to_date})
+        session.days = list(all_days)
+        return {"attempted": True, "status": "completed", "detail": "bars_added=6"}
+
+    monkeypatch.setattr(worker, "_backfill_instrument_bars", _fake_backfill)
+    _patch_window_dependencies(monkeypatch, instruments={"AAA": _window_instrument()})
+    run = DiaDSimRun(
+        id="run-backfill-ok",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "mode": "A",
+            "t0": requested_start.isoformat(),
+            "t1": requested_end.isoformat(),
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+        },
+        attempt=1,
+    )
+    pack = await worker._resolve_pack(run, session)  # type: ignore[arg-type]
+    resolution = pack["_windowResolution"]
+    assert backfill_calls
+    assert resolution["windowFallback"]["limited"] is False
+    assert resolution["windowFallback"]["reasons"] == []
+    assert resolution["windowFallback"]["backfill"] == {
+        "attempted": True,
+        "status": "completed",
+        "detail": "AAA:completed:bars_added=6",
+    }
+    assert resolution["effectiveWindow"]["t0"] == requested_start.isoformat()
+    assert resolution["effectiveWindow"]["t1"] == requested_end.isoformat()
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_backfill_failure_clamps_to_contiguous_available(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import date
+
+    requested_start = date(2026, 11, 2)
+    requested_end = date(2026, 12, 18)
+    all_days = _weekdays(date(2026, 1, 1), requested_end)
+    gap_start, gap_end = date(2026, 11, 3), date(2026, 11, 10)
+    initial_days = [day for day in all_days if not (gap_start <= day <= gap_end)]
+    session = _WindowSession("aaa", initial_days)
+    backfill_calls: list[dict[str, Any]] = []
+
+    async def _fake_backfill(
+        _session: Any,
+        _instrument: Any,
+        *,
+        from_date: date,
+        to_date: date,
+    ) -> dict[str, Any]:
+        backfill_calls.append({"from": from_date, "to": to_date})
+        return {"attempted": True, "status": "failed", "detail": "timeout"}
+
+    monkeypatch.setattr(worker, "_backfill_instrument_bars", _fake_backfill)
+    _patch_window_dependencies(monkeypatch, instruments={"AAA": _window_instrument()})
+    run = DiaDSimRun(
+        id="run-backfill-fail",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "mode": "A",
+            "t0": requested_start.isoformat(),
+            "t1": requested_end.isoformat(),
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+        },
+        attempt=1,
+    )
+    pack = await worker._resolve_pack(run, session)  # type: ignore[arg-type]
+    resolution = pack["_windowResolution"]
+    assert backfill_calls
+    assert resolution["windowFallback"]["limited"] is True
+    reasons = set(resolution["windowFallback"]["reasons"])
+    assert reasons == {"bars_gap_skipped", "backfill_failed"}
+    assert resolution["windowFallback"]["backfill"]["status"] == "failed"
+    # Última sesión del hueco (2026-11-10) + 1 sesión hábil = 2026-11-11.
+    assert resolution["effectiveWindow"]["t0"] == "2026-11-11"
+    assert resolution["effectiveWindow"]["t1"] == requested_end.isoformat()
+    assert pack["t0"] == "2026-11-11"
+
+
+@pytest.mark.asyncio
+async def test_resolve_pack_long_generic_range_allows_over_800_bars_and_expands_days(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from datetime import date, timedelta
+
+    requested_start = date(2023, 1, 2)
+    requested_end = date(2026, 12, 18)
+    lookback_start = requested_start - timedelta(days=200)
+    days = _weekdays(lookback_start, requested_end)
+    session = _WindowSession("aaa", days)
+    captured: dict[str, Any] = {}
+    _patch_window_dependencies(
+        monkeypatch,
+        instruments={"AAA": _window_instrument()},
+        captured=captured,
+    )
+    run = DiaDSimRun(
+        id="run-generic-long",
+        account_id="acc-1",
+        status=SIM_RUN_STATUS_RUNNING,
+        payload={
+            "mode": "A",
+            "t0": requested_start.isoformat(),
+            "t1": requested_end.isoformat(),
+            "universe": ["AAA"],
+            "policy": {"enabled": True},
+            "maxTradingDays": 260,
+            "allowSectorAsOfFallback": True,
+        },
+        attempt=1,
+    )
+    pack = await worker._resolve_pack(run, session)  # type: ignore[arg-type]
+    resolution = pack["_windowResolution"]
+    assert len(pack["barsBySymbol"]["AAA"]) > 800
+    assert resolution["effectiveWindow"]["sessions"] > 800
+    assert pack["maxTradingDays"] == resolution["effectiveWindow"]["sessions"]
+    assert pack["maxTradingDays"] > 260
+    assert resolution["windowFallback"]["limited"] is False
+    assert captured["freeze"]["allow_sector_as_of_fallback"] is True
+
+
+@pytest.mark.asyncio
+async def test_backfill_instrument_bars_reports_unavailable_provider_without_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_domain.entities.market_provider import CAPABILITY_OHLCV
+
+    import bolsa_api.api.dependencies as api_dependencies
+
+    class _Resolver:
+        async def resolve_capability(self, capability: str) -> Any:
+            assert capability == CAPABILITY_OHLCV
+            return SimpleNamespace(provider=None, reason="provider_disabled")
+
+    monkeypatch.setattr(
+        api_dependencies,
+        "get_market_provider_config_resolver",
+        lambda _session: _Resolver(),
+    )
+    result = await worker._backfill_instrument_bars(
+        object(),  # type: ignore[arg-type]
+        SimpleNamespace(instrument_id="inst-1", yahoo_symbol="SAN.MC"),  # type: ignore[arg-type]
+        from_date=__import__("datetime").date(2026, 1, 1),
+        to_date=__import__("datetime").date(2026, 1, 31),
+    )
+    assert result == {
+        "attempted": True,
+        "status": "unavailable",
+        "detail": "provider_disabled",
+    }

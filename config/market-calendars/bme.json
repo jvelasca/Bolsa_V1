@@ -1,9 +1,33 @@
 {
   "coverageEnd": "2027-12-31",
-  "coverageStart": "2024-01-01",
-  "digest": "sha256:e6afc0bb9cf0cd8a7a6fad32b128a8ea9a5d53d6ec7a86df2166e4efc8e3e6d0",
+  "coverageStart": "2019-01-01",
+  "digest": "sha256:6f27b52c76b63d161cefa9a8e9b3125ca2d9c3fa151e6528a2d26bf85d4a13b3",
   "fixtureClass": null,
   "holidays": [
+    "2019-01-01",
+    "2019-04-19",
+    "2019-04-22",
+    "2019-05-01",
+    "2019-12-25",
+    "2019-12-26",
+    "2020-01-01",
+    "2020-04-10",
+    "2020-04-13",
+    "2020-05-01",
+    "2020-12-25",
+    "2021-01-01",
+    "2021-04-02",
+    "2021-04-05",
+    "2021-12-24",
+    "2021-12-31",
+    "2022-04-15",
+    "2022-04-18",
+    "2022-12-26",
+    "2023-04-07",
+    "2023-04-10",
+    "2023-05-01",
+    "2023-12-25",
+    "2023-12-26",
     "2024-01-01",
     "2024-03-29",
     "2024-04-01",
@@ -26,6 +50,34 @@
     "2027-03-29"
   ],
   "partialCloses": [
+    {
+      "closeTime": "14:00",
+      "date": "2019-12-24",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:00",
+      "date": "2019-12-31",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:00",
+      "date": "2020-12-24",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
+    {
+      "closeTime": "14:00",
+      "date": "2020-12-31",
+      "openTime": null,
+      "postCloseTime": null,
+      "reason": "exchange_calendars:special_close"
+    },
     {
       "closeTime": "14:00",
       "date": "2024-12-24",
@@ -92,7 +144,7 @@
     "partialClosesDerivedFrom": "sessions whose local open/close differ from regular hours",
     "provider": "exchange-calendars",
     "regularHoursDerivedFrom": "mode of local open/close times across coverage",
-    "scheduleSource": "exchange_calendars.get_calendar('XMAD', start='2024-01-01', end='2027-12-31')",
+    "scheduleSource": "exchange_calendars.get_calendar('XMAD', start='2019-01-01', end='2027-12-31')",
     "timezone": "Europe/Madrid"
   },
   "regularCloseTime": "17:30",
@@ -103,5 +155,5 @@
   "sourceVersion": "exchange-calendars==4.13.4 (XMAD)",
   "timezone": "Europe/Madrid",
   "venue": "BME",
-  "version": "ec-4.13.4-2024-2027"
+  "version": "ec-4.13.4-2019-2027"
 }

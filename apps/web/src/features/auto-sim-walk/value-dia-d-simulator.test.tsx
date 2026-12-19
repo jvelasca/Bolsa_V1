@@ -17,6 +17,7 @@ const apiMocks = vi.hoisted(() => ({
   getDiaDSimRun: vi.fn(),
   cancelDiaDSimRun: vi.fn(),
   listSavedPortfolioAutoPolicies: vi.fn(),
+  persistDiaDSessionEvidence: vi.fn(),
 }));
 
 const accountState = vi.hoisted(() => ({
@@ -54,6 +55,7 @@ function completedRun(overrides: Record<string, unknown> = {}) {
     },
     result: {
       honestyLabel: "walk-forward",
+      studyExperiment: "walk_forward",
       labPoolSource: "research_trials_top_k",
       labPoolMaxPerSymbol: 1,
       valueSymbol: "AAA",
@@ -214,6 +216,8 @@ function renderSim(
     symbol?: string;
     defaultDiaD?: string | null;
     onClose?: () => void;
+    instrumentId?: string | null;
+    variant?: "card" | "page";
   } = {},
 ) {
   const client = new QueryClient({
@@ -227,6 +231,8 @@ function renderSim(
           symbol={props.symbol ?? "AAA"}
           defaultDiaD={defaultDiaD}
           onClose={props.onClose}
+          instrumentId={props.instrumentId ?? null}
+          variant={props.variant}
         />
       </MemoryRouter>
     </QueryClientProvider>
@@ -238,6 +244,7 @@ function renderSim(
         symbol?: string;
         defaultDiaD?: string | null;
         onClose?: () => void;
+        instrumentId?: string | null;
       } = props,
     ) => {
       const nextDefaultDiaD =
@@ -249,6 +256,7 @@ function renderSim(
               symbol={nextProps.symbol ?? "AAA"}
               defaultDiaD={nextDefaultDiaD}
               onClose={nextProps.onClose}
+              instrumentId={nextProps.instrumentId ?? null}
             />
           </MemoryRouter>
         </QueryClientProvider>,
@@ -274,6 +282,8 @@ beforeEach(() => {
   apiMocks.cancelDiaDSimRun.mockReset();
   apiMocks.listSavedPortfolioAutoPolicies.mockReset();
   apiMocks.listSavedPortfolioAutoPolicies.mockResolvedValue([]);
+  apiMocks.persistDiaDSessionEvidence.mockReset();
+  apiMocks.persistDiaDSessionEvidence.mockResolvedValue({});
 });
 
 afterEach(() => {
@@ -297,6 +307,22 @@ describe("ValueDiaDSimulator", () => {
     expect(screen.getByTestId("value-dia-d-sim-honesty").textContent).toContain(
       "Dinero virtual",
     );
+    // Los textos técnicos quedan agrupados en "Alcance y límites" sin perder sus testids.
+    expect(screen.getByTestId("value-dia-d-sim-scope-details")).toBeTruthy();
+    expect(
+      screen.getByTestId("value-dia-d-sim-honesty-scope").closest("details"),
+    ).toBe(screen.getByTestId("value-dia-d-sim-scope-details"));
+    expect(
+      screen
+        .getByTestId("value-dia-d-sim-range-fallback-hint")
+        .closest("details"),
+    ).toBe(screen.getByTestId("value-dia-d-sim-scope-details"));
+    expect(
+      screen.getByTestId("value-dia-d-sim-sector-fallback").closest("details"),
+    ).toBeNull();
+    expect(
+      screen.getByTestId("value-dia-d-sim-sector-fallback-details").textContent,
+    ).toContain("pit_sector_missing_as_of_fallback");
 
     fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
     await waitFor(() =>
@@ -316,6 +342,129 @@ describe("ValueDiaDSimulator", () => {
     expect(body).not.toHaveProperty("executables");
     expect(body).not.toHaveProperty("barsBySymbol");
     expect(body).not.toHaveProperty("policy");
+    expect(body).not.toHaveProperty("maxTradingDays");
+  });
+
+  it("muestra aviso de rango solicitado vs disponible, usa fechas efectivas y lo exporta", async () => {
+    const limited = runForSymbol("AAA", {
+      id: "run-limited",
+      created: true,
+      payload: { t0: "2020-01-01", t1: TODAY },
+      result: {
+        requestedWindow: { t0: "2020-01-01", t1: TODAY },
+        effectiveWindow: {
+          t0: "2026-10-30",
+          t1: "2026-12-18",
+          sessions: 35,
+        },
+        windowFallback: {
+          limited: true,
+          reasons: ["strategy_pit_available_from"],
+          backfill: {
+            attempted: true,
+            status: "failed",
+            detail: "timeout",
+          },
+        },
+        declaredGaps: [
+          "requested_range_clamped_to_available",
+          "requested_range_backfill_unavailable",
+        ],
+      },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(limited);
+    apiMocks.getDiaDSimRun.mockResolvedValue(limited);
+    renderSim({ defaultDiaD: "2020-01-01" });
+
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    const warning = await screen.findByTestId(
+      "value-dia-d-sim-range-fallback-warning",
+    );
+    expect(warning.getAttribute("role")).toBe("note");
+    expect(warning.textContent).toContain("Solicitado: 2020-01-01 →");
+    expect(warning.textContent).toContain(
+      "Simulado con el máximo de datos disponible: 2026-10-30 → 2026-12-18 (35 sesiones)",
+    );
+    expect(warning.textContent).toContain("estrategia PIT");
+    expect(warning.textContent).toContain("no fue posible");
+    expect(
+      screen.getByTestId("value-dia-d-sim-sequence").textContent,
+    ).toContain("DÍA-D 2026-10-30");
+
+    const blobs: Blob[] = [];
+    const originalCreate = URL.createObjectURL;
+    const originalRevoke = URL.revokeObjectURL;
+    Object.defineProperty(URL, "createObjectURL", {
+      configurable: true,
+      writable: true,
+      value: (blob: Blob) => {
+        blobs.push(blob);
+        return "blob:test";
+      },
+    });
+    Object.defineProperty(URL, "revokeObjectURL", {
+      configurable: true,
+      writable: true,
+      value: () => undefined,
+    });
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => undefined);
+    try {
+      fireEvent.change(screen.getByTestId("value-dia-d-sim-slider"), {
+        target: { value: "2" },
+      });
+      await screen.findByTestId("value-dia-d-sim-summary");
+      fireEvent.click(screen.getByTestId("value-dia-d-sim-export"));
+      await waitFor(() => expect(blobs).toHaveLength(1));
+      const parsed = JSON.parse(await readBlobText(blobs[0] as Blob)) as Record<
+        string,
+        unknown
+      >;
+      expect(parsed.studyExperimentLabel).toContain("Walk-forward");
+      expect(parsed.activationAllowed).toBe(false);
+      expect(parsed.requestedWindow).toEqual({ t0: "2020-01-01", t1: TODAY });
+      expect(parsed.effectiveWindow).toEqual({
+        t0: "2026-10-30",
+        t1: "2026-12-18",
+        sessions: 35,
+      });
+      expect(parsed.windowFallback).toMatchObject({ limited: true });
+      const run = parsed.run as { warnings?: string[] };
+      expect(run.warnings?.join(" ")).toContain("2020-01-01");
+    } finally {
+      clickSpy.mockRestore();
+      Object.defineProperty(URL, "createObjectURL", {
+        configurable: true,
+        writable: true,
+        value: originalCreate,
+      });
+      Object.defineProperty(URL, "revokeObjectURL", {
+        configurable: true,
+        writable: true,
+        value: originalRevoke,
+      });
+    }
+  });
+
+  it("muestra aviso si el resultado se truncó por maxTradingDays", async () => {
+    const truncated = runForSymbol("AAA", {
+      id: "run-truncated",
+      created: true,
+      result: { truncated: true },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(truncated);
+    apiMocks.getDiaDSimRun.mockResolvedValue(truncated);
+    renderSim();
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    const warning = await screen.findByTestId(
+      "value-dia-d-sim-truncated-warning",
+    );
+    expect(warning.getAttribute("role")).toBe("note");
+    expect(warning.textContent).toContain("tope de días de trading");
+    expect(
+      screen.queryByTestId("value-dia-d-sim-range-fallback-warning"),
+    ).toBeNull();
   });
 
   it("Play modifica la fecha y los datos por día; Pausa, Anterior y Siguiente", async () => {
@@ -328,7 +477,12 @@ describe("ValueDiaDSimulator", () => {
     expect(screen.getByTestId("value-dia-d-sim-day-counter").textContent).toBe(
       "día 1/3",
     );
-    expect(screen.queryByTestId("value-dia-d-sim-summary")).toBeNull();
+    // En tarjeta (ESTUDIO) el resumen completo está visible desde que el run completa,
+    // sin esperar a que la película llegue al último día.
+    const cardSummary = screen.getByTestId("value-dia-d-sim-summary");
+    expect(cardSummary.textContent).toContain("Resumen final");
+    expect(cardSummary.textContent).toContain("Retorno neto");
+    expect(screen.getByTestId("value-dia-d-sim-card-verdict")).toBeTruthy();
 
     fireEvent.click(screen.getByTestId("value-dia-d-sim-next"));
     expect(
@@ -420,6 +574,9 @@ describe("ValueDiaDSimulator", () => {
       screen.getByTestId("value-dia-d-sim-summary-honesty").textContent,
     ).toBe("walk-forward");
     expect(
+      screen.getByTestId("value-dia-d-sim-summary-experiment").textContent,
+    ).toContain("Walk-forward");
+    expect(
       screen.getByTestId("value-dia-d-sim-strategy-identity").textContent,
     ).toContain("research_trials_top_k");
     expect(
@@ -429,6 +586,94 @@ describe("ValueDiaDSimulator", () => {
       screen.getByTestId("value-dia-d-sim-declared-gaps").textContent,
     ).toContain("lab_pool_singleton_no_competition");
     expect(screen.getByTestId("value-dia-d-sim-export")).toBeTruthy();
+  });
+
+  it("running con avance real pinta reloj, tiempo transcurrido y barra determinada", async () => {
+    const running = {
+      ...completedRun(),
+      status: "running",
+      result: {},
+      progress: {
+        usedTradingDays: 2,
+        requestedTradingDays: 10,
+        day: "2024-01-03",
+      },
+      createdAt: new Date(Date.now() - 120_000).toISOString(),
+      startedAt: new Date(Date.now() - 61_000).toISOString(),
+    };
+    await launchWith(running);
+
+    const card = await screen.findByTestId("value-dia-d-sim-progress-bar");
+    expect(card.getAttribute("role")).toBe("status");
+    expect(card.getAttribute("aria-busy")).toBe("true");
+    expect(card.getAttribute("data-status")).toBe("running");
+    expect(card.getAttribute("data-indeterminate")).toBeNull();
+    const bar = screen.getByRole("progressbar", {
+      name: "Progreso de la simulación",
+    });
+    expect(bar).toHaveAttribute("aria-valuenow", "20");
+    expect(bar).not.toHaveAttribute("aria-valuetext");
+    const elapsed = screen.getByTestId("value-dia-d-sim-elapsed");
+    expect(elapsed.textContent).toMatch(/^En curso · \d{2}:\d{2}$/);
+    expect(screen.getByTestId("value-dia-d-sim-status").textContent).toContain(
+      "En curso",
+    );
+    expect(
+      screen.getByTestId("value-dia-d-sim-progress").textContent,
+    ).toContain("2 / 10 días");
+    expect(screen.getByTestId("value-dia-d-sim-cancel")).toBeTruthy();
+    // La configuración queda plegada mientras hay un run activo.
+    expect(screen.queryByTestId("value-dia-d-sim-form")).toBeNull();
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-toggle-config"));
+    expect(screen.getByTestId("value-dia-d-sim-form")).toBeTruthy();
+  });
+
+  it("running sin avance declarado pinta barra indeterminada sin porcentaje inventado", async () => {
+    const running = {
+      ...completedRun(),
+      status: "running",
+      result: {},
+      progress: {},
+    };
+    await launchWith(running);
+
+    const card = await screen.findByTestId("value-dia-d-sim-progress-bar");
+    expect(card.getAttribute("data-indeterminate")).toBe("true");
+    expect(card.textContent).toContain("sin avance declarado");
+    const bar = screen.getByRole("progressbar", {
+      name: "Progreso de la simulación",
+    });
+    expect(bar).toHaveAttribute("aria-valuetext", "Sin dato de avance todavía");
+    expect(bar).not.toHaveAttribute("aria-valuenow");
+    expect(screen.queryByTestId("value-dia-d-sim-elapsed")).toBeNull();
+    expect(card.textContent).not.toContain("%");
+  });
+
+  it("queued espera con reloj, sin animación de avance ni porcentaje inventado", async () => {
+    const queued = {
+      ...completedRun(),
+      status: "queued",
+      result: {},
+      progress: {},
+      createdAt: new Date(Date.now() - 61_000).toISOString(),
+    };
+    await launchWith(queued);
+
+    const card = await screen.findByTestId("value-dia-d-sim-progress-bar");
+    expect(card.getAttribute("data-status")).toBe("queued");
+    expect(card.getAttribute("data-indeterminate")).toBeNull();
+    expect(card.textContent).toContain("En cola: esperando turno");
+    expect(screen.getByTestId("value-dia-d-sim-elapsed").textContent).toMatch(
+      /^En cola · \d{2}:\d{2}$/,
+    );
+    const bar = screen.getByRole("progressbar", {
+      name: "Progreso de la simulación",
+    });
+    expect(bar).not.toHaveAttribute("aria-valuetext");
+    expect(bar).toHaveAttribute("aria-valuenow", "0");
+    expect(card.textContent).not.toContain("%");
+    expect(screen.getByTestId("value-dia-d-sim-worker-off")).toBeTruthy();
+    expect(screen.getByTestId("value-dia-d-sim-cancel")).toBeTruthy();
   });
 
   it("queued declara worker apagado y permite cancelar", async () => {
@@ -486,7 +731,7 @@ describe("ValueDiaDSimulator", () => {
     expect(screen.queryByTestId("value-dia-d-sim-summary")).toBeNull();
   });
 
-  it("Modo A se ofrece etiquetado como hindsight y no envía labPoolTopK", async () => {
+  it("el contrafactual se ofrece etiquetado y no envía labPoolTopK", async () => {
     apiMocks.createDiaDSimRun.mockResolvedValueOnce({
       ...completedRun(),
       status: "queued",
@@ -500,7 +745,7 @@ describe("ValueDiaDSimulator", () => {
     renderSim();
     fireEvent.click(screen.getByTestId("value-dia-d-sim-mode-a"));
     expect(screen.getByTestId("value-dia-d-sim-honesty").textContent).toContain(
-      "Modo A",
+      "Contrafactual",
     );
     fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
     await waitFor(() =>
@@ -770,7 +1015,7 @@ describe("ValueDiaDSimulator", () => {
     renderSim({ defaultDiaD: null });
 
     const note = screen.getByTestId("value-dia-d-sim-default-date-note");
-    expect(note.textContent).toContain("30 días");
+    expect(note.textContent).toContain("5 años");
     const dateInput = screen.getByTestId(
       "value-dia-d-sim-date",
     ) as HTMLInputElement;
@@ -784,6 +1029,123 @@ describe("ValueDiaDSimulator", () => {
     const error = await screen.findByTestId("value-dia-d-sim-error");
     expect(error.textContent).toContain("anterior a hoy");
     expect(apiMocks.createDiaDSimRun).not.toHaveBeenCalled();
+  });
+
+  it("una fecha por defecto igual a HOY cae a la fecha de respaldo pasada (no se envía hoy)", () => {
+    renderSim({ defaultDiaD: TODAY });
+    const note = screen.getByTestId("value-dia-d-sim-default-date-note");
+    expect(note.textContent).toContain("5 años");
+    const dateInput = screen.getByTestId(
+      "value-dia-d-sim-date",
+    ) as HTMLInputElement;
+    const expected = new Date(`${TODAY}T00:00:00Z`);
+    expected.setUTCFullYear(expected.getUTCFullYear() - 5);
+    const fallback = expected.toISOString().slice(0, 10);
+    expect(dateInput.value).toBe(fallback);
+    expect(dateInput.value < TODAY).toBe(true);
+    expect(screen.queryByTestId("value-dia-d-sim-dia-d-origin")).toBeNull();
+  });
+
+  it("envía valueInstrumentId y el fallback sectorial que arranca marcado por defecto", async () => {
+    const run = runForSymbol("AAA", {
+      id: "run-inst",
+      created: true,
+      payload: { valueInstrumentId: "inst-aaa" },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim({ symbol: "AAA", instrumentId: "inst-aaa" });
+
+    const fallback = screen.getByTestId(
+      "value-dia-d-sim-sector-fallback",
+    ) as HTMLInputElement;
+    expect(fallback.checked).toBe(true);
+
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await waitFor(() =>
+      expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
+    );
+    const body = apiMocks.createDiaDSimRun.mock.calls[0]?.[0];
+    expect(body).toMatchObject({
+      valueSymbol: "AAA",
+      valueInstrumentId: "inst-aaa",
+      allowSectorAsOfFallback: true,
+    });
+  });
+
+  it("no envía valueInstrumentId ni fallback si no constan o se desmarca", async () => {
+    const run = runForSymbol("AAA", { id: "run-plain", created: true });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim({ symbol: "AAA", instrumentId: null });
+
+    const fallback = screen.getByTestId(
+      "value-dia-d-sim-sector-fallback",
+    ) as HTMLInputElement;
+    expect(fallback.checked).toBe(true);
+    fireEvent.click(fallback);
+    expect(fallback.checked).toBe(false);
+
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await waitFor(() =>
+      expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
+    );
+    const body = apiMocks.createDiaDSimRun.mock.calls[0]?.[0];
+    expect(body).not.toHaveProperty("valueInstrumentId");
+    expect(body).not.toHaveProperty("allowSectorAsOfFallback");
+  });
+
+  it("muestra aviso ámbar del hueco sectorial declarado y la fecha real usada", async () => {
+    const run = runForSymbol("AAA", {
+      id: "run-fallback-gap",
+      created: true,
+      payload: { valueInstrumentId: "inst-aaa" },
+      result: {
+        declaredGaps: ["pit_sector_missing_as_of_fallback"],
+        bindingContext: {
+          AAA: { sector: "financial services", sectorAsOf: "2026-12-18" },
+        },
+      },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim({ symbol: "AAA", instrumentId: "inst-aaa" });
+
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    const warning = await screen.findByTestId(
+      "value-dia-d-sim-sector-fallback-warning",
+    );
+    expect(warning.getAttribute("role")).toBe("note");
+    expect(warning.textContent).toContain("Hueco PIT declarado");
+    expect(warning.textContent).toContain("2026-12-18");
+    expect(warning.textContent).toContain("liquidez");
+    expect(warning.textContent).toContain("DÍA-D");
+  });
+
+  it("acepta el símbolo canónico del run si valueInstrumentId coincide y avisa del mismatch", async () => {
+    const stale = runForSymbol("SAN.PA", {
+      id: "run-stale",
+      created: true,
+      payload: {
+        valueSymbol: "SAN",
+        valueInstrumentId: "inst-sanofi",
+      },
+      result: {
+        declaredGaps: ["pit_instrument_symbol_mismatch"],
+        valueSymbol: "SAN.PA",
+      },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(stale);
+    apiMocks.getDiaDSimRun.mockResolvedValue(stale);
+    renderSim({ symbol: "SAN", instrumentId: "inst-sanofi" });
+
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    const warning = await screen.findByTestId(
+      "value-dia-d-sim-symbol-mismatch-warning",
+    );
+    expect(warning.textContent).toContain("pit_instrument_symbol_mismatch");
+    expect(screen.queryByTestId("value-dia-d-sim-symbol-conflict")).toBeNull();
+    expect(screen.getByTestId("value-dia-d-sim-player")).toBeTruthy();
   });
 
   it("el resumen separa fills de operaciones cerradas y declara el hueco si no constan", async () => {
@@ -814,5 +1176,141 @@ describe("ValueDiaDSimulator", () => {
     expect(
       screen.getByTestId("value-dia-d-sim-summary-closed-trips").textContent,
     ).toBe("Sin dato todavía");
+  });
+
+  it("los botones de horizonte cambian el DÍA-D a 1 año, 5 años o máximo certificado", () => {
+    renderSim({ defaultDiaD: null });
+    const dateInput = screen.getByTestId(
+      "value-dia-d-sim-date",
+    ) as HTMLInputElement;
+    const five = new Date(`${TODAY}T00:00:00Z`);
+    five.setUTCFullYear(five.getUTCFullYear() - 5);
+    expect(dateInput.value).toBe(five.toISOString().slice(0, 10));
+
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-horizon-1y"));
+    const one = new Date(`${TODAY}T00:00:00Z`);
+    one.setUTCDate(one.getUTCDate() - 365);
+    expect(dateInput.value).toBe(one.toISOString().slice(0, 10));
+
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-horizon-5y"));
+    expect(dateInput.value).toBe(five.toISOString().slice(0, 10));
+
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-horizon-max"));
+    expect(dateInput.value).toBe("2019-01-01");
+  });
+
+  it("sin studyExperiment declara hueco aunque haya honestyLabel o modo A", async () => {
+    const run = runForSymbol("AAA", {
+      id: "run-sin-exp",
+      created: true,
+      payload: { mode: "A" },
+      result: {
+        honestyLabel: "hindsight",
+        studyExperiment: null,
+        valueSymbol: "AAA",
+      },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim();
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-mode-a"));
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await screen.findByTestId("value-dia-d-sim-player");
+    fireEvent.change(screen.getByTestId("value-dia-d-sim-slider"), {
+      target: { value: "2" },
+    });
+    await screen.findByTestId("value-dia-d-sim-summary");
+    expect(
+      screen.getByTestId("value-dia-d-sim-summary-experiment").textContent,
+    ).toBe("Sin dato todavía");
+    expect(
+      screen.getByTestId("value-dia-d-sim-honesty-title").textContent,
+    ).toBe("Experimento sin dato declarado");
+    expect(
+      screen.getByTestId("value-dia-d-sim-study-experiment").textContent,
+    ).not.toContain("counterfactual");
+  });
+
+  it("el contrafactual etiqueta métricas y no se presenta como walk-forward", async () => {
+    const run = runForSymbol("AAA", {
+      id: "run-cf",
+      created: true,
+      payload: { mode: "A" },
+      result: {
+        honestyLabel: "hindsight",
+        studyExperiment: "counterfactual",
+      },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim();
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-mode-a"));
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await screen.findByTestId("value-dia-d-sim-player");
+    fireEvent.change(screen.getByTestId("value-dia-d-sim-slider"), {
+      target: { value: "2" },
+    });
+    await screen.findByTestId("value-dia-d-sim-summary");
+    expect(
+      screen.getByTestId("value-dia-d-sim-summary-experiment").textContent,
+    ).toContain("Contrafactual");
+    expect(
+      screen.getByTestId("value-dia-d-sim-summary-experiment").textContent,
+    ).not.toContain("Walk-forward");
+    expect(
+      screen.getByTestId("value-dia-d-sim-study-experiment").textContent,
+    ).toContain("counterfactual");
+  });
+
+  it("guardar evidencia conserva studyExperiment en modo y métricas", async () => {
+    const run = runForSymbol("AAA", {
+      id: "run-ev",
+      created: true,
+      payload: { mode: "A", valueInstrumentId: "inst-aaa" },
+      result: {
+        honestyLabel: "hindsight",
+        studyExperiment: "counterfactual",
+      },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim({ variant: "page", instrumentId: "inst-aaa" });
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-mode-a"));
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await screen.findByTestId("value-dia-d-sim-player");
+    fireEvent.change(screen.getByTestId("value-dia-d-sim-slider"), {
+      target: { value: "2" },
+    });
+    await screen.findByTestId("value-dia-d-feedback-save-evidence");
+    fireEvent.click(screen.getByTestId("value-dia-d-feedback-save-evidence"));
+    await waitFor(() =>
+      expect(apiMocks.persistDiaDSessionEvidence).toHaveBeenCalledTimes(1),
+    );
+    const body = apiMocks.persistDiaDSessionEvidence.mock.calls[0]?.[0];
+    expect(body?.mode).toBe("auto-sim-walk-A");
+    expect(body?.evidence?.studyExperiment).toBe("counterfactual");
+    expect(body?.evidence?.metrics?.mode).toBe("auto-sim-walk-A");
+    expect(body?.evidence?.metrics?.studyExperiment).toBe("counterfactual");
+  });
+
+  it("un run parcial declara que no se escribió operativa", async () => {
+    const run = runForSymbol("AAA", {
+      id: "run-partial",
+      created: true,
+      result: {
+        declaredGaps: ["fa_pit_missing"],
+        feedbackApplied: false,
+        feedbackJournal: [],
+        studyExperiment: "walk_forward",
+      },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim({ variant: "page", instrumentId: "inst-aaa" });
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    const empty = await screen.findByTestId(
+      "value-dia-d-feedback-journal-empty",
+    );
+    expect(empty.textContent).toContain("No se escribió operativa");
   });
 });

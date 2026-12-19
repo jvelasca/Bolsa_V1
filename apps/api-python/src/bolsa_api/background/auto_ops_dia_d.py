@@ -202,6 +202,30 @@ def _read_tail(handle: Any) -> str:
     return data.decode("utf-8", errors="replace")
 
 
+def _compact_error_tail(text: str) -> str:
+    """Reduce el stderr del CLI a la CAUSA legible del fallo, sin ruido de warnings.
+
+    El CLI puede emitir ``DeprecationWarning`` de Python en stderr antes de la línea
+    ``# BLOQUEADO: ...``. Presentar el warning como si fuera el error oculta la causa real
+    (p. ej. un día resuelto). Se prioriza la última línea ``# BLOQUEADO`` y, si no hay, la
+    última línea útil tras descartar warnings y trazas de ``asyncio.set_event_loop_policy``.
+    """
+    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
+    if not lines:
+        return ""
+    blocked = [line for line in lines if line.startswith("# BLOQUEADO")]
+    if blocked:
+        return blocked[-1][-_STDERR_TAIL_CHARS:]
+    noise = (
+        "DeprecationWarning",
+        "asyncio.set_event_loop_policy(",
+        "asyncio.WindowsSelectorEventLoopPolicy",
+    )
+    useful = [line for line in lines if not any(token in line for token in noise)]
+    selected = useful[-1] if useful else lines[-1]
+    return selected[-_STDERR_TAIL_CHARS:]
+
+
 async def _wait_process(
     process: Any,
     *,
@@ -350,7 +374,7 @@ async def run_dia_d_replay_job(
         stdout_file.close()
         stderr_file.close()
 
-    tail = (stderr_tail or stdout_tail).strip()[-_STDERR_TAIL_CHARS:]
+    tail = _compact_error_tail(stderr_tail or stdout_tail)
     elapsed = round((datetime.now(UTC) - started).total_seconds(), 1)
     base_result = {
         "day": day,

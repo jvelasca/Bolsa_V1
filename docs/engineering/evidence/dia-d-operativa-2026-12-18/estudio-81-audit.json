@@ -1,0 +1,4862 @@
+{
+  "generatedAt": "2026-12-18",
+  "asOf": "2026-12-18",
+  "accountId": "default-account-seed",
+  "requestedDiaDDay": "2025-01-01",
+  "fallbackSimWalkT0": "2026-11-18",
+  "estudioItems": 81,
+  "uniqueInstruments": 81,
+  "uniqueSymbols": 79,
+  "duplicateSymbols": [
+    "BBVA",
+    "SAN"
+  ],
+  "barsCoverage": {
+    "allHave1d": true,
+    "withBarOn20241231": 58,
+    "allLastBar": [
+      "2026-12-17",
+      "2026-12-18"
+    ],
+    "minBars1d": 156,
+    "maxBars1d": 1317
+  },
+  "diaDSession20250101": {
+    "sessionDayDistribution": {
+      "2024-12-31": 58,
+      "None": 1,
+      "2024-12-30": 22
+    },
+    "allResolved": false,
+    "adjustedCount": 80,
+    "reasons": [
+      "before_range",
+      "prior_session"
+    ],
+    "unresolved": [
+      {
+        "symbol": "ACS",
+        "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+        "reason": "before_range",
+        "firstBarDay": "2026-07-02",
+        "lastBarDay": "2026-12-18"
+      }
+    ]
+  },
+  "dailyReportCounts": {
+    "ok": 0,
+    "error": 0,
+    "no_plan": 0,
+    "no_signal": 81
+  },
+  "dailyStatuses": {
+    "no_signal": 81
+  },
+  "chain": {
+    "valuesWithCycles": 0,
+    "totalCycles": 0,
+    "measuredValues": 0
+  },
+  "strategyTopsCoverage": 80,
+  "ambiguousSymbolItems": 4,
+  "trialsAsOfFallbackCoverage": 80,
+  "sectorPitAsOfFallbackCoverage": 0,
+  "gapCounts": {
+    "pit_sector_missing_as_of_fallback": 81,
+    "no_durable_cycle": 81,
+    "no_daily_plan": 81,
+    "no_daily_strategy_link": 81,
+    "dia_d_session_unresolved:before_range": 1,
+    "pit_instrument_ambiguous": 4,
+    "no_strategy_top": 1,
+    "strategy_not_resolved_as_of_fallback": 1
+  },
+  "values": [
+    {
+      "symbol": "ABI",
+      "instrumentId": "a730ceae1aaf40b8ad09a6148",
+      "bars1d": 1317,
+      "firstBar": "2021-10-29",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "price_above_sma200",
+      "trialsTotal": 539,
+      "trialsAsOfFallback": 408,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-29",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ACS",
+      "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+      "bars1d": 156,
+      "firstBar": "2026-07-02",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 2356,
+      "trialsAsOfFallback": 2110,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": null,
+        "adjusted": false,
+        "reason": "before_range",
+        "firstBarDay": "2026-07-02",
+        "lastBarDay": "2026-12-18",
+        "barDays": 156
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "dia_d_session_unresolved:before_range",
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ACX",
+      "instrumentId": "cmvqgdwdy000mxn4gmmkmi60x",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "price_above_sma200",
+      "trialsTotal": 569,
+      "trialsAsOfFallback": 472,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "AD",
+      "instrumentId": "63645e36cd91479fb4dce859d",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 575,
+      "trialsAsOfFallback": 460,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ADS",
+      "instrumentId": "9b44a1207f244dc9805d7533e",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_oversold_bounce",
+      "trialsTotal": 1782,
+      "trialsAsOfFallback": 1290,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ADYEN",
+      "instrumentId": "c676c3b46364463681a011453",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 1255,
+      "trialsAsOfFallback": 868,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "AENA",
+      "instrumentId": "cmvqgdwde000axn4gsbk4g2uu",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 816,
+      "trialsAsOfFallback": 669,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "AI",
+      "instrumentId": "0ade61bff8ea4005b1dcbbaef",
+      "bars1d": 1317,
+      "firstBar": "2021-10-29",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 1018,
+      "trialsAsOfFallback": 717,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-29",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "AIR",
+      "instrumentId": "7aacbcc4942049768596bc7a8",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 695,
+      "trialsAsOfFallback": 573,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ALM",
+      "instrumentId": "cmvqgdwe7000rxn4go6bvhv1i",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "bollinger_lower_bounce",
+      "trialsTotal": 784,
+      "trialsAsOfFallback": 644,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ALV",
+      "instrumentId": "5934446a162142c0bc6c0a7a0",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 1076,
+      "trialsAsOfFallback": 762,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "AMS",
+      "instrumentId": "cmvqgdwdn000gxn4g19v9r53d",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 1610,
+      "trialsAsOfFallback": 1386,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ANA",
+      "instrumentId": "cmvqgdwej000yxn4gga2ifz4s",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "price_above_sma200",
+      "trialsTotal": 523,
+      "trialsAsOfFallback": 423,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ARGX",
+      "instrumentId": "88bfa9289a9d4301a868ce924",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "ema_crossover",
+      "trialsTotal": 511,
+      "trialsAsOfFallback": 377,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ASML",
+      "instrumentId": "f5e77c0bc6564fc48e25a7504",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "price_above_sma200",
+      "trialsTotal": 474,
+      "trialsAsOfFallback": 365,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "BAS",
+      "instrumentId": "1343457a3c0c4b398f6c5b182",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "bollinger_lower_bounce",
+      "trialsTotal": 1635,
+      "trialsAsOfFallback": 1098,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "BAYN",
+      "instrumentId": "34673ecf981044e986cf670e7",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_momentum",
+      "trialsTotal": 1799,
+      "trialsAsOfFallback": 1249,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "BBVA",
+      "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "ema_crossover",
+      "trialsTotal": 1066,
+      "trialsAsOfFallback": 948,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": true,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_instrument_ambiguous",
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "BBVA",
+      "instrumentId": "fe401049c989432dbae2ec3bd",
+      "bars1d": 1287,
+      "firstBar": "2021-11-02",
+      "lastBar": "2026-12-17",
+      "barOnSession20241231": true,
+      "strategyTops": 0,
+      "topStrategyType": null,
+      "trialsTotal": 208,
+      "trialsAsOfFallback": 0,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 0,
+      "sectorAsOf": null,
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": true,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-02",
+        "lastBarDay": "2026-12-17",
+        "barDays": 1287
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "no_strategy_top",
+        "pit_instrument_ambiguous",
+        "pit_sector_missing_as_of_fallback",
+        "strategy_not_resolved_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "BKT",
+      "instrumentId": "cmvqgdweb000txn4gp068nlbm",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "vwap_reclaim",
+      "trialsTotal": 642,
+      "trialsAsOfFallback": 507,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "BMW",
+      "instrumentId": "5fe7f9ad1a284e3eb91d2432e",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 993,
+      "trialsAsOfFallback": 585,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "BN",
+      "instrumentId": "53746238a6d549f68b8f36e9f",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 707,
+      "trialsAsOfFallback": 464,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "BNP",
+      "instrumentId": "fa25897fc15f49dc8a359fce9",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 436,
+      "trialsAsOfFallback": 338,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "CABK",
+      "instrumentId": "cmvqgdwdp000hxn4g3kggzp6o",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "price_above_sma200",
+      "trialsTotal": 625,
+      "trialsAsOfFallback": 500,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "CAF",
+      "instrumentId": "cmvqgdweg000wxn4gjpju8kmw",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 664,
+      "trialsAsOfFallback": 529,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "CLNX",
+      "instrumentId": "cmvqgdwdm000fxn4gl7ewxazu",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "cci_oversold",
+      "trialsTotal": 740,
+      "trialsAsOfFallback": 592,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "COL",
+      "instrumentId": "cmvqgdwdu000kxn4gck9sv2qw",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 1825,
+      "trialsAsOfFallback": 1444,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "CS",
+      "instrumentId": "73e6a5057eb349dface1bb04a",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 851,
+      "trialsAsOfFallback": 664,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "DB1",
+      "instrumentId": "670319b2ecc6489a9f4f72a7c",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 552,
+      "trialsAsOfFallback": 429,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "DBK",
+      "instrumentId": "528c84f3ca15445faa3346be4",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 828,
+      "trialsAsOfFallback": 600,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "DG",
+      "instrumentId": "df560c9ab7e84718bc779a588",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 555,
+      "trialsAsOfFallback": 351,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "DHL",
+      "instrumentId": "c441570f9b4d4d6caa3e9b968",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "price_above_sma200",
+      "trialsTotal": 516,
+      "trialsAsOfFallback": 361,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "DTE",
+      "instrumentId": "f1f5627bb982414f980f0c1f6",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 453,
+      "trialsAsOfFallback": 316,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "EL",
+      "instrumentId": "103c29b5256749c0a93550397",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 1133,
+      "trialsAsOfFallback": 732,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ELE",
+      "instrumentId": "cmvqgdweh000xxn4geeko4p02",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 555,
+      "trialsAsOfFallback": 451,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ENEL",
+      "instrumentId": "ae5b9d42042c4fec809a3b2e1",
+      "bars1d": 1306,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 521,
+      "trialsAsOfFallback": 366,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1306
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ENG",
+      "instrumentId": "cmvqgdwda0008xn4grf3xev4q",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 1732,
+      "trialsAsOfFallback": 1342,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ENGI",
+      "instrumentId": "2323f09f3b7f42399e69735a6",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 770,
+      "trialsAsOfFallback": 550,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ENI",
+      "instrumentId": "fb552ad9aa7e4e33bebedf026",
+      "bars1d": 1306,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "price_above_sma200",
+      "trialsTotal": 353,
+      "trialsAsOfFallback": 250,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1306
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ENR",
+      "instrumentId": "602d82519c0a4e9995a866eb9",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "price_above_sma200",
+      "trialsTotal": 521,
+      "trialsAsOfFallback": 396,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "FDR",
+      "instrumentId": "cmvqgdwe0000nxn4gd6p8kufx",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "cci_oversold",
+      "trialsTotal": 1623,
+      "trialsAsOfFallback": 1458,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "FER",
+      "instrumentId": "cmvqgdwd60006xn4g3meov0cl",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 901,
+      "trialsAsOfFallback": 759,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "GRF",
+      "instrumentId": "cmvqgdwdc0009xn4gvd84sf7d",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 1683,
+      "trialsAsOfFallback": 1496,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "IAG",
+      "instrumentId": "cmvqgdwdf000bxn4gb11xa5l7",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 824,
+      "trialsAsOfFallback": 674,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "IBE",
+      "instrumentId": "cmvqgdwcy0002xn4g3vl2x0zy",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "vwap_reclaim",
+      "trialsTotal": 1124,
+      "trialsAsOfFallback": 999,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "IDR",
+      "instrumentId": "cmvqgdwee000vxn4gy74van54",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "ema_crossover",
+      "trialsTotal": 508,
+      "trialsAsOfFallback": 381,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "IFX",
+      "instrumentId": "3c82105756c44f5782a3a3bd6",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 947,
+      "trialsAsOfFallback": 520,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "INGA",
+      "instrumentId": "3d38e195625144b8bce91ac4f",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 855,
+      "trialsAsOfFallback": 599,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ISP",
+      "instrumentId": "2f5a877fc8da4e359ec794e16",
+      "bars1d": 1306,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 1008,
+      "trialsAsOfFallback": 687,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1306
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ITX",
+      "instrumentId": "cmvqgdwd00003xn4gkb75hwsa",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 1928,
+      "trialsAsOfFallback": 1773,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "LOG",
+      "instrumentId": "cmvqgdwds000jxn4gvaszwk73",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 780,
+      "trialsAsOfFallback": 653,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "MAP",
+      "instrumentId": "cmvqgdwdh000cxn4gk9agkrlo",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 786,
+      "trialsAsOfFallback": 628,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "MBG",
+      "instrumentId": "1c55566d5eac48ffa9566ea48",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 1491,
+      "trialsAsOfFallback": 867,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "MC",
+      "instrumentId": "850c48e116ea42c1b934262e0",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 593,
+      "trialsAsOfFallback": 417,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "MEL",
+      "instrumentId": "cmvqgdwdj000dxn4g6rv8e5xh",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 642,
+      "trialsAsOfFallback": 528,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "MUV2",
+      "instrumentId": "6779fba8eef3498abe87f4bdd",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 780,
+      "trialsAsOfFallback": 555,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "NOKIA",
+      "instrumentId": "0fc9b8cad8474e0f811568bb9",
+      "bars1d": 1293,
+      "firstBar": "2021-10-29",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "supertrend_follow",
+      "trialsTotal": 728,
+      "trialsAsOfFallback": 516,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-29",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1293
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "NTGY",
+      "instrumentId": "cmvqgdwdw000lxn4gm3lbgu8f",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 1115,
+      "trialsAsOfFallback": 892,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "OR",
+      "instrumentId": "02f4563312794f9a813d60f1a",
+      "bars1d": 1317,
+      "firstBar": "2021-10-29",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 2212,
+      "trialsAsOfFallback": 1676,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-29",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "PHM",
+      "instrumentId": "cmvqgdwe5000qxn4g0c92inh0",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "stoch_oversold",
+      "trialsTotal": 1670,
+      "trialsAsOfFallback": 1499,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "PRX",
+      "instrumentId": "9045f56d71eb4b209f931b4ae",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 1465,
+      "trialsAsOfFallback": 1042,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "RACE",
+      "instrumentId": "5d2a2a1edce74b7da8832c4a6",
+      "bars1d": 1306,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "macd_signal_cross",
+      "trialsTotal": 943,
+      "trialsAsOfFallback": 624,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1306
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "RED",
+      "instrumentId": "cmvqgdwdk000exn4goe2qseo6",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 1611,
+      "trialsAsOfFallback": 1185,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "REP",
+      "instrumentId": "cmvqgdwd40005xn4ge72n69ad",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 972,
+      "trialsAsOfFallback": 827,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "RHM",
+      "instrumentId": "527525a71b5d4991874f791ec",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 700,
+      "trialsAsOfFallback": 477,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "RMS",
+      "instrumentId": "b3a46b686b444af9a21117269",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 1572,
+      "trialsAsOfFallback": 1144,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "ROVI",
+      "instrumentId": "cmvqgdwe3000pxn4gxb44sxyz",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "macd_zero_line",
+      "trialsTotal": 1042,
+      "trialsAsOfFallback": 945,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "SAB",
+      "instrumentId": "cmvqgdwdr000ixn4gs7mv8e9h",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 949,
+      "trialsAsOfFallback": 763,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "SAF",
+      "instrumentId": "f690b36d793d4982843af9816",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 444,
+      "trialsAsOfFallback": 277,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "SAN",
+      "instrumentId": "a602b52b7b3a4c2486b0e6c60",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 1315,
+      "trialsAsOfFallback": 1162,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": true,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_instrument_ambiguous",
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "SAN",
+      "instrumentId": "cmvqgdwcp0000xn4gvuf7pqvl",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "price_above_sma200",
+      "trialsTotal": 1226,
+      "trialsAsOfFallback": 998,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": true,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": true,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_instrument_ambiguous",
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "SAP",
+      "instrumentId": "ad533b4799844514b0c74de4c",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 574,
+      "trialsAsOfFallback": 386,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "SCYR",
+      "instrumentId": "cmvqgdwec000uxn4gqevyz27i",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 649,
+      "trialsAsOfFallback": 513,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "SGO",
+      "instrumentId": "3cef9fa60efa48c183e89e535",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 1448,
+      "trialsAsOfFallback": 1052,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "SIE",
+      "instrumentId": "320b1fcc2a4d453da942684c5",
+      "bars1d": 1310,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 1218,
+      "trialsAsOfFallback": 869,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1310
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "SU",
+      "instrumentId": "df414790b6a34089871b29110",
+      "bars1d": 1315,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 551,
+      "trialsAsOfFallback": 349,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 0,
+      "sectorAsOf": null,
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1315
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "TEF",
+      "instrumentId": "cmvqgdwd20004xn4gfbf2ulo8",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 1300,
+      "trialsAsOfFallback": 1143,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "TTE",
+      "instrumentId": "c3f6fdc5666a4f0abd43109b3",
+      "bars1d": 1316,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 493,
+      "trialsAsOfFallback": 336,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1316
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "UCG",
+      "instrumentId": "47f373b05a0e4b26b9434b241",
+      "bars1d": 1306,
+      "firstBar": "2021-11-01",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": false,
+      "strategyTops": 1,
+      "topStrategyType": "sma_crossover",
+      "trialsTotal": 944,
+      "trialsAsOfFallback": 684,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1306
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "UNI",
+      "instrumentId": "cmvqgdwe8000sxn4ggjl8fgul",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "price_above_sma200",
+      "trialsTotal": 521,
+      "trialsAsOfFallback": 417,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    },
+    {
+      "symbol": "VIS",
+      "instrumentId": "cmvqgdwe1000oxn4gb9jej1m4",
+      "bars1d": 1317,
+      "firstBar": "2021-10-27",
+      "lastBar": "2026-12-18",
+      "barOnSession20241231": true,
+      "strategyTops": 1,
+      "topStrategyType": "rsi_mean_reversion",
+      "trialsTotal": 1406,
+      "trialsAsOfFallback": 1240,
+      "trialsAsOf20250101": 0,
+      "sectorObs": 1,
+      "sectorAsOf": "2026-12-18",
+      "durableProposals": 0,
+      "diaDVerifications": 0,
+      "ambiguousSymbol": false,
+      "diaDSession20250101": {
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31",
+        "adjusted": true,
+        "reason": "prior_session",
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "barDays": 1317
+      },
+      "daily": {
+        "status": "no_signal",
+        "reason": "stance:review_strategy",
+        "asOfBarDate": "2026-12-18",
+        "planPresent": false,
+        "strategyPresent": false,
+        "positionOpen": false,
+        "selectorReason": "no_snapshot_for_day"
+      },
+      "chain": {
+        "cyclesCount": 0,
+        "measured": false,
+        "complete": false,
+        "unmeasured": [
+          "no_cycles_for_value"
+        ],
+        "strategy": {
+          "cycles": [],
+          "unlinkedCycles": 0,
+          "duplicateCycles": 0,
+          "presetKey": null,
+          "version": null,
+          "presetKeyAmbiguous": false,
+          "versionAmbiguous": false
+        }
+      },
+      "gaps": [
+        "pit_sector_missing_as_of_fallback",
+        "no_durable_cycle",
+        "no_daily_plan",
+        "no_daily_strategy_link"
+      ]
+    }
+  ]
+}

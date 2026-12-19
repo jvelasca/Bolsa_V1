@@ -23,7 +23,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 REQUIRED_EXCHANGE_CALENDARS_VERSION = "4.13.4"
-COVERAGE_START = date(2024, 1, 1)
+COVERAGE_START = date(2019, 1, 1)
 COVERAGE_END = date(2027, 12, 31)
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFESTS_DIR = REPO_ROOT / "config" / "market-calendars"
@@ -152,7 +152,7 @@ def build_manifest(
         regular_open_time=regular_open,
         regular_close_time=regular_close,
         regular_post_close_time=_post_close_hhmm(regular_close),
-        version=f"ec-{REQUIRED_EXCHANGE_CALENDARS_VERSION}-2024-2027",
+        version=f"ec-{REQUIRED_EXCHANGE_CALENDARS_VERSION}-2019-2027",
         source="exchange-calendars",
         source_version=f"exchange-calendars=={xc_version} ({calendar_code})",
         provenance=provenance,

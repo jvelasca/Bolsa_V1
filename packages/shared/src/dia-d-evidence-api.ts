@@ -14,12 +14,30 @@ export type DiaDEvidenceBandDto =
 
 export type DiaDSessionEvidenceV1Dto = {
   schemaVersion: "dia_d_session_evidence_v1";
+  /** Experimento declarado por el resultado; ausente = null, nunca inferido. */
+  studyExperiment?: "walk_forward" | "counterfactual" | null;
   band: DiaDEvidenceBandDto;
   confidence: "HIGH" | "MEDIUM" | "LOW";
   claims: string[];
   warnings: string[];
+  requestedWindow?: { t0: string; t1: string } | null;
+  effectiveWindow?: {
+    t0: string;
+    t1: string;
+    sessions: number | null;
+  } | null;
+  windowFallback?: {
+    limited: boolean;
+    reasons: string[];
+    backfill: {
+      attempted: boolean | null;
+      status: string | null;
+      detail: string | null;
+    } | null;
+  } | null;
   metrics: {
     mode: string;
+    studyExperiment?: "walk_forward" | "counterfactual" | null;
     returnPct: number;
     maxDrawdownPct: number;
     tradeCount: number;
