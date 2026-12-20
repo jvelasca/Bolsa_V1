@@ -1,0 +1,320 @@
+{
+  "schemaVersion": "dia-d-fa-pit-extraction-acs-v1",
+  "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+  "symbol": "ACS",
+  "exchange": "BME",
+  "units": "EUR (thousands in official statements converted to euros x1000)",
+  "availableAtPolicy": "CNMV 'Fecha de publicación' official registry date; never inferred from local DB or capture date",
+  "retrievedAt": "2026-12-20T13:41:13Z",
+  "operatingIncomeNote": "ACS does not present an 'operating profit' subtotal line; operatingIncome is the exact sum of official recurring operating lines from revenue through depreciation and amortization plus grants (same line cut-off used by the legacy Yahoo v1 pack), documented per year in operatingIncomeFormula.",
+  "reports": [
+    {
+      "fiscalYear": 2020,
+      "endDate": "2020-12-31",
+      "period": "FY2020",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "KPMG AUDITORES, S.L.",
+      "language": "es",
+      "cnmvOfficialRegistry": "18826",
+      "cnmvNreg": "2021040384",
+      "officialPublicationDate": "2021-04-05",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28004885 (columna 'Fecha de publicación (1)'; fila registro 18826)",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/AUDITA/2020/18826.pdf",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/acs-(shared)/pdfs/ficheros_editor/file/03_accionistas_inversores/06_junta_general_accionistas/2021/4_cuentas-consolidado-2020.pdf",
+      "downloadedFile": "cuentas-consolidadas-2020.pdf",
+      "bytes": 12793666,
+      "sha256": "2322779d6f52129374b6f7792694cdba2bdcdcc2cc97f4cc2c69669382c1f780",
+      "downloadedAtUtc": "2026-12-20T13:26:11Z",
+      "statementPages": [
+        17,
+        18,
+        19,
+        22
+      ],
+      "capitalNotePages": [
+        102,
+        106
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2020.txt",
+        "extracto-nota-patrimonio-2020.txt"
+      ],
+      "shareCountReference": {
+        "issuedShares": 310664594,
+        "treasuryShares": 25604641,
+        "ordinarySharesNumber": 285059953,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 15.01 y 15.04)"
+      }
+    },
+    {
+      "fiscalYear": 2021,
+      "endDate": "2021-12-31",
+      "period": "FY2021",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "KPMG AUDITORES, S.L.",
+      "language": "es",
+      "cnmvOfficialRegistry": "19280",
+      "cnmvNreg": "2022040373",
+      "officialPublicationDate": "2022-03-31",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28004885 (columna 'Fecha de publicación (1)'; fila registro 19280)",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/webservices/verdocumento/ver?e=gjEGnSCmSaolV7v13M3RIkvGON43wHHcXbrRTjRnO%2bCze5HLI2BThe6mgBjw3Gx%2f",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/acs-(shared)/pdfs/ficheros_editor/file/03_accionistas_inversores/06_junta_general_accionistas/2022/4-cuentas-consolidadas.pdf",
+      "downloadedFile": "cuentas-consolidadas-2021.pdf",
+      "bytes": 36391113,
+      "sha256": "c4f273e367ce7044f6a332521f5d91649119296b8db5a52f5399f188f2f87d3f",
+      "downloadedAtUtc": "2026-12-20T13:26:14Z",
+      "statementPages": [
+        16,
+        17,
+        18,
+        21
+      ],
+      "capitalNotePages": [
+        102,
+        106
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2021.txt",
+        "extracto-nota-patrimonio-2021.txt"
+      ],
+      "shareCountReference": {
+        "issuedShares": 304664594,
+        "treasuryShares": 28876676,
+        "ordinarySharesNumber": 275787918,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 15.01 y 15.04)"
+      }
+    },
+    {
+      "fiscalYear": 2022,
+      "endDate": "2022-12-31",
+      "period": "FY2022",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "KPMG AUDITORES, S.L.",
+      "language": "en (traduccion fiel del informe original en espanol)",
+      "cnmvOfficialRegistry": "19704",
+      "cnmvNreg": "2023041692",
+      "officialPublicationDate": "2023-03-29",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28004885 (columna 'Fecha de publicación (1)'; fila registro 19704)",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/webservices/verdocumento/ver?e=zBJM87NVaBY7%2bhDrssk8nkvGON43wHHcXbrRTjRnO%2bCze5HLI2BThe6mgBjw3Gx%2f",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/acs-(shared)/pdfs/ficheros_editor/file/03_accionistas_inversores/06_junta_general_accionistas/2023/4-cuentas-consolidadas_eng.pdf",
+      "downloadedFile": "cuentas-consolidadas-2022.pdf",
+      "bytes": 17920013,
+      "sha256": "b06c02d356837783cf9cbb6f997d98dbe74fc70bb61a0a81170a89492ac90d17",
+      "downloadedAtUtc": "2026-12-20T13:26:15Z",
+      "statementPages": [
+        16,
+        17,
+        18,
+        21
+      ],
+      "capitalNotePages": [
+        94,
+        98
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2022.txt",
+        "extracto-nota-patrimonio-2022.txt"
+      ],
+      "shareCountReference": {
+        "issuedShares": 284164594,
+        "treasuryShares": 25904654,
+        "ordinarySharesNumber": 258259940,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 15.01 y 15.04)"
+      }
+    },
+    {
+      "fiscalYear": 2023,
+      "endDate": "2023-12-31",
+      "period": "FY2023",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "language": "es",
+      "cnmvOfficialRegistry": "20133",
+      "cnmvNreg": "2024045739",
+      "officialPublicationDate": "2024-04-04",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28004885 (columna 'Fecha de publicación (1)'; fila registro 20133)",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/webservices/verdocumento/ver?e=%2fmQlOo%2f%2fMy8ZO6qnZF8pUUvGON43wHHcXbrRTjRnO%2bCze5HLI2BThe6mgBjw3Gx%2f",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/acs-(shared)/pdfs/ficheros_editor/file/03_accionistas_inversores/06_junta_general_accionistas/2024/4-cuentas-consolidadas.pdf",
+      "downloadedFile": "cuentas-consolidadas-2023.pdf",
+      "bytes": 43017910,
+      "sha256": "5057479f98722ae16e338d9b897f0a82ac6bd56750d3a680b479fe962e22102a",
+      "downloadedAtUtc": "2026-12-20T13:26:17Z",
+      "statementPages": [
+        17,
+        18,
+        19,
+        22
+      ],
+      "capitalNotePages": [
+        95,
+        98
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2023.txt",
+        "extracto-nota-patrimonio-2023.txt"
+      ],
+      "shareCountReference": {
+        "issuedShares": 278164594,
+        "treasuryShares": 17558400,
+        "ordinarySharesNumber": 260606194,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 15.01 y 15.04)"
+      }
+    },
+    {
+      "fiscalYear": 2024,
+      "endDate": "2024-12-31",
+      "period": "FY2024",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "language": "es",
+      "cnmvOfficialRegistry": "20537",
+      "cnmvNreg": "2025045472",
+      "officialPublicationDate": "2025-04-02",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28004885 (columna 'Fecha de publicación (1)'; fila registro 20537)",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/webservices/verdocumento/ver?e=tnge8ka%2frT77V16SBFN0lkvGON43wHHcXbrRTjRnO%2bCze5HLI2BThe6mgBjw3Gx%2f",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/acs-(shared)/pdfs/ficheros_editor/file/03_accionistas_inversores/06_junta_general_accionistas/2025/04--cuentas-consolidadas.pdf",
+      "downloadedFile": "cuentas-consolidadas-2024.pdf",
+      "bytes": 7922893,
+      "sha256": "648a3cd9a858f96357a297a266c843d4122716bf9fd7c36568f85fda62877073",
+      "downloadedAtUtc": "2026-12-20T13:26:18Z",
+      "statementPages": [
+        17,
+        18,
+        19,
+        22
+      ],
+      "capitalNotePages": [
+        91,
+        94
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2024.txt",
+        "extracto-nota-patrimonio-2024.txt"
+      ],
+      "shareCountReference": {
+        "issuedShares": 271664594,
+        "treasuryShares": 16866022,
+        "ordinarySharesNumber": 254798572,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 15.01 y 15.04)"
+      }
+    },
+    {
+      "fiscalYear": 2025,
+      "endDate": "2025-12-31",
+      "period": "FY2025",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "language": "es",
+      "cnmvOfficialRegistry": "20952",
+      "cnmvNreg": "2026045496",
+      "officialPublicationDate": "2026-03-31",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28004885 (columna 'Fecha de publicación (1)'; fila registro 20952)",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/webservices/verdocumento/ver?e=YF%2b9vAgQDDbWP9zgJ36c9UvGON43wHHcXbrRTjRnO%2bCze5HLI2BThe6mgBjw3Gx%2f",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/corp/acs-corp/shareholders-and-investors/documents/2026/04-cuentas-consolidadas_es.pdf",
+      "downloadedFile": "cuentas-consolidadas-2025.pdf",
+      "bytes": 17211489,
+      "sha256": "d1f8ac1d479d725c8936dddbc8f689a7e84ba22e53544d5713540f553a300df5",
+      "downloadedAtUtc": "2026-12-20T13:26:19Z",
+      "statementPages": [
+        16,
+        17,
+        18,
+        21
+      ],
+      "capitalNotePages": [
+        92,
+        94
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2025.txt",
+        "extracto-nota-patrimonio-2025.txt"
+      ],
+      "shareCountReference": {
+        "issuedShares": 271664594,
+        "treasuryShares": 11923272,
+        "ordinarySharesNumber": 259741322,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 15.01 y 15.04)"
+      }
+    }
+  ],
+  "values": {
+    "2020": {
+      "endDate": "2020-12-31",
+      "availableAt": "2021-04-05",
+      "totalAssets": 37333720000.0,
+      "totalStockholderEquity": 3528479000.0,
+      "ordinarySharesNumber": 285059953,
+      "totalRevenue": 34937356000.0,
+      "netIncome": 574005000.0,
+      "operatingIncome": 131482000.0,
+      "operatingIncomeFormula": "34.937.356 - 346 + 5.896 - 23.615.898 + 377.976 - 8.126.212 - 2.479.520 - 968.315 + 545 (miles EUR)",
+      "totalCashFromOperatingActivities": 1141688000.0,
+      "capitalExpenditures": -876461000.0
+    },
+    "2021": {
+      "endDate": "2021-12-31",
+      "availableAt": "2022-03-31",
+      "totalAssets": 35664345000.0,
+      "totalStockholderEquity": 6334304000.0,
+      "ordinarySharesNumber": 275787918,
+      "totalRevenue": 27836658000.0,
+      "netIncome": 3045413000.0,
+      "operatingIncome": 543167000.0,
+      "operatingIncomeFormula": "27.836.658 + 19.437 + 556 - 19.019.818 + 105.529 - 6.239.286 - 1.680.762 - 479.446 + 299 (miles EUR)",
+      "totalCashFromOperatingActivities": 203141000.0,
+      "capitalExpenditures": -386207000.0
+    },
+    "2022": {
+      "endDate": "2022-12-31",
+      "availableAt": "2023-03-29",
+      "totalAssets": 37580300000.0,
+      "totalStockholderEquity": 5547396000.0,
+      "ordinarySharesNumber": 258259940,
+      "totalRevenue": 33615234000.0,
+      "netIncome": 668227000.0,
+      "operatingIncome": 277765000.0,
+      "operatingIncomeFormula": "33.615.234 + 10.242 + 250 - 23.375.215 + 170.138 - 7.249.882 - 2.272.551 - 620.750 + 299 (miles EUR)",
+      "totalCashFromOperatingActivities": 1743338000.0,
+      "capitalExpenditures": -285175000.0
+    },
+    "2023": {
+      "endDate": "2023-12-31",
+      "availableAt": "2024-04-04",
+      "totalAssets": 36498270000.0,
+      "totalStockholderEquity": 5329419000.0,
+      "ordinarySharesNumber": 260606194,
+      "totalRevenue": 35737759000.0,
+      "netIncome": 780123000.0,
+      "operatingIncome": 838578000.0,
+      "operatingIncomeFormula": "35.737.759 + 8.349 + 1.405 - 24.461.939 + 163.890 - 7.835.264 - 2.224.849 - 551.019 + 246 (miles EUR)",
+      "totalCashFromOperatingActivities": 1502337000.0,
+      "capitalExpenditures": -495532000.0
+    },
+    "2024": {
+      "endDate": "2024-12-31",
+      "availableAt": "2025-04-02",
+      "totalAssets": 42025282000.0,
+      "totalStockholderEquity": 4714213000.0,
+      "ordinarySharesNumber": 254798572,
+      "totalRevenue": 41633120000.0,
+      "netIncome": 827580000.0,
+      "operatingIncome": 824683000.0,
+      "operatingIncomeFormula": "41.633.120 + 2.056 + 2.739 - 28.289.284 + 291.657 - 9.284.613 - 2.665.056 - 866.203 + 267 (miles EUR)",
+      "totalCashFromOperatingActivities": 2792874000.0,
+      "capitalExpenditures": -660851000.0
+    },
+    "2025": {
+      "endDate": "2025-12-31",
+      "availableAt": "2026-03-31",
+      "totalAssets": 45189213000.0,
+      "totalStockholderEquity": 4815316000.0,
+      "ordinarySharesNumber": 259741322,
+      "totalRevenue": 49847681000.0,
+      "netIncome": 950340000.0,
+      "operatingIncome": 1448339000.0,
+      "operatingIncomeFormula": "49.847.681 + 113.676 + 9.499 - 34.364.347 + 253.350 - 10.015.804 - 3.426.296 - 969.658 + 238 (miles EUR)",
+      "totalCashFromOperatingActivities": 3046761000.0,
+      "capitalExpenditures": -743758000.0
+    }
+  }
+}

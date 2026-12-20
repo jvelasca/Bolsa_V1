@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-16
 - **Naturaleza:** plan de solo lectura / documental. **No importa datos, no escribe en base de datos, no modifica código, migraciones, tests, configuración ni campañas de validación.** No autoriza merge de PR #132 ni activación AUTO/PAPER.
 - **Referencia:** [`plan-cobertura-historica-sector-pit-gate0-2026-12-16.md`](./plan-cobertura-historica-sector-pit-gate0-2026-12-16.md), [`dictamen-consolidado-captura-pit-gate0-2026-12-16.md`](./dictamen-consolidado-captura-pit-gate0-2026-12-16.md), [`auditoria-maestra-auto-2026-12-16.md`](./auditoria-maestra-auto-2026-12-16.md) y campaña `auto-rev-2026-12-16-002` (`BLOCKED`).
+- **Referencia cruzada (2026-12-20):** la política de evidencia PIT del estudio por valor ACS (`t0=2021-12-18`) se registra en [`decision-politica-evidencia-pit-estudio-2026-12-20.md`](./decision-politica-evidencia-pit-estudio-2026-12-20.md). Esa decisión se limita al estudio por valor y **no reabre ni modifica Gate 0** (`t0=2026-11-02`): Ruta A aprobada, Ruta B no autorizada y `dia_d_sim_pit_audit.py` sin cambios.
 
 ## 1. Situación de partida
 

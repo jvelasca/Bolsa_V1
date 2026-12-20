@@ -1,158 +1,183 @@
 {
   "schemaVersion": "dia-d-estudio-certificate-v1",
-  "issuedAt": "2026-12-20T12:25:00Z",
-  "verdict": "NOT_CERTIFIED",
+  "issuedAt": "2026-12-20T14:10:00Z",
+  "verdict": "CERTIFIED",
+  "valueVerdict": "INCONCLUSIVE",
+  "verdictNote": "CERTIFIED acredita que el run cumplió el contrato study_run_is_certifiable (walk-forward, ventana completa, calidad y PIT). El veredicto de valor del estudio es INCONCLUSIVE (0 round trips cerrados). No autoriza activación real de AUTO/PAPER ni operativa con dinero real.",
   "subject": "Estudio DIA-D largo por valor ACS (walk-forward B, ventana 2021-12-18 a 2026-12-18, 5 anos) sobre PostgreSQL local bolsa_v1",
+  "previousAttempt": {
+    "verdict": "NOT_CERTIFIED",
+    "runId": "a25523e9cfb4433dbcbbe4ec0",
+    "error": "pit_sector_missing:ACS",
+    "artifact": "docs/engineering/evidence/dia-d-estudio-2026-12-19/real-study-run-ACS-2026-12-20.json"
+  },
   "pullRequest": {
     "number": 133,
     "url": "https://github.com/jvelasca/Bolsa_V1/pull/133",
     "state": "OPEN",
     "merged": false,
-    "mergeable": "MERGEABLE",
     "branch": "feat/dia-d-por-valor-simulador",
     "baseRefName": "main",
-    "baseSha": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
-    "headSha": "c79dd5e5f1d14f0bb1e3f9c64fbacc862bbe38c2"
+    "baseSha": "04796120dc9148faea3963c9b0f295ce0d3a6d8b"
   },
   "code": {
-    "sha": "c79dd5e5f1d14f0bb1e3f9c64fbacc862bbe38c2",
-    "shortSha": "c79dd5e5",
-    "commitSubject": "fix(dia-d): ordenar vintages PIT por instante UTC y corte fin de día UTC",
+    "sha": "fc19c88567b3b077cd9d09a11443aca0d7476f04",
+    "shortSha": "fc19c885",
+    "commitSubject": "feat(dia-d): importador PIT FA v2, identidad de estrategia y feedback transaccional",
     "files": [
-      "packages/py/market/src/bolsa_market/fundamentals_as_of.py",
-      "packages/py/market/tests/test_fundamentals_as_of.py"
+      "apps/api-python/src/bolsa_api/background/dia_d_sim_run_worker.py",
+      "apps/api-python/scripts/dia_d_fa_pit_import.py",
+      "apps/api-python/tests/test_dia_d_fa_pit_import_script.py",
+      "apps/api-python/tests/test_dia_d_sim_value_run.py",
+      "packages/py/application/src/bolsa_application/dia_d_fa_pit_import.py",
+      "packages/py/application/src/bolsa_application/dia_d_study_feedback.py",
+      "packages/py/application/src/bolsa_application/dia_d_study_funnel.py",
+      "packages/py/application/tests/test_dia_d_fa_pit_import.py",
+      "packages/py/application/tests/test_dia_d_study_feedback.py",
+      "packages/py/application/tests/test_dia_d_study_funnel.py",
+      "packages/py/infrastructure/src/bolsa_infrastructure/database/repositories/instrument_strategy_top_repository.py"
+    ],
+    "previousCodeSha": "c79dd5e5f1d14f0bb1e3f9c64fbacc862bbe38c2",
+    "changesSummary": [
+      "Importador auditable de vintages FA v2 (dry-run/aplicacion) con validacion fail-closed, merge_statement_packs y preservacion de vintages.",
+      "El funnel walk-forward y el worker propagan strategyVersion desde el binding ejecutable para eliminar el hueco strategy_version_not_declared.",
+      "SqlAlchemyInstrumentStrategyTopRepository.upsert acepta commit=False para escribir dentro del savepoint del feedback sin commit prematuro."
     ],
     "localChecks": {
       "focusedTests": {
-        "command": "uv run pytest packages/py/market/tests/test_fundamentals_as_of.py -q",
-        "result": "18 passed"
+        "command": "uv run pytest packages/py/market/tests/test_fundamentals_as_of.py packages/py/application/tests/test_dia_d_fa_pit_import.py packages/py/application/tests/test_dia_d_study_feedback.py packages/py/application/tests/test_dia_d_study_funnel.py packages/py/application/tests/test_dia_d_study_fa.py packages/py/application/tests/test_dia_d_study_walk_fa.py packages/py/application/tests/test_dia_d_study_quality.py apps/api-python/tests/test_dia_d_fa_pit_import_script.py apps/api-python/tests/test_dia_d_sim_value_run.py -q",
+        "result": "102 passed"
       },
-      "marketPackageTests": {
-        "command": "uv run pytest packages/py/market/tests -q",
-        "result": "195 passed"
-      },
-      "diaDStudyAndValueTests": {
-        "command": "uv run pytest packages/py/application/tests/test_dia_d_study_fa.py test_dia_d_study_walk_fa.py test_dia_d_study_feedback.py test_dia_d_study_funnel.py test_dia_d_study_quality.py apps/api-python/tests/test_dia_d_sim_value_run.py -q",
-        "result": "72 passed"
+      "diaDOnlyTests": {
+        "command": "uv run pytest packages/py/application/tests/test_dia_d_study_fa.py packages/py/application/tests/test_dia_d_study_walk_fa.py packages/py/application/tests/test_dia_d_study_feedback.py packages/py/application/tests/test_dia_d_study_funnel.py packages/py/application/tests/test_dia_d_study_quality.py packages/py/application/tests/test_dia_d_fa_pit_import.py apps/api-python/tests/test_dia_d_fa_pit_import_script.py apps/api-python/tests/test_dia_d_sim_value_run.py -q",
+        "result": "84 passed"
       },
       "ruff": {
-        "command": "uv run ruff check packages/py/market/src/bolsa_market/fundamentals_as_of.py packages/py/market/tests/test_fundamentals_as_of.py --config pyproject.toml",
+        "command": "uv run ruff check apps/api-python/src/bolsa_api/background/dia_d_sim_run_worker.py apps/api-python/scripts/dia_d_fa_pit_import.py apps/api-python/tests/test_dia_d_fa_pit_import_script.py apps/api-python/tests/test_dia_d_sim_value_run.py packages/py/application/src/bolsa_application/dia_d_fa_pit_import.py packages/py/application/src/bolsa_application/dia_d_study_feedback.py packages/py/application/src/bolsa_application/dia_d_study_funnel.py packages/py/application/tests/test_dia_d_fa_pit_import.py packages/py/application/tests/test_dia_d_study_feedback.py packages/py/application/tests/test_dia_d_study_funnel.py packages/py/infrastructure/src/bolsa_infrastructure/database/repositories/instrument_strategy_top_repository.py --config pyproject.toml",
         "result": "All checks passed"
       },
       "mypy": {
-        "command": "uv run python -m mypy packages/py/market/src --follow-imports=silent",
-        "result": "Success: no issues found in 36 source files"
+        "command": "uv run python -m mypy packages/py/application/src packages/py/infrastructure/src packages/py/market/src --follow-imports=silent",
+        "result": "Success: no issues found in 451 source files"
       }
+    }
+  },
+  "pitPolicy": {
+    "decisionDocument": "docs/engineering/decision-politica-evidencia-pit-estudio-2026-12-20.md",
+    "summary": "Ancla temporal en la fecha de la fuente oficial: as_of sectorial = fecha del documento oficial <= 2021-12-18; availableAt FA = fecha oficial de publicacion/deposito CNMV. retrieved_at/capturedAt conservan la recepcion real de 2026-12-20; sin retrofechado.",
+    "gate0Relation": "No reabre Gate 0 (t0=2026-11-02, Ruta A aprobada, Ruta B no autorizada). dia_d_sim_pit_audit.py no se modifica; el contrato de certificacion del estudio es study_run_is_certifiable.",
+    "frozenIdentity": {
+      "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+      "symbol": "ACS",
+      "exchange": "BME",
+      "t0": "2021-12-18",
+      "t1": "2026-12-18",
+      "realSessions": 1279,
+      "firstSession": "2021-12-20",
+      "lastSession": "2026-12-18",
+      "serializedWindow": "docs/engineering/evidence/dia-d-estudio-2026-12-19/politica-pit-2026-12-20/ventana-sesiones-acs-2021-12-18_2026-12-18.json",
+      "serializedWindowSha256": "a2290bd4268b364b6cec71853ecb307e37adf80d29255999be9797c7fef76a9e"
+    }
+  },
+  "sectorEvidence": {
+    "package": "docs/engineering/evidence/dia-d-estudio-2026-12-19/sector-acs-pit-2026-12-20/",
+    "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+    "asOf": "2021-11-11",
+    "sector": "Construccion e inmobiliario",
+    "sectorExact": "Construcción e inmobiliario",
+    "source": "cnmv_ifc_sector_classification",
+    "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+    "sourceReference": "CNMV, Informacion economica y financiera de las entidades con valores admitidos en mercados regulados espanoles, Primer semestre 2021, p. 10, Relacion de entidades incluidas > CONSTRUCCION E INMOBILIARIO (ACS); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+    "sourceUrl": "https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf",
+    "retrievedAt": "2026-12-20T13:23:47Z",
+    "dryRunOk": true,
+    "applied": true,
+    "insertedRows": 1,
+    "hashes": {
+      "CNMV_IFC_1Semestre2021.pdf": "2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "observacion-sector-acs-pit.json": "bb294c315fd100f576c6fd4fe951a1b6bd9098cf6faeb171a8db0fdd0dd36204",
+      "import-sector-acs-dry-run.json": "a40c1fee04c8392849ec5a72c891ae7c4cb02c7fc9a14e1bf6427e5ca9f4194b",
+      "import-sector-acs-applied.json": "c4b61e0803255490034faf7f124ad9323e47b1864b4871d7e9f09544e8dbf0b6",
+      "obtencion-log.json": "498da857622825d88b11c34c7b40b94ae525628675966b4ddf905dd6795f410f",
+      "README.md": "3ed682af8c83629db1d1db7f9e8b17b27ad75ab20d82ae999fb38e90b88b8102"
+    }
+  },
+  "faEvidence": {
+    "package": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-acs-pit-2026-12-20/",
+    "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+    "source": "cnmv_ifa_audited_annual_accounts",
+    "sourceVersion": "CNMV-IFA-ACS-annual-audited-FY2020-FY2025-v1",
+    "sourceReference": "CNMV IFA registros 18826, 19280, 19704, 20133, 20537, 20952 - Cuentas Anuales Consolidadas auditadas ACS FY2020-FY2025 (fecha oficial de publicacion CNMV)",
+    "retrievedAt": "2026-12-20T13:41:13Z",
+    "capturedAt": "2026-12-20T13:41:13Z",
+    "packSchemaVersion": "fa_statement_pack_v2",
+    "dryRunOk": true,
+    "applied": true,
+    "appliedRows": 18,
+    "rowsByHistory": {
+      "balanceSheetHistory": {"before": 4, "after": 10, "added": 6},
+      "incomeStatementHistory": {"before": 4, "after": 10, "added": 6},
+      "cashflowStatementHistory": {"before": 4, "after": 10, "added": 6}
     },
-    "ci": [
-      {
-        "workflow": "Python CI",
-        "event": "pull_request",
-        "runId": 50623435934,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435934"
-      },
-      {
-        "workflow": "Python CI",
-        "event": "push",
-        "runId": 50623429584,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623429584"
-      },
-      {
-        "workflow": "Frontend CI",
-        "event": "pull_request",
-        "runId": 50623435976,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435976"
-      },
-      {
-        "workflow": "Optimize lab",
-        "event": "pull_request",
-        "runId": 50623435964,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435964"
-      },
-      {
-        "workflow": "Fase 2 scientific",
-        "event": "pull_request",
-        "runId": 50623435968,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435968"
-      },
-      {
-        "workflow": "Gitleaks",
-        "event": "pull_request",
-        "runId": 50623436007,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623436007"
-      }
-    ]
-  },
-  "documentationCommit": {
-    "sha": "ef3356d205ea1de3bfdd524a64978290e29c6a22",
-    "shortSha": "ef3356d2",
-    "commitSubject": "docs(dia-d): certificado del estudio ACS y cierre P2 de vintages PIT",
-    "ci": [
-      {
-        "workflow": "Python CI",
-        "event": "pull_request",
-        "runId": 50624045595,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045595"
-      },
-      {
-        "workflow": "Frontend CI",
-        "event": "pull_request",
-        "runId": 50624045557,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045557"
-      },
-      {
-        "workflow": "Optimize lab",
-        "event": "pull_request",
-        "runId": 50624045549,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045549"
-      },
-      {
-        "workflow": "Fase 2 scientific",
-        "event": "pull_request",
-        "runId": 50624045648,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045648"
-      },
-      {
-        "workflow": "Gitleaks",
-        "event": "pull_request",
-        "runId": 50624045603,
-        "conclusion": "success",
-        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045603"
-      }
-    ]
-  },
-  "p2Fix": {
-    "summary": "filter_statement_rows ranks vintages by normalized UTC instant ((available_instant, index)) instead of ISO text and applies D as an end-of-day UTC cutoff (available_instant < 00:00 UTC of day D+1); invalid/missing availability fails closed; identical instants break ties deterministically by last row in pack. build_fundamentals_as_of_from_pack computes statementAvailableAt as max by UTC instant.",
-    "regressionTests": [
-      "test_filter_orders_vintages_by_utc_instant_not_text",
-      "test_filter_cutoff_is_end_of_day_utc",
-      "test_filter_deterministic_tie_break_same_instant"
-    ]
+    "conflicts": 0,
+    "discarded": 0,
+    "rejected": 0,
+    "periods": [
+      {"endDate": "2020-12-31", "availableAt": "2021-04-05", "availableAtSource": "cnmv_ifa_official_publication"},
+      {"endDate": "2021-12-31", "availableAt": "2022-03-31", "availableAtSource": "cnmv_ifa_official_publication"},
+      {"endDate": "2022-12-31", "availableAt": "2023-03-29", "availableAtSource": "cnmv_ifa_official_publication"},
+      {"endDate": "2023-12-31", "availableAt": "2024-04-04", "availableAtSource": "cnmv_ifa_official_publication"},
+      {"endDate": "2024-12-31", "availableAt": "2025-04-02", "availableAtSource": "cnmv_ifa_official_publication"},
+      {"endDate": "2025-12-31", "availableAt": "2026-03-31", "availableAtSource": "cnmv_ifa_official_publication"}
+    ],
+    "coverage": {
+      "artifact": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-acs-pit-2026-12-20/cobertura-fa-acs-2026-12-20.json",
+      "sessionsChecked": 1279,
+      "firstSession": "2021-12-20",
+      "lastSession": "2026-12-18",
+      "okCount": 1279,
+      "missingCount": 0,
+      "distressCount": 0,
+      "allMissingFalse": true,
+      "allDistressFalse": true,
+      "firstSessionStatementAvailableAt": "2021-04-05",
+      "lastSessionStatementAvailableAt": "2026-03-31"
+    },
+    "hashes": {
+      "fa-acs-pit-import.json": "266c4b77fd3006b85e79bd07531af414eca62a92aed098acda74949a276ba750",
+      "import-fa-acs-dry-run.json": "3d2be7a689dd49762a86ab6d4eb8e58031b7550a298e073aec4ade5bd4c15a74",
+      "import-fa-acs-applied.json": "e8bc365b9a5de2cef87fa613e490859a81c1fe4167b904dcbab3540b8c59835e",
+      "cobertura-fa-acs-2026-12-20.json": "899b10f0566542508d3e15a484bf6e5b350c4663365e3d629b13e717994df719",
+      "obtencion-log.json": "7cdb0530179fb1595507c66c8db54251fcb88b5a8b8f83104c8fde98cbb890de",
+      "previousPackSha256": "5fefa98935ba28cd3cee2b97ed3da124312cab27e344baee6e0bc395d29d1bad",
+      "mergedPackSha256": "2b8e6cf22971effd5e7a04b62fa27b5ac9af45973f4b47b4f5fcb4fb7aed7f32"
+    },
+    "originals": {
+      "cuentas-consolidadas-2020.pdf": "2322779d6f52129374b6f7792694cdba2bdcdcc2cc97f4cc2c69669382c1f780",
+      "cuentas-consolidadas-2021.pdf": "c4f273e367ce7044f6a332521f5d91649119296b8db5a52f5399f188f2f87d3f",
+      "cuentas-consolidadas-2022.pdf": "b06c02d356837783cf9cbb6f997d98dbe74fc70bb61a0a81170a89492ac90d17",
+      "cuentas-consolidadas-2023.pdf": "5057479f98722ae16e338d9b897f0a82ac6bd56750d3a680b479fe962e22102a",
+      "cuentas-consolidadas-2024.pdf": "648a3cd9a858f96357a297a266c843d4122716bf9fd7c36568f85fda62877073",
+      "cuentas-consolidadas-2025.pdf": "d1f8ac1d479d725c8936dddbc8f689a7e84ba22e53544d5713540f553a300df5"
+    }
   },
   "preflight": {
     "script": "apps/api-python/scripts/dia_d_sim_pit_preflight.py",
+    "command": "uv run --no-sync python apps/api-python/scripts/dia_d_sim_pit_preflight.py --t0 2021-12-18 --value-symbol ACS --out docs/engineering/evidence/dia-d-estudio-2026-12-19/preflight-pit-acs-2026-12-20-post-imports.json",
     "t0": "2021-12-18",
     "valueSymbol": "ACS",
-    "exitCode": 2,
-    "ok": false,
-    "gaps": [
-      "sector_missing"
-    ],
+    "exitCode": 0,
+    "ok": true,
+    "gaps": [],
     "instrument": {
       "symbol": "ACS",
       "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
-      "sector": null,
-      "sectorAsOf": null,
+      "currency": "EUR",
+      "sector": "Construcción e inmobiliario",
+      "sectorAsOf": "2021-11-11",
+      "sectorSource": "cnmv_ifc_sector_classification",
+      "sectorSourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "sectorRetrievedAt": "2026-12-20T13:23:47+00:00",
       "barsAvailable": 766,
       "validSessions": 765,
       "liquidityNotional": 18828773.1441207,
@@ -161,16 +186,16 @@
       "liquiditySessions": 20,
       "liquidityCurrency": "EUR"
     },
-    "artifact": "docs/engineering/evidence/dia-d-estudio-2026-12-19/preflight-pit-acs-2026-12-20.json",
-    "sha256": "c6b3f60fe519f6bfc7704fa71a202d093c0855809ef8ea47d35c987806242413",
-    "canonicalSha256": "b02050f4714a4bb7848ae22554177b44efbefa1d6f576fa2a5ef27068602fcc2"
+    "artifact": "docs/engineering/evidence/dia-d-estudio-2026-12-19/preflight-pit-acs-2026-12-20-post-imports.json",
+    "sha256": "389f4a11717eef0196d3b9c1837d617ee1f55b0703d906ece8fd4a8af34404c7",
+    "canonicalSha256": "5ba82def9f2ed796853b2907c9ddf9122f206fcd436019e14bafcd39db84a1e9"
   },
   "realStudyRun": {
     "enqueueEndpoint": "POST http://localhost:8000/api/dia-d-sim/runs",
-    "runId": "a25523e9cfb4433dbcbbe4ec0",
+    "runId": "06b2e42f219344c89ba17f613",
     "accountId": "default-account-seed",
-    "status": "failed",
-    "error": "pit_sector_missing:ACS",
+    "status": "completed",
+    "error": null,
     "attempt": 1,
     "requested": {
       "valueSymbol": "ACS",
@@ -183,43 +208,129 @@
       "slippageBps": 5.0,
       "preset": "sma_crossover",
       "computeContrast": false,
+      "policyEnabled": false,
       "accountId": "default-account-seed"
     },
-    "effectiveWindow": null,
-    "qualityGate": null,
-    "progress": {},
-    "result": {},
-    "inputHash": null,
-    "createdAt": "2026-12-20T12:12:01.161552+00:00",
-    "startedAt": "2026-12-20T12:12:03.138525+00:00",
-    "finishedAt": "2026-12-20T12:12:03.322923+00:00",
-    "artifact": "docs/engineering/evidence/dia-d-estudio-2026-12-19/real-study-run-ACS-2026-12-20.json",
-    "sha256": "8b1a1a6da0055b38eadd0c3f403bea7d6cac0003c4895b593587bbe88ce2dcd2",
-    "canonicalPayloadSha256": "7625d42ca085e9c926565892610c73a919ad39bdbc0f64e7422c7356f6412376"
+    "inputHash": "b1478925de4751dadded0f652bef0f63dfdfb04c36eea0253dd94b711b0cc1f4",
+    "createdAt": "2026-12-20T13:56:18.544064+00:00",
+    "startedAt": "2026-12-20T13:56:18.637498+00:00",
+    "finishedAt": "2026-12-20T14:00:10.300367+00:00",
+    "studyExperiment": "walk_forward",
+    "honestyLabel": "walk-forward",
+    "effectiveWindow": {"t0": "2021-12-20", "t1": "2026-12-18", "sessions": 1279},
+    "usedTradingDays": 1279,
+    "requestedTradingDays": 1279,
+    "truncated": false,
+    "aborted": false,
+    "dailyCurveLength": 1279,
+    "qualityGate": {
+      "passed": true,
+      "reasons": [],
+      "gaps": [],
+      "venue": "BME",
+      "barCount": 2045,
+      "firstBar": "2018-12-21",
+      "lastBar": "2026-12-18",
+      "adjCloseRatio": 1.0,
+      "details": {"ohlcInvalid": 0, "weekendBars": 0, "duplicateDays": 0, "requestedStart": "2021-12-18"}
+    },
+    "windowFallback": {"limited": false, "reasons": [], "backfill": {"status": "not_needed", "attempted": false, "detail": ""}},
+    "declaredGaps": [],
+    "faVetoDays": 0,
+    "barsSource": "postgres:ohlcv_bars",
+    "bindingContext": {
+      "ACS": {
+        "sector": "Construcción e inmobiliario",
+        "currency": "EUR",
+        "sectorAsOf": "2021-11-11",
+        "sectorSource": "cnmv_ifc_sector_classification",
+        "sectorSourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+        "sectorRetrievedAt": "2026-12-20T13:23:47+00:00",
+        "liquidityAsOf": "2021-12-20",
+        "liquidityBasis": "ohlcv_adv20_close_times_volume",
+        "liquidityNotional": 19326623.291355,
+        "liquiditySessions": 20,
+        "liquidityCurrency": "EUR"
+      }
+    },
+    "strategyIdentity": {
+      "asOf": "2021-12-20",
+      "mode": "B",
+      "initialOperatingPreset": "bollinger_lower_bounce",
+      "strategyVersion": "1",
+      "finalFunnelAsOf": "2026-12-14",
+      "finalFunnelTop3": [
+        {"rank": 1, "presetKey": "price_above_sma200", "strategyVersion": "1", "score": 88.11356939056915},
+        {"rank": 2, "presetKey": "vwap_reclaim", "strategyVersion": "1", "score": 79.60476939056915},
+        {"rank": 3, "presetKey": "ma_stack_bullish", "strategyVersion": "1", "score": 52.41476939056914}
+      ]
+    },
+    "metrics": {
+      "netReturnPct": 0.0,
+      "buyHoldReturnPct": 299.067533,
+      "excessVsBuyHoldPct": -299.067533,
+      "maxDrawdownPct": 0.0,
+      "avgExposure": 0.0,
+      "closedRoundTrips": 0,
+      "sharpeRatio": null,
+      "hitRate": null,
+      "returnBasis": "net_reference_costs",
+      "curveBasis": "mark_to_market_virtual_book",
+      "costModel": {"model": "REFERENCE_COSTS", "commissionBps": 10.0, "slippageBps": 5.0, "spreadBps": 2.0, "tradingCost": true, "commissions": true, "sharpeRf": 0.0}
+    },
+    "valueVerdict": {
+      "verdict": "INCONCLUSIVE",
+      "reason": "insufficient_closed_round_trips",
+      "closedRoundTrips": 0,
+      "minClosedRoundTrips": 2,
+      "signal": null,
+      "source": "server",
+      "strategyDefinitionId": "preset:bollinger_lower_bounce",
+      "strategyVersion": "1",
+      "proposedActions": [
+        {
+          "kind": "relab_enqueued",
+          "label": "Encolar re-lab (reoptimizar parámetros)",
+          "detail": "Pide al laboratorio recalcular los mejores parámetros del valor con datos hasta hoy."
+        }
+      ]
+    },
+    "artifact": "docs/engineering/evidence/dia-d-estudio-2026-12-19/real-study-run-ACS-2026-12-20-post-imports.json",
+    "sha256": "580bc7a8c102a20f117d44e70d772d02b276f7eb1334ddb868422ed8567535af",
+    "canonicalPayloadSha256": "13e0c513578bb0072d7289fc4a66157b23fe2a3000fed70cc0109de4483a1e77"
   },
   "certifiability": {
     "function": "bolsa_application.dia_d_study_feedback.study_run_is_certifiable",
-    "result": false,
-    "feedbackApplied": false,
-    "feedbackJournalRowsForRun": 0,
-    "notCertifiedCauses": [
-      "Run fallido antes de producir resultado: binding PIT sectorial ausente (pit_sector_missing:ACS).",
-      "Sin result con studyExperiment valido, qualityGate.passed=true, usedTradingDays=requestedTradingDays>=60, dailyCurve completa ni ausencia de huecos invalidantes.",
-      "Sin metricas, curva diaria, effectiveWindow ni inputHash que certificar."
-    ]
-  },
-  "declaredGaps": [
-    {
-      "code": "sector_missing",
-      "severity": "blocking",
-      "detail": "instrument_sector_observations tiene 0 filas en bolsa_v1; no hay observacion sectorial PIT <= t0 para ACS ni para el resto de instrumentos, por lo que tampoco un fallback la resuelve."
+    "result": true,
+    "checks": {
+      "studyExperimentValid": true,
+      "qualityGatePassed": true,
+      "usedEqualsRequestedAtLeast60": true,
+      "notTruncated": true,
+      "dailyCurveComplete": true,
+      "windowFallbackNotLimited": true,
+      "declaredGapsEmpty": true
     },
-    {
-      "code": "fa_pit_missing",
-      "severity": "blocking-if-reached",
-      "detail": "Los statementPack de ACS y SAN en bolsa_v1 son fa_statement_pack_v1 sin availableAt; la reconstruccion FA as-of historica fallaria cerrada. No se retrofechan datos."
-    }
-  ],
+    "feedbackApplied": true,
+    "feedbackJournalRowsForRun": 1,
+    "feedbackJournalEntryIds": ["ddj_791f5688cf340d49d82dd891"],
+    "feedbackJournal": [
+      {
+        "id": "ddj_791f5688cf340d49d82dd891",
+        "runId": "06b2e42f219344c89ba17f613",
+        "action": "enqueue_relab",
+        "status": "applied",
+        "reason": "vigilance_degraded",
+        "symbol": "ACS",
+        "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+        "experiment": "walk_forward",
+        "after": {"symbol": "ACS", "pendingRelab": true},
+        "evidence": {"verdict": "INCONCLUSIVE", "netReturnPct": 0.0, "usedTradingDays": 1279, "closedRoundTrips": 0, "excessVsBuyHoldPct": -299.067533}
+      }
+    ],
+    "effect": "Solo realimentacion virtual: encola re-lab (pendingRelab=true) sin abrir posiciones ni activar AUTO/PAPER/SIM real."
+  },
+  "declaredGaps": [],
   "safeguards": {
     "prMerged": false,
     "mainModified": false,
@@ -230,6 +341,7 @@
     "versionBump": false,
     "newMigration": false,
     "dataFabricatedOrBackdated": false,
+    "gate0Unchanged": true,
     "note": "El stack local de desarrollo ya tenia DIA_D_SIM_RUN_WORKER_ENABLED=true en run-dev, lo que proceso el run encolado; no se activo ni dejo ningun worker nuevo."
   }
 }
