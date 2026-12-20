@@ -562,7 +562,7 @@ export const STUDY_EXPERIMENT_WALK_FORWARD = "walk_forward" as const;
 export const STUDY_EXPERIMENT_COUNTERFACTUAL = "counterfactual" as const;
 
 export const STUDY_EXPERIMENT_LABEL_WALK_FORWARD =
-  "Walk-forward: cómo habría operado la APP" as const;
+  "Walk-forward: catálogo actual evaluado históricamente" as const;
 export const STUDY_EXPERIMENT_LABEL_COUNTERFACTUAL =
   "Contrafactual: reglas de hoy hacia atrás" as const;
 

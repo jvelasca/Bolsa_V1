@@ -727,8 +727,8 @@ export function ValueDiaDSimulator({
   const honestyCopy =
     effectiveMode === SIM_WALK_MODE_B
       ? {
-          title: "Walk-forward: cómo habría operado la APP",
-          body: "En cada D se reconstruye el embudo con datos ≤ D, opera la Finalista #1 y #2/#3 quedan de sucesión. Re-embudo semanal o si #1 se degrada. FA as-of D veta compras. Distinto de Verificar D→hoy (LAB) y del Mode B CPCV-lite.",
+          title: "Walk-forward: catálogo actual evaluado históricamente",
+          body: "En cada D se evalúa el catálogo actual de estrategias con datos ≤ D (no reproduce la versión histórica de la APP), opera la Finalista #1 y #2/#3 quedan de sucesión. Re-embudo semanal o si #1 se degrada. FA as-of D veta compras. Distinto de Verificar D→hoy (LAB) y del Mode B CPCV-lite.",
         }
       : effectiveMode === SIM_WALK_MODE_A
         ? {
@@ -1073,7 +1073,8 @@ export function ValueDiaDSimulator({
                   onChange={() => setMode(SIM_WALK_MODE_B)}
                   data-testid="value-dia-d-sim-mode-b"
                 />
-                Walk-forward: cómo habría operado la APP (por defecto)
+                Walk-forward: catálogo actual evaluado históricamente (por
+                defecto)
               </label>
               <label className="flex items-center gap-1.5">
                 <input

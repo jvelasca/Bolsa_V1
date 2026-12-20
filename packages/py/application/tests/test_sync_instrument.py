@@ -6,12 +6,12 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from bolsa_market.ingest import OhlcvBarIngest
 
 from bolsa_application.sync_instrument import (
     BackfillInstrumentDailyBars,
     resolve_sync_date_range,
 )
+from bolsa_market.ingest import OhlcvBarIngest
 
 
 def test_resolve_sync_date_range_full_history_without_bars() -> None:

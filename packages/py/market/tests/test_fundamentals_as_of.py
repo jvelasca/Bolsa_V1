@@ -1,18 +1,32 @@
-"""FA as-of desde statementPack."""
+"""FA as-of desde statementPack con vintage PIT."""
 
 from __future__ import annotations
+
+from datetime import UTC, datetime
 
 from bolsa_market.fundamentals_as_of import (
     ASOF_SOURCE_VERSION,
     build_fundamentals_as_of_from_pack,
     extract_statement_pack,
     filter_statement_rows,
+    merge_statement_packs,
+    statement_available_at,
     statement_end_date,
 )
 
 
-def _stmt(end: str, **fields: float) -> dict:
+def _stmt(
+    end: str,
+    *,
+    available: str | None = None,
+    source: str | None = None,
+    **fields: float,
+) -> dict:
     row: dict = {"endDate": {"fmt": end, "raw": end}}
+    if available is not None:
+        row["availableAt"] = available
+    if source is not None:
+        row["availableAtSource"] = source
     for k, v in fields.items():
         row[k] = {"raw": v}
     return row
@@ -25,15 +39,112 @@ def test_statement_end_date():
 
 def test_filter_statement_rows_cuts_future():
     rows = [
-        _stmt("2024-12-31", totalAssets=100),
-        _stmt("2023-12-31", totalAssets=90),
-        _stmt("2022-12-31", totalAssets=80),
+        _stmt("2024-12-31", available="2025-02-15", totalAssets=100),
+        _stmt("2023-12-31", available="2024-02-15", totalAssets=90),
+        _stmt("2022-12-31", available="2023-02-15", totalAssets=80),
     ]
     kept = filter_statement_rows(rows, "2023-06-15")
     assert [statement_end_date(r) for r in kept] == ["2022-12-31"]
 
 
+def test_filter_statement_rows_excludes_unavailable_before_publication():
+    rows = [
+        _stmt("2021-12-31", available="2022-02-20", totalAssets=100),
+        _stmt("2021-12-31", available="2022-01-10", totalAssets=90),
+    ]
+    kept = filter_statement_rows(rows, "2022-01-15")
+    assert [statement_available_at(r) for r in kept] == ["2022-01-10"]
+
+
+def test_filter_statement_rows_excludes_missing_vintage():
+    rows = [_stmt("2023-12-31", totalAssets=100)]
+    assert filter_statement_rows(rows, "2024-06-01") == []
+
+
+def test_extract_stamps_real_capture_when_provider_has_no_publication():
+    captured_at = datetime(2024, 5, 15, 9, 30, tzinfo=UTC)
+    modules = {
+        "balanceSheetHistory": {
+            "balanceSheetStatements": [
+                _stmt("2023-12-31", totalAssets=100),
+            ]
+        }
+    }
+    pack = extract_statement_pack(modules, captured_at=captured_at)
+    row = pack["balanceSheetHistory"][0]
+    assert row["availableAt"] == "2024-05-15T09:30:00+00:00"
+    assert row["availableAtSource"] == "first_capture"
+    assert pack["capturedAt"] == "2024-05-15T09:30:00+00:00"
+    # No muta la fila original de Yahoo.
+    assert "availableAt" not in modules["balanceSheetHistory"][
+        "balanceSheetStatements"
+    ][0]
+
+
+def test_extract_preserves_provider_publication_date():
+    captured_at = datetime(2024, 5, 15, 9, 30, tzinfo=UTC)
+    modules = {
+        "incomeStatementHistory": {
+            "incomeStatementHistory": [
+                {
+                    "endDate": "2021-12-31",
+                    "filingDate": {"fmt": "2022-02-18"},
+                    "netIncome": {"raw": 10},
+                }
+            ]
+        }
+    }
+    pack = extract_statement_pack(modules, captured_at=captured_at)
+    row = pack["incomeStatementHistory"][0]
+    assert row["availableAt"] == "2022-02-18"
+    assert row["availableAtSource"] == "provider_publication"
+
+
+def test_merge_statement_packs_keeps_first_availability_and_history():
+    previous = {
+        "schemaVersion": "fa_statement_pack_v1",
+        "capturedAt": "2024-05-15T09:30:00+00:00",
+        "sector": "Technology",
+        "balanceSheetHistory": [
+            _stmt(
+                "2023-12-31",
+                available="2024-05-15T09:30:00+00:00",
+                source="first_capture",
+                totalAssets=180,
+            ),
+            _stmt(
+                "2022-12-31",
+                available="2023-05-15T09:30:00+00:00",
+                source="first_capture",
+                totalAssets=160,
+            ),
+        ],
+    }
+    current = {
+        "schemaVersion": "fa_statement_pack_v1",
+        "capturedAt": "2024-08-20T09:30:00+00:00",
+        "sector": "Technology",
+        "balanceSheetHistory": [
+            _stmt(
+                "2023-12-31",
+                available="2024-08-20T09:30:00+00:00",
+                source="first_capture",
+                totalAssets=181,
+            ),
+        ],
+    }
+    merged = merge_statement_packs(previous, current)
+    assert merged is not None
+    rows = merged["balanceSheetHistory"]
+    assert [statement_end_date(r) for r in rows] == ["2023-12-31", "2022-12-31"]
+    assert rows[0]["totalAssets"]["raw"] == 181
+    assert rows[0]["availableAt"] == "2024-05-15T09:30:00+00:00"
+    assert rows[0]["availableAtSource"] == "first_capture"
+    assert rows[1]["availableAt"] == "2023-05-15T09:30:00+00:00"
+
+
 def test_extract_and_rebuild_as_of():
+    captured_at = datetime(2024, 5, 15, 9, 30, tzinfo=UTC)
     modules = {
         "summaryProfile": {"sector": "Technology"},
         "balanceSheetHistory": {
@@ -99,7 +210,7 @@ def test_extract_and_rebuild_as_of():
             ]
         },
     }
-    pack = extract_statement_pack(modules)
+    pack = extract_statement_pack(modules, captured_at=captured_at)
     assert pack["sector"] == "Technology"
     assert len(pack["balanceSheetHistory"]) == 2
 
@@ -111,9 +222,42 @@ def test_extract_and_rebuild_as_of():
     assert snap["sourceVersion"] == ASOF_SOURCE_VERSION
     assert snap["sector"] == "Technology"
     assert snap["marketCap"] == 15.0 * 10
-    assert snap["fetchedAt"].startswith("2024-06-01")
+    # Procedencia real de captura: nunca se finge fetchedAt = D.
+    assert snap["fetchedAt"].startswith("2024-05-15")
+    assert snap["capturedAt"].startswith("2024-05-15")
+    assert snap["statementAvailableAt"].startswith("2024-05-15")
+    assert not snap["fetchedAt"].startswith("2024-06-01")
     # 2024 statements must not leak
     assert snap["totalAssets"] == 180
+
+
+def test_rebuild_uses_only_available_statements_at_as_of():
+    pack = {
+        "schemaVersion": "fa_statement_pack_v1",
+        "capturedAt": "2024-08-20T09:30:00+00:00",
+        "balanceSheetHistory": [
+            _stmt(
+                "2023-12-31",
+                available="2024-08-20T09:30:00+00:00",
+                totalAssets=180,
+                ordinarySharesNumber=10,
+            ),
+        ],
+    }
+    assert build_fundamentals_as_of_from_pack(pack, "2024-06-01") is None
+    snap = build_fundamentals_as_of_from_pack(pack, "2024-09-01")
+    assert snap is not None
+    assert snap["totalAssets"] == 180
+
+
+def test_rebuild_legacy_pack_without_available_at_is_missing():
+    pack = {
+        "schemaVersion": "fa_statement_pack_v1",
+        "balanceSheetHistory": [
+            _stmt("2023-12-31", totalAssets=180),
+        ],
+    }
+    assert build_fundamentals_as_of_from_pack(pack, "2024-06-01") is None
 
 
 def test_rebuild_none_without_statements():

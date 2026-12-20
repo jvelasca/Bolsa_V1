@@ -15,12 +15,6 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from typing import Any, Literal, Protocol
 
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_QUEUED,
-    SIM_RUN_STATUS_RUNNING,
-    DiaDSimRun,
-)
-
 from bolsa_application.dia_d_sim_lab_pool import (
     DEFAULT_LAB_POOL_TOP_K,
     HARD_MAX_LAB_POOL_TOP_K,
@@ -43,6 +37,11 @@ from bolsa_application.dia_d_sim_walk import (
     make_sim_run_inputs,
     run_mode_a,
     run_mode_b,
+)
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_QUEUED,
+    SIM_RUN_STATUS_RUNNING,
+    DiaDSimRun,
 )
 
 __all__ = [
@@ -1207,6 +1206,19 @@ def execute_sim_walk_pack(
     """
     if calendar_manifest is None and calendar_manifest_resolver is not None:
         calendar_manifest = calendar_manifest_resolver()
+    calendar_descriptor_for_provenance: dict[str, Any] | None = None
+    if calendar_manifest is not None:
+        from bolsa_market.market_calendar import calendar_input_descriptor  # noqa: PLC0415
+
+        calendar_descriptor_for_provenance = calendar_input_descriptor(
+            [calendar_manifest]
+        )
+    backfill_provenance = _backfill_provenance(window_resolution)
+    hash_provenance: dict[str, Any] | None = None
+    if backfill_provenance is not None:
+        hash_provenance = {"backfill": backfill_provenance}
+        if calendar_descriptor_for_provenance is not None:
+            hash_provenance["calendar"] = calendar_descriptor_for_provenance
     resolved_source = str(bars_source or "").strip() or BARS_SOURCE_CLIENT
     resolved_lab = str(lab_pool_source or "").strip() or None
     study_fa_by_day = pack.get("studyFaByDay") if isinstance(pack, Mapping) else None
@@ -1295,6 +1307,7 @@ def execute_sim_walk_pack(
         seed=int(payload["seed"]),
         max_trading_days=int(payload["maxTradingDays"]),
         code_version=SCHEMA_VERSION,
+        input_provenance=hash_provenance,
     )
     fills = payload.get("fills") if isinstance(payload.get("fills"), list) else None
     compute_contrast = bool(payload.get("computeContrast"))
@@ -1427,6 +1440,11 @@ def execute_sim_walk_pack(
         lab_source=result_lab_source,
     )
     result["strategyIdentity"] = strategy_identity
+    result["inputProvenance"] = _result_input_provenance(
+        bars_source=resolved_source,
+        calendar_descriptor=calendar_descriptor_for_provenance,
+        window_resolution=window_resolution,
+    )
     if value_symbol:
         result["valueSymbol"] = value_symbol
         metrics = result.get("metrics")
@@ -1474,6 +1492,38 @@ def execute_sim_walk_pack(
         result["studyFunnel"] = dict(last_funnel)
     if funnel_trace:
         result["studyFunnelHistory"] = list(funnel_trace)
+    if last_funnel or study_funnel_walk or isinstance(study_funnel_seed, Mapping):
+        from bolsa_application.dia_d_study_funnel import (  # noqa: PLC0415
+            funnel_catalog_identity,
+        )
+
+        identity = funnel_catalog_identity()
+        funnel_payload = (
+            dict(result["studyFunnel"])
+            if isinstance(result.get("studyFunnel"), Mapping)
+            else None
+        )
+        if funnel_payload is not None:
+            funnel_payload.update(identity)
+            result["studyFunnel"] = funnel_payload
+        if isinstance(result.get("studyFunnelHistory"), list):
+            result["studyFunnelHistory"] = [
+                {**dict(row), **identity} if isinstance(row, Mapping) else row
+                for row in result["studyFunnelHistory"]
+            ]
+        strategy_identity = dict(result.get("strategyIdentity") or {})
+        strategy_identity.update(identity)
+        result["strategyIdentity"] = strategy_identity
+        result.update(identity)
+        notes = result.get("notes")
+        if isinstance(notes, list):
+            for note in (
+                f"catalogVersion={identity['catalogVersion']}",
+                f"catalogHash={identity['catalogHash']}",
+                f"pitCatalogBasis={identity['pitCatalogBasis']}",
+            ):
+                if note not in notes:
+                    notes.append(note)
     if value_symbol:
         study_experiment = "walk_forward" if mode == "B" else "counterfactual"
         result["studyExperiment"] = study_experiment
@@ -1536,6 +1586,73 @@ def execute_sim_walk_pack(
         gaps.add("trading_days_truncated_by_max_trading_days")
         result["declaredGaps"] = sorted(str(gap) for gap in gaps if str(gap))
     return result
+
+
+def _backfill_provenance(
+    resolution: Mapping[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Resumen JSON-safe del backfill por símbolo cuando se intentó."""
+    if not isinstance(resolution, Mapping):
+        return None
+    fallback = resolution.get("windowFallback")
+    if not isinstance(fallback, Mapping):
+        return None
+    backfill = fallback.get("backfill")
+    if not isinstance(backfill, Mapping) or not backfill.get("attempted"):
+        return None
+    per_symbol_raw = backfill.get("perSymbol")
+    per_symbol: dict[str, dict[str, Any]] = {}
+    if isinstance(per_symbol_raw, Mapping):
+        for sym, row in sorted(
+            ((str(k), v) for k, v in per_symbol_raw.items()), key=lambda item: item[0]
+        ):
+            if isinstance(row, Mapping):
+                per_symbol[sym] = dict(row)
+    return {
+        "attempted": True,
+        "status": str(backfill.get("status") or ""),
+        "detail": str(backfill.get("detail") or ""),
+        "perSymbol": per_symbol,
+    }
+
+
+def _result_input_provenance(
+    *,
+    bars_source: str,
+    calendar_descriptor: Mapping[str, Any] | None,
+    window_resolution: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Procedencia de inputs del run: fuente de barras, calendario y backfill."""
+    provenance: dict[str, Any] = {
+        "barsSource": bars_source,
+        "calendarManifest": (
+            dict(calendar_descriptor) if calendar_descriptor is not None else None
+        ),
+    }
+    backfill = _backfill_provenance(window_resolution)
+    if isinstance(window_resolution, Mapping):
+        requested = window_resolution.get("requestedWindow")
+        effective = window_resolution.get("effectiveWindow")
+        fallback = window_resolution.get("windowFallback")
+        fallback = fallback if isinstance(fallback, Mapping) else {}
+        provenance["requestedWindow"] = (
+            dict(requested) if isinstance(requested, Mapping) else None
+        )
+        provenance["effectiveWindow"] = (
+            dict(effective) if isinstance(effective, Mapping) else None
+        )
+        provenance["windowLimited"] = bool(fallback.get("limited"))
+        provenance["windowFallbackReasons"] = sorted(
+            str(reason)
+            for reason in (fallback.get("reasons") or [])
+            if str(reason).strip()
+        )
+    provenance["backfill"] = (
+        backfill
+        if backfill is not None
+        else {"attempted": False, "status": "not_needed", "detail": "", "perSymbol": {}}
+    )
+    return provenance
 
 
 def _window_resolution_note(resolution: Mapping[str, Any]) -> str:

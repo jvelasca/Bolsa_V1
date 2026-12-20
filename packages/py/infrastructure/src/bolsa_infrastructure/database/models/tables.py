@@ -3916,6 +3916,11 @@ class DiaDStudyFeedbackJournalRow(Base):
 
     __tablename__ = "dia_d_study_feedback_journal"
     __table_args__ = (
+        UniqueConstraint(
+            "run_id",
+            "action",
+            name="uq_dia_d_study_feedback_journal_run_action",
+        ),
         Index(
             "ix_dia_d_study_feedback_journal_account_created",
             "account_id",

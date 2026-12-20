@@ -439,7 +439,7 @@ export function OperationsPanel({
                               })}
                               className="shrink-0 rounded border border-red-600/50 bg-red-600/5 px-1.5 py-0.5 text-[10px] font-medium text-red-700 hover:bg-red-600/15 dark:text-red-300"
                               data-testid={`ops-value-sim-${pos.symbol}`}
-                              title="Viaja a la fecha de apertura (día D) y mira cómo habría operado AUTO este valor día a día hasta hoy, con dinero virtual"
+                              title="Viaja a la fecha de apertura (día D) y evalúa el catálogo actual con datos ≤ D día a día hasta hoy, con dinero virtual"
                             >
                               Simular D→hoy
                             </Link>

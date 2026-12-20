@@ -52,18 +52,131 @@ def test_missing_study_experiment_is_not_certifiable() -> None:
     assert study_run_is_certifiable({**base, "studyExperiment": "inventado"}) is False
 
 
+def _certifiable_payload(**overrides: Any) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "studyExperiment": "walk_forward",
+        "usedTradingDays": 200,
+        "requestedTradingDays": 200,
+        "truncated": False,
+        "dailyCurve": [{"day": f"2025-01-{i:02d}"} for i in range(1, 21)]
+        * 10,
+        "declaredGaps": [],
+        "qualityGate": {"passed": True},
+        "windowFallback": {"limited": False},
+    }
+    payload.update(overrides)
+    return payload
+
+
 def test_long_clean_run_is_certifiable() -> None:
+    assert study_run_is_certifiable(_certifiable_payload()) is True
     assert (
         study_run_is_certifiable(
-            {
-                "studyExperiment": "walk_forward",
-                "usedTradingDays": 200,
-                "declaredGaps": [],
-                "qualityGate": {"passed": True},
-            }
+            _certifiable_payload(
+                declaredGaps=["pit_instrument_symbol_mismatch"],
+            )
         )
         is True
     )
+
+
+def test_positive_contract_rejects_missing_or_non_passing_quality_gate() -> None:
+    base = _certifiable_payload()
+    base.pop("qualityGate")
+    assert study_run_is_certifiable(base) is False
+    assert study_run_is_certifiable(_certifiable_payload(qualityGate=None)) is False
+    assert study_run_is_certifiable(_certifiable_payload(qualityGate="ok")) is False
+    assert study_run_is_certifiable(_certifiable_payload(qualityGate={})) is False
+    assert (
+        study_run_is_certifiable(_certifiable_payload(qualityGate={"passed": 1}))
+        is False
+    )
+    assert (
+        study_run_is_certifiable(_certifiable_payload(qualityGate={"passed": False}))
+        is False
+    )
+
+
+def test_positive_contract_rejects_truncated_and_session_mismatch() -> None:
+    assert study_run_is_certifiable(_certifiable_payload(truncated=True)) is False
+    missing_truncated = _certifiable_payload()
+    missing_truncated.pop("truncated")
+    assert study_run_is_certifiable(missing_truncated) is False
+    assert (
+        study_run_is_certifiable(_certifiable_payload(requestedTradingDays=250))
+        is False
+    )
+    missing_requested = _certifiable_payload()
+    missing_requested.pop("requestedTradingDays")
+    assert study_run_is_certifiable(missing_requested) is False
+    assert (
+        study_run_is_certifiable(
+            _certifiable_payload(
+                usedTradingDays=70,
+                requestedTradingDays=70,
+                dailyCurve=[{"day": "2025-01-01"}] * 69,
+            )
+        )
+        is False
+    )
+    assert study_run_is_certifiable(_certifiable_payload(dailyCurve=[])) is False
+
+
+def test_positive_contract_rejects_future_sector_fallback_and_window_limits() -> None:
+    assert (
+        study_run_is_certifiable(
+            _certifiable_payload(
+                declaredGaps=["pit_sector_missing_as_of_fallback"],
+            )
+        )
+        is False
+    )
+    assert (
+        study_run_is_certifiable(
+            _certifiable_payload(
+                bindingContext={"AAA": {"sectorAsOf": "2025-06-01"}},
+                effectiveWindow={"t0": "2025-01-01", "t1": "2025-12-31"},
+            )
+        )
+        is False
+    )
+    assert (
+        study_run_is_certifiable(
+            _certifiable_payload(windowFallback={"limited": True})
+        )
+        is False
+    )
+
+
+@pytest.mark.parametrize(
+    "gap",
+    [
+        "quality_history_short",
+        "fa_pit_missing",
+        "funnel_insufficient_bars",
+        "funnel_no_scored_presets",
+        "funnel_top3_incomplete",
+        "funnel_warmup_sessions",
+        "walk_forward_partial",
+        "pit_sector_missing",
+        "pit_sector_missing_as_of_fallback",
+        "strategy_not_resolved",
+        "bars_gap_skipped",
+        "bars_history_start",
+        "bars_history_end",
+        "calendar_coverage_start",
+        "calendar_coverage_end",
+        "max_trading_days_safety_cap",
+        "trading_days_truncated_by_max_trading_days",
+        "requested_range_clamped_to_available",
+        "requested_range_backfill_unavailable",
+        "lab_pool_singleton_no_competition",
+        "mode_b_without_research_trials",
+        "gap_desconocido_nuevo",
+    ],
+)
+def test_positive_contract_rejects_every_invalidating_or_unknown_gap(gap: str) -> None:
+    assert study_run_is_certifiable(_certifiable_payload(declaredGaps=[gap])) is False
 
 
 def test_journal_records_why_and_before_after() -> None:
@@ -113,6 +226,30 @@ class _FakeSession:
 
     async def execute(self, *_a: Any, **_k: Any) -> None:
         return None
+
+
+class _QueryResult:
+    def __init__(self, rows: list[dict[str, Any]]) -> None:
+        self._rows = rows
+
+    def mappings(self) -> Any:
+        return SimpleNamespace(all=lambda: self._rows)
+
+
+class _JournalQuerySession(_FakeSession):
+    """Sesión fake que responde el SELECT de idempotencia con lo ya insertado."""
+
+    async def execute(self, statement: Any, params: Any = None, **_k: Any) -> Any:
+        sql = str(statement)
+        if "SELECT payload" in sql and isinstance(params, dict):
+            run_id = params.get("run_id")
+            rows = [
+                {"payload": row.kwargs["payload"]}
+                for row in self.added
+                if row.kwargs.get("run_id") == run_id
+            ]
+            return _QueryResult(rows)
+        return await super().execute(statement, params, **_k)
 
 
 @pytest.mark.asyncio
@@ -313,8 +450,11 @@ async def test_persist_certifiable_run_writes_journal(
     result: dict[str, Any] = {
         "studyExperiment": "counterfactual",
         "usedTradingDays": 200,
+        "requestedTradingDays": 200,
+        "truncated": False,
         "declaredGaps": [],
         "qualityGate": {"passed": True},
+        "windowFallback": {"limited": False},
         "valueVerdict": {
             "verdict": "CONFIRMED",
             "netReturnPct": 4.0,
@@ -341,3 +481,233 @@ async def test_persist_certifiable_run_writes_journal(
     assert session.added
     assert apply_calls == ["dia_d_confirmed"]
     assert all(row["experiment"] == "counterfactual" for row in entries)
+
+
+@pytest.mark.asyncio
+async def test_persist_uses_real_closed_round_trips_as_evidence_count(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_application.portfolio_auto_feedback import (
+        PortfolioFeedbackState,
+        apply_feedback_signal,
+    )
+    from bolsa_application.portfolio_auto_policy import policy_from_dict
+
+    captured: dict[str, Any] = {}
+
+    class _TopRepo:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def get(self, *_a: Any, **_k: Any) -> Any:
+            return SimpleNamespace(
+                slots=[{"presetKey": "rsi_mean_reversion"}],
+                status="active",
+            )
+
+        async def upsert(self, **_k: Any) -> None:
+            return None
+
+    class _PolicyStore:
+        def __init__(self, *_a: Any, **_k: Any) -> None:
+            pass
+
+        async def load(self, _account_id: str) -> Any:
+            return policy_from_dict(
+                "acc-1", {"enabled": True, "feedbackMode": "governed"}
+            )
+
+    async def _load_state(*_a: Any, **_k: Any) -> Any:
+        return PortfolioFeedbackState()
+
+    async def _persist_actions(*_a: Any, **kwargs: Any) -> None:
+        captured["signal"] = kwargs["signal"]
+        captured["actions"] = kwargs["actions"]
+
+    class _JournalRow:
+        def __init__(self, **kwargs: Any) -> None:
+            self.kwargs = kwargs
+
+    monkeypatch.setattr(
+        "bolsa_infrastructure.database.repositories.instrument_strategy_top_repository.SqlAlchemyInstrumentStrategyTopRepository",
+        _TopRepo,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _PolicyStore,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.load_feedback_state",
+        _load_state,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.apply_feedback_signal",
+        apply_feedback_signal,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.persist_feedback_actions",
+        _persist_actions,
+    )
+    monkeypatch.setattr(
+        "bolsa_infrastructure.database.models.tables.DiaDStudyFeedbackJournalRow",
+        _JournalRow,
+    )
+
+    session = _FakeSession()
+    result: dict[str, Any] = {
+        "studyExperiment": "counterfactual",
+        "usedTradingDays": 200,
+        "requestedTradingDays": 200,
+        "truncated": False,
+        "declaredGaps": [],
+        "qualityGate": {"passed": True},
+        "windowFallback": {"limited": False},
+        "valueVerdict": {
+            "verdict": "CONFIRMED",
+            "netReturnPct": 4.0,
+            "excessVsBuyHoldPct": 1.0,
+            "closedRoundTrips": 2,
+        },
+        "studyFunnel": {
+            "operating": {"presetKey": "sma_crossover"},
+            "top3": [
+                {"presetKey": "sma_crossover", "strategyDefinitionId": "def-1"}
+            ],
+        },
+        "strategyIdentity": {"strategyDefinitionId": "def-1"},
+    }
+    await persist_study_feedback_after_run(
+        session,
+        run_id="run-evidence-2",
+        account_id="acc-1",
+        instrument_id="san-id",
+        symbol="SAN",
+        experiment="counterfactual",
+        result=result,
+    )
+    signal = captured["signal"]
+    actions = captured["actions"]
+    assert signal.evidence_count == 2
+    assert actions
+    assert all(action.kind != "reweight_up" for action in actions)
+    assert "evidence_below_threshold" in str(actions[0].reason)
+
+
+@pytest.mark.asyncio
+async def test_persist_same_run_id_is_idempotent_and_does_not_reapply(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    apply_calls: list[str] = []
+
+    class _TopRepo:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def get(self, *_a: Any, **_k: Any) -> Any:
+            return SimpleNamespace(
+                slots=[{"presetKey": "rsi_mean_reversion"}],
+                status="active",
+            )
+
+        async def upsert(self, **_k: Any) -> None:
+            return None
+
+    class _PolicyStore:
+        def __init__(self, *_a: Any, **_k: Any) -> None:
+            pass
+
+        async def load(self, _account_id: str) -> Any:
+            return _Policy()
+
+    async def _load_state(*_a: Any, **_k: Any) -> Any:
+        return SimpleNamespace()
+
+    async def _apply(**kwargs: Any) -> list[Any]:
+        apply_calls.append(str(kwargs["signal"].kind))
+        return []
+
+    async def _persist_actions(*_a: Any, **_k: Any) -> None:
+        return None
+
+    class _JournalRow:
+        def __init__(self, **kwargs: Any) -> None:
+            self.kwargs = kwargs
+
+    monkeypatch.setattr(
+        "bolsa_infrastructure.database.repositories.instrument_strategy_top_repository.SqlAlchemyInstrumentStrategyTopRepository",
+        _TopRepo,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _PolicyStore,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.load_feedback_state",
+        _load_state,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.apply_feedback_signal",
+        _apply,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.persist_feedback_actions",
+        _persist_actions,
+    )
+    monkeypatch.setattr(
+        "bolsa_infrastructure.database.models.tables.DiaDStudyFeedbackJournalRow",
+        _JournalRow,
+    )
+
+    def _result() -> dict[str, Any]:
+        return {
+            "studyExperiment": "counterfactual",
+            "usedTradingDays": 200,
+            "requestedTradingDays": 200,
+            "truncated": False,
+            "declaredGaps": [],
+            "qualityGate": {"passed": True},
+            "windowFallback": {"limited": False},
+            "valueVerdict": {
+                "verdict": "CONFIRMED",
+                "netReturnPct": 4.0,
+                "excessVsBuyHoldPct": 1.0,
+                "closedRoundTrips": 3,
+            },
+            "studyFunnel": {
+                "operating": {"presetKey": "sma_crossover"},
+                "top3": [
+                    {"presetKey": "sma_crossover", "strategyDefinitionId": "def-1"}
+                ],
+            },
+            "strategyIdentity": {"strategyDefinitionId": "def-1"},
+        }
+
+    session = _JournalQuerySession()
+    first_result = _result()
+    first = await persist_study_feedback_after_run(
+        session,
+        run_id="run-retry",
+        account_id="acc-1",
+        instrument_id="san-id",
+        symbol="SAN",
+        experiment="counterfactual",
+        result=first_result,
+    )
+    added_after_first = len(session.added)
+    second_result = _result()
+    second = await persist_study_feedback_after_run(
+        session,
+        run_id="run-retry",
+        account_id="acc-1",
+        instrument_id="san-id",
+        symbol="SAN",
+        experiment="counterfactual",
+        result=second_result,
+    )
+    assert first
+    assert second == first
+    assert len(session.added) == added_after_first
+    assert apply_calls == ["dia_d_confirmed"]
+    assert second_result["feedbackIdempotentReplay"] is True
+    assert second_result["feedbackJournal"] == first
+    assert {row["id"] for row in first} == {row["id"] for row in second}

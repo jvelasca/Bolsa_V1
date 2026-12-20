@@ -9,6 +9,15 @@ from __future__ import annotations
 import logging
 from typing import Annotated, Any
 
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from bolsa_api.api.dependencies import (
+    get_account_id_header,
+    get_db_session,
+    resolve_account_scope_or_default,
+)
 from bolsa_application.dia_d_sim_runs import (
     CancelDiaDSimRun,
     EnqueueDiaDSimRun,
@@ -20,15 +29,6 @@ from bolsa_application.dia_d_sim_runs import (
 from bolsa_domain.entities.dia_d_sim_run import DiaDSimRun
 from bolsa_infrastructure.database.repositories.dia_d_sim_run_repository import (
     SqlAlchemyDiaDSimRunRepository,
-)
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from bolsa_api.api.dependencies import (
-    get_account_id_header,
-    get_db_session,
-    resolve_account_scope_or_default,
 )
 
 router = APIRouter()

@@ -131,7 +131,7 @@ export function ListSelectionToolbar({
           type="button"
           className="inline-flex shrink-0 items-center gap-1 rounded border border-red-600/50 bg-red-600/10 px-2 py-1.5 font-semibold text-red-700 hover:bg-red-600/20 dark:text-red-300"
           onClick={onSimulateSingle}
-          title="Viaja a un día D pasado y mira cómo habría operado AUTO este valor día a día hasta hoy"
+          title="Viaja a un día D pasado y evalúa el catálogo actual con datos ≤ D día a día hasta hoy"
           data-testid="list-selection-simulate"
         >
           <History className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />

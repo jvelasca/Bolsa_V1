@@ -143,6 +143,23 @@ async def _apply(session: Any) -> dict[str, Any]:
     }
 
 
+def _sanity_verify(after: dict[str, Any]) -> dict[str, bool]:
+    sanofi = after["instruments"].get(SANOFI_ID)
+    bbva = after["instruments"].get(BBVA_DUPLICATE_ID)
+    return {
+        "sanofi_symbol": bool(
+            sanofi is not None and str(sanofi[1]) == SANOFI_SYMBOL
+        ),
+        "sanofi_name": bool(sanofi is not None and str(sanofi[2]) == SANOFI_NAME),
+        "sanofi_active": bool(sanofi is not None and bool(sanofi[8])),
+        "bbva_inactive": bool(bbva is not None and not bool(bbva[8])),
+        "bbva_no_memberships": len(
+            after["memberships"].get(BBVA_DUPLICATE_ID, [])
+        )
+        == 0,
+    }
+
+
 async def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -174,32 +191,26 @@ async def main() -> int:
                 )
                 return 0
 
-            result = await _apply(session)
-            await session.commit()
-            after = await _snapshot(session)
-
-            expected_sanofi_symbol = SANOFI_SYMBOL
-            expected_sanofi_name = SANOFI_NAME
-            sanofi = after["instruments"].get(SANOFI_ID)
-            bbva = after["instruments"].get(BBVA_DUPLICATE_ID)
-            checks = {
-                "sanofi_symbol": bool(
-                    sanofi is not None and str(sanofi[1]) == expected_sanofi_symbol
-                ),
-                "sanofi_name": bool(
-                    sanofi is not None and str(sanofi[2]) == expected_sanofi_name
-                ),
-                "sanofi_active": bool(sanofi is not None and bool(sanofi[8])),
-                "bbva_inactive": bool(bbva is not None and not bool(bbva[8])),
-                "bbva_no_memberships": len(
-                    after["memberships"].get(BBVA_DUPLICATE_ID, [])
-                )
-                == 0,
-            }
-            if not all(checks.values()):
+            try:
+                result = await _apply(session)
+                # Postcondiciones dentro de la transacción: si fallan, rollback
+                # completo antes de confirmar (nada parcial en BD).
+                after = await _snapshot(session)
+                checks = _sanity_verify(after)
+                if not all(checks.values()):
+                    await session.rollback()
+                    print(
+                        f"\nABORTADO: verificación posterior falló: {checks}; "
+                        "rollback ejecutado, cambios no confirmados.",
+                        file=sys.stderr,
+                    )
+                    return 1
+                await session.commit()
+            except Exception as exc:  # noqa: BLE001 — rollback explícito y error visible
+                await session.rollback()
                 print(
-                    f"\nABORTADO: verificación posterior falló: {checks}; "
-                    "revisa el estado (la transacción ya fue confirmada).",
+                    f"\nERROR: limpieza abortada y rollback ejecutado: "
+                    f"{type(exc).__name__}: {exc}",
                     file=sys.stderr,
                 )
                 return 1

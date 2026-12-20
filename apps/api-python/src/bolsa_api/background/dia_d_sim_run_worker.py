@@ -8,6 +8,12 @@ Cancel cooperativo entre días vía ``progress.cancelRequested``.
 DÍA-D por valor: es un control independiente de ``AUTO_SIMULATION_WORKER_ENABLED``
 y de los workers PAPER, y no autoriza ejecución real (``activationAllowed=false``
 se mantiene).
+
+El worker SIM puede escribir OHLCV en Postgres cuando hace falta backfill de la
+ventana solicitada (capacidad ``CAPABILITY_OHLCV`` habilitada). Cada intento
+queda trazado por símbolo (proveedor, ``bars_added``, estado y ventana) en
+``windowFallback.backfill`` y en ``result.inputProvenance``; si el backfill se
+intenta, su resumen entra en la derivación de ``inputHash``.
 """
 
 from __future__ import annotations
@@ -20,6 +26,9 @@ import time
 from collections.abc import Mapping, Sequence
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from bolsa_application.dia_d_sim_lab_pool import (
     DEFAULT_LAB_POOL_TOP_K,
@@ -58,8 +67,6 @@ from bolsa_infrastructure.database.repositories.instrument_identity_repository i
 from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
     SqlAlchemyInstrumentSectorObservationRepository,
 )
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 __all__ = [
     "lease_heartbeat_interval_seconds",
@@ -405,11 +412,12 @@ async def _earliest_pit_strategy_date(
     if scalar is None:
         return None
     try:
+        from sqlalchemy import func, or_  # noqa: PLC0415
+
         from bolsa_infrastructure.database.models.tables import (  # noqa: PLC0415
             EstudioDailyProposalRow,
             ResearchTrialRow,
         )
-        from sqlalchemy import func, or_  # noqa: PLC0415
 
         trial_min = await scalar(
             select(func.min(ResearchTrialRow.created_at)).where(
@@ -479,15 +487,16 @@ async def _backfill_instrument_bars(
     """Backfill inyectable de barras diarias para un instrumento del universo.
 
     Respeta el interruptor de proveedor OHLCV (``CAPABILITY_OHLCV``) y nunca
-    tumba el run: devuelve ``{attempted, status, detail}`` con estados
-    ``completed`` / ``failed`` / ``unavailable``.
+    tumba el run: devuelve ``{attempted, provider, bars_added, window, status,
+    detail}`` con estados ``completed`` / ``failed`` / ``unavailable``.
     """
+    window = {"from": from_date.isoformat(), "to": to_date.isoformat()}
+    provider_id: str | None = None
     try:
-        from bolsa_domain.entities.market_provider import CAPABILITY_OHLCV  # noqa: PLC0415
-
         from bolsa_api.api.dependencies import (  # noqa: PLC0415
             get_market_provider_config_resolver,
         )
+        from bolsa_domain.entities.market_provider import CAPABILITY_OHLCV  # noqa: PLC0415
 
         resolution = await get_market_provider_config_resolver(
             session
@@ -495,18 +504,28 @@ async def _backfill_instrument_bars(
         if resolution.provider is None:
             return {
                 "attempted": True,
+                "provider": None,
+                "bars_added": 0,
+                "window": window,
                 "status": "unavailable",
                 "detail": str(resolution.reason or "provider_unavailable"),
             }
+        provider_id = str(getattr(resolution.provider, "id", "") or "").strip() or None
     except Exception as exc:  # noqa: BLE001 — sesión fake o configuración ilegible
         return {
             "attempted": True,
+            "provider": provider_id,
+            "bars_added": 0,
+            "window": window,
             "status": "unavailable",
             "detail": f"provider_config_error:{type(exc).__name__}",
         }
     if not str(getattr(instrument, "yahoo_symbol", "") or "").strip():
         return {
             "attempted": True,
+            "provider": provider_id,
+            "bars_added": 0,
+            "window": window,
             "status": "unavailable",
             "detail": "yahoo_symbol_missing",
         }
@@ -533,23 +552,35 @@ async def _backfill_instrument_bars(
     except Exception as exc:  # noqa: BLE001
         return {
             "attempted": True,
+            "provider": provider_id or "yahoo",
+            "bars_added": 0,
+            "window": window,
             "status": "failed",
             "detail": f"{type(exc).__name__}: {exc}",
         }
     if result is None:
         return {
             "attempted": True,
+            "provider": provider_id or "yahoo",
+            "bars_added": 0,
+            "window": window,
             "status": "failed",
             "detail": "instrument_not_found",
         }
     if result.status == "success":
         return {
             "attempted": True,
+            "provider": provider_id or "yahoo",
+            "bars_added": int(result.bars_added),
+            "window": window,
             "status": "completed",
             "detail": f"bars_added={result.bars_added}",
         }
     return {
         "attempted": True,
+        "provider": provider_id or "yahoo",
+        "bars_added": int(result.bars_added or 0),
+        "window": window,
         "status": "failed",
         "detail": str(result.error or f"sync_status={result.status}"),
     }
@@ -559,7 +590,12 @@ def _combine_backfill_results(
     per_symbol: Mapping[str, Mapping[str, Any]],
 ) -> dict[str, Any]:
     if not per_symbol:
-        return {"attempted": False, "status": "not_needed", "detail": ""}
+        return {
+            "attempted": False,
+            "status": "not_needed",
+            "detail": "",
+            "perSymbol": {},
+        }
     statuses = [str(row.get("status") or "") for row in per_symbol.values()]
     if all(status == "completed" for status in statuses):
         status = "completed"
@@ -571,7 +607,14 @@ def _combine_backfill_results(
         f"{sym}:{row.get('status')}:{row.get('detail') or ''}"
         for sym, row in sorted(per_symbol.items())
     )
-    return {"attempted": True, "status": status, "detail": detail}
+    return {
+        "attempted": True,
+        "status": status,
+        "detail": detail,
+        "perSymbol": {
+            str(sym): dict(row) for sym, row in sorted(per_symbol.items())
+        },
+    }
 
 
 async def _resolve_pack(
@@ -769,9 +812,16 @@ async def _resolve_pack(
         backfill_per_symbol: dict[str, dict[str, Any]] = {}
         for sym in missing_symbols:
             instrument = instruments.get(sym)
+            backfill_window = {
+                "from": lookback_start.isoformat(),
+                "to": candidate_end.isoformat(),
+            }
             if instrument is None:
                 backfill_per_symbol[sym] = {
                     "attempted": True,
+                    "provider": None,
+                    "bars_added": 0,
+                    "window": backfill_window,
                     "status": "unavailable",
                     "detail": "instrument_missing",
                 }
@@ -786,6 +836,9 @@ async def _resolve_pack(
             except Exception as exc:  # noqa: BLE001 — backfill nunca tumba el run
                 backfill_per_symbol[sym] = {
                     "attempted": True,
+                    "provider": None,
+                    "bars_added": 0,
+                    "window": backfill_window,
                     "status": "failed",
                     "detail": f"{type(exc).__name__}: {exc}",
                 }
@@ -807,7 +860,12 @@ async def _resolve_pack(
             sym: _bar_days(pg_bars_by_symbol.get(sym, [])) for sym in universe
         }
     else:
-        backfill = {"attempted": False, "status": "not_needed", "detail": ""}
+        backfill = {
+            "attempted": False,
+            "status": "not_needed",
+            "detail": "",
+            "perSymbol": {},
+        }
 
     # Defensa en profundidad: tope servidor (6000) vs tope cliente (800).
     for sym, rows in pg_bars_by_symbol.items():
@@ -1115,6 +1173,8 @@ async def _resolve_durable_value_executable(
     instrument_id: str | None = None,
 ) -> tuple[dict[str, Any], str] | None:
     """Estrategia durable del valor (propuesta ESTUDIO as-of) si existe."""
+    from sqlalchemy import or_, select  # noqa: PLC0415
+
     from bolsa_analytics.signals.preset_catalog import (  # noqa: PLC0415
         is_valid_preset_key,
         strategy_definition_from_preset,
@@ -1123,7 +1183,6 @@ async def _resolve_durable_value_executable(
         EstudioDailyProposalRow,
         StrategyDefinitionRow,
     )
-    from sqlalchemy import or_, select  # noqa: PLC0415
 
     stmt = (
         select(EstudioDailyProposalRow)
@@ -1823,7 +1882,17 @@ async def process_next_dia_d_sim_run(
         async with session_factory() as session:
             repo = SqlAlchemyDiaDSimRunRepository(session)
             expected = claimed.attempt
-            if result.get("aborted"):
+            # Fencing transaccional: solo el dueño del attempt escribe feedback/estado.
+            locked = await repo.lock_attempt(claimed.id, expected_attempt=expected)
+            if not locked:
+                await session.rollback()
+                logger.warning(
+                    "dia_d_sim_run attempt_mismatch id=%s attempt=%s",
+                    claimed.id,
+                    expected,
+                )
+                applied = False
+            elif result.get("aborted"):
                 applied = await repo.mark_cancelled(
                     claimed.id,
                     result=result,
@@ -1844,17 +1913,20 @@ async def process_next_dia_d_sim_run(
 
                         if not instrument_id:
                             instrument_id = value_symbol
-                        await persist_study_feedback_after_run(
-                            session,
-                            run_id=claimed.id,
-                            account_id=claimed.account_id,
-                            instrument_id=instrument_id,
-                            symbol=value_symbol,
-                            experiment=str(
-                                result.get("studyExperiment") or ""
-                            ).strip(),
-                            result=result,
-                        )
+                        # Savepoint: si falla el diario se revierte solo el feedback,
+                        # sin asientos parciales, y el run puede completarse igual.
+                        async with session.begin_nested():
+                            await persist_study_feedback_after_run(
+                                session,
+                                run_id=claimed.id,
+                                account_id=claimed.account_id,
+                                instrument_id=instrument_id,
+                                symbol=value_symbol,
+                                experiment=str(
+                                    result.get("studyExperiment") or ""
+                                ).strip(),
+                                result=result,
+                            )
                     except Exception:  # noqa: BLE001 — el run no se pierde si el diario falla
                         logger.exception(
                             "dia_d_study_feedback failed id=%s", claimed.id
@@ -1869,12 +1941,15 @@ async def process_next_dia_d_sim_run(
                     progress=terminal_progress,
                 )
             if not applied:
-                logger.warning(
-                    "dia_d_sim_run attempt_mismatch id=%s attempt=%s",
-                    claimed.id,
-                    expected,
-                )
-            await session.commit()
+                if locked:
+                    logger.warning(
+                        "dia_d_sim_run attempt_mismatch id=%s attempt=%s",
+                        claimed.id,
+                        expected,
+                    )
+                    await session.rollback()
+            else:
+                await session.commit()
         logger.info(
             "dia_d_sim_run done id=%s status=%s",
             claimed.id,

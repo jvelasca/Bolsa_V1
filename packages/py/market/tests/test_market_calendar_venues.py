@@ -96,7 +96,7 @@ def test_provisioned_catalog_loads_without_fixtures_and_valid_digests() -> None:
             ).encode("utf-8")
         ).hexdigest()
         assert manifest.digest == expected_digest
-        assert manifest.coverage == (date(2024, 1, 1), date(2027, 12, 31))
+        assert manifest.coverage == (date(2019, 1, 1), date(2027, 12, 31))
         assert manifest.regular_open_time < manifest.regular_close_time
         assert manifest.regular_close_time <= manifest.regular_post_close_time
 
@@ -146,7 +146,7 @@ def test_provisioned_catalog_fails_closed_out_of_coverage() -> None:
     catalog = MarketCalendarCatalog.from_path(CALENDARS_DIR)
     bme = catalog.require("BME")
     with pytest.raises(CalendarCoverageError, match="calendar_date_out_of_coverage"):
-        bme.is_trading_day(date(2023, 12, 29))
+        bme.is_trading_day(date(2018, 12, 31))
     with pytest.raises(CalendarCoverageError, match="calendar_date_out_of_coverage"):
         expected_last_daily_bar(
             exchange="BME",

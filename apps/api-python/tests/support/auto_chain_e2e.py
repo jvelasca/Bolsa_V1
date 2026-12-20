@@ -286,6 +286,7 @@ async def seed_instrument(
     fundamentals: dict[str, Any] | None = None,
 ) -> None:
     from bolsa_infrastructure.database.models.tables import InstrumentRow
+    from tests.support.fa_pit import healthy_statement_pack
 
     if await session.get(InstrumentRow, instrument_id) is not None:
         return
@@ -311,7 +312,10 @@ async def seed_instrument(
             # Gates fail-closed REALES: sector + fundamentales FRESCOS (sin ellos el motor
             # veta por ``sector_unknown``/``liquidity_unknown``).
             sector="Technology",
-            profile_snapshot={"fundamentals": snapshot_fundamentals},
+            profile_snapshot={
+                "fundamentals": snapshot_fundamentals,
+                "statementPack": healthy_statement_pack(),
+            },
             created_at=now,
             updated_at=now,
         )

@@ -423,7 +423,8 @@ function ValueDiaDSection({
   });
   // El Sim Walk exige DÍA-D ANTERIOR a hoy: si el día derivado es hoy/futuro (p. ej.
   // ``asOfBarDate`` del parte) se deja en null para que el simulador aplique su fecha
-  // de respaldo declarada (30 días antes) en lugar de enviar una fecha rechazada.
+  // de respaldo declarada (FALLBACK_DIA_D_YEARS = 5 años atrás) en lugar de enviar
+  // una fecha rechazada.
   const todayIso = new Date().toISOString().slice(0, 10);
   const simDefaultDiaD = day && day < todayIso ? day : null;
   const tabId = (id: ValueDiaDTab) => `${tabIdPrefix}-tab-${id}`;

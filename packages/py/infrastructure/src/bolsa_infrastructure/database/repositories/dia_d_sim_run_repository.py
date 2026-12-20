@@ -321,6 +321,26 @@ class SqlAlchemyDiaDSimRunRepository:
             return False
         return row.status == SIM_RUN_STATUS_RUNNING
 
+    async def lock_attempt(
+        self, run_id: str, *, expected_attempt: int
+    ) -> bool:
+        """Bloquea la fila del run (FOR UPDATE) y valida lease + estado running.
+
+        Debe llamarse al inicio de la transacción terminal, antes de escribir
+        feedback o completar: si otro worker reclamó el run, devuelve False y
+        el llamador hace rollback sin persistir nada.
+        """
+        stmt = (
+            select(DiaDSimRunRow)
+            .where(DiaDSimRunRow.id == run_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        row = (await self._session.execute(stmt)).scalar_one_or_none()
+        if row is None:
+            return False
+        return self._attempt_fencing_ok(row, expected_attempt=expected_attempt)
+
     async def complete(
         self,
         run_id: str,

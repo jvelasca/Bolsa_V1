@@ -6,7 +6,7 @@
 
 ## 1. Para qué existe
 
-Elegir un valor y una fecha pasada **D**. Reconstruir, día a día hasta hoy, **cómo habría operado la APP**: análisis de estrategias, elección de las 3 mejores, optimización en Laboratorio, seguimiento de la evolución, cambio de estrategia cuando toque, compras y ventas según esas reglas, e informe de resultados.
+Elegir un valor y una fecha pasada **D**. Evaluar, día a día hasta hoy, **el catálogo actual de estrategias con datos ≤ D** (no una reconstrucción de la versión histórica de la APP): análisis de estrategias, elección de las 3 mejores, optimización en Laboratorio, seguimiento de la evolución, cambio de estrategia cuando toque, compras y ventas según esas reglas, e informe de resultados. El resultado declara `pitCatalogBasis = current_catalog_evaluated_historically` junto con `catalogVersion` y `catalogHash`.
 
 Ese informe **realimenta** la operativa de cada valor, también en tiempo real, con estudio técnico y fundamental.
 
@@ -56,7 +56,7 @@ FA se reconstruye ≤ D (`build_fundamentals_as_of_from_pack`). Sin pack de esta
 | Experimento | Qué congela / qué reconstruye | Etiqueta obligatoria |
 | --- | --- | --- |
 | **Contrafactual / hindsight** | Estrategia, política y Finalistas de **hoy**. Mercado ≤ cada D. Fill apertura D+1. | «Si hoy aplicara estas reglas hacia atrás». No es lo que AUTO habría elegido en 2021. |
-| **Walk-forward / como habría operado la APP** | En D arranca el embudo ≤ D. Opera #1. Re-embudo semanal o por degradación. FA y dictamen ≤ D. | Walk-forward. Si falta mercado o FA PIT, el tramo queda **parcial / no certificable**. |
+| **Walk-forward / catálogo actual evaluado históricamente** | En D arranca el embudo del catálogo actual con datos ≤ D. Opera #1. Re-embudo semanal o por degradación. FA y dictamen ≤ D. | Walk-forward. Si falta mercado o FA PIT, el tramo queda **parcial / no certificable**. |
 
 El límite del horizonte es el histórico de mercado **certificado**, no la fecha en que se grabó un trial. `strategy_pit_available_from` puede acotar el walk-forward **antiguo basado en ledger**. **No** recorta el contrafactual si la estrategia actual es resoluble y las barras pasan el gate.
 

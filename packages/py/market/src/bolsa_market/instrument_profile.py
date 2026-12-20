@@ -36,6 +36,7 @@ def build_profile_snapshot(
     *,
     yahoo_modules: dict[str, Any],
     dividend_history: list[dict[str, Any]] | None = None,
+    captured_at: datetime | None = None,
 ) -> dict[str, Any]:
     profile = yahoo_modules.get("summaryProfile") or {}
     detail = yahoo_modules.get("summaryDetail") or {}
@@ -107,8 +108,12 @@ def build_profile_snapshot(
     )
     dividend_sections = [section for section in (dividend_summary, dividend_upcoming) if section]
 
+    captured = captured_at or datetime.now(UTC)
     fundamentals = build_fundamentals_snapshot(yahoo_modules=yahoo_modules)
-    statement_pack = extract_statement_pack(yahoo_modules)
+    statement_pack = extract_statement_pack(
+        yahoo_modules,
+        captured_at=captured,
+    )
 
     financial_sections: list[dict[str, Any]] = []
     market_data = _section(
@@ -170,7 +175,7 @@ def build_profile_snapshot(
     history = dividend_history or []
 
     return {
-        "fetchedAt": datetime.now(UTC).isoformat(),
+        "fetchedAt": captured.isoformat(),
         "fundamentals": fundamentals,
         "statementPack": statement_pack,
         "basic": {"sections": basic_sections},

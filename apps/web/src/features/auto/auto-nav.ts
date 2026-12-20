@@ -116,7 +116,7 @@ export const AUTO_NAV: { label: string; items: readonly AutoNavItem[] } = {
       id: AUTO_SECTION.simular,
       label: "Simular valor",
       path: AUTO_SIMULAR_VALOR_PATH,
-      hint: "Viaje en el tiempo D→hoy: cómo habría operado AUTO un valor, día a día",
+      hint: "Viaje en el tiempo D→hoy: evalúa el catálogo actual con datos ≤ D valor a valor",
       tier: "secondary",
     },
     {

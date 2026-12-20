@@ -61,7 +61,7 @@ export const AUTO_SECTION_COPY: Record<AutoSectionId, AutoSectionCopy> = {
   simular: {
     title: "Simular valor · viaje en el tiempo D→hoy",
     description:
-      "Elige un valor, un horizonte largo (1 año, 5 años o el máximo certificado) y una fecha D. Primero el valor debe tener datos de calidad. Luego eliges el experimento: reglas de hoy hacia atrás, o cómo habría operado la APP (embudo, TOP-3, cambios de estrategia, compras y ventas). El informe es dinero virtual y, si el estudio es certificable, realimenta la operativa con un diario de cambios.",
+      "Elige un valor, un horizonte largo (1 año, 5 años o el máximo certificado) y una fecha D. Primero el valor debe tener datos de calidad. Luego eliges el experimento: reglas de hoy hacia atrás, o el catálogo actual evaluado históricamente (embudo, TOP-3, cambios de estrategia, compras y ventas; no reproduce la versión histórica de la APP). El informe es dinero virtual y, si el estudio es certificable, realimenta la operativa con un diario de cambios.",
   },
   sistema: {
     title: "Sistema",

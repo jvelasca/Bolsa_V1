@@ -17,6 +17,10 @@ from bolsa_infrastructure.database.repositories.instrument_sector_observation_re
     InstrumentSectorObservationInsert,
     SqlAlchemyInstrumentSectorObservationRepository,
 )
+from bolsa_market.fundamentals_as_of import (
+    merge_statement_packs,
+    parse_statement_pack,
+)
 from bolsa_market.instrument_fundamentals import parse_fundamentals_from_profile_snapshot
 from bolsa_market.instrument_profile import build_profile_snapshot
 from bolsa_market.yahoo_client import get_yahoo_finance_client
@@ -233,10 +237,36 @@ class RefreshInstrumentFundamentals:
             sector = profile.get("sector")
             clean_sector = sector.strip() if isinstance(sector, str) else ""
             dividend_history = await client.fetch_dividend_history(instrument.yahoo_symbol)
+            previous_snapshot: dict[str, Any] | None = None
+            getter = getattr(self._instruments, "get_profile_snapshot", None)
+            if callable(getter):
+                try:
+                    previous_snapshot = await getter(canonical_id)
+                except Exception:  # noqa: BLE001 — sin snapshot previo aún se captura
+                    logger.warning(
+                        "refresh_instrument_fundamentals: snapshot previo ilegible %s",
+                        canonical_id,
+                        exc_info=True,
+                    )
+                    previous_snapshot = None
             snapshot = build_profile_snapshot(
                 yahoo_modules=modules,
                 dividend_history=dividend_history,
+                captured_at=retrieved_at,
             )
+            previous_pack = (
+                parse_statement_pack(previous_snapshot)
+                if isinstance(previous_snapshot, dict)
+                else None
+            )
+            merged_pack = merge_statement_packs(
+                previous_pack,
+                snapshot.get("statementPack")
+                if isinstance(snapshot.get("statementPack"), dict)
+                else None,
+            )
+            if merged_pack is not None:
+                snapshot["statementPack"] = merged_pack
             fundamentals = parse_fundamentals_from_profile_snapshot(snapshot)
         except Exception:  # noqa: BLE001 - fallback al snapshot previo; se registra en DEBUG
             logger.debug("refresh_instrument_fundamentals: fallo Yahoo, se usa caché", exc_info=True)

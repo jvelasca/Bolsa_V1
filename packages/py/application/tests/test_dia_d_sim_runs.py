@@ -5,11 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from bolsa_domain.entities.dia_d_sim_run import (
-    SIM_RUN_STATUS_CANCELLED,
-    SIM_RUN_STATUS_QUEUED,
-    DiaDSimRun,
-)
 
 from bolsa_application.dia_d_sim_runs import (
     BARS_SOURCE_CLIENT,
@@ -29,6 +24,11 @@ from bolsa_application.dia_d_sim_runs import (
     normalize_sim_run_payload,
 )
 from bolsa_application.dia_d_sim_walk import EDGE_BASIS_NOTE, SCHEMA_VERSION
+from bolsa_domain.entities.dia_d_sim_run import (
+    SIM_RUN_STATUS_CANCELLED,
+    SIM_RUN_STATUS_QUEUED,
+    DiaDSimRun,
+)
 
 
 def _bar(day: str, close: float = 100.0, *, open_: float | None = None) -> dict[str, Any]:
@@ -472,21 +472,28 @@ def test_execute_sim_walk_pack_applies_window_resolution_contract() -> None:
             },
         },
     }
+    pack = {
+        "t0": days[0],
+        "t1": days[-1],
+        "universe": ["SIM"],
+        "policy": _policy(),
+        "barsBySymbol": bars,
+        "bindingContext": _binding_context("SIM", days[0]),
+        "preset": "sma_crossover",
+        "maxTradingDays": 30,
+    }
     result = execute_sim_walk_pack(
-        {
-            "t0": days[0],
-            "t1": days[-1],
-            "universe": ["SIM"],
-            "policy": _policy(),
-            "barsBySymbol": bars,
-            "bindingContext": _binding_context("SIM", days[0]),
-            "preset": "sma_crossover",
-            "maxTradingDays": 30,
-        },
+        pack,
         account_id="acc-window",
         allow_legacy_calendar=True,
         window_resolution=resolution,
     )
+    base = execute_sim_walk_pack(
+        pack,
+        account_id="acc-window",
+        allow_legacy_calendar=True,
+    )
+    assert result["inputHash"] != base["inputHash"]
     assert result["requestedWindow"] == {"t0": "2020-01-01", "t1": "2026-06-15"}
     assert result["effectiveWindow"] == {
         "t0": days[0],
@@ -494,6 +501,10 @@ def test_execute_sim_walk_pack_applies_window_resolution_contract() -> None:
         "sessions": len(days),
     }
     assert result["windowFallback"] == resolution["windowFallback"]
+    assert result["inputProvenance"]["backfill"]["attempted"] is True
+    assert result["inputProvenance"]["backfill"]["status"] == "failed"
+    assert result["inputProvenance"]["windowLimited"] is True
+    assert result["inputProvenance"]["calendarManifest"] is None
     assert "requested_range_clamped_to_available" in result["declaredGaps"]
     assert "requested_range_backfill_unavailable" in result["declaredGaps"]
     assert any(

@@ -160,6 +160,9 @@ class SimRunInputs:
     max_trading_days: int = DEFAULT_MAX_TRADING_DAYS
     # A-07: descriptor versionado/digest del calendario usado (None = legacy).
     calendar_descriptor: Mapping[str, Any] | None = None
+    # Trazabilidad determinista de extensión de inputs (p. ej. backfill OHLCV).
+    # Solo se incluye en ``input_hash`` cuando existe, para no alterar hashes legacy.
+    input_provenance: Mapping[str, Any] | None = None
 
     def honesty_label(self) -> HonestyLabel:
         return honesty_label_for(self.mode)
@@ -369,6 +372,7 @@ def make_sim_run_inputs(
     seed: int = 0,
     code_version: str | None = None,
     max_trading_days: int = DEFAULT_MAX_TRADING_DAYS,
+    input_provenance: Mapping[str, Any] | None = None,
 ) -> SimRunInputs:
     """Factory: normaliza universo, inyecta ``code_version`` y valida."""
     inputs = SimRunInputs(
@@ -382,6 +386,9 @@ def make_sim_run_inputs(
         seed=int(seed),
         code_version=str(code_version) if code_version is not None else resolve_code_version(),
         max_trading_days=int(max_trading_days),
+        input_provenance=(
+            dict(input_provenance) if input_provenance is not None else None
+        ),
     )
     validate_sim_run_inputs(inputs)
     return inputs
@@ -425,6 +432,8 @@ def input_hash(
     }
     if inputs.calendar_descriptor is not None:
         payload["calendar"] = inputs.calendar_descriptor
+    if inputs.input_provenance is not None:
+        payload["input_provenance"] = dict(inputs.input_provenance)
     if extra:
         payload["extra"] = dict(extra)
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)

@@ -4,7 +4,15 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from bolsa_application.dia_d_study_funnel import FUNNEL_ID, run_study_funnel_as_of
+import pytest
+
+from bolsa_application import dia_d_study_funnel as funnel_module
+from bolsa_application.dia_d_study_funnel import (
+    FUNNEL_ID,
+    PIT_CATALOG_BASIS,
+    funnel_catalog_identity,
+    run_study_funnel_as_of,
+)
 
 
 def _bars(n: int) -> list[dict]:
@@ -53,4 +61,30 @@ def test_funnel_as_of_returns_top3_without_future_bars() -> None:
     assert result.operating is not None
     assert len(result.top3) >= 1
     assert result.top3[0]["rank"] == 1
-    assert result.as_dict()["funnelId"] == FUNNEL_ID
+    payload = result.as_dict()
+    assert payload["funnelId"] == FUNNEL_ID
+    assert payload["catalogVersion"]
+    assert len(payload["catalogHash"]) == 64
+    assert payload["pitCatalogBasis"] == PIT_CATALOG_BASIS
+    assert any(note.startswith("pitCatalogBasis=") for note in payload["notes"])
+    assert any("catálogo actual evaluado históricamente" in note for note in payload["notes"])
+
+
+def test_funnel_catalog_identity_is_stable_and_sensitive_to_grid(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first = funnel_catalog_identity()
+    second = funnel_catalog_identity()
+    assert first["catalogHash"] == second["catalogHash"]
+    assert first["catalogVersion"] == second["catalogVersion"]
+    assert first["pitCatalogBasis"] == PIT_CATALOG_BASIS
+    assert FUNNEL_ID in first["catalogVersion"]
+
+    monkeypatch.setattr(
+        funnel_module,
+        "_SMA_GRID",
+        ((10, 50), (20, 50), (20, 100), (30, 150), (15, 75)),
+    )
+    changed = funnel_catalog_identity()
+    assert changed["catalogHash"] != first["catalogHash"]
+    assert changed["catalogVersion"] == first["catalogVersion"]

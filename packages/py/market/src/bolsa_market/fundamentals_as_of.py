@@ -1,9 +1,12 @@
 """FA point-in-time desde estados financieros Yahoo (DÍA D).
 
 Persiste un ``statementPack`` ligero en ``profile_snapshot`` al refresh.
-Con ``asOf`` en el pasado: filtra estados con endDate ≤ D, deriva ratios
-desde balance/income/cashflow (sin TTM live de financialData) e inyecta
-marketCap ≈ close×shares si hay precio as-of.
+Con ``asOf`` en el pasado: filtra estados con endDate ≤ D **y** disponibilidad
+real ``availableAt`` ≤ D, deriva ratios desde balance/income/cashflow (sin TTM
+live de financialData) e inyecta marketCap ≈ close×shares si hay precio as-of.
+
+Un estado sin vintage verificable no se usa: el hueco se declara como
+``fa_pit_missing`` y nunca se retrofecha su captura.
 """
 
 from __future__ import annotations
@@ -17,7 +20,17 @@ from bolsa_market.instrument_fundamentals import (
     compute_fcf_yield,
 )
 
-ASOF_SOURCE_VERSION = f"{FUNDAMENTALS_SOURCE_VERSION}_asof_statements_v1"
+ASOF_SOURCE_VERSION = f"{FUNDAMENTALS_SOURCE_VERSION}_asof_statements_v2_pit_vintage"
+
+_AVAILABILITY_KEYS = (
+    "availableAt",
+    "available_at",
+    "publicationDate",
+    "publishedAt",
+    "filingDate",
+    "filedDate",
+    "acceptedDate",
+)
 
 _STATEMENT_SPECS: tuple[tuple[str, str, str], ...] = (
     ("balanceSheetHistory", "balanceSheetStatements", "balanceSheetStatements"),
@@ -48,6 +61,81 @@ def statement_end_date(row: dict[str, Any] | None) -> str | None:
     return None
 
 
+def _iso_date_from_value(value: Any) -> str | None:
+    if isinstance(value, dict):
+        fmt = value.get("fmt")
+        if isinstance(fmt, str) and len(fmt) >= 10:
+            return fmt[:10]
+        raw = value.get("raw")
+        if isinstance(raw, (int, float)):
+            try:
+                return datetime.fromtimestamp(float(raw), tz=UTC).date().isoformat()
+            except (OverflowError, OSError, ValueError):
+                return None
+        if isinstance(raw, str) and len(raw) >= 10:
+            return raw[:10]
+        return None
+    if isinstance(value, str):
+        text = value.strip()
+        if len(text) >= 10:
+            try:
+                datetime.fromisoformat(text.replace("Z", "+00:00")[:10])
+            except ValueError:
+                return None
+            return text[:10]
+    return None
+
+
+def statement_available_at(row: dict[str, Any] | None) -> str | None:
+    """Fecha de disponibilidad real del estado (YYYY-MM-DD) o ``None``."""
+    if not isinstance(row, dict):
+        return None
+    for key in _AVAILABILITY_KEYS:
+        if key not in row:
+            continue
+        day = _iso_date_from_value(row.get(key))
+        if day is not None:
+            return day
+    return None
+
+
+def _capture_timestamp(captured_at: datetime | None) -> str:
+    moment = captured_at or datetime.now(UTC)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    else:
+        moment = moment.astimezone(UTC)
+    return moment.replace(microsecond=0).isoformat()
+
+
+def _stamp_rows(
+    rows: list[Any],
+    *,
+    captured_at: datetime | None,
+) -> list[dict[str, Any]]:
+    captured_iso = _capture_timestamp(captured_at)
+    stamped: list[dict[str, Any]] = []
+    for raw in rows:
+        if not isinstance(raw, dict):
+            continue
+        row = dict(raw)
+        provider_day = None
+        for key in _AVAILABILITY_KEYS:
+            if key not in row:
+                continue
+            provider_day = _iso_date_from_value(row.get(key))
+            if provider_day is not None:
+                break
+        if provider_day is not None:
+            row["availableAt"] = provider_day
+            row.setdefault("availableAtSource", "provider_publication")
+        else:
+            row["availableAt"] = captured_iso
+            row["availableAtSource"] = "first_capture"
+        stamped.append(row)
+    return stamped
+
+
 def _num(node: Any) -> float | None:
     if node is None:
         return None
@@ -75,7 +163,11 @@ def filter_statement_rows(
     rows: list[Any] | None,
     as_of: str,
 ) -> list[dict[str, Any]]:
-    """Keep statements with endDate ≤ as_of, newest first (Yahoo order)."""
+    """Estados con cierre ≤ D y disponibilidad real ≤ D; más recientes primero.
+
+    Un estado sin ``availableAt`` verificable se excluye (fail-closed): la fecha
+    de cierre del periodo no demuestra cuándo estuvo disponible.
+    """
     cut = as_of[:10]
     kept: list[dict[str, Any]] = []
     for row in rows or []:
@@ -84,17 +176,31 @@ def filter_statement_rows(
         end = statement_end_date(row)
         if end is None or end > cut:
             continue
+        available = statement_available_at(row)
+        if available is None or available > cut:
+            continue
         kept.append(row)
     kept.sort(key=lambda r: statement_end_date(r) or "", reverse=True)
     return kept
 
 
-def extract_statement_pack(yahoo_modules: dict[str, Any]) -> dict[str, Any]:
-    """Compact pack to persist (histories + sector)."""
+def extract_statement_pack(
+    yahoo_modules: dict[str, Any],
+    *,
+    captured_at: datetime | None = None,
+) -> dict[str, Any]:
+    """Compact pack to persist (histories + sector) sellando disponibilidad real.
+
+    Si el proveedor expone fecha de publicación/filing se conserva; si no, la
+    fila recibe el instante real de esta primera captura (nunca una fecha
+    histórica sintética).
+    """
     profile = yahoo_modules.get("summaryProfile") or {}
     sector = profile.get("sector") if isinstance(profile, dict) else None
+    captured_iso = _capture_timestamp(captured_at)
     pack: dict[str, Any] = {
         "schemaVersion": "fa_statement_pack_v1",
+        "capturedAt": captured_iso,
         "sector": sector.strip() if isinstance(sector, str) and sector.strip() else None,
     }
     for hist_key, primary_list, alt_list in _STATEMENT_SPECS:
@@ -106,8 +212,60 @@ def extract_statement_pack(yahoo_modules: dict[str, Any]) -> dict[str, Any]:
                 raw = mod.get(alt_list)
             if isinstance(raw, list):
                 rows = [r for r in raw if isinstance(r, dict)]
-        pack[hist_key] = rows
+        pack[hist_key] = _stamp_rows(rows, captured_at=captured_at)
     return pack
+
+
+def merge_statement_packs(
+    previous: dict[str, Any] | None,
+    current: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Fusiona packs preservando la primera disponibilidad real por estado.
+
+    Las filas ya vistas conservan su ``availableAt`` original; las nuevas se
+    sellan con el ``availableAt`` del pack actual; las que el proveedor deja de
+    devolver se mantienen para no perder el histórico capturado.
+    """
+    if not isinstance(current, dict):
+        return dict(previous) if isinstance(previous, dict) else None
+    if not isinstance(previous, dict):
+        return dict(current)
+    merged: dict[str, Any] = dict(current)
+    for hist_key, _primary, _alt in _STATEMENT_SPECS:
+        prev_rows = previous.get(hist_key)
+        curr_rows = current.get(hist_key)
+        by_key: dict[str, dict[str, Any]] = {}
+        order: list[str] = []
+        for rows, is_current in ((prev_rows, False), (curr_rows, True)):
+            if not isinstance(rows, list):
+                continue
+            for raw in rows:
+                if not isinstance(raw, dict):
+                    continue
+                end = statement_end_date(raw)
+                if end is None:
+                    continue
+                key = end
+                if key not in by_key:
+                    order.append(key)
+                    by_key[key] = dict(raw)
+                elif is_current:
+                    first_available = statement_available_at(by_key[key])
+                    incoming = dict(raw)
+                    if first_available is not None:
+                        incoming["availableAt"] = by_key[key]["availableAt"]
+                        if by_key[key].get("availableAtSource"):
+                            incoming["availableAtSource"] = by_key[key][
+                                "availableAtSource"
+                            ]
+                    by_key[key] = incoming
+        if order:
+            merged[hist_key] = [by_key[key] for key in order]
+        elif isinstance(curr_rows, list):
+            merged[hist_key] = list(curr_rows)
+        elif isinstance(prev_rows, list):
+            merged[hist_key] = list(prev_rows)
+    return merged
 
 
 def parse_statement_pack(snapshot: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -253,8 +411,24 @@ def build_fundamentals_as_of_from_pack(
 
     modules = _modules_from_pack(pack, cut, close_price=close_price)
     snap = build_fundamentals_snapshot(yahoo_modules=modules)
-    # Vintage = D so as_of_cut treats as safe snapshot.
-    snap["fetchedAt"] = f"{cut}T12:00:00+00:00"
+    # Procedencia real: nunca se sintetiza una captura histórica en D.
+    captured_at = pack.get("capturedAt")
+    if isinstance(captured_at, str) and captured_at.strip():
+        snap["capturedAt"] = captured_at.strip()
+        snap["fetchedAt"] = captured_at.strip()
+    else:
+        snap.pop("fetchedAt", None)
+    used_rows = [
+        *bals,
+        *incs,
+        *filter_statement_rows(pack.get("cashflowStatementHistory"), cut),
+    ]
+    available_days = sorted(
+        day
+        for row in used_rows
+        if (day := statement_available_at(row)) is not None
+    )
+    snap["statementAvailableAt"] = available_days[-1] if available_days else None
     snap["sourceVersion"] = ASOF_SOURCE_VERSION
     snap["asOfDate"] = cut
     snap["asOfReconstructed"] = True
@@ -268,6 +442,7 @@ def build_fundamentals_as_of_from_pack(
 
 
 RECONSTRUCTED_WARNING = (
-    "FA as-of: reconstruida desde estados financieros ≤ DÍA D "
-    "(sin TTM live Yahoo; marketCap vía precio×acciones si hay barra)."
+    "FA as-of: reconstruida desde estados financieros con cierre ≤ DÍA D y "
+    "disponibilidad real ≤ DÍA D (sin TTM live Yahoo; marketCap vía "
+    "precio×acciones si hay barra)."
 )

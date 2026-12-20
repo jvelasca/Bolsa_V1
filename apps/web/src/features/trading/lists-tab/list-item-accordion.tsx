@@ -609,7 +609,7 @@ function ListItemExpandedDetail({
           to={simHref}
           className="mr-auto rounded border border-red-600/50 bg-red-600/5 px-1.5 py-0.5 text-[10px] font-semibold text-red-700 hover:bg-red-600/15 dark:text-red-300"
           data-testid={`list-item-value-sim-${symbol}`}
-          title="Viaja a un día D pasado y mira cómo habría operado AUTO este valor día a día hasta hoy (dinero virtual)"
+          title="Viaja a un día D pasado y evalúa el catálogo actual con datos ≤ D día a día hasta hoy (dinero virtual)"
         >
           Simular D→hoy
         </Link>

@@ -2,6 +2,37 @@
 
 Pasada local sobre el árbol de trabajo. Cifras medidas en esta corrida; no es un sello de versión. Worker SIM, PAPER y AUTO real permanecen apagados. `activationAllowed=false`. Cartera AUTO 4–5 años sigue fuera de alcance.
 
+## Remediación auditoría DÍA-D por valor (2026-12-20)
+
+Pasada local de cierre sobre `feat/dia-d-por-valor-simulador` tras corregir los bloqueos de la auditoría (FA PIT con vintage verificable, contrato positivo de certificabilidad, fencing/transacción/idempotencia del feedback, evidencia real, versionado PIT del embudo, trazabilidad del backfill y script de limpieza atómico). Worker SIM, PAPER y AUTO real permanecen apagados.
+
+### Cambios de cierre de CI
+
+- **FA PIT en fixtures PG:** los sembradores de instrumentos de los E2E PG (`test_auto_v2_durable_pg`, `test_a11_discovery_to_auto_sim_pg`, `test_auto_v74_producer_pg_e2e`, `test_strategy_lifecycle_pg` y `support/auto_chain_e2e`) incluyen un `statementPack` sano con `availableAt` publicado (helper `tests/support/fa_pit.py`) para certificar la cadena real sin relajar el fail-closed.
+- **Gate FA en camino legacy:** `AutoSimulationWorker.auto_turn` carga `_v2_load_fa_gates()` también con `AUTO_ENGINE_SIM_V2=0` y fuente FA inyectada por `AutoSimRuntime`; antes el mapa quedaba vacío y todo BUY se vetaba como `fa_pit_missing` falsamente. El gate sigue fallando cerrado con packs legacy o sin vintage.
+- **Cabecera Alembic 083:** constantes de cabeza de los tests PG alineadas con `083_dd_study_fb_uniq` (migración de idempotencia `(run_id, action)` del diario de feedback).
+- **Calendarios A-07:** `test_market_calendar_venues.py` alineado con la cobertura provisionada real `2019-01-01..2027-12-31` de todos los manifiestos.
+- **Frontend:** `estudio-daily-ops-panel.test.tsx` espera el respaldo real de 5 años (`2021-12-19` con hoy `2026-12-19`) y el comentario del panel ya no declara 30 días.
+
+### Batería real de esta pasada
+
+| Suite | Comando / alcance | Resultado |
+| --- | --- | --- |
+| Frontend Vitest | `pnpm --filter @bolsa/web test` | **3.202 passed** (425 ficheros) |
+| Frontend ESLint / Typecheck / Build | `pnpm --filter @bolsa/web lint`, `typecheck`, `build` | OK (0 errores; build Vite completo) |
+| Python Ruff | `uv run ruff check packages/py apps/api-python --config pyproject.toml` | All checks passed |
+| Python Import-linter | `lint-imports --config packages/py/.importlinter` | 4 contracts kept, 0 broken |
+| Python Mypy | `uv run mypy ... --follow-imports=silent` | Success: no issues in 670 source files |
+| Python offline (CI `quality`) | suites de `packages/py/*` + `apps/api-python/tests` con los mismos `--ignore` del workflow y PG sin credenciales válidas | **7.764 passed, 107 skipped** |
+| `auto-v2-durable-pg` lote principal | 25 ficheros del workflow | **139 passed** |
+| `auto-v2-durable-pg` C-4 + ruta real | `test_auto_v88_161_c4_ambiguous_cost_pg`, `test_auto_real_route_producer_pg` | **10 passed** |
+| `auto-v2-durable-pg` cadena diaria | `test_auto_daily_chain_full_real_e2e_pg` | **1 passed** |
+| `lifecycle-pg` A12 | ficheros del paso A12 del workflow | **64 passed** |
+| `paper-forward-pg` + migraciones 083/041/067 + concurrencia + workspace | `test_a13_paper_forward_pg`, `test_083_study_feedback_journal_pg`, `test_061`, `test_investor_profile_delete_race`, `test_041`, `test_067`, `test_scratch_database_helper`, `test_portfolio_auto_feedback_concurrency`, `test_workspace_persistence` | **39 passed** |
+| `grammar-discovery-pg` | `test_a14_grammar_discovery_pg`, `test_discovery_evidence_snapshot_pg` | **21 passed** |
+
+Nota local: en Windows, la directiva de Control de Aplicaciones bloquea la DLL nativa de `numba` y no permite recolectar `packages/py/analytics/tests/test_vectorbt_optuna.py`; se excluyó solo ese fichero de la corrida offline local. En CI Linux el step ejecuta la suite completa sin esa restricción. Las suites PG corrieron contra el PostgreSQL local migrado a `head` (incluida 083).
+
 ## Acceso DÍA-D desde Mercado, progreso visible y limpieza UI (2026-12-19, sin sello ni bump)
 
 Alcance de esta pasada: solo UI/accesibilidad y un ajuste CSS de layout; sin cambios de motor, contrato, backend ni persistencia. Worker SIM, PAPER y AUTO real siguen apagados; `activationAllowed=false`.

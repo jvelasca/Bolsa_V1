@@ -2745,6 +2745,12 @@ class AutoSimulationWorker(
                 # Fail-closed: un plan que no se materializó no acredita la barra, así que
                 # el turno siguiente vuelve a releer el dato en vez de heredar el hueco.
                 self._v2_bar_plan_bar = ""
+        elif self._fa_gate_source is not None:
+            # Camino legacy (V2 OFF): el gate FA también aplica al BUY y exige la carga
+            # as-of de la barra cerrada. Sin ella el mapa quedaba vacío y todo BUY se
+            # vetaba como ``fa_pit_missing`` (falso fail-closed por falta de carga).
+            self._v2_fa_gates = {}
+            await self._v2_load_fa_gates()
 
         for symbol in _watch_symbols():
             symbol = symbol.strip()

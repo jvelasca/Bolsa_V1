@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
+from hashlib import sha256
 from typing import Any
-from uuid import uuid4
 
 __all__ = [
     "CERTIFIABLE_MIN_SESSIONS",
@@ -21,21 +21,30 @@ __all__ = [
 
 CERTIFIABLE_MIN_SESSIONS = 60
 _VALID_STUDY_EXPERIMENTS = frozenset({"walk_forward", "counterfactual"})
-_PARTIAL_MARKERS = frozenset(
-    {
-        "quality_history_short",
-        "fa_pit_missing",
-        "funnel_insufficient_bars",
-        "funnel_no_scored_presets",
-        "walk_forward_partial",
-        "pit_sector_missing",
-        "strategy_not_resolved",
-    }
-)
+#: Únicos huecos admitidos en un run certificable: una corrección declarada de
+#: identidad canónica que no altera la validez del estudio. Cualquier otro hueco
+#: —conocido o nuevo— bloquea la realimentación (fail-closed).
+_NON_INVALIDATING_GAPS = frozenset({"pit_instrument_symbol_mismatch"})
+
+
+def _strict_int(value: Any) -> int | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def study_run_is_certifiable(result: Mapping[str, Any] | None) -> bool:
-    """True si el run puede realimentar: sesiones suficientes, experimento declarado y sin hueco grave."""
+    """Contrato positivo de certificabilidad DÍA-D (fail-closed).
+
+    Exige: experimento válido, run no abortado, ``qualityGate.passed is True``,
+    ``truncated is False``, ventana solicitada == efectiva (ambas presentes y
+    ≥ 60 sesiones reales), curva coherente con las sesiones usadas, sin
+    ``windowFallback.limited``, sin fallback sectorial futuro y sin huecos
+    fuera de la allowlist no invalidante.
+    """
     if not isinstance(result, Mapping):
         return False
     experiment = str(result.get("studyExperiment") or "").strip()
@@ -43,28 +52,47 @@ def study_run_is_certifiable(result: Mapping[str, Any] | None) -> bool:
         return False
     if result.get("aborted"):
         return False
-    used = result.get("usedTradingDays")
-    try:
-        sessions = int(used) if used is not None else len(result.get("dailyCurve") or [])
-    except (TypeError, ValueError):
-        sessions = 0
-    if sessions < CERTIFIABLE_MIN_SESSIONS:
+    quality = result.get("qualityGate")
+    if not isinstance(quality, Mapping) or quality.get("passed") is not True:
+        return False
+    if result.get("truncated") is not False:
+        return False
+    used = _strict_int(result.get("usedTradingDays"))
+    requested = _strict_int(result.get("requestedTradingDays"))
+    if used is None or requested is None:
+        return False
+    if used < CERTIFIABLE_MIN_SESSIONS:
+        return False
+    if used != requested:
+        return False
+    curve = result.get("dailyCurve")
+    if curve is not None:
+        if not isinstance(curve, list) or len(curve) != used:
+            return False
+    fallback = result.get("windowFallback")
+    if isinstance(fallback, Mapping) and fallback.get("limited") is True:
+        return False
+    if isinstance(fallback, Mapping) and str(fallback.get("limited")).lower() == "true":
         return False
     gaps = {
         str(gap).strip()
         for gap in (result.get("declaredGaps") or [])
         if str(gap).strip()
     }
-    quality = result.get("qualityGate")
-    if isinstance(quality, Mapping) and quality.get("passed") is False:
+    if gaps - _NON_INVALIDATING_GAPS:
         return False
-    if gaps & _PARTIAL_MARKERS:
-        # histórico corto declarado: el tramo real puede informar, no reescribir
-        # la operativa de 5 años.
-        if "quality_history_short" in gaps and sessions >= CERTIFIABLE_MIN_SESSIONS:
-            return False
-        if gaps & (_PARTIAL_MARKERS - {"quality_history_short"}):
-            return False
+    # Defensa extra: si el contexto declara sector posterior a D, no certifica.
+    binding = result.get("bindingContext")
+    effective = result.get("effectiveWindow")
+    if isinstance(binding, Mapping) and isinstance(effective, Mapping):
+        cut = str(effective.get("t0") or "")[:10]
+        if cut:
+            for row in binding.values():
+                if not isinstance(row, Mapping):
+                    continue
+                sector_as_of = str(row.get("sectorAsOf") or "")[:10]
+                if sector_as_of and sector_as_of > cut:
+                    return False
     return True
 
 
@@ -102,8 +130,9 @@ def build_feedback_journal_entries(
         why: str,
         after: Mapping[str, Any],
     ) -> dict[str, Any]:
+        digest = sha256(f"{run_id}:{action}".encode()).hexdigest()[:24]
         return {
-            "id": f"ddj_{uuid4().hex}",
+            "id": f"ddj_{digest}",
             "runId": run_id,
             "accountId": account_id,
             "instrumentId": instrument_id,
@@ -205,6 +234,43 @@ def journal_payload_rows(entries: Sequence[Mapping[str, Any]]) -> list[dict[str,
     return [dict(row) for row in entries]
 
 
+async def _load_existing_journal_entries(
+    session: Any,
+    *,
+    run_id: str,
+) -> list[dict[str, Any]]:
+    """Asientos durables ya existentes para ``run_id`` (orden cronológico)."""
+    import json
+
+    from sqlalchemy import text
+
+    result = await session.execute(
+        text(
+            "SELECT payload FROM dia_d_study_feedback_journal "
+            "WHERE run_id = :run_id ORDER BY created_at ASC, id ASC"
+        ),
+        {"run_id": run_id},
+    )
+    if result is None:
+        return []
+    mappings = getattr(result, "mappings", None)
+    if not callable(mappings):
+        return []
+    entries: list[dict[str, Any]] = []
+    for row in mappings().all():
+        raw = row["payload"] if isinstance(row, Mapping) else getattr(row, "payload", None)
+        if isinstance(raw, Mapping):
+            entries.append(dict(raw))
+        elif isinstance(raw, str):
+            try:
+                parsed = json.loads(raw)
+            except ValueError:
+                continue
+            if isinstance(parsed, Mapping):
+                entries.append(dict(parsed))
+    return entries
+
+
 async def persist_study_feedback_after_run(
     session: Any,
     *,
@@ -216,9 +282,8 @@ async def persist_study_feedback_after_run(
     result: dict[str, Any],
 ) -> list[dict[str, Any]]:
     """Si el run es certificable, aplica cambios virtuales y persiste el diario."""
-    from datetime import UTC, datetime
-
     from dataclasses import replace
+    from datetime import UTC, datetime
 
     from bolsa_application.portfolio_auto_feedback import (
         FeedbackAuditLog,
@@ -273,6 +338,15 @@ async def persist_study_feedback_after_run(
         result["feedbackApplied"] = False
         result["feedbackSkipReason"] = "run_not_certifiable"
         return []
+
+    # Idempotencia durable: un run ya realimentado no vuelve a aplicar señales.
+    existing = await _load_existing_journal_entries(session, run_id=run_id)
+    if existing:
+        result["feedbackJournal"] = existing
+        result["feedbackApplied"] = True
+        result["feedbackIdempotentReplay"] = True
+        result.pop("feedbackSkipReason", None)
+        return existing
 
     top_repo = SqlAlchemyInstrumentStrategyTopRepository(session)
     current = await top_repo.get(instrument_id, "1d")
@@ -340,7 +414,10 @@ async def persist_study_feedback_after_run(
             instrument_id=instrument_id,
             strategy_definition_id=str((identity or {}).get("strategyDefinitionId") or "")
             or None,
-            evidence_count=max(3, int((verdict or {}).get("closedRoundTrips") or 0)),
+            # Unidad de evidencia = round-trips cerrados reales del veredicto.
+            # Sin inflado mínimo: si son < umbral el motor responde
+            # ``evidence_below_threshold`` y no aplica reweight.
+            evidence_count=int((verdict or {}).get("closedRoundTrips") or 0),
             detail=f"dia_d_study:{run_id}:{experiment}",
         )
         state = await load_feedback_state(session, account_id=account_id, for_update=True)
@@ -362,8 +439,12 @@ async def persist_study_feedback_after_run(
     for entry in entries:
         if entry.get("action") != "replace_finalist_1":
             continue
-        after = entry.get("after") if isinstance(entry.get("after"), dict) else {}
-        top3 = after.get("top3") if isinstance(after.get("top3"), list) else []
+        after_raw = entry.get("after")
+        after: dict[str, Any] = (
+            after_raw if isinstance(after_raw, dict) else {}
+        )
+        top3_raw = after.get("top3")
+        top3: list[Any] = top3_raw if isinstance(top3_raw, list) else []
         slots = []
         for index, row in enumerate(top3[:3], start=1):
             if not isinstance(row, dict):

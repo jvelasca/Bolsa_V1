@@ -16,6 +16,25 @@ branch_labels = None
 depends_on = None
 
 _TABLE = "dia_d_study_feedback_journal"
+_ACCOUNT_FK = "dia_d_study_feedback_journal_account_fkey"
+_EXPECTED_COLUMNS = {
+    "id": False,
+    "account_id": False,
+    "run_id": False,
+    "instrument_id": False,
+    "symbol": False,
+    "experiment": False,
+    "action": False,
+    "why": False,
+    "payload": False,
+    "created_at": False,
+}
+_EXPECTED_INDEXES = frozenset(
+    {
+        "ix_dia_d_study_feedback_journal_account_created",
+        "ix_dia_d_study_feedback_journal_run",
+    }
+)
 
 
 def _table_exists(bind: sa.engine.Connection) -> bool:
@@ -26,9 +45,50 @@ def _table_exists(bind: sa.engine.Connection) -> bool:
     return bind.scalar(sa.text(sql), {"t": _TABLE}) is not None
 
 
+def _verify_existing_table(bind: sa.engine.Connection) -> None:
+    """Falla cerrado si una tabla preexistente está incompleta (p.ej. migración a medias)."""
+    inspector = sa.inspect(bind)
+    columns = {str(col["name"]): col for col in inspector.get_columns(_TABLE)}
+    problems: list[str] = []
+    for name, nullable in _EXPECTED_COLUMNS.items():
+        col = columns.get(name)
+        if col is None:
+            problems.append(f"falta columna {name}")
+        elif bool(col.get("nullable", True)) is not nullable:
+            problems.append(
+                f"columna {name} nullable={col.get('nullable')} (esperado {nullable})"
+            )
+    foreign_keys = inspector.get_foreign_keys(_TABLE)
+    expected_fk = next(
+        (fk for fk in foreign_keys if fk.get("name") == _ACCOUNT_FK),
+        None,
+    )
+    if expected_fk is None:
+        problems.append(f"falta FK {_ACCOUNT_FK}")
+    else:
+        if list(expected_fk.get("constrained_columns") or []) != ["account_id"]:
+            problems.append("FK account_id con columnas inesperadas")
+        if str(expected_fk.get("referred_table") or "") != "investment_accounts":
+            problems.append("FK account_id no referencia investment_accounts")
+        options = expected_fk.get("options") or {}
+        if str(options.get("ondelete") or "").upper() != "CASCADE":
+            problems.append("FK account_id sin ON DELETE CASCADE")
+    indexes = {
+        str(ix.get("name")) for ix in inspector.get_indexes(_TABLE) if ix.get("name")
+    }
+    missing_indexes = sorted(_EXPECTED_INDEXES - indexes)
+    if missing_indexes:
+        problems.append(f"faltan índices {missing_indexes}")
+    if problems:
+        raise RuntimeError(
+            f"082: tabla {_TABLE} existente incompleta: " + "; ".join(problems)
+        )
+
+
 def upgrade() -> None:
     bind = op.get_bind()
     if _table_exists(bind):
+        _verify_existing_table(bind)
         return
     op.create_table(
         _TABLE,

@@ -163,7 +163,7 @@ def evaluate_value_quality(
         high = _finite_positive(row.get("high"))
         low = _finite_positive(row.get("low"))
         close = _finite_positive(row.get("close"))
-        if None in (open_, high, low, close):
+        if open_ is None or high is None or low is None or close is None:
             ohlc_bad += 1
         elif high < max(open_, close, low) or low > min(open_, close, high):
             ohlc_bad += 1

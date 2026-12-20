@@ -10,12 +10,16 @@ El CPCV-lite de Mode B **no** se presenta como este embudo.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from hashlib import sha256
 from typing import Any
 
 from bolsa_analytics.signals.preset_catalog import (
     PRESET_STRATEGY_KEYS,
+    load_preset_catalog,
+    preset_catalog_version,
     preset_definition,
     strategy_definition_from_preset,
 )
@@ -29,15 +33,62 @@ from bolsa_application.dia_d_sim_signal_provider import FrozenExecutableBinding
 
 __all__ = [
     "FUNNEL_ID",
+    "PIT_CATALOG_BASIS",
     "StudyFunnelResult",
+    "funnel_catalog_identity",
     "run_study_funnel_as_of",
 ]
 
 FUNNEL_ID = "headless_pit_v1"
+#: El embudo evalúa el catálogo actual con datos ≤ D; no reconstruye la APP
+#: histórica ni una versión histórica de definiciones/grids.
+PIT_CATALOG_BASIS = "current_catalog_evaluated_historically"
 _LAB_FAMILIES = frozenset({"sma_crossover", "rsi_mean_reversion", "macd_signal_cross"})
 _SMA_GRID = ((10, 50), (20, 50), (20, 100), (30, 150))
 _RSI_GRID = ((7, 30.0, 70.0), (14, 30.0, 70.0), (14, 20.0, 80.0), (21, 30.0, 70.0))
 _MACD_GRID = ((12, 26, 9), (8, 21, 5))
+_RANKING_RULES = (
+    "seed_all_preset_catalog_definitions",
+    "score_pit_bars_as_of_day",
+    "rank_desc_score_then_diversify_category",
+    "lab_grid_rescore_sma_rsi_macd_families",
+    "select_top3_operates_rank_1_succession_2_3",
+)
+
+
+def funnel_catalog_identity() -> dict[str, str]:
+    """Versión/hash deterministas del catálogo y reglas del embudo actual.
+
+    El hash cubre catálogo de presets, definiciones, grids Lab, ``FUNNEL_ID`` y
+    reglas de ranking: cualquier cambio en ellos cambia el sello.
+    """
+    catalog = load_preset_catalog()
+    preset_keys = sorted((catalog.get("presets") or {}).keys())
+    definitions = {key: preset_definition(key) for key in preset_keys}
+    payload = {
+        "funnelId": FUNNEL_ID,
+        "presetCatalog": catalog,
+        "definitions": definitions,
+        "labFamilies": sorted(_LAB_FAMILIES),
+        "labGrids": {
+            "sma": [list(row) for row in _SMA_GRID],
+            "rsi": [list(row) for row in _RSI_GRID],
+            "macd": [list(row) for row in _MACD_GRID],
+        },
+        "rankingRules": list(_RANKING_RULES),
+    }
+    canonical = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    digest = sha256(canonical.encode("utf-8")).hexdigest()
+    return {
+        "catalogVersion": f"{preset_catalog_version()}+{FUNNEL_ID}",
+        "catalogHash": digest,
+        "pitCatalogBasis": PIT_CATALOG_BASIS,
+    }
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,8 +102,19 @@ class StudyFunnelResult:
     candidates: tuple[SimLabCandidate, ...]
     gaps: tuple[str, ...]
     notes: tuple[str, ...]
+    catalog_version: str = ""
+    catalog_hash: str = ""
+    pit_catalog_basis: str = PIT_CATALOG_BASIS
 
     def as_dict(self) -> dict[str, Any]:
+        identity = (
+            {
+                "catalogVersion": self.catalog_version,
+                "catalogHash": self.catalog_hash,
+            }
+            if self.catalog_version and self.catalog_hash
+            else funnel_catalog_identity()
+        )
         return {
             "funnelId": FUNNEL_ID,
             "asOf": self.as_of,
@@ -61,6 +123,9 @@ class StudyFunnelResult:
             "operating": dict(self.operating) if self.operating else None,
             "gaps": list(self.gaps),
             "notes": list(self.notes),
+            "catalogVersion": identity["catalogVersion"],
+            "catalogHash": identity["catalogHash"],
+            "pitCatalogBasis": self.pit_catalog_basis or PIT_CATALOG_BASIS,
         }
 
 
@@ -147,12 +212,17 @@ def run_study_funnel_as_of(
     day = str(as_of or "").strip()[:10]
     sym = str(symbol or "").strip().upper()
     pit = clamp_bars_as_of(bars, day)
+    identity = funnel_catalog_identity()
     gaps: list[str] = []
     notes = [
         f"funnel={FUNNEL_ID}",
         "ranking=preset_catalog_pit_score",
         "lab=grid_sma_rsi_macd_then_rescore",
         "operates_rank_1_top3_succession",
+        f"catalogVersion={identity['catalogVersion']}",
+        f"catalogHash={identity['catalogHash']}",
+        f"pitCatalogBasis={identity['pitCatalogBasis']}",
+        "catálogo actual evaluado históricamente (no reproduce la versión histórica de la APP)",
     ]
     if len(pit) < 60:
         return StudyFunnelResult(
@@ -163,6 +233,9 @@ def run_study_funnel_as_of(
             candidates=(),
             gaps=("funnel_insufficient_bars",),
             notes=tuple(notes),
+            catalog_version=identity["catalogVersion"],
+            catalog_hash=identity["catalogHash"],
+            pit_catalog_basis=identity["pitCatalogBasis"],
         )
 
     seed_pool = [
@@ -193,6 +266,9 @@ def run_study_funnel_as_of(
             candidates=(),
             gaps=("funnel_no_scored_presets",),
             notes=tuple(notes),
+            catalog_version=identity["catalogVersion"],
+            catalog_hash=identity["catalogHash"],
+            pit_catalog_basis=identity["pitCatalogBasis"],
         )
 
     picked: list[SimLabCandidate] = []
@@ -247,4 +323,7 @@ def run_study_funnel_as_of(
         candidates=tuple(picked),
         gaps=tuple(gaps),
         notes=tuple(notes),
+        catalog_version=identity["catalogVersion"],
+        catalog_hash=identity["catalogHash"],
+        pit_catalog_basis=identity["pitCatalogBasis"],
     )

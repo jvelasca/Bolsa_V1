@@ -1830,7 +1830,8 @@ describe("EstudioDailyOpsPanel", () => {
   it("un valor sin ciclo con vela de HOY no envía hoy al Sim Walk: usa la fecha de respaldo", async () => {
     const today = new Date().toISOString().slice(0, 10);
     const expected = new Date(`${today}T00:00:00Z`);
-    expected.setUTCDate(expected.getUTCDate() - 30);
+    // Respaldo real del simulador: FALLBACK_DIA_D_YEARS = 5 años.
+    expected.setUTCFullYear(expected.getUTCFullYear() - 5);
     const fallback = expected.toISOString().slice(0, 10);
     const withTodayBar = structuredClone(REPORT);
     withTodayBar.values[1] = {

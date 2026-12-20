@@ -9,22 +9,48 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+
+import bolsa_api.background.dia_d_sim_run_worker as worker
 from bolsa_domain.entities.dia_d_sim_run import (
     SIM_RUN_STATUS_RUNNING,
     DiaDSimRun,
 )
 
-import bolsa_api.background.dia_d_sim_run_worker as worker
+
+class _FakeSavepoint:
+    def __init__(self, sessions: _FakeSessions) -> None:
+        self._sessions = sessions
+
+    async def __aenter__(self) -> _FakeSavepoint:
+        _FakeSessions.savepoint_calls += 1
+        return self
+
+    async def __aexit__(self, exc_type: object, *exc: object) -> None:
+        if exc_type is not None:
+            _FakeSessions.savepoint_rollbacks += 1
 
 
 class _FakeSessions:
+    commit_calls = 0
+    rollback_calls = 0
+    savepoint_calls = 0
+    savepoint_rollbacks = 0
+
     async def __aenter__(self) -> _FakeSessions:
         return self
 
     async def __aexit__(self, *exc: object) -> None:
         return None
 
+    def begin_nested(self) -> _FakeSavepoint:
+        return _FakeSavepoint(self)
+
     async def commit(self) -> None:
+        type(self).commit_calls += 1
+        return None
+
+    async def rollback(self) -> None:
+        type(self).rollback_calls += 1
         return None
 
 
@@ -43,6 +69,9 @@ class _FakeRunRepo:
     cancelled_progress: dict[str, Any] | None = None
     failed: tuple[str, str, int] | None = None
     fail_attempt_mismatch = False
+    lock_attempt_mismatch = False
+    complete_attempt_mismatch = False
+    lock_calls: list[tuple[str, int]] = []
     progress_fence_false = False
     heartbeat_fence_false = False
     heartbeats: list[tuple[str, int]] = []
@@ -70,6 +99,12 @@ class _FakeRunRepo:
         }
         return type(self).run
 
+    async def lock_attempt(
+        self, run_id: str, *, expected_attempt: int
+    ) -> bool:
+        type(self).lock_calls.append((run_id, expected_attempt))
+        return not type(self).lock_attempt_mismatch
+
     async def complete(
         self,
         run_id: str,
@@ -81,7 +116,7 @@ class _FakeRunRepo:
     ) -> bool:
         type(self).completed = (run_id, result, input_hash, expected_attempt)
         type(self).completed_progress = dict(progress) if progress is not None else None
-        return True
+        return not type(self).complete_attempt_mismatch
 
     async def mark_cancelled(
         self,
@@ -177,8 +212,15 @@ def _reset_fake_repo() -> None:
     _FakeRunRepo.progress_calls = []
     _FakeRunRepo.cancel_requested = False
     _FakeRunRepo.fail_attempt_mismatch = False
+    _FakeRunRepo.lock_attempt_mismatch = False
+    _FakeRunRepo.complete_attempt_mismatch = False
+    _FakeRunRepo.lock_calls = []
     _FakeRunRepo.progress_fence_false = False
     _FakeRunRepo.heartbeat_fence_false = False
+    _FakeSessions.commit_calls = 0
+    _FakeSessions.rollback_calls = 0
+    _FakeSessions.savepoint_calls = 0
+    _FakeSessions.savepoint_rollbacks = 0
 
 
 def test_lease_heartbeat_interval_clamped() -> None:
@@ -306,6 +348,106 @@ async def test_worker_stays_off_by_default(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(worker, "get_settings", lambda: _settings())
     task = worker.start_dia_d_sim_run_worker(_FakeFactory())  # type: ignore[arg-type]
     assert task is None
+
+
+@pytest.mark.asyncio
+async def test_process_next_lost_lease_rolls_back_without_feedback_or_complete(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "get_settings", lambda: _settings())
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    run = _run()
+    run.payload["valueSymbol"] = "AAA"
+    _FakeRunRepo.run = run
+    _FakeRunRepo.lock_attempt_mismatch = True
+
+    async def _fake_run(_run: DiaDSimRun, _factory: Any) -> dict[str, Any]:
+        return {"aborted": False, "inputHash": "lease", "valueSymbol": "AAA"}
+
+    async def _must_not_persist(*_a: Any, **_k: Any) -> list[Any]:
+        raise AssertionError("no debe persistir feedback sin lease")
+
+    monkeypatch.setattr(worker, "run_dia_d_sim_run", _fake_run)
+    monkeypatch.setattr(
+        "bolsa_application.dia_d_study_feedback.persist_study_feedback_after_run",
+        _must_not_persist,
+    )
+    assert await worker.process_next_dia_d_sim_run(_FakeFactory()) is True  # type: ignore[arg-type]
+    assert _FakeRunRepo.lock_calls == [("run-1", 1)]
+    assert _FakeRunRepo.completed is None
+    assert _FakeRunRepo.cancelled is None
+    assert _FakeSessions.rollback_calls == 1
+    # Solo el commit del claim.
+    assert _FakeSessions.commit_calls == 1
+
+
+@pytest.mark.asyncio
+async def test_process_next_complete_false_rolls_back_feedback_and_does_not_commit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "get_settings", lambda: _settings())
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    run = _run()
+    run.payload["valueSymbol"] = "AAA"
+    _FakeRunRepo.run = run
+    _FakeRunRepo.complete_attempt_mismatch = True
+    persist_calls: list[str] = []
+
+    async def _fake_run(_run: DiaDSimRun, _factory: Any) -> dict[str, Any]:
+        return {"aborted": False, "inputHash": "late", "valueSymbol": "AAA"}
+
+    async def _fake_persist(_session: Any, **kwargs: Any) -> list[Any]:
+        persist_calls.append(str(kwargs["run_id"]))
+        return []
+
+    monkeypatch.setattr(worker, "run_dia_d_sim_run", _fake_run)
+    monkeypatch.setattr(
+        "bolsa_application.dia_d_study_feedback.persist_study_feedback_after_run",
+        _fake_persist,
+    )
+    assert await worker.process_next_dia_d_sim_run(_FakeFactory()) is True  # type: ignore[arg-type]
+    assert persist_calls == ["run-1"]
+    assert _FakeRunRepo.completed is not None
+    assert _FakeSessions.rollback_calls == 1
+    # Rollback completo: no hay commit terminal tras el claim.
+    assert _FakeSessions.commit_calls == 1
+
+
+@pytest.mark.asyncio
+async def test_process_next_journal_failure_rolls_back_savepoint_and_completes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker, "get_settings", lambda: _settings())
+    monkeypatch.setattr(worker, "SqlAlchemyDiaDSimRunRepository", _FakeRunRepo)
+    run = _run()
+    run.payload["valueSymbol"] = "AAA"
+    _FakeRunRepo.run = run
+
+    async def _fake_run(_run: DiaDSimRun, _factory: Any) -> dict[str, Any]:
+        return {
+            "aborted": False,
+            "inputHash": "sp",
+            "valueSymbol": "AAA",
+            "feedbackApplied": True,
+        }
+
+    async def _boom_persist(*_a: Any, **_k: Any) -> list[Any]:
+        raise RuntimeError("journal down")
+
+    monkeypatch.setattr(worker, "run_dia_d_sim_run", _fake_run)
+    monkeypatch.setattr(
+        "bolsa_application.dia_d_study_feedback.persist_study_feedback_after_run",
+        _boom_persist,
+    )
+    assert await worker.process_next_dia_d_sim_run(_FakeFactory()) is True  # type: ignore[arg-type]
+    assert _FakeSessions.savepoint_calls == 1
+    assert _FakeSessions.savepoint_rollbacks == 1
+    assert _FakeSessions.rollback_calls == 0
+    assert _FakeSessions.commit_calls == 2
+    assert _FakeRunRepo.completed is not None
+    persisted_result = _FakeRunRepo.completed[1]
+    assert persisted_result["feedbackApplied"] is False
+    assert persisted_result["feedbackSkipReason"] == "journal_write_failed"
 
 
 @pytest.mark.asyncio
@@ -2116,7 +2258,17 @@ async def test_resolve_pack_backfill_success_expands_start(
     ) -> dict[str, Any]:
         backfill_calls.append({"from": from_date, "to": to_date})
         session.days = list(all_days)
-        return {"attempted": True, "status": "completed", "detail": "bars_added=6"}
+        return {
+            "attempted": True,
+            "provider": "yahoo",
+            "bars_added": 6,
+            "window": {
+                "from": from_date.isoformat(),
+                "to": to_date.isoformat(),
+            },
+            "status": "completed",
+            "detail": "bars_added=6",
+        }
 
     monkeypatch.setattr(worker, "_backfill_instrument_bars", _fake_backfill)
     _patch_window_dependencies(monkeypatch, instruments={"AAA": _window_instrument()})
@@ -2142,6 +2294,19 @@ async def test_resolve_pack_backfill_success_expands_start(
         "attempted": True,
         "status": "completed",
         "detail": "AAA:completed:bars_added=6",
+        "perSymbol": {
+            "AAA": {
+                "attempted": True,
+                "provider": "yahoo",
+                "bars_added": 6,
+                "window": {
+                    "from": backfill_calls[0]["from"].isoformat(),
+                    "to": backfill_calls[0]["to"].isoformat(),
+                },
+                "status": "completed",
+                "detail": "bars_added=6",
+            }
+        },
     }
     assert resolution["effectiveWindow"]["t0"] == requested_start.isoformat()
     assert resolution["effectiveWindow"]["t1"] == requested_end.isoformat()
@@ -2245,9 +2410,8 @@ async def test_resolve_pack_long_generic_range_allows_over_800_bars_and_expands_
 async def test_backfill_instrument_bars_reports_unavailable_provider_without_network(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from bolsa_domain.entities.market_provider import CAPABILITY_OHLCV
-
     import bolsa_api.api.dependencies as api_dependencies
+    from bolsa_domain.entities.market_provider import CAPABILITY_OHLCV
 
     class _Resolver:
         async def resolve_capability(self, capability: str) -> Any:
@@ -2267,6 +2431,9 @@ async def test_backfill_instrument_bars_reports_unavailable_provider_without_net
     )
     assert result == {
         "attempted": True,
+        "provider": None,
+        "bars_added": 0,
+        "window": {"from": "2026-01-01", "to": "2026-01-31"},
         "status": "unavailable",
         "detail": "provider_disabled",
     }

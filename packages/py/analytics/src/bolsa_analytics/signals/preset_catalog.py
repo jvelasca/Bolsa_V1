@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from functools import lru_cache
@@ -286,4 +287,25 @@ def strategy_definition_from_preset(
         "origin": "preset",
 
     }
+
+
+def preset_catalog_version() -> str:
+    """Versión declarada del catálogo de presets (nunca inventa una si falta)."""
+    catalog = load_preset_catalog()
+    raw = catalog.get("version")
+    if raw is None or str(raw).strip() == "":
+        return "unversioned"
+    return str(raw).strip()
+
+
+def preset_catalog_digest() -> str:
+    """SHA-256 determinista del catálogo actual serializado canónicamente."""
+    catalog = load_preset_catalog()
+    canonical = json.dumps(
+        catalog,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
