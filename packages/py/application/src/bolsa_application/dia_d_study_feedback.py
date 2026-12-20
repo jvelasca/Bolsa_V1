@@ -589,6 +589,7 @@ async def persist_study_feedback_after_run(
                     status="active",
                     evidence_level="in_sample_only",
                     coach_headline=f"Realimentado por viaje DÍA-D {run_id}",
+                    commit=False,
                 )
             else:
                 entry["status"] = "suppressed"

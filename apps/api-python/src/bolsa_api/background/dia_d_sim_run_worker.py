@@ -1522,6 +1522,10 @@ async def _resolve_value_strategy(
             pack["labPoolTopK"] = max(1, len(funnel.candidates))
             operating_exe = dict(funnel.operating.get("executable") or {})
             pack["executables"] = {symbol: operating_exe}
+            operating_version = (
+                funnel.operating.get("strategyVersion")
+                or operating_exe.get("version")
+            )
             pack["strategyIdentity"] = {
                 "mode": "B",
                 "source": LAB_POOL_SOURCE_STUDY_FUNNEL,
@@ -1530,6 +1534,11 @@ async def _resolve_value_strategy(
                 "selection": "headless_funnel_as_of_d",
                 "presetKey": funnel.operating.get("presetKey"),
                 "strategyDefinitionId": funnel.operating.get("strategyDefinitionId"),
+                "strategyVersion": (
+                    str(operating_version).strip()
+                    if operating_version is not None and str(operating_version).strip()
+                    else None
+                ),
                 "top3": list(funnel.top3),
             }
             _extend_declared_gaps(pack, list(funnel.gaps))
@@ -1545,6 +1554,7 @@ async def _resolve_value_strategy(
         )
         if finalist is not None:
             pack["executables"] = {symbol: finalist}
+            finalist_version = finalist.get("version")
             pack["strategyIdentity"] = {
                 "mode": "A",
                 "source": "finalist_hoy",
@@ -1553,6 +1563,11 @@ async def _resolve_value_strategy(
                 "selection": "frozen_finalist_hoy",
                 "presetKey": finalist.get("presetKey"),
                 "strategyDefinitionId": finalist.get("id"),
+                "strategyVersion": (
+                    str(finalist_version).strip()
+                    if finalist_version is not None and str(finalist_version).strip()
+                    else None
+                ),
             }
             return
 

@@ -393,6 +393,7 @@ async def test_persist_certifiable_run_writes_journal(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     apply_calls: list[str] = []
+    top_upserts: list[dict[str, Any]] = []
 
     class _TopRepo:
         def __init__(self, _session: Any) -> None:
@@ -404,7 +405,8 @@ async def test_persist_certifiable_run_writes_journal(
                 status="active",
             )
 
-        async def upsert(self, **_k: Any) -> None:
+        async def upsert(self, **kwargs: Any) -> None:
+            top_upserts.append(kwargs)
             return None
 
     class _PolicyStore:
@@ -489,6 +491,7 @@ async def test_persist_certifiable_run_writes_journal(
     assert session.added
     assert apply_calls == ["dia_d_confirmed"]
     assert all(row["experiment"] == "counterfactual" for row in entries)
+    assert top_upserts and top_upserts[0]["commit"] is False
 
 
 @pytest.mark.asyncio

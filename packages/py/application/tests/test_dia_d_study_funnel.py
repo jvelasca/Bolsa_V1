@@ -61,6 +61,7 @@ def test_funnel_as_of_returns_top3_without_future_bars() -> None:
     assert result.operating is not None
     assert len(result.top3) >= 1
     assert result.top3[0]["rank"] == 1
+    assert result.top3[0]["strategyVersion"] == "1"
     payload = result.as_dict()
     assert payload["funnelId"] == FUNNEL_ID
     assert payload["catalogVersion"]

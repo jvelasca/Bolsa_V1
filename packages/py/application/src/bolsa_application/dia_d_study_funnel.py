@@ -310,6 +310,7 @@ def run_study_funnel_as_of(
                 "rank": index,
                 "presetKey": cand.binding.strategy_preset_key,
                 "strategyDefinitionId": cand.binding.strategy_definition_id,
+                "strategyVersion": cand.binding.strategy_version,
                 "score": cand.score,
                 "executable": dict(cand.binding.executable),
             }

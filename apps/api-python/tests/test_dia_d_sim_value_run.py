@@ -367,7 +367,12 @@ async def test_value_strategy_mode_b_resolves_headless_funnel(
     assert identity["source"] == "study_funnel_pit"
     assert identity["mode"] == "B"
     assert identity["selection"] == "headless_funnel_as_of_d"
+    assert identity["strategyVersion"] == "1"
     assert len(identity["top3"]) == 3
+
+    from bolsa_application.dia_d_sim_runs import strategy_identity_gaps
+
+    assert strategy_identity_gaps(identity) == []
 
 
 @pytest.mark.asyncio
