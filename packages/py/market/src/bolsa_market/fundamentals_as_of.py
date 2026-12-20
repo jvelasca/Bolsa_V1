@@ -124,6 +124,26 @@ def statement_available_at(row: dict[str, Any] | None) -> str | None:
     return None
 
 
+def _availability_instant(value: str | None) -> datetime | None:
+    """Normaliza una disponibilidad ISO a instante UTC comparable.
+
+    Acepta fechas ``YYYY-MM-DD`` (medianoche UTC) e instantes ISO completos,
+    con o sin zona horaria. Devuelve ``None`` si no es interpretable.
+    """
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
+
+
 def _capture_timestamp(captured_at: datetime | None) -> str:
     moment = captured_at or datetime.now(UTC)
     if moment.tzinfo is None:
@@ -308,12 +328,14 @@ def merge_statement_packs(
     """Fusiona packs conservando vintages inmutables (sin backdating).
 
     Las filas ya vistas se conservan intactas. Si la captura actual repite el
-    mismo contenido material de un periodo que ya tiene un vintage con
-    disponibilidad verificable, no se crea vintage nuevo. Si el contenido
-    cambia, o si la fila anterior carece de disponibilidad verificable (legacy
-    v1), se añade una fila nueva con su propia disponibilidad (publicación del
-    proveedor o captura real de este pack); nunca se sobrescriben los valores
-    de un vintage antiguo manteniendo su fecha.
+    mismo contenido material de un periodo y ya existe un vintage con
+    disponibilidad verificable igual o anterior a la entrante, no se crea
+    vintage nuevo. Si el contenido cambia, si la fila anterior carece de
+    disponibilidad verificable (legacy v1), o si la entrante acredita una
+    disponibilidad anterior a la existente, se añade una fila nueva con su
+    propia disponibilidad (publicación del proveedor o captura real de este
+    pack); nunca se sobrescriben los valores de un vintage antiguo manteniendo
+    su fecha.
     """
     if not isinstance(current, dict):
         return dict(previous) if isinstance(previous, dict) else None
@@ -348,12 +370,22 @@ def merge_statement_packs(
             incoming["availableAt"] = available_at
             incoming["availableAtSource"] = available_source
             fingerprint = _row_material_fingerprint(incoming)
-            duplicate = any(
-                statement_end_date(existing) == end
-                and _row_material_fingerprint(existing) == fingerprint
-                and statement_available_at(existing) is not None
-                for existing in merged_rows
-            )
+            incoming_available = _availability_instant(available_at)
+            duplicate = False
+            if incoming_available is not None:
+                for existing in merged_rows:
+                    if statement_end_date(existing) != end:
+                        continue
+                    if _row_material_fingerprint(existing) != fingerprint:
+                        continue
+                    existing_available = statement_available_at(existing)
+                    existing_instant = _availability_instant(existing_available)
+                    if (
+                        existing_instant is not None
+                        and existing_instant <= incoming_available
+                    ):
+                        duplicate = True
+                        break
             if duplicate:
                 continue
             merged_rows.append(incoming)

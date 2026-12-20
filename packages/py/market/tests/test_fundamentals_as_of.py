@@ -182,6 +182,55 @@ def test_merge_statement_packs_skips_identical_material_revision():
     assert rows[0]["totalAssets"]["raw"] == 180
 
 
+def test_merge_preserves_incoming_earlier_availability_vintage():
+    previous = {
+        "schemaVersion": "fa_statement_pack_v2",
+        "capturedAt": "2024-05-15T09:30:00+00:00",
+        "balanceSheetHistory": [
+            _stmt(
+                "2023-12-31",
+                available="2024-05-15T09:30:00+00:00",
+                source="first_capture",
+                totalAssets=180,
+            ),
+        ],
+    }
+    current = {
+        "schemaVersion": "fa_statement_pack_v2",
+        "capturedAt": "2024-08-20T09:30:00+00:00",
+        "balanceSheetHistory": [
+            _stmt(
+                "2023-12-31",
+                available="2024-05-01",
+                source="provider_publication",
+                totalAssets=180,
+            ),
+        ],
+    }
+    merged = merge_statement_packs(previous, current)
+    assert merged is not None
+    rows = merged["balanceSheetHistory"]
+    # La fila existente se conserva y el vintage entrante anterior no se pierde.
+    assert len(rows) == 2
+    existing = [r for r in rows if r["availableAt"] == "2024-05-15T09:30:00+00:00"]
+    incoming = [r for r in rows if r["availableAt"] == "2024-05-01"]
+    assert len(existing) == 1
+    assert existing[0]["availableAtSource"] == "first_capture"
+    assert existing[0]["totalAssets"]["raw"] == 180
+    assert len(incoming) == 1
+    assert incoming[0]["availableAtSource"] == "provider_publication"
+    assert incoming[0]["totalAssets"]["raw"] == 180
+
+    # El vintage entrante acredita disponibilidad anterior y permite reconstruir.
+    may = build_fundamentals_as_of_from_pack(merged, "2024-05-10")
+    assert may is not None
+    assert may["totalAssets"] == 180
+    # Para fechas posteriores la fila existente sigue disponible.
+    later = build_fundamentals_as_of_from_pack(merged, "2024-05-20")
+    assert later is not None
+    assert later["totalAssets"] == 180
+
+
 def test_merge_legacy_pack_without_availability_incorporates_identical_v2_vintage():
     previous = {
         "schemaVersion": "fa_statement_pack_v1",
