@@ -427,3 +427,85 @@ def test_rebuild_legacy_pack_without_available_at_is_missing():
 
 def test_rebuild_none_without_statements():
     assert build_fundamentals_as_of_from_pack({"schemaVersion": "fa_statement_pack_v1"}, "2020-01-01") is None
+
+
+def test_filter_orders_vintages_by_utc_instant_not_text():
+    # B empieza por "10:00" pero su instante UTC (08:00Z) es anterior a A (09:00Z).
+    later = _stmt(
+        "2023-12-31",
+        available="2024-05-15T09:00:00+00:00",
+        source="provider_publication",
+        totalAssets=200,
+    )
+    earlier = _stmt(
+        "2023-12-31",
+        available="2024-05-15T10:00:00+02:00",
+        source="provider_publication",
+        totalAssets=100,
+    )
+    pack = {
+        "schemaVersion": "fa_statement_pack_v2",
+        "capturedAt": "2024-05-15T12:00:00+00:00",
+        "balanceSheetHistory": [earlier, later],
+    }
+    kept = filter_statement_rows(pack["balanceSheetHistory"], "2024-05-15")
+    assert len(kept) == 1
+    assert statement_available_at(kept[0]) == "2024-05-15T09:00:00+00:00"
+    rebuilt = build_fundamentals_as_of_from_pack(pack, "2024-05-15")
+    assert rebuilt is not None
+    assert rebuilt["totalAssets"] == 200
+    assert rebuilt["statementAvailableAt"] == "2024-05-15T09:00:00+00:00"
+
+
+def test_filter_cutoff_is_end_of_day_utc():
+    rows = [
+        _stmt(
+            "2023-12-31",
+            available="2024-05-15T23:30:00+00:00",
+            source="provider_publication",
+            totalAssets=300,
+        ),
+        _stmt(
+            "2022-12-31",
+            available="2024-05-16T00:30:00+02:00",  # 22:30Z del 2024-05-15
+            source="provider_publication",
+            totalAssets=200,
+        ),
+        _stmt(
+            "2021-12-31",
+            available="2024-05-16T00:00:00+00:00",
+            source="provider_publication",
+            totalAssets=100,
+        ),
+    ]
+    kept = filter_statement_rows(rows, "2024-05-15")
+    assert [statement_end_date(r) for r in kept] == ["2023-12-31", "2022-12-31"]
+    # Al día siguiente el vintage de medianoche UTC sí está disponible.
+    next_day = filter_statement_rows(rows, "2024-05-16")
+    assert [statement_end_date(r) for r in next_day] == [
+        "2023-12-31",
+        "2022-12-31",
+        "2021-12-31",
+    ]
+
+
+def test_filter_deterministic_tie_break_same_instant():
+    first = _stmt(
+        "2023-12-31",
+        available="2024-05-15T09:00:00+00:00",
+        source="provider_publication",
+        totalAssets=150,
+    )
+    second = _stmt(
+        "2023-12-31",
+        available="2024-05-15T11:00:00+02:00",  # mismo instante UTC 09:00Z
+        source="provider_publication",
+        totalAssets=175,
+    )
+    ordered = filter_statement_rows([first, second], "2024-05-15")
+    reversed_order = filter_statement_rows([second, first], "2024-05-15")
+    assert len(ordered) == 1
+    assert ordered[0]["totalAssets"]["raw"] == 175
+    assert len(reversed_order) == 1
+    assert reversed_order[0]["totalAssets"]["raw"] == 150
+    assert filter_statement_rows([first, second], "2024-05-15") == ordered

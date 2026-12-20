@@ -2,13 +2,16 @@
 
 Persiste un ``statementPack`` ligero en ``profile_snapshot`` al refresh.
 Con ``asOf`` en el pasado: filtra estados con endDate ≤ D **y** disponibilidad
-real ``availableAt`` ≤ D, deriva ratios desde balance/income/cashflow (sin TTM
+real ``availableAt`` dentro del día D (corte fin de jornada UTC: instante UTC
+< 00:00 del día siguiente), deriva ratios desde balance/income/cashflow (sin TTM
 live de financialData) e inyecta marketCap ≈ close×shares si hay precio as-of.
 
 Cada revisión material de un estado se conserva como un vintage inmutable con su
 propia ``availableAt`` (fecha de publicación del proveedor o captura real). Para
-un D histórico se elige, por periodo, el último vintage disponible ≤ D; nunca se
-sustituyen valores de un vintage antiguo manteniendo su fecha.
+un D histórico se elige, por periodo, el último vintage disponible cuyo instante
+UTC cae dentro del día D; el orden es cronológico (instantes UTC), nunca
+lexicográfico sobre cadenas ISO. Nunca se sustituyen valores de un vintage
+antiguo manteniendo su fecha.
 
 Un estado sin vintage verificable no se usa: el hueco se declara como
 ``fa_pit_missing`` y nunca se retrofecha su captura.
@@ -17,7 +20,7 @@ Un estado sin vintage verificable no se usa: el hueco se declara como
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time, timedelta
 from hashlib import sha256
 from typing import Any
 
@@ -217,19 +220,39 @@ def _row_material_fingerprint(row: dict[str, Any]) -> str:
     return sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _as_of_cutoff(as_of: str | None) -> datetime | None:
+    """Instante UTC exclusivo de cierre del día D (00:00 del día siguiente)."""
+    text = str(as_of or "").strip()[:10]
+    if not text:
+        return None
+    try:
+        day = date.fromisoformat(text)
+    except ValueError:
+        return None
+    return datetime.combine(day + timedelta(days=1), time.min, tzinfo=UTC)
+
+
 def filter_statement_rows(
     rows: list[Any] | None,
     as_of: str,
 ) -> list[dict[str, Any]]:
     """Estados disponibles en D: último vintage por periodo; cierres más recientes primero.
 
-    Un estado sin ``availableAt`` verificable se excluye (fail-closed): la fecha
-    de cierre del periodo no demuestra cuándo estuvo disponible. Si un mismo
-    periodo tiene varias revisiones, solo se usa la última publicada/capturada
-    ≤ D; las versiones anteriores quedan en el pack para otros D históricos.
+    Contrato temporal: D es un día de calendario con **corte fin de jornada UTC**
+    (se admite todo ``availableAt`` cuyo instante UTC sea anterior a las 00:00
+    UTC del día siguiente a D). Un estado sin ``availableAt`` verificable se
+    excluye (fail-closed): la fecha de cierre del periodo no demuestra cuándo
+    estuvo disponible. Si un mismo periodo tiene varias revisiones, solo se usa
+    la última cuyo instante UTC caiga dentro del día D comparando instantes UTC
+    (nunca cadenas ISO con offsets distintos); ante instantes idénticos gana la
+    última fila del pack (desempate determinista). Las versiones anteriores
+    quedan en el pack para otros D históricos.
     """
-    cut = as_of[:10]
-    latest_by_end: dict[str, tuple[tuple[str, str, int], dict[str, Any]]] = {}
+    cut = str(as_of or "").strip()[:10]
+    cutoff = _as_of_cutoff(cut)
+    if cutoff is None:
+        return []
+    latest_by_end: dict[str, tuple[tuple[datetime, int], dict[str, Any]]] = {}
     for index, row in enumerate(rows or []):
         if not isinstance(row, dict):
             continue
@@ -239,10 +262,10 @@ def filter_statement_rows(
         available = statement_available_at(row)
         if available is None:
             continue
-        available_day = available[:10]
-        if available_day > cut:
+        available_instant = _availability_instant(available)
+        if available_instant is None or available_instant >= cutoff:
             continue
-        rank = (available_day, available, index)
+        rank = (available_instant, index)
         current = latest_by_end.get(end)
         if current is None or rank >= current[0]:
             latest_by_end[end] = (rank, row)
@@ -531,10 +554,13 @@ def build_fundamentals_as_of_from_pack(
     *,
     close_price: float | None = None,
 ) -> dict[str, Any] | None:
-    """Rebuild fundamentals snapshot usable as-of D. None if insufficient statements."""
+    """Rebuild fundamentals snapshot usable as-of D. None if insufficient statements.
+
+    D es un día con corte fin de jornada UTC (ver :func:`filter_statement_rows`).
+    """
     if not isinstance(pack, dict):
         return None
-    cut = as_of[:10]
+    cut = str(as_of or "").strip()[:10]
     bals = filter_statement_rows(pack.get("balanceSheetHistory"), cut)
     incs = filter_statement_rows(pack.get("incomeStatementHistory"), cut)
     if not bals and not incs:
@@ -554,12 +580,15 @@ def build_fundamentals_as_of_from_pack(
         *incs,
         *filter_statement_rows(pack.get("cashflowStatementHistory"), cut),
     ]
-    available_days = sorted(
-        day
+    available_rows = [
+        (instant, available)
         for row in used_rows
-        if (day := statement_available_at(row)) is not None
+        if (available := statement_available_at(row)) is not None
+        and (instant := _availability_instant(available)) is not None
+    ]
+    snap["statementAvailableAt"] = (
+        max(available_rows, key=lambda pair: pair[0])[1] if available_rows else None
     )
-    snap["statementAvailableAt"] = available_days[-1] if available_days else None
     snap["sourceVersion"] = ASOF_SOURCE_VERSION
     snap["asOfDate"] = cut
     snap["asOfReconstructed"] = True
