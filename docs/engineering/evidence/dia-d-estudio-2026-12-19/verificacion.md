@@ -58,8 +58,8 @@ Runs de Actions observados para `7f31cb7b3bbe69d91167af55ececd9fd09de2a0f`:
 
 | Workflow | Run | Estado |
 | --- | --- | --- |
-| Python CI | [50619902069](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902069) | success |
-| Python CI (PR) | [50619897956](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619897956) | success |
+| Python CI (`pull_request`) | [50619902069](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902069) | success |
+| Python CI (`push`) | [50619897956](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619897956) | success |
 | Frontend CI | [50619902032](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902032) | success |
 | Optimize lab | [50619902058](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902058) | success |
 | Fase 2 scientific | [50619902136](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902136) | success |
@@ -76,6 +76,43 @@ La verificación primaria de CI corresponde al SHA de código `7f31cb7b`. El com
 | Gitleaks | [50620704786](https://github.com/jvelasca/Bolsa_V1/actions/runs/50620704786) | success |
 
 PR #133 permanece abierto y sin fusionar; esta revisión no certifica el estudio DÍA-D ni autoriza activar AUTO/PAPER ni operar con dinero real.
+
+### Cierre P2 vintages PIT cronológicos y corte D fin de jornada UTC (2026-12-20)
+
+Corrección del P2 residual de la auditoría de la PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) en `packages/py/market/src/bolsa_market/fundamentals_as_of.py` (commit de código `c79dd5e5`):
+
+- **Contrato temporal acordado:** el parámetro `as_of` es un día **D** con **corte fin de jornada UTC**: se incluyen filas cuyo instante UTC de `availableAt` sea estrictamente anterior a las `00:00 UTC` del día siguiente a D (incluidos offsets que caen dentro del día UTC de D).
+- **Ranking cronológico UTC:** `filter_statement_rows` normaliza `availableAt` con `_availability_instant` y ordena vintages por `(available_instant, index)`, nunca por texto ISO (evita invertir vintages con offsets distintos). Ante instantes UTC idénticos el desempate es determinista: gana la última fila del pack.
+- **Fail-closed:** filas con `availableAt` ausente o no interpretable se excluyen; el filtro de `endDate` por fecha contra D se mantiene.
+- **`statementAvailableAt`:** `build_fundamentals_as_of_from_pack` lo calcula como máximo por instante UTC, no por comparación alfabética de cadenas. Docstrings del módulo y funciones actualizados con la semántica.
+- **Tests de regresión nuevos:** `test_filter_orders_vintages_by_utc_instant_not_text`, `test_filter_cutoff_is_end_of_day_utc` y `test_filter_deterministic_tie_break_same_instant`.
+
+| Comprobación | Comando / alcance | Resultado |
+| --- | --- | --- |
+| Tests focalizados | `uv run pytest packages/py/market/tests/test_fundamentals_as_of.py -q` | **18 passed** |
+| Tests paquete market | `uv run pytest packages/py/market/tests -q` | **195 passed** |
+| Tests DÍA-D estudio / value run | `test_dia_d_study_fa`, `test_dia_d_study_walk_fa`, `test_dia_d_study_feedback`, `test_dia_d_study_funnel`, `test_dia_d_study_quality`, `test_dia_d_sim_value_run` | **72 passed** |
+| Ruff | `uv run ruff check ... --config pyproject.toml` | All checks passed |
+| Mypy (market) | `uv run python -m mypy packages/py/market/src --follow-imports=silent` | Success: no issues in 36 source files |
+
+CI remoto del SHA de código `c79dd5e5f1d14f0bb1e3f9c64fbacc862bbe38c2` (todo `success`):
+
+| Workflow | Evento | Run | Estado |
+| --- | --- | --- | --- |
+| Python CI | `pull_request` | [50623435934](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435934) | success |
+| Python CI | `push` | [50623429584](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623429584) | success |
+| Frontend CI | `pull_request` | [50623435976](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435976) | success |
+| Optimize lab | `pull_request` | [50623435964](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435964) | success |
+| Fase 2 scientific | `pull_request` | [50623435968](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435968) | success |
+| Gitleaks | `pull_request` | [50623436007](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623436007) | success |
+
+#### Certificado del estudio DÍA-D largo real (ACS, 5 años, walk-forward)
+
+- Preflight PIT de solo lectura: exit **2**, `ok=false`, hueco `sector_missing`; ACS con 766 barras (765 sesiones válidas) y liquidez 18.828.773,14 EUR as-of 2021-12-17. Evidencia: `preflight-pit-acs-2026-12-20.json`.
+- Run real encolado en la API local y procesado contra PostgreSQL local `bolsa_v1` (`valueSymbol=ACS`, `mode=B`, `t0=2021-12-18`, `t1=2026-12-18`): `runId=a25523e9cfb4433dbcbbe4ec0`, `status=failed`, `error=pit_sector_missing:ACS`, `attempt=1`, `result={}`, `progress={}`, `inputHash=null`. Evidencia: `real-study-run-ACS-2026-12-20.json`.
+- **Veredicto: `NOT_CERTIFIED`.** `study_run_is_certifiable` devuelve `false`; `feedbackApplied=false` y 0 filas en `dia_d_study_feedback_journal` para el run. Causas reales: `instrument_sector_observations` tiene 0 filas (Gate 0 sectorial ausente, sin fallback posible) y los packs FA de ACS/SAN son `fa_statement_pack_v1` sin `availableAt` (bloquearían la reconstrucción FA as-of). No se fabricaron ni retrofecharon datos.
+- Certificado completo: [certificado-estudio-dia-d-2026-12-20.md](certificado-estudio-dia-d-2026-12-20.md) y [certificado-estudio-dia-d-2026-12-20.json](certificado-estudio-dia-d-2026-12-20.json).
+- Salvaguardas: PR #133 sin fusionar, `main` intacta, AUTO/PAPER/SIM real apagados, `activationAllowed=false`, dinero virtual, sin operaciones reales.
 
 ## Acceso DÍA-D desde Mercado, progreso visible y limpieza UI (2026-12-19, sin sello ni bump)
 

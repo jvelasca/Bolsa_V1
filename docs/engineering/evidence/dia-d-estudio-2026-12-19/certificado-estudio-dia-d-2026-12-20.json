@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "dia-d-estudio-certificate-v1",
+  "issuedAt": "2026-12-20T12:25:00Z",
+  "verdict": "NOT_CERTIFIED",
+  "subject": "Estudio DIA-D largo por valor ACS (walk-forward B, ventana 2021-12-18 a 2026-12-18, 5 anos) sobre PostgreSQL local bolsa_v1",
+  "pullRequest": {
+    "number": 133,
+    "url": "https://github.com/jvelasca/Bolsa_V1/pull/133",
+    "state": "OPEN",
+    "merged": false,
+    "mergeable": "MERGEABLE",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "baseRefName": "main",
+    "baseSha": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+    "headSha": "c79dd5e5f1d14f0bb1e3f9c64fbacc862bbe38c2"
+  },
+  "code": {
+    "sha": "c79dd5e5f1d14f0bb1e3f9c64fbacc862bbe38c2",
+    "shortSha": "c79dd5e5",
+    "commitSubject": "fix(dia-d): ordenar vintages PIT por instante UTC y corte fin de día UTC",
+    "files": [
+      "packages/py/market/src/bolsa_market/fundamentals_as_of.py",
+      "packages/py/market/tests/test_fundamentals_as_of.py"
+    ],
+    "localChecks": {
+      "focusedTests": {"command": "uv run pytest packages/py/market/tests/test_fundamentals_as_of.py -q", "result": "18 passed"},
+      "marketPackageTests": {"command": "uv run pytest packages/py/market/tests -q", "result": "195 passed"},
+      "diaDStudyAndValueTests": {"command": "uv run pytest packages/py/application/tests/test_dia_d_study_fa.py test_dia_d_study_walk_fa.py test_dia_d_study_feedback.py test_dia_d_study_funnel.py test_dia_d_study_quality.py apps/api-python/tests/test_dia_d_sim_value_run.py -q", "result": "72 passed"},
+      "ruff": {"command": "uv run ruff check packages/py/market/src/bolsa_market/fundamentals_as_of.py packages/py/market/tests/test_fundamentals_as_of.py --config pyproject.toml", "result": "All checks passed"},
+      "mypy": {"command": "uv run python -m mypy packages/py/market/src --follow-imports=silent", "result": "Success: no issues found in 36 source files"}
+    },
+    "ci": [
+      {"workflow": "Python CI", "event": "pull_request", "runId": 50623435934, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435934"},
+      {"workflow": "Python CI", "event": "push", "runId": 50623429584, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623429584"},
+      {"workflow": "Frontend CI", "event": "pull_request", "runId": 50623435976, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435976"},
+      {"workflow": "Optimize lab", "event": "pull_request", "runId": 50623435964, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435964"},
+      {"workflow": "Fase 2 scientific", "event": "pull_request", "runId": 50623435968, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435968"},
+      {"workflow": "Gitleaks", "event": "pull_request", "runId": 50623436007, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623436007"}
+    ]
+  },
+  "p2Fix": {
+    "summary": "filter_statement_rows ranks vintages by normalized UTC instant ((available_instant, index)) instead of ISO text and applies D as an end-of-day UTC cutoff (available_instant < 00:00 UTC of day D+1); invalid/missing availability fails closed; identical instants break ties deterministically by last row in pack. build_fundamentals_as_of_from_pack computes statementAvailableAt as max by UTC instant.",
+    "regressionTests": [
+      "test_filter_orders_vintages_by_utc_instant_not_text",
+      "test_filter_cutoff_is_end_of_day_utc",
+      "test_filter_deterministic_tie_break_same_instant"
+    ]
+  },
+  "preflight": {
+    "script": "apps/api-python/scripts/dia_d_sim_pit_preflight.py",
+    "t0": "2021-12-18",
+    "valueSymbol": "ACS",
+    "exitCode": 2,
+    "ok": false,
+    "gaps": ["sector_missing"],
+    "instrument": {
+      "symbol": "ACS",
+      "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+      "sector": null,
+      "sectorAsOf": null,
+      "barsAvailable": 766,
+      "validSessions": 765,
+      "liquidityNotional": 18828773.1441207,
+      "liquidityAsOf": "2021-12-17",
+      "liquidityBasis": "ohlcv_adv20_close_times_volume",
+      "liquiditySessions": 20,
+      "liquidityCurrency": "EUR"
+    },
+    "artifact": "docs/engineering/evidence/dia-d-estudio-2026-12-19/preflight-pit-acs-2026-12-20.json",
+    "sha256": "c6b3f60fe519f6bfc7704fa71a202d093c0855809ef8ea47d35c987806242413",
+    "canonicalSha256": "b02050f4714a4bb7848ae22554177b44efbefa1d6f576fa2a5ef27068602fcc2"
+  },
+  "realStudyRun": {
+    "enqueueEndpoint": "POST http://localhost:8000/api/dia-d-sim/runs",
+    "runId": "a25523e9cfb4433dbcbbe4ec0",
+    "accountId": "default-account-seed",
+    "status": "failed",
+    "error": "pit_sector_missing:ACS",
+    "attempt": 1,
+    "requested": {
+      "valueSymbol": "ACS",
+      "valueInstrumentId": "cmvqgdwd80007xn4gqshq1me7",
+      "mode": "B",
+      "t0": "2021-12-18",
+      "t1": "2026-12-18",
+      "seed": 0,
+      "initialCapital": 100000.0,
+      "slippageBps": 5.0,
+      "preset": "sma_crossover",
+      "computeContrast": false,
+      "accountId": "default-account-seed"
+    },
+    "effectiveWindow": null,
+    "qualityGate": null,
+    "progress": {},
+    "result": {},
+    "inputHash": null,
+    "createdAt": "2026-12-20T12:12:01.161552+00:00",
+    "startedAt": "2026-12-20T12:12:03.138525+00:00",
+    "finishedAt": "2026-12-20T12:12:03.322923+00:00",
+    "artifact": "docs/engineering/evidence/dia-d-estudio-2026-12-19/real-study-run-ACS-2026-12-20.json",
+    "sha256": "8b1a1a6da0055b38eadd0c3f403bea7d6cac0003c4895b593587bbe88ce2dcd2",
+    "canonicalPayloadSha256": "7625d42ca085e9c926565892610c73a919ad39bdbc0f64e7422c7356f6412376"
+  },
+  "certifiability": {
+    "function": "bolsa_application.dia_d_study_feedback.study_run_is_certifiable",
+    "result": false,
+    "feedbackApplied": false,
+    "feedbackJournalRowsForRun": 0,
+    "notCertifiedCauses": [
+      "Run fallido antes de producir resultado: binding PIT sectorial ausente (pit_sector_missing:ACS).",
+      "Sin result con studyExperiment valido, qualityGate.passed=true, usedTradingDays=requestedTradingDays>=60, dailyCurve completa ni ausencia de huecos invalidantes.",
+      "Sin metricas, curva diaria, effectiveWindow ni inputHash que certificar."
+    ]
+  },
+  "declaredGaps": [
+    {
+      "code": "sector_missing",
+      "severity": "blocking",
+      "detail": "instrument_sector_observations tiene 0 filas en bolsa_v1; no hay observacion sectorial PIT <= t0 para ACS ni para el resto de instrumentos, por lo que tampoco un fallback la resuelve."
+    },
+    {
+      "code": "fa_pit_missing",
+      "severity": "blocking-if-reached",
+      "detail": "Los statementPack de ACS y SAN en bolsa_v1 son fa_statement_pack_v1 sin availableAt; la reconstruccion FA as-of historica fallaria cerrada. No se retrofechan datos."
+    }
+  ],
+  "safeguards": {
+    "prMerged": false,
+    "mainModified": false,
+    "activationAllowed": false,
+    "autoPaperSimRealWorkers": "off",
+    "virtualMoneyOnly": true,
+    "realTrading": false,
+    "versionBump": false,
+    "newMigration": false,
+    "dataFabricatedOrBackdated": false,
+    "note": "El stack local de desarrollo ya tenia DIA_D_SIM_RUN_WORKER_ENABLED=true en run-dev, lo que proceso el run encolado; no se activo ni dejo ningun worker nuevo."
+  }
+}
