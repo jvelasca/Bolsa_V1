@@ -106,6 +106,16 @@ CI remoto del SHA de código `c79dd5e5f1d14f0bb1e3f9c64fbacc862bbe38c2` (todo `s
 | Fase 2 scientific | `pull_request` | [50623435968](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435968) | success |
 | Gitleaks | `pull_request` | [50623436007](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623436007) | success |
 
+Commit documental del certificado `ef3356d205ea1de3bfdd524a64978290e29c6a22` (`docs(dia-d): certificado del estudio ACS y cierre P2 de vintages PIT`), CI por `pull_request` también en verde:
+
+| Workflow | Run | Estado |
+| --- | --- | --- |
+| Python CI | [50624045595](https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045595) | success |
+| Frontend CI | [50624045557](https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045557) | success |
+| Optimize lab | [50624045549](https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045549) | success |
+| Fase 2 scientific | [50624045648](https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045648) | success |
+| Gitleaks | [50624045603](https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045603) | success |
+
 #### Certificado del estudio DÍA-D largo real (ACS, 5 años, walk-forward)
 
 - Preflight PIT de solo lectura: exit **2**, `ok=false`, hueco `sector_missing`; ACS con 766 barras (765 sesiones válidas) y liquidez 18.828.773,14 EUR as-of 2021-12-17. Evidencia: `preflight-pit-acs-2026-12-20.json`.

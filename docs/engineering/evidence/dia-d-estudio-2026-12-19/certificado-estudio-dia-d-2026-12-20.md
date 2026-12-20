@@ -5,6 +5,7 @@
 - **Alcance:** estudio DÍA-D largo por valor **ACS** (`cmvqgdwd80007xn4gqshq1me7`), modalidad **walk-forward (B)**, ventana solicitada **2021-12-18 → 2026-12-18** (5 años), sobre PostgreSQL local `bolsa_v1`.
 - **PR:** [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) `OPEN`, `MERGEABLE`, sin fusionar. Rama `feat/dia-d-por-valor-simulador`. `main` intacta en `04796120dc9148faea3963c9b0f295ce0d3a6d8b`.
 - **Código certificado:** `c79dd5e5f1d14f0bb1e3f9c64fbacc862bbe38c2` (`fix(dia-d): ordenar vintages PIT por instante UTC y corte fin de día UTC`).
+- **Documentación del certificado:** `ef3356d205ea1de3bfdd524a64978290e29c6a22` (`docs(dia-d): certificado del estudio ACS y cierre P2 de vintages PIT`), CI en verde.
 - **Resultado real del run:** `status=failed`, `error=pit_sector_missing:ACS`, `result={}`, `feedbackApplied=false` (sin asientos en el diario). El estudio **no** se certifica; no se fabricaron ni retrofecharon datos PIT para forzarlo.
 
 ## 1. Cierre del P2 de vintages PIT
@@ -45,6 +46,16 @@ Nota local: el lanzador `uv run mypy` está bloqueado por la directiva de Contro
 | Optimize lab | `pull_request` | [50623435964](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435964) | success |
 | Fase 2 scientific | `pull_request` | [50623435968](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435968) | success |
 | Gitleaks | `pull_request` | [50623436007](https://github.com/jvelasca/Bolsa_V1/actions/runs/50623436007) | success |
+
+CI del commit documental `ef3356d2`:
+
+| Workflow | Evento | Run | Estado |
+| --- | --- | --- | --- |
+| Python CI | `pull_request` | [50624045595](https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045595) | success |
+| Frontend CI | `pull_request` | [50624045557](https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045557) | success |
+| Optimize lab | `pull_request` | [50624045549](https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045549) | success |
+| Fase 2 scientific | `pull_request` | [50624045648](https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045648) | success |
+| Gitleaks | `pull_request` | [50624045603](https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045603) | success |
 
 ## 2. Preflight PIT (solo lectura)
 

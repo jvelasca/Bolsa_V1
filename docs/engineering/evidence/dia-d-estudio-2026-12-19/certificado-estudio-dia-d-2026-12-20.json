@@ -23,19 +23,112 @@
       "packages/py/market/tests/test_fundamentals_as_of.py"
     ],
     "localChecks": {
-      "focusedTests": {"command": "uv run pytest packages/py/market/tests/test_fundamentals_as_of.py -q", "result": "18 passed"},
-      "marketPackageTests": {"command": "uv run pytest packages/py/market/tests -q", "result": "195 passed"},
-      "diaDStudyAndValueTests": {"command": "uv run pytest packages/py/application/tests/test_dia_d_study_fa.py test_dia_d_study_walk_fa.py test_dia_d_study_feedback.py test_dia_d_study_funnel.py test_dia_d_study_quality.py apps/api-python/tests/test_dia_d_sim_value_run.py -q", "result": "72 passed"},
-      "ruff": {"command": "uv run ruff check packages/py/market/src/bolsa_market/fundamentals_as_of.py packages/py/market/tests/test_fundamentals_as_of.py --config pyproject.toml", "result": "All checks passed"},
-      "mypy": {"command": "uv run python -m mypy packages/py/market/src --follow-imports=silent", "result": "Success: no issues found in 36 source files"}
+      "focusedTests": {
+        "command": "uv run pytest packages/py/market/tests/test_fundamentals_as_of.py -q",
+        "result": "18 passed"
+      },
+      "marketPackageTests": {
+        "command": "uv run pytest packages/py/market/tests -q",
+        "result": "195 passed"
+      },
+      "diaDStudyAndValueTests": {
+        "command": "uv run pytest packages/py/application/tests/test_dia_d_study_fa.py test_dia_d_study_walk_fa.py test_dia_d_study_feedback.py test_dia_d_study_funnel.py test_dia_d_study_quality.py apps/api-python/tests/test_dia_d_sim_value_run.py -q",
+        "result": "72 passed"
+      },
+      "ruff": {
+        "command": "uv run ruff check packages/py/market/src/bolsa_market/fundamentals_as_of.py packages/py/market/tests/test_fundamentals_as_of.py --config pyproject.toml",
+        "result": "All checks passed"
+      },
+      "mypy": {
+        "command": "uv run python -m mypy packages/py/market/src --follow-imports=silent",
+        "result": "Success: no issues found in 36 source files"
+      }
     },
     "ci": [
-      {"workflow": "Python CI", "event": "pull_request", "runId": 50623435934, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435934"},
-      {"workflow": "Python CI", "event": "push", "runId": 50623429584, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623429584"},
-      {"workflow": "Frontend CI", "event": "pull_request", "runId": 50623435976, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435976"},
-      {"workflow": "Optimize lab", "event": "pull_request", "runId": 50623435964, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435964"},
-      {"workflow": "Fase 2 scientific", "event": "pull_request", "runId": 50623435968, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435968"},
-      {"workflow": "Gitleaks", "event": "pull_request", "runId": 50623436007, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623436007"}
+      {
+        "workflow": "Python CI",
+        "event": "pull_request",
+        "runId": 50623435934,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435934"
+      },
+      {
+        "workflow": "Python CI",
+        "event": "push",
+        "runId": 50623429584,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623429584"
+      },
+      {
+        "workflow": "Frontend CI",
+        "event": "pull_request",
+        "runId": 50623435976,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435976"
+      },
+      {
+        "workflow": "Optimize lab",
+        "event": "pull_request",
+        "runId": 50623435964,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435964"
+      },
+      {
+        "workflow": "Fase 2 scientific",
+        "event": "pull_request",
+        "runId": 50623435968,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623435968"
+      },
+      {
+        "workflow": "Gitleaks",
+        "event": "pull_request",
+        "runId": 50623436007,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50623436007"
+      }
+    ]
+  },
+  "documentationCommit": {
+    "sha": "ef3356d205ea1de3bfdd524a64978290e29c6a22",
+    "shortSha": "ef3356d2",
+    "commitSubject": "docs(dia-d): certificado del estudio ACS y cierre P2 de vintages PIT",
+    "ci": [
+      {
+        "workflow": "Python CI",
+        "event": "pull_request",
+        "runId": 50624045595,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045595"
+      },
+      {
+        "workflow": "Frontend CI",
+        "event": "pull_request",
+        "runId": 50624045557,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045557"
+      },
+      {
+        "workflow": "Optimize lab",
+        "event": "pull_request",
+        "runId": 50624045549,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045549"
+      },
+      {
+        "workflow": "Fase 2 scientific",
+        "event": "pull_request",
+        "runId": 50624045648,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045648"
+      },
+      {
+        "workflow": "Gitleaks",
+        "event": "pull_request",
+        "runId": 50624045603,
+        "conclusion": "success",
+        "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50624045603"
+      }
     ]
   },
   "p2Fix": {
@@ -52,7 +145,9 @@
     "valueSymbol": "ACS",
     "exitCode": 2,
     "ok": false,
-    "gaps": ["sector_missing"],
+    "gaps": [
+      "sector_missing"
+    ],
     "instrument": {
       "symbol": "ACS",
       "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
