@@ -1,5 +1,7 @@
 # Anexo económico del estudio DÍA-D ACS — política virtual explícita congelada (2026-12-20)
 
+> **Actualización (2026-12-20, pasada posterior):** las secciones §1–§9 conservan la pasada previa con veredicto `INCONCLUSIVE` y el hallazgo `sector_unknown`. La pasada corregida que preserva el contexto PIT durante el rebind semanal se documenta en la **§10**, con el nuevo artefacto `real-study-run-ACS-2026-12-20-economics-pit-rebind.json` y veredicto económico **`REFUTED`**. Los artefactos crudos previos permanecen sin modificar.
+
 **Certificación técnica previa conservada:** `CERTIFIED` (`study_run_is_certifiable == True`)  
 **Veredicto económico de esta pasada:** `INCONCLUSIVE` (`insufficient_closed_round_trips`; 0 round trips cerrados; `minClosedRoundTrips=2`)  
 **Run nuevo:** `f429ecfabe014faba225c1f9e` (`status=completed`, `error=null`, 1279 sesiones reales)  
@@ -115,3 +117,76 @@ Por tanto, la ausencia de operaciones no es un fallo de señales ni del veredict
 - Sin cambios de código, migraciones, versión ni Gate 0; `dia_d_sim_pit_audit.py` intacto.
 - `main` intacta en `04796120dc9148faea3963c9b0f295ce0d3a6d8b`; PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) abierta y sin fusionar; `HEAD` de código en ejecución `f40ad29b687bc7c472827080c4b079b3bedc9ec7` (solo se añaden artefactos/anexo documentales en esta pasada).
 - Evidencias previas inmutables y con sus hashes originales (§7).
+
+---
+
+## 10. Pasada corregida — contexto PIT preservado en el rebind semanal y veredicto económico `REFUTED` (2026-12-20)
+
+Esta pasada corrige la causa exacta documentada en §5 y reejecuta el mismo estudio walk-forward de ACS con la política virtual congelada (`enabled=true`). No se relaja ningún control fail-closed (`require_sector`, `require_liquidity`, `require_complete_measurement`) ni se activan AUTO/PAPER/SIM real.
+
+### 10.1 Corrección aplicada
+
+- En `packages/py/application/src/bolsa_application/dia_d_sim_runs.py`, `_refresh_lab_pool` vuelve a aplicar `_lab_pool_with_context(built.candidates, binding_context=binding_context_map, as_of=as_of, allow_sector_as_of_fallback=allow_sector_as_of_fallback)` con el contexto PIT congelado del run (`t0`), antes de que el rebind semanal reemplace los bindings del proveedor. El pool refrescado conserva `sector`, `liquidity_notional` y metadatos PIT; si falta contexto para un símbolo, el run falla cerrado con `BindingContextIncompleteError`.
+- Cada refresco enriquece `studyFunnel`/`studyFunnelHistory` con `bindingContextApplied=true` y `bindingContextDigest` determinista, de modo que la trazabilidad demuestra la reaplicación del contexto y no solo la ausencia de vetos.
+- **Tests de regresión nuevos:** `test_mode_b_study_funnel_refresh_preserves_pit_context_and_fills`, `test_mode_b_study_funnel_refresh_fails_closed_without_pit_context` y `test_apply_weekly_lab_rebind_preserves_pit_context_metadata`.
+- **Validación local:** `pytest` dirigido (4 suites de aplicación): **89 passed**; `apps/api-python/tests/test_dia_d_sim_value_run.py`: **15 passed**; `ruff` de los ficheros modificados: **All checks passed**.
+
+### 10.2 Run, artefacto y certificabilidad
+
+- **Run nuevo:** `d70befca33c34fd9993edd731`, `status=completed`, `error=null`, `attempt=1`; ventana efectiva `2021-12-20`..`2026-12-18`, 1279 sesiones reales; `qualityGate.passed=true` (2045 barras ACS, `2018-12-21`..`2026-12-18`); `windowFallback.limited=false`; `declaredGaps=[]`; `faVetoDays=0`.
+- **Política congelada:** `policyIdentity.knobs.enabled=true`; política activa de la cuenta sin cambios (`enabled=false`, `version=1`, `updatedAt=null`, `GET /api/portfolio-auto-policy` antes/después).
+- **Certificación técnica:** `study_run_is_certifiable(result) == True` → **`CERTIFIED`**; `schemaVersion=dia-d-sim-walk-v6`, `studyExperiment=walk_forward`; `inputHash=a4b3d72ccfc2eb3e8849562f8d0252656f59cb7298563b7fee1a36c1bd14186d`.
+- **Artefacto crudo nuevo:** `real-study-run-ACS-2026-12-20-economics-pit-rebind.json` (4.013.171 bytes), SHA-256 `d6af362a3eb00662d80876a1f7bb7a7f32256a690ec18e026529e7c331177ebf`.
+- **Evidencias previas intactas:** `real-study-run-ACS-2026-12-20-economics.json` SHA-256 `5470980483c14551429f20d9cfe9fc50fce4a49b6287ac8778d9ec237ea99a36`; `real-study-run-ACS-2026-12-20-post-imports.json` SHA-256 `580bc7a8c102a20f117d44e70d772d02b276f7eb1334ddb868422ed8567535af`.
+
+### 10.3 Contexto PIT tras el rebind semanal
+
+- `bindingContext.ACS`: `sector="Construcción e inmobiliario"`, `sectorAsOf=2021-11-11`, `sectorSource=cnmv_ifc_sector_classification`, `sectorSourceVersion=CNMV-IFC-Primer-Semestre-2021`; liquidez PIT `liquidityAsOf=2021-12-20`, `liquidityNotional=19326623.291355`, `liquiditySessions=20`.
+- `bindingContextDigest=511d6a671f5a29cebb1acfc380e25015df60b78fe01a950a053cf03fbe650e04`.
+- `studyFunnelHistory` tiene 530 entradas (265 refrescos con detalle de embudo y 265 resúmenes); las 265 entradas de detalle llevan `bindingContextApplied=true` y el digest anterior (desde `asOf=2021-12-20` hasta `asOf=2026-12-14`).
+- En el JSON del resultado: `sector_unknown=0`, `liquidity_unknown=0`, `portfolio_auto_policy_disabled=0`. Los únicos vetos de la curva son legítimos: `regime_invalid` (3) e `instrument_already_open` (3).
+
+### 10.4 Cadena económica observada
+
+| Etapa | Valor observado |
+|---|---:|
+| Señales BUY emitidas (`signalEvalStats.emittedBuys`) | 13 |
+| Decisiones de cartera registradas en `dailyCurve` | 10 |
+| Compras aprobadas | 4 (`2022-05-09`, `2022-11-24`, `2023-05-15`, `2024-08-07`) |
+| Fills | 83 (`4 BUY` + `79 SELL`, todos `filled`) |
+| Round trips cerrados | 79 |
+| Vetos legítimos (`vetoHistogram`) | `regime_invalid: 3`, `instrument_already_open: 3` |
+| Patrimonio final | 100.392,791682 (inicial 100.000) |
+| `netReturnPct` / `buyHoldReturnPct` / exceso | **0.392792** / 299.067533 / **-298.674742** |
+| `maxDrawdownPct` / `avgExposure` / `hitRate` / `sharpeRatio` | 0.084142 / 0.001233 / 0.936709 / 0.71106 |
+| Días con posición abierta | 681 |
+
+- **Dictamen económico:** **`REFUTED`** (`reason=lags_buy_and_hold`, `signal=dia_d_refuted`, `closedRoundTrips=79`, `minClosedRoundTrips=2`, `strategyDefinitionId=preset:bollinger_lower_bounce`, `strategyVersion=1`). Ya no es `INCONCLUSIVE`: se superó el mínimo de 2 round trips cerrados y el retorno neto quedó muy por debajo de comprar y mantener. El veredicto es del servidor y no se modificó el run ni se fabricaron operaciones.
+- **Realimentación virtual:** `feedbackApplied=true`, `feedbackJournalRecorded=true`; tres asientos `status=applied` con `reason=dia_d_refuted`: `ddj_054ed10ddfe8d44d216e1c8b` (`reweight_down`, ACS ×0.85), `ddj_4308f1867065d77334f299ea` (`freeze_buys`, ACS `buysFrozen=true`) y `ddj_2b32bfa0c97b108c9afb15a2` (`enqueue_relab`, `pendingRelab=true`); `dictamenReview.invalidatedAsOf=2026-12-20`. La realimentación es estrictamente virtual y no abre posiciones reales.
+
+### 10.4.1 Conciliación independiente de fills, ciclos y costes
+
+- **Fills y costes (83 fills `filled`, ACS):** 4 BUY + 79 SELL; `fillPrice = open ± 6 pb` (5 pb de `slippageBps` + 1 pb de medio spread de `spreadBps=2`); comisión de 10 pb exactos sobre nocional en los 83 fills; `cashDelta` concilia sin discrepancias en los 83 (`-(nocional+comisión)` en BUY, `nocional-comisión` en SELL). Fricción total 64,5385 (comisiones 40,3365 + slippage/spread 24,2019) sobre un nocional acumulado de 40.336,5 (`turnover=0,402421`).
+- **Ciclos completos vs cierres FIFO parciales:** las 4 compras abren 4 posiciones y las 79 ventas son salidas parciales geométricas (no 79 ciclos completos) que agotan la cantidad comprada: episodio 1 `2022-05-10`→`2022-07-01` (30 ventas, +101,0870), episodio 2 `2022-11-25`→`2022-11-28` (1 venta `structural_stop`, -48,7115), episodio 3 `2023-05-16`→`2023-07-06` (9 ventas, +84,8812) y episodio 4 `2024-08-08`→`2024-10-09` (39 ventas, +255,5265); queda una posición residual de 0,0001 acciones (0,008505). El servidor cuenta `closedRoundTrips=79` como cierres FIFO por fill parcial con `pnlPct` bruto (sin costes); `hitRate=0,936709` = 74/79 cierres parciales en positivo. A nivel de ciclo completo: 3 de 4 episodios netos positivos y 1 negativo; el mínimo `minClosedRoundTrips=2` se cumple con holgura tanto con 79 cierres FIFO como con 4 ciclos completos.
+- **Conciliación de resultados:** PnL neto de los 4 episodios 392,7832 + 0,008505 de la posición residual = 392,791682 → patrimonio final 100.392,791682 y `netReturnPct=0,392792`; `buyHoldReturnPct=299,067533`; exceso -298,674742 puntos porcentuales. La brecha frente a comprar y mantener ACS no la explican los costes (64,5385) sino la bajísima exposición (`avgExposure=0,001233`; 681 días con posición abierta de 1279) y las salidas parciales rápidas.
+- **Impacto en el dictamen:** ninguno; `REFUTED` (`reason=lags_buy_and_hold`) se mantiene y se refuerza: incluso contando solo los 4 ciclos completos (3 positivos, margen neto +0,393 % sobre capital), el resultado queda muy por debajo de comprar y mantener ACS.
+
+### 10.5 Comparación con las pasadas anteriores
+
+| Métrica | Run certificado `06b2e42f` | Pasada económica `f429ecfa` | Pasada corregida `d70befca` |
+|---|---:|---:|---:|
+| Política congelada | heredada (`enabled=false`) | payload (`enabled=true`) | payload (`enabled=true`) |
+| Señales BUY emitidas | 13 | 13 | 13 |
+| Decisiones de cartera | 0 | 13 | 10 |
+| Compras aprobadas / fills / round trips | 0 / 0 / 0 | 0 / 0 / 0 | **4 / 83 / 79** |
+| Bloqueo dominante | `portfolio_auto_policy_disabled` | `sector_unknown` (13) | ninguno sistemático |
+| `netReturnPct` | 0.0 | 0.0 | **0.392792** |
+| `valueVerdict` | `INCONCLUSIVE` | `INCONCLUSIVE` | **`REFUTED`** |
+| Certificable (`study_run_is_certifiable`) | `True` | `True` | `True` |
+
+### 10.6 Salvaguardas
+
+- `activationAllowed=false`; workers AUTO/PAPER/SIM real apagados; solo dinero virtual; sin dinero real.
+- Ejecución one-shot con el mismo arnés `agent-tools/run_acs_study_economics_fresh.py` (ignorado), sin iniciar ni dejar workers nuevos.
+- Sin cambios en la política activa de la cuenta; sin migración, bump ni cambios en Gate 0.
+- La evidencia previa y sus hashes permanecen intactos (§7 y §10.2).
