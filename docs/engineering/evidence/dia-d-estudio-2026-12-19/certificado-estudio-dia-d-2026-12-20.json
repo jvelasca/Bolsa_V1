@@ -60,7 +60,29 @@
         "command": "uv run python -m mypy packages/py/application/src packages/py/infrastructure/src packages/py/market/src --follow-imports=silent",
         "result": "Success: no issues found in 451 source files"
       }
-    }
+    },
+    "ci": [
+      {"workflow": "Python CI", "event": "push", "runId": 50634715074, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634715074"},
+      {"workflow": "Python CI", "event": "pull_request", "runId": 50634721253, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634721253"},
+      {"workflow": "Frontend CI", "event": "pull_request", "runId": 50634721174, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634721174"},
+      {"workflow": "Optimize lab", "event": "push", "runId": 50634714986, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634714986"},
+      {"workflow": "Optimize lab", "event": "pull_request", "runId": 50634721277, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634721277"},
+      {"workflow": "Fase 2 scientific", "event": "push", "runId": 50634715075, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634715075"},
+      {"workflow": "Fase 2 scientific", "event": "pull_request", "runId": 50634721123, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634721123"},
+      {"workflow": "Gitleaks", "event": "pull_request", "runId": 50634721163, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634721163"}
+    ]
+  },
+  "documentationCommit": {
+    "sha": "8bc1a0a12069b7845ad0b98be628486dcc56c155",
+    "shortSha": "8bc1a0a1",
+    "commitSubject": "docs(dia-d): certifica estudio ACS con evidencia PIT sectorial y vintages FA",
+    "ci": [
+      {"workflow": "Python CI", "event": "pull_request", "runId": 50634875099, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634875099"},
+      {"workflow": "Frontend CI", "event": "pull_request", "runId": 50634875075, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634875075"},
+      {"workflow": "Optimize lab", "event": "pull_request", "runId": 50634875105, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634875105"},
+      {"workflow": "Fase 2 scientific", "event": "pull_request", "runId": 50634875056, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634875056"},
+      {"workflow": "Gitleaks", "event": "pull_request", "runId": 50634875096, "conclusion": "success", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50634875096"}
+    ]
   },
   "pitPolicy": {
     "decisionDocument": "docs/engineering/decision-politica-evidencia-pit-estudio-2026-12-20.md",
