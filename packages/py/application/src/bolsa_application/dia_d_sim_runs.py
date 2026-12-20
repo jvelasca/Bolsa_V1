@@ -1380,10 +1380,36 @@ def execute_sim_walk_pack(
         symbol = str(value_symbol or (payload.get("universe") or ["?"])[0])
         bars = bars_by_symbol.get(symbol) or []
         built = run_study_funnel_as_of(symbol=symbol, bars=bars, as_of=day)
+        # The weekly funnel rebuilds candidates without frozen PIT context.
+        # Re-apply the validated context (same t0 semantics as the initial pool)
+        # before the weekly rebind can replace the provider bindings.
+        contextualized = _lab_pool_with_context(
+            built.candidates,
+            binding_context=binding_context_map,
+            as_of=as_of,
+            allow_sector_as_of_fallback=allow_sector_as_of_fallback,
+        )
+        applied_context: dict[str, dict[str, Any]] = {}
+        for cand in contextualized:
+            sym = str(cand.symbol or "").strip().upper()
+            if not sym or sym in applied_context:
+                continue
+            row = used_context.get(sym)
+            if row is None:
+                row = _binding_context_entry(
+                    binding_context_map,
+                    sym,
+                    as_of=as_of,
+                    allow_sector_as_of_fallback=allow_sector_as_of_fallback,
+                )
+            applied_context[sym] = dict(row)
+        funnel_row = built.as_dict()
+        funnel_row["bindingContextApplied"] = True
+        funnel_row["bindingContextDigest"] = _binding_context_digest(applied_context)
         last_funnel.clear()
-        last_funnel.update(built.as_dict())
-        funnel_trace.append(built.as_dict())
-        return built.candidates
+        last_funnel.update(funnel_row)
+        funnel_trace.append(funnel_row)
+        return contextualized
 
     fa_gate = _fa_gate if (value_symbol and fa_map is not None) else None
     if mode == "B":

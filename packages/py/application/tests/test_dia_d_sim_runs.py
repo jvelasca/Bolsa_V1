@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 from typing import Any
 
 import pytest
@@ -774,6 +775,183 @@ def test_execute_pack_full_pit_context_enters_and_fills_without_liquidity_veto()
         or "sector_unknown" in (row.get("vetoReasonCodes") or [])
         for row in curve
     )
+
+
+def test_mode_b_study_funnel_refresh_preserves_pit_context_and_fills(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_application.dia_d_sim_lab_reselect import SimLabCandidate
+    from bolsa_application.dia_d_sim_signal_provider import FrozenExecutableBinding
+    from bolsa_application.dia_d_study_funnel import StudyFunnelResult
+
+    start = date(2027, 1, 1)
+    prices: list[float] = []
+    price = 100.0
+    for _ in range(60):
+        prices.append(price)
+        price += 0.2
+    for _ in range(4):
+        price -= 0.3
+        prices.append(price)
+    for _ in range(3):
+        price += 1.0
+        prices.append(price)
+    days = [(start + timedelta(days=i)).isoformat() for i in range(len(prices))]
+    bars = {
+        "SIM": [
+            {
+                "timestamp": f"{day}T00:00:00Z",
+                "open": close,
+                "high": close,
+                "low": close,
+                "close": close,
+                "volume": 1_000.0,
+            }
+            for day, close in zip(days, prices, strict=True)
+        ]
+    }
+    executable = _short_sma_executable()
+    refresh_calls: list[str] = []
+
+    def _fake_funnel(
+        *,
+        symbol: str,
+        bars: list[Any],
+        as_of: str,
+        **_kwargs: Any,
+    ) -> StudyFunnelResult:
+        del bars
+        refresh_calls.append(as_of)
+        # Mirrors the real funnel: candidates are rebuilt without PIT context.
+        binding = FrozenExecutableBinding(
+            executable=dict(executable),
+            strategy_definition_id="def-funnel-sma",
+            strategy_version="1",
+            strategy_preset_key="sma_crossover",
+        )
+        candidate = SimLabCandidate(symbol=symbol, binding=binding, score=0.5)
+        top = {
+            "rank": 1,
+            "presetKey": "sma_crossover",
+            "strategyDefinitionId": "def-funnel-sma",
+            "strategyVersion": "1",
+            "score": 0.5,
+            "executable": dict(executable),
+        }
+        return StudyFunnelResult(
+            as_of=as_of,
+            symbol=symbol,
+            top3=(top,),
+            operating=dict(top),
+            candidates=(candidate,),
+            gaps=(),
+            notes=("funnel=headless_pit_v1",),
+        )
+
+    monkeypatch.setattr(
+        "bolsa_application.dia_d_study_funnel.run_study_funnel_as_of",
+        _fake_funnel,
+    )
+    result = execute_sim_walk_pack(
+        {
+            "mode": "B",
+            "t0": days[60],
+            "t1": days[-1],
+            "universe": ["SIM"],
+            "valueSymbol": "SIM",
+            "policy": _policy(),
+            "barsBySymbol": bars,
+            "executables": {"SIM": executable},
+            "bindingContext": _binding_context("SIM", days[60]),
+            "studyFunnelWalk": True,
+            "labPoolSource": "study_funnel_pit",
+            "labPoolTopK": 1,
+            "maxTradingDays": 200,
+        },
+        account_id="acc-funnel-context",
+        bars_source=BARS_SOURCE_POSTGRES,
+        lab_pool_source="study_funnel_pit",
+        allow_legacy_calendar=True,
+    )
+    assert refresh_calls
+    history = result.get("studyFunnelHistory") or []
+    funnel_rows = [row for row in history if row.get("funnelId")]
+    assert funnel_rows
+    for row in funnel_rows:
+        assert row.get("bindingContextApplied") is True
+        assert row.get("bindingContextDigest") == result["bindingContextDigest"]
+    assert result["studyFunnel"].get("bindingContextApplied") is True
+    assert result["studyFunnel"].get("bindingContextDigest") == result["bindingContextDigest"]
+    curve = result["dailyCurve"]
+    assert any(row.get("approvedBuys") == ["SIM"] for row in curve)
+    assert any(
+        fill.get("status") == "filled"
+        for row in curve
+        for fill in (row.get("fills") or [])
+    )
+    assert not any(
+        "sector_unknown" in (row.get("vetoReasonCodes") or [])
+        or "liquidity_unknown" in (row.get("vetoReasonCodes") or [])
+        for row in curve
+    )
+
+
+def test_mode_b_study_funnel_refresh_fails_closed_without_pit_context(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_application.dia_d_sim_lab_reselect import SimLabCandidate
+    from bolsa_application.dia_d_sim_signal_provider import FrozenExecutableBinding
+    from bolsa_application.dia_d_study_funnel import StudyFunnelResult
+
+    days = [f"2027-02-{i:02d}" for i in range(1, 6)]
+    executable = _short_sma_executable()
+
+    def _fake_funnel(*, as_of: str, **_kwargs: Any) -> StudyFunnelResult:
+        binding = FrozenExecutableBinding(
+            executable=dict(executable),
+            strategy_definition_id="def-missing-context",
+            strategy_version="1",
+            strategy_preset_key="sma_crossover",
+        )
+        candidate = SimLabCandidate(symbol="MISSING", binding=binding, score=0.5)
+        return StudyFunnelResult(
+            as_of=as_of,
+            symbol="MISSING",
+            top3=(),
+            operating=None,
+            candidates=(candidate,),
+            gaps=(),
+            notes=("funnel=headless_pit_v1",),
+        )
+
+    monkeypatch.setattr(
+        "bolsa_application.dia_d_study_funnel.run_study_funnel_as_of",
+        _fake_funnel,
+    )
+    with pytest.raises(BindingContextIncompleteError, match="MISSING"):
+        execute_sim_walk_pack(
+            {
+                "mode": "B",
+                "t0": days[0],
+                "t1": days[-1],
+                "universe": ["SIM"],
+                "valueSymbol": "SIM",
+                "policy": _policy(),
+                "barsBySymbol": {
+                    "SIM": [_bar(day, close=100.0 + i) for i, day in enumerate(days)]
+                },
+                "executables": {"SIM": executable},
+                "bindingContext": _binding_context("SIM", days[0]),
+                "studyFunnelWalk": True,
+                "labPoolSource": "study_funnel_pit",
+                "labPoolTopK": 1,
+                "maxTradingDays": 20,
+            },
+            account_id="acc-funnel-fail-closed",
+            bars_source=BARS_SOURCE_POSTGRES,
+            lab_pool_source="study_funnel_pit",
+            allow_legacy_calendar=True,
+        )
 
 
 def test_execute_pack_rejects_incomplete_binding_context() -> None:
