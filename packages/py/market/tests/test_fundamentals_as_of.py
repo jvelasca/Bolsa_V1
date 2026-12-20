@@ -182,6 +182,47 @@ def test_merge_statement_packs_skips_identical_material_revision():
     assert rows[0]["totalAssets"]["raw"] == 180
 
 
+def test_merge_legacy_pack_without_availability_incorporates_identical_v2_vintage():
+    previous = {
+        "schemaVersion": "fa_statement_pack_v1",
+        "capturedAt": "2024-05-15T09:30:00+00:00",
+        "balanceSheetHistory": [
+            _stmt("2023-12-31", totalAssets=180),
+        ],
+    }
+    current = {
+        "schemaVersion": "fa_statement_pack_v2",
+        "capturedAt": "2024-08-20T09:30:00+00:00",
+        "balanceSheetHistory": [
+            _stmt(
+                "2023-12-31",
+                available="2024-08-20T09:30:00+00:00",
+                source="first_capture",
+                totalAssets=180,
+            ),
+        ],
+    }
+    merged = merge_statement_packs(previous, current)
+    assert merged is not None
+    rows = merged["balanceSheetHistory"]
+    # La fila legacy se conserva intacta y el vintage v2 verificable se incorpora.
+    assert len(rows) == 2
+    legacy = [r for r in rows if statement_available_at(r) is None]
+    assert len(legacy) == 1
+    assert legacy[0]["totalAssets"]["raw"] == 180
+    verified = [r for r in rows if statement_available_at(r) is not None]
+    assert len(verified) == 1
+    assert statement_available_at(verified[0]) == "2024-08-20T09:30:00+00:00"
+    assert verified[0]["totalAssets"]["raw"] == 180
+
+    # Antes de la disponibilidad verificable del vintage v2 no se usa la fila.
+    assert build_fundamentals_as_of_from_pack(merged, "2024-06-01") is None
+    # Desde su disponibilidad sí se puede reconstruir con el vintage v2.
+    august = build_fundamentals_as_of_from_pack(merged, "2024-08-21")
+    assert august is not None
+    assert august["totalAssets"] == 180
+
+
 def test_rebuild_180_in_june_and_181_in_august_from_merged_vintages():
     previous = {
         "schemaVersion": "fa_statement_pack_v1",

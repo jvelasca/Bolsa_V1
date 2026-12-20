@@ -308,10 +308,12 @@ def merge_statement_packs(
     """Fusiona packs conservando vintages inmutables (sin backdating).
 
     Las filas ya vistas se conservan intactas. Si la captura actual repite el
-    mismo contenido material de un periodo, no se crea vintage nuevo. Si el
-    contenido cambia, se añade una fila nueva con su propia disponibilidad
-    (publicación del proveedor o captura real de este pack); nunca se
-    sobrescriben los valores de un vintage antiguo manteniendo su fecha.
+    mismo contenido material de un periodo que ya tiene un vintage con
+    disponibilidad verificable, no se crea vintage nuevo. Si el contenido
+    cambia, o si la fila anterior carece de disponibilidad verificable (legacy
+    v1), se añade una fila nueva con su propia disponibilidad (publicación del
+    proveedor o captura real de este pack); nunca se sobrescriben los valores
+    de un vintage antiguo manteniendo su fecha.
     """
     if not isinstance(current, dict):
         return dict(previous) if isinstance(previous, dict) else None
@@ -349,6 +351,7 @@ def merge_statement_packs(
             duplicate = any(
                 statement_end_date(existing) == end
                 and _row_material_fingerprint(existing) == fingerprint
+                and statement_available_at(existing) is not None
                 for existing in merged_rows
             )
             if duplicate:
