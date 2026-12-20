@@ -33,6 +33,40 @@ Pasada local de cierre sobre `feat/dia-d-por-valor-simulador` tras corregir los 
 
 Nota local: en Windows, la directiva de Control de Aplicaciones bloquea la DLL nativa de `numba` y no permite recolectar `packages/py/analytics/tests/test_vectorbt_optuna.py`; se excluyó solo ese fichero de la corrida offline local. En CI Linux el step ejecuta la suite completa sin esa restricción. Las suites PG corrieron contra el PostgreSQL local migrado a `head` (incluida 083).
 
+### Cierre auditoría PR #133 — vintages PIT y disponibilidad anterior (2026-12-20)
+
+Registro documental del cierre de los hallazgos de la auditoría de la PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) sobre `feat/dia-d-por-valor-simulador`. Sin bump, sin migración y sin cambio de gobernanza (worker SIM/PAPER/AUTO real apagados; `activationAllowed=false`).
+
+| Hallazgo | Commit | Estado |
+| --- | --- | --- |
+| P1 backdating de vintages | `d54c7c3f` | Cerrado: cada fila conserva su propia disponibilidad; nunca se sobrescriben valores de un vintage antiguo manteniendo su fecha. |
+| P2 filas legacy sin disponibilidad | `f272d732` | Cerrado: `merge_statement_packs` solo deduplica contra filas existentes con disponibilidad verificable; una fila legacy sin `availableAt` no impide incorporar el vintage v2 posterior. |
+| P2 disponibilidad entrante anterior | `7f31cb7b` | Cerrado: `_availability_instant` normaliza `availableAt` a instante UTC (fecha `YYYY-MM-DD` = medianoche UTC; timestamps con o sin zona) y la deduplicación exige que la fila existente tenga disponibilidad verificable igual o anterior a la entrante. Si la entrante acredita disponibilidad anterior se conserva como vintage adicional sin modificar la existente. |
+
+- **Test de regresión nuevo:** `test_merge_preserves_incoming_earlier_availability_vintage` en `packages/py/market/tests/test_fundamentals_as_of.py`. Fila existente `2023-12-31` disponible `2024-05-15T09:30:00+00:00` (180) frente a fila entrante idéntica con publicación `2024-05-01` (180): el merge conserva ambas, la reconstrucción con D = `2024-05-10` usa el vintage del 1 de mayo (`totalAssets=180`) y D = `2024-05-20` sigue siendo reconstruible.
+- **Se mantiene el fail-closed:** sin disponibilidad verificable no se usa la fila ni se retrofecha la captura (`fa_pit_missing`); no hay lookahead. Se elimina únicamente la omisión PIT de un vintage entrante con evidencia temporal anterior.
+
+#### Batería de esta pasada
+
+| Comprobación | Comando / alcance | Resultado |
+| --- | --- | --- |
+| Tests focalizados | `uv run pytest packages/py/market/tests/test_fundamentals_as_of.py -q` | **15 passed** |
+| Tests paquete market | `uv run pytest packages/py/market/tests -q` | **192 passed** |
+| CI remoto `7f31cb7b` (código certificado) | Python CI (push y PR), Frontend CI, Optimize lab, Fase 2 scientific y Gitleaks | **todo `success`** |
+
+Runs de Actions observados para `7f31cb7b3bbe69d91167af55ececd9fd09de2a0f`:
+
+| Workflow | Run | Estado |
+| --- | --- | --- |
+| Python CI | [50619902069](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902069) | success |
+| Python CI (PR) | [50619897956](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619897956) | success |
+| Frontend CI | [50619902032](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902032) | success |
+| Optimize lab | [50619902058](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902058) | success |
+| Fase 2 scientific | [50619902136](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902136) | success |
+| Gitleaks | [50619902213](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902213) | success |
+
+La verificación de CI corresponde al SHA de código `7f31cb7b`; el commit posterior solo añade documentación (`docs/`), que no dispara los workflows filtrados por `paths`. PR #133 permanece abierto y sin fusionar; esta revisión no certifica el estudio DÍA-D ni autoriza activar AUTO/PAPER ni operar con dinero real.
+
 ## Acceso DÍA-D desde Mercado, progreso visible y limpieza UI (2026-12-19, sin sello ni bump)
 
 Alcance de esta pasada: solo UI/accesibilidad y un ajuste CSS de layout; sin cambios de motor, contrato, backend ni persistencia. Worker SIM, PAPER y AUTO real siguen apagados; `activationAllowed=false`.
