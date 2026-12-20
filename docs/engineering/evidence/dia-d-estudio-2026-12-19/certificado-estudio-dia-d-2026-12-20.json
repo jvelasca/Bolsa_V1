@@ -3,7 +3,7 @@
   "issuedAt": "2026-12-20T14:10:00Z",
   "verdict": "CERTIFIED",
   "valueVerdict": "INCONCLUSIVE",
-  "verdictNote": "CERTIFIED acredita que el run cumplió el contrato study_run_is_certifiable (walk-forward, ventana completa, calidad y PIT). El veredicto de valor del estudio es INCONCLUSIVE (0 round trips cerrados). No autoriza activación real de AUTO/PAPER ni operativa con dinero real.",
+  "verdictNote": "CERTIFIED acredita que el run cumplió el contrato study_run_is_certifiable (walk-forward, ventana completa, calidad y PIT). El veredicto de valor del estudio es INCONCLUSIVE (0 round trips cerrados). El resultado económico no demuestra capacidad de operar ni retorno: las 13 señales BUY emitidas quedaron bloqueadas por inputs.policy.enabled=false (portfolio_auto_policy_disabled), con 0 decisiones de cartera, 0 fills y 0 round trips cerrados. No autoriza activación real de AUTO/PAPER ni operativa con dinero real.",
   "subject": "Estudio DIA-D largo por valor ACS (walk-forward B, ventana 2021-12-18 a 2026-12-18, 5 anos) sobre PostgreSQL local bolsa_v1",
   "previousAttempt": {
     "verdict": "NOT_CERTIFIED",
@@ -300,6 +300,25 @@
       "curveBasis": "mark_to_market_virtual_book",
       "costModel": {"model": "REFERENCE_COSTS", "commissionBps": 10.0, "slippageBps": 5.0, "spreadBps": 2.0, "tradingCost": true, "commissions": true, "sharpeRf": 0.0}
     },
+    "entryPolicyDiagnostics": {
+      "policyEnabled": false,
+      "emittedBuys": 13,
+      "portfolioDecisions": 0,
+      "approvedBuys": 0,
+      "fills": 0,
+      "closedRoundTrips": 0,
+      "avgExposure": 0.0,
+      "avgCashWeight": 1.0,
+      "blockReason": "portfolio_auto_policy_disabled",
+      "codeReference": "packages/py/application/src/bolsa_application/auto_v2_entry.py: plan_v2_tick bloquea nuevas entradas con policy.enabled=false y hace continue antes de la decisión de cartera",
+      "evidence": {
+        "policyEnabled": "result.inputs.policy.enabled=false; result.policyIdentity.knobs.enabled=false",
+        "emittedBuys": "result.signalEvalStats.emittedBuys=13",
+        "dailyCurveSums": {"days": 1279, "decisions": 0, "approvedBuys": 0, "fills": 0},
+        "note": "13 señales BUY emitidas → 0 decisiones de cartera → 0 compras aprobadas → 0 fills → 0 round trips cerrados"
+      },
+      "scopeNote": "El resultado no demuestra ausencia de señales: las señales emitidas no llegaron a convertirse en operaciones porque la política de cartera estaba deshabilitada. Certifica cobertura PIT y ejecución walk-forward, no una simulación económica con operaciones ejecutadas."
+    },
     "valueVerdict": {
       "verdict": "INCONCLUSIVE",
       "reason": "insufficient_closed_round_trips",
@@ -307,6 +326,7 @@
       "minClosedRoundTrips": 2,
       "signal": null,
       "source": "server",
+      "scopeNote": "0 operaciones no significa ausencia de señales: 13 BUY emitidas quedaron bloqueadas por policy.enabled=false (portfolio_auto_policy_disabled); no hay simulación económica con operaciones ejecutadas.",
       "strategyDefinitionId": "preset:bollinger_lower_bounce",
       "strategyVersion": "1",
       "proposedActions": [
