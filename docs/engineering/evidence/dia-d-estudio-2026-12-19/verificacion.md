@@ -65,7 +65,17 @@ Runs de Actions observados para `7f31cb7b3bbe69d91167af55ececd9fd09de2a0f`:
 | Fase 2 scientific | [50619902136](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902136) | success |
 | Gitleaks | [50619902213](https://github.com/jvelasca/Bolsa_V1/actions/runs/50619902213) | success |
 
-La verificación de CI corresponde al SHA de código `7f31cb7b`; el commit posterior solo añade documentación (`docs/`), que no dispara los workflows filtrados por `paths`. PR #133 permanece abierto y sin fusionar; esta revisión no certifica el estudio DÍA-D ni autoriza activar AUTO/PAPER ni operar con dinero real.
+La verificación primaria de CI corresponde al SHA de código `7f31cb7b`. El commit documental posterior `ad15e1a8` también disparó CI por el evento `pull_request` y quedó en verde:
+
+| Workflow | Run | Estado |
+| --- | --- | --- |
+| Python CI | [50620704840](https://github.com/jvelasca/Bolsa_V1/actions/runs/50620704840) | success |
+| Frontend CI | [50620704770](https://github.com/jvelasca/Bolsa_V1/actions/runs/50620704770) | success |
+| Optimize lab | [50620704767](https://github.com/jvelasca/Bolsa_V1/actions/runs/50620704767) | success |
+| Fase 2 scientific | [50620704831](https://github.com/jvelasca/Bolsa_V1/actions/runs/50620704831) | success |
+| Gitleaks | [50620704786](https://github.com/jvelasca/Bolsa_V1/actions/runs/50620704786) | success |
+
+PR #133 permanece abierto y sin fusionar; esta revisión no certifica el estudio DÍA-D ni autoriza activar AUTO/PAPER ni operar con dinero real.
 
 ## Acceso DÍA-D desde Mercado, progreso visible y limpieza UI (2026-12-19, sin sello ni bump)
 
