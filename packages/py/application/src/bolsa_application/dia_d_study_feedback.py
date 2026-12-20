@@ -66,9 +66,8 @@ def study_run_is_certifiable(result: Mapping[str, Any] | None) -> bool:
     if used != requested:
         return False
     curve = result.get("dailyCurve")
-    if curve is not None:
-        if not isinstance(curve, list) or len(curve) != used:
-            return False
+    if not isinstance(curve, list) or len(curve) != used:
+        return False
     fallback = result.get("windowFallback")
     if isinstance(fallback, Mapping) and fallback.get("limited") is True:
         return False
@@ -100,6 +99,36 @@ def _now_iso() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+_ENGINE_TO_JOURNAL_ACTION: dict[str, str] = {
+    "reweight_down": "reweight_down",
+    "reweight_up": "reweight_up",
+    "buy_freeze": "freeze_buys",
+    "relab": "enqueue_relab",
+    "rotate_mandate": "rotate_mandate",
+}
+
+_MUTATING_JOURNAL_ACTIONS = frozenset(
+    {
+        "reweight_down",
+        "reweight_up",
+        "freeze_buys",
+        "enqueue_relab",
+        "replace_finalist_1",
+        "rotate_mandate",
+    }
+)
+
+
+def _journal_entries_have_applied_change(entries: Sequence[Mapping[str, Any]]) -> bool:
+    for entry in entries:
+        if str(entry.get("action") or "") not in _MUTATING_JOURNAL_ACTIONS:
+            continue
+        status = str(entry.get("status") or "applied")
+        if status == "applied":
+            return True
+    return False
+
+
 def build_feedback_journal_entries(
     *,
     run_id: str,
@@ -109,8 +138,16 @@ def build_feedback_journal_entries(
     experiment: str,
     result: Mapping[str, Any],
     before: Mapping[str, Any] | None = None,
+    feedback_actions: Sequence[Any] | None = None,
+    feedback_mode: str = "governed",
 ) -> list[dict[str, Any]]:
-    """Propone asientos de diario a partir del veredicto y del TOP walk-forward."""
+    """Construye asientos del diario desde acciones reales y/o propuestas.
+
+    Con ``feedback_actions`` (las ``FeedbackAction`` devueltas por el motor) cada
+    asiento refleja el resultado efectivo: ``applied``, ``suppressed`` (con su
+    motivo) o ``proposed``. Sin acciones mantiene la vista de propuestas para
+    usos informativos/tests aislados.
+    """
     verdict = result.get("valueVerdict")
     verdict_map = verdict if isinstance(verdict, Mapping) else {}
     kind = str(verdict_map.get("verdict") or "INCONCLUSIVE")
@@ -129,6 +166,8 @@ def build_feedback_journal_entries(
         action: str,
         why: str,
         after: Mapping[str, Any],
+        status: str = "proposed",
+        reason: str = "proposed",
     ) -> dict[str, Any]:
         digest = sha256(f"{run_id}:{action}".encode()).hexdigest()[:24]
         return {
@@ -139,6 +178,8 @@ def build_feedback_journal_entries(
             "symbol": symbol,
             "experiment": experiment,
             "action": action,
+            "status": status,
+            "reason": reason,
             "when": when,
             "why": why,
             "before": dict(base_before),
@@ -152,8 +193,9 @@ def build_feedback_journal_entries(
             },
         }
 
+    proposals: list[dict[str, Any]] = []
     if kind == "REFUTED":
-        entries.append(
+        proposals.append(
             _entry(
                 action="enqueue_relab",
                 why=(
@@ -163,7 +205,7 @@ def build_feedback_journal_entries(
                 after={"pendingRelab": True, "symbol": symbol},
             )
         )
-        entries.append(
+        proposals.append(
             _entry(
                 action="freeze_buys",
                 why="Refutación DÍA-D: se congelan compras virtuales del valor hasta re-Lab.",
@@ -171,7 +213,7 @@ def build_feedback_journal_entries(
             )
         )
     elif kind == "CONFIRMED":
-        entries.append(
+        proposals.append(
             _entry(
                 action="reweight_up",
                 why=(
@@ -182,13 +224,73 @@ def build_feedback_journal_entries(
             )
         )
     else:
-        entries.append(
+        proposals.append(
             _entry(
                 action="enqueue_relab",
                 why="Veredicto inconcluso: se encola re-Lab para no dejar la operativa sin reevaluación.",
                 after={"pendingRelab": True, "symbol": symbol},
             )
         )
+
+    if feedback_actions is None:
+        entries.extend(proposals)
+    else:
+        actions = list(feedback_actions)
+        actual = [a for a in actions if str(getattr(a, "kind", "")) != "noop"]
+        if actual:
+            proposal_by_action = {row["action"]: row for row in proposals}
+            for action in actual:
+                engine_kind = str(getattr(action, "kind", "") or "")
+                journal_action = _ENGINE_TO_JOURNAL_ACTION.get(engine_kind, engine_kind)
+                template = proposal_by_action.get(journal_action)
+                why = (
+                    str(template.get("why"))
+                    if template is not None
+                    else (
+                        "Replicación de la realimentación DÍA-D sobre la estrategia "
+                        "del valor (reducción de peso)."
+                        if engine_kind == "reweight_down"
+                        else f"Acción `{engine_kind}` devuelta por el motor de feedback."
+                    )
+                )
+                if template is not None:
+                    after = dict(template.get("after") or {})
+                elif engine_kind == "reweight_down":
+                    after = {
+                        "weightDelta": -0.15,
+                        "weightMultiplier": getattr(action, "weight_multiplier", None),
+                        "symbol": symbol,
+                    }
+                elif engine_kind == "rotate_mandate":
+                    after = {"rotated": True, "symbol": symbol}
+                else:
+                    after = {"symbol": symbol}
+                applied = bool(getattr(action, "applied", False))
+                entries.append(
+                    _entry(
+                        action=journal_action,
+                        why=why,
+                        after=after,
+                        status="applied" if applied else "suppressed",
+                        reason=str(getattr(action, "reason", "") or ""),
+                    )
+                )
+        else:
+            reason = ""
+            if actions:
+                reason = str(getattr(actions[0], "reason", "") or "")
+            if not reason:
+                reason = "no_engine_action"
+            for proposal in proposals:
+                entries.append(
+                    _entry(
+                        action=str(proposal["action"]),
+                        why=str(proposal["why"]),
+                        after=dict(proposal.get("after") or {}),
+                        status="suppressed",
+                        reason=reason,
+                    )
+                )
 
     new_preset = str(
         operating_map.get("presetKey")
@@ -197,6 +299,21 @@ def build_feedback_journal_entries(
     ).strip()
     prev_preset = str(base_before.get("presetKey") or "").strip()
     if new_preset and new_preset != prev_preset:
+        top3_raw = funnel_map.get("top3")
+        top3_rows = (
+            [row for row in top3_raw[:3] if isinstance(row, Mapping)]
+            if isinstance(top3_raw, list)
+            else []
+        )
+        if feedback_mode == "off":
+            replace_status = "suppressed"
+            replace_reason = "feedback_off"
+        elif not top3_rows:
+            replace_status = "suppressed"
+            replace_reason = "top3_missing"
+        else:
+            replace_status = "applied"
+            replace_reason = "replace_finalist_1"
         entries.append(
             _entry(
                 action="replace_finalist_1",
@@ -210,6 +327,8 @@ def build_feedback_journal_entries(
                     or identity_map.get("strategyDefinitionId"),
                     "top3": funnel_map.get("top3"),
                 },
+                status=replace_status,
+                reason=replace_reason,
             )
         )
 
@@ -224,6 +343,8 @@ def build_feedback_journal_entries(
                 action="fa_veto_note",
                 why="El estudio declaró veto o hueco FA; el dictamen en tiempo real debe respetar el mismo gate.",
                 after={"faGaps": fa_gaps},
+                status="proposed",
+                reason="fa_gaps_declared",
             )
         )
     return entries
@@ -314,6 +435,7 @@ async def persist_study_feedback_after_run(
         result["declaredGaps"] = sorted(gaps)
         result["feedbackJournal"] = []
         result["feedbackApplied"] = False
+        result["feedbackJournalRecorded"] = False
         result["feedbackSkipReason"] = gap
         return []
     requested_experiment = str(experiment or "").strip()
@@ -328,6 +450,7 @@ async def persist_study_feedback_after_run(
         result["declaredGaps"] = sorted(gaps)
         result["feedbackJournal"] = []
         result["feedbackApplied"] = False
+        result["feedbackJournalRecorded"] = False
         result["feedbackSkipReason"] = gap
         return []
     # El resultado es la fuente de verdad del experimento en toda la cadena.
@@ -336,6 +459,7 @@ async def persist_study_feedback_after_run(
     if not study_run_is_certifiable(result):
         result["feedbackJournal"] = []
         result["feedbackApplied"] = False
+        result["feedbackJournalRecorded"] = False
         result["feedbackSkipReason"] = "run_not_certifiable"
         return []
 
@@ -343,7 +467,8 @@ async def persist_study_feedback_after_run(
     existing = await _load_existing_journal_entries(session, run_id=run_id)
     if existing:
         result["feedbackJournal"] = existing
-        result["feedbackApplied"] = True
+        result["feedbackApplied"] = _journal_entries_have_applied_change(existing)
+        result["feedbackJournalRecorded"] = True
         result["feedbackIdempotentReplay"] = True
         result.pop("feedbackSkipReason", None)
         return existing
@@ -358,37 +483,13 @@ async def persist_study_feedback_after_run(
             "strategyDefinitionId": slot0.get("strategyDefinitionId"),
             "status": current.status,
         }
-    entries = build_feedback_journal_entries(
-        run_id=run_id,
-        account_id=account_id,
-        instrument_id=instrument_id,
-        symbol=symbol,
-        experiment=experiment,
-        result=result,
-        before=before,
-    )
-    now = datetime.now(UTC)
-    for entry in entries:
-        session.add(
-            DiaDStudyFeedbackJournalRow(
-                id=str(entry["id"]),
-                account_id=account_id,
-                run_id=run_id,
-                instrument_id=instrument_id,
-                symbol=symbol,
-                experiment=experiment,
-                action=str(entry["action"]),
-                why=str(entry["why"]),
-                payload=dict(entry),
-                created_at=now,
-            )
-        )
 
     policy = await PostgresPortfolioAutoPolicyStore(session, autocommit=False).load(
         account_id
     )
     # El viaje aplica cambios virtuales aunque la cuenta esté en advisory: el
-    # contrato del estudio es automático y auditado. ``off`` se respeta.
+    # contrato del estudio es automático y auditado. ``off`` se respeta en todas
+    # las mutaciones (motor de feedback y TOP durable).
     policy_apply = (
         policy
         if policy.feedback_mode == "off"
@@ -403,6 +504,8 @@ async def persist_study_feedback_after_run(
         signal_kind = "dia_d_refuted"
     elif kind == "INCONCLUSIVE":
         signal_kind = "vigilance_degraded"
+
+    actions: list[Any] = []
     if signal_kind:
         identity = (
             result.get("strategyIdentity")
@@ -436,62 +539,106 @@ async def persist_study_feedback_after_run(
             state=state,
         )
 
-    for entry in entries:
-        if entry.get("action") != "replace_finalist_1":
-            continue
-        after_raw = entry.get("after")
-        after: dict[str, Any] = (
-            after_raw if isinstance(after_raw, dict) else {}
-        )
-        top3_raw = after.get("top3")
-        top3: list[Any] = top3_raw if isinstance(top3_raw, list) else []
-        slots = []
-        for index, row in enumerate(top3[:3], start=1):
-            if not isinstance(row, dict):
+    # El diario se construye a partir de las acciones reales del motor (y del
+    # estado real del TOP), no de propuestas previas.
+    entries = build_feedback_journal_entries(
+        run_id=run_id,
+        account_id=account_id,
+        instrument_id=instrument_id,
+        symbol=symbol,
+        experiment=experiment,
+        result=result,
+        before=before,
+        feedback_actions=actions,
+        feedback_mode=str(policy.feedback_mode or "governed"),
+    )
+
+    if policy.feedback_mode != "off":
+        for entry in entries:
+            if entry.get("action") != "replace_finalist_1":
                 continue
-            slots.append(
-                {
-                    "rank": index,
-                    "presetKey": row.get("presetKey"),
-                    "strategyDefinitionId": row.get("strategyDefinitionId")
-                    or f"preset:{row.get('presetKey')}",
-                    "runId": f"dia_d_study:{run_id}",
-                    "score": row.get("score"),
-                    "label": f"#{index}",
-                }
+            if entry.get("status") != "applied":
+                continue
+            after_raw = entry.get("after")
+            after: dict[str, Any] = (
+                after_raw if isinstance(after_raw, dict) else {}
             )
-        if slots:
-            await top_repo.upsert(
+            top3_raw = after.get("top3")
+            top3: list[Any] = top3_raw if isinstance(top3_raw, list) else []
+            slots = []
+            for index, row in enumerate(top3[:3], start=1):
+                if not isinstance(row, dict):
+                    continue
+                slots.append(
+                    {
+                        "rank": index,
+                        "presetKey": row.get("presetKey"),
+                        "strategyDefinitionId": row.get("strategyDefinitionId")
+                        or f"preset:{row.get('presetKey')}",
+                        "runId": f"dia_d_study:{run_id}",
+                        "score": row.get("score"),
+                        "label": f"#{index}",
+                    }
+                )
+            if slots:
+                await top_repo.upsert(
+                    instrument_id=instrument_id,
+                    timeframe="1d",
+                    slots=slots,
+                    symbol=symbol,
+                    status="active",
+                    evidence_level="in_sample_only",
+                    coach_headline=f"Realimentado por viaje DÍA-D {run_id}",
+                )
+            else:
+                entry["status"] = "suppressed"
+                entry["reason"] = "top3_missing"
+
+    now = datetime.now(UTC)
+    for entry in entries:
+        session.add(
+            DiaDStudyFeedbackJournalRow(
+                id=str(entry["id"]),
+                account_id=account_id,
+                run_id=run_id,
                 instrument_id=instrument_id,
-                timeframe="1d",
-                slots=slots,
                 symbol=symbol,
-                status="active",
-                evidence_level="in_sample_only",
-                coach_headline=f"Realimentado por viaje DÍA-D {run_id}",
-            )
-
-    try:
-        from datetime import date as date_cls
-
-        from sqlalchemy import delete
-
-        from bolsa_infrastructure.database.models.tables import InstrumentDailyOpinionRow
-
-        today = date_cls.today()
-        await session.execute(
-            delete(InstrumentDailyOpinionRow).where(
-                InstrumentDailyOpinionRow.instrument_id == instrument_id,
-                InstrumentDailyOpinionRow.as_of_bar_date == today,
+                experiment=experiment,
+                action=str(entry["action"]),
+                why=str(entry["why"]),
+                payload=dict(entry),
+                created_at=now,
             )
         )
-        result["dictamenReview"] = {
-            "invalidatedAsOf": today.isoformat(),
-            "reason": "dia_d_study_feedback",
-        }
-    except Exception:  # noqa: BLE001 — el diario no se pierde si el dictamen no se invalida
-        result["dictamenReview"] = {"skipped": True, "reason": "opinion_invalidate_failed"}
+
+    applied_change = _journal_entries_have_applied_change(entries)
+    if policy.feedback_mode == "off":
+        result["dictamenReview"] = {"skipped": True, "reason": "feedback_off"}
+    elif applied_change:
+        try:
+            from datetime import date as date_cls
+
+            from sqlalchemy import delete
+
+            from bolsa_infrastructure.database.models.tables import (
+                InstrumentDailyOpinionRow,
+            )
+
+            today = date_cls.today()
+            await session.execute(
+                delete(InstrumentDailyOpinionRow).where(
+                    InstrumentDailyOpinionRow.instrument_id == instrument_id,
+                    InstrumentDailyOpinionRow.as_of_bar_date == today,
+                )
+            )
+            result["dictamenReview"] = {
+                "invalidatedAsOf": today.isoformat(),
+                "reason": "dia_d_study_feedback",
+            }
+        except Exception:  # noqa: BLE001 — el diario no se pierde si el dictamen no se invalida
+            result["dictamenReview"] = {"skipped": True, "reason": "opinion_invalidate_failed"}
 
     result["feedbackJournal"] = entries
-    result["feedbackApplied"] = True
+    result["feedbackJournalRecorded"] = True
+    result["feedbackApplied"] = applied_change
     return entries

@@ -570,6 +570,47 @@ async def apply_feedback_signal(
                 audit_id=aid,
             )
         )
+        # REFUTED exige efectos reales coherentes con el diario: congelar compras
+        # del valor y encolar re-Lab (governed). En advisory/off quedan suprimidos.
+        aid_freeze = _audit(
+            audit,
+            signal=signal,
+            action="buy_freeze",
+            applied=governed,
+            reason="dia_d_refuted",
+            extra={"keys": keys},
+        )
+        if governed:
+            for key in keys:
+                state.buy_frozen.add(key)
+        actions.append(
+            FeedbackAction(
+                "buy_freeze",
+                governed,
+                "dia_d_refuted",
+                signal.instrument_id,
+                audit_id=aid_freeze,
+            )
+        )
+        aid_relab = _audit(
+            audit,
+            signal=signal,
+            action="relab",
+            applied=governed,
+            reason="dia_d_refuted",
+        )
+        if governed and signal.instrument_id:
+            state.pending_relab.add(signal.instrument_id)
+            state.pending_relab_failures.pop(signal.instrument_id, None)
+        actions.append(
+            FeedbackAction(
+                "relab",
+                governed,
+                "dia_d_refuted",
+                signal.instrument_id,
+                audit_id=aid_relab,
+            )
+        )
         if governed and policy.auto_rotate_on_degrade and signal.top_slot and mutator:
             result = await auto_adopt_top_mandate(
                 account_id=policy.account_id,

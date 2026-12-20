@@ -100,7 +100,7 @@ def test_extract_preserves_provider_publication_date():
     assert row["availableAtSource"] == "provider_publication"
 
 
-def test_merge_statement_packs_keeps_first_availability_and_history():
+def test_merge_statement_packs_preserves_immutable_vintages_without_backdating():
     previous = {
         "schemaVersion": "fa_statement_pack_v1",
         "capturedAt": "2024-05-15T09:30:00+00:00",
@@ -121,7 +121,7 @@ def test_merge_statement_packs_keeps_first_availability_and_history():
         ],
     }
     current = {
-        "schemaVersion": "fa_statement_pack_v1",
+        "schemaVersion": "fa_statement_pack_v2",
         "capturedAt": "2024-08-20T09:30:00+00:00",
         "sector": "Technology",
         "balanceSheetHistory": [
@@ -135,12 +135,87 @@ def test_merge_statement_packs_keeps_first_availability_and_history():
     }
     merged = merge_statement_packs(previous, current)
     assert merged is not None
+    assert merged["schemaVersion"] == "fa_statement_pack_v2"
     rows = merged["balanceSheetHistory"]
-    assert [statement_end_date(r) for r in rows] == ["2023-12-31", "2022-12-31"]
-    assert rows[0]["totalAssets"]["raw"] == 181
+    assert len(rows) == 3
+    by_available = {r["availableAt"]: r for r in rows}
+    assert by_available["2024-05-15T09:30:00+00:00"]["totalAssets"]["raw"] == 180
+    assert by_available["2024-08-20T09:30:00+00:00"]["totalAssets"]["raw"] == 181
+    assert by_available["2023-05-15T09:30:00+00:00"]["totalAssets"]["raw"] == 160
+    # La revisión de agosto no queda asociada a la disponibilidad de mayo.
+    assert (
+        statement_available_at(by_available["2024-08-20T09:30:00+00:00"])
+        == "2024-08-20T09:30:00+00:00"
+    )
+
+
+def test_merge_statement_packs_skips_identical_material_revision():
+    previous = {
+        "schemaVersion": "fa_statement_pack_v2",
+        "capturedAt": "2024-05-15T09:30:00+00:00",
+        "balanceSheetHistory": [
+            _stmt(
+                "2023-12-31",
+                available="2024-05-15T09:30:00+00:00",
+                source="first_capture",
+                totalAssets=180,
+            ),
+        ],
+    }
+    current = {
+        "schemaVersion": "fa_statement_pack_v2",
+        "capturedAt": "2024-08-20T09:30:00+00:00",
+        "balanceSheetHistory": [
+            _stmt(
+                "2023-12-31",
+                available="2024-08-20T09:30:00+00:00",
+                source="first_capture",
+                totalAssets=180,
+            ),
+        ],
+    }
+    merged = merge_statement_packs(previous, current)
+    assert merged is not None
+    rows = merged["balanceSheetHistory"]
+    assert len(rows) == 1
     assert rows[0]["availableAt"] == "2024-05-15T09:30:00+00:00"
-    assert rows[0]["availableAtSource"] == "first_capture"
-    assert rows[1]["availableAt"] == "2023-05-15T09:30:00+00:00"
+    assert rows[0]["totalAssets"]["raw"] == 180
+
+
+def test_rebuild_180_in_june_and_181_in_august_from_merged_vintages():
+    previous = {
+        "schemaVersion": "fa_statement_pack_v1",
+        "capturedAt": "2024-05-15T09:30:00+00:00",
+        "balanceSheetHistory": [
+            _stmt(
+                "2023-12-31",
+                available="2024-05-15T09:30:00+00:00",
+                source="first_capture",
+                totalAssets=180,
+            ),
+        ],
+    }
+    current = {
+        "schemaVersion": "fa_statement_pack_v2",
+        "capturedAt": "2024-08-20T09:30:00+00:00",
+        "balanceSheetHistory": [
+            _stmt(
+                "2023-12-31",
+                available="2024-08-20T09:30:00+00:00",
+                source="first_capture",
+                totalAssets=181,
+            ),
+        ],
+    }
+    merged = merge_statement_packs(previous, current)
+    assert merged is not None
+
+    june = build_fundamentals_as_of_from_pack(merged, "2024-06-01")
+    august = build_fundamentals_as_of_from_pack(merged, "2024-08-21")
+    assert june is not None
+    assert august is not None
+    assert june["totalAssets"] == 180
+    assert august["totalAssets"] == 181
 
 
 def test_extract_and_rebuild_as_of():

@@ -122,6 +122,13 @@ def test_positive_contract_rejects_truncated_and_session_mismatch() -> None:
     assert study_run_is_certifiable(_certifiable_payload(dailyCurve=[])) is False
 
 
+def test_positive_contract_requires_daily_curve_present() -> None:
+    missing = _certifiable_payload()
+    missing.pop("dailyCurve")
+    assert study_run_is_certifiable(missing) is False
+    assert study_run_is_certifiable(_certifiable_payload(dailyCurve=None)) is False
+
+
 def test_positive_contract_rejects_future_sector_fallback_and_window_limits() -> None:
     assert (
         study_run_is_certifiable(
@@ -452,6 +459,7 @@ async def test_persist_certifiable_run_writes_journal(
         "usedTradingDays": 200,
         "requestedTradingDays": 200,
         "truncated": False,
+        "dailyCurve": [{"day": f"d{i}"} for i in range(200)],
         "declaredGaps": [],
         "qualityGate": {"passed": True},
         "windowFallback": {"limited": False},
@@ -559,6 +567,7 @@ async def test_persist_uses_real_closed_round_trips_as_evidence_count(
         "usedTradingDays": 200,
         "requestedTradingDays": 200,
         "truncated": False,
+        "dailyCurve": [{"day": f"d{i}"} for i in range(200)],
         "declaredGaps": [],
         "qualityGate": {"passed": True},
         "windowFallback": {"limited": False},
@@ -664,6 +673,7 @@ async def test_persist_same_run_id_is_idempotent_and_does_not_reapply(
             "usedTradingDays": 200,
             "requestedTradingDays": 200,
             "truncated": False,
+            "dailyCurve": [{"day": f"d{i}"} for i in range(200)],
             "declaredGaps": [],
             "qualityGate": {"passed": True},
             "windowFallback": {"limited": False},
@@ -711,3 +721,278 @@ async def test_persist_same_run_id_is_idempotent_and_does_not_reapply(
     assert second_result["feedbackIdempotentReplay"] is True
     assert second_result["feedbackJournal"] == first
     assert {row["id"] for row in first} == {row["id"] for row in second}
+
+
+def _certifiable_result(
+    *,
+    verdict: str,
+    closed_round_trips: int,
+    operating_preset: str,
+    top3: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    return {
+        "studyExperiment": "counterfactual",
+        "usedTradingDays": 200,
+        "requestedTradingDays": 200,
+        "truncated": False,
+        "dailyCurve": [{"day": f"d{i}"} for i in range(200)],
+        "declaredGaps": [],
+        "qualityGate": {"passed": True},
+        "windowFallback": {"limited": False},
+        "valueVerdict": {
+            "verdict": verdict,
+            "netReturnPct": 4.0,
+            "excessVsBuyHoldPct": 1.0,
+            "closedRoundTrips": closed_round_trips,
+        },
+        "studyFunnel": {
+            "operating": {
+                "presetKey": operating_preset,
+                "strategyDefinitionId": "def-1",
+            },
+            "top3": top3
+            if top3 is not None
+            else [{"presetKey": operating_preset, "strategyDefinitionId": "def-1"}],
+        },
+        "strategyIdentity": {"strategyDefinitionId": "def-1"},
+    }
+
+
+def _patch_feedback_collaborators(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    policy_mode: str,
+    state: Any,
+    top_slots: list[dict[str, Any]],
+    upsert_calls: list[dict[str, Any]],
+    captured: dict[str, Any],
+) -> None:
+    from bolsa_application.portfolio_auto_policy import policy_from_dict
+
+    policy = policy_from_dict(
+        "acc-1",
+        {
+            "enabled": True,
+            "feedbackMode": policy_mode,
+            "autoRotateOnDegrade": False,
+        },
+    )
+
+    class _TopRepo:
+        def __init__(self, _session: Any) -> None:
+            pass
+
+        async def get(self, *_a: Any, **_k: Any) -> Any:
+            return SimpleNamespace(slots=top_slots, status="active")
+
+        async def upsert(self, **kwargs: Any) -> None:
+            upsert_calls.append(kwargs)
+
+    class _PolicyStore:
+        def __init__(self, *_a: Any, **_k: Any) -> None:
+            pass
+
+        async def load(self, _account_id: str) -> Any:
+            return policy
+
+    async def _load_state(*_a: Any, **_k: Any) -> Any:
+        return state
+
+    async def _persist_actions(*_a: Any, **kwargs: Any) -> None:
+        captured["signal"] = kwargs["signal"]
+        captured["actions"] = kwargs["actions"]
+        captured["state"] = kwargs["state"]
+
+    class _JournalRow:
+        def __init__(self, **kwargs: Any) -> None:
+            self.kwargs = kwargs
+
+    monkeypatch.setattr(
+        "bolsa_infrastructure.database.repositories.instrument_strategy_top_repository.SqlAlchemyInstrumentStrategyTopRepository",
+        _TopRepo,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_policy.PostgresPortfolioAutoPolicyStore",
+        _PolicyStore,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.load_feedback_state",
+        _load_state,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.persist_feedback_actions",
+        _persist_actions,
+    )
+    monkeypatch.setattr(
+        "bolsa_infrastructure.database.models.tables.DiaDStudyFeedbackJournalRow",
+        _JournalRow,
+    )
+
+
+@pytest.mark.asyncio
+async def test_confirmed_two_round_trips_journal_marks_reweight_suppressed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_application.portfolio_auto_feedback import (
+        PortfolioFeedbackState,
+        apply_feedback_signal,
+    )
+
+    captured: dict[str, Any] = {}
+    upsert_calls: list[dict[str, Any]] = []
+    state = PortfolioFeedbackState()
+    _patch_feedback_collaborators(
+        monkeypatch,
+        policy_mode="governed",
+        state=state,
+        top_slots=[{"presetKey": "rsi_mean_reversion"}],
+        upsert_calls=upsert_calls,
+        captured=captured,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.apply_feedback_signal",
+        apply_feedback_signal,
+    )
+    session = _FakeSession()
+    result = _certifiable_result(
+        verdict="CONFIRMED",
+        closed_round_trips=2,
+        operating_preset="rsi_mean_reversion",
+    )
+    entries = await persist_study_feedback_after_run(
+        session,
+        run_id="run-confirmed-2",
+        account_id="acc-1",
+        instrument_id="san-id",
+        symbol="SAN",
+        experiment="counterfactual",
+        result=result,
+    )
+    reweight = [row for row in entries if row["action"] == "reweight_up"]
+    assert len(reweight) == 1
+    assert reweight[0]["status"] == "suppressed"
+    assert "evidence_below_threshold" in reweight[0]["reason"]
+    assert captured["actions"]
+    assert captured["actions"][0].kind == "noop"
+    assert result["feedbackApplied"] is False
+    assert result["feedbackJournalRecorded"] is True
+    assert upsert_calls == []
+
+
+@pytest.mark.asyncio
+async def test_refuted_journal_matches_real_freeze_and_relab_state(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_application.portfolio_auto_feedback import (
+        PortfolioFeedbackState,
+        apply_feedback_signal,
+    )
+
+    captured: dict[str, Any] = {}
+    upsert_calls: list[dict[str, Any]] = []
+    state = PortfolioFeedbackState()
+    _patch_feedback_collaborators(
+        monkeypatch,
+        policy_mode="governed",
+        state=state,
+        top_slots=[{"presetKey": "rsi_mean_reversion"}],
+        upsert_calls=upsert_calls,
+        captured=captured,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.apply_feedback_signal",
+        apply_feedback_signal,
+    )
+    session = _FakeSession()
+    result = _certifiable_result(
+        verdict="REFUTED",
+        closed_round_trips=5,
+        operating_preset="rsi_mean_reversion",
+    )
+    entries = await persist_study_feedback_after_run(
+        session,
+        run_id="run-refuted",
+        account_id="acc-1",
+        instrument_id="san-id",
+        symbol="SAN",
+        experiment="counterfactual",
+        result=result,
+    )
+    by_action = {row["action"]: row for row in entries}
+    assert by_action["freeze_buys"]["status"] == "applied"
+    assert by_action["enqueue_relab"]["status"] == "applied"
+    assert by_action["reweight_down"]["status"] == "applied"
+    action_kinds = {action.kind for action in captured["actions"]}
+    assert {"buy_freeze", "relab", "reweight_down"} <= action_kinds
+    assert "def-1" in state.buy_frozen
+    assert "san-id" in state.pending_relab
+    assert state.weight_for("def-1") < 1.0
+    assert result["feedbackApplied"] is True
+    assert result["feedbackJournalRecorded"] is True
+    assert upsert_calls == []
+
+
+@pytest.mark.asyncio
+async def test_feedback_off_blocks_top_feedback_state_and_opinion_invalidation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_application.portfolio_auto_feedback import (
+        PortfolioFeedbackState,
+        apply_feedback_signal,
+    )
+
+    captured: dict[str, Any] = {}
+    upsert_calls: list[dict[str, Any]] = []
+    state = PortfolioFeedbackState()
+    _patch_feedback_collaborators(
+        monkeypatch,
+        policy_mode="off",
+        state=state,
+        top_slots=[{"presetKey": "rsi_mean_reversion"}],
+        upsert_calls=upsert_calls,
+        captured=captured,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.apply_feedback_signal",
+        apply_feedback_signal,
+    )
+
+    class _TrackingSession(_FakeSession):
+        def __init__(self) -> None:
+            super().__init__()
+            self.sql: list[str] = []
+
+        async def execute(self, statement: Any, *_a: Any, **_k: Any) -> Any:
+            self.sql.append(str(statement))
+            return None
+
+    session = _TrackingSession()
+    result = _certifiable_result(
+        verdict="CONFIRMED",
+        closed_round_trips=3,
+        operating_preset="sma_crossover",
+        top3=[{"presetKey": "sma_crossover", "strategyDefinitionId": "def-1"}],
+    )
+    entries = await persist_study_feedback_after_run(
+        session,
+        run_id="run-off",
+        account_id="acc-1",
+        instrument_id="san-id",
+        symbol="SAN",
+        experiment="counterfactual",
+        result=result,
+    )
+    assert upsert_calls == []
+    assert state.weights == {}
+    assert state.buy_frozen == set()
+    assert state.pending_relab == set()
+    assert captured["actions"]
+    assert all(action.applied is False for action in captured["actions"])
+    assert not any("InstrumentDailyOpinionRow" in sql or "DELETE" in sql for sql in session.sql)
+    by_action = {row["action"]: row for row in entries}
+    assert by_action["reweight_up"]["status"] == "suppressed"
+    assert by_action["reweight_up"]["reason"] == "feedback_off"
+    assert by_action["replace_finalist_1"]["status"] == "suppressed"
+    assert by_action["replace_finalist_1"]["reason"] == "feedback_off"
+    assert result["feedbackApplied"] is False
+    assert result["feedbackJournalRecorded"] is True

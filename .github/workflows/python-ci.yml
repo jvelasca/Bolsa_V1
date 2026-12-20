@@ -537,6 +537,7 @@ jobs:
           --ignore=packages/py/infrastructure/tests/test_041_unique_natural_keys_roundtrip_pg.py
           --ignore=packages/py/infrastructure/tests/test_067_opinion_account_scope_pg.py
           --ignore=packages/py/infrastructure/tests/test_scratch_database_helper_pg.py
+          --ignore=packages/py/infrastructure/tests/test_083_study_feedback_journal_pg.py
           -q
 
       - name: Integridad referencial SIM (informativo, sin BD en este job)
@@ -1247,6 +1248,68 @@ jobs:
           if grep -qE '(^|[0-9]+ )skipped|SKIPPED' /tmp/a01-suite.log; then
             echo "::error::A-01 suite completa dejó tests SKIPPED; la certificación no es válida."
             grep -E 'SKIPPED|skipped' /tmp/a01-suite.log || true
+            exit 1
+          fi
+        if: always()
+
+  dia-d-feedback-pg:
+    # 083 (diario DÍA-D): la deduplicación de asientos previos por (run_id, action),
+    # la restricción única y el rollback transaccional SOLO se certifican contra
+    # PostgreSQL real con base scratch. Sin PG el test skipearía en mudo; el gate
+    # DIA_D_FEEDBACK_PG_REQUIRED=1 convierte cualquier skip en fallo duro.
+    name: dia-d-feedback-pg (migración 083 diario DÍA-D, per-commit)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bolsa
+          POSTGRES_PASSWORD: bolsa_dev
+          POSTGRES_DB: bolsa_v1
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bolsa -d bolsa_v1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1
+      DB_HOST: localhost
+      DB_PORT: '5432'
+      DB_USER: bolsa
+      DB_PASSWORD: bolsa_dev
+      DB_NAME: bolsa_v1
+      DIA_D_FEEDBACK_PG_REQUIRED: '1'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Alembic upgrade head
+        run: cd packages/py/infrastructure && uv run alembic upgrade head
+
+      - name: Pytest 083 diario DÍA-D PG (fail if skipped)
+        run: |
+          set -o pipefail
+          uv run pytest \
+            packages/py/infrastructure/tests/test_083_study_feedback_journal_pg.py \
+            -q --tb=short -rs | tee /tmp/dia-d-feedback-pg.log
+
+      - name: Fail on skipped 083 diario DÍA-D PG (no skip silencioso)
+        run: |
+          if [ ! -s /tmp/dia-d-feedback-pg.log ]; then
+            echo "::error::083 diario DÍA-D PG no dejó log; la certificación no es válida."
+            exit 1
+          fi
+          if grep -qE '(^|[0-9]+ )skipped|SKIPPED' /tmp/dia-d-feedback-pg.log; then
+            echo "::error::083 diario DÍA-D PG dejó tests SKIPPED; la certificación no es válida."
+            grep -E 'SKIPPED|skipped' /tmp/dia-d-feedback-pg.log || true
             exit 1
           fi
         if: always()

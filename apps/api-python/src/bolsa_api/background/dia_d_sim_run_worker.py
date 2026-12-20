@@ -1932,6 +1932,7 @@ async def process_next_dia_d_sim_run(
                             "dia_d_study_feedback failed id=%s", claimed.id
                         )
                         result["feedbackApplied"] = False
+                        result["feedbackJournalRecorded"] = False
                         result["feedbackSkipReason"] = "journal_write_failed"
                 applied = await repo.complete(
                     claimed.id,
