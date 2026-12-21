@@ -72,4 +72,35 @@ Directorio `docs/engineering/evidence/dia-d-estudio-2026-12-19/`:
 
 ## 8. Trazabilidad remota del paquete
 
-Pendiente de completar tras la publicación de los commits, la verificación de CI 5/5 y la comprobación de descarga externa desde GitHub en un SHA fijo. Este apartado se actualizará en un commit documental posterior sin modificar los artefactos crudos ni sus hashes.
+Publicación en el repositorio público [jvelasca/Bolsa_V1](https://github.com/jvelasca/Bolsa_V1), rama `feat/dia-d-por-valor-simulador`, PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) **OPEN** y sin fusionar (`mergeStateStatus=CLEAN`); `main` intacta en `04796120dc9148faea3963c9b0f295ce0d3a6d8b`.
+
+### Commits
+
+- `1fca4f5164db173d271f0311c589e93f88e13830` — código, motor, UI, tests y verificador offline.
+- `c6df0bd911cacf1de88988c2be844d993c60e2e2` — evidencia BBVA, snapshot, smoke legado, capturas UI, validación, acta, guía y manifiesto SHA-256.
+- `94577d6af1269791018e4a6fa1129f0abe9399f0` — corrección del verificador para aceptar rutas Windows del snapshot en CI Linux. El primer push (`c6df0bd9`) tuvo Python CI en `failure` por ese motivo; corregido y CI 5/5 en `success` en el commit final.
+
+### CI del commit final (pull_request #133)
+
+| Workflow | Resultado | Enlace |
+|---|---|---|
+| Python CI | `success` | [50867856785](https://github.com/jvelasca/Bolsa_V1/actions/runs/50867856785) |
+| Frontend CI | `success` | [50867856796](https://github.com/jvelasca/Bolsa_V1/actions/runs/50867856796) |
+| Optimize lab | `success` | [50867856814](https://github.com/jvelasca/Bolsa_V1/actions/runs/50867856814) |
+| Fase 2 scientific | `success` | [50867856854](https://github.com/jvelasca/Bolsa_V1/actions/runs/50867856854) |
+| Gitleaks | `success` | [50867856779](https://github.com/jvelasca/Bolsa_V1/actions/runs/50867856779) |
+
+### Verificación externa simulada (descarga desde GitHub)
+
+Descarga desde `raw.githubusercontent.com` en el commit fijo `94577d6af1269791018e4a6fa1129f0abe9399f0` (manifiesto, 10 ficheros de evidencia y verificador) y ejecución offline del verificador descargado:
+
+- Resultado: **exit 0**, `ok=true`, **565/565 checks**, 4 casos de matriz.
+- SHA-256 del manifiesto descargado: `cf843ea2b770d1678a77388f51a2847a34549707974bc00fac1951915263c338`.
+- SHA-256 del verificador descargado: `ea4a029500a864648d095e429faf2cd4b1622f910edccec61a25c666de9990f4`.
+- SHA-256 del informe JSON de auditoría: `88e4404c493b1d48d42aeb76baa33d13901b85a6408aa5031bdfe682bea2bf26`.
+
+### Comentario de handoff
+
+Comentario publicado y verificado en PR #133: [issuecomment-7922354963](https://github.com/jvelasca/Bolsa_V1/pull/133#issuecomment-7922354963), con enlaces al paquete, commits, CI 5/5, verificación externa, dictamen y salvaguardas.
+
+Este cierre documental actualiza solo el acta y no modifica los artefactos crudos, el manifiesto ni sus hashes; el acta y la guía quedan fuera del manifiesto por diseño para permitir esta trazabilidad posterior.
