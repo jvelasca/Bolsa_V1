@@ -21779,6 +21779,131 @@
         "title": "PendingOrdersResponseDto",
         "type": "object"
       },
+      "PitPreflightResponseDto": {
+        "description": "Informe de preflight PIT (solo lectura) para bloquear/explicar en UI.",
+        "properties": {
+          "allowSectorAsOfFallback": {
+            "default": false,
+            "title": "Allowsectorasoffallback",
+            "type": "boolean"
+          },
+          "blockingGaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockinggaps",
+            "type": "array"
+          },
+          "gapMessages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gapmessages",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "instruments": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Instruments",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "title": "Schemaversion",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PitPreflightSummaryDto"
+          },
+          "t0": {
+            "title": "T0",
+            "type": "string"
+          },
+          "universeMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Universemode"
+          },
+          "universeSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Universesource"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "ok",
+          "t0"
+        ],
+        "title": "PitPreflightResponseDto",
+        "type": "object"
+      },
+      "PitPreflightSummaryDto": {
+        "properties": {
+          "blocked": {
+            "default": 0,
+            "title": "Blocked",
+            "type": "integer"
+          },
+          "ready": {
+            "default": 0,
+            "title": "Ready",
+            "type": "integer"
+          },
+          "readySymbols": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Readysymbols",
+            "type": "array"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "title": "PitPreflightSummaryDto",
+        "type": "object"
+      },
       "PlatformEventDto": {
         "properties": {
           "correlationId": {
@@ -30060,6 +30185,226 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "ValueFeedbackLatestDto": {
+        "description": "Resumen ligero del último viaje DÍA-D por valor (sin ``dailyCurve``).",
+        "properties": {
+          "activationAllowed": {
+            "default": false,
+            "title": "Activationallowed",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdat"
+          },
+          "diaD": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diad"
+          },
+          "dictamenReview": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dictamenreview"
+          },
+          "effectiveWindow": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effectivewindow"
+          },
+          "feedbackApplied": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedbackapplied"
+          },
+          "feedbackJournal": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Feedbackjournal",
+            "type": "array"
+          },
+          "feedbackJournalRecorded": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedbackjournalrecorded"
+          },
+          "feedbackSkipReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedbackskipreason"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishedat"
+          },
+          "instrumentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumentid"
+          },
+          "openPositionRecommendation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Openpositionrecommendation"
+          },
+          "requestedWindow": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestedwindow"
+          },
+          "runId": {
+            "title": "Runid",
+            "type": "string"
+          },
+          "studyExperiment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studyexperiment"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today"
+          },
+          "valueVerdict": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valueverdict"
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "title": "ValueFeedbackLatestDto",
+        "type": "object"
+      },
+      "ValueFeedbackLatestResponseDto": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValueFeedbackLatestDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "title": "ValueFeedbackLatestResponseDto",
+        "type": "object"
+      },
       "WalkForwardFoldDto": {
         "properties": {
           "bestParams": {
@@ -36878,6 +37223,122 @@
         ]
       }
     },
+    "/api/dia-d-sim/pit-preflight": {
+      "get": {
+        "description": "Preflight PIT de solo lectura para valor único o lista ESTUDIO.\n\nBloquea en UI cuando ``ok=false`` con motivos legibles y fecha mínima\ncertificable. No escribe en BD ni lanza runs.",
+        "operationId": "get_pit_preflight_api_dia_d_sim_pit_preflight_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "t0",
+            "required": true,
+            "schema": {
+              "maxLength": 32,
+              "minLength": 10,
+              "title": "T0",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "symbol",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbol"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instrumentId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instrumentid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "allowSectorAsOfFallback",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Allowsectorasoffallback",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "universe",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Universe"
+            }
+          },
+          {
+            "in": "query",
+            "name": "estudio",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Estudio",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PitPreflightResponseDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pit Preflight",
+        "tags": [
+          "dia-d-sim"
+        ]
+      }
+    },
     "/api/dia-d-sim/runs": {
       "get": {
         "operationId": "list_dia_d_sim_runs_api_dia_d_sim_runs_get",
@@ -37107,6 +37568,90 @@
           }
         },
         "summary": "Cancel Dia D Sim Run",
+        "tags": [
+          "dia-d-sim"
+        ]
+      }
+    },
+    "/api/dia-d-sim/value-feedback/latest": {
+      "get": {
+        "description": "Último run completado por valor con su realimentación (fail-closed por cuenta).",
+        "operationId": "get_latest_value_feedback_api_dia_d_sim_value_feedback_latest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "instrumentId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instrumentid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "symbol",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbol"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValueFeedbackLatestResponseDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Latest Value Feedback",
         "tags": [
           "dia-d-sim"
         ]

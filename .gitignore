@@ -34,6 +34,8 @@ packages/database/prisma/migrations/**/migration_lock.toml
 
 # F2b filings locales (PDF/TXT + index; no versionar)
 data/filings/
+# Caché local de adquisición PIT (PDFs/XBRL/borradores; no versionar)
+data/pit-cache/
 
 # IDE / agent local
 .idea/

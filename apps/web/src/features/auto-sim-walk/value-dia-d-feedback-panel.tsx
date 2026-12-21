@@ -16,6 +16,8 @@ import {
   type ValueVerdictView,
 } from "@/features/auto-sim-walk/value-dia-d-feedback-model";
 import { SIM_WALK_GAP } from "@/features/auto-sim-walk/sim-walk-model";
+import { pitGapCopy } from "@/features/auto-sim-walk/value-dia-d-preflight";
+import { formatPriceOrAbsent } from "@/features/charts/chart-utils";
 import { formatNumberWith, formatPct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +31,9 @@ export type ValueDiaDFeedbackPanelProps = {
   today: string;
   journal?: unknown[] | null;
   feedbackApplied?: boolean | null;
+  openPositionRecommendation?: Record<string, unknown> | null;
+  /** Huecos PIT declarados por el run; se muestran con copy legible. */
+  declaredGaps?: string[] | null;
   /** Persiste la evidencia del run en servidor; `null` si no hay instrumento. */
   onSaveEvidence: (() => Promise<void>) | null;
 };
@@ -46,7 +51,15 @@ const SIM_ACTION_COPY: Record<string, string> = {
   enqueue_relab: "pidió re-lab del valor",
   replace_finalist_1: "sustituyó la Finalista #1",
   fa_veto_note: "dejó constancia del veto FA",
+  open_position_advice: "recomendó operativa para la posición abierta",
   skipped: "ajuste omitido",
+};
+
+const OPEN_POSITION_ACTION_COPY: Record<string, string> = {
+  HOLD: "mantener con protección",
+  REDUCE: "reducir / tomar beneficio",
+  EXIT: "salir",
+  NO_OPEN_POSITION: "sin posición abierta",
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -64,6 +77,8 @@ export function ValueDiaDFeedbackPanel({
   today,
   journal = null,
   feedbackApplied = null,
+  openPositionRecommendation = null,
+  declaredGaps = null,
   onSaveEvidence,
 }: ValueDiaDFeedbackPanelProps) {
   const [evidenceState, setEvidenceState] = useState<
@@ -72,6 +87,27 @@ export function ValueDiaDFeedbackPanel({
 
   const copy = VALUE_VERDICT_COPY[verdict.verdict];
   const entries = Array.isArray(journal) ? journal : [];
+  const openRec = asRecord(openPositionRecommendation);
+  const openRecAction =
+    typeof openRec?.action === "string" ? openRec.action : null;
+  const openRecReason =
+    typeof openRec?.reason === "string" ? openRec.reason : null;
+  const openRecPosition = asRecord(openRec?.openPosition);
+  const openRecLevels = asRecord(openRec?.levels);
+  const openRecWarning =
+    typeof openRecPosition?.warning === "string"
+      ? openRecPosition.warning
+      : null;
+  const openRecLadder = Array.isArray(openRec?.ladder)
+    ? openRec.ladder
+        .map((row) => asRecord(row))
+        .filter((row): row is Record<string, unknown> => row !== null)
+    : [];
+  const gapEntries = Array.isArray(declaredGaps)
+    ? declaredGaps
+        .map((gap) => String(gap ?? "").trim())
+        .filter((gap) => gap.length > 0)
+    : [];
 
   return (
     <section
@@ -120,6 +156,125 @@ export function ValueDiaDFeedbackPanel({
         </dl>
       </div>
 
+      {openRec && openRecAction ? (
+        <div
+          className="space-y-1.5 rounded-md border border-border bg-background/70 px-2.5 py-2 text-xs"
+          data-testid="value-dia-d-feedback-open-position"
+          data-action={openRecAction}
+          data-protection={String(openRecPosition?.protectionState ?? "")}
+        >
+          <p className="font-semibold">
+            Posición abierta de {symbol}:{" "}
+            {OPEN_POSITION_ACTION_COPY[openRecAction] ?? openRecAction}
+          </p>
+          {openRecReason ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="value-dia-d-feedback-open-position-reason"
+            >
+              {openRecReason}
+            </p>
+          ) : null}
+          {openRecWarning ? (
+            <p
+              role="alert"
+              className="rounded border border-amber-500/50 bg-amber-500/10 px-2 py-1 text-[11px] font-medium"
+              data-testid="value-dia-d-feedback-open-position-warning"
+            >
+              {openRecWarning}
+            </p>
+          ) : null}
+          <dl className="grid grid-cols-3 gap-2 font-mono text-[11px]">
+            <div>
+              <dt className="font-sans text-muted-foreground">
+                Stop propuesto
+              </dt>
+              <dd data-testid="value-dia-d-feedback-open-position-stop">
+                {formatPriceOrAbsent(
+                  typeof openRecLevels?.proposedStop === "number"
+                    ? openRecLevels.proposedStop
+                    : null,
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-sans text-muted-foreground">T1</dt>
+              <dd data-testid="value-dia-d-feedback-open-position-t1">
+                {formatPriceOrAbsent(
+                  typeof openRecLevels?.target1 === "number"
+                    ? openRecLevels.target1
+                    : null,
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-sans text-muted-foreground">T2</dt>
+              <dd data-testid="value-dia-d-feedback-open-position-t2">
+                {formatPriceOrAbsent(
+                  typeof openRecLevels?.target2 === "number"
+                    ? openRecLevels.target2
+                    : null,
+                )}
+              </dd>
+            </div>
+          </dl>
+          {openRecLadder.length > 0 ? (
+            <ol
+              className="space-y-1"
+              data-testid="value-dia-d-feedback-open-position-ladder"
+            >
+              {openRecLadder.map((step, index) => {
+                const stage =
+                  typeof step.stage === "string" ? step.stage : `step-${index}`;
+                const label =
+                  typeof step.label === "string" ? step.label : stage;
+                const action =
+                  typeof step.action === "string" ? step.action : null;
+                const rationale =
+                  typeof step.rationale === "string" ? step.rationale : null;
+                const price =
+                  typeof step.price === "number" ? step.price : null;
+                const quantity =
+                  typeof step.quantity === "number" ? step.quantity : null;
+                return (
+                  <li
+                    key={`${stage}-${index}`}
+                    className="rounded border border-border/60 px-2 py-1 text-[11px]"
+                    data-testid={`value-dia-d-feedback-open-position-step-${stage}`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">
+                        {label}
+                        {action ? ` · ${action}` : ""}
+                      </span>
+                      <span className="font-mono">
+                        {price != null
+                          ? formatPriceOrAbsent(price)
+                          : quantity != null
+                            ? `${quantity} u.`
+                            : "—"}
+                      </span>
+                    </div>
+                    {rationale ? (
+                      <p className="text-[10px] text-muted-foreground">
+                        {rationale}
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          ) : null}
+          <p
+            className="text-[10px] text-muted-foreground"
+            data-testid="value-dia-d-feedback-open-position-virtual-lock"
+          >
+            Propuesta virtual journalizada: no modifica la posición ni crea
+            órdenes reales.
+          </p>
+        </div>
+      ) : null}
+
       <div className="space-y-1">
         <p className="text-xs font-medium">
           Ajustes que la APP hizo durante la simulación (solo en memoria)
@@ -151,6 +306,27 @@ export function ValueDiaDFeedbackPanel({
           </ul>
         )}
       </div>
+
+      {gapEntries.length > 0 ? (
+        <div
+          className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-xs"
+          data-testid="value-dia-d-feedback-gaps"
+        >
+          <p className="font-semibold">Huecos declarados del viaje DÍA-D</p>
+          <ul className="list-disc space-y-0.5 pl-4 text-[11px]">
+            {gapEntries.map((gap) => (
+              <li key={gap} data-gap-code={gap}>
+                {pitGapCopy(gap)}
+                {pitGapCopy(gap) !== gap ? (
+                  <span className="ml-1 font-mono text-[10px] text-muted-foreground">
+                    ({gap})
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className="space-y-2">
         <p className="text-xs font-medium">Asientos ya aplicados</p>

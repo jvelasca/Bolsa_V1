@@ -105,8 +105,10 @@ _POLICY_KNOB_KEYS = frozenset(
         "buyNotionalDayMax",
         "buyNotionalWeekMax",
         "maxOpenPositions",
+        "targetPositions",
         "maxSectorExposurePct",
         "maxSingleNamePct",
+        "maxCorrelationClusterExposurePct",
         "minNamesTarget",
         "autoAdoptTopRank",
         "autoRotateOnDegrade",
@@ -809,6 +811,9 @@ def artifact_to_result_dict(
     score_failures = getattr(artifact, "score_failures", None)
     if score_failures is not None:
         out["scoreFailures"] = [dict(row) for row in score_failures]
+    rotation_events = getattr(artifact, "rotation_events", None)
+    if rotation_events is not None:
+        out["rotationEvents"] = [dict(row) for row in rotation_events]
     if bars_source:
         out["barsSource"] = str(bars_source)
     if lab_pool_source:

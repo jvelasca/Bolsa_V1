@@ -14,6 +14,7 @@ from typing import Any
 __all__ = [
     "CERTIFIABLE_MIN_SESSIONS",
     "build_feedback_journal_entries",
+    "build_open_position_recommendation",
     "journal_payload_rows",
     "persist_study_feedback_after_run",
     "study_run_is_certifiable",
@@ -127,6 +128,460 @@ def _journal_entries_have_applied_change(entries: Sequence[Mapping[str, Any]]) -
         if status == "applied":
             return True
     return False
+
+
+def _finite_positive(value: Any) -> float | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed > 0 and parsed == parsed else None
+
+
+def _round4(value: float) -> float:
+    return round(float(value), 4)
+
+
+def _last_sim_mark(
+    result: Mapping[str, Any], symbol: str
+) -> tuple[float | None, str | None]:
+    curve = result.get("dailyCurve")
+    if not isinstance(curve, Sequence) or isinstance(curve, (str, bytes)):
+        return None, None
+    sym = str(symbol or "").strip().upper()
+    for row in reversed(list(curve)):
+        if not isinstance(row, Mapping):
+            continue
+        marks = row.get("marks")
+        if not isinstance(marks, Mapping):
+            continue
+        mark = _finite_positive(marks.get(sym))
+        if mark is None:
+            mark = _finite_positive(marks.get(str(sym).lower()))
+        if mark is not None:
+            day = str(row.get("day") or "").strip()[:10] or None
+            return mark, day
+    return None, None
+
+
+def _fa_state_from_result(result: Mapping[str, Any]) -> dict[str, Any]:
+    gaps = [
+        str(gap).strip()
+        for gap in (result.get("declaredGaps") or [])
+        if str(gap).strip()
+    ]
+    fa_gaps = [gap for gap in gaps if gap.startswith("fa_")]
+    last_vetoes: list[str] = []
+    curve = result.get("dailyCurve")
+    if isinstance(curve, Sequence) and not isinstance(curve, (str, bytes)):
+        for row in reversed(list(curve)):
+            if not isinstance(row, Mapping):
+                continue
+            raw_vetoes = row.get("faVetoes")
+            if isinstance(raw_vetoes, Sequence) and not isinstance(
+                raw_vetoes, (str, bytes)
+            ):
+                last_vetoes = [str(v) for v in raw_vetoes if str(v).strip()]
+            break
+    raw_days = result.get("faVetoDays")
+    veto_days: int | None = None
+    if isinstance(raw_days, (int, float)) and not isinstance(raw_days, bool):
+        veto_days = int(raw_days)
+    if "fa_distress" in last_vetoes:
+        status = "DISTRESS"
+    elif "fa_pit_missing" in last_vetoes or "fa_pit_missing" in gaps:
+        status = "MISSING"
+    elif veto_days is not None:
+        status = "OK" if veto_days == 0 else "VETO_DAYS"
+    elif fa_gaps:
+        status = "GAP"
+    else:
+        status = "UNKNOWN"
+    return {
+        "status": status,
+        "lastDayVetoes": last_vetoes,
+        "vetoDays": veto_days,
+        "gaps": fa_gaps,
+    }
+
+
+def _strategy_info_from_result(result: Mapping[str, Any]) -> dict[str, Any]:
+    identity = result.get("strategyIdentity")
+    identity_map = identity if isinstance(identity, Mapping) else {}
+    funnel = result.get("studyFunnel")
+    funnel_map = funnel if isinstance(funnel, Mapping) else {}
+    operating = funnel_map.get("operating")
+    operating_map = operating if isinstance(operating, Mapping) else {}
+    return {
+        "strategyDefinitionId": identity_map.get("strategyDefinitionId")
+        or operating_map.get("strategyDefinitionId"),
+        "strategyVersion": identity_map.get("strategyVersion")
+        or operating_map.get("strategyVersion"),
+        "presetKey": identity_map.get("presetKey") or operating_map.get("presetKey"),
+        "source": identity_map.get("source"),
+    }
+
+
+def build_open_position_recommendation(
+    *,
+    symbol: str,
+    result: Mapping[str, Any],
+    position_state: Mapping[str, Any] | None = None,
+    plan_snapshot: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Recomendación virtual HOLD/REDUCE/EXIT para la posición abierta del valor.
+
+    No muta posiciones ni crea órdenes: es una propuesta journalizada que usa la
+    posición real (``PositionState``), la estrategia #1 del estudio y el estado FA.
+    Si la posición no tiene plan (``currentStop``/``target1``/``target2`` ausentes)
+    se declara ``OPEN_UNPROTECTED`` y se propone una escalera de emergencia
+    (stop −5 % y T1/T2 a 1R/2R sobre ese riesgo) explícitamente marcada como
+    propuesta virtual.
+    """
+    sym = str(symbol or "").strip().upper()
+    verdict_raw = result.get("valueVerdict")
+    verdict_map = verdict_raw if isinstance(verdict_raw, Mapping) else {}
+    verdict = str(verdict_map.get("verdict") or "").strip() or None
+    mark, mark_as_of = _last_sim_mark(result, sym)
+    pos_blob = position_state if isinstance(position_state, Mapping) else None
+    plan_blob = plan_snapshot if isinstance(plan_snapshot, Mapping) else {}
+    status_raw = (
+        pos_blob.get("status") if pos_blob is not None else plan_blob.get("status")
+    )
+    status = str(status_raw or "").strip().upper() or None
+    remaining = None
+    if pos_blob is not None:
+        remaining = _finite_positive(pos_blob.get("remainingQuantity"))
+        if remaining is None:
+            remaining = _finite_positive(pos_blob.get("quantity"))
+    has_open = bool(pos_blob is not None and status != "CLOSED" and (remaining or 0) > 0)
+    if not has_open:
+        remaining = None
+
+    direction = str(
+        (pos_blob or {}).get("direction")
+        or plan_blob.get("direction")
+        or "long"
+    ).strip().lower()
+    if direction not in ("long", "short"):
+        direction = "long"
+
+    entry = None
+    if has_open:
+        entry = _finite_positive((pos_blob or {}).get("actualEntry"))
+        if entry is None:
+            entry = _finite_positive(plan_blob.get("entry"))
+        if entry is None:
+            entry = _finite_positive((pos_blob or {}).get("plannedEntry"))
+
+    current_stop = (
+        _finite_positive((pos_blob or {}).get("currentStop")) if has_open else None
+    )
+    existing_t1 = (
+        _finite_positive((pos_blob or {}).get("target1")) if has_open else None
+    )
+    existing_t2 = (
+        _finite_positive((pos_blob or {}).get("target2")) if has_open else None
+    )
+    existing_invalidation = (
+        _finite_positive((pos_blob or {}).get("invalidationPrice"))
+        if has_open
+        else None
+    )
+    t1_achieved = bool((pos_blob or {}).get("target1AchievedAt")) if has_open else False
+    t2_achieved = bool((pos_blob or {}).get("target2AchievedAt")) if has_open else False
+    trade_plan_id = (pos_blob or {}).get("tradePlanId") or plan_blob.get("tradePlanId")
+
+    try:
+        from bolsa_analytics.cognitive.exit_policy import (  # noqa: PLC0415
+            resolve_exit_policy,
+            trail_distance_r_from_width,
+        )
+
+        policy = resolve_exit_policy("moderate")
+        t1_fraction = float(policy.t1_reduce_fraction)
+        t2_fraction = float(policy.t2_reduce_fraction)
+        trail_width = str(policy.trail_width)
+        trail_distance_r = float(trail_distance_r_from_width(trail_width))
+    except Exception:  # noqa: BLE001 — fallback explícito si analytics no importa
+        t1_fraction = 0.3
+        t2_fraction = 0.3
+        trail_width = "medium"
+        trail_distance_r = 1.0
+
+    stop_basis: str | None = None
+    proposed_stop: float | None = current_stop
+    if proposed_stop is not None:
+        stop_basis = "current_stop"
+    elif has_open and entry is not None:
+        proposed_stop = _round4(
+            entry * (1.05 if direction == "short" else 0.95)
+        )
+        stop_basis = "emergency_-5pct_no_structural_stop"
+
+    initial_risk = None
+    if entry is not None and proposed_stop is not None:
+        initial_risk = abs(entry - proposed_stop)
+
+    target1 = existing_t1
+    target1_basis = "plan" if existing_t1 is not None else None
+    if target1 is None and entry is not None and initial_risk:
+        target1 = _round4(
+            entry + initial_risk
+            if direction == "long"
+            else entry - initial_risk
+        )
+        target1_basis = "proposed_1R_over_emergency_risk"
+
+    target2 = existing_t2
+    target2_basis = "plan" if existing_t2 is not None else None
+    if target2 is None and entry is not None and initial_risk:
+        target2 = _round4(
+            entry + 2 * initial_risk
+            if direction == "long"
+            else entry - 2 * initial_risk
+        )
+        target2_basis = "proposed_2R_over_emergency_risk"
+
+    invalidation_price = existing_invalidation or proposed_stop
+    strategy_info = _strategy_info_from_result(result)
+    strategy_label = (
+        str(strategy_info.get("presetKey") or "").strip()
+        or str(strategy_info.get("strategyDefinitionId") or "").strip()
+        or "estrategia #1"
+    )
+    strategy_exit_rule = (
+        f"Salida de la {strategy_label}: venta total cuando su regla de salida "
+        "(exits) emita señal; el stop/T1/T2/trailing actúan como suelo garantista."
+    )
+
+    missing_fields: list[str] = []
+    if has_open:
+        if current_stop is None:
+            missing_fields.append("structuralStop")
+        if existing_t1 is None:
+            missing_fields.append("target1")
+        if existing_t2 is None:
+            missing_fields.append("target2")
+    has_plan = has_open and not missing_fields
+    if not has_open:
+        protection_state = "NO_OPEN_POSITION"
+    elif current_stop is None:
+        protection_state = "OPEN_UNPROTECTED"
+    else:
+        protection_state = "PROTECTED"
+    warning: str | None = None
+    if has_open and not has_plan:
+        warning = (
+            "Protección ausente (OPEN_UNPROTECTED): la posición no tiene stop "
+            "estructural ni T1/T2 vigentes. La escalera mostrada es una propuesta "
+            "virtual; no modifica la posición ni crea órdenes."
+        )
+
+    def _reached(level: float | None, *, above: bool) -> bool:
+        if level is None or mark is None:
+            return False
+        return mark >= level if above else mark <= level
+
+    long_side = direction == "long"
+    if not has_open:
+        action = "NO_OPEN_POSITION"
+        reason = (
+            f"No hay posición abierta de {sym} en la cuenta; la realimentación "
+            "solo deja niveles de referencia para nuevas entradas."
+        )
+    elif _reached(proposed_stop, above=not long_side):
+        action = "EXIT"
+        reason = (
+            f"El precio de referencia {mark} ha alcanzado el stop "
+            f"{proposed_stop}: salir para proteger el capital."
+        )
+    elif verdict == "REFUTED":
+        action = "EXIT"
+        reason = (
+            "El viaje DÍA-D refutó la operativa del valor (neto o exceso vs B&H "
+            "negativo con muestra suficiente): salir de la posición abierta."
+        )
+    elif verdict == "INCONCLUSIVE":
+        action = "HOLD"
+        reason = (
+            "El viaje DÍA-D quedó inconcluso: mantener sin ampliar y exigir "
+            "protección explícita con la escalera propuesta."
+        )
+    elif verdict == "CONFIRMED":
+        if (
+            target2 is not None
+            and not t2_achieved
+            and _reached(target2, above=long_side)
+        ):
+            action = "REDUCE"
+            reason = (
+                f"T2 ({target2}) alcanzado: reducir/tomar beneficio y dejar el "
+                "resto con trailing; la estrategia #1 confirmada sigue vigente."
+            )
+        elif (
+            target1 is not None
+            and not t1_achieved
+            and _reached(target1, above=long_side)
+        ):
+            action = "REDUCE"
+            reason = (
+                f"T1 ({target1}) alcanzado: reducir una parte y proteger el resto "
+                "con stop/trailing."
+            )
+        elif not has_plan:
+            action = "HOLD"
+            reason = (
+                "La estrategia #1 está confirmada, pero la posición no tiene plan "
+                "(OPEN_UNPROTECTED): mantener solo si se activa la escalera "
+                "propuesta (stop de emergencia, T1/T2 y trailing)."
+            )
+        else:
+            action = "HOLD"
+            reason = (
+                "La estrategia #1 está confirmada y el plan sigue vigente: "
+                "mantener con stop actual, T1/T2 y trailing."
+            )
+    else:
+        action = "HOLD"
+        reason = (
+            "Sin veredicto DÍA-D declarado: mantener con protección y sin ampliar."
+        )
+
+    ladder: list[dict[str, Any]] = []
+    if proposed_stop is not None:
+        ladder.append(
+            {
+                "stage": "STOP",
+                "label": (
+                    "Stop vigente"
+                    if stop_basis == "current_stop"
+                    else "Stop de emergencia propuesto (−5 %)"
+                ),
+                "price": proposed_stop,
+                "action": "EXIT",
+                "quantity": remaining,
+                "rationale": (
+                    "Stop estructural vigente."
+                    if stop_basis == "current_stop"
+                    else "No hay stop estructural: propuesta virtual de protección "
+                    "equivalente al bootstrap −5 % existente en DECISIÓN."
+                ),
+            }
+        )
+    if target1 is not None:
+        ladder.append(
+            {
+                "stage": "T1",
+                "label": "Objetivo 1",
+                "price": target1,
+                "action": "REDUCE",
+                "quantity": _round4(remaining * t1_fraction)
+                if remaining is not None
+                else None,
+                "rationale": (
+                    f"Reducir {int(round(t1_fraction * 100))} % y subir el stop del "
+                    "resto a break-even. "
+                    + (
+                        "Nivel del plan vigente."
+                        if target1_basis == "plan"
+                        else "Nivel propuesto a 1R sobre el riesgo de emergencia."
+                    )
+                ),
+            }
+        )
+    if target2 is not None:
+        ladder.append(
+            {
+                "stage": "T2",
+                "label": "Objetivo 2",
+                "price": target2,
+                "action": "REDUCE",
+                "quantity": None,
+                "rationale": (
+                    f"Reducir {int(round(t2_fraction * 100))} % del resto y dejar "
+                    "correr lo demás con trailing. "
+                    + (
+                        "Nivel del plan vigente."
+                        if target2_basis == "plan"
+                        else "Nivel propuesto a 2R sobre el riesgo de emergencia."
+                    )
+                ),
+            }
+        )
+    if has_open:
+        ladder.append(
+            {
+                "stage": "TRAILING",
+                "label": "Trailing tras T1",
+                "price": None,
+                "action": "TRAIL",
+                "quantity": None,
+                "rationale": (
+                    f"Con T1 alcanzado, arrastrar el stop a {trail_distance_r}×R inicial "
+                    f"del máximo favorable (ancho {trail_width}); nunca empeora el stop."
+                ),
+            }
+        )
+        ladder.append(
+            {
+                "stage": "INVALIDATION",
+                "label": "Invalidación de tesis",
+                "price": invalidation_price,
+                "action": "EXIT",
+                "quantity": remaining,
+                "rationale": strategy_exit_rule,
+            }
+        )
+
+    return {
+        "symbol": sym,
+        "asOf": mark_as_of,
+        "action": action,
+        "reason": reason,
+        "verdict": verdict,
+        "virtualOnly": True,
+        "mutatesPosition": False,
+        "createsOrders": False,
+        "strategy": strategy_info,
+        "faState": _fa_state_from_result(result),
+        "openPosition": {
+            "status": status,
+            "direction": direction,
+            "quantity": remaining,
+            "entryPrice": entry,
+            "markPrice": mark,
+            "tradePlanId": str(trade_plan_id) if trade_plan_id else None,
+            "currentStop": current_stop,
+            "target1": existing_t1,
+            "target2": existing_t2,
+            "hasPlan": bool(has_plan),
+            "protectionState": protection_state,
+            "missing": missing_fields,
+            "warning": warning,
+        },
+        "levels": {
+            "entry": entry,
+            "currentStop": current_stop,
+            "proposedStop": proposed_stop,
+            "stopBasis": stop_basis,
+            "target1": target1,
+            "target1Basis": target1_basis,
+            "target2": target2,
+            "target2Basis": target2_basis,
+            "trailWidth": trail_width,
+            "trailDistanceR": trail_distance_r,
+            "invalidationPrice": invalidation_price,
+            "invalidationRule": strategy_exit_rule,
+        },
+        "ladder": ladder,
+        "disclaimer": (
+            "Recomendación virtual journalizada: no modifica posiciones ni emite "
+            "órdenes reales; no enciende AUTO/PAPER."
+        ),
+    }
 
 
 def build_feedback_journal_entries(
@@ -347,6 +802,36 @@ def build_feedback_journal_entries(
                 reason="fa_gaps_declared",
             )
         )
+    recommendation = result.get("openPositionRecommendation")
+    if isinstance(recommendation, Mapping):
+        open_pos = recommendation.get("openPosition")
+        open_pos_map = open_pos if isinstance(open_pos, Mapping) else {}
+        reason_code = (
+            "open_position_unprotected"
+            if open_pos_map.get("protectionState") == "OPEN_UNPROTECTED"
+            else f"open_position_{str(recommendation.get('action') or 'unknown').lower()}"
+        )
+        entries.append(
+            _entry(
+                action="open_position_advice",
+                why=str(recommendation.get("reason") or ""),
+                after={
+                    "action": recommendation.get("action"),
+                    "protectionState": open_pos_map.get("protectionState"),
+                    "openPosition": dict(open_pos_map),
+                    "levels": recommendation.get("levels"),
+                    "ladder": recommendation.get("ladder"),
+                    "faState": recommendation.get("faState"),
+                    "strategy": recommendation.get("strategy"),
+                    "virtualOnly": True,
+                    "mutatesPosition": False,
+                    "createsOrders": False,
+                    "disclaimer": recommendation.get("disclaimer"),
+                },
+                status="proposed",
+                reason=reason_code,
+            )
+        )
     return entries
 
 
@@ -390,6 +875,57 @@ async def _load_existing_journal_entries(
             if isinstance(parsed, Mapping):
                 entries.append(dict(parsed))
     return entries
+
+
+async def _load_open_position_context(
+    session: Any,
+    *,
+    account_id: str,
+    instrument_id: str,
+    symbol: str,
+) -> tuple[Mapping[str, Any] | None, Mapping[str, Any] | None]:
+    """Lee la posición abierta real (sin mutarla) para la recomendación DÍA-D."""
+    if not account_id or not (instrument_id or symbol):
+        return None, None
+    try:
+        from sqlalchemy import select
+
+        from bolsa_infrastructure.database.models.tables import InstrumentRow
+        from bolsa_infrastructure.database.repositories.position_state_repository import (
+            SqlAlchemyPositionStateRepository,
+        )
+
+        repo = SqlAlchemyPositionStateRepository(session)
+        record = None
+        if instrument_id:
+            record = await repo.get_open_for_instrument(account_id, instrument_id)
+        if record is None and symbol:
+            resolved = (
+                await session.execute(
+                    select(InstrumentRow.id)
+                    .where(InstrumentRow.symbol == symbol.strip().upper())
+                    .limit(1)
+                )
+            ).scalar_one_or_none()
+            if resolved and resolved != instrument_id:
+                record = await repo.get_open_for_instrument(account_id, str(resolved))
+        if record is None:
+            return None, None
+        position_state = getattr(record, "position_state", None)
+        plan_snapshot = getattr(record, "trade_plan_snapshot", None)
+        trade_plan_id = getattr(record, "trade_plan_id", None)
+        if isinstance(position_state, Mapping):
+            position_state = dict(position_state)
+            if trade_plan_id and "tradePlanId" not in position_state:
+                position_state["tradePlanId"] = trade_plan_id
+        else:
+            position_state = None
+        return (
+            position_state,
+            plan_snapshot if isinstance(plan_snapshot, Mapping) else None,
+        )
+    except Exception:  # noqa: BLE001 — la recomendación es best-effort, no rompe el run
+        return None, None
 
 
 async def persist_study_feedback_after_run(
@@ -462,6 +998,20 @@ async def persist_study_feedback_after_run(
         result["feedbackJournalRecorded"] = False
         result["feedbackSkipReason"] = "run_not_certifiable"
         return []
+
+    # Recomendación operativa explícita para la posición abierta del valor.
+    position_state, plan_snapshot = await _load_open_position_context(
+        session,
+        account_id=account_id,
+        instrument_id=instrument_id,
+        symbol=symbol,
+    )
+    result["openPositionRecommendation"] = build_open_position_recommendation(
+        symbol=symbol,
+        result=result,
+        position_state=position_state,
+        plan_snapshot=plan_snapshot,
+    )
 
     # Idempotencia durable: un run ya realimentado no vuelve a aplicar señales.
     existing = await _load_existing_journal_entries(session, run_id=run_id)

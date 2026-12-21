@@ -10,6 +10,7 @@ import pytest
 
 from bolsa_application.dia_d_study_feedback import (
     build_feedback_journal_entries,
+    build_open_position_recommendation,
     persist_study_feedback_after_run,
     study_run_is_certifiable,
 )
@@ -999,3 +1000,151 @@ async def test_feedback_off_blocks_top_feedback_state_and_opinion_invalidation(
     assert by_action["replace_finalist_1"]["reason"] == "feedback_off"
     assert result["feedbackApplied"] is False
     assert result["feedbackJournalRecorded"] is True
+
+
+def test_unprotected_open_position_gets_virtual_ladder_recommendation() -> None:
+    result = {
+        "valueVerdict": {"verdict": "CONFIRMED"},
+        "dailyCurve": [{"day": "2026-12-18", "marks": {"SAN": 10.8}}],
+        "faVetoDays": 0,
+        "declaredGaps": [],
+        "studyFunnel": {"operating": {"presetKey": "sma_crossover"}},
+        "strategyIdentity": {"strategyDefinitionId": "def-1"},
+    }
+    position_state = {
+        "status": "OPEN",
+        "direction": "long",
+        "remainingQuantity": 100,
+        "actualEntry": 10.55,
+        "currentStop": None,
+        "target1": None,
+        "target2": None,
+    }
+    rec = build_open_position_recommendation(
+        symbol="SAN",
+        result=result,
+        position_state=position_state,
+        plan_snapshot=None,
+    )
+    assert rec["action"] == "HOLD"
+    assert rec["virtualOnly"] is True
+    assert rec["mutatesPosition"] is False
+    assert rec["createsOrders"] is False
+    pos = rec["openPosition"]
+    assert pos["protectionState"] == "OPEN_UNPROTECTED"
+    assert pos["hasPlan"] is False
+    assert pos["missing"] == ["structuralStop", "target1", "target2"]
+    assert "OPEN_UNPROTECTED" in (pos["warning"] or "")
+    levels = rec["levels"]
+    assert levels["proposedStop"] == pytest.approx(10.0225)
+    assert levels["target1"] == pytest.approx(11.0775)
+    assert levels["target2"] == pytest.approx(11.605)
+    stages = [entry["stage"] for entry in rec["ladder"]]
+    assert stages == ["STOP", "T1", "T2", "TRAILING", "INVALIDATION"]
+    stop_entry = rec["ladder"][0]
+    assert stop_entry["price"] == pytest.approx(10.0225)
+    assert stop_entry["quantity"] == pytest.approx(100)
+    assert rec["ladder"][1]["quantity"] == pytest.approx(30)
+    assert rec["strategy"]["presetKey"] == "sma_crossover"
+    assert rec["faState"]["status"] == "OK"
+
+
+def test_refuted_verdict_recommends_exit_for_open_position() -> None:
+    result = {
+        "valueVerdict": {"verdict": "REFUTED"},
+        "dailyCurve": [{"day": "2026-12-18", "marks": {"SAN": 10.8}}],
+    }
+    rec = build_open_position_recommendation(
+        symbol="SAN",
+        result=result,
+        position_state={
+            "status": "OPEN",
+            "remainingQuantity": 100,
+            "actualEntry": 10.55,
+            "currentStop": 10.0,
+            "target1": 11.5,
+            "target2": 12.5,
+        },
+    )
+    assert rec["action"] == "EXIT"
+    assert "refut" in rec["reason"].lower()
+    assert rec["openPosition"]["protectionState"] == "PROTECTED"
+    assert rec["levels"]["proposedStop"] == pytest.approx(10.0)
+
+
+def test_stop_reached_recommends_exit_even_if_verdict_confirmed() -> None:
+    result = {
+        "valueVerdict": {"verdict": "CONFIRMED"},
+        "dailyCurve": [{"day": "2026-12-18", "marks": {"SAN": 9.99}}],
+    }
+    rec = build_open_position_recommendation(
+        symbol="SAN",
+        result=result,
+        position_state={
+            "status": "OPEN",
+            "remainingQuantity": 100,
+            "actualEntry": 10.55,
+            "currentStop": 10.0,
+            "target1": 11.5,
+            "target2": 12.5,
+        },
+    )
+    assert rec["action"] == "EXIT"
+    assert "stop" in rec["reason"].lower()
+
+
+def test_no_open_position_reports_no_position_without_levels() -> None:
+    rec = build_open_position_recommendation(
+        symbol="SAN",
+        result={"valueVerdict": {"verdict": "CONFIRMED"}, "dailyCurve": []},
+        position_state=None,
+    )
+    assert rec["action"] == "NO_OPEN_POSITION"
+    assert rec["openPosition"]["protectionState"] == "NO_OPEN_POSITION"
+    assert rec["levels"]["proposedStop"] is None
+    assert rec["ladder"] == []
+
+
+def test_feedback_journal_includes_open_position_advice_entry() -> None:
+    base_result = {
+        "valueVerdict": {"verdict": "CONFIRMED"},
+        "dailyCurve": [{"day": "2026-12-18", "marks": {"SAN": 10.8}}],
+    }
+    result = {
+        "studyExperiment": "walk_forward",
+        **base_result,
+        "declaredGaps": [],
+        "strategyIdentity": {"strategyDefinitionId": "def-1"},
+        "studyFunnel": {
+            "operating": {"presetKey": "sma_crossover"},
+            "top3": [{"presetKey": "sma_crossover", "strategyDefinitionId": "def-1"}],
+        },
+        "openPositionRecommendation": build_open_position_recommendation(
+            symbol="SAN",
+            result=base_result,
+            position_state={
+                "status": "OPEN",
+                "remainingQuantity": 100,
+                "actualEntry": 10.55,
+            },
+        ),
+    }
+    entries = build_feedback_journal_entries(
+        run_id="run-1",
+        account_id="acc-1",
+        instrument_id="san-id",
+        symbol="SAN",
+        experiment="walk_forward",
+        result=result,
+        before={},
+        feedback_actions=[],
+        feedback_mode="governed",
+    )
+    advice = [row for row in entries if row["action"] == "open_position_advice"]
+    assert len(advice) == 1
+    assert advice[0]["status"] == "proposed"
+    assert advice[0]["reason"] == "open_position_unprotected"
+    assert advice[0]["after"]["protectionState"] == "OPEN_UNPROTECTED"
+    assert advice[0]["after"]["virtualOnly"] is True
+    assert advice[0]["after"]["mutatesPosition"] is False
+    assert advice[0]["after"]["createsOrders"] is False

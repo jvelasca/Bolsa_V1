@@ -26,7 +26,29 @@ import {
   type ValueVerdictView,
 } from "@/features/auto-sim-walk/value-dia-d-feedback-model";
 import { ValueDiaDFeedbackPanel } from "@/features/auto-sim-walk/value-dia-d-feedback-panel";
+import {
+  clampToEarliest,
+  earliestCertifiableDateOf,
+  PIT_PREFLIGHT_QUERY_KEY,
+  pitGapCopy,
+  preflightBlockingCopy,
+  preflightBlockingMessages,
+  preflightRowMessages,
+  preflightRowWarningMessages,
+  primaryPreflightRow,
+} from "@/features/auto-sim-walk/value-dia-d-preflight";
+import { invalidateDiaDDecisionQueries } from "@/features/auto-sim-walk/dia-d-feedback-cache";
 import { ValueDiaDReplayMovie } from "@/features/auto-sim-walk/value-dia-d-replay-movie";
+import {
+  buildVirtualStudyPolicy,
+  DEFAULT_STUDY_POLICY_PROFILE,
+  isPolicyDisabledZeroFills,
+  isVirtualStudySelection,
+  policyEnabledOf,
+  STUDY_POLICY_PROFILES,
+  STUDY_POLICY_SELECTION,
+  type StudyPolicyProfileId,
+} from "@/features/auto-sim-walk/value-dia-d-study-policy";
 import {
   useValueDiaDSessionStore,
   type ValueDiaDSessionPhase,
@@ -65,6 +87,7 @@ import { formatNumberWith, formatPct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const SAVED_POLICIES_KEY = "saved-portfolio-auto-policies";
+const ACTIVE_POLICY_KEY = "portfolio-auto-policy";
 const VALUE_RUN_KEY = "value-dia-d-sim-run";
 const DEFAULT_POLICY_LABEL = "Política activa (congelada al lanzar)";
 const FALLBACK_DIA_D_YEARS = 5;
@@ -344,6 +367,10 @@ export function ValueDiaDSimulator({
   const [diaD, setDiaD] = useState(initialDiaD);
   const [mode, setMode] = useState<SimWalkMode>(SIM_WALK_MODE_B);
   const [savedPolicyId, setSavedPolicyId] = useState("");
+  const [studyProfileId, setStudyProfileId] = useState<StudyPolicyProfileId>(
+    DEFAULT_STUDY_POLICY_PROFILE,
+  );
+  const [confirmDisabledPolicy, setConfirmDisabledPolicy] = useState(false);
   const [allowSectorFallback, setAllowSectorFallback] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [createdNote, setCreatedNote] = useState<string | null>(null);
@@ -354,6 +381,7 @@ export function ValueDiaDSimulator({
     null,
   );
   const detailPollStartedRef = useRef<number | null>(null);
+  const feedbackInvalidatedRunRef = useRef<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [showActiveConfig, setShowActiveConfig] = useState(false);
 
@@ -367,6 +395,8 @@ export function ValueDiaDSimulator({
     setCreatedNote(null);
     setError(null);
     setSavedPolicyId("");
+    setStudyProfileId(DEFAULT_STUDY_POLICY_PROFILE);
+    setConfirmDisabledPolicy(false);
     setAllowSectorFallback(true);
     setFrozenLaunch(null);
     setSymbolConflict(null);
@@ -382,8 +412,22 @@ export function ValueDiaDSimulator({
     enabled: Boolean(accountId),
   });
 
+  const activePolicyQ = useQuery({
+    queryKey: [ACTIVE_POLICY_KEY, accountId],
+    queryFn: async () => {
+      if (typeof api.getPortfolioAutoPolicy !== "function") return null;
+      return (await api.getPortfolioAutoPolicy(accountId as string)) ?? null;
+    },
+    enabled: Boolean(accountId),
+    staleTime: 30_000,
+  });
+
   useEffect(() => {
-    if (!savedPolicyId) return;
+    setConfirmDisabledPolicy(false);
+  }, [savedPolicyId]);
+
+  useEffect(() => {
+    if (!savedPolicyId || isVirtualStudySelection(savedPolicyId)) return;
     if (savedQ.isError) {
       setSavedPolicyId("");
       return;
@@ -394,6 +438,74 @@ export function ValueDiaDSimulator({
       setSavedPolicyId("");
     }
   }, [savedPolicyId, savedQ.isError, savedQ.isSuccess, savedQ.data]);
+
+  const selectedSavedPolicy = useMemo(
+    () => (savedQ.data ?? []).find((row) => row.id === savedPolicyId) ?? null,
+    [savedPolicyId, savedQ.data],
+  );
+  const studyPolicySelected = isVirtualStudySelection(savedPolicyId);
+  const selectedPolicyEnabled = useMemo(() => {
+    if (studyPolicySelected) return true;
+    if (savedPolicyId) return policyEnabledOf(selectedSavedPolicy);
+    return policyEnabledOf(activePolicyQ.data);
+  }, [
+    studyPolicySelected,
+    savedPolicyId,
+    selectedSavedPolicy,
+    activePolicyQ.data,
+  ]);
+  const selectedPolicyDisabled = selectedPolicyEnabled === false;
+
+  const preflightQ = useQuery({
+    queryKey: [
+      PIT_PREFLIGHT_QUERY_KEY,
+      normalizedSymbol,
+      instrumentId ?? "",
+      diaD,
+      allowSectorFallback,
+    ],
+    queryFn: async () => {
+      if (typeof api.getDiaDSimPitPreflight !== "function") return null;
+      return (
+        (await api.getDiaDSimPitPreflight({
+          symbol: normalizedSymbol,
+          instrumentId,
+          t0: diaD,
+          allowSectorAsOfFallback: allowSectorFallback,
+        })) ?? null
+      );
+    },
+    enabled: Boolean(normalizedSymbol && isIsoDate(diaD)),
+    staleTime: 60_000,
+  });
+  const preflight = preflightQ.data ?? null;
+  const preflightRow = useMemo(
+    () =>
+      primaryPreflightRow(preflight, {
+        symbol: normalizedSymbol,
+        instrumentId,
+      }),
+    [preflight, normalizedSymbol, instrumentId],
+  );
+  const earliestCertifiable = earliestCertifiableDateOf(preflightRow);
+  const preflightBlocked = Boolean(preflight && preflight.ok === false);
+  const preflightError = preflightQ.isError
+    ? preflightQ.error instanceof Error
+      ? preflightQ.error.message
+      : "No se pudo consultar el preflight PIT."
+    : null;
+  const preflightMessages = useMemo(() => {
+    const out = [
+      ...preflightBlockingMessages(preflight),
+      ...preflightRowMessages(preflightRow),
+    ];
+    return Array.from(new Set(out.filter((item) => item.trim())));
+  }, [preflight, preflightRow]);
+  const preflightWarnings = useMemo(
+    () => preflightRowWarningMessages(preflightRow),
+    [preflightRow],
+  );
+  const launchBlocked = preflightBlocked || Boolean(preflightError);
 
   const detailQ = useQuery({
     queryKey: [VALUE_RUN_KEY, accountId, runId],
@@ -443,6 +555,14 @@ export function ValueDiaDSimulator({
   }, [active]);
 
   const result = useMemo(() => parseSimWalkResult(run?.result), [run?.result]);
+  const resultFills = useMemo(
+    () => result.dailyCurve.reduce((count, row) => count + row.fills.length, 0),
+    [result.dailyCurve],
+  );
+  const resultPolicyDisabledZeroFills = isPolicyDisabledZeroFills(
+    result.policyIdentity,
+    resultFills,
+  );
   const progress = parseSimWalkProgress(run?.progress);
   const requestedT0 =
     readRunPayloadDate(run, "t0") ?? frozenLaunch?.diaD ?? diaD;
@@ -469,10 +589,13 @@ export function ValueDiaDSimulator({
   const evidenceRunId = frozenLaunch?.runId ?? run?.id ?? null;
 
   const policyLabel = useMemo(() => {
+    if (isVirtualStudySelection(savedPolicyId)) {
+      return `Política de estudio virtual «${STUDY_POLICY_PROFILES[studyProfileId].label}»`;
+    }
     if (!savedPolicyId) return "Política activa congelada";
     const saved = (savedQ.data ?? []).find((row) => row.id === savedPolicyId);
     return `Política guardada «${saved?.name || savedPolicyId}»`;
-  }, [savedPolicyId, savedQ.data]);
+  }, [savedPolicyId, savedQ.data, studyProfileId]);
 
   const sessionPhase = phaseForStatus(status);
   const sessionDiaD = runDiaD ?? diaD;
@@ -626,7 +749,25 @@ export function ValueDiaDSimulator({
           "El DÍA-D debe ser anterior a hoy real (la fecha fin es hoy).",
         );
       }
-      const saved = savedPolicyId.trim();
+      if (preflightBlocked) {
+        throw new Error(
+          preflightBlockingCopy(preflight) ??
+            "Sin dato todavía: el preflight PIT no está listo para lanzar.",
+        );
+      }
+      if (preflightError) {
+        throw new Error(
+          `No se pudo verificar el preflight PIT: ${preflightError}`,
+        );
+      }
+      if (selectedPolicyDisabled && !confirmDisabledPolicy) {
+        throw new Error(
+          "La política seleccionada está desactivada (enabled=false): el motor bloqueará las compras. Elige la política de estudio virtual o confirma explícitamente lanzar en deshabilitado.",
+        );
+      }
+      const saved = isVirtualStudySelection(savedPolicyId)
+        ? ""
+        : savedPolicyId.trim();
       if (saved) {
         if (!savedQ.isSuccess || savedQ.isError) {
           setSavedPolicyId("");
@@ -642,6 +783,12 @@ export function ValueDiaDSimulator({
           );
         }
       }
+      const studyPolicy = isVirtualStudySelection(savedPolicyId)
+        ? buildVirtualStudyPolicy(
+            activePolicyQ.data ?? selectedSavedPolicy,
+            studyProfileId,
+          )
+        : null;
       const launch: FrozenLaunch = {
         runId: "",
         symbol: normalizedSymbol,
@@ -660,6 +807,7 @@ export function ValueDiaDSimulator({
         ...(allowSectorFallback ? { allowSectorAsOfFallback: true } : {}),
         mode,
         computeContrast: false,
+        ...(studyPolicy ? { policy: studyPolicy } : {}),
         savedPolicyId: saved || null,
         initialCapital: 100000,
         ...(mode === SIM_WALK_MODE_B ? { labPoolTopK: 5 } : {}),
@@ -747,6 +895,12 @@ export function ValueDiaDSimulator({
         ? "No se pudo cancelar el run."
         : null;
   const completed = status === "completed";
+  useEffect(() => {
+    if (!completed || !run?.id) return;
+    if (feedbackInvalidatedRunRef.current === run.id) return;
+    feedbackInvalidatedRunRef.current = run.id;
+    void invalidateDiaDDecisionQueries(qc);
+  }, [completed, run?.id, qc]);
   const sectorAsOfDates = useMemo(() => {
     const ctx = result.bindingContext;
     if (!ctx) return [];
@@ -932,7 +1086,12 @@ export function ValueDiaDSimulator({
               className="rounded-md border border-border px-2 py-0.5"
               data-testid="value-dia-d-sim-horizon-1y"
               onClick={() =>
-                setDiaD(shiftIsoDate(today, -HORIZON_ONE_YEAR_DAYS))
+                setDiaD(
+                  clampToEarliest(
+                    shiftIsoDate(today, -HORIZON_ONE_YEAR_DAYS),
+                    earliestCertifiable,
+                  ),
+                )
               }
             >
               1 año
@@ -941,7 +1100,11 @@ export function ValueDiaDSimulator({
               type="button"
               className="rounded-md border border-border px-2 py-0.5"
               data-testid="value-dia-d-sim-horizon-5y"
-              onClick={() => setDiaD(defaultDiaDDate(today))}
+              onClick={() =>
+                setDiaD(
+                  clampToEarliest(defaultDiaDDate(today), earliestCertifiable),
+                )
+              }
             >
               5 años
             </button>
@@ -949,7 +1112,7 @@ export function ValueDiaDSimulator({
               type="button"
               className="rounded-md border border-border px-2 py-0.5"
               data-testid="value-dia-d-sim-horizon-max"
-              onClick={() => setDiaD("2019-01-01")}
+              onClick={() => setDiaD(earliestCertifiable ?? "2019-01-01")}
             >
               Máximo certificado
             </button>
@@ -961,8 +1124,13 @@ export function ValueDiaDSimulator({
                 type="date"
                 className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-sm"
                 value={diaD}
+                min={earliestCertifiable ?? undefined}
                 max={maxDiaD}
-                onChange={(event) => setDiaD(event.target.value)}
+                onChange={(event) =>
+                  setDiaD(
+                    clampToEarliest(event.target.value, earliestCertifiable),
+                  )
+                }
                 data-testid="value-dia-d-sim-date"
                 required
               />
@@ -976,6 +1144,9 @@ export function ValueDiaDSimulator({
                 data-testid="value-dia-d-sim-policy"
               >
                 <option value="">{DEFAULT_POLICY_LABEL}</option>
+                <option value={STUDY_POLICY_SELECTION}>
+                  Política de estudio virtual (no guarda cambios)
+                </option>
                 {(savedQ.data ?? []).map((row) => (
                   <option key={row.id} value={row.id}>
                     {row.name || row.id}
@@ -984,6 +1155,84 @@ export function ValueDiaDSimulator({
               </select>
             </label>
           </div>
+          {studyPolicySelected ? (
+            <div
+              className="space-y-2 rounded-md border border-border/70 bg-background/60 px-3 py-2 text-xs"
+              data-testid="value-dia-d-sim-study-policy-panel"
+            >
+              <label className="block text-[11px]">
+                Perfil de estudio (dinero virtual; solo se congela en este run)
+                <select
+                  className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-sm"
+                  value={studyProfileId}
+                  onChange={(event) =>
+                    setStudyProfileId(
+                      event.target.value as StudyPolicyProfileId,
+                    )
+                  }
+                  data-testid="value-dia-d-sim-study-profile"
+                >
+                  {Object.values(STUDY_POLICY_PROFILES).map((profile) => (
+                    <option key={profile.id} value={profile.id}>
+                      {profile.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p
+                className="text-[11px] text-muted-foreground"
+                data-testid="value-dia-d-sim-study-policy-note"
+              >
+                {STUDY_POLICY_PROFILES[studyProfileId].description} Se envía
+                como política inline con enabled=true y no modifica la política
+                activa ni las políticas guardadas de la cuenta.
+              </p>
+            </div>
+          ) : null}
+          {selectedPolicyDisabled ? (
+            <div
+              role="alert"
+              className="space-y-1 rounded-md border border-amber-500/60 bg-amber-500/10 px-3 py-2 text-xs"
+              data-testid="value-dia-d-sim-policy-disabled-warning"
+            >
+              <p className="font-semibold">
+                Política seleccionada desactivada (enabled=false).
+              </p>
+              <p className="text-muted-foreground">
+                El motor bloqueará todas las compras con{" "}
+                <code className="rounded bg-muted px-1 font-mono text-[10px]">
+                  portfolio_auto_policy_disabled
+                </code>{" "}
+                y la simulación ejecutará 0 operaciones. Elige la política de
+                estudio virtual o una política guardada habilitada.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSavedPolicyId(STUDY_POLICY_SELECTION)}
+                  data-testid="value-dia-d-sim-use-study-policy-from-warning"
+                >
+                  Usar política de estudio virtual
+                </Button>
+                <label className="flex items-center gap-1.5 text-[11px]">
+                  <input
+                    type="checkbox"
+                    checked={confirmDisabledPolicy}
+                    onChange={(event) =>
+                      setConfirmDisabledPolicy(event.target.checked)
+                    }
+                    data-testid="value-dia-d-sim-confirm-disabled-policy"
+                  />
+                  <span>
+                    Confirmo lanzar con la política deshabilitada (0 compras
+                    esperadas)
+                  </span>
+                </label>
+              </div>
+            </div>
+          ) : null}
           <div className="space-y-1">
             <label className="flex items-center gap-1.5 text-xs">
               <input
@@ -1089,11 +1338,91 @@ export function ValueDiaDSimulator({
               </label>
             </div>
           </fieldset>
+          <div
+            className={cn(
+              "space-y-1 rounded-md border px-3 py-2 text-xs",
+              preflightError || preflightBlocked
+                ? "border-red-600/50 bg-red-600/5"
+                : "border-border/70 bg-background/60",
+            )}
+            data-testid="value-dia-d-sim-preflight"
+            data-ok={preflight ? (preflight.ok ? "true" : "false") : "unknown"}
+          >
+            <p className="font-semibold">
+              Preflight PIT:{" "}
+              {preflightQ.isLoading
+                ? "consultando cobertura…"
+                : preflightError
+                  ? "no se pudo verificar"
+                  : preflightBlocked
+                    ? "Sin dato todavía · lanzamiento bloqueado"
+                    : preflight
+                      ? "listo para lanzar"
+                      : "no consultado"}
+            </p>
+            {preflightError ? (
+              <p
+                role="alert"
+                className="text-[11px] text-destructive"
+                data-testid="value-dia-d-sim-preflight-error"
+              >
+                No se pudo consultar el preflight PIT: {preflightError}
+              </p>
+            ) : null}
+            {earliestCertifiable ? (
+              <p
+                className="font-mono text-[11px] text-muted-foreground"
+                data-testid="value-dia-d-sim-preflight-earliest"
+              >
+                Fecha mínima certificable: {earliestCertifiable}
+              </p>
+            ) : null}
+            {preflightRow ? (
+              <p
+                className="text-[11px] text-muted-foreground"
+                data-testid="value-dia-d-sim-preflight-detail"
+              >
+                Sector: {preflightRow.sector ?? SIM_WALK_GAP}
+                {preflightRow.sectorAsOf
+                  ? ` (asOf ${preflightRow.sectorAsOf})`
+                  : ""}{" "}
+                · FA PIT: {preflightRow.faPitStatus ?? SIM_WALK_GAP}
+                {preflightRow.faFirstAvailableAt
+                  ? ` (desde ${preflightRow.faFirstAvailableAt})`
+                  : ""}
+              </p>
+            ) : null}
+            {preflightBlocked && preflightMessages.length > 0 ? (
+              <ul
+                className="list-disc space-y-0.5 pl-4 text-[11px] text-destructive"
+                data-testid="value-dia-d-sim-preflight-messages"
+              >
+                {preflightMessages.map((message) => (
+                  <li key={message}>{message}</li>
+                ))}
+              </ul>
+            ) : null}
+            {preflightWarnings.length > 0 ? (
+              <ul
+                className="list-disc space-y-0.5 pl-4 text-[11px] text-amber-700 dark:text-amber-300"
+                data-testid="value-dia-d-sim-preflight-warnings"
+              >
+                {preflightWarnings.map((message) => (
+                  <li key={message}>{message}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="submit"
               size="sm"
-              disabled={!accountId || createM.isPending}
+              disabled={
+                !accountId ||
+                createM.isPending ||
+                launchBlocked ||
+                (selectedPolicyDisabled && !confirmDisabledPolicy)
+              }
               data-testid="value-dia-d-sim-launch"
             >
               {createM.isPending ? "Encolando…" : "Simular DÍA-D → hoy"}
@@ -1104,6 +1433,23 @@ export function ValueDiaDSimulator({
                 data-testid="value-dia-d-sim-no-account"
               >
                 Sin cuenta activa no se puede lanzar la simulación.
+              </span>
+            ) : null}
+            {launchBlocked ? (
+              <span
+                className="text-xs text-destructive"
+                data-testid="value-dia-d-sim-preflight-blocked"
+              >
+                Sin dato todavía: corrige el preflight PIT para poder lanzar.
+              </span>
+            ) : null}
+            {selectedPolicyDisabled && !confirmDisabledPolicy ? (
+              <span
+                className="text-xs text-amber-700 dark:text-amber-300"
+                data-testid="value-dia-d-sim-policy-disabled-blocked"
+              >
+                Lanzamiento bloqueado: confirma la política deshabilitada o
+                elige la política de estudio virtual.
               </span>
             ) : null}
           </div>
@@ -1249,6 +1595,35 @@ export function ValueDiaDSimulator({
               </p>
             </div>
           ) : null}
+          {completed && resultPolicyDisabledZeroFills ? (
+            <div
+              role="note"
+              className="space-y-1 rounded-md border border-amber-500/60 bg-amber-500/10 px-3 py-2 text-xs"
+              data-testid="value-dia-d-sim-policy-disabled-zero-fills"
+            >
+              <p className="font-semibold">
+                0 operaciones porque la política estaba desactivada.
+              </p>
+              <p className="text-muted-foreground">
+                El run congeló una política con enabled=false; el motor bloqueó
+                las compras con{" "}
+                <code className="rounded bg-muted px-1 font-mono text-[10px]">
+                  portfolio_auto_policy_disabled
+                </code>
+                . Lanza de nuevo con la política de estudio virtual o con una
+                política habilitada para que el valor opere.
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setSavedPolicyId(STUDY_POLICY_SELECTION)}
+                data-testid="value-dia-d-sim-use-study-policy-result"
+              >
+                Usar política de estudio virtual
+              </Button>
+            </div>
+          ) : null}
           {completed && sectorFallbackGap ? (
             <div
               role="note"
@@ -1350,6 +1725,8 @@ export function ValueDiaDSimulator({
               today={runToday}
               journal={result.feedbackJournal}
               feedbackApplied={result.feedbackApplied}
+              openPositionRecommendation={result.openPositionRecommendation}
+              declaredGaps={result.declaredGaps}
               onSaveEvidence={instrumentId ? saveEvidence : null}
             />
           ) : null}
@@ -2185,6 +2562,7 @@ function ValueDiaDSummary({
         qualityGate: result.qualityGate ?? null,
         declaredGaps: result.declaredGaps,
         feedbackApplied: result.feedbackApplied ?? null,
+        openPositionRecommendation: result.openPositionRecommendation ?? null,
         run: {
           dailyCurve: curve,
           metrics: result.metrics,
@@ -2368,7 +2746,12 @@ function ValueDiaDSummary({
           Huecos declarados:{" "}
           {result.declaredGaps.length === 0
             ? "ninguno declarado"
-            : result.declaredGaps.join(", ")}
+            : result.declaredGaps
+                .map((gap) => {
+                  const readable = pitGapCopy(gap);
+                  return readable === gap ? gap : `${readable} (${gap})`;
+                })
+                .join(" · ")}
         </p>
         <p
           className="text-[10px]"

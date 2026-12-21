@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { ESTUDIO_LIST_ID } from "@bolsa/shared";
@@ -23,7 +23,12 @@ import {
   type ValueDiaDSimOrigin,
 } from "@/features/auto/auto-nav";
 import { ValueDiaDBanner } from "@/features/auto-sim-walk/value-dia-d-banner";
+import { invalidateDiaDDecisionQueries } from "@/features/auto-sim-walk/dia-d-feedback-cache";
 import { ValueDiaDSimulator } from "@/features/auto-sim-walk/value-dia-d-simulator";
+import {
+  ESTUDIO_PREFLIGHT_QUERY_KEY,
+  estudioPreflightBadge,
+} from "@/features/auto-sim-walk/value-dia-d-preflight";
 import { positionOpenDateFromTransactions } from "@/features/auto-sim-walk/sim-walk-to-replay";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -52,6 +57,7 @@ type PickerOption = {
 export function AutoSimularValorPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const accountScope = useActiveAccountQueryKey();
   const symbol = params.get("symbol")?.trim().toUpperCase() || null;
   const diaDParam = params.get("diaD");
@@ -84,6 +90,26 @@ export function AutoSimularValorPage() {
     queryFn: () => api.getListQuotes(ESTUDIO_LIST_ID),
     staleTime: 30_000,
   });
+  const selectorT0 = useMemo(
+    () =>
+      isIsoDate(diaDParam) ? diaDParam : new Date().toISOString().slice(0, 10),
+    [diaDParam],
+  );
+  const estudioPreflightQuery = useQuery({
+    queryKey: [ESTUDIO_PREFLIGHT_QUERY_KEY, selectorT0],
+    queryFn: async () => {
+      if (typeof api.getDiaDSimPitPreflight !== "function") return null;
+      return (
+        (await api.getDiaDSimPitPreflight({
+          universe: "estudio",
+          t0: selectorT0,
+        })) ?? null
+      );
+    },
+    enabled: Boolean((estudioQuery.data?.data ?? []).length > 0),
+    staleTime: 60_000,
+  });
+  const estudioPreflight = estudioPreflightQuery.data ?? null;
 
   const options: PickerOption[] = useMemo(() => {
     const out: PickerOption[] = [];
@@ -200,8 +226,16 @@ export function AutoSimularValorPage() {
 
   const exitToToday = () => {
     closeSession();
-    if (fromParam === "cartera") navigate(AUTO_CARTERA_PATH);
-    else setParams(new URLSearchParams());
+    if (fromParam === "cartera") {
+      navigate(AUTO_CARTERA_PATH);
+      return;
+    }
+    if (fromParam === "mercado") {
+      void invalidateDiaDDecisionQueries(queryClient);
+      navigate("/trading");
+      return;
+    }
+    setParams(new URLSearchParams());
   };
 
   return (
@@ -221,7 +255,10 @@ export function AutoSimularValorPage() {
         />
       ) : null}
 
-      <ValueDiaDBanner onExit={exitToToday} />
+      <ValueDiaDBanner
+        onExit={exitToToday}
+        exitLabel={fromParam === "mercado" ? "Volver a DECISIÓN" : undefined}
+      />
 
       {!fullBleed && symbol && !showPicker ? (
         <section
@@ -324,21 +361,47 @@ export function AutoSimularValorPage() {
                 ) : null}
                 {estudioOptions.length > 0 ? (
                   <optgroup label="Estudio">
-                    {estudioOptions.map((opt) => (
-                      <option
-                        key={`estudio-${opt.symbol}`}
-                        value={opt.symbol}
-                        data-testid={`simular-valor-option-${opt.symbol}`}
-                        data-origin={opt.origin}
-                      >
-                        {opt.symbol} · {opt.name}
-                      </option>
-                    ))}
+                    {estudioOptions.map((opt) => {
+                      const badge = estudioPreflightBadge(estudioPreflight, {
+                        symbol: opt.symbol,
+                        instrumentId: opt.instrumentId,
+                      });
+                      return (
+                        <option
+                          key={`estudio-${opt.symbol}`}
+                          value={opt.symbol}
+                          data-testid={`simular-valor-option-${opt.symbol}`}
+                          data-origin={opt.origin}
+                          data-pit-status={
+                            badge.ready === true
+                              ? "ready"
+                              : badge.ready === false
+                                ? "blocked"
+                                : undefined
+                          }
+                          title={badge.reason ?? undefined}
+                        >
+                          {opt.symbol} · {opt.name}
+                          {badge.label ? ` · ${badge.label}` : ""}
+                        </option>
+                      );
+                    })}
                   </optgroup>
                 ) : null}
               </select>
             </label>
           </div>
+          {estudioPreflight && estudioOptions.length > 0 ? (
+            <p
+              className="text-[11px] text-muted-foreground"
+              data-testid="simular-valor-estudio-preflight-summary"
+            >
+              Preflight PIT de Estudio ({estudioPreflight.t0}):{" "}
+              {estudioPreflight.summary.ready}/{estudioPreflight.summary.total}{" "}
+              listos · {estudioPreflight.summary.blocked} con «Sin dato
+              todavía».
+            </p>
+          ) : null}
           {options.length === 0 && !pickerLoading && pickerFailed ? (
             <p
               className="text-xs text-destructive"

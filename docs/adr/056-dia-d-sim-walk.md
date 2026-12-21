@@ -396,3 +396,59 @@ embudo reconstruido ≤ D, veto FA as-of D y realimentación automática con dia
 Premisa: [viaje DÍA-D](../engineering/viaje-en-el-tiempo-dia-d-premisa-estudio-2026-12-19.md)
 · [PROJECT_PREMISES §7.7](../PROJECT_PREMISES.md). Mode B CPCV-lite **no** se
 presenta como Lab completo.
+
+## Enmienda 2026-12-21 — salidas one-shot T1/T2 y salida de estrategia congelada
+
+Corrección SAN DÍA-D (bug económico de ventas parciales repetidas) y cableado
+de la regla de salida de la estrategia activa:
+
+- **Estado de posición persistido cada tick:** tras `plan_v2_position_outcome`
+  se guarda `outcome.position` en `positions_state` antes de aplicar el
+  `new_stop`; así se conservan MFE/MAE, `highWatermark`, `target1_achieved_at`
+  y `target2_achieved_at`, y `ExitPlan` no vuelve a disparar T1/T2 por precio
+  por encima del objetivo.
+- **Fill SELL coherente con el libro virtual:** se concilia la cantidad vendida
+  con `apply_position_reduce` pasando `mark_target1_achieved` /
+  `mark_target2_achieved` según `target_1`/`target_2` en
+  `exitReasonCodes`; residuos ≤ `1e-4` se liquidan y se eliminan de posición y
+  de `positions_state`. T1/T2 se ejecutan una sola vez según `ExitPolicy`
+  (`moderate` 30%/30 % del resto; `conservative` 50 %/100 % del resto), con
+  stop estructural y trailing como suelo garantista.
+- **Salida de la estrategia que abrió la posición:** el proveedor congela el
+  `executable` de la estrategia en la entrada (`position_strategy` por
+  símbolo). Mientras la posición sigue viva se evalúa su regla `exits` sobre
+  barras PIT cerradas (`evaluate_strategy_exit`) y, si dispara evento `exit`,
+  se pasa `thesis_invalid=True` a `plan_v2_position_outcome`; el motivo primario
+  resultante es `thesis_invalidation` (venta total), sin desactivar
+  stop/T1/T2/trailing. Sin barras suficientes o error ⇒ fail-closed (`False`).
+- **Trailing:** `compute_trail_stop` + `is_trail_armed` alimentan
+  `trail_hint`/`trail_stop` de `plan_v2_position_outcome`, de modo que el
+  `PROTECT` propone el stop ratchet en `current_stop` (paridad con
+  `auto_investment_system`).
+- **Rotación semanal:** la reselección de #1 en Modo B aplica **solo a nuevas
+  entradas**; una posición abierta conserva la estrategia y regla de salida con
+  las que nació hasta cerrarla. Cada cambio de binding se registra en
+  `SimRunArtifact.rotation_events` (serializado como `rotationEvents`), con
+  `appliesTo=new_entries_only` y `openPositionsRetainEntryStrategy=true`.
+- **Honestidad:** sigue siendo dinero virtual, workers AUTO/PAPER OFF; los
+  motivos de salida pueden incluir `trail` como motivo secundario cuando el
+  trailing está armado (la precedencia `EXIT_REASON_PRECEDENCE` fija el primario:
+  stop > tesis > T1 > T2 > trail).
+
+## Enmienda 2026-12-21 — realimentación sobre posición abierta y escalera en DECISIÓN
+
+- **Recomendación explícita `HOLD`/`REDUCE`/`EXIT`/`NO_OPEN_POSITION`:** para un
+  run certificable, `persist_study_feedback_after_run` lee la posición abierta
+  real (sin mutarla) y construye `openPositionRecommendation` con la estrategia
+  #1 del estudio, el estado FA y la posición (`PositionState`/`TradePlan`). Se
+  añade al resultado del run y como asiento `open_position_advice` (estado
+  `proposed`) en el diario durable.
+- **Posición sin plan (`OPEN_UNPROTECTED`):** si faltan `currentStop`/T1/T2 se
+  declara la advertencia y se propone una escalera de emergencia virtual (stop
+  −5 % y T1/T2 a 1R/2R sobre ese riesgo, trailing tras T1 y salida por
+  invalidación de tesis). La recomendación es solo journalizada: no modifica la
+  posición ni crea órdenes.
+- **DECISIÓN y simulador:** `DecisionDiaDFeedbackSummary` y
+  `ValueDiaDFeedbackPanel` muestran la acción recomendada, el motivo, la
+  advertencia de protección ausente y los niveles/escalera; el candado virtual
+  (`activationAllowed=false`) permanece visible.

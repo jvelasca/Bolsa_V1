@@ -36,7 +36,14 @@ function daysBetween(from: string, to: string): number | null {
   return Math.round((b - a) / 86_400_000);
 }
 
-export function ValueDiaDBanner({ onExit }: { onExit?: () => void }) {
+export function ValueDiaDBanner({
+  onExit,
+  exitLabel = "Volver a hoy",
+}: {
+  onExit?: () => void;
+  /** Etiqueta del botón de salida según el origen (p. ej. «Volver a DECISIÓN»). */
+  exitLabel?: string;
+}) {
   const session = useValueDiaDSessionStore((s) => s.session);
   const update = useValueDiaDSessionStore((s) => s.update);
   if (!session) return null;
@@ -116,7 +123,7 @@ export function ValueDiaDBanner({ onExit }: { onExit?: () => void }) {
               onClick={onExit}
               data-testid="value-dia-d-banner-exit"
             >
-              Volver a hoy
+              {exitLabel}
             </Button>
           ) : null}
         </span>

@@ -125,6 +125,7 @@ export type SimWalkResultView = {
   studyCheckpoints?: unknown[] | null;
   feedbackJournal?: unknown[] | null;
   feedbackApplied?: boolean | null;
+  openPositionRecommendation?: Record<string, unknown> | null;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -392,6 +393,7 @@ export function parseSimWalkResult(raw: unknown): SimWalkResultView {
       studyCheckpoints: null,
       feedbackJournal: null,
       feedbackApplied: null,
+      openPositionRecommendation: null,
     };
   }
   const curveRaw = rec.dailyCurve;
@@ -440,6 +442,7 @@ export function parseSimWalkResult(raw: unknown): SimWalkResultView {
       : null,
     feedbackApplied:
       typeof rec.feedbackApplied === "boolean" ? rec.feedbackApplied : null,
+    openPositionRecommendation: asRecord(rec.openPositionRecommendation),
   };
 }
 

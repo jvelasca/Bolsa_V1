@@ -31,7 +31,6 @@ import json
 import logging
 import sys
 from collections.abc import Coroutine
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -53,6 +52,11 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--t0", type=str, required=True, help="Fecha de corte YYYY-MM-DD")
     audit_common.add_universe_arguments(parser, required=True)
+    parser.add_argument(
+        "--allow-sector-as-of-fallback",
+        action="store_true",
+        help="Permite sector posterior a t0 como fallback declarado (aviso)",
+    )
     parser.add_argument("--out", type=Path, default=None, help="Ruta del informe JSON")
     return parser.parse_args(argv)
 
@@ -64,11 +68,22 @@ def _blocked_report(
     universe_mode: str | None,
     universe_source: str | None,
 ) -> dict[str, Any]:
+    from bolsa_application.dia_d_sim_pit_preflight import gap_message
+
     return {
         "schemaVersion": "dia-d-sim-pit-preflight-v1",
         "ok": False,
         "t0": t0,
         "gaps": gaps,
+        "blockingGaps": list(gaps),
+        "warnings": [],
+        "gapMessages": [gap_message(gap) for gap in gaps],
+        "summary": {
+            "total": 0,
+            "ready": 0,
+            "blocked": 0,
+            "readySymbols": [],
+        },
         "instruments": [],
         "universeMode": universe_mode,
         "universeSource": universe_source,
@@ -87,15 +102,8 @@ def _universe_source_for_args(args: argparse.Namespace) -> tuple[str | None, str
 
 
 async def _run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
-    from sqlalchemy import select
-
-    from bolsa_application.dia_d_sim_pit_preflight import (
-        PitPreflightInstrument,
-        build_pit_preflight_report,
-    )
-    from bolsa_infrastructure.database.models.tables import OhlcvBarRow
-    from bolsa_infrastructure.database.repositories.instrument_sector_observation_repository import (
-        SqlAlchemyInstrumentSectorObservationRepository,
+    from bolsa_api.services.dia_d_sim_pit_preflight import (
+        collect_pit_preflight_report,
     )
 
     t0 = audit_common.parse_t0(args.t0)
@@ -112,94 +120,16 @@ async def _run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                     universe_mode=mode_fallback,
                     universe_source=source_fallback,
                 )
-            resolved_list, identity_error = await audit_common.resolve_universe_instruments(
+            report = await collect_pit_preflight_report(
                 session,
-                list(selection["symbols"]),
-            )
-            if identity_error is not None:
-                return 2, _blocked_report(
-                    t0=t0,
-                    gaps=[identity_error],
-                    universe_mode=str(selection["mode"]),
-                    universe_source=str(selection["source"]),
-                )
-            resolved = {item.key: item for item in resolved_list}
-            canonical_ids = sorted({item.instrument_id for item in resolved.values()})
-            logical_by_canonical = {
-                item.instrument_id: key for key, item in resolved.items()
-            }
-            repo = SqlAlchemyInstrumentSectorObservationRepository(session)
-            observations = await repo.latest_as_of(canonical_ids, as_of=t0)
-            observations_payload = {
-                instrument_id: {
-                    "sector": obs.sector,
-                    "asOf": obs.as_of,
-                    "source": obs.source,
-                    "sourceReference": obs.source_reference,
-                    "sourceVersion": obs.source_version,
-                    "retrievedAt": obs.retrieved_at,
-                }
-                for instrument_id, obs in observations.items()
-            }
-            end = datetime.fromisoformat(t0).replace(tzinfo=UTC) + timedelta(days=1)
-            bar_rows = (
-                await session.execute(
-                    select(
-                        OhlcvBarRow.instrument_id,
-                        OhlcvBarRow.timestamp,
-                        OhlcvBarRow.open,
-                        OhlcvBarRow.high,
-                        OhlcvBarRow.low,
-                        OhlcvBarRow.close,
-                        OhlcvBarRow.volume,
-                    )
-                    .where(
-                        OhlcvBarRow.instrument_id.in_(canonical_ids),
-                        OhlcvBarRow.timeframe == "1d",
-                        OhlcvBarRow.timestamp < end,
-                    )
-                    .order_by(OhlcvBarRow.timestamp.asc())
-                )
-            ).all()
-            bars_by_symbol: dict[str, list[dict[str, Any]]] = {
-                key: [] for key in resolved
-            }
-            for instrument_id, ts, open_, high, low, close, volume in bar_rows:
-                logical = logical_by_canonical.get(str(instrument_id))
-                if logical is None:
-                    continue
-                day = (
-                    ts.astimezone(UTC).date().isoformat()
-                    if isinstance(ts, datetime)
-                    else str(ts)[:10]
-                )
-                bars_by_symbol.setdefault(logical, []).append(
-                    {
-                        "timestamp": f"{day}T00:00:00Z",
-                        "open": float(open_),
-                        "high": float(high),
-                        "low": float(low),
-                        "close": float(close),
-                        "volume": float(volume or 0),
-                    }
-                )
-            instruments = [
-                PitPreflightInstrument(
-                    key=key,
-                    instrument_id=item.instrument_id,
-                    symbol=item.symbol,
-                    currency=item.currency,
-                )
-                for key, item in sorted(resolved.items())
-            ]
-            report = build_pit_preflight_report(
+                identifiers=list(selection["symbols"]),
                 t0=t0,
-                instruments=instruments,
-                observations=observations_payload,
-                bars_by_symbol=bars_by_symbol,
+                allow_sector_as_of_fallback=bool(
+                    getattr(args, "allow_sector_as_of_fallback", False)
+                ),
+                universe_mode=str(selection["mode"]),
+                universe_source=str(selection["source"]),
             )
-            report["universeMode"] = str(selection["mode"])
-            report["universeSource"] = str(selection["source"])
             return (0 if report["ok"] else 2), report
     finally:
         await engine.dispose()

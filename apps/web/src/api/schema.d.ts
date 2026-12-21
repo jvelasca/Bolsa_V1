@@ -2069,6 +2069,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dia-d-sim/pit-preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pit Preflight
+         * @description Preflight PIT de solo lectura para valor único o lista ESTUDIO.
+         *
+         *     Bloquea en UI cuando ``ok=false`` con motivos legibles y fecha mínima
+         *     certificable. No escribe en BD ni lanza runs.
+         */
+        get: operations["get_pit_preflight_api_dia_d_sim_pit_preflight_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dia-d-sim/runs": {
         parameters: {
             query?: never;
@@ -2115,6 +2138,26 @@ export interface paths {
         put?: never;
         /** Cancel Dia D Sim Run */
         post: operations["cancel_dia_d_sim_run_api_dia_d_sim_runs__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dia-d-sim/value-feedback/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Latest Value Feedback
+         * @description Último run completado por valor con su realimentación (fail-closed por cuenta).
+         */
+        get: operations["get_latest_value_feedback_api_dia_d_sim_value_feedback_latest_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -12469,6 +12512,62 @@ export interface components {
             /** Data */
             data: components["schemas"]["PendingOrderDto"][];
         };
+        /**
+         * PitPreflightResponseDto
+         * @description Informe de preflight PIT (solo lectura) para bloquear/explicar en UI.
+         */
+        PitPreflightResponseDto: {
+            /**
+             * Allowsectorasoffallback
+             * @default false
+             */
+            allowSectorAsOfFallback: boolean;
+            /** Blockinggaps */
+            blockingGaps?: string[];
+            /** Gapmessages */
+            gapMessages?: string[];
+            /** Gaps */
+            gaps?: string[];
+            /** Instruments */
+            instruments?: {
+                [key: string]: unknown;
+            }[];
+            /** Notes */
+            notes?: string[];
+            /** Ok */
+            ok: boolean;
+            /** Schemaversion */
+            schemaVersion: string;
+            summary?: components["schemas"]["PitPreflightSummaryDto"];
+            /** T0 */
+            t0: string;
+            /** Universemode */
+            universeMode?: string | null;
+            /** Universesource */
+            universeSource?: string | null;
+            /** Warnings */
+            warnings?: string[];
+        };
+        /** PitPreflightSummaryDto */
+        PitPreflightSummaryDto: {
+            /**
+             * Blocked
+             * @default 0
+             */
+            blocked: number;
+            /**
+             * Ready
+             * @default 0
+             */
+            ready: number;
+            /** Readysymbols */
+            readySymbols?: string[];
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+        };
         /** PlatformEventDto */
         PlatformEventDto: {
             /** Correlationid */
@@ -15195,6 +15294,69 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * ValueFeedbackLatestDto
+         * @description Resumen ligero del último viaje DÍA-D por valor (sin ``dailyCurve``).
+         */
+        ValueFeedbackLatestDto: {
+            /**
+             * Activationallowed
+             * @default false
+             */
+            activationAllowed: boolean;
+            /** Createdat */
+            createdAt?: string | null;
+            /** Diad */
+            diaD?: string | null;
+            /** Dictamenreview */
+            dictamenReview?: {
+                [key: string]: unknown;
+            } | null;
+            /** Effectivewindow */
+            effectiveWindow?: {
+                [key: string]: unknown;
+            } | null;
+            /** Feedbackapplied */
+            feedbackApplied?: boolean | null;
+            /** Feedbackjournal */
+            feedbackJournal?: {
+                [key: string]: unknown;
+            }[];
+            /** Feedbackjournalrecorded */
+            feedbackJournalRecorded?: boolean | null;
+            /** Feedbackskipreason */
+            feedbackSkipReason?: string | null;
+            /** Finishedat */
+            finishedAt?: string | null;
+            /** Instrumentid */
+            instrumentId?: string | null;
+            /** Openpositionrecommendation */
+            openPositionRecommendation?: {
+                [key: string]: unknown;
+            } | null;
+            /** Requestedwindow */
+            requestedWindow?: {
+                [key: string]: unknown;
+            } | null;
+            /** Runid */
+            runId: string;
+            /** Studyexperiment */
+            studyExperiment?: string | null;
+            /** Symbol */
+            symbol?: string | null;
+            /** Today */
+            today?: string | null;
+            /** Valueverdict */
+            valueVerdict?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** ValueFeedbackLatestResponseDto */
+        ValueFeedbackLatestResponseDto: {
+            data?: components["schemas"]["ValueFeedbackLatestDto"] | null;
+            /** Notes */
+            notes?: string[];
         };
         /** WalkForwardFoldDto */
         WalkForwardFoldDto: {
@@ -19264,6 +19426,42 @@ export interface operations {
             };
         };
     };
+    get_pit_preflight_api_dia_d_sim_pit_preflight_get: {
+        parameters: {
+            query: {
+                t0: string;
+                symbol?: string | null;
+                instrumentId?: string | null;
+                allowSectorAsOfFallback?: boolean;
+                universe?: string | null;
+                estudio?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PitPreflightResponseDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_dia_d_sim_runs_api_dia_d_sim_runs_get: {
         parameters: {
             query?: {
@@ -19385,6 +19583,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiaDSimRunDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_latest_value_feedback_api_dia_d_sim_value_feedback_latest_get: {
+        parameters: {
+            query?: {
+                instrumentId?: string | null;
+                symbol?: string | null;
+            };
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValueFeedbackLatestResponseDto"];
                 };
             };
             /** @description Validation Error */

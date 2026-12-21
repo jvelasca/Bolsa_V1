@@ -17,7 +17,9 @@ const apiMocks = vi.hoisted(() => ({
   getDiaDSimRun: vi.fn(),
   cancelDiaDSimRun: vi.fn(),
   listSavedPortfolioAutoPolicies: vi.fn(),
+  getPortfolioAutoPolicy: vi.fn(),
   persistDiaDSessionEvidence: vi.fn(),
+  getDiaDSimPitPreflight: vi.fn(),
 }));
 
 const accountState = vi.hoisted(() => ({
@@ -41,6 +43,67 @@ vi.mock("@/lib/api", () => ({
 }));
 
 const TODAY = new Date().toISOString().slice(0, 10);
+
+function readyPreflight(
+  overrides: {
+    ok?: boolean;
+    earliest?: string | null;
+    symbol?: string;
+    gaps?: string[];
+    messages?: string[];
+    warnings?: string[];
+    warningMessages?: string[];
+  } = {},
+) {
+  const symbol = overrides.symbol ?? "AAA";
+  const gaps = overrides.gaps ?? [];
+  const messages = overrides.messages ?? [];
+  return {
+    schemaVersion: "dia-d-sim-pit-preflight-v1",
+    ok: overrides.ok ?? true,
+    t0: "2024-01-02",
+    gaps: [],
+    blockingGaps: [],
+    warnings: overrides.warnings ?? [],
+    gapMessages: [],
+    summary: {
+      total: 1,
+      ready: gaps.length === 0 ? 1 : 0,
+      blocked: gaps.length === 0 ? 0 : 1,
+    },
+    instruments: [
+      {
+        key: symbol,
+        instrumentId: `inst-${symbol.toLowerCase()}`,
+        symbol,
+        exchange: "BME",
+        currency: "EUR",
+        sector: "industrials",
+        sectorAsOf: "2021-11-11",
+        faSchemaVersion: "fa_statement_pack_v2",
+        faPitStatus: gaps.includes("fa_pit_missing") ? "missing" : "ok",
+        faPitReady: !gaps.includes("fa_pit_missing"),
+        faFirstAvailableAt: "2021-02-23",
+        warmupDate: "2021-08-26",
+        liquidityDate: "2021-08-26",
+        earliestCertifiableDate:
+          "earliest" in overrides ? overrides.earliest : "2021-11-11",
+        earliestCertifiableDateGaps: [],
+        barsAvailable: 120,
+        validSessions: 120,
+        liquidityNotional: 1_000_000,
+        gaps,
+        blockingGaps: gaps,
+        warnings: overrides.warnings ?? [],
+        messages,
+        warningMessages: overrides.warningMessages ?? [],
+      },
+    ],
+    universeMode: "value",
+    universeSource: "argument:symbol",
+    allowSectorAsOfFallback: true,
+  };
+}
 
 function completedRun(overrides: Record<string, unknown> = {}) {
   return {
@@ -239,6 +302,7 @@ function renderSim(
   );
   const view = render(ui);
   return {
+    client,
     rerenderSim: (
       nextProps: {
         symbol?: string;
@@ -282,8 +346,16 @@ beforeEach(() => {
   apiMocks.cancelDiaDSimRun.mockReset();
   apiMocks.listSavedPortfolioAutoPolicies.mockReset();
   apiMocks.listSavedPortfolioAutoPolicies.mockResolvedValue([]);
+  apiMocks.getPortfolioAutoPolicy.mockReset();
+  apiMocks.getPortfolioAutoPolicy.mockResolvedValue({
+    accountId: "acc-1",
+    enabled: true,
+    isDefault: true,
+  });
   apiMocks.persistDiaDSessionEvidence.mockReset();
   apiMocks.persistDiaDSessionEvidence.mockResolvedValue({});
+  apiMocks.getDiaDSimPitPreflight.mockReset();
+  apiMocks.getDiaDSimPitPreflight.mockResolvedValue(readyPreflight());
 });
 
 afterEach(() => {
@@ -1178,7 +1250,7 @@ describe("ValueDiaDSimulator", () => {
     ).toBe("Sin dato todavía");
   });
 
-  it("los botones de horizonte cambian el DÍA-D a 1 año, 5 años o máximo certificado", () => {
+  it("los botones de horizonte cambian el DÍA-D a 1 año, 5 años o máximo certificado", async () => {
     renderSim({ defaultDiaD: null });
     const dateInput = screen.getByTestId(
       "value-dia-d-sim-date",
@@ -1196,7 +1268,79 @@ describe("ValueDiaDSimulator", () => {
     expect(dateInput.value).toBe(five.toISOString().slice(0, 10));
 
     fireEvent.click(screen.getByTestId("value-dia-d-sim-horizon-max"));
-    expect(dateInput.value).toBe("2019-01-01");
+    await waitFor(() =>
+      expect(
+        screen.getByTestId("value-dia-d-sim-preflight-earliest").textContent,
+      ).toContain("2021-11-11"),
+    );
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-horizon-max"));
+    expect(dateInput.value).toBe("2021-11-11");
+  });
+
+  it("bloquea el lanzamiento cuando el preflight PIT no está listo y explica el motivo", async () => {
+    const blocked = readyPreflight({
+      ok: false,
+      gaps: ["fa_pit_missing"],
+      messages: [
+        "Sin dato todavía: falta FA PIT v2 con availableAt oficial ≤ DÍA-D.",
+      ],
+    });
+    apiMocks.getDiaDSimPitPreflight.mockResolvedValue(blocked);
+    renderSim({ defaultDiaD: "2024-01-02" });
+
+    const panel = await screen.findByTestId("value-dia-d-sim-preflight");
+    await waitFor(() => expect(panel.getAttribute("data-ok")).toBe("false"));
+    expect(panel.textContent).toContain("Sin dato todavía");
+    expect(
+      screen.getByTestId("value-dia-d-sim-preflight-messages").textContent,
+    ).toContain("falta FA PIT v2");
+    const launch = screen.getByTestId(
+      "value-dia-d-sim-launch",
+    ) as HTMLButtonElement;
+    expect(launch.disabled).toBe(true);
+    expect(
+      screen.getByTestId("value-dia-d-sim-preflight-blocked").textContent,
+    ).toContain("Sin dato todavía");
+    expect(apiMocks.createDiaDSimRun).not.toHaveBeenCalled();
+  });
+
+  it("clampa el DÍA-D editado a la fecha mínima certificable del preflight", async () => {
+    apiMocks.getDiaDSimPitPreflight.mockResolvedValue(
+      readyPreflight({ earliest: "2021-11-11" }),
+    );
+    renderSim({ defaultDiaD: "2024-01-02" });
+    const earliest = await screen.findByTestId(
+      "value-dia-d-sim-preflight-earliest",
+    );
+    expect(earliest.textContent).toContain("2021-11-11");
+
+    const dateInput = screen.getByTestId(
+      "value-dia-d-sim-date",
+    ) as HTMLInputElement;
+    expect(dateInput.min).toBe("2021-11-11");
+    fireEvent.change(dateInput, { target: { value: "2020-01-01" } });
+    expect(dateInput.value).toBe("2021-11-11");
+  });
+
+  it("muestra los huecos declarados con copy legible en el panel de realimentación", async () => {
+    const run = runForSymbol("AAA", {
+      id: "run-gaps-copy",
+      created: true,
+      result: {
+        declaredGaps: ["fa_pit_missing", "pit_sector_missing_as_of_fallback"],
+        feedbackApplied: false,
+        feedbackJournal: [],
+        studyExperiment: "walk_forward",
+      },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim({ variant: "page", instrumentId: "inst-aaa" });
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    const gaps = await screen.findByTestId("value-dia-d-feedback-gaps");
+    expect(gaps.textContent).toContain("falta FA PIT v2");
+    expect(gaps.textContent).toContain("Fallback sectorial declarado");
+    expect(gaps.textContent).toContain("fa_pit_missing");
   });
 
   it("sin studyExperiment declara hueco aunque haya honestyLabel o modo A", async () => {
@@ -1293,6 +1437,33 @@ describe("ValueDiaDSimulator", () => {
     expect(body?.evidence?.metrics?.studyExperiment).toBe("counterfactual");
   });
 
+  it("al completar el run invalida dictamen, TOP, feedback y el resumen DÍA-D", async () => {
+    const { client } = renderSim({ variant: "page", instrumentId: "inst-aaa" });
+    const invalidateSpy = vi.spyOn(client, "invalidateQueries");
+    const run = runForSymbol("AAA", {
+      id: "run-invalidate",
+      result: {
+        feedbackApplied: true,
+        feedbackJournal: [{ id: "j", action: "reweight_up" }],
+      },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+
+    await waitFor(() => {
+      for (const queryKey of [
+        ["instrument-daily-opinions"],
+        ["instrument-strategy-top"],
+        ["portfolio-auto-feedback"],
+        ["portfolio-auto-feedback-state"],
+        ["dia-d-value-feedback-latest"],
+      ]) {
+        expect(invalidateSpy).toHaveBeenCalledWith({ queryKey });
+      }
+    });
+  });
+
   it("un run parcial declara que no se escribió operativa", async () => {
     const run = runForSymbol("AAA", {
       id: "run-partial",
@@ -1312,5 +1483,199 @@ describe("ValueDiaDSimulator", () => {
       "value-dia-d-feedback-journal-empty",
     );
     expect(empty.textContent).toContain("No se escribió operativa");
+  });
+
+  it("avisa y bloquea el lanzamiento con política activa deshabilitada; ofrece estudio virtual", async () => {
+    apiMocks.getPortfolioAutoPolicy.mockResolvedValue({
+      accountId: "acc-1",
+      enabled: false,
+      isDefault: true,
+    });
+    const run = runForSymbol("AAA", { id: "run-study", created: true });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim();
+
+    const warning = await screen.findByTestId(
+      "value-dia-d-sim-policy-disabled-warning",
+    );
+    expect(warning.getAttribute("role")).toBe("alert");
+    expect(warning.textContent).toContain("portfolio_auto_policy_disabled");
+    expect(warning.textContent).toContain("0 operaciones");
+    const launch = screen.getByTestId(
+      "value-dia-d-sim-launch",
+    ) as HTMLButtonElement;
+    expect(launch.disabled).toBe(true);
+    expect(
+      screen.getByTestId("value-dia-d-sim-policy-disabled-blocked").textContent,
+    ).toContain("Lanzamiento bloqueado");
+
+    // Confirmación explícita desbloquea sin convertir a política inline.
+    fireEvent.click(
+      screen.getByTestId("value-dia-d-sim-confirm-disabled-policy"),
+    );
+    expect(launch.disabled).toBe(false);
+    fireEvent.click(launch);
+    await waitFor(() =>
+      expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
+    );
+    const confirmedBody = apiMocks.createDiaDSimRun.mock.calls[0]?.[0];
+    expect(confirmedBody?.savedPolicyId).toBeNull();
+    expect(confirmedBody).not.toHaveProperty("policy");
+
+    // Cambiar a estudio virtual elimina el aviso y envía política inline habilitada.
+    apiMocks.createDiaDSimRun.mockClear();
+    fireEvent.change(screen.getByTestId("value-dia-d-sim-policy"), {
+      target: {
+        value: "__estudio_virtual__",
+      },
+    });
+    expect(
+      screen.queryByTestId("value-dia-d-sim-policy-disabled-warning"),
+    ).toBeNull();
+    expect(
+      screen.getByTestId("value-dia-d-sim-study-policy-panel"),
+    ).toBeTruthy();
+    expect(
+      screen.getByTestId("value-dia-d-sim-study-policy-note").textContent,
+    ).toContain("no modifica la política activa");
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await waitFor(() =>
+      expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
+    );
+    const studyBody = apiMocks.createDiaDSimRun.mock.calls[0]?.[0];
+    expect(studyBody?.savedPolicyId).toBeNull();
+    expect(studyBody?.policy).toMatchObject({
+      enabled: true,
+      buyNotionalMax: 20000,
+      maxPositionPct: 20,
+      maxSingleNamePct: 20,
+      riskBudgetPct: 10,
+      maxRiskPerTradePct: 2,
+    });
+    expect(studyBody?.policy).not.toHaveProperty("accountId");
+    expect(studyBody?.policy).not.toHaveProperty("version");
+    expect(studyBody).not.toHaveProperty("maxTradingDays");
+  });
+
+  it("envía el perfil concentrado mono-valor con sizing de estudio y enabled=true", async () => {
+    apiMocks.getPortfolioAutoPolicy.mockResolvedValue({
+      accountId: "acc-1",
+      enabled: false,
+      isDefault: true,
+      buyNotionalMax: 5000,
+      maxOpenPositions: 10,
+      feedbackMode: "governed",
+    });
+    const run = runForSymbol("AAA", { id: "run-concentrado", created: true });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim();
+
+    await screen.findByTestId("value-dia-d-sim-policy-disabled-warning");
+    fireEvent.change(screen.getByTestId("value-dia-d-sim-policy"), {
+      target: { value: "__estudio_virtual__" },
+    });
+    fireEvent.change(screen.getByTestId("value-dia-d-sim-study-profile"), {
+      target: { value: "estudio_concentrado" },
+    });
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await waitFor(() =>
+      expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
+    );
+    const body = apiMocks.createDiaDSimRun.mock.calls[0]?.[0];
+    expect(body?.savedPolicyId).toBeNull();
+    expect(body?.policy).toMatchObject({
+      enabled: true,
+      buyNotionalMax: 100000,
+      maxPositionPct: 95,
+      maxSingleNamePct: 95,
+      riskBudgetPct: 10,
+      maxRiskPerTradePct: 10,
+      maxOpenPositions: 1,
+      targetPositions: 1,
+      minNamesTarget: 1,
+      maxSectorExposurePct: 95,
+      maxCorrelationClusterExposurePct: 95,
+      cashReserveMin: 0,
+      feedbackMode: "governed",
+    });
+  });
+
+  it("detecta política guardada deshabilitada y también permite cambiar a estudio virtual", async () => {
+    apiMocks.listSavedPortfolioAutoPolicies.mockResolvedValue([
+      {
+        id: "pol-off",
+        name: "Política apagada",
+        payload: { enabled: false, buyNotionalMax: 5000 },
+      },
+    ]);
+    renderSim();
+    await screen.findByRole("option", { name: "Política apagada" });
+    fireEvent.change(screen.getByTestId("value-dia-d-sim-policy"), {
+      target: { value: "pol-off" },
+    });
+    const warning = await screen.findByTestId(
+      "value-dia-d-sim-policy-disabled-warning",
+    );
+    expect(warning.textContent).toContain("enabled=false");
+    fireEvent.click(
+      screen.getByTestId("value-dia-d-sim-use-study-policy-from-warning"),
+    );
+    expect(
+      screen.queryByTestId("value-dia-d-sim-policy-disabled-warning"),
+    ).toBeNull();
+    expect(
+      (screen.getByTestId("value-dia-d-sim-study-profile") as HTMLSelectElement)
+        .value,
+    ).toBe("estudio_20");
+  });
+
+  it("muestra banner de causa cuando el run congeló enabled=false y hubo 0 fills", async () => {
+    const zeroFillsRun = runForSymbol("AAA", {
+      id: "run-zero-disabled",
+      created: true,
+      result: {
+        policyIdentity: {
+          frozen: true,
+          source: "policy_frozen_in_run",
+          knobs: { enabled: false, buyNotionalMax: 5000 },
+        },
+        dailyCurve: [
+          {
+            day: "2024-01-02",
+            cash: 10000,
+            equity: 10000,
+            positions: {},
+            marks: {},
+            fills: [],
+            approvedBuys: [],
+            approvedSells: [],
+            exitReasonCodes: [],
+            queuedFills: [],
+            vetoReasonCodes: ["portfolio_auto_policy_disabled"],
+            decisions: 1,
+            regime: "neutral",
+          },
+        ],
+      },
+    });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(zeroFillsRun);
+    apiMocks.getDiaDSimRun.mockResolvedValue(zeroFillsRun);
+    renderSim();
+    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+
+    const banner = await screen.findByTestId(
+      "value-dia-d-sim-policy-disabled-zero-fills",
+    );
+    expect(banner.getAttribute("role")).toBe("note");
+    expect(banner.textContent).toContain("0 operaciones");
+    expect(banner.textContent).toContain("portfolio_auto_policy_disabled");
+    fireEvent.click(
+      screen.getByTestId("value-dia-d-sim-use-study-policy-result"),
+    );
+    expect(
+      screen.getByTestId("value-dia-d-sim-study-policy-panel"),
+    ).toBeTruthy();
   });
 });

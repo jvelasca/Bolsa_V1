@@ -29,6 +29,25 @@ def _iso(value: datetime | None) -> str | None:
     return None if value is None else value.isoformat()
 
 
+def _text(value: Any) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def _bool_or_none(value: Any) -> bool | None:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered == "true":
+            return True
+        if lowered == "false":
+            return False
+    return None
+
+
 _PROGRESS_ORDER_KEYS = (
     "usedTradingDays",
     "used_trading_days",
@@ -118,6 +137,111 @@ class SqlAlchemyDiaDSimRunRepository:
         )
         rows = (await self._session.execute(stmt)).scalars().all()
         return [self._map(r) for r in rows]
+
+    async def latest_value_feedback(
+        self,
+        *,
+        account_id: str,
+        instrument_id: str | None = None,
+        symbol: str | None = None,
+    ) -> dict[str, Any] | None:
+        """Último run completado por valor para la cuenta, sin cargar ``dailyCurve``.
+
+        Proyecta solo los campos de realimentación desde JSONB. ``instrumentId`` y
+        ``symbol`` actúan como filtros fail-closed: un run de otro valor no casa.
+        """
+        payload = DiaDSimRunRow.payload
+        result = DiaDSimRunRow.result
+        stmt = (
+            select(
+                DiaDSimRunRow.id,
+                DiaDSimRunRow.created_at,
+                DiaDSimRunRow.finished_at,
+                payload["valueSymbol"].astext.label("payload_symbol"),
+                payload["valueInstrumentId"].astext.label("payload_instrument_id"),
+                payload["t0"].astext.label("payload_t0"),
+                payload["t1"].astext.label("payload_t1"),
+                result["valueSymbol"].astext.label("result_symbol"),
+                result["studyExperiment"].astext.label("study_experiment"),
+                result["valueVerdict"].label("value_verdict"),
+                result["feedbackApplied"].astext.label("feedback_applied"),
+                result["feedbackJournalRecorded"].astext.label(
+                    "feedback_journal_recorded"
+                ),
+                result["feedbackSkipReason"].astext.label("feedback_skip_reason"),
+                result["feedbackJournal"].label("feedback_journal"),
+                result["dictamenReview"].label("dictamen_review"),
+                result["requestedWindow"].label("requested_window"),
+                result["effectiveWindow"].label("effective_window"),
+                result["openPositionRecommendation"].label(
+                    "open_position_recommendation"
+                ),
+            )
+            .where(
+                DiaDSimRunRow.account_id == account_id,
+                DiaDSimRunRow.status == SIM_RUN_STATUS_COMPLETED,
+            )
+            .order_by(desc(DiaDSimRunRow.created_at))
+            .limit(200)
+        )
+        rows = (await self._session.execute(stmt)).mappings().all()
+
+        target_instrument = str(instrument_id or "").strip()
+        target_symbol = str(symbol or "").strip().upper()
+        for row in rows:
+            row_instrument = str(row.get("payload_instrument_id") or "").strip()
+            row_symbol = str(
+                row.get("payload_symbol") or row.get("result_symbol") or ""
+            ).strip().upper()
+            if target_instrument and row_instrument:
+                if row_instrument != target_instrument:
+                    continue
+            elif target_symbol and row_symbol == target_symbol:
+                pass
+            else:
+                continue
+            verdict = row.get("value_verdict")
+            journal = row.get("feedback_journal")
+            dictamen = row.get("dictamen_review")
+            requested = row.get("requested_window")
+            effective = row.get("effective_window")
+            recommendation = row.get("open_position_recommendation")
+            return {
+                "run_id": row["id"],
+                "symbol": row_symbol or None,
+                "instrument_id": row_instrument or None,
+                "dia_d": _text(row.get("payload_t0")),
+                "today": _text(row.get("payload_t1")),
+                "created_at": _iso(row.get("created_at")),
+                "finished_at": _iso(row.get("finished_at")),
+                "study_experiment": _text(row.get("study_experiment")),
+                "value_verdict": dict(verdict) if isinstance(verdict, dict) else None,
+                "feedback_applied": _bool_or_none(row.get("feedback_applied")),
+                "feedback_journal_recorded": _bool_or_none(
+                    row.get("feedback_journal_recorded")
+                ),
+                "feedback_skip_reason": _text(row.get("feedback_skip_reason")),
+                "feedback_journal": [
+                    dict(entry) for entry in journal if isinstance(entry, dict)
+                ]
+                if isinstance(journal, list)
+                else [],
+                "dictamen_review": dict(dictamen)
+                if isinstance(dictamen, dict)
+                else None,
+                "requested_window": dict(requested)
+                if isinstance(requested, dict)
+                else None,
+                "effective_window": dict(effective)
+                if isinstance(effective, dict)
+                else None,
+                "open_position_recommendation": (
+                    dict(recommendation)
+                    if isinstance(recommendation, dict)
+                    else None
+                ),
+            }
+        return None
 
     async def enqueue_with_outcome(
         self, *, account_id: str, payload: dict[str, Any]

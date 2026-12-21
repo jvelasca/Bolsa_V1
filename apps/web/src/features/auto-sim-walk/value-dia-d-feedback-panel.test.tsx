@@ -88,4 +88,87 @@ describe("ValueDiaDFeedbackPanel", () => {
       screen.getByTestId("value-dia-d-feedback-journal-empty").textContent,
     ).toContain("No se escribió operativa");
   });
+
+  it("muestra los huecos declarados con texto legible y su código", () => {
+    render(
+      <ValueDiaDFeedbackPanel
+        verdict={verdict}
+        simActions={[]}
+        symbol="SAN"
+        instrumentId="inst-san"
+        runId="run-1"
+        diaD="2024-01-02"
+        today="2024-03-01"
+        feedbackApplied={false}
+        journal={[]}
+        declaredGaps={["fa_pit_missing", "pit_sector_missing_as_of_fallback"]}
+        onSaveEvidence={null}
+      />,
+    );
+    const gaps = screen.getByTestId("value-dia-d-feedback-gaps");
+    expect(gaps.textContent).toContain("falta FA PIT v2");
+    expect(gaps.textContent).toContain("Fallback sectorial declarado");
+    expect(gaps.textContent).toContain("fa_pit_missing");
+  });
+
+  it("muestra la recomendación virtual para la posición abierta y su escalera", () => {
+    render(
+      <ValueDiaDFeedbackPanel
+        verdict={verdict}
+        simActions={[]}
+        symbol="SAN"
+        instrumentId="inst-san"
+        runId="run-1"
+        diaD="2024-01-02"
+        today="2024-03-01"
+        feedbackApplied
+        journal={[
+          {
+            id: "ddj-open",
+            action: "open_position_advice",
+            why: "Posición sin plan.",
+          },
+        ]}
+        openPositionRecommendation={{
+          action: "HOLD",
+          reason: "Estrategia confirmada pero sin plan (OPEN_UNPROTECTED).",
+          openPosition: {
+            protectionState: "OPEN_UNPROTECTED",
+            warning:
+              "Protección ausente (OPEN_UNPROTECTED): sin stop estructural.",
+          },
+          levels: { proposedStop: 10.0225, target1: 11.0775, target2: 11.605 },
+          ladder: [
+            {
+              stage: "STOP",
+              label: "Stop de emergencia propuesto",
+              price: 10.0225,
+              action: "EXIT",
+              rationale: "Propuesta virtual.",
+            },
+          ],
+        }}
+        onSaveEvidence={null}
+      />,
+    );
+
+    const panel = screen.getByTestId("value-dia-d-feedback-open-position");
+    expect(panel.dataset.action).toBe("HOLD");
+    expect(panel.dataset.protection).toBe("OPEN_UNPROTECTED");
+    expect(
+      screen.getByTestId("value-dia-d-feedback-open-position-warning")
+        .textContent,
+    ).toContain("OPEN_UNPROTECTED");
+    expect(
+      screen.getByTestId("value-dia-d-feedback-open-position-stop").textContent,
+    ).toContain("10,02");
+    expect(
+      screen.getByTestId("value-dia-d-feedback-open-position-step-STOP")
+        .textContent,
+    ).toContain("Propuesta virtual");
+    expect(
+      screen.getByTestId("value-dia-d-feedback-journal-open_position_advice")
+        .textContent,
+    ).toContain("posición abierta");
+  });
 });

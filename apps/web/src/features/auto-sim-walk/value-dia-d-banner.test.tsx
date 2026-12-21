@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ValueDiaDBanner } from "@/features/auto-sim-walk/value-dia-d-banner";
 import { useValueDiaDSessionStore } from "@/stores/value-dia-d-session-store";
@@ -83,6 +83,25 @@ describe("ValueDiaDBanner", () => {
       "Simulación en curso: sin dato de avance todavía",
     );
     expect(bar).not.toHaveAttribute("aria-valuenow");
+  });
+
+  it("la salida usa la etiqueta del origen y dispara onExit", () => {
+    useValueDiaDSessionStore.getState().open({
+      symbol: "AAPL",
+      diaD: "2024-01-02",
+      today: "2024-03-01",
+      mode: "B",
+      policyLabel: "política activa",
+      phase: "completed",
+      runId: "run-1",
+    });
+    const onExit = vi.fn();
+    render(<ValueDiaDBanner onExit={onExit} exitLabel="Volver a DECISIÓN" />);
+
+    const exit = screen.getByTestId("value-dia-d-banner-exit");
+    expect(exit.textContent).toBe("Volver a DECISIÓN");
+    fireEvent.click(exit);
+    expect(onExit).toHaveBeenCalledTimes(1);
   });
 
   it("queued no anima avance y mantiene la barra en cero", () => {

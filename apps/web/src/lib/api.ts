@@ -185,6 +185,95 @@ function apiBody<T>(body: T): never {
   return body as never;
 }
 
+export type LatestValueDiaDFeedbackDto = {
+  runId: string;
+  symbol: string | null;
+  instrumentId: string | null;
+  diaD: string | null;
+  today: string | null;
+  studyExperiment: string | null;
+  createdAt: string | null;
+  finishedAt: string | null;
+  valueVerdict: Record<string, unknown> | null;
+  feedbackApplied: boolean | null;
+  feedbackJournalRecorded: boolean | null;
+  feedbackSkipReason: string | null;
+  feedbackJournal: Array<Record<string, unknown>>;
+  dictamenReview: Record<string, unknown> | null;
+  requestedWindow: Record<string, unknown> | null;
+  effectiveWindow: Record<string, unknown> | null;
+  openPositionRecommendation?: Record<string, unknown> | null;
+  activationAllowed: false;
+};
+
+export type LatestValueDiaDFeedbackResponse = {
+  data: LatestValueDiaDFeedbackDto | null;
+  notes: string[];
+};
+
+export type PitPreflightSummaryDto = {
+  total: number;
+  ready: number;
+  blocked: number;
+  readySymbols?: string[];
+};
+
+export type PitPreflightInstrumentDto = {
+  key: string;
+  instrumentId: string;
+  symbol: string;
+  exchange?: string | null;
+  currency: string | null;
+  sector: string | null;
+  sectorAsOf: string | null;
+  sectorSource?: string | null;
+  sectorReference?: string | null;
+  sectorSourceVersion?: string | null;
+  sectorRetrievedAt?: string | null;
+  faSchemaVersion?: string | null;
+  faPitStatus?: string | null;
+  faPitReady?: boolean | null;
+  faFirstAvailableAt?: string | null;
+  faStatementAvailableAt?: string | null;
+  faRowsTotal?: number;
+  faRowsWithAvailableAt?: number;
+  faAvailableAtSources?: string[] | null;
+  faOfficialAvailableAtRows?: number;
+  faCapturedAt?: string | null;
+  warmupDate?: string | null;
+  liquidityDate?: string | null;
+  earliestCertifiableDate: string | null;
+  earliestCertifiableDateGaps?: string[];
+  barsAvailable: number;
+  validSessions: number;
+  liquidityNotional: number | null;
+  liquidityAsOf?: string | null;
+  liquidityBasis?: string | null;
+  liquiditySessions?: number;
+  liquidityCurrency?: string | null;
+  gaps: string[];
+  blockingGaps?: string[];
+  warnings?: string[];
+  messages?: string[];
+  warningMessages?: string[];
+};
+
+export type PitPreflightResponseDto = {
+  schemaVersion: string;
+  ok: boolean;
+  t0: string;
+  gaps: string[];
+  blockingGaps: string[];
+  warnings: string[];
+  gapMessages: string[];
+  summary: PitPreflightSummaryDto;
+  instruments: PitPreflightInstrumentDto[];
+  universeMode?: string | null;
+  universeSource?: string | null;
+  allowSectorAsOfFallback?: boolean;
+  notes?: string[];
+};
+
 export const api = {
   getHealth: () =>
     call<{
@@ -1514,6 +1603,93 @@ export const api = {
         params: { path: { run_id: runId } },
       }),
     ),
+
+  /**
+   * Preflight PIT de solo lectura (sector, liquidez, divisa y FA v2) antes de
+   * lanzar un viaje DÍA-D. Acepta un valor o el universo completo ESTUDIO.
+   */
+  getDiaDSimPitPreflight: async (input: {
+    symbol?: string | null;
+    instrumentId?: string | null;
+    t0: string;
+    allowSectorAsOfFallback?: boolean;
+    universe?: "estudio" | null;
+  }): Promise<PitPreflightResponseDto> => {
+    const params = new URLSearchParams();
+    params.set("t0", input.t0);
+    if (input.universe === "estudio") {
+      params.set("universe", "estudio");
+    } else {
+      const instrumentId = input.instrumentId?.trim();
+      const symbol = input.symbol?.trim().toUpperCase();
+      if (instrumentId) params.set("instrumentId", instrumentId);
+      if (symbol) params.set("symbol", symbol);
+    }
+    if (input.allowSectorAsOfFallback) {
+      params.set("allowSectorAsOfFallback", "true");
+    }
+    const response = await fetch(
+      `${API_URL}/api/dia-d-sim/pit-preflight?${params.toString()}`,
+      {
+        method: "GET",
+        headers: {},
+        credentials: "include",
+      },
+    );
+    if (!response.ok) {
+      let detail: unknown;
+      try {
+        detail = await response.json();
+      } catch {
+        detail = undefined;
+      }
+      throw new ApiError(
+        formatApiErrorDetail(detail) ?? response.statusText,
+        response.status,
+      );
+    }
+    return (await response.json()) as PitPreflightResponseDto;
+  },
+
+  /**
+   * Último viaje DÍA-D por valor con su realimentación (resumen ligero, sin curva).
+   * Fail-closed por cuenta: el header explícito evita leer otra cuenta activa.
+   */
+  getLatestValueDiaDFeedback: async (input: {
+    instrumentId?: string | null;
+    symbol?: string | null;
+    accountId?: string | null;
+  }): Promise<LatestValueDiaDFeedbackResponse> => {
+    const params = new URLSearchParams();
+    const instrumentId = input.instrumentId?.trim();
+    const symbol = input.symbol?.trim().toUpperCase();
+    if (instrumentId) params.set("instrumentId", instrumentId);
+    if (symbol) params.set("symbol", symbol);
+    const accountId = input.accountId?.trim() || getActiveAccountId();
+    const headers: HeadersInit = {};
+    if (accountId) headers["X-Account-Id"] = accountId;
+    const response = await fetch(
+      `${API_URL}/api/dia-d-sim/value-feedback/latest?${params.toString()}`,
+      {
+        method: "GET",
+        headers,
+        credentials: "include",
+      },
+    );
+    if (!response.ok) {
+      let detail: unknown;
+      try {
+        detail = await response.json();
+      } catch {
+        detail = undefined;
+      }
+      throw new ApiError(
+        formatApiErrorDetail(detail) ?? response.statusText,
+        response.status,
+      );
+    }
+    return (await response.json()) as LatestValueDiaDFeedbackResponse;
+  },
 
   /**
    * DÍA-D retrospectivo as-run (ADR-049) — días con artefacto disponible para la cuenta.
