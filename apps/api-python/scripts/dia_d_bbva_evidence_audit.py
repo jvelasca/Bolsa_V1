@@ -228,6 +228,12 @@ def _read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def _basename_any(value: Any) -> str:
+    """Nombre base de una ruta Windows o POSIX (el snapshot guarda rutas Windows)."""
+    text = str(value or "").replace("\\", "/")
+    return text.rsplit("/", 1)[-1]
+
+
 def _close(actual: Any, expected: float, tol: float = 1e-5) -> bool:
     if isinstance(actual, bool) or not isinstance(actual, (int, float)):
         return False
@@ -855,7 +861,7 @@ def _check_snapshot(
         audit.check(f"{prefix}.runId", entry.get("runId") == case.run_id, str(entry.get("runId")))
         audit.check(f"{prefix}.mode", entry.get("mode") == case.mode)
         audit.check(f"{prefix}.profile", entry.get("policyProfile") == case.profile)
-        audit.check(f"{prefix}.file", Path(str(entry.get("out") or "")).name == case.filename)
+        audit.check(f"{prefix}.file", _basename_any(entry.get("out")) == case.filename)
         audit.check(
             f"{prefix}.verification",
             entry.get("verification") == {"ok": True, "failures": []},

@@ -62,6 +62,12 @@ def test_crlf_and_lf_text_hash_the_same(tmp_path: pathlib.Path) -> None:
     assert module.file_hash(lf) == module.file_hash(crlf)
 
 
+def test_windows_and_posix_basename_are_recognized() -> None:
+    module = _load()
+    assert module._basename_any(r"C:\Users\audit\bbva-sim-A-estudio_20.json") == "bbva-sim-A-estudio_20.json"
+    assert module._basename_any("/tmp/audit/bbva-sim-A-estudio_20.json") == "bbva-sim-A-estudio_20.json"
+
+
 def test_tampered_metric_fails_even_with_rehashed_manifest(
     tmp_path: pathlib.Path,
 ) -> None:
