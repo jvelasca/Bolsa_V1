@@ -60,7 +60,13 @@ La comparación de commits confirma que el código de `dia_d_sim_runs.py` y los 
 - Se ha verificado la publicación remota (PR, commits, base, contenido descargado del HEAD final, CI 5/5) y el parseo del artefacto JSON remoto.
 - No se han reejecutado localmente las 104 pruebas declaradas ni reproducido el entorno local en esta verificación independiente. El CI remoto es la evidencia de ejecución de pruebas de esta pasada.
 
-## 6. Salvaguardas y decisión final
+## 6. Trazabilidad remota del cierre documental
+
+- **Acta publicada en la rama:** commit documental `72e05de42738c77b926a01ea6c3785170a93fc44` (`docs(dia-d): cierra estudio ACS con dictamen REFUTED`) en `feat/dia-d-por-valor-simulador`, con el acta y la sección de cierre de [verificacion.md](verificacion.md). Diff exclusivamente documental (2 ficheros, 77 inserciones); artefactos crudos sin cambios y con sus hashes originales.
+- **CI del commit documental `72e05de4` (5/5 workflows en `success`, evento `pull_request`):** Python CI ([50759952164](https://github.com/jvelasca/Bolsa_V1/actions/runs/50759952164)), Frontend CI ([50759952194](https://github.com/jvelasca/Bolsa_V1/actions/runs/50759952194)), Optimize lab ([50759952115](https://github.com/jvelasca/Bolsa_V1/actions/runs/50759952115)), Fase 2 scientific ([50759952181](https://github.com/jvelasca/Bolsa_V1/actions/runs/50759952181)) y Gitleaks ([50759952160](https://github.com/jvelasca/Bolsa_V1/actions/runs/50759952160)).
+- **Comentario de cierre en GitHub:** [issuecomment-7906293257](https://github.com/jvelasca/Bolsa_V1/pull/133#issuecomment-7906293257), que enlaza esta acta y declara que el PR permanece `OPEN` y sin fusionar por decisión explícita.
+
+## 7. Salvaguardas y decisión final
 
 - Política activa de la cuenta: `enabled=false`, `version=1`, `updatedAt=null`; sin mutación.
 - `activationAllowed=false`; workers AUTO/PAPER/SIM real apagados; sin workers nuevos; solo dinero virtual; sin dinero real.
