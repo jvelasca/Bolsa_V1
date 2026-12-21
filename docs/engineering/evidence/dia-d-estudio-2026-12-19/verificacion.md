@@ -2,6 +2,14 @@
 
 Pasada local sobre el árbol de trabajo. Cifras medidas en esta corrida; no es un sello de versión. Worker SIM, PAPER y AUTO real permanecen apagados. `activationAllowed=false`. Cartera AUTO 4–5 años sigue fuera de alcance.
 
+## Cierre documental del estudio DÍA-D ACS (2026-12-21)
+
+Cierre del estudio virtual de ACS como **`REFUTED`** (`lags_buy_and_hold`) para este experimento, no aprobado para operar. PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) permanece `OPEN` y sin fusionar como evidencia histórica; `main` intacta en `04796120dc9148faea3963c9b0f295ce0d3a6d8b`.
+
+- **Acta:** [acta-cierre-estudio-dia-d-acs-2026-12-21.md](acta-cierre-estudio-dia-d-acs-2026-12-21.md).
+- **Evidencia de referencia:** [anexo-economico-estudio-dia-d-acs-2026-12-20.md](anexo-economico-estudio-dia-d-acs-2026-12-20.md) §10 y §10.4.1; run `d70befca33c34fd9993edd731` (`completed`, `qualityGate.passed=true`, `netReturnPct=0,392792` frente a `buyHoldReturnPct=299,067533`, `avgExposure=0,001233`); 265 de 530 entradas de `studyFunnelHistory` con `bindingContextApplied=true` y digest `511d6a67…650e04`.
+- **Salvaguardas:** política activa `enabled=false` (`version=1`, `updatedAt=null`), `activationAllowed=false`, AUTO/PAPER/SIM real apagados, sin workers nuevos, solo dinero virtual; sin motivo técnico para activar workers ni fusionar automáticamente el PR.
+
 ## Preservación del contexto PIT en el rebind semanal (Modo B) y nueva pasada económica ACS (2026-12-20)
 
 Pasada posterior que corrige la pérdida de contexto PIT durante la reselección semanal del embudo headless de Modo B y reejecuta el estudio walk-forward de ACS con la misma política virtual congelada (`enabled=true`). No se relajó ningún control fail-closed (`require_sector`, `require_liquidity`, `require_complete_measurement`) ni se activó AUTO/PAPER/SIM real.
