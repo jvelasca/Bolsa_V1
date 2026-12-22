@@ -54,9 +54,40 @@ function sleep(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
+const BOLSA_CMD_RE =
+  /bolsa|run-dev|run_dev\.py|uvicorn|vite|scheduler_worker|queue_poll_worker|arq_worker|xtb-bridge|bolsa_api/i;
+
+/** @param {number} pid @returns {string} */
+function processCommandLine(pid) {
+  try {
+    if (process.platform === 'win32') {
+      const out = execSync(
+        `powershell -NoProfile -Command "(Get-CimInstance Win32_Process -Filter \\"ProcessId=${pid}\\").CommandLine"`,
+        { encoding: 'utf8' },
+      );
+      return String(out || '').trim();
+    }
+    return execSync(`ps -p ${pid} -o args=`, { encoding: 'utf8' }).trim();
+  } catch {
+    return '';
+  }
+}
+
+/** @param {number} pid @returns {boolean} */
+export function isBolsaListener(pid) {
+  const cmd = processCommandLine(pid);
+  return Boolean(cmd) && BOLSA_CMD_RE.test(cmd);
+}
+
 /** @param {number} pid @returns {boolean} */
 function killPid(pid) {
   if (pid === process.pid) return false;
+  if (!isBolsaListener(pid)) {
+    console.warn(
+      `[ports] PID ${pid} escucha pero no parece de Bolsa V1; no se mata. cmd=${processCommandLine(pid) || '(desconocido)'}`,
+    );
+    return false;
+  }
 
   try {
     if (process.platform === 'win32') {

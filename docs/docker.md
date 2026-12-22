@@ -66,9 +66,11 @@ postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1
 
 ```
 
-## Arranque automático
+## Arranque
 
-Al ejecutar `pnpm dev`, `pnpm dev:log` o **F5** en Cursor, el proyecto:
+PostgreSQL **no** se reinicia solo (`restart: "no"`). El contenedor solo vuelve si el lanzador, `pnpm db:ensure`, `pnpm dev` o F5 lo piden.
+
+Al ejecutar **INICIAR APP** en el lanzador, `pnpm dev`, `pnpm dev:log` o **F5** en Cursor, el proyecto:
 
 1. Comprueba si **Docker Desktop** está en marcha
 

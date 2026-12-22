@@ -2164,6 +2164,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dia-d-sim/worker-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dia D Sim Worker Status
+         * @description Estado del consumidor de runs. Independiente del preflight PIT.
+         */
+        get: operations["get_dia_d_sim_worker_status_api_dia_d_sim_worker_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/drawings/replay": {
         parameters: {
             query?: never;
@@ -8698,6 +8718,30 @@ export interface components {
             notes?: string[];
             /** Runs */
             runs?: components["schemas"]["DiaDSimRunDto"][];
+        };
+        /** DiaDSimWorkerStatusDto */
+        DiaDSimWorkerStatusDto: {
+            /**
+             * Activationallowed
+             * @default false
+             */
+            activationAllowed: boolean;
+            /** Canprocess */
+            canProcess: boolean;
+            /** Message */
+            message: string;
+            /** Reason */
+            reason: string;
+            /** Scheduleralive */
+            schedulerAlive: boolean;
+            /** Schedulerheartbeatat */
+            schedulerHeartbeatAt?: string | null;
+            /** Schemaversion */
+            schemaVersion: string;
+            /** Workerenabled */
+            workerEnabled: boolean;
+            /** Workerrunning */
+            workerRunning: boolean;
         };
         /** DiaDWalkListDto */
         DiaDWalkListDto: {
@@ -19626,6 +19670,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dia_d_sim_worker_status_api_dia_d_sim_worker_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaDSimWorkerStatusDto"];
                 };
             };
         };

@@ -27,6 +27,7 @@ const keepFromCli =
     ? Number.parseInt(process.argv[cliKeep + 1] ?? "", 10)
     : undefined;
 const wantGzip = !process.argv.includes("--no-gzip");
+const requireReady = process.argv.includes("--require-ready");
 // ``--dir``: la copia bajo demanda desde la API (POST /api/database/backup) escribe en
 // el MISMO directorio que lee ``BackupInventoryAdapter`` (``DB_BACKUP_DIR``). Sin flag,
 // se conserva el default histórico ``db-backups/`` en la raíz del repo.
@@ -38,7 +39,21 @@ async function main() {
   const docker = findDockerExe();
 
   // Asegura Docker + contenedor PostgreSQL si no está listo (reutiliza db-ensure).
+  // `--require-ready`: el lanzador Qt no abre Docker en silencio; si la BD esta
+  // parada, falla y el operador confirma antes de levantarla.
   if (docker && !isPostgresReady(docker)) {
+    if (requireReady) {
+      logError(
+        "db-dump",
+        "PostgreSQL no está listo y se pidió --require-ready: no se arranca Docker ni el contenedor.",
+      );
+      writeAgentLog("db-dump", {
+        status: "failed",
+        step: "require-ready",
+        error: "POSTGRES_DOWN",
+      });
+      process.exit(1);
+    }
     logInfo("db-dump", "PostgreSQL no listo — arrancando Docker/Postgres...");
     const ensure = await ensureProjectDatabase();
     if (!ensure.ok) {

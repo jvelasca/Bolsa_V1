@@ -19,6 +19,7 @@ from bolsa_api.api.dependencies import (
     get_db_session,
     resolve_account_scope_or_default,
 )
+from bolsa_api.process_heartbeat import dia_d_sim_worker_status
 from bolsa_application.dia_d_sim_runs import (
     CancelDiaDSimRun,
     EnqueueDiaDSimRun,
@@ -61,6 +62,20 @@ class DiaDSimRunListDto(BaseModel):
 
     runs: list[DiaDSimRunDto] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
+
+
+class DiaDSimWorkerStatusDto(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    schema_version: str = Field(alias="schemaVersion")
+    worker_enabled: bool = Field(alias="workerEnabled")
+    scheduler_alive: bool = Field(alias="schedulerAlive")
+    worker_running: bool = Field(alias="workerRunning")
+    can_process: bool = Field(alias="canProcess")
+    reason: str
+    message: str
+    scheduler_heartbeat_at: str | None = Field(default=None, alias="schedulerHeartbeatAt")
+    activation_allowed: bool = Field(default=False, alias="activationAllowed")
 
 
 class ValueFeedbackLatestDto(BaseModel):
@@ -318,6 +333,22 @@ async def create_dia_d_sim_run(
                     "gapMessages": gap_messages,
                 },
             )
+    worker_status = dia_d_sim_worker_status()
+    if worker_status.get("canProcess") is not True:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "dia_d_worker_unavailable",
+                "message": str(
+                    worker_status.get("message")
+                    or "El worker DIA-D no puede procesar el run."
+                ),
+                "reason": str(worker_status.get("reason") or "unavailable"),
+                "workerEnabled": bool(worker_status.get("workerEnabled")),
+                "schedulerAlive": bool(worker_status.get("schedulerAlive")),
+                "workerRunning": bool(worker_status.get("workerRunning")),
+            },
+        )
     if body.saved_policy_id:
         from bolsa_application.portfolio_auto_policy_saved import (  # noqa: PLC0415
             PostgresSavedPortfolioAutoPolicyStore,
@@ -370,6 +401,12 @@ async def list_dia_d_sim_runs(
         account_id=scope, limit=limit
     )
     return DiaDSimRunListDto(runs=[run_to_dto(r) for r in runs])
+
+
+@router.get("/dia-d-sim/worker-status", response_model=DiaDSimWorkerStatusDto)
+async def get_dia_d_sim_worker_status() -> DiaDSimWorkerStatusDto:
+    """Estado del consumidor de runs. Independiente del preflight PIT."""
+    return DiaDSimWorkerStatusDto.model_validate(dia_d_sim_worker_status())
 
 
 @router.get("/dia-d-sim/pit-preflight", response_model=PitPreflightResponseDto)

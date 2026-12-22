@@ -24,6 +24,15 @@ from bolsa_application.portfolio_auto_policy import PortfolioAutoPolicy
 from bolsa_domain.entities.dia_d_sim_run import SIM_RUN_STATUS_QUEUED, DiaDSimRun
 
 
+@pytest.fixture(autouse=True)
+def _dia_d_worker_available(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        route,
+        "dia_d_sim_worker_status",
+        lambda: {"canProcess": True, "reason": "ok"},
+    )
+
+
 def _policy() -> dict[str, Any]:
     return {
         "enabled": True,

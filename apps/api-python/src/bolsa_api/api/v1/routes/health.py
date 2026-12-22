@@ -352,6 +352,52 @@ def _provenance_dto() -> ProvenanceDto:
     )
 
 
+def _process_heartbeat_component(role: str) -> ComponentHealthDto:
+    """Latido de proceso scheduler/cola. Ausente o viejo es degradado, no error global."""
+    from bolsa_api.process_heartbeat import (
+        heartbeat_is_fresh,
+        read_process_heartbeat,
+    )
+
+    payload = read_process_heartbeat(role)
+    if heartbeat_is_fresh(payload):
+        return ComponentHealthDto(
+            status="ok",
+            message=f"{role} heartbeat reciente",
+            details={"at": None if not payload else payload.get("at")},
+        )
+    return ComponentHealthDto(
+        status="degraded",
+        message=f"{role} sin latido reciente",
+        details={"at": None if not payload else payload.get("at")},
+    )
+
+
+def _dia_d_sim_worker_component() -> ComponentHealthDto:
+    """Worker DÍA-D: OFF es el default de producto y se declara, no se finge."""
+    from bolsa_api.process_heartbeat import dia_d_sim_worker_status
+
+    status = dia_d_sim_worker_status()
+    if status.get("workerEnabled") is not True:
+        component_status = "disabled"
+    elif status.get("canProcess") is True:
+        component_status = "ok"
+    else:
+        component_status = "degraded"
+    return ComponentHealthDto(
+        status=component_status,
+        message=str(status.get("message") or "estado DÍA-D no disponible"),
+        details={
+            "workerEnabled": bool(status.get("workerEnabled")),
+            "schedulerAlive": bool(status.get("schedulerAlive")),
+            "workerRunning": bool(status.get("workerRunning")),
+            "canProcess": bool(status.get("canProcess")),
+            "reason": str(status.get("reason") or ""),
+            "activationAllowed": False,
+        },
+    )
+
+
 def _auto_runtime_dto() -> AutoRuntimeDto:
     """Traduce el snapshot de entorno a DTO (una sola fuente: ``bolsa_api.auto_runtime``)."""
     from bolsa_api.auto_runtime import auto_runtime_snapshot
@@ -387,6 +433,9 @@ async def health_check(request: Request) -> HealthResponseDto:
         "redis": await _redis_component(),
         "auth": _auth_component(),
         "worker_arq": await _worker_heartbeat_component(),
+        "worker_scheduler": _process_heartbeat_component("scheduler"),
+        "worker_queue": _process_heartbeat_component("queue"),
+        "dia_d_sim_worker": _dia_d_sim_worker_component(),
         "alert_outbox": await _alert_outbox_component(
             getattr(request.app.state, "session_factory", None)
         ),

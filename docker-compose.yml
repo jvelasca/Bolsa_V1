@@ -11,7 +11,7 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: bolsa-postgres
-    restart: unless-stopped
+    restart: "no"
     ports:
       - '5432:5432'
     environment:

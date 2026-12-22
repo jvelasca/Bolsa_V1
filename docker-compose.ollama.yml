@@ -10,7 +10,7 @@ services:
   ollama:
     image: ollama/ollama:latest
     container_name: bolsa-ollama
-    restart: unless-stopped
+    restart: "no"
     ports:
       - '11434:11434'
     volumes:

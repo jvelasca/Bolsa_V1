@@ -1882,5 +1882,93 @@ export function routeBody(
     return { data: null };
   }
 
+  if (path === "/api/dia-d-sim/worker-status" && method === "GET") {
+    return {
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: true,
+      schedulerAlive: true,
+      workerRunning: true,
+      canProcess: true,
+      reason: "ok",
+      message: "Worker DIA-D mock listo para el escenario E2E.",
+      schedulerHeartbeatAt: "2026-09-29T00:00:00.000Z",
+      activationAllowed: false,
+    };
+  }
+
+  if (path === "/api/dia-d-sim/pit-preflight" && method === "GET") {
+    return e2ePitPreflightBody(route.request().url());
+  }
+
   return { data: [] };
+}
+
+function e2ePitInstrument(symbol: string, instrumentId: string) {
+  return {
+    key: symbol,
+    instrumentId,
+    symbol,
+    exchange: "BME",
+    currency: "EUR",
+    sector: "industrials",
+    sectorAsOf: "2021-11-11",
+    faSchemaVersion: "fa_statement_pack_v2",
+    faPitStatus: "ok",
+    faPitReady: true,
+    faFirstAvailableAt: "2021-02-23",
+    warmupDate: "2021-08-26",
+    liquidityDate: "2021-08-26",
+    earliestCertifiableDate: "2021-11-11",
+    earliestCertifiableDateGaps: [],
+    barsAvailable: 120,
+    validSessions: 120,
+    liquidityNotional: 1_000_000,
+    gaps: [],
+    blockingGaps: [],
+    warnings: [],
+    messages: [],
+    warningMessages: [],
+  };
+}
+
+function e2ePitPreflightBody(url: string): Record<string, unknown> {
+  const parsed = new URL(url);
+  const t0 = parsed.searchParams.get("t0") ?? "2024-01-02";
+  const universe = parsed.searchParams.get("universe");
+  const symbol = (parsed.searchParams.get("symbol") ?? "AAPL").toUpperCase();
+  const instrumentId =
+    parsed.searchParams.get("instrumentId") ??
+    (symbol === "ACS"
+      ? "inst-acs-e2e"
+      : symbol === "GAP"
+        ? "inst-gap-e2e"
+        : "inst-aapl-e2e");
+  const instruments =
+    universe === "estudio"
+      ? [
+          e2ePitInstrument("AAPL", "inst-aapl-e2e"),
+          e2ePitInstrument("ACS", "inst-acs-e2e"),
+          e2ePitInstrument("GAP", "inst-gap-e2e"),
+        ]
+      : [e2ePitInstrument(symbol, instrumentId)];
+  return {
+    schemaVersion: "dia-d-sim-pit-preflight-v1",
+    ok: true,
+    t0,
+    gaps: [],
+    blockingGaps: [],
+    warnings: [],
+    gapMessages: [],
+    summary: {
+      total: instruments.length,
+      ready: instruments.length,
+      blocked: 0,
+    },
+    instruments,
+    universeMode: universe === "estudio" ? "estudio" : "value",
+    universeSource:
+      universe === "estudio" ? "universe:estudio" : "argument:symbol",
+    allowSectorAsOfFallback:
+      parsed.searchParams.get("allowSectorAsOfFallback") === "true",
+  };
 }

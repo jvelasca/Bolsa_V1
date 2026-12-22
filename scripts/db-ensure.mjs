@@ -1,10 +1,15 @@
 import { ensureProjectDatabase, printDockerInstallHelp, checkPort, findDockerExe, isPostgresReady } from './lib/docker.mjs';
-import { runDbMigrateDeploy, runDbSeed } from './lib/db.mjs';
+import { readAlembicRevision, runDbMigrateDeploy, runDbSeed } from './lib/db.mjs';
 import { logError, logInfo, writeAgentLog } from './lib/logger.mjs';
+import { loadEnvFile } from './lib/load-env.mjs';
+import { assertLocalDatabaseTarget, databaseIdentity } from './lib/database-target.mjs';
 import {
+  expectedAlembicHead,
   shouldSkipMigrateDeploy,
   writeMigrateStamp,
 } from './lib/migrate-cache.mjs';
+
+loadEnvFile();
 
 const pingOnly = process.argv.includes('--ping');
 const withMigrate = process.argv.includes('--migrate');
@@ -30,14 +35,32 @@ async function ensurePing() {
 }
 
 function applyMigrations({ label }) {
-  const { skip, fp } = shouldSkipMigrateDeploy();
+  const target = assertLocalDatabaseTarget();
+  if (!target.ok) {
+    throw new Error(target.reason);
+  }
+  const live = readAlembicRevision();
+  const expected = expectedAlembicHead();
+  const identity = databaseIdentity();
+  const { skip, fp } = shouldSkipMigrateDeploy({
+    databaseIdentity: identity,
+    liveRevision: live,
+    expectedHead: expected,
+  });
   if (skip && !forceMigrate) {
-    logInfo('db-ensure', `Migraciones al día — skip Alembic upgrade (${label})`);
+    logInfo(
+      'db-ensure',
+      `Migraciones al día — skip Alembic upgrade (${label}; db=${identity}; rev=${live})`,
+    );
     return;
   }
-  logInfo('db-ensure', 'Aplicando migraciones Alembic...');
+  logInfo('db-ensure', `Aplicando migraciones Alembic sobre ${identity}...`);
+  logInfo(
+    'db-ensure',
+    'Aviso: alembic upgrade no es inocuo. La revisión 083 borra duplicados de dia_d_study_feedback_journal; el downgrade no los restaura.',
+  );
   runDbMigrateDeploy();
-  writeMigrateStamp(fp);
+  writeMigrateStamp(fp, { db: identity, revision: readAlembicRevision() || expected });
 }
 
 const result = pingOnly ? await ensurePing() : await ensureProjectDatabase();

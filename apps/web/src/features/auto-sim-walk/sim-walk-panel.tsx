@@ -280,6 +280,19 @@ function SimWalkLaunchForm({
     queryFn: () => api.listSavedPortfolioAutoPolicies(),
     enabled: Boolean(accountId),
   });
+  const workerQ = useQuery({
+    queryKey: ["dia-d-sim-worker-status"],
+    queryFn: async () => {
+      if (typeof api.getDiaDSimWorkerStatus !== "function") return null;
+      return (await api.getDiaDSimWorkerStatus()) ?? null;
+    },
+    staleTime: 5_000,
+    refetchInterval: 5_000,
+  });
+  const workerReady =
+    workerQ.isSuccess &&
+    workerQ.data !== null &&
+    workerQ.data.canProcess === true;
 
   const createM = useMutation({
     mutationFn: async () => {
@@ -529,11 +542,20 @@ function SimWalkLaunchForm({
       </p>
       <Button
         type="submit"
-        disabled={createM.isPending}
+        disabled={createM.isPending || !workerReady}
         data-testid="sim-walk-submit"
       >
         {createM.isPending ? "Encolando…" : "Encolar simulación"}
       </Button>
+      {!workerReady ? (
+        <p
+          className="text-xs text-destructive"
+          data-testid="sim-walk-worker-blocked"
+        >
+          {workerQ.data?.message ??
+            "No se puede encolar: el worker DIA-D no esta disponible."}
+        </p>
+      ) : null}
       {error ? (
         <p
           className="text-sm text-destructive"

@@ -4,7 +4,52 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
-Trabajo local fuera de este sello: lanzador Qt, cambios de arranque Docker/window y recapturas PNG `06`–`11`. No forman parte de `2.11.250-beta`.
+Recapturas PNG `06`–`11`, borrador BBVA no publicado, `.env` local y `.venv` del lanzador quedan fuera de este sello.
+
+## [2.11.251-beta] — **Sello corrector: gates rojos de `.250`, worker DÍA-D visible y lanzador Qt**
+
+**Naturaleza:** corrector posterior al dictamen preliminar **NO CERTIFICABLE** de
+`v2.88.250-beta`. Ese tag **no se mueve**. Publica en
+`feat/dia-d-por-valor-simulador` el cierre de `lifecycle-pg`, Playwright mock PIT
+y `certify`, más el lanzador Qt endurecido. No fusiona
+PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) y no mueve `main`.
+Alembic head `083_dd_study_fb_uniq`. DINERO VIRTUAL. `activationAllowed=false`.
+AUTO/PAPER OFF. Worker DÍA-D OFF por defecto de producto.
+Bump `2.11.250-beta` → `2.11.251-beta`.
+
+### Custodia de `.250`
+
+- Tag `v2.88.250-beta` sigue en `444760fa0457091efd12e1c09efb2605c9fb951b`.
+- Dictamen de entrada: [`docs/engineering/dictamen-preliminar-v2.88.250-beta-2026-12-22.md`](docs/engineering/dictamen-preliminar-v2.88.250-beta-2026-12-22.md).
+- Expediente del Qt **tal como estaba** antes del corrector: [`docs/engineering/lanzador-qt-expediente-local-2026-12-22.md`](docs/engineering/lanzador-qt-expediente-local-2026-12-22.md).
+
+### Gates del tag `.250`
+
+- Playwright mock: `GET /api/dia-d-sim/pit-preflight` ya no cae en `{ data: [] }`. Hay payload certificable para `universe=value` y `universe=estudio`, y un caso negativo. El fail-closed PIT no se relaja.
+- PostgreSQL ciclo de vida: los tests A9/zero-human pinean `AUTO_ENGINE_SIM_V2=0` y `AUTO_ENGINE_SIM_REAL_PRICE=0`. Tras el pin, el veto restante era `fa_pit_missing`; se siembra `healthy_statement_pack`. No se relaja el gate FA PIT.
+- Jobs offline ignoran esos ficheros PG para que el certificador siga siendo el job con fail-if-skipped.
+
+### Worker DÍA-D
+
+- `GET /api/dia-d-sim/worker-status` expone flag, scheduler vivo y `canProcess`.
+- `POST /api/dia-d-sim/runs` responde 409 `dia_d_worker_unavailable` si el consumidor no puede procesar.
+- La UI no habilita el lanzamiento si `canProcess` no es `true`.
+
+### Arranque
+
+- `waitForApi` espera `/api/health/ready` con `status=ready`.
+- `run-dev` espera latidos de scheduler y cola; si un worker muere, el stack deja de estar listo.
+- `dev:auto` carga `.env` antes del perfil y no enciende el worker DÍA-D.
+- Caché de migraciones exige identidad de `DATABASE_URL` y revisión Alembic viva.
+- `DATABASE_URL` remoto aborta salvo `BOLSA_ALLOW_REMOTE_DB=1`.
+- `freePort` no mata listeners ajenos a Bolsa.
+- Lanzador Qt versionado: `pnpm launcher`; **Iniciar APP** lanza `node scripts/run-dev.mjs`.
+- Compose `restart: "no"`.
+
+### Limpieza BBVA
+
+- `run_cleanup` reconcilia dentro de la transacción y solo hace commit si las postcondiciones pasan.
+- Este acto **no** ejecuta `--apply`.
 
 ## [2.11.250-beta] — **Sello de auditoría: DÍA-D por valor, A-01 y estudios REFUTED**
 

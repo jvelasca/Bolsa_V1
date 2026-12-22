@@ -5,20 +5,21 @@
  * **Por que existe.** La causa operativa de los `fetch failed` de `BarsSync` es que
  * el API no estuviera arriba a la hora de la tarea (2026-11-08: el log de desarrollo
  * se corta a las 17:24 y el siguiente arranque es a las 18:22). La tarea programada
- * exige `/api/health/ready`; este script lo comprueba y, si no esta listo, **arranca
- * `pnpm dev` en segundo plano** y espera hasta `--wait-seconds`.
+ * exige `/api/health/ready`; este script lo comprueba.
+ *
+ * **Politica 2026-12-22.** El stack SOLO lo arranca el lanzador Qt (`pnpm launcher`)
+ * o un `pnpm dev` / F5 manual. Por defecto este supervisor **no arranca** nada: si
+ * la API no responde, informa y sale 1. `--start` recupera el comportamiento
+ * antiguo (opt-in explicito).
  *
  * **Que NO hace.** No mata procesos. Si el **puerto del API** (8000) esta ocupado por
  * algo que no responde `ready`, se declara y se sale `1`: matar el stack de otro no es
- * tarea del supervisor. Si solo estan ocupados la web (5173) o el puente XTB (3002),
- * **avisa y arranca igual**, porque `pnpm dev` libera esos tres puertos antes de
- * bindearlos (`ensureStackPortsFree`); bloquear ahi impedia recuperar el caso medido
- * del 2026-11-09 (API caido con el puente XTB huerfano vivo). No escribe en PostgreSQL
- * ni toca el arbol congelado.
+ * tarea del supervisor. No escribe en PostgreSQL ni toca el arbol congelado.
  *
  * Uso (raiz del repo):
- *   node scripts/window-stack-ready.mjs                    # comprueba y arranca si hace falta
+ *   node scripts/window-stack-ready.mjs                    # solo comprueba (default)
  *   node scripts/window-stack-ready.mjs --no-start          # solo comprueba
+ *   node scripts/window-stack-ready.mjs --start             # comprueba y arranca si hace falta
  *   node scripts/window-stack-ready.mjs --wait-seconds 300
  *   node scripts/window-stack-ready.mjs --dry-run
  *
@@ -41,7 +42,7 @@ function parseArgs(argv) {
   const flags = {
     waitSeconds: DEFAULT_WAIT_SECONDS,
     intervalSeconds: DEFAULT_INTERVAL_SECONDS,
-    start: true,
+    start: false,
     dryRun: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -59,6 +60,7 @@ function parseArgs(argv) {
     if (name === '--wait-seconds') flags.waitSeconds = Number(value(name));
     else if (name === '--interval-seconds') flags.intervalSeconds = Number(value(name));
     else if (name === '--no-start') flags.start = false;
+    else if (name === '--start') flags.start = true;
     else if (name === '--dry-run') flags.dryRun = true;
     else throw new Error(`argumento no reconocido: ${arg}`);
   }
@@ -113,7 +115,7 @@ async function main() {
   } catch (error) {
     console.log(`[${SCOPE}] ${error.message}`);
     console.log(
-      '  uso: node scripts/window-stack-ready.mjs [--no-start] [--wait-seconds 300] [--interval-seconds 5] [--dry-run]',
+      '  uso: node scripts/window-stack-ready.mjs [--start|--no-start] [--wait-seconds 300] [--interval-seconds 5] [--dry-run]',
     );
     return 2;
   }
@@ -140,7 +142,11 @@ async function main() {
   );
 
   if (flags.dryRun) {
-    console.log(`[${SCOPE}] --dry-run · arrancaria: pnpm dev (cwd ${ROOT}) y esperaria ${flags.waitSeconds} s`);
+    console.log(
+      flags.start
+        ? `[${SCOPE}] --dry-run · arrancaria: pnpm dev (cwd ${ROOT}) y esperaria ${flags.waitSeconds} s`
+        : `[${SCOPE}] --dry-run · solo comprobaría ${url}; no arranca el stack`,
+    );
     return first.ok ? 0 : 1;
   }
   if (!flags.start) {

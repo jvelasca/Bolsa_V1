@@ -1242,6 +1242,8 @@ jobs:
           --ignore=apps/api-python/tests/test_auto_v88_84_top3_producer_pg.py
           --ignore=apps/api-python/tests/test_auto_v88_161_c4_ambiguous_cost_pg.py
           --ignore=apps/api-python/tests/test_golden_day_v2_process_pg.py
+          --ignore=apps/api-python/tests/test_auto_scheduler_real_pg_zero_human_intervention.py
+          --ignore=apps/api-python/tests/test_a9_scheduler_process_pg_zero_human.py
           --ignore=apps/api-python/tests/test_auto_estudio_universe_coverage_pg.py
           --ignore=apps/api-python/tests/test_auto_daily_watch_from_estudio_pg.py
           --ignore=apps/api-python/tests/test_auto_daily_coverage_pg.py

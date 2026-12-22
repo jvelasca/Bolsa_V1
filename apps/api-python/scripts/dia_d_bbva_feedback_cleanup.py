@@ -28,8 +28,9 @@ Reglas
   ``load_feedback_state(..., for_update=True)``, borra únicamente los IDs
   seleccionados y reescribe el snapshot con los eventos restantes en la misma
   transacción. No toca el diario ``dia_d_study_feedback_journal`` ni eventos de
-  otros instrumentos/productores; tras el commit relee PostgreSQL y reconcilia
-  IDs borrados, preservados, residuos, snapshot y cursor.
+  otros instrumentos/productores. La reconciliación corre **dentro** de la
+  misma transacción: el commit solo ocurre si las postcondiciones pasan; si no,
+  se hace rollback.
 * **Presets compartidos**: los eventos válidos de otros instrumentos que usen
   los mismos presets se preservan y pueden mantener claves ``preset:*`` en el
   snapshot global. El informe lo declara; no es un residuo del ámbito limpiado.
@@ -336,7 +337,7 @@ async def reconcile_after_apply(
     expected_state: Any,
     expected_folded_through: str,
 ) -> dict[str, Any]:
-    """Relee PostgreSQL tras el commit y reconcilia el resultado del ``--apply``."""
+    """Relee PostgreSQL dentro de la transacción y reconcilia el ``--apply``."""
     from bolsa_application.portfolio_auto_feedback import (
         list_all_feedback_events_chronological,
         load_feedback_state_snapshot,
@@ -469,8 +470,6 @@ async def run_cleanup(
                 state=planned_state,
                 folded_through_event_id=folded_through,
             )
-            await session.commit()
-            applied = True
             reconciliation = await reconcile_after_apply(
                 session,
                 account_id=account_id,
@@ -481,6 +480,15 @@ async def run_cleanup(
                 expected_state=planned_state,
                 expected_folded_through=folded_through,
             )
+            if reconciliation.get("ok") is not True:
+                rollback = getattr(session, "rollback", None)
+                if callable(rollback):
+                    await rollback()
+                raise RuntimeError(
+                    "Reconciliación fallida: se aborta el apply y se revierte la transacción."
+                )
+            await session.commit()
+            applied = True
         else:
             # Sin coincidencias no se commitea; se libera el lock de la transacción.
             rollback = getattr(session, "rollback", None)

@@ -116,11 +116,11 @@ const DEFAULT_WATCH_TIME = "20:20";
 const WATCH_MODULE = "bolsa_api.background.window_day_watch_worker";
 /** Exit code del CLI del vigía cuando hay día perdido/HARD_ERROR (queda en `LastTaskResult`). */
 const WATCH_ALERT_EXIT = 3;
-//: 2026-11-09 — supervisor del stack: comprueba `/api/health/ready` y, si no responde,
-//: arranca `pnpm dev`. Dos disparos: antes de la ingesta (17:33) y antes del run-day
-//: (18:25). Motivo medido: el 2026-11-08 el stack murió a las 17:24 y la ingesta de las
-//: 17:40 falló con `fetch failed`.
+//: 2026-11-09 — supervisor del stack: comprueba `/api/health/ready`. Desde 2026-12-22
+//: NO arranca `pnpm dev`: el unico mando operativo es el lanzador Qt. Dos disparos:
+//: antes de la ingesta (17:33) y antes del run-day (18:25).
 const STACK_TASK_NAME = "BolsaV1_StackReady";
+const STACK_BARS_TASK_NAME = "BolsaV1_StackReadyBars";
 const STACK_LATE_TASK_NAME = "BolsaV1_StackReadyLate";
 const DEFAULT_STACK_TIME = "17:33";
 const DEFAULT_STACK_LATE_TIME = "18:25";
@@ -1662,11 +1662,11 @@ function writeBarsWrapper() {
   return writeCmdWrapper(barsWrapperPath(), "sync-bars");
 }
 
-/** 2026-11-09: wrapper del supervisor del stack (arranca `pnpm dev` si no responde). */
+/** Supervisor del stack: solo comprueba `/api/health/ready`; no arranca `pnpm dev`. */
 function writeStackWrapper(kind) {
   return writeCmdWrapper(
     stackWrapperPath(kind),
-    "--wait-seconds 300",
+    "--no-start --wait-seconds 300",
     join(ROOT, "scripts", "window-stack-ready.mjs"),
   );
 }
@@ -1858,7 +1858,7 @@ function cmdTaskInstall(flags) {
         at,
         stackWrapper,
         "Bolsa V1 · supervisor del stack antes de la ventana PAPER: comprueba " +
-          "/api/health/ready y, si no responde, arranca `pnpm dev`. StartWhenAvailable=true.",
+          "/api/health/ready. No arranca el stack: hay que tener el lanzador y la APP en marcha. StartWhenAvailable=true.",
       );
       if (!ok) return 1;
     }
@@ -1894,7 +1894,14 @@ function cmdTaskRemove(flags) {
     return 0;
   }
   let ok = true;
-  for (const name of [STACK_TASK_NAME, STACK_LATE_TASK_NAME, BARS_TASK_NAME, TASK_NAME, WATCH_TASK_NAME]) {
+  for (const name of [
+    STACK_TASK_NAME,
+    STACK_BARS_TASK_NAME,
+    STACK_LATE_TASK_NAME,
+    BARS_TASK_NAME,
+    TASK_NAME,
+    WATCH_TASK_NAME,
+  ]) {
     const command = `schtasks /delete /tn "${name}" /f`;
     if (flags.dryRun) {
       console.log(command);

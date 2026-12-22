@@ -444,6 +444,16 @@ vi.mock("@/lib/api", () => ({
     getDiaDSimRun: vi.fn(),
     cancelDiaDSimRun: vi.fn(),
     listSavedPortfolioAutoPolicies: vi.fn(async () => []),
+    getDiaDSimWorkerStatus: vi.fn(async () => ({
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: true,
+      schedulerAlive: true,
+      workerRunning: true,
+      canProcess: true,
+      reason: "ok",
+      message: "Worker DIA-D listo.",
+      activationAllowed: false,
+    })),
     getDiaDSimPitPreflight: vi.fn(async (input: { symbol?: string | null }) => {
       const symbol = (input.symbol ?? "AAA").toUpperCase();
       return {

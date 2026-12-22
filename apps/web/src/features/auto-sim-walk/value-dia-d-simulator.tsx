@@ -510,7 +510,21 @@ export function ValueDiaDSimulator({
     () => preflightRowWarningMessages(preflightRow),
     [preflightRow],
   );
-  const launchBlocked = !preflightReady;
+  const workerQ = useQuery({
+    queryKey: ["value-dia-d-worker-status"],
+    queryFn: async () => {
+      if (typeof api.getDiaDSimWorkerStatus !== "function") return null;
+      return (await api.getDiaDSimWorkerStatus()) ?? null;
+    },
+    staleTime: 5_000,
+    refetchInterval: 5_000,
+  });
+  const workerStatus = workerQ.data ?? null;
+  const workerReady =
+    workerQ.isSuccess &&
+    workerStatus !== null &&
+    workerStatus.canProcess === true;
+  const launchBlocked = !preflightReady || !workerReady;
 
   const detailQ = useQuery({
     queryKey: [VALUE_RUN_KEY, accountId, runId],
@@ -773,6 +787,12 @@ export function ValueDiaDSimulator({
       if (!preflightQ.isSuccess || preflight?.ok !== true) {
         throw new Error(
           "Sin dato todavía: el preflight PIT no está consultado o no confirma ok=true.",
+        );
+      }
+      if (!workerReady) {
+        throw new Error(
+          workerStatus?.message ??
+            "Lanzamiento bloqueado: el worker DIA-D no puede procesar el run.",
         );
       }
       if (selectedPolicyDisabled && !confirmDisabledPolicy) {
@@ -1466,7 +1486,12 @@ export function ValueDiaDSimulator({
                     ? "Lanzamiento bloqueado mientras se consulta el preflight PIT."
                     : preflightBlocked
                       ? "Sin dato todavía: corrige el preflight PIT para poder lanzar."
-                      : "Sin dato todavía: el preflight PIT no está consultado."}
+                      : !preflightReady
+                        ? "Sin dato todavía: el preflight PIT no está consultado."
+                        : workerQ.isLoading
+                          ? "Lanzamiento bloqueado mientras se consulta el worker DIA-D."
+                          : (workerStatus?.message ??
+                            "Lanzamiento bloqueado: el worker DIA-D no puede procesar el run.")}
               </span>
             ) : null}
             {selectedPolicyDisabled && !confirmDisabledPolicy ? (

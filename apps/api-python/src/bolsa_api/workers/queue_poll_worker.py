@@ -23,6 +23,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from bolsa_api.background.optimization_worker import start_optimization_worker
 from bolsa_api.background.scan_worker import start_scan_worker
 from bolsa_api.logging_redact import install_log_redact
+from bolsa_api.process_heartbeat import (
+    HEARTBEAT_INTERVAL_SECONDS,
+    write_process_heartbeat,
+)
 from bolsa_infrastructure.config import get_settings
 from bolsa_infrastructure.database.migrations import database_bootstrap
 from bolsa_infrastructure.database.session import create_engine, create_session_factory
@@ -65,6 +69,16 @@ async def _run_queue_poll(
             get_settings().scan_queue_backend,
             len(tasks),
         )
+
+    async def _heartbeat_loop() -> None:
+        while True:
+            write_process_heartbeat(
+                "queue",
+                {"backend": get_settings().scan_queue_backend, "alive": True},
+            )
+            await asyncio.sleep(HEARTBEAT_INTERVAL_SECONDS)
+
+    tasks.append(asyncio.create_task(_heartbeat_loop(), name="queue_heartbeat"))
 
     loop = asyncio.get_running_loop()
     stop = asyncio.Event()

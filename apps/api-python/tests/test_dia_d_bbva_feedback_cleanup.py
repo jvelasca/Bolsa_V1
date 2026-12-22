@@ -329,6 +329,10 @@ async def test_apply_deletes_only_matched_and_rebuilds_state(
         async def commit(self) -> None:
             nonlocal commits
             commits += 1
+            assert reconcile_calls, "la reconciliación debe ocurrir antes del commit"
+
+        async def rollback(self) -> None:
+            raise AssertionError("un apply reconciliado no debe hacer rollback")
 
     report = await cleanup.run_cleanup(
         _FakeSession(),
@@ -507,6 +511,69 @@ async def test_writable_transaction_guard_rejects_readonly(
             return SimpleNamespace(scalar_one=lambda: "off")
 
     await cleanup.ensure_writable_transaction(_WritableSession())
+
+
+@pytest.mark.asyncio
+async def test_apply_reconcile_failure_rolls_back_without_commit(
+    cleanup: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bolsa_application import portfolio_auto_feedback as feedback
+
+    events = _events()
+    current = feedback.rehydrate_feedback_state(events)
+    commits = 0
+    rollbacks = 0
+
+    async def _list_all(*_a: Any, **_k: Any) -> list[dict[str, Any]]:
+        return events
+
+    async def _load_state(*_a: Any, **_k: Any) -> Any:
+        return current
+
+    async def _upsert(*_a: Any, **_k: Any) -> None:
+        return None
+
+    async def _ensure_writable(*_a: Any, **_k: Any) -> None:
+        return None
+
+    async def _lock(*_a: Any, **_k: Any) -> None:
+        return None
+
+    async def _reconcile(*_a: Any, **_k: Any) -> dict[str, Any]:
+        return {"ok": False, "checks": {"deletedEventsAbsent": False}}
+
+    monkeypatch.setattr(
+        feedback, "list_all_feedback_events_chronological", _list_all
+    )
+    monkeypatch.setattr(feedback, "load_feedback_state", _load_state)
+    monkeypatch.setattr(feedback, "upsert_feedback_state_snapshot", _upsert)
+    monkeypatch.setattr(cleanup, "ensure_writable_transaction", _ensure_writable)
+    monkeypatch.setattr(cleanup, "reconcile_after_apply", _reconcile)
+    if hasattr(cleanup, "lock_feedback_account"):
+        monkeypatch.setattr(cleanup, "lock_feedback_account", _lock)
+
+    class _FakeSession:
+        async def execute(self, *_a: Any, **_k: Any) -> Any:
+            return SimpleNamespace(rowcount=3)
+
+        async def commit(self) -> None:
+            nonlocal commits
+            commits += 1
+
+        async def rollback(self) -> None:
+            nonlocal rollbacks
+            rollbacks += 1
+
+    with pytest.raises(RuntimeError, match="Reconciliación fallida"):
+        await cleanup.run_cleanup(
+            _FakeSession(),
+            account_id="acc-1",
+            instrument_id=BBVA_ID,
+            apply=True,
+        )
+    assert commits == 0
+    assert rollbacks == 1
 
 
 @pytest.mark.asyncio

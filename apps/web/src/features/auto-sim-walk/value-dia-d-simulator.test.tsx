@@ -20,6 +20,7 @@ const apiMocks = vi.hoisted(() => ({
   getPortfolioAutoPolicy: vi.fn(),
   persistDiaDSessionEvidence: vi.fn(),
   getDiaDSimPitPreflight: vi.fn(),
+  getDiaDSimWorkerStatus: vi.fn(),
 }));
 
 const accountState = vi.hoisted(() => ({
@@ -371,6 +372,17 @@ beforeEach(() => {
   apiMocks.persistDiaDSessionEvidence.mockResolvedValue({});
   apiMocks.getDiaDSimPitPreflight.mockReset();
   apiMocks.getDiaDSimPitPreflight.mockResolvedValue(readyPreflight());
+  apiMocks.getDiaDSimWorkerStatus.mockReset();
+  apiMocks.getDiaDSimWorkerStatus.mockResolvedValue({
+    schemaVersion: "dia-d-sim-worker-status-v1",
+    workerEnabled: true,
+    schedulerAlive: true,
+    workerRunning: true,
+    canProcess: true,
+    reason: "ok",
+    message: "Worker DIA-D listo.",
+    activationAllowed: false,
+  });
 });
 
 afterEach(() => {
@@ -1293,6 +1305,28 @@ describe("ValueDiaDSimulator", () => {
     );
     fireEvent.click(screen.getByTestId("value-dia-d-sim-horizon-max"));
     expect(dateInput.value).toBe("2021-11-11");
+  });
+
+  it("bloquea el lanzamiento cuando el worker DIA-D no puede procesar", async () => {
+    apiMocks.getDiaDSimWorkerStatus.mockResolvedValue({
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: false,
+      schedulerAlive: false,
+      workerRunning: false,
+      canProcess: false,
+      reason: "dia_d_worker_disabled",
+      message: "El worker de simulacion DIA-D esta apagado.",
+      activationAllowed: false,
+    });
+    renderSim({ defaultDiaD: "2024-01-02" });
+    const launch = (await screen.findByTestId(
+      "value-dia-d-sim-launch",
+    )) as HTMLButtonElement;
+    await waitFor(() => expect(launch.disabled).toBe(true));
+    expect(
+      screen.getByTestId("value-dia-d-sim-preflight-blocked").textContent,
+    ).toContain("apagado");
+    expect(apiMocks.createDiaDSimRun).not.toHaveBeenCalled();
   });
 
   it("bloquea el lanzamiento cuando el preflight PIT no está listo y explica el motivo", async () => {

@@ -582,7 +582,9 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     await page.getByTestId("simular-valor-listbox").selectOption("ACS");
 
     await expect(page).toHaveURL(/symbol=ACS/);
-    await expect(picker).toContainText("Valor en estudio: ACS");
+    await expect(page.getByTestId("simular-valor-active-value")).toContainText(
+      "Valor en estudio: ACS",
+    );
 
     const sim = page.getByTestId("value-dia-d-simulator");
     await expect(sim).toBeVisible();
@@ -647,5 +649,46 @@ test.describe("DÍA-D por valor — simulación AUTO D→hoy (mock)", () => {
     ).toContainText("solo informe");
     await expect(feedback).toContainText("activationAllowed=false");
     expect(state.lastFeedback).toBeNull();
+  });
+
+  test("SIMULAR VALOR: preflight PIT incompleto o bloqueado no habilita el lanzamiento", async ({
+    page,
+  }) => {
+    test.skip(!e2eEnabled(), E2E_SKIP_REASON);
+    await installValueSimRoutes(page);
+    await page.route("**/api/dia-d-sim/pit-preflight**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ data: [] }),
+      });
+    });
+    await page.goto(
+      "/auto/simular-valor?symbol=AAPL&instrumentId=inst-aapl-e2e&from=estudio",
+    );
+    const launch = page.getByTestId("value-dia-d-sim-launch");
+    await expect(launch).toBeVisible();
+    await expect(launch).toBeDisabled();
+
+    await page.unroute("**/api/dia-d-sim/pit-preflight**");
+    await page.route("**/api/dia-d-sim/pit-preflight**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          schemaVersion: "dia-d-sim-pit-preflight-v1",
+          ok: false,
+          t0: "2026-09-29",
+          gaps: ["fa_pit_missing"],
+          blockingGaps: ["fa_pit_missing"],
+          warnings: [],
+          gapMessages: ["Sin dato todavía"],
+          summary: { total: 1, ready: 0, blocked: 1 },
+          instruments: [],
+        }),
+      });
+    });
+    await page.reload();
+    await expect(page.getByTestId("value-dia-d-sim-launch")).toBeDisabled();
   });
 });

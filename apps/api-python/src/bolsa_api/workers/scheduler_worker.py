@@ -66,6 +66,10 @@ from bolsa_api.background.strategy_verification_scheduler import (
 from bolsa_api.background.tracker_schedule_worker import start_tracker_schedule_worker
 from bolsa_api.background.window_day_watch_worker import start_window_day_watch
 from bolsa_api.logging_redact import install_log_redact
+from bolsa_api.process_heartbeat import (
+    HEARTBEAT_INTERVAL_SECONDS,
+    write_process_heartbeat,
+)
 from bolsa_infrastructure.config import get_settings
 from bolsa_infrastructure.database.migrations import database_bootstrap
 from bolsa_infrastructure.database.session import create_engine, create_session_factory
@@ -164,6 +168,26 @@ async def _run_scheduler(
     # huérfanos en CADA ciclo, no solo al arrancar.
 
     tasks = _start_workers(_event_loop_starters(), session_factory)
+    dia_d_running = any(task.get_name() == "dia_d_sim_run_worker" for task in tasks)
+
+    async def _heartbeat_loop() -> None:
+        settings = get_settings()
+        while True:
+            write_process_heartbeat(
+                "scheduler",
+                {
+                    "diaDWorkerEnabled": bool(settings.dia_d_sim_run_worker_enabled),
+                    "diaDWorkerRunning": dia_d_running,
+                    "autoWorkerEnabled": bool(
+                        __import__(
+                            "bolsa_api.auto_runtime", fromlist=["auto_runtime_snapshot"]
+                        ).auto_runtime_snapshot()["workerEnabled"]
+                    ),
+                },
+            )
+            await asyncio.sleep(HEARTBEAT_INTERVAL_SECONDS)
+
+    tasks.append(asyncio.create_task(_heartbeat_loop(), name="scheduler_heartbeat"))
 
     if not tasks:
         logger.warning(

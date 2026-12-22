@@ -1,11 +1,12 @@
 {
   "name": "bolsa-v1",
-  "version": "2.11.250-beta",
+  "version": "2.11.251-beta",
   "private": true,
   "description": "Plataforma personal de gestión bursátil — IBEX, Europa, acciones",
   "scripts": {
     "build": "turbo run build",
     "dev": "node scripts/run-dev.mjs",
+    "launcher": "node scripts/launch-bolsa.mjs",
     "dev:auto": "node scripts/run-dev-auto.mjs",
     "dev:lan": "node scripts/run-dev-lan.mjs",
     "doctor": "node scripts/dev-doctor.mjs",

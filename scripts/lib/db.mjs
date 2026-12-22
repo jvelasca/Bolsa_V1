@@ -82,6 +82,31 @@ export function redirectDatabaseUrlTo(dbName, options = {}) {
   return `${head}${dbName}${query}`;
 }
 
+export function readAlembicRevision(options = {}) {
+  loadEnvFile();
+  const py = resolvePython();
+  const infraSrc = join(ROOT, 'packages', 'py', 'infrastructure', 'src');
+  const sep = process.platform === 'win32' ? ';' : ':';
+  const pythonPath = [infraSrc, process.env.PYTHONPATH].filter(Boolean).join(sep);
+  const env = { ...process.env, PYTHONPATH: pythonPath };
+  if (options.databaseUrl) env.DATABASE_URL = options.databaseUrl;
+  const result = spawnSync(
+    py,
+    [
+      '-c',
+      'from sqlalchemy import create_engine, text; import os; url=os.environ.get("DATABASE_URL",""); eng=create_engine(url); conn=eng.connect(); row=conn.execute(text("SELECT version_num FROM alembic_version")).scalar(); print(row or "")',
+    ],
+    {
+      cwd: ROOT,
+      encoding: 'utf8',
+      windowsHide: true,
+      env,
+    },
+  );
+  if (result.status !== 0) return '';
+  return String(result.stdout || '').trim();
+}
+
 export function runDbMigrateDeploy(options = {}) {
   runAlembicUpgrade(options.databaseUrl ? { databaseUrl: options.databaseUrl } : {});
 }

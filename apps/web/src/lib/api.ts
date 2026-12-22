@@ -274,6 +274,18 @@ export type PitPreflightResponseDto = {
   notes?: string[];
 };
 
+export type DiaDSimWorkerStatusDto = {
+  schemaVersion: string;
+  workerEnabled: boolean;
+  schedulerAlive: boolean;
+  workerRunning: boolean;
+  canProcess: boolean;
+  reason: string;
+  message: string;
+  schedulerHeartbeatAt?: string | null;
+  activationAllowed: boolean;
+};
+
 export const api = {
   getHealth: () =>
     call<{
@@ -1649,6 +1661,27 @@ export const api = {
       );
     }
     return (await response.json()) as PitPreflightResponseDto;
+  },
+
+  getDiaDSimWorkerStatus: async (): Promise<DiaDSimWorkerStatusDto> => {
+    const response = await fetch(`${API_URL}/api/dia-d-sim/worker-status`, {
+      method: "GET",
+      headers: {},
+      credentials: "include",
+    });
+    if (!response.ok) {
+      let detail: unknown;
+      try {
+        detail = await response.json();
+      } catch {
+        detail = undefined;
+      }
+      throw new ApiError(
+        formatApiErrorDetail(detail) ?? response.statusText,
+        response.status,
+      );
+    }
+    return (await response.json()) as DiaDSimWorkerStatusDto;
   },
 
   /**

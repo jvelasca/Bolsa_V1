@@ -10215,6 +10215,65 @@
         "title": "DiaDSimRunListDto",
         "type": "object"
       },
+      "DiaDSimWorkerStatusDto": {
+        "properties": {
+          "activationAllowed": {
+            "default": false,
+            "title": "Activationallowed",
+            "type": "boolean"
+          },
+          "canProcess": {
+            "title": "Canprocess",
+            "type": "boolean"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "schedulerAlive": {
+            "title": "Scheduleralive",
+            "type": "boolean"
+          },
+          "schedulerHeartbeatAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedulerheartbeatat"
+          },
+          "schemaVersion": {
+            "title": "Schemaversion",
+            "type": "string"
+          },
+          "workerEnabled": {
+            "title": "Workerenabled",
+            "type": "boolean"
+          },
+          "workerRunning": {
+            "title": "Workerrunning",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "workerEnabled",
+          "schedulerAlive",
+          "workerRunning",
+          "canProcess",
+          "reason",
+          "message"
+        ],
+        "title": "DiaDSimWorkerStatusDto",
+        "type": "object"
+      },
       "DiaDWalkListDto": {
         "properties": {
           "days": {
@@ -37652,6 +37711,28 @@
           }
         },
         "summary": "Get Latest Value Feedback",
+        "tags": [
+          "dia-d-sim"
+        ]
+      }
+    },
+    "/api/dia-d-sim/worker-status": {
+      "get": {
+        "description": "Estado del consumidor de runs. Independiente del preflight PIT.",
+        "operationId": "get_dia_d_sim_worker_status_api_dia_d_sim_worker_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaDSimWorkerStatusDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Dia D Sim Worker Status",
         "tags": [
           "dia-d-sim"
         ]

@@ -29,6 +29,7 @@ Directorio local para desarrollo y para que el agente/CI inspecten estado. Conte
 
 ```bash
 pnpm setup          # setup inicial + tests
+pnpm launcher       # lanzador Qt; no arranca el stack al abrir
 pnpm dev            # stack; log en logs/dev/
 pnpm dev:log        # alias / log explícito
 pnpm test:log       # tests con log en logs/tests/

@@ -486,7 +486,9 @@ test.describe("DÍA-D por valor — gráficos y película de velas (mock)", () =
     await expect(page.getByRole("option", { name: /AAPL/ })).toHaveCount(0);
     await page.getByTestId("simular-valor-listbox").selectOption("ACS");
     await expect(page).toHaveURL(/symbol=ACS/);
-    await expect(picker).toContainText("Valor en estudio: ACS");
+    await expect(page.getByTestId("simular-valor-active-value")).toContainText(
+      "Valor en estudio: ACS",
+    );
 
     const sim = page.getByTestId("value-dia-d-simulator");
     await expect(sim).toBeVisible();

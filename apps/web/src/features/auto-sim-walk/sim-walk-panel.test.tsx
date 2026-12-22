@@ -50,6 +50,16 @@ vi.mock("@/lib/api", () => ({
       return found;
     }),
     createDiaDSimRun: vi.fn(),
+    getDiaDSimWorkerStatus: vi.fn(async () => ({
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: true,
+      schedulerAlive: true,
+      workerRunning: true,
+      canProcess: true,
+      reason: "ok",
+      message: "Worker DIA-D listo.",
+      activationAllowed: false,
+    })),
     cancelDiaDSimRun: vi.fn(),
     listSavedPortfolioAutoPolicies: vi.fn(async () => state.savedPolicies),
     getPortfolioAutoPolicy: vi.fn(),
@@ -200,6 +210,11 @@ describe("SimWalkPanel", () => {
     fireEvent.change(screen.getByTestId("sim-walk-universe"), {
       target: { value: "SAN.MC" },
     });
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+      ).toBe(false);
+    });
     fireEvent.click(screen.getByTestId("sim-walk-submit"));
     await waitFor(() => {
       expect(api.createDiaDSimRun).toHaveBeenCalled();
@@ -238,6 +253,11 @@ describe("SimWalkPanel", () => {
       target: { value: "500" },
     });
     fireEvent.click(screen.getByTestId("sim-walk-sector-fallback"));
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+      ).toBe(false);
+    });
     fireEvent.click(screen.getByTestId("sim-walk-submit"));
     await waitFor(() => {
       expect(api.createDiaDSimRun).toHaveBeenCalled();
@@ -322,6 +342,11 @@ describe("SimWalkPanel", () => {
     fireEvent.change(screen.getByTestId("sim-walk-universe"), {
       target: { value: "SAN.MC" },
     });
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+      ).toBe(false);
+    });
     fireEvent.click(screen.getByTestId("sim-walk-submit"));
     await waitFor(() => {
       expect(api.createDiaDSimRun).toHaveBeenCalled();
@@ -348,6 +373,11 @@ describe("SimWalkPanel", () => {
     fireEvent.change(screen.getByTestId("sim-walk-universe"), {
       target: { value: "SAN.MC" },
     });
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+      ).toBe(false);
+    });
     fireEvent.click(screen.getByTestId("sim-walk-submit"));
     await waitFor(() => {
       expect(api.createDiaDSimRun).toHaveBeenCalled();
@@ -355,6 +385,31 @@ describe("SimWalkPanel", () => {
     const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
     expect(body?.mode).toBe("A");
     expect(body).not.toHaveProperty("labPoolTopK");
+  });
+
+  it("no encola si el worker DIA-D no puede procesar", async () => {
+    vi.mocked(api.getDiaDSimWorkerStatus).mockResolvedValueOnce({
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: false,
+      schedulerAlive: false,
+      workerRunning: false,
+      canProcess: false,
+      reason: "dia_d_worker_disabled",
+      message: "El worker de simulacion DIA-D esta apagado.",
+      activationAllowed: false,
+    });
+    renderPanel();
+    fireEvent.change(screen.getByTestId("sim-walk-universe"), {
+      target: { value: "SAN.MC" },
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("sim-walk-worker-blocked")).toBeTruthy();
+    });
+    expect(
+      (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+    ).toBe(true);
+    fireEvent.click(screen.getByTestId("sim-walk-submit"));
+    expect(api.createDiaDSimRun).not.toHaveBeenCalled();
   });
 
   it("resultado walk-forward muestra banner Modo B aunque el selector sea A", async () => {
@@ -408,6 +463,11 @@ describe("SimWalkPanel", () => {
     });
     fireEvent.change(screen.getByTestId("sim-walk-saved-policy"), {
       target: { value: "saved-1" },
+    });
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+      ).toBe(false);
     });
     fireEvent.click(screen.getByTestId("sim-walk-submit"));
     await waitFor(() => {

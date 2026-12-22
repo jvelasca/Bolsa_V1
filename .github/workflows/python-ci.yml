@@ -475,6 +475,8 @@ jobs:
           --ignore=apps/api-python/tests/test_auto_real_route_producer_pg.py
           --ignore=apps/api-python/tests/test_auto_daily_chain_full_real_e2e_pg.py
           --ignore=apps/api-python/tests/test_golden_day_v2_process_pg.py
+          --ignore=apps/api-python/tests/test_auto_scheduler_real_pg_zero_human_intervention.py
+          --ignore=apps/api-python/tests/test_a9_scheduler_process_pg_zero_human.py
           --ignore=apps/api-python/tests/test_auto_estudio_universe_coverage_pg.py
           --ignore=apps/api-python/tests/test_auto_daily_watch_from_estudio_pg.py
           --ignore=apps/api-python/tests/test_auto_daily_coverage_pg.py
