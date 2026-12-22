@@ -494,6 +494,11 @@ export function ValueDiaDSimulator({
       ? preflightQ.error.message
       : "No se pudo consultar el preflight PIT."
     : null;
+  const preflightLoading = preflightQ.isLoading;
+  // Fail-closed: solo se permite lanzar con una respuesta positiva explícita
+  // (ok === true). Loading, null, error o respuesta incompleta bloquean.
+  const preflightReady =
+    preflightQ.isSuccess && preflight !== null && preflight.ok === true;
   const preflightMessages = useMemo(() => {
     const out = [
       ...preflightBlockingMessages(preflight),
@@ -505,7 +510,7 @@ export function ValueDiaDSimulator({
     () => preflightRowWarningMessages(preflightRow),
     [preflightRow],
   );
-  const launchBlocked = preflightBlocked || Boolean(preflightError);
+  const launchBlocked = !preflightReady;
 
   const detailQ = useQuery({
     queryKey: [VALUE_RUN_KEY, accountId, runId],
@@ -749,15 +754,25 @@ export function ValueDiaDSimulator({
           "El DÍA-D debe ser anterior a hoy real (la fecha fin es hoy).",
         );
       }
+      if (preflightLoading) {
+        throw new Error(
+          "Espera: todavía se está consultando el preflight PIT.",
+        );
+      }
+      if (preflightError) {
+        throw new Error(
+          `No se pudo verificar el preflight PIT: ${preflightError}`,
+        );
+      }
       if (preflightBlocked) {
         throw new Error(
           preflightBlockingCopy(preflight) ??
             "Sin dato todavía: el preflight PIT no está listo para lanzar.",
         );
       }
-      if (preflightError) {
+      if (!preflightQ.isSuccess || preflight?.ok !== true) {
         throw new Error(
-          `No se pudo verificar el preflight PIT: ${preflightError}`,
+          "Sin dato todavía: el preflight PIT no está consultado o no confirma ok=true.",
         );
       }
       if (selectedPolicyDisabled && !confirmDisabledPolicy) {
@@ -1343,22 +1358,27 @@ export function ValueDiaDSimulator({
               "space-y-1 rounded-md border px-3 py-2 text-xs",
               preflightError || preflightBlocked
                 ? "border-red-600/50 bg-red-600/5"
-                : "border-border/70 bg-background/60",
+                : !preflightReady
+                  ? "border-amber-600/40 bg-amber-500/5"
+                  : "border-border/70 bg-background/60",
             )}
             data-testid="value-dia-d-sim-preflight"
-            data-ok={preflight ? (preflight.ok ? "true" : "false") : "unknown"}
+            data-ok={
+              preflightReady ? "true" : preflightBlocked ? "false" : "unknown"
+            }
+            data-ready={preflightReady ? "true" : "false"}
           >
             <p className="font-semibold">
               Preflight PIT:{" "}
-              {preflightQ.isLoading
-                ? "consultando cobertura…"
-                : preflightError
-                  ? "no se pudo verificar"
-                  : preflightBlocked
-                    ? "Sin dato todavía · lanzamiento bloqueado"
-                    : preflight
-                      ? "listo para lanzar"
-                      : "no consultado"}
+              {preflightError
+                ? "no se pudo verificar · lanzamiento bloqueado"
+                : preflightLoading
+                  ? "consultando cobertura… (lanzamiento bloqueado)"
+                  : preflightReady
+                    ? "listo para lanzar"
+                    : preflightBlocked
+                      ? "Sin dato todavía · lanzamiento bloqueado"
+                      : "no consultado · lanzamiento bloqueado"}
             </p>
             {preflightError ? (
               <p
@@ -1440,7 +1460,13 @@ export function ValueDiaDSimulator({
                 className="text-xs text-destructive"
                 data-testid="value-dia-d-sim-preflight-blocked"
               >
-                Sin dato todavía: corrige el preflight PIT para poder lanzar.
+                {preflightError
+                  ? "Lanzamiento bloqueado: no se pudo verificar el preflight PIT."
+                  : preflightLoading
+                    ? "Lanzamiento bloqueado mientras se consulta el preflight PIT."
+                    : preflightBlocked
+                      ? "Sin dato todavía: corrige el preflight PIT para poder lanzar."
+                      : "Sin dato todavía: el preflight PIT no está consultado."}
               </span>
             ) : null}
             {selectedPolicyDisabled && !confirmDisabledPolicy ? (

@@ -1057,16 +1057,13 @@ async def persist_study_feedback_after_run(
 
     actions: list[Any] = []
     if signal_kind:
-        identity = (
-            result.get("strategyIdentity")
-            if isinstance(result.get("strategyIdentity"), dict)
-            else {}
-        )
+        # El estudio DÍA-D realimenta SOLO el instrumento analizado. No usa
+        # strategyDefinitionId como clave porque congelaría/reponderaría el
+        # preset para cualquier otro valor de la cuenta que lo comparta.
         signal = FeedbackSignalEvent(
             kind=signal_kind,  # type: ignore[arg-type]
             instrument_id=instrument_id,
-            strategy_definition_id=str((identity or {}).get("strategyDefinitionId") or "")
-            or None,
+            strategy_definition_id=None,
             # Unidad de evidencia = round-trips cerrados reales del veredicto.
             # Sin inflado mínimo: si son < umbral el motor responde
             # ``evidence_below_threshold`` y no aplica reweight.

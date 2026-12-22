@@ -452,3 +452,34 @@ de la regla de salida de la estrategia activa:
   `ValueDiaDFeedbackPanel` muestran la acción recomendada, el motivo, la
   advertencia de protección ausente y los niveles/escalera; el candado virtual
   (`activationAllowed=false`) permanece visible.
+
+## Enmienda 2026-12-21 — aislamiento del feedback del estudio y preflight fail-closed
+
+- **Aislamiento H1:** el feedback que persiste `persist_study_feedback_after_run`
+  construye la señal con `strategy_definition_id=None`, de modo que
+  `portfolio_auto_feedback` escribe freeze/peso/pendingRelab por
+  `instrument_id` y no por `strategyDefinitionId`. El comportamiento global del
+  motor para los demás productores no cambia. Los eventos legados del estudio
+  con alcance por preset (`strategyDefinitionId` no vacío y `detail` con prefijo
+  `dia_d_study:`) de un instrumento/cuenta pueden retirarse con el CLI
+  `apps/api-python/scripts/dia_d_bbva_feedback_cleanup.py`. El dry-run es por
+  defecto y usa conexión de solo lectura; `--apply` exige transacción escribible
+  (`SHOW transaction_read_only`), bloquea el snapshot con
+  `load_feedback_state(..., for_update=True)`, borra solo los IDs seleccionados,
+  repliega el snapshot completo de la cuenta y reconcilia tras el commit (IDs
+  borrados ausentes, preservados presentes, cero residuos objetivo, snapshot igual
+  al refold y cursor correcto). Los eventos nuevos del estudio ya aislados por
+  instrumento (`strategyDefinitionId` nulo), los de otros instrumentos/productores
+  que compartan preset y el diario `dia_d_study_feedback_journal` no se tocan; los
+  presets compartidos pueden seguir presentes en el estado global por esos eventos
+  válidos de otros instrumentos. La integración PostgreSQL real sobre BD scratch
+  cubre dry-run sin escritura, apply selectivo, reconciliación e idempotencia y se
+  ejecuta en el job `dia-d-feedback-pg` de Python CI.
+- **Preflight H2 fail-closed:** la UI de `/auto/simular-valor` solo habilita el
+  lanzamiento con `preflightQ.isSuccess && preflight !== null && preflight.ok === true`
+  (loading, `null`, error y `ok=false` bloquean). `POST /api/v1/dia-d-sim/runs`
+  aplica la comprobación equivalente para runs con `valueSymbol` reutilizando
+  `collect_pit_preflight_report` y responde `409 pit_preflight_blocked` antes de
+  encolar si el PIT no es certificable.
+- El paquete BBVA ya publicado no se regenera ni modifica; la evidencia
+  histórica conserva sus SHA-256.

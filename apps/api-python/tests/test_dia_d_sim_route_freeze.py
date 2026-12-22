@@ -207,6 +207,14 @@ async def test_create_keeps_inline_study_policy_and_does_not_touch_stores(
     monkeypatch.setattr(route, "EnqueueDiaDSimRun", _Enqueue)
     monkeypatch.setattr(route, "SqlAlchemyDiaDSimRunRepository", lambda _s: object())
 
+    async def _preflight_ok(*_a: Any, **_k: Any) -> dict[str, Any]:
+        return {"ok": True, "t0": "2021-12-21", "gaps": [], "blockingGaps": [], "gapMessages": []}
+
+    monkeypatch.setattr(
+        "bolsa_api.services.dia_d_sim_pit_preflight.collect_pit_preflight_report",
+        _preflight_ok,
+    )
+
     inline_policy = {
         "enabled": True,
         "buyNotionalMax": 100000.0,

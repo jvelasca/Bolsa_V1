@@ -329,11 +329,26 @@ function renderSim(
   };
 }
 
+async function waitPreflightReady() {
+  await waitFor(() => {
+    expect(
+      screen
+        .getByTestId("value-dia-d-sim-preflight")
+        .getAttribute("data-ready"),
+    ).toBe("true");
+  });
+}
+
+async function clickLaunch() {
+  await waitPreflightReady();
+  fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+}
+
 async function launchWith(run: unknown) {
   apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
   apiMocks.getDiaDSimRun.mockResolvedValue(run);
   renderSim();
-  fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+  await clickLaunch();
   await waitFor(() =>
     expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
   );
@@ -396,7 +411,7 @@ describe("ValueDiaDSimulator", () => {
       screen.getByTestId("value-dia-d-sim-sector-fallback-details").textContent,
     ).toContain("pit_sector_missing_as_of_fallback");
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await waitFor(() =>
       expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
     );
@@ -446,9 +461,12 @@ describe("ValueDiaDSimulator", () => {
     });
     apiMocks.createDiaDSimRun.mockResolvedValueOnce(limited);
     apiMocks.getDiaDSimRun.mockResolvedValue(limited);
+    apiMocks.getDiaDSimPitPreflight.mockResolvedValue(
+      readyPreflight({ earliest: "2020-01-01" }),
+    );
     renderSim({ defaultDiaD: "2020-01-01" });
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     const warning = await screen.findByTestId(
       "value-dia-d-sim-range-fallback-warning",
     );
@@ -528,7 +546,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.createDiaDSimRun.mockResolvedValueOnce(truncated);
     apiMocks.getDiaDSimRun.mockResolvedValue(truncated);
     renderSim();
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     const warning = await screen.findByTestId(
       "value-dia-d-sim-truncated-warning",
     );
@@ -819,7 +837,7 @@ describe("ValueDiaDSimulator", () => {
     expect(screen.getByTestId("value-dia-d-sim-honesty").textContent).toContain(
       "Contrafactual",
     );
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await waitFor(() =>
       expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
     );
@@ -836,7 +854,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockResolvedValue(foreign);
     renderSim({ symbol: "AAA" });
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
 
     const conflict = await screen.findByTestId(
       "value-dia-d-sim-symbol-conflict",
@@ -861,7 +879,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.createDiaDSimRun.mockResolvedValueOnce(mismatch);
     renderSim({ symbol: "AAA" });
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
 
     const conflict = await screen.findByTestId(
       "value-dia-d-sim-symbol-conflict",
@@ -880,7 +898,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockResolvedValueOnce(foreignDetail);
     renderSim({ symbol: "AAA" });
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
 
     const conflict = await screen.findByTestId(
       "value-dia-d-sim-symbol-conflict",
@@ -899,7 +917,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockResolvedValue(frozenRun);
     renderSim({ symbol: "AAA", defaultDiaD: "2024-01-02" });
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await screen.findByTestId("value-dia-d-sim-player");
 
     fireEvent.change(screen.getByTestId("value-dia-d-sim-date"), {
@@ -992,7 +1010,7 @@ describe("ValueDiaDSimulator", () => {
     await waitFor(() => expect(select.value).toBe(""));
     await screen.findByRole("option", { name: "Política 2" });
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await waitFor(() =>
       expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
     );
@@ -1019,7 +1037,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockRejectedValueOnce(new Error("network down"));
     renderSim();
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
 
     const readError = await screen.findByTestId("value-dia-d-sim-read-error");
     expect(readError.getAttribute("role")).toBe("alert");
@@ -1064,7 +1082,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockResolvedValue(gapRun);
     renderSim();
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await screen.findByTestId("value-dia-d-sim-player");
 
     const equityLines = screen.getAllByTestId("value-dia-d-sim-equity-line");
@@ -1133,7 +1151,7 @@ describe("ValueDiaDSimulator", () => {
     ) as HTMLInputElement;
     expect(fallback.checked).toBe(true);
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await waitFor(() =>
       expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
     );
@@ -1158,7 +1176,7 @@ describe("ValueDiaDSimulator", () => {
     fireEvent.click(fallback);
     expect(fallback.checked).toBe(false);
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await waitFor(() =>
       expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
     );
@@ -1183,7 +1201,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
     renderSim({ symbol: "AAA", instrumentId: "inst-aaa" });
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     const warning = await screen.findByTestId(
       "value-dia-d-sim-sector-fallback-warning",
     );
@@ -1211,7 +1229,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockResolvedValue(stale);
     renderSim({ symbol: "SAN", instrumentId: "inst-sanofi" });
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     const warning = await screen.findByTestId(
       "value-dia-d-sim-symbol-mismatch-warning",
     );
@@ -1235,7 +1253,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
     renderSim();
 
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await screen.findByTestId("value-dia-d-sim-player");
     fireEvent.change(screen.getByTestId("value-dia-d-sim-slider"), {
       target: { value: "2" },
@@ -1304,6 +1322,98 @@ describe("ValueDiaDSimulator", () => {
     expect(apiMocks.createDiaDSimRun).not.toHaveBeenCalled();
   });
 
+  it("bloquea el lanzamiento mientras el preflight PIT sigue cargando", async () => {
+    let resolvePreflight: (value: unknown) => void = () => {};
+    apiMocks.getDiaDSimPitPreflight.mockReturnValue(
+      new Promise((resolve) => {
+        resolvePreflight = resolve;
+      }),
+    );
+    renderSim({ defaultDiaD: "2024-01-02" });
+
+    const panel = await screen.findByTestId("value-dia-d-sim-preflight");
+    expect(panel.getAttribute("data-ready")).toBe("false");
+    expect(panel.textContent).toContain("consultando cobertura");
+    const launch = screen.getByTestId(
+      "value-dia-d-sim-launch",
+    ) as HTMLButtonElement;
+    expect(launch.disabled).toBe(true);
+    expect(
+      screen.getByTestId("value-dia-d-sim-preflight-blocked").textContent,
+    ).toContain("mientras se consulta el preflight");
+    fireEvent.submit(screen.getByTestId("value-dia-d-sim-form"));
+    const error = await screen.findByTestId("value-dia-d-sim-error");
+    expect(error.textContent).toContain("todavía se está consultando");
+    expect(apiMocks.createDiaDSimRun).not.toHaveBeenCalled();
+    resolvePreflight(readyPreflight());
+    await waitPreflightReady();
+  });
+
+  it("bloquea el lanzamiento si el preflight PIT devuelve null", async () => {
+    apiMocks.getDiaDSimPitPreflight.mockResolvedValue(null);
+    renderSim({ defaultDiaD: "2024-01-02" });
+
+    const panel = await screen.findByTestId("value-dia-d-sim-preflight");
+    await waitFor(() => expect(panel.textContent).toContain("no consultado"));
+    expect(panel.getAttribute("data-ready")).toBe("false");
+    const launch = screen.getByTestId(
+      "value-dia-d-sim-launch",
+    ) as HTMLButtonElement;
+    expect(launch.disabled).toBe(true);
+    expect(
+      screen.getByTestId("value-dia-d-sim-preflight-blocked").textContent,
+    ).toContain("no está consultado");
+    fireEvent.submit(screen.getByTestId("value-dia-d-sim-form"));
+    const error = await screen.findByTestId("value-dia-d-sim-error");
+    expect(error.textContent).toContain("no está consultado");
+    expect(apiMocks.createDiaDSimRun).not.toHaveBeenCalled();
+  });
+
+  it("bloquea el lanzamiento si falla la consulta del preflight PIT", async () => {
+    apiMocks.getDiaDSimPitPreflight.mockRejectedValue(new Error("PIT caído"));
+    renderSim({ defaultDiaD: "2024-01-02" });
+
+    const panel = await screen.findByTestId("value-dia-d-sim-preflight");
+    const preflightError = await screen.findByTestId(
+      "value-dia-d-sim-preflight-error",
+    );
+    expect(preflightError.textContent).toContain("PIT caído");
+    expect(panel.getAttribute("data-ready")).toBe("false");
+    expect(panel.textContent).toContain("no se pudo verificar");
+    const launch = screen.getByTestId(
+      "value-dia-d-sim-launch",
+    ) as HTMLButtonElement;
+    expect(launch.disabled).toBe(true);
+    expect(
+      screen.getByTestId("value-dia-d-sim-preflight-blocked").textContent,
+    ).toContain("no se pudo verificar");
+    fireEvent.submit(screen.getByTestId("value-dia-d-sim-form"));
+    const error = await screen.findByTestId("value-dia-d-sim-error");
+    expect(error.textContent).toContain(
+      "No se pudo verificar el preflight PIT: PIT caído",
+    );
+    expect(apiMocks.createDiaDSimRun).not.toHaveBeenCalled();
+  });
+
+  it("solo permite lanzar con preflight PIT ok=true", async () => {
+    const run = runForSymbol("AAA", { id: "run-preflight-ok", created: true });
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
+    apiMocks.getDiaDSimRun.mockResolvedValue(run);
+    renderSim({ defaultDiaD: "2024-01-02" });
+
+    await waitPreflightReady();
+    const panel = screen.getByTestId("value-dia-d-sim-preflight");
+    expect(panel.getAttribute("data-ok")).toBe("true");
+    const launch = screen.getByTestId(
+      "value-dia-d-sim-launch",
+    ) as HTMLButtonElement;
+    expect(launch.disabled).toBe(false);
+    await clickLaunch();
+    await waitFor(() =>
+      expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
+    );
+  });
+
   it("clampa el DÍA-D editado a la fecha mínima certificable del preflight", async () => {
     apiMocks.getDiaDSimPitPreflight.mockResolvedValue(
       readyPreflight({ earliest: "2021-11-11" }),
@@ -1336,7 +1446,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
     renderSim({ variant: "page", instrumentId: "inst-aaa" });
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     const gaps = await screen.findByTestId("value-dia-d-feedback-gaps");
     expect(gaps.textContent).toContain("falta FA PIT v2");
     expect(gaps.textContent).toContain("Fallback sectorial declarado");
@@ -1358,7 +1468,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
     renderSim();
     fireEvent.click(screen.getByTestId("value-dia-d-sim-mode-a"));
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await screen.findByTestId("value-dia-d-sim-player");
     fireEvent.change(screen.getByTestId("value-dia-d-sim-slider"), {
       target: { value: "2" },
@@ -1389,7 +1499,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
     renderSim();
     fireEvent.click(screen.getByTestId("value-dia-d-sim-mode-a"));
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await screen.findByTestId("value-dia-d-sim-player");
     fireEvent.change(screen.getByTestId("value-dia-d-sim-slider"), {
       target: { value: "2" },
@@ -1420,7 +1530,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
     renderSim({ variant: "page", instrumentId: "inst-aaa" });
     fireEvent.click(screen.getByTestId("value-dia-d-sim-mode-a"));
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await screen.findByTestId("value-dia-d-sim-player");
     fireEvent.change(screen.getByTestId("value-dia-d-sim-slider"), {
       target: { value: "2" },
@@ -1449,7 +1559,7 @@ describe("ValueDiaDSimulator", () => {
     });
     apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
 
     await waitFor(() => {
       for (const queryKey of [
@@ -1478,7 +1588,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
     renderSim({ variant: "page", instrumentId: "inst-aaa" });
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     const empty = await screen.findByTestId(
       "value-dia-d-feedback-journal-empty",
     );
@@ -1502,6 +1612,7 @@ describe("ValueDiaDSimulator", () => {
     expect(warning.getAttribute("role")).toBe("alert");
     expect(warning.textContent).toContain("portfolio_auto_policy_disabled");
     expect(warning.textContent).toContain("0 operaciones");
+    await waitPreflightReady();
     const launch = screen.getByTestId(
       "value-dia-d-sim-launch",
     ) as HTMLButtonElement;
@@ -1539,7 +1650,7 @@ describe("ValueDiaDSimulator", () => {
     expect(
       screen.getByTestId("value-dia-d-sim-study-policy-note").textContent,
     ).toContain("no modifica la política activa");
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await waitFor(() =>
       expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
     );
@@ -1579,7 +1690,7 @@ describe("ValueDiaDSimulator", () => {
     fireEvent.change(screen.getByTestId("value-dia-d-sim-study-profile"), {
       target: { value: "estudio_concentrado" },
     });
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
     await waitFor(() =>
       expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
     );
@@ -1663,7 +1774,7 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.createDiaDSimRun.mockResolvedValueOnce(zeroFillsRun);
     apiMocks.getDiaDSimRun.mockResolvedValue(zeroFillsRun);
     renderSim();
-    fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
+    await clickLaunch();
 
     const banner = await screen.findByTestId(
       "value-dia-d-sim-policy-disabled-zero-fills",

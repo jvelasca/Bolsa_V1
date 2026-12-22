@@ -1294,11 +1294,12 @@ jobs:
       - name: Alembic upgrade head
         run: cd packages/py/infrastructure && uv run alembic upgrade head
 
-      - name: Pytest 083 diario DÍA-D PG (fail if skipped)
+      - name: Pytest 083 diario DÍA-D y limpieza H1 PG (fail if skipped)
         run: |
           set -o pipefail
           uv run pytest \
             packages/py/infrastructure/tests/test_083_study_feedback_journal_pg.py \
+            apps/api-python/tests/test_dia_d_bbva_feedback_cleanup_pg.py \
             -q --tb=short -rs | tee /tmp/dia-d-feedback-pg.log
 
       - name: Fail on skipped 083 diario DÍA-D PG (no skip silencioso)

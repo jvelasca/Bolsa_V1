@@ -277,6 +277,47 @@ async def create_dia_d_sim_run(
         payload = _create_payload(body)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    value_symbol = str(payload.get("valueSymbol") or "").strip()
+    if value_symbol:
+        # Mismo preflight que GET /dia-d-sim/pit-preflight, fail-closed: el
+        # servidor tampoco encola un run por valor si el PIT no es certificable.
+        from bolsa_api.services.dia_d_sim_pit_preflight import (  # noqa: PLC0415
+            collect_pit_preflight_report,
+        )
+
+        value_instrument_id = str(payload.get("valueInstrumentId") or "").strip()
+        report = await collect_pit_preflight_report(
+            session,
+            identifiers=[value_instrument_id or value_symbol],
+            t0=body.t0,
+            allow_sector_as_of_fallback=bool(body.allow_sector_as_of_fallback),
+            universe_mode="value",
+            universe_source=(
+                "argument:valueInstrumentId"
+                if value_instrument_id
+                else "argument:valueSymbol"
+            ),
+        )
+        if report.get("ok") is not True:
+            blocking_gaps = list(report.get("blockingGaps") or [])
+            gaps = list(report.get("gaps") or [])
+            gap_messages = list(report.get("gapMessages") or [])
+            detail_gaps = blocking_gaps or gaps
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "pit_preflight_blocked",
+                    "message": (
+                        "; ".join(str(item) for item in gap_messages if str(item).strip())
+                        or "Preflight PIT bloqueado: el run por valor no es certificable."
+                    ),
+                    "t0": str(report.get("t0") or body.t0),
+                    "gaps": detail_gaps,
+                    "messages": gap_messages,
+                    "blockingGaps": detail_gaps,
+                    "gapMessages": gap_messages,
+                },
+            )
     if body.saved_policy_id:
         from bolsa_application.portfolio_auto_policy_saved import (  # noqa: PLC0415
             PostgresSavedPortfolioAutoPolicyStore,

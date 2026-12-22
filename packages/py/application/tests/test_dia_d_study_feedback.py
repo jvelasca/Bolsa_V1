@@ -928,11 +928,89 @@ async def test_refuted_journal_matches_real_freeze_and_relab_state(
     assert by_action["reweight_down"]["status"] == "applied"
     action_kinds = {action.kind for action in captured["actions"]}
     assert {"buy_freeze", "relab", "reweight_down"} <= action_kinds
-    assert "def-1" in state.buy_frozen
+    assert captured["signal"].strategy_definition_id is None
+    assert "san-id" in state.buy_frozen
+    assert "def-1" not in state.buy_frozen
     assert "san-id" in state.pending_relab
-    assert state.weight_for("def-1") < 1.0
+    assert state.weight_for("san-id") < 1.0
+    assert state.weight_for("def-1") == 1.0
     assert result["feedbackApplied"] is True
     assert result["feedbackJournalRecorded"] is True
+    assert upsert_calls == []
+
+
+@pytest.mark.asyncio
+async def test_refuted_study_feedback_is_isolated_by_instrument(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """H1: un preset refutado en BBVA no debe congelar otros instrumentos."""
+
+    from bolsa_application.portfolio_auto_feedback import (
+        PortfolioFeedbackState,
+        apply_feedback_signal,
+        entry_is_buy_frozen,
+    )
+
+    captured: dict[str, Any] = {}
+    upsert_calls: list[dict[str, Any]] = []
+    state = PortfolioFeedbackState()
+    _patch_feedback_collaborators(
+        monkeypatch,
+        policy_mode="governed",
+        state=state,
+        top_slots=[{"presetKey": "price_above_sma200"}],
+        upsert_calls=upsert_calls,
+        captured=captured,
+    )
+    monkeypatch.setattr(
+        "bolsa_application.portfolio_auto_feedback.apply_feedback_signal",
+        apply_feedback_signal,
+    )
+    session = _FakeSession()
+    result = _certifiable_result(
+        verdict="REFUTED",
+        closed_round_trips=5,
+        operating_preset="price_above_sma200",
+    )
+    result["strategyIdentity"] = {
+        "strategyDefinitionId": "preset:price_above_sma200",
+        "strategyVersion": "1",
+        "presetKey": "price_above_sma200",
+        "symbol": "BBVA",
+    }
+    entries = await persist_study_feedback_after_run(
+        session,
+        run_id="run-refuted-bbva",
+        account_id="acc-1",
+        instrument_id="bbva-id",
+        symbol="BBVA",
+        experiment="counterfactual",
+        result=result,
+    )
+    by_action = {row["action"]: row for row in entries}
+    assert by_action["freeze_buys"]["status"] == "applied"
+    assert by_action["reweight_down"]["status"] == "applied"
+    # El estado global conserva las acciones por instrumento...
+    assert state.buy_frozen == {"bbva-id"}
+    assert state.weights == {"bbva-id": 0.85}
+    assert state.pending_relab == {"bbva-id"}
+    # ...y el dictamen aislado no aplica al preset ni a otro instrumento.
+    assert state.weight_for("preset:price_above_sma200") == 1.0
+    assert state.weight_for("other-id") == 1.0
+    assert state.weight_for("bbva-id") == pytest.approx(0.85)
+    assert entry_is_buy_frozen(
+        state,
+        strategy_definition_id="preset:price_above_sma200",
+        strategy_version="1",
+        instrument_id="bbva-id",
+    ) is True
+    assert entry_is_buy_frozen(
+        state,
+        strategy_definition_id="preset:price_above_sma200",
+        strategy_version="1",
+        instrument_id="other-id",
+    ) is False
+    assert result["feedbackApplied"] is True
     assert upsert_calls == []
 
 

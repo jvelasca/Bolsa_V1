@@ -263,6 +263,23 @@ async def test_create_value_run_defaults_mode_b_and_freezes_active_policy(
     monkeypatch.setattr(route, "EnqueueDiaDSimRun", _Enqueue)
     monkeypatch.setattr(route, "SqlAlchemyDiaDSimRunRepository", lambda _s: object())
 
+    preflight_calls: list[dict[str, Any]] = []
+
+    async def _preflight_ok(session: Any, **kwargs: Any) -> dict[str, Any]:
+        preflight_calls.append({"session": session, **kwargs})
+        return {
+            "ok": True,
+            "t0": kwargs.get("t0"),
+            "gaps": [],
+            "blockingGaps": [],
+            "gapMessages": [],
+        }
+
+    monkeypatch.setattr(
+        "bolsa_api.services.dia_d_sim_pit_preflight.collect_pit_preflight_report",
+        _preflight_ok,
+    )
+
     body = route.DiaDSimRunCreateDto(
         t0="2026-01-01",
         t1="2026-01-10",
@@ -283,6 +300,97 @@ async def test_create_value_run_defaults_mode_b_and_freezes_active_policy(
     assert payload["mode"] == "B"
     assert payload["policy"]["enabled"] is True
     assert "actor" not in payload["policy"]
+    assert len(preflight_calls) == 1
+    preflight_call = preflight_calls[0]
+    assert preflight_call["session"] is session
+    assert preflight_call["identifiers"] == ["AAA"]
+    assert preflight_call["t0"] == "2026-01-01"
+    assert preflight_call["allow_sector_as_of_fallback"] is False
+    assert preflight_call["universe_mode"] == "value"
+    assert preflight_call["universe_source"] == "argument:valueSymbol"
+
+
+@pytest.mark.asyncio
+async def test_create_value_run_rejects_when_pit_preflight_is_blocked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def _scope(*_a: Any, **_k: Any) -> str:
+        return "acc-1"
+
+    enqueue_calls: list[dict[str, Any]] = []
+
+    class _Enqueue:
+        def __init__(self, _repo: Any) -> None:
+            pass
+
+        async def execute_with_outcome(
+            self, *, account_id: str, payload: dict[str, Any]
+        ) -> Any:
+            enqueue_calls.append({"account_id": account_id, "payload": payload})
+            raise AssertionError("no debe encolarse un run bloqueado")
+
+    preflight_calls: list[dict[str, Any]] = []
+
+    async def _preflight_blocked(
+        session: Any, **kwargs: Any
+    ) -> dict[str, Any]:
+        preflight_calls.append({"session": session, **kwargs})
+        return {
+            "ok": False,
+            "t0": "2024-01-02",
+            "gaps": ["fa_pit_missing"],
+            "blockingGaps": ["fa_pit_missing"],
+            "gapMessages": [
+                "Sin dato todavía: falta FA PIT v2 con availableAt oficial ≤ DÍA-D."
+            ],
+        }
+
+    monkeypatch.setattr(route, "resolve_account_scope_or_default", _scope)
+    monkeypatch.setattr(route, "EnqueueDiaDSimRun", _Enqueue)
+    monkeypatch.setattr(route, "SqlAlchemyDiaDSimRunRepository", lambda _s: object())
+    monkeypatch.setattr(
+        "bolsa_api.services.dia_d_sim_pit_preflight.collect_pit_preflight_report",
+        _preflight_blocked,
+    )
+
+    body = route.DiaDSimRunCreateDto(
+        t0="2024-01-02",
+        t1="2024-01-10",
+        valueSymbol="bbva",
+        valueInstrumentId=" inst-bbva ",
+        allowSectorAsOfFallback=True,
+    )
+    session = MagicMock()
+    session.commit = AsyncMock()
+    with pytest.raises(HTTPException) as exc:
+        await route.create_dia_d_sim_run(
+            body,
+            request=MagicMock(),
+            session=session,
+            account_id="acc-1",
+        )
+    assert exc.value.status_code == 409
+    detail = exc.value.detail
+    assert detail["code"] == "pit_preflight_blocked"
+    assert detail["message"] == (
+        "Sin dato todavía: falta FA PIT v2 con availableAt oficial ≤ DÍA-D."
+    )
+    assert detail["t0"] == "2024-01-02"
+    assert detail["gaps"] == ["fa_pit_missing"]
+    assert detail["blockingGaps"] == ["fa_pit_missing"]
+    assert detail["gapMessages"] == [
+        "Sin dato todavía: falta FA PIT v2 con availableAt oficial ≤ DÍA-D."
+    ]
+    assert enqueue_calls == []
+    session.commit.assert_not_called()
+    assert len(preflight_calls) == 1
+    preflight_call = preflight_calls[0]
+    assert preflight_call["session"] is session
+    assert preflight_call["identifiers"] == ["inst-bbva"]
+    assert preflight_call["t0"] == "2024-01-02"
+    assert preflight_call["allow_sector_as_of_fallback"] is True
+    assert preflight_call["universe_mode"] == "value"
+    assert preflight_call["universe_source"] == "argument:valueInstrumentId"
 
 
 @pytest.mark.asyncio
