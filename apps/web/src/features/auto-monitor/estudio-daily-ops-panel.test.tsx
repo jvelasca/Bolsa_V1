@@ -444,6 +444,49 @@ vi.mock("@/lib/api", () => ({
     getDiaDSimRun: vi.fn(),
     cancelDiaDSimRun: vi.fn(),
     listSavedPortfolioAutoPolicies: vi.fn(async () => []),
+    getDiaDSimPitPreflight: vi.fn(async (input: { symbol?: string | null }) => {
+      const symbol = (input.symbol ?? "AAA").toUpperCase();
+      return {
+        schemaVersion: "dia-d-sim-pit-preflight-v1",
+        ok: true,
+        t0: "2026-10-16",
+        gaps: [],
+        blockingGaps: [],
+        warnings: [],
+        gapMessages: [],
+        summary: { total: 1, ready: 1, blocked: 0 },
+        instruments: [
+          {
+            key: symbol,
+            instrumentId: symbol === "BBB" ? "inst-2" : "inst-1",
+            symbol,
+            exchange: "BME",
+            currency: "EUR",
+            sector: "industrials",
+            sectorAsOf: "2021-11-11",
+            faSchemaVersion: "fa_statement_pack_v2",
+            faPitStatus: "ok",
+            faPitReady: true,
+            faFirstAvailableAt: "2021-02-23",
+            warmupDate: "2021-08-26",
+            liquidityDate: "2021-08-26",
+            earliestCertifiableDate: "2021-11-11",
+            earliestCertifiableDateGaps: [],
+            barsAvailable: 120,
+            validSessions: 120,
+            liquidityNotional: 1_000_000,
+            gaps: [],
+            blockingGaps: [],
+            warnings: [],
+            messages: [],
+            warningMessages: [],
+          },
+        ],
+        universeMode: "value",
+        universeSource: "argument:symbol",
+        allowSectorAsOfFallback: true,
+      };
+    }),
   },
 }));
 
@@ -1172,6 +1215,13 @@ describe("EstudioDailyOpsPanel", () => {
     );
     expect(date?.value).toBe("2026-10-16");
 
+    await waitFor(() => {
+      expect(
+        screen
+          .getByTestId("value-dia-d-sim-preflight")
+          .getAttribute("data-ready"),
+      ).toBe("true");
+    });
     fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
     await waitFor(() => expect(api.createDiaDSimRun).toHaveBeenCalledTimes(1));
     const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
@@ -1875,6 +1925,13 @@ describe("EstudioDailyOpsPanel", () => {
     expect(date?.value).toBe(fallback);
     expect(date?.value).not.toBe(today);
 
+    await waitFor(() => {
+      expect(
+        screen
+          .getByTestId("value-dia-d-sim-preflight")
+          .getAttribute("data-ready"),
+      ).toBe("true");
+    });
     fireEvent.click(screen.getByTestId("value-dia-d-sim-launch"));
     await waitFor(() => expect(api.createDiaDSimRun).toHaveBeenCalledTimes(1));
     const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
