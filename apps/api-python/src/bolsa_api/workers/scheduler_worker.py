@@ -26,6 +26,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from bolsa_api.auto_runtime import auto_runtime_snapshot
 from bolsa_api.background.alert_delivery_worker import start_alert_delivery_worker
 from bolsa_api.background.auto_ops_job_worker import start_auto_ops_job_worker
 from bolsa_api.background.auto_orchestrator_worker import start_auto_orchestrator
@@ -179,9 +180,7 @@ async def _run_scheduler(
                     "diaDWorkerEnabled": bool(settings.dia_d_sim_run_worker_enabled),
                     "diaDWorkerRunning": dia_d_running,
                     "autoWorkerEnabled": bool(
-                        __import__(
-                            "bolsa_api.auto_runtime", fromlist=["auto_runtime_snapshot"]
-                        ).auto_runtime_snapshot()["workerEnabled"]
+                        auto_runtime_snapshot()["workerEnabled"]
                     ),
                 },
             )
