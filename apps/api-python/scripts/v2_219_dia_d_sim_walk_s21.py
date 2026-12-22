@@ -36,7 +36,7 @@ from typing import Any
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _DOTENV = _REPO_ROOT / ".env"
-_BUMP = "2.11.251-beta"
+_BUMP = "2.11.252-beta"
 
 logger = logging.getLogger("v2_219_dia_d_sim_walk_s21")
 

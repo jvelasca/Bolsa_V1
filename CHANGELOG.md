@@ -6,6 +6,29 @@ All notable releases of Bolsa V1.
 
 Recapturas PNG `06`–`11`, borrador BBVA no publicado, `.env` local y `.venv` del lanzador quedan fuera de este sello.
 
+## [2.11.252-beta] — **Sello corrector: Golden Day 2.0 siembra FA PIT**
+
+**Naturaleza:** corrector posterior al dictamen preliminar **NO CERTIFICABLE / NO CERRADO** de
+`v2.88.251-beta`. Ese tag **no se mueve**. Publica en
+`feat/dia-d-por-valor-simulador` el seed `statementPack` PIT del fixture Golden Day 2.0.
+No fusiona PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) y no mueve `main`.
+Alembic head `083_dd_study_fb_uniq`. DINERO VIRTUAL. `activationAllowed=false`.
+AUTO/PAPER OFF. Worker DÍA-D OFF por defecto de producto.
+Bump `2.11.251-beta` → `2.11.252-beta`.
+
+### Custodia de `.251`
+
+- Tag `v2.88.251-beta` sigue en `a824b15ec2d242a543dc0b8f14e579374b7cb9dc`.
+- Tag `v2.88.250-beta` sigue en `444760fa0457091efd12e1c09efb2605c9fb951b`.
+- Dictamen de entrada: [`docs/engineering/dictamen-preliminar-v2.88.251-beta-2026-12-22.md`](docs/engineering/dictamen-preliminar-v2.88.251-beta-2026-12-22.md).
+- Release tag CI [`51065087212`](https://github.com/jvelasca/Bolsa_V1/actions/runs/51065087212) **failure**: `lifecycle-pg` en Golden Day 2.0 (`2 failed, 1 passed`; `0 de 3` posiciones, `buy_orders=0`) y `certify` derivado. Playwright mock **success**.
+
+### Golden Day 2.0
+
+- El fixture `_seed_instrument` siembra `healthy_statement_pack()` as-of, con el sector del instrumento.
+- Sin pack el BUY se veta por `fa_pit_missing`. Sembrar el pack **no** relaja el gate.
+- El mismo helper lo reutilizan Crash/Recovery, Concurrent, Multiprocess, DÍA-D trace, identity battery y ESTUDIO chain.
+
 ## [2.11.251-beta] — **Sello corrector: gates rojos de `.250`, worker DÍA-D visible y lanzador Qt**
 
 **Naturaleza:** corrector posterior al dictamen preliminar **NO CERTIFICABLE** de
@@ -50,6 +73,13 @@ Bump `2.11.250-beta` → `2.11.251-beta`.
 
 - `run_cleanup` reconcilia dentro de la transacción y solo hace commit si las postcondiciones pasan.
 - Este acto **no** ejecuta `--apply`.
+
+### POST-TAG `.251`
+
+- Release tag CI [`51065087212`](https://github.com/jvelasca/Bolsa_V1/actions/runs/51065087212) **failure**. El tag **no se mueve**.
+- Dictamen preliminar externo: **NO CERTIFICABLE / NO CERRADO**.
+- Playwright mock del tag: **success**. `lifecycle-pg` falló en Golden Day 2.0; `certify` cayó por ese job.
+- El seed FA PIT de Golden Day **no** forma parte de `a824b15e`. Queda para el sello posterior `2.11.252-beta`.
 
 ## [2.11.250-beta] — **Sello de auditoría: DÍA-D por valor, A-01 y estudios REFUTED**
 
