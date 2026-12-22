@@ -1,0 +1,1519 @@
+{
+  "schemaVersion": "dia-d-evidence-manifest-v1",
+  "packageId": "dia-d-estudio-bme-33-2026-12-21",
+  "generatedAtUtc": "2026-12-22T11:17:25Z",
+  "algorithm": "SHA-256",
+  "hashBasis": "Canonical content bytes: LF for text files (as stored in Git/GitHub), raw bytes for binary PNG/PDF. On Windows CRLF checkouts normalize CRLF->LF for text before hashing.",
+  "scope": "Paquete de evidencia cruda del cierre ESTUDIO BME-33 (sector/FA PIT, preflight, warmup OHLCV, smokes ITX/BBVA y capturas UI). El acta y la guia quedan fuera del manifiesto. El PDF CNMV IFC vive en sector-san-pit-2026-12-21 y se reutiliza por ruta.",
+  "universe": {
+    "estudioTotal": 80,
+    "bmeReady": 35,
+    "nonBmeBlocked": 45,
+    "newBmeImports": 33
+  },
+  "window": {
+    "t0": "2021-12-21",
+    "t1": "2026-12-21",
+    "sessions": 1279
+  },
+  "fileCount": 247,
+  "verdict": {
+    "preflightEstudio": "ok=false fail-closed esperado (45 no-BME bloqueados)",
+    "smokeITX": {
+      "runId": "063c149a12c6416eae1ea8b6b",
+      "comparative": "REFUTED",
+      "reason": "negative_net_return"
+    },
+    "smokeBBVA": {
+      "comparative": "REFUTED",
+      "reason": "lags_buy_and_hold",
+      "runId": "fcdf7e0d9964441496027d81d"
+    },
+    "promotionAllowed": false,
+    "activationAllowed": false
+  },
+  "files": [
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/extracto-clasificacion-sectorial-estudio-bme.txt",
+      "bytes": 3088,
+      "sha256": "36f9c45e6bbf8bb1742f629f635261955999cc5050b3f256c1dc14869823975e",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/import-sector-estudio-bme-applied-stdout.log",
+      "bytes": 44874,
+      "sha256": "3fd00415734522c1994650e212dbe0c9f6c4486916542d128903478b62b3548d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/import-sector-estudio-bme-applied.json",
+      "bytes": 22275,
+      "sha256": "c6332124762cbe0ffa4da8e93bbe75c72409e5e1973ae8994d4138c44b827566",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/import-sector-estudio-bme-dry-run.json",
+      "bytes": 22257,
+      "sha256": "d1e50d0f0a4fe97bbb8e69d2415bac72501fb2be47c45445685aa864f142ee5b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/mapa-cnmv-ifc-estudio-bme.json",
+      "bytes": 51388,
+      "sha256": "431f161e1b12a4ff290b15e62bb98685903c899ab459d7c923bf2a641c4e56a1",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/observaciones-sector-estudio-bme-2026-12-21.json",
+      "bytes": 22152,
+      "sha256": "2fbcb3e53a03f94ff38a18fd7f20ca8e7d0f0e1cea6b4e32c77c7ce1be927f95",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/obtencion-log.json",
+      "bytes": 3446,
+      "sha256": "a0716e54ac1df1e6376789a94d2a542ee531926f337e58b0ea15f809354f8fb7",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/ACX.json",
+      "bytes": 1416,
+      "sha256": "dee0e144742edf22d9ee535b416254f6c09bd2131c4b7d4b2eec42a83798e97b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/AENA.json",
+      "bytes": 1444,
+      "sha256": "4478a4a7f8d6f86e2b8a8ca2503e1629fb5447c6d0d8f2dba457dcdd51f7c56d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/ALM.json",
+      "bytes": 1416,
+      "sha256": "17a3504489425342b5bf66c06254c75bc8e7fa4dbda7f0b49875e4f7ac1dfb85",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/AMS.json",
+      "bytes": 1455,
+      "sha256": "449ab55d5bec1e6bbeb7641b8621a4c6b8cde37e44c27ab8a9cb9e9724a30a34",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/ANA.json",
+      "bytes": 1473,
+      "sha256": "b6b596e7aaaefeb1f27543746ea8260fc3d87f53aa4d738fd05bf463a77b1842",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/BBVA.json",
+      "bytes": 1447,
+      "sha256": "31eb337c4f3d043cb17f5f9c783e67bde519ecf77b80c838e0c94edfa21dd765",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/BKT.json",
+      "bytes": 1456,
+      "sha256": "7f46ad2eea02758d3058a3e1dcb11552147e08579bb77cc24bfb13b96ba80dd3",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/CABK.json",
+      "bytes": 1457,
+      "sha256": "837aa2b77cc1578a77d344d3506f34dbee66241fbf8ab5afe33ef1274726a32c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/CAF.json",
+      "bytes": 1406,
+      "sha256": "bd06e671b13dac5204fe28cd5af21e0a3bfb5008f8a48f9a33916e46644f6cb6",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/CLNX.json",
+      "bytes": 1466,
+      "sha256": "892571308272e75704e0701f82e6bf5edfe53621341caf43a435df5903a22c25",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/COL.json",
+      "bytes": 1501,
+      "sha256": "70f3541dd40411880a0ca5745c29745703f453166a0cc5d23806a5630e67b912",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/ELE.json",
+      "bytes": 1407,
+      "sha256": "c0beb6e7f2232b9f444317be0040b318cd4ef85ad44b3f74d463aa6f5eac28cf",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/ENG.json",
+      "bytes": 1407,
+      "sha256": "1e0c5536d99829a2ceecbe60d96739cf37403af36fbb580d7566a03bf5ace882",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/FDR.json",
+      "bytes": 1449,
+      "sha256": "737f008e0289ca7943e880e6b41df96593f222d36fc540801272f2d7e73f733b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/FER.json",
+      "bytes": 1477,
+      "sha256": "8deb35a0560df8cfcf88daaec34df0a5767f01efbe163b5ad3a2b2f7b833613f",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/GRF.json",
+      "bytes": 1414,
+      "sha256": "33406794a587b4655140aaf1ac11b1f400151ebc31cefac393ee2c7ef5354d2f",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/IAG.json",
+      "bytes": 1479,
+      "sha256": "cf7ba9821f86c9a363e02de21fdb3f5af11f5d70d0edae8557a06c66213677e5",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/IBE.json",
+      "bytes": 1413,
+      "sha256": "bb8d1c7b7ed3a6aad5177399c5c8d7ae97f57340350e75178323fb66969cdfcf",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/IDR.json",
+      "bytes": 1463,
+      "sha256": "1b509ec287ce521afc4c7a3d137683b373f2f13fd3f1a9534aa41136f5057d06",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/ITX.json",
+      "bytes": 1414,
+      "sha256": "69ecf0ce0fb5046d7fe0b6bd3af4bbe4f28063d3486e5505baa89fd9d5d12d94",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/LOG.json",
+      "bytes": 1449,
+      "sha256": "e988e87f23d13d1e9c500853600314db7ae88338c04c70c19d248aa6b56bcdf0",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/MAP.json",
+      "bytes": 1408,
+      "sha256": "d8c591c3be12f7f6200469eb68c5c7f91ab4b6d5c390622c8b74053ff81ba4af",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/MEL.json",
+      "bytes": 1445,
+      "sha256": "3c0574b7e0fd32ddfc9e3520e67a26703cc5c77d9232559d958ebfcefe1af9eb",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/NTGY.json",
+      "bytes": 1410,
+      "sha256": "b5e63177b4df54f3352fca5456438b74181f4e2bcdba1e68041626aac0de3e64",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/PHM.json",
+      "bytes": 1420,
+      "sha256": "101b0466cb06b9c6a377f9f83abc2d88dd3d0a4e064ca5e8549fb05979875b5e",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/RED.json",
+      "bytes": 1421,
+      "sha256": "ac3dffbec271faeb91498a9425a4cd67c4c0e264bff155819f198fb0a94b158a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/REP.json",
+      "bytes": 1407,
+      "sha256": "af7f55567239ac50761e2f66af742ac24164e5c3f50dd56861a08d2c204561ca",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/ROVI.json",
+      "bytes": 1435,
+      "sha256": "98a6917f04f0da94e254e6950bd9011f8be80c2a991410bd05908641f1a475b9",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/SAB.json",
+      "bytes": 1466,
+      "sha256": "1a8289b08bfbd3f2b576fa946e61fca22de85d5f9814426193e20cbf62a692c2",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/SCYR.json",
+      "bytes": 1470,
+      "sha256": "9df344e1f96bf9749fcf3cf70028639d66bd2e82c69976d1a7f76c5778c50244",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/TEF.json",
+      "bytes": 1457,
+      "sha256": "cf1b330bbddf7aa881a0af9f911bd46967c4f4951799c46d7c66238191a265c7",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/UNI.json",
+      "bytes": 1464,
+      "sha256": "19ed931d7ed8d1efcf0bd313821deb386187b37a30650a515fe20d20dfa15786",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-estudio-bme-pit-2026-12-21/por-valor/VIS.json",
+      "bytes": 1416,
+      "sha256": "3c9d28cdbcfe790a27b9a8da4cc4ecfc151c30d9cc947043908e4b9c25b7603a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ACX.apply.json",
+      "bytes": 20931,
+      "sha256": "fdc5ad9349c7daf0447137397f736a865ba41ac745af92419b55cd199eba332a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ACX.apply.log",
+      "bytes": 44440,
+      "sha256": "62ad95d112c9e167844322549482b8d1490bf24d3d39dc8d7e3c34fc362f7ef4",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/AENA.apply.json",
+      "bytes": 20981,
+      "sha256": "fdbaaab8e9d033c6fa0a1435c9eef2386d5f9580cf3cc5c27d9615b1227a3a9e",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/AENA.apply.log",
+      "bytes": 44540,
+      "sha256": "467094ad7615a83084435823459fbcabff91f074f2accbcbfc16971ca8e506d4",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ALM.apply.json",
+      "bytes": 20895,
+      "sha256": "62eea301304884fbacb3a35e277b44c474662bb5f5e2d0d2d077e59cb28a9f4e",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ALM.apply.log",
+      "bytes": 44368,
+      "sha256": "fd00f0f89d8336cc4e134d6e040c4e1dfe6a1db0af36713e36cadae2d7c4f6c6",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/AMS.apply.json",
+      "bytes": 20991,
+      "sha256": "65f1a9fafa9fb7bb5847f9ac7c18d099360abba30f6d2ff2d41b4a9ffd971257",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/AMS.apply.log",
+      "bytes": 44560,
+      "sha256": "cb3ec89ae90526b2f942ae19032d17ac9017a0a2a98b646b9e2d24f646831a90",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ANA.apply.json",
+      "bytes": 20964,
+      "sha256": "d975b301319161f221e0b8da8167f71e388fdc92301ce37b9eaa4ff42a0fd75a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ANA.apply.log",
+      "bytes": 44506,
+      "sha256": "d5cc7d408af5e6c320dc19f2979e08a09c154911fc6688d888bf0708c2672943",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/BBVA.apply.json",
+      "bytes": 20601,
+      "sha256": "4c3428e986fcc0d5dd58bc08cd7b51c0bd1a3896aeb56d7e4187cea21d2a6d38",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/BBVA.apply.log",
+      "bytes": 43756,
+      "sha256": "f4fc028d28b82820c6757e5b94011ef089b5e61c9edbed42f028de4e61a07b08",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/BKT.apply.json",
+      "bytes": 20498,
+      "sha256": "6286fadd8fd5d78d8e76358aa3360621a24b1567e9a26d4e4eebc56bd871d72d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/BKT.apply.log",
+      "bytes": 43550,
+      "sha256": "bcee39ccbe9a6be36340e430f234328016e98689930bf3901afc49f22dad569d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/CABK.apply.json",
+      "bytes": 20533,
+      "sha256": "66e9d09835e190aed33eb4e28ae313f919495351082a66254becb3bb3348a3d6",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/CABK.apply.log",
+      "bytes": 43620,
+      "sha256": "7c3f52ebf5b0e5b11c8e1c9c2e26640a330861fe644d5593067ea80848524dcc",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/CAF.apply.json",
+      "bytes": 20938,
+      "sha256": "9851bd8f9d29e006f71c03059f63ea6e42e28943121d032a27fd4a2abb4369a2",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/CAF.apply.log",
+      "bytes": 44454,
+      "sha256": "46de752110ea2b19b483a1c408e2540f35a1af8f366cfbf17c0e7cd030a542eb",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/CLNX.apply.json",
+      "bytes": 20991,
+      "sha256": "a78048351ebd27a7cbc87789840133d9f77b5162bd4003b470450b708e8c24ff",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/CLNX.apply.log",
+      "bytes": 44560,
+      "sha256": "c3a22dd850f67d37b64266523da5e50d72a5fa28106524ab55cd2a61b428cdac",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/COL.apply.json",
+      "bytes": 20922,
+      "sha256": "d5ea560b0ed276241afeeb1c4ea2566d820d720a4642a7f095c173c80313c85f",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/COL.apply.log",
+      "bytes": 44422,
+      "sha256": "57ae2908f5234bcca8ee8032fd2c7dfd5d4bc749a88dda2bbc7aa19d2aadf807",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ELE.apply.json",
+      "bytes": 21013,
+      "sha256": "005b0405e34e306f8d22055709865b40f16567793a0c7c1ee53f59e4b247045b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ELE.apply.log",
+      "bytes": 44604,
+      "sha256": "c9617c1a6741bf4917d5e98f88834eb8b31959cfd304e88108ccd2bb149f8648",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ENG.apply.json",
+      "bytes": 20918,
+      "sha256": "a955217d7037ede6f7c0dd722db05f131db2590509ee40a5b83b1ca866e309c1",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ENG.apply.log",
+      "bytes": 44414,
+      "sha256": "e3611f9df4645e76b8cf7021ead08d55cc413bab01470c7e51d96ecae380385b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/FDR.apply.json",
+      "bytes": 20920,
+      "sha256": "f7071404bd738e3dc7afdac936f318d109f4ddd6d2fa5779f41cd5a323d2a810",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/FDR.apply.log",
+      "bytes": 44418,
+      "sha256": "38ebd0398898729e1a543f098a1522894c27ba879c13bac507312e912ac0c0c7",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/FER.apply.json",
+      "bytes": 21214,
+      "sha256": "06a0cb876a9ab613089d7f86a1567e2e6590e4f970f61f04cc55ed279d207c9b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/FER.apply.log",
+      "bytes": 45006,
+      "sha256": "e395d0ad3065ed72bbb12c145638c6b887dc8c8d2bc2905e0eec645f1f4e805e",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/GRF.apply.json",
+      "bytes": 20952,
+      "sha256": "059cf39d82b136f21bf91759861745981d1d17dcca200b07bfa4ec4387e34dd7",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/GRF.apply.log",
+      "bytes": 44482,
+      "sha256": "3d1bf35ed691eec7bf9eaafd4ff99c543f026ee870f1e2bcc08854fe2e45b656",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/IAG.apply.json",
+      "bytes": 21053,
+      "sha256": "b32f76c9632be7e54d74dc6dfe946e10e696e0cf0cec4877e43939b699190d2d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/IAG.apply.log",
+      "bytes": 44684,
+      "sha256": "79f5b6374f48eb3b52ea352379d0a02ab103edf4d41a29a5426a8a59290891f1",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/IBE.apply.json",
+      "bytes": 21028,
+      "sha256": "6311eaf82e6a4232e3128f3528c96522a978a28b4b7e164b43b8f5ba0da06086",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/IBE.apply.log",
+      "bytes": 44634,
+      "sha256": "324238499f250adee8100ac699378d249a1b97898f102aa5ed66d221ff700280",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/IDR.apply.json",
+      "bytes": 20928,
+      "sha256": "b5428c3e7503be573f4a8425869d345c44a66c83286e51b768c77d4b109d466b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/IDR.apply.log",
+      "bytes": 44434,
+      "sha256": "61eb523d7c837a1b6da38cb7fbcbab12fc7dbd8b7e74ae7efe31ab0ef0c0eb32",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ITX.apply.json",
+      "bytes": 21049,
+      "sha256": "eb2840b2e311b35af8a1efd799bd38ea8b7a6efc35d046c8d8838b81e7331733",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ITX.apply.log",
+      "bytes": 44674,
+      "sha256": "eace0c028ee717f4ccab3354a5af01b23d8efa1bac90b2d8dd0821f05408bf8b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/LOG.apply.json",
+      "bytes": 20931,
+      "sha256": "cbcad49019a79f379d6fb19b2b6a8a4628e941bce6f8791511f32a48fa25b9ff",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/LOG.apply.log",
+      "bytes": 44440,
+      "sha256": "ec65f15a45b7b626c6c1f271e7ef55b83c582e96e7554efcb460f6c907b565e0",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/MAP.apply.json",
+      "bytes": 20501,
+      "sha256": "a997fda23af15888746ddc4c2186a2736da5ec3da17de06c6d2c35731b9d14fe",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/MAP.apply.log",
+      "bytes": 43556,
+      "sha256": "0d53345afc9c189544d20b11e8d8c77c06b0b943b33aaae59a231bfbe4fab409",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/MEL.apply.json",
+      "bytes": 20939,
+      "sha256": "bfc9ecfbc8c5921fb9b8c2ffba6ee6c71a4bda100b1e795f3f3e0dd7444f526d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/MEL.apply.log",
+      "bytes": 44456,
+      "sha256": "629829c7f8f71650881a278db33a79890233b71d5293c8d33b9d0836f0476fdb",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/NTGY.apply.json",
+      "bytes": 21016,
+      "sha256": "46e5411078a43c7776e901e4c3dda2ec3fc55f67e8bb987f77c372fb2f06e22a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/NTGY.apply.log",
+      "bytes": 44610,
+      "sha256": "7f5e95547b1bcaa9123316d96ec49992c63c3015e680ad560459f70ee8166935",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/PHM.apply.json",
+      "bytes": 20836,
+      "sha256": "3cab3cb20e54e7344e1428bb80e4bf096477bf9ed944975f7026a068cba0f813",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/PHM.apply.log",
+      "bytes": 44250,
+      "sha256": "b27e0a867548b9a54186bee43e1f7590da2871882b21f16fa6c7bf1b5e0a2168",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/RED.apply.json",
+      "bytes": 20967,
+      "sha256": "6b2968bd3607391dd63c5674bf3f83ba181acbcf6a32f6c37730aa0c50c0256c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/RED.apply.log",
+      "bytes": 44512,
+      "sha256": "f8cf15d85dc874e9335363595e0f8909f7c3cddac4f5312e00e0f55fd42cfaed",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/REP.apply.json",
+      "bytes": 21031,
+      "sha256": "0399db1b15e3953a5d13e19b25b466d42fb10d03b817b1774b6166e3269d3d8c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/REP.apply.log",
+      "bytes": 44640,
+      "sha256": "cec646c3bb77be8231d80e515581054ae106abb75ae3a5e7f553dba03bea27f5",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ROVI.apply.json",
+      "bytes": 20891,
+      "sha256": "e5f4c68f5d0d1afb2ca0b335f872c6e86372931312c66846b8858f4baa2cd419",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/ROVI.apply.log",
+      "bytes": 44360,
+      "sha256": "8ea535b59b99351b0ee7b79987d20f3fc60f0d2311133494abb1e4ae1e0a3a67",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/SAB.apply.json",
+      "bytes": 20540,
+      "sha256": "2a166ce0f16fd3e4ea1044807db84fd4d63461cacef286ab1f41fd87b3eb43fa",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/SAB.apply.log",
+      "bytes": 43634,
+      "sha256": "b060e3e9f5c65e58c712310014476c8be76e51e73e610342330d703045af8360",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/SCYR.apply.json",
+      "bytes": 20945,
+      "sha256": "809760211cb340c87d3b05fd214cb7549426926d119a47fe656b1ecac0de1e43",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/SCYR.apply.log",
+      "bytes": 44468,
+      "sha256": "61221bc9275e3d31b3332633e41528a809e5af8934d37970871ce284bbdb09c4",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/TEF.apply.json",
+      "bytes": 21053,
+      "sha256": "1463401ae18dca52c27572fe1aaf35b81ded45cd67d761db80e503ab666e0f7a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/TEF.apply.log",
+      "bytes": 44684,
+      "sha256": "39be3c04f36e7f30f1c8bd4ef641af7a2a9a21fd29fd321041759d5a87533fd5",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/UNI.apply.json",
+      "bytes": 20486,
+      "sha256": "f3264891df0d7f647e7701d2d374969277cd4fb49769f6ac95d1bfebe5284010",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/UNI.apply.log",
+      "bytes": 43526,
+      "sha256": "74ca70143f5f36b56bc8f63c5d3e69b1077e25112f14af8e8aa298ab68613f65",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/VIS.apply.json",
+      "bytes": 20895,
+      "sha256": "98c21fb0f57ad5d58d5b6c388a950357e3c49fa2ef6e12365f0ff12e853629fd",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/_import-reports/VIS.apply.log",
+      "bytes": 44368,
+      "sha256": "930532a6b9635522a3c797495f5157131ed1d7e19695705ae1a566e2f98c5271",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ACX/extracto-fa-acx.txt",
+      "bytes": 10344,
+      "sha256": "6a44a0bdc82eb111feb9d55666c0940878fd7811b3cb367522d231f704f18348",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ACX/fa-acx-pit-import.json",
+      "bytes": 5465,
+      "sha256": "0c07aa431b580a8217bf1cdf53079f91772dcb0751191bbfcff38bd598cc861a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ACX/obtencion-log.json",
+      "bytes": 6277,
+      "sha256": "6dd5d86a2932f27654d0f7e45ebe5128c520c0bec30f29ec683da0c577334697",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ACX/valores-extraidos-acx-fa-pit.json",
+      "bytes": 10612,
+      "sha256": "7624934f95022b213fe597e45d34a760d16f11697ea2bda6d88c129e2d314e3b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/AENA/extracto-fa-aena.txt",
+      "bytes": 10062,
+      "sha256": "c884c93ca434dc361c48a94a5081981ffaad808639eddfa6e1388af3e6268aec",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/AENA/fa-aena-pit-import.json",
+      "bytes": 5492,
+      "sha256": "7a9cdadb3d9bf7f3fb0f8cb20156421bc3d9d8755c0e20831971b1f8ba0a9e4b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/AENA/obtencion-log.json",
+      "bytes": 6227,
+      "sha256": "2cdc316fc26cf84d77ff4a203df0af971116c17f42e60eaac6dcc31f6b3421eb",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/AENA/valores-extraidos-aena-fa-pit.json",
+      "bytes": 10259,
+      "sha256": "f5c100599a2fb55b8144287418eeae8465d59f8d6487b659f11ea9b93f11f4e4",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ALM/extracto-fa-alm.txt",
+      "bytes": 9843,
+      "sha256": "1af6749004b876ee4050c87af87843f2a69a5b358fc69f0da4bd848c132f1eac",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ALM/fa-alm-pit-import.json",
+      "bytes": 5448,
+      "sha256": "bf475a242b57212e478e0db7906a7450ac1e57a1a5079085726a74d297809346",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ALM/obtencion-log.json",
+      "bytes": 6242,
+      "sha256": "ad172b9d13a5e5d9e0ab7360bf094d1d347ee3b391578e762542a3e1a2cb24c0",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ALM/valores-extraidos-alm-fa-pit.json",
+      "bytes": 10031,
+      "sha256": "465d49bda8524d9bf246ae657260683559757250c54e1e8bcaf1a17f69358a02",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/AMS/extracto-fa-ams.txt",
+      "bytes": 10243,
+      "sha256": "7938ceaa58905a54e52fed3a77aef9dcd9d6a63467303b589ddf8d866f1ec35b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/AMS/fa-ams-pit-import.json",
+      "bytes": 5506,
+      "sha256": "21b08093f749fb10328c3af9f3dca57144dac2861c1c06089dc9a0071eb2ef85",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/AMS/obtencion-log.json",
+      "bytes": 6325,
+      "sha256": "7c471880f2349c7d8c18403af4f761bef1332799ffcf9af41e52fd6ab6a497ac",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/AMS/valores-extraidos-ams-fa-pit.json",
+      "bytes": 10451,
+      "sha256": "662f2bd96b4a65369ff3c0ea3cf0bdddc7d2d33d243235f5d74d55797608afb4",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ANA/extracto-fa-ana.txt",
+      "bytes": 10287,
+      "sha256": "b803cabc34cdb81f5fd259240903cd33e9261c044f4002b7d135f0671ccc3b11",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ANA/fa-ana-pit-import.json",
+      "bytes": 5481,
+      "sha256": "eec50a4ec100df588ec6e0bae9ffeb67241ed576ebc17f4a71f723c3b1fed01b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ANA/obtencion-log.json",
+      "bytes": 6165,
+      "sha256": "f70d4c56ee8dfe283a47c01d6ddf5b00a35b4d7313cfd407b786b54c539c5557",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ANA/valores-extraidos-ana-fa-pit.json",
+      "bytes": 10451,
+      "sha256": "865aee30cc308fcb85f69e45927e83dc4818eb12125b774d0a9dbadb8fd6d72c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/BBVA/extracto-fa-bbva.txt",
+      "bytes": 10092,
+      "sha256": "a263c5839ca507105e57c93a90750c341347e438d4975097caf5c2e94fcea14c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/BBVA/fa-bbva-pit-import.json",
+      "bytes": 5319,
+      "sha256": "c2f5a59dfb91283a4986409bb165fbadaffd7df8b1d52a4535f89ad93865ebd3",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/BBVA/obtencion-log.json",
+      "bytes": 6432,
+      "sha256": "06f1d302dbe5bc02416a533ff241c52cd289d40a86de88a6366a1a8953707826",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/BBVA/valores-extraidos-bbva-fa-pit.json",
+      "bytes": 10405,
+      "sha256": "e19b3352df0912b9fc1fe21963eff67b8c2f121158470ae3b3b8db95d5e738bc",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/BKT/extracto-fa-bkt.txt",
+      "bytes": 10372,
+      "sha256": "d2ad5b525533e36956f73ea997a5b1e5574aaea72f854f92256a3c03f5b4790a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/BKT/fa-bkt-pit-import.json",
+      "bytes": 5256,
+      "sha256": "fdb1dfc6f2ed8d96214703acbbce06827484b6d2a34ec9a08a743e1c5637a45b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/BKT/obtencion-log.json",
+      "bytes": 6399,
+      "sha256": "79e60c4125ebf14a37c49136febe5f75c32dfc72107d3d323c0effc87c526b57",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/BKT/valores-extraidos-bkt-fa-pit.json",
+      "bytes": 10573,
+      "sha256": "68b6d7e09d580113fdb4abb30b26b60f901b2dc054fe9fdfa4b35320dad47a14",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CABK/extracto-fa-cabk.txt",
+      "bytes": 10361,
+      "sha256": "16e4faceaf7cebe42dd2ec23183208c28eaf67887b882cdd830824c0d7f52fc8",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CABK/fa-cabk-pit-import.json",
+      "bytes": 5267,
+      "sha256": "b1c7b9d2100100b61a4c3036fd714b85977a2549a3083fc974663fc8a6b8ade0",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CABK/obtencion-log.json",
+      "bytes": 6292,
+      "sha256": "e06789cb91f4a2eb5cb76a97989ea15305cb6acd4baebbe7be8ae940b3d84f80",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CABK/valores-extraidos-cabk-fa-pit.json",
+      "bytes": 10638,
+      "sha256": "066302d787990db5f77a6113677ff84ab406f29174e4a62b8123247d1eaa6daa",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CAF/extracto-fa-caf.txt",
+      "bytes": 9966,
+      "sha256": "fa4aaed90a3f1ea56dcb3c7ba15ec24494bd45f64406f4d6e4821b50983a4765",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CAF/fa-caf-pit-import.json",
+      "bytes": 5487,
+      "sha256": "de58a0efdae369da57a2a8cac97799dffa53ac5b587ec972742155db680fbaec",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CAF/obtencion-log.json",
+      "bytes": 6429,
+      "sha256": "999704e54c133267425281f5b45c8d65624382d522622fe521a4977bcdfdbf90",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CAF/valores-extraidos-caf-fa-pit.json",
+      "bytes": 10189,
+      "sha256": "5393c974748a577b24fd7f7b80ebe975ed5fde8260bd490860071cf9df82009d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CLNX/extracto-fa-clnx.txt",
+      "bytes": 10363,
+      "sha256": "6071b71f280790412f1ae7a093f576128fe79d69bc9bce34f2edd79a358cd63c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CLNX/fa-clnx-pit-import.json",
+      "bytes": 5499,
+      "sha256": "3df28569f2a3608a407754a5a281baa346c6cf758c428364f71cd650b3468236",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CLNX/obtencion-log.json",
+      "bytes": 6272,
+      "sha256": "aa60c02e8bd610438c99224b946ee1cc1ac9b6c394134cdee94eee3844917580",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/CLNX/valores-extraidos-clnx-fa-pit.json",
+      "bytes": 10564,
+      "sha256": "2fc231216ef02310a2e04b1c3ef033c0606fba6802f255136655f11815a57fd7",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/cobertura-fa-estudio-bme-2026-12-21.json",
+      "bytes": 48608,
+      "sha256": "20b476dec38ebd09de207c8cc959ecd03579d7e4cdff2463b04bd5180538dd9f",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/COL/extracto-fa-col.txt",
+      "bytes": 10411,
+      "sha256": "efd5d5f1e2190943c8a81685f1a518925404aa78dccc80492783ce6e0eb4cf3c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/COL/fa-col-pit-import.json",
+      "bytes": 5466,
+      "sha256": "a1f33124df2864e289c7d4ecc5ca19d08da1bc377676af33c60b88f0c800ffa6",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/COL/obtencion-log.json",
+      "bytes": 6374,
+      "sha256": "37700c46eb5266bdfab6881ded4c127b0ba30b56f8c968a5ebe70ae0d65f5523",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/COL/valores-extraidos-col-fa-pit.json",
+      "bytes": 10649,
+      "sha256": "00bab3939f18f2f4ee033486548f87bfb0d931d9e104fa01780fb204e3024ba5",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ELE/extracto-fa-ele.txt",
+      "bytes": 10037,
+      "sha256": "efca3a4f51b1147aeba473879fbcb2e780dc2ebbb5d2bcec2708bdf050020a8e",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ELE/fa-ele-pit-import.json",
+      "bytes": 5505,
+      "sha256": "4618eab17be8534362af7d8c9c362ba63d7c6779cf8735646f00e35d819e9030",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ELE/obtencion-log.json",
+      "bytes": 6207,
+      "sha256": "78b894a1ffd826e07bf3fdc37c51cab1af205bef46d77157a31afd5bd0eec836",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ELE/valores-extraidos-ele-fa-pit.json",
+      "bytes": 10221,
+      "sha256": "61d5a261960259c3489acff8fe0c689ba25503ab34f21f89cb872f68126c506f",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ENG/extracto-fa-eng.txt",
+      "bytes": 9901,
+      "sha256": "6f2d43c9b798cf13c2144c92e6b4050ae1f18a91c1e4b3b9a18939ce3c6f402b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ENG/fa-eng-pit-import.json",
+      "bytes": 5459,
+      "sha256": "6ca7d76cd0fdd9aee9da2181be731e3439c5d2d429b9d3f1fa995f6203830db7",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ENG/obtencion-log.json",
+      "bytes": 6198,
+      "sha256": "cdeaccc65a0faf908e8ca93beaa8472682a9969b8e326ced294d061800d8f4f0",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ENG/valores-extraidos-eng-fa-pit.json",
+      "bytes": 10170,
+      "sha256": "a925c07f99c8a665585aaac2c369ac55de1133b660bc1ee7daeee1687375d15a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/FDR/extracto-fa-fdr.txt",
+      "bytes": 10304,
+      "sha256": "9374cd92e9a3286b403fda7cc5479210d7e4ea43107ac5047ee157270bf9261f",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/FDR/fa-fdr-pit-import.json",
+      "bytes": 5460,
+      "sha256": "b63b9a9b25c2d8ad793ecd5d115567a39a5a8340d4395f368e184dfd6fd9070a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/FDR/obtencion-log.json",
+      "bytes": 6207,
+      "sha256": "a0ec6894bd75bff8714b46ef928b890ff852dc6fd6c4083278b7141582b7dc87",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/FDR/valores-extraidos-fdr-fa-pit.json",
+      "bytes": 10552,
+      "sha256": "24dad5b9b6fa3f69555325ac060f44cf2aa3cd6d000663efb970a3917357de93",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/FER/extracto-fa-fer.txt",
+      "bytes": 10330,
+      "sha256": "ff97199136e039b3d77bf5b84fa6f8d7f5393afff6da6d5a5b515ccf4e5f02d7",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/FER/fa-fer-pit-import.json",
+      "bytes": 5651,
+      "sha256": "d213f014562d06bed7f1a5f2bd573768f1e14f5ba01f23a6acce430decbd8ebc",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/FER/obtencion-log.json",
+      "bytes": 6901,
+      "sha256": "659dbe161a9260212d4b8c0410513c62ea6901af81c276d35f23bc8bb55ee74f",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/FER/valores-extraidos-fer-fa-pit.json",
+      "bytes": 10824,
+      "sha256": "e67fb63cf5178dfd52db588762c97e62190526e9a878e92a505cf1510ae5b796",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/GRF/extracto-fa-grf.txt",
+      "bytes": 9774,
+      "sha256": "1c706fe992c98a1ccae5c0c0281cfade417b89736fd8bb6a508183c2e268a694",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/GRF/fa-grf-pit-import.json",
+      "bytes": 5476,
+      "sha256": "276f9b7cf23e8ea1d2ff909e9a8d368a6b4df5adf794e381e62299aad16bc9cf",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/GRF/obtencion-log.json",
+      "bytes": 6184,
+      "sha256": "cae0122760a275f369e018bfc915404d52339f9955dbf3137e7057a18d04b2e7",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/GRF/valores-extraidos-grf-fa-pit.json",
+      "bytes": 10125,
+      "sha256": "f96007973d1a67fcfe6a0886f862ba922bfc2076ca5735ef0b312f771937a2e6",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IAG/extracto-fa-iag.txt",
+      "bytes": 9359,
+      "sha256": "6ce4a60814eebc3511689033e6a6f2070a3d4c806ecabe847cd15a83060ba8f9",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IAG/fa-iag-pit-import.json",
+      "bytes": 5544,
+      "sha256": "ef4b4f67a631751b624e95c88117c1f308f0750da90759621360f45ef37e814a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IAG/obtencion-log.json",
+      "bytes": 6420,
+      "sha256": "e4acba6cf91875a3e34ad23126696409cc218343d42d7a9f5e65af8f00b603a4",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IAG/valores-extraidos-iag-fa-pit.json",
+      "bytes": 9581,
+      "sha256": "589b423f4d816cd3e8012b69ff14cb09f19afdfd491d7196c210ac998b6306db",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IBE/extracto-fa-ibe.txt",
+      "bytes": 10231,
+      "sha256": "1a49ff0ad6b0838e3fde74c8fd45e34e9ecfec93114a2d22e7f54fb0ce947245",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IBE/fa-ibe-pit-import.json",
+      "bytes": 5514,
+      "sha256": "3f650aec3731824d3c02729fc5e6a55647e56925472b7dc1ac793cd59493a3ad",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IBE/obtencion-log.json",
+      "bytes": 6211,
+      "sha256": "4a650f30c70d921f66868ad430820faa2d324825270e53a914f3b1ddfee8fa04",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IBE/valores-extraidos-ibe-fa-pit.json",
+      "bytes": 10500,
+      "sha256": "b75f90a7db2888fe613ae415a2e529eaec99258e255459c6e4b1526651a584ea",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IDR/extracto-fa-idr.txt",
+      "bytes": 10258,
+      "sha256": "bd3fc8553ff1b931d1550cda1d4b1a370e4e778f763b925e9d5d8e88c17fb7da",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IDR/fa-idr-pit-import.json",
+      "bytes": 5468,
+      "sha256": "6424dc4829906a4b9a9385642eb33d7e938d97dad8c5b4b44b30b2ecce643284",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IDR/obtencion-log.json",
+      "bytes": 6295,
+      "sha256": "de193ebfd1b2cd10f4b199a2a0be3fbcca70919feb7b6d8de1b875eb72d60563",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/IDR/valores-extraidos-idr-fa-pit.json",
+      "bytes": 10453,
+      "sha256": "63ff44819a281b6ea02772b18dd2810de45a8b7d1373f9308f3724fb65475d20",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ITX/extracto-fa-itx.txt",
+      "bytes": 10284,
+      "sha256": "db286dc39011f4a2350029b89a3fd5fcc815825a227701b5fa16514595ffe73b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ITX/fa-itx-pit-import.json",
+      "bytes": 5535,
+      "sha256": "4fea8e97177b4566d7111bf77c71eb1067e98fe8a7f4a82bd32668b38e8bfc74",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ITX/obtencion-log.json",
+      "bytes": 6331,
+      "sha256": "0fa3595b6f3ede98ccbfbe5872754b2690ccb146e14a7cb506cd520c0cf4dc60",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ITX/valores-extraidos-itx-fa-pit.json",
+      "bytes": 10492,
+      "sha256": "8f09a35482fe6813010b1ae63a49cd9f0f4d7380ad2e8fa2ccec6b9fd293788d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/LOG/extracto-fa-log.txt",
+      "bytes": 10073,
+      "sha256": "b3a40d235e391538dd58d1029636f9b5ed3d4b82cc0cab2fdad210a08fadc526",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/LOG/fa-log-pit-import.json",
+      "bytes": 5469,
+      "sha256": "e1a17ee32338efe1bd6b609708b4739af796035d667a2ed6c3ca9b2ebe292209",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/LOG/obtencion-log.json",
+      "bytes": 5969,
+      "sha256": "5cd987a28c822099704012f15a3eb1af469aa1dcd931b538e2331535ccfebaf6",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/LOG/valores-extraidos-log-fa-pit.json",
+      "bytes": 10281,
+      "sha256": "d14727f6aa317c748b9387431321935fd52cae513bf62350912e0d6412c20204",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/manifiesto-lote-fa-estudio-bme-2026-12-21.json",
+      "bytes": 20381,
+      "sha256": "0786c95b6b2ed730b3705b595c3066e499f73a312161a9dd28313bcd04e70b51",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/MAP/extracto-fa-map.txt",
+      "bytes": 10371,
+      "sha256": "175670a14db25cc83a84168031dc7f9f852aee7893a49f243c743c53758cc0f6",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/MAP/fa-map-pit-import.json",
+      "bytes": 5250,
+      "sha256": "d2e9fccc618143a8b343f55f35df29e8f040242e922d0c4b2ce7351904a13bfe",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/MAP/obtencion-log.json",
+      "bytes": 6195,
+      "sha256": "1a8688f529fca049eaa8029b989b62a937ce80ac445e435988be80392bd4fecc",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/MAP/valores-extraidos-map-fa-pit.json",
+      "bytes": 10639,
+      "sha256": "aee9474c94c4d773e0838a0ca321690dd0bc27bb40bce4036c6971ed5748ecd9",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/MEL/extracto-fa-mel.txt",
+      "bytes": 9668,
+      "sha256": "824f3aaa5033966fcac254854a2564e502c5f7c323449f680fa14538a5ae7e1d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/MEL/fa-mel-pit-import.json",
+      "bytes": 5478,
+      "sha256": "bb1fd07f240ba0301ef3ed81e1060e940b528212ee46c9e3ebd9226c5462efcd",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/MEL/obtencion-log.json",
+      "bytes": 6330,
+      "sha256": "adfcddffe061613241c796c27558c954b8c136a00683e1bcf99fac7d57ee58a5",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/MEL/valores-extraidos-mel-fa-pit.json",
+      "bytes": 9872,
+      "sha256": "2b323c15e4f98dfb9ff8f924a7f4997a9774d61216a687d0a3732551948e5b4b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/NTGY/extracto-fa-ntgy.txt",
+      "bytes": 10286,
+      "sha256": "6438601430f91ff1a773de469530cec2ee68c07366dd9e120df7ed775cf3771c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/NTGY/fa-ntgy-pit-import.json",
+      "bytes": 5514,
+      "sha256": "c8b7a16676db6eccc01d1197947ffc0423a531a300fe53327c1ddb85771638d4",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/NTGY/obtencion-log.json",
+      "bytes": 6276,
+      "sha256": "f5d40021bdd68927f7d376cc32a851b9d0c4240530e62abaff8bfa091f2655d0",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/NTGY/valores-extraidos-ntgy-fa-pit.json",
+      "bytes": 10574,
+      "sha256": "fd8eabacbd0ad808f6d16ddfba6f9516c5b6dfa5545237d646884fbe5a96c310",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/PHM/extracto-fa-phm.txt",
+      "bytes": 9828,
+      "sha256": "96bf9c2e6c4788dad3551a36037cba500380ab3d43dac028ab7d8a362da02992",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/PHM/fa-phm-pit-import.json",
+      "bytes": 5420,
+      "sha256": "76595e629d2250ba4e6598f3c2ec77a10d10daa068a3e7881b01dcbb6020a415",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/PHM/obtencion-log.json",
+      "bytes": 6316,
+      "sha256": "d613fa2c2d04bd6bbb43b3f55939b10b5f05f20d62b994edf5f1a5f60e4a4f8d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/PHM/valores-extraidos-phm-fa-pit.json",
+      "bytes": 10060,
+      "sha256": "afba486e93c641b8467b0d4a0e6de1c0b1c40dcd5075f4b1415394f8dfb6630c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/RED/extracto-fa-red.txt",
+      "bytes": 10255,
+      "sha256": "adf1594c8299c25cd7ca5f7ba1c86d599eeff0acc6d87ce2a69725b0dd25ef9e",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/RED/fa-red-pit-import.json",
+      "bytes": 5488,
+      "sha256": "4e719d9a5ca365e00bb627c3840a56a38ce43973d68f3cba9e6fb3876267cc7c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/RED/obtencion-log.json",
+      "bytes": 6264,
+      "sha256": "6da9b0faeb5f02202419ba81bac4a9ce9808876c246e24e6a89402636e39cefc",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/RED/valores-extraidos-red-fa-pit.json",
+      "bytes": 10451,
+      "sha256": "9d7e63b75abc0d71e0dd6c2b1507bd377eb7f339c1612cec2741d260edcc971c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/REP/extracto-fa-rep.txt",
+      "bytes": 10863,
+      "sha256": "6b27aa2872629398f3b796cd40b2efd75fc56ff3dd61f3f538d9186ee3cd7621",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/REP/fa-rep-pit-import.json",
+      "bytes": 5514,
+      "sha256": "86396f3e3d12afb221271357315cb1aa1e544f34b0736f390ca709841aa2e102",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/REP/obtencion-log.json",
+      "bytes": 6295,
+      "sha256": "e4c130549647e3787fe63ba33302ad5b478944113eca77cda655d1c42f0c1ac6",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/REP/valores-extraidos-rep-fa-pit.json",
+      "bytes": 11047,
+      "sha256": "1c8ec16aa64ab1927784db866514bfa90c801caadc6a2fc472fb582c9fd0a5c3",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ROVI/extracto-fa-rovi.txt",
+      "bytes": 9042,
+      "sha256": "cacf4794b905ce8f7d7e686184812b4eb9c23f08ad2fcff3a8d30ef58d94df67",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ROVI/fa-rovi-pit-import.json",
+      "bytes": 5457,
+      "sha256": "7e39060c5c4a7a8d3654fae060bbb4fd86f2fe97dea31189db87e32344dac5a1",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ROVI/obtencion-log.json",
+      "bytes": 6352,
+      "sha256": "4a507a2db40b7d626890bbe682b0dcff1d6c2840c631c75cae2880e6407c1a59",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/ROVI/valores-extraidos-rovi-fa-pit.json",
+      "bytes": 9509,
+      "sha256": "b5f7d9f0efc2e36452cf872e7ec7c733bdfe527d2ae14c8df377b6bb33595413",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/SAB/extracto-fa-sab.txt",
+      "bytes": 10430,
+      "sha256": "63daad9fa08240703c1ac88deff8e13f437b893d8c3c93d8986893409d8174d1",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/SAB/fa-sab-pit-import.json",
+      "bytes": 5275,
+      "sha256": "80124f69b6d72031fe20ab94583e211c489445659058b41ad0b2c2e620b8167c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/SAB/obtencion-log.json",
+      "bytes": 6005,
+      "sha256": "2773216f41bd7bd1c817fcced42a33c7a3e974bcc8bb430d03fdb09e0b0c899c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/SAB/valores-extraidos-sab-fa-pit.json",
+      "bytes": 10668,
+      "sha256": "4aa9fc927b89ebe1ec360af322287e7b6f8f0034f76db5c0c81666581eb3eca1",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/SCYR/extracto-fa-scyr.txt",
+      "bytes": 10456,
+      "sha256": "19fb501133d8fac702d688cdc1ad00382ef3730ce9b8f127f9c711fb5dea1514",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/SCYR/fa-scyr-pit-import.json",
+      "bytes": 5471,
+      "sha256": "e51fbe867a02142b135ff8ba01aeb9b00a67a7885c09fede0d2888aab03724dd",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/SCYR/obtencion-log.json",
+      "bytes": 6030,
+      "sha256": "78e2414b590b395324bab4238e509ff31221176f1f1905455edf4d9e99b6965c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/SCYR/valores-extraidos-scyr-fa-pit.json",
+      "bytes": 10661,
+      "sha256": "3af2100af5c53a0b94e2e3d05e6df96a289e53d6b6eed368838020bf343c17be",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/TEF/extracto-fa-tef.txt",
+      "bytes": 9996,
+      "sha256": "99a5ad81327adfa195cab1238af73d37e05b12f052ec798b5a2829eeebcaab3d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/TEF/fa-tef-pit-import.json",
+      "bytes": 5527,
+      "sha256": "8d637e42a708e05f2e861e76082cb33a20e7f46caeb31a04a9948c33861fff41",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/TEF/obtencion-log.json",
+      "bytes": 6319,
+      "sha256": "961024b2e5b4362e0aca6e843fcd938d78a55c7858f9c537039f986f00a80255",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/TEF/valores-extraidos-tef-fa-pit.json",
+      "bytes": 10184,
+      "sha256": "54847a884ecb622a51ebe01822831b36049099f3cccf2de9be40114ebf90ecb4",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/UNI/extracto-fa-uni.txt",
+      "bytes": 10117,
+      "sha256": "dc1816b1f4b9fcffb625905ebbbc68a6b6920785b7b70d89299015ded65dc49a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/UNI/fa-uni-pit-import.json",
+      "bytes": 5245,
+      "sha256": "d0552e038283bca0d4c656d528e073fd61abc6096320c6c33663a3f1cb9cbb36",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/UNI/obtencion-log.json",
+      "bytes": 6306,
+      "sha256": "575fe3a84aa297852e790a42e1f740c961cbab401b71a07a115fbdc0dfbed752",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/UNI/valores-extraidos-uni-fa-pit.json",
+      "bytes": 10349,
+      "sha256": "507a5e7c6cb286f9957c63fad8ad737b71c090c09beac9b7d37e9b259eaacd38",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/VIS/extracto-fa-vis.txt",
+      "bytes": 9764,
+      "sha256": "24cc64f7bd3a9a5245ad5b4f60a12952939837ee5962249c2147051227b4dfd8",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/VIS/fa-vis-pit-import.json",
+      "bytes": 5447,
+      "sha256": "e644c9074f7f77f92c87e972afc8cf1471d7b24a56642ef4eaf37533fb9bf35d",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/VIS/obtencion-log.json",
+      "bytes": 6312,
+      "sha256": "e49d82a6a84215a5bc1fcffeb33fa397b521aa48fca5fb6dcacd8875189f2883",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-estudio-bme-pit-2026-12-21/VIS/valores-extraidos-vis-fa-pit.json",
+      "bytes": 10286,
+      "sha256": "a140c42fbffe0b6a0739cb10410e12f8ce3484875d83e72e4f17ba0c6b5fc3a7",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "preflight-estudio-2026-12-21.json",
+      "bytes": 149397,
+      "sha256": "e24ca652a249a313e51499304329a04841ccf9d565cf3c57d8a61d5cd8aced5b",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "ohlcv-warmup-bme-2026-12-21.json",
+      "bytes": 14561,
+      "sha256": "d23bc10e67ee23009240a1f2cce2d7533b58ae771a2ded683713dd8ca75f8b5c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "smoke-estudio-ITX-2026-12-21.json",
+      "bytes": 5635148,
+      "sha256": "d8fd54834c4d8f28f70acb0b378d2b0e626ff8a98a65812a75a6da60e6ec705e",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "smoke-estudio-BBVA-2026-12-21.json",
+      "bytes": 3987841,
+      "sha256": "70cafe5de90e28edbe388b209e9cd6cb7875e3018aae3b97a828ee81377fe6e9",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "estudio-bme-ui-ITX-preflight-2026-12-21.png",
+      "bytes": 126512,
+      "sha256": "ca816d21c95aa72c8e9aa3ad8f85719a4c494320d5622a2d8d6a89e0101946a1",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "estudio-bme-ui-selector-preflight-2026-12-21.png",
+      "bytes": 92834,
+      "sha256": "96b796df3db59b478888d01dd94f7a73760b8a264b53833336219e7a760ee19b",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "estudio-ui-OR-bloqueado-2026-12-21.png",
+      "bytes": 126595,
+      "sha256": "e4276ee818362c2554a9ae368269caf8ec926f667774070a4b87f508e62abe61",
+      "hashBasis": "raw"
+    }
+  ]
+}

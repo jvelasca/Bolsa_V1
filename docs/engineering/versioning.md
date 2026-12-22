@@ -1,7 +1,7 @@
 # Versionado — product / tag / package / schema / API
 
-> **AsOf:** 2026-10-10 · **Padre:** [`CURRENT_SYSTEM.md`](../CURRENT_SYSTEM.md).  
-> **Estado:** política. Product/tag/package sellados en `v2.88.104-beta` / `2.11.104-beta`.
+> **AsOf:** 2026-12-22 · **Padre:** [`CURRENT_SYSTEM.md`](../CURRENT_SYSTEM.md).  
+> **Estado:** política. Tip de auditoría vigente: product `V2.88.250-beta` · tag `v2.88.250-beta` · package `2.11.250-beta`. Último tag previo: `v2.88.247-beta`. Los packages `2.11.248-beta` y `2.11.249-beta` no tuvieron tag. El sello `.250` vive en `feat/dia-d-por-valor-simulador`; `main` sigue en `.247`. Detalle: [`entrega-auditoria-externa-v2.88.250-beta-2026-12-22.md`](./entrega-auditoria-externa-v2.88.250-beta-2026-12-22.md).
 
 Cinco números distintos. No son intercambiables. Una fila de docs no debe fingir que los cinco coinciden.
 

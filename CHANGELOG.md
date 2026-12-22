@@ -4,6 +4,25 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+Trabajo local fuera de este sello: lanzador Qt, cambios de arranque Docker/window y recapturas PNG `06`–`11`. No forman parte de `2.11.250-beta`.
+
+## [2.11.250-beta] — **Sello de auditoría: DÍA-D por valor, A-01 y estudios REFUTED**
+
+**Naturaleza:** primer tag GitHub posterior a `v2.88.247-beta`. Publica en
+`feat/dia-d-por-valor-simulador` el trabajo acumulado de la rama, sin fusionar
+PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) y sin mover `main`.
+Los packages `2.11.248-beta` y `2.11.249-beta` existieron en la rama **sin tag**.
+Alembic head `083_dd_study_fb_uniq`. DINERO VIRTUAL. `activationAllowed=false`.
+Bump `2.11.249-beta` → `2.11.250-beta`.
+
+### Sello y hueco de tags
+
+- Tag previo certificado: `v2.88.247-beta` (`04796120`). Sin GitHub Release.
+- No se reconstruyen tags `v2.88.248-beta` / `v2.88.249-beta`.
+- Expediente: [`docs/engineering/entrega-auditoria-externa-v2.88.250-beta-2026-12-22.md`](docs/engineering/entrega-auditoria-externa-v2.88.250-beta-2026-12-22.md).
+
+### Absorbido de Unreleased (estudio, ya en la rama)
+
 ### Listas de valores, frescura degradada y operativa sobre «Estudio»
 
 - **Lecturas de visualización sin 500 por calendario A-07 ausente:** `GET /api/lists`,
@@ -107,7 +126,15 @@ All notable releases of Bolsa V1.
   simulación DÍA-D por valor; es independiente de los workers AUTO/PAPER y no
   autoriza ejecución real (`activationAllowed=false` se mantiene). El estado de
   autorización de AUTO no cambia.
-- Sin bump de versión ni sello de evidencia.
+- Sin bump de versión ni sello de evidencia en aquel acto local; queda absorbido aquí.
+
+### Estudios y CI de este sello
+
+- Evidencia SAN y BME-33 publicada; manifiestos SHA-256 y verificador
+  `dia_d_estudio_evidence_audit.py`. ACS/BBVA/SAN/ITX **REFUTED**.
+- 35 BME listos; 45 no-BME bloqueados fail-closed.
+- Corrector Frontend CI: mock de preflight PIT en `estudio-daily-ops-panel.test.tsx`.
+- Residual: [`docs/engineering/evidence/v2.88.250/residual-out-of-scope.md`](docs/engineering/evidence/v2.88.250/residual-out-of-scope.md).
 
 ## [2.11.249-beta] — **Bindings A-01: cobertura, productor atómico y backfill 081**
 

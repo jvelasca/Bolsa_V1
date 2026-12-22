@@ -1,0 +1,255 @@
+{
+  "schemaVersion": "dia-d-evidence-manifest-v1",
+  "packageId": "dia-d-estudio-san-2026-12-21",
+  "generatedAtUtc": "2026-12-22T11:17:25Z",
+  "algorithm": "SHA-256",
+  "hashBasis": "Canonical content bytes: LF for text files (as stored in Git/GitHub), raw bytes for binary PNG/PDF. On Windows CRLF checkouts normalize CRLF->LF for text before hashing.",
+  "scope": "Paquete de evidencia cruda del estudio DIA-D SAN (PIT sector/FA, preflight, runs y capturas UI). El acta y la guia quedan fuera del manifiesto.",
+  "ticker": "SAN",
+  "instrumentId": "cmvqgdwcp0000xn4gvuf7pqvl",
+  "window": {
+    "t0": "2021-12-21",
+    "t1": "2026-12-21",
+    "sessions": 1279
+  },
+  "fileCount": 38,
+  "verdict": {
+    "comparative": "REFUTED",
+    "reason": "negative_net_return",
+    "runId": "20e7643b5785456fa786ce2c8",
+    "netReturnPct": -0.035984,
+    "buyHoldReturnPct": 269.192458,
+    "promotionAllowed": false,
+    "activationAllowed": false
+  },
+  "files": [
+    {
+      "path": "sector-san-pit-2026-12-21/CNMV_IFC_1Semestre2021.pdf",
+      "bytes": 4649858,
+      "sha256": "2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "sector-san-pit-2026-12-21/extracto-clasificacion-sectorial-san.txt",
+      "bytes": 4625,
+      "sha256": "a5e81e9515c53a483b2cbf127d1674216d244008cfa91c5f5dace762a56f49fa",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-san-pit-2026-12-21/import-sector-san-applied.json",
+      "bytes": 836,
+      "sha256": "e3d1b0665e2a8f5647df0b97760cb253535b1d1b82a1336cc83a71173316e9a3",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-san-pit-2026-12-21/import-sector-san-dry-run.json",
+      "bytes": 819,
+      "sha256": "4f16839ac9fe56cd1bfd920854da442b8b7d65377b1b2a79e1249e5bd64bdea7",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-san-pit-2026-12-21/observacion-sector-san-pit.json",
+      "bytes": 714,
+      "sha256": "c001615ce7325f9d3bf12d1039c6cf7a5a07341d886d5060adf2156b9ca69ca5",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "sector-san-pit-2026-12-21/obtencion-log.json",
+      "bytes": 2769,
+      "sha256": "0f39afdc11912abba8487ab67da1226dcb588ff3e5415a26f46e6e7fb747df8e",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/cobertura-fa-san-2026-12-21.json",
+      "bytes": 826058,
+      "sha256": "3f869eff81fb89dfa3cad9df937da79db4d7588678da8be69f6dd6468ebd529c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/cuentas-consolidadas-2021.pdf",
+      "bytes": 15974780,
+      "sha256": "4340b8e46fa4972dc106803971f99dc818a68ecb1cb53b3d1fa19a30cf30eb06",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/cuentas-consolidadas-2022.pdf",
+      "bytes": 53073061,
+      "sha256": "2b955de1beafd6b8e29f60ae02ffd820c6e4ea913b3103299dbc2e7035756635",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/cuentas-consolidadas-2023.pdf",
+      "bytes": 44643626,
+      "sha256": "f26d6ae21f064acfc66205554268698e50602cc4c98e17d30989c37d1516d016",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/cuentas-consolidadas-2024.pdf",
+      "bytes": 43054844,
+      "sha256": "8b9f71535a64a6d2310590813cc47ac6048b0fdea53d985e83f5df0244a1dff6",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/cuentas-consolidadas-2025.pdf",
+      "bytes": 38740548,
+      "sha256": "466f198032a287429fa17b24aea7ed0d575dee33dd925739ab8f2d209904e5d5",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-estados-primarios-2020.txt",
+      "bytes": 17735,
+      "sha256": "fa0afe906bd4b4d6cd02ce5c8a46fd73f61868051eead6fee4cae04a568e0761",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-estados-primarios-2021.txt",
+      "bytes": 17735,
+      "sha256": "fa0afe906bd4b4d6cd02ce5c8a46fd73f61868051eead6fee4cae04a568e0761",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-estados-primarios-2022.txt",
+      "bytes": 18107,
+      "sha256": "728de14427f553c8f8b8094faea2ccd0730a4b372311713f156f97c34dd9f4e6",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-estados-primarios-2023.txt",
+      "bytes": 19821,
+      "sha256": "b493c8bca996ea57e4db36912b3d1db08b451914c067c3d112bc9b892998351c",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-estados-primarios-2024.txt",
+      "bytes": 20260,
+      "sha256": "065ebc28d15342b83f09fbbbb6ffd43c14dbb8dd34ad27f5940ac496bbf734eb",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-estados-primarios-2025.txt",
+      "bytes": 17990,
+      "sha256": "d2af77273dc2bf5bdaeeb39b4ed55679057d15667daf70b508c13cbe9cd4cb76",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-nota-patrimonio-2020.txt",
+      "bytes": 16228,
+      "sha256": "356758abcd1fd8bd80ca07716599b8fbd2d8c7354fb53eb7c6cf0c7e38b973f3",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-nota-patrimonio-2021.txt",
+      "bytes": 16228,
+      "sha256": "356758abcd1fd8bd80ca07716599b8fbd2d8c7354fb53eb7c6cf0c7e38b973f3",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-nota-patrimonio-2022.txt",
+      "bytes": 22578,
+      "sha256": "6ce2dfa61f6b008aed045e963e82d4b15387b6a23484bcfefab877a59030ef6f",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-nota-patrimonio-2023.txt",
+      "bytes": 25066,
+      "sha256": "9b3313f113776208e70f311711d7b3ecb3760f98cd1ae818b75b95f18bf01a40",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-nota-patrimonio-2024.txt",
+      "bytes": 23325,
+      "sha256": "7ccb745b1eedb38f5744c2f2a53ba3ad3c856d1a705300fd1bfd54c3751b9b7f",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/extracto-nota-patrimonio-2025.txt",
+      "bytes": 20966,
+      "sha256": "be9e1e9846e48ff85d95bd4ed862801ccacee0d7fab9acccb32c5d54c491e791",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/fa-san-pit-import.json",
+      "bytes": 5177,
+      "sha256": "b465f165b7a388f1bb03827322bf51341e2dc0c7255b0cf95bb818075d6e3998",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/import-fa-san-applied.json",
+      "bytes": 20500,
+      "sha256": "a8823f861eb87d1d6126a3b75cd65b96bc65efb6513838be61e02ec03fa6686a",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/import-fa-san-dry-run.json",
+      "bytes": 20499,
+      "sha256": "a21cdcb5764b9f31748ce4f56265e62173fe175e2a8777dd5702f3c48ecec026",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/obtencion-log.json",
+      "bytes": 3943,
+      "sha256": "3db06b9c4961812e1038cc09efbd7510106cc324b6643a7c6fc8e564cc5770ac",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/README.md",
+      "bytes": 5027,
+      "sha256": "d8340783751936823c51b5527cbabc3a274e920eb20b774571204eb6ecae0bb3",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "fa-san-pit-2026-12-21/valores-extraidos-san-fa-pit.json",
+      "bytes": 17417,
+      "sha256": "31fdcd5139cd81d700ae83c7af7a908971eccd86c9f014fabed46e09089a2a22",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "preflight-pit-san-2026-12-21.json",
+      "bytes": 1253,
+      "sha256": "b6e65b77496a4d9ae35a982a6712f01cad9acf2e7e41eb77a554b3f21b89bfe9",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "real-study-run-SAN-2026-12-21.json",
+      "bytes": 3878266,
+      "sha256": "2775112e338c8bfe564d0f1f579758ae4f4985c313dc2ac3119322ab9b1e0ae5",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "real-study-run-SAN-2026-12-21-economics.json",
+      "bytes": 3915416,
+      "sha256": "2e77a444e7dc6b3352a7ae8ee36620b5a1232da3269e6a851546344bb373ceea",
+      "hashBasis": "lf"
+    },
+    {
+      "path": "san-ui-decision-feedback-2026-12-21.png",
+      "bytes": 67966,
+      "sha256": "fd655213c2390615206970bde408a506bacc20ff4b4789dc1b428d37c8b5e4c0",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "san-ui-simulator-feedback-2026-12-21.png",
+      "bytes": 89468,
+      "sha256": "5df7152d03f72bf19e75449dc1c684bae3e42fc0f20808c5e7474fb563398b87",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "san-ui-simulator-preflight-2026-12-21.png",
+      "bytes": 128853,
+      "sha256": "f7c2b2f4db6e51b7e52d44cccb2bb6c64da2b9e492f60152237f9bc8b1508f8b",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "san-ui-simulator-running-2026-12-21.png",
+      "bytes": 121916,
+      "sha256": "35f3ee2ea73aac1437fafc791d2a1e789d5846b49b1e1cbd86d98c03281be1ed",
+      "hashBasis": "raw"
+    },
+    {
+      "path": "san-ui-simulator-summary-2026-12-21.png",
+      "bytes": 120839,
+      "sha256": "7b38eb181f6fe4958b0c16aa70280a43bc3d75acce9a504cd3227553c32847e1",
+      "hashBasis": "raw"
+    }
+  ]
+}
