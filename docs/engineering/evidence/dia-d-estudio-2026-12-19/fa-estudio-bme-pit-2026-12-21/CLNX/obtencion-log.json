@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "CLNX",
+  "instrumentId": "cmvqgdwdm000fxn4gl7ewxazu",
+  "generatedAt": "2026-12-21T13:17:25Z",
+  "sources": [
+    {
+      "ticker": "CLNX",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493008T4YG3AQUI7P67",
+      "entityName": "CELLNEX TELECOM SA",
+      "jsonUrl": "https://filings.xbrl.org/5493008T4YG3AQUI7P67/2021-12-31/ESEF/ES/0/5493008T4YG3AQUI7P67-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/CLNX-2021-12-31.json",
+      "bytes": 182431,
+      "sha256": "10c0481105e6e8edf5fa2382ad5503a2d25c055f1344e0707f72b28cdaa8392f",
+      "retrievedAt": "2026-12-21T12:59:30Z"
+    },
+    {
+      "ticker": "CLNX",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493008T4YG3AQUI7P67",
+      "entityName": "CELLNEX TELECOM SA",
+      "jsonUrl": "https://filings.xbrl.org/5493008T4YG3AQUI7P67/2021-12-31/ESEF/ES/0/5493008T4YG3AQUI7P67-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/CLNX-2021-12-31.json",
+      "bytes": 182431,
+      "sha256": "10c0481105e6e8edf5fa2382ad5503a2d25c055f1344e0707f72b28cdaa8392f",
+      "retrievedAt": "2026-12-21T12:59:30Z"
+    },
+    {
+      "ticker": "CLNX",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493008T4YG3AQUI7P67",
+      "entityName": "CELLNEX TELECOM SA",
+      "jsonUrl": "https://filings.xbrl.org/5493008T4YG3AQUI7P67/2022-12-31/ESEF/ES/0/5493008T4YG3AQUI7P67-20221231-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:23:25.074136",
+      "cachedPath": "data/pit-cache/esef-filings/CLNX-2022-12-31.json",
+      "bytes": 18458527,
+      "sha256": "4eb615d4c3cd1267073990b678f88e5de25be50fec84ff49673c39e6bf4c17be",
+      "retrievedAt": "2026-12-21T12:59:31Z"
+    },
+    {
+      "ticker": "CLNX",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493008T4YG3AQUI7P67",
+      "entityName": "CELLNEX TELECOM SA",
+      "jsonUrl": "https://filings.xbrl.org/5493008T4YG3AQUI7P67/2023-12-31/ESEF/ES/0/5493008T4YG3AQUI7P67-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:03:08.223259",
+      "cachedPath": "data/pit-cache/esef-filings/CLNX-2023-12-31.json",
+      "bytes": 15170197,
+      "sha256": "d16fc62ce41782aa6b8b87cc174dcc289db936da59139a97b77aaac4afae7fcd",
+      "retrievedAt": "2026-12-21T13:01:08Z"
+    },
+    {
+      "ticker": "CLNX",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493008T4YG3AQUI7P67",
+      "entityName": "CELLNEX TELECOM SA",
+      "jsonUrl": "https://filings.xbrl.org/5493008T4YG3AQUI7P67/2024-12-31/ESEF/ES/0/5493008T4YG3AQUI7P67-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:24:09.435730",
+      "cachedPath": "data/pit-cache/esef-filings/CLNX-2024-12-31.json",
+      "bytes": 15631127,
+      "sha256": "154e7230ed11198e5855a47260f1102cf7ec559bfd260b7c1a24c0d1ca5dd50f",
+      "retrievedAt": "2026-12-21T13:01:09Z"
+    },
+    {
+      "ticker": "CLNX",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493008T4YG3AQUI7P67",
+      "entityName": "CELLNEX TELECOM SA",
+      "jsonUrl": "https://filings.xbrl.org/5493008T4YG3AQUI7P67/2025-12-31/ESEF/ES/0/5493008T4YG3AQUI7P67-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:47:22.316385",
+      "cachedPath": "data/pit-cache/esef-filings/CLNX-2025-12-31.json",
+      "bytes": 6537847,
+      "sha256": "e80847b6b84e93ecb7e5fb3d4d1ddd2425c961b3635da46bbc7378b1c7dba698",
+      "retrievedAt": "2026-12-21T13:01:13Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18778",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A64907306",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306"
+    },
+    {
+      "registry": "19231",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-25",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A64907306",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306"
+    },
+    {
+      "registry": "19693",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-28",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A64907306",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306"
+    },
+    {
+      "registry": "20109",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-29",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A64907306",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306"
+    },
+    {
+      "registry": "20460",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-26",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A64907306",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306"
+    },
+    {
+      "registry": "20917",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-27",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A64907306",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

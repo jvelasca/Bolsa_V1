@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "ELE",
+  "instrumentId": "cmvqgdweh000xxn4geeko4p02",
+  "generatedAt": "2026-12-21T13:17:26Z",
+  "sources": [
+    {
+      "ticker": "ELE",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300LHK07F2CHV4X31",
+      "entityName": "ENDESA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300LHK07F2CHV4X31/2021-12-31/ESEF/ES/0/549300LHK07F2CHV4X31-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ELE-2021-12-31.json",
+      "bytes": 1141921,
+      "sha256": "d4135a77c2010bb0ba19b7d8201e34813db688c4d0a6f10aa08fdb3c2c27e54b",
+      "retrievedAt": "2026-12-21T13:01:24Z"
+    },
+    {
+      "ticker": "ELE",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300LHK07F2CHV4X31",
+      "entityName": "ENDESA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300LHK07F2CHV4X31/2021-12-31/ESEF/ES/0/549300LHK07F2CHV4X31-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ELE-2021-12-31.json",
+      "bytes": 1141921,
+      "sha256": "d4135a77c2010bb0ba19b7d8201e34813db688c4d0a6f10aa08fdb3c2c27e54b",
+      "retrievedAt": "2026-12-21T13:01:24Z"
+    },
+    {
+      "ticker": "ELE",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300LHK07F2CHV4X31",
+      "entityName": "ENDESA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300LHK07F2CHV4X31/2022-12-31/ESEF/ES/0/549300LHK07F2CHV4X31-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:23:18.196018",
+      "cachedPath": "data/pit-cache/esef-filings/ELE-2022-12-31.json",
+      "bytes": 14223949,
+      "sha256": "4fc313ca63650d6862ee58f509db9b32ee24753a256749b6a40f507705652213",
+      "retrievedAt": "2026-12-21T13:01:25Z"
+    },
+    {
+      "ticker": "ELE",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300LHK07F2CHV4X31",
+      "entityName": "ENDESA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300LHK07F2CHV4X31/2023-12-31/ESEF/ES/0/549300LHK07F2CHV4X31-2023-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:03:00.192453",
+      "cachedPath": "data/pit-cache/esef-filings/ELE-2023-12-31.json",
+      "bytes": 15133017,
+      "sha256": "8b3084d28a692e7a157e7a3ce06479ad365eb7b0d7eed5026af899d2d2b4b990",
+      "retrievedAt": "2026-12-21T13:01:19Z"
+    },
+    {
+      "ticker": "ELE",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300LHK07F2CHV4X31",
+      "entityName": "ENDESA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300LHK07F2CHV4X31/2024-12-31/ESEF/ES/0/549300LHK07F2CHV4X31-2024-12-31-0-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:24:48.028735",
+      "cachedPath": "data/pit-cache/esef-filings/ELE-2024-12-31.json",
+      "bytes": 31187570,
+      "sha256": "f5e9ae015f348e121958db45e29291ec038cebfcefa29b747e9ba9479fb251c9",
+      "retrievedAt": "2026-12-21T13:01:43Z"
+    },
+    {
+      "ticker": "ELE",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300LHK07F2CHV4X31",
+      "entityName": "ENDESA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300LHK07F2CHV4X31/2025-12-31/ESEF/ES/0/549300LHK07F2CHV4X31-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:52:24.670969",
+      "cachedPath": "data/pit-cache/esef-filings/ELE-2025-12-31.json",
+      "bytes": 36862402,
+      "sha256": "eaee5b6a540ecc93df474f541bf0ee64aa0f87964f9462d40ac99e2acc770125",
+      "retrievedAt": "2026-12-21T13:01:24Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18748",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-24",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-28023430",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28023430"
+    },
+    {
+      "registry": "19198",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-22",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28023430",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28023430"
+    },
+    {
+      "registry": "19639",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-24",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28023430",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28023430"
+    },
+    {
+      "registry": "20062",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-28",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28023430",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28023430"
+    },
+    {
+      "registry": "20473",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-27",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28023430",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28023430"
+    },
+    {
+      "registry": "20865",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-24",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28023430",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28023430"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

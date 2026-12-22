@@ -1,0 +1,74 @@
+EXTRACTO VERIFICABLE — CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021
+URL oficial: https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf
+SHA-256 del PDF original: 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df
+Metadatos PDF: CreationDate=D:20211111093219+01'00'; ModDate=D:20211111114107+01'00'; Author=Sistemas de Información; Title=INFORME AL CONSEJO
+Cabecera HTTP oficial: Last-Modified: Thu, 11 Nov 2021 16:35:35 GMT
+
+===== PÁGINA 1 =====
+Información económica y financiera de las entidades 
+con valores admitidos en mercados regulados 
+españoles 
+ 
+Primer semestre 2021
+
+===== PÁGINA 6 =====
+En concreto, para los agregados relativos a los mercados de cotización, se han incluido las 
+siguientes sociedades dependientes5: 
+– Renta variable: Corporación Acciona Energía Renovable. 
+– Renta fija: Santander Consumer Finance. 
+Para los agregados relativos a los sectores de actividad, se han incluido las siguientes sociedades 
+dependientes6: 
+– Energía: Corporación Acciona Energía Renovable 
+Por tanto, la columna total de los cuadros 2.1.1, 2.1.2, 2.1.3, 3.1.1, 3.1.2, 3.1.3, 4.1.1, 4.1.2, y 4.1.3 
+puede no ser la agregación de las filas de cada cuadro porque deben tenerse en cuenta los ajustes 
+señalados en los párrafos anteriores.  
+Para los datos correspondientes al IBEX se han considerado las sociedades que forman parte del 
+índice a 30 de junio de 2021 y que han remitido la información a la fecha de elaboración de este 
+informe. Se han excluido las entidades extranjeras que no han designado a España como Estado 
+miembro de origen (ArcelorMittal) y que por tanto no remiten información financiera intermedia.  
+5. No obstante, en los cuadros, 2.3.1, 3.2.1 y 4.2.1 se incluye información individualizada, consolidada 
+o en su defecto individual, de todas las sociedades que mandan información de acuerdo con los 
+modelos de la Circular 3/2018, con independencia de su exclusión a efectos de la determinación del 
+“Total”, si bien no se incluye información remitida por emisores de participaciones preferentes y 
+otras sociedades instrumentales constituidas para la emisión de valores de renta fija. 
+6. La información financiera comparativa se refiere, en el caso del balance, al cierre del ejercicio 
+anterior, y respecto a la cuenta de pérdidas y ganancias, estado de ingresos y gastos reconocidos y 
+estado de flujos de efectivo, al mismo periodo de tiempo del ejercicio anterior. 
+7. A efectos de esta publicación: 
+- El resultado de explotación de las entidades de crédito es el resultado de las actividades 
+ordinarias y en las entidades aseguradoras es el resultado de la cuenta técnica.  
+- El resultado (consolidado) del ejercicio, es la agregación del resultado consolidado del primer 
+semestre de las entidades que presentan información financiera consolidada y, en su defecto, 
+del resultado individual para el resto de entidades que no presenten información consolidada. 
+- En cuanto a las tasas de variación, en todos los casos, si las cifras sobre las que se calcula la 
+variación tienen signo diferente, en el informe figura “-”, y si el porcentaje es superior a 999,9, 
+figura “n.s”. 
+8. Esta publicación se ha elaborado a partir de los datos recibidos en esta Comisión Nacional hasta el 
+19 de octubre de 2021. 
+9. Adicionalmente, teniendo en cuenta el impacto que el Covid 19 y el estado de alarma han tenido 
+sobre las cifras del 1º semestre de 2020, se ha considerado oportuno incluir también de manera 
+excepcional en la presente publicación, y a efectos meramente informativos, los cuadros 1.1.1 y 
+1.1.2, pero en los que se comparan los datos del primer semestre de 2021 con el primer semestre de 
+2019, periodo no afectado por la pandemia.  
+                                                 
+5 Prosegur Cash no se ha incluido porque esta sociedad y su matriz cotizan en el mismo mercado. 
+6 Prosegur Cash y Santander Consumer Finance no se ha incluido porque esta sociedad y su matriz desarrollan su actividad en el 
+mismo sector.
+
+===== PÁGINA 11 =====
+Sector 
+MERCADO 
+IBEX Renta Variable Renta fija 
+ENTIDAD ES            
+FINANCIERAS BANCO SABADELL RENTA 4 BANCO DEUTSCHE BANK SAU 
+BANCO SANTANDER UNICAJA BANCO IBERCAJA BANCO 
+BANKINTER  SANT. CONSUMER FIN. (1) 
+BBVA   
+CAIXABANK   
+SEGUROS 
+MAPFRE CATALANA OCCIENTE  
+ LINEA DIRECTA   
+ 
+(1) Entidades no consideradas en el “Total” para los agregados, en su caso, por mercado y por actividad tal y como se 
+detalle en el punto 4
+

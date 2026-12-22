@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "LOG",
+  "instrumentId": "cmvqgdwds000jxn4gvaszwk73",
+  "generatedAt": "2026-12-21T13:17:29Z",
+  "sources": [
+    {
+      "ticker": "LOG",
+      "targetEnd": "2020-09-30",
+      "kind": "cnmv_audita_pdf_fy2020_extract",
+      "cachedPath": "data/pit-cache/log-fy2020-pages.txt",
+      "bytes": 15297,
+      "sha256": "9826641a391c507622a3729b687cb100c07d556b58b45e58bcab1c0fb39fdcd2",
+      "retrievedAt": "2026-12-21T12:57:16Z",
+      "pages": "11-15"
+    },
+    {
+      "ticker": "LOG",
+      "targetEnd": "2021-09-30",
+      "reportPeriod": "2022-09-30",
+      "kind": "esef_xbrl_json",
+      "lei": "9598000ANNAL42UJ7X28",
+      "entityName": "LOGISTA INTEGRAL SA",
+      "jsonUrl": "https://filings.xbrl.org/9598000ANNAL42UJ7X28/2022-09-30/ESEF/ES/0/9598000ANNAL42UJ7X28-2022-09-30-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-02-15 17:20:53.962720",
+      "cachedPath": "data/pit-cache/esef-filings/LOG-2022-09-30.json",
+      "bytes": 191772,
+      "sha256": "1333d632ca00a1327d62e973ac6a726c1831ca87a95d420d2cf41088ceda973a",
+      "retrievedAt": "2026-12-21T13:07:26Z"
+    },
+    {
+      "ticker": "LOG",
+      "targetEnd": "2022-09-30",
+      "reportPeriod": "2022-09-30",
+      "kind": "esef_xbrl_json",
+      "lei": "9598000ANNAL42UJ7X28",
+      "entityName": "LOGISTA INTEGRAL SA",
+      "jsonUrl": "https://filings.xbrl.org/9598000ANNAL42UJ7X28/2022-09-30/ESEF/ES/0/9598000ANNAL42UJ7X28-2022-09-30-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-02-15 17:20:53.962720",
+      "cachedPath": "data/pit-cache/esef-filings/LOG-2022-09-30.json",
+      "bytes": 191772,
+      "sha256": "1333d632ca00a1327d62e973ac6a726c1831ca87a95d420d2cf41088ceda973a",
+      "retrievedAt": "2026-12-21T13:07:26Z"
+    },
+    {
+      "ticker": "LOG",
+      "targetEnd": "2023-09-30",
+      "reportPeriod": "2023-09-30",
+      "kind": "esef_xbrl_json",
+      "lei": "9598000ANNAL42UJ7X28",
+      "entityName": "LOGISTA INTEGRAL SA",
+      "jsonUrl": "https://filings.xbrl.org/9598000ANNAL42UJ7X28/2023-09-30/ESEF/ES/0/9598000ANNAL42UJ7X28-2023-09-30-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:07:02.718664",
+      "cachedPath": "data/pit-cache/esef-filings/LOG-2023-09-30.json",
+      "bytes": 1514716,
+      "sha256": "e9dcd4f0f80b5f21ef8254e1269cde7ef4f7b000cc3b3582f540a07bdae6bae3",
+      "retrievedAt": "2026-12-21T13:08:28Z"
+    },
+    {
+      "ticker": "LOG",
+      "targetEnd": "2024-09-30",
+      "reportPeriod": "2024-09-30",
+      "kind": "esef_xbrl_json",
+      "lei": "9598000ANNAL42UJ7X28",
+      "entityName": "LOGISTA INTEGRAL SA",
+      "jsonUrl": "https://filings.xbrl.org/9598000ANNAL42UJ7X28/2024-09-30/ESEF/ES/0/9598000ANNAL42UJ7X28-20240930-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:21:56.338346",
+      "cachedPath": "data/pit-cache/esef-filings/LOG-2024-09-30.json",
+      "bytes": 4543161,
+      "sha256": "2b57d89f3bbf804e88eed94b113a4d7a21de0fae5d0a2a6c61230ba9d45dc603",
+      "retrievedAt": "2026-12-21T13:08:28Z"
+    },
+    {
+      "ticker": "LOG",
+      "targetEnd": "2025-09-30",
+      "reportPeriod": "2025-09-30",
+      "kind": "esef_xbrl_json",
+      "lei": "9598000ANNAL42UJ7X28",
+      "entityName": "LOGISTA INTEGRAL SA",
+      "jsonUrl": "https://filings.xbrl.org/9598000ANNAL42UJ7X28/2025-09-30/ESEF/ES/0/9598000ANNAL42UJ7X28-20250930-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:41:45.605692",
+      "cachedPath": "data/pit-cache/esef-filings/LOG-2025-09-30.json",
+      "bytes": 4028106,
+      "sha256": "a302e283abf9c7a44fa47d9a2016dec6a627a9b3215c5eb4b2554fe1f8e004ab",
+      "retrievedAt": "2026-12-21T13:08:28Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18728",
+      "fiscalClose": "2020-09-30",
+      "publicationDate": "2020-10-28",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A87008579",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579"
+    },
+    {
+      "registry": "19172",
+      "fiscalClose": "2021-09-30",
+      "publicationDate": "2021-11-05",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A87008579",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579"
+    },
+    {
+      "registry": "19613",
+      "fiscalClose": "2022-09-30",
+      "publicationDate": "2022-11-04",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A87008579",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579"
+    },
+    {
+      "registry": "20030",
+      "fiscalClose": "2023-09-30",
+      "publicationDate": "2023-11-08",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A87008579",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579"
+    },
+    {
+      "registry": "20439",
+      "fiscalClose": "2024-09-30",
+      "publicationDate": "2024-11-06",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A87008579",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579"
+    },
+    {
+      "registry": "20847",
+      "fiscalClose": "2025-09-30",
+      "publicationDate": "2025-11-06",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A87008579",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

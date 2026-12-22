@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "dia-d-ifc-sector-mapping-v1",
+  "symbol": "MAP",
+  "instrumentId": "cmvqgdwdh000cxn4gk9agkrlo",
+  "exchange": "BME",
+  "cnmvEntityName": "MAPFRE",
+  "cnmvSectorBlock": "SEGUROS",
+  "sector": "Seguros",
+  "page": 11,
+  "table": "Relación de entidades incluidas",
+  "taxonomy": "Clasificación sectorial CNMV de sociedades cotizadas",
+  "taxonomyVersion": "CNMV-IFC-Primer-Semestre-2021",
+  "asOf": "2021-11-11",
+  "source": {
+    "url": "https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf",
+    "exportedPdfSha256": "2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+    "exportedPdfFilename": "CNMV_IFC_1Semestre2021.pdf",
+    "reusedPdfPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/sector-san-pit-2026-12-21/CNMV_IFC_1Semestre2021.pdf",
+    "reusedAcquisitionLogPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/sector-san-pit-2026-12-21/obtencion-log.json"
+  },
+  "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 11, Relación de entidades incluidas > SEGUROS (MAPFRE); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+  "retrievedAt": "2026-12-20T13:23:47Z",
+  "generatedAtUtc": "2026-12-21T12:32:20Z"
+}

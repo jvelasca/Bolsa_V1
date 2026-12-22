@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "IAG",
+  "instrumentId": "cmvqgdwdf000bxn4gb11xa5l7",
+  "generatedAt": "2026-12-21T13:17:27Z",
+  "sources": [
+    {
+      "ticker": "IAG",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800TZHQRUSH1ESL13",
+      "entityName": "INTERNATIONAL CONSOLIDATED AIRLINES GROUP, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800TZHQRUSH1ESL13/2021-12-31/ESEF/GB/0/959800TZHQRUSH1ESL13-2021-12-31-T01.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-08 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/IAG-2021-12-31.json",
+      "bytes": 203892,
+      "sha256": "627501b53886da7e422095e3daa97c1fff83489aa6f1400fb6631e30d88182e8",
+      "retrievedAt": "2026-12-21T13:05:47Z"
+    },
+    {
+      "ticker": "IAG",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800TZHQRUSH1ESL13",
+      "entityName": "INTERNATIONAL CONSOLIDATED AIRLINES GROUP, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800TZHQRUSH1ESL13/2021-12-31/ESEF/GB/0/959800TZHQRUSH1ESL13-2021-12-31-T01.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-08 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/IAG-2021-12-31.json",
+      "bytes": 203892,
+      "sha256": "627501b53886da7e422095e3daa97c1fff83489aa6f1400fb6631e30d88182e8",
+      "retrievedAt": "2026-12-21T13:05:47Z"
+    },
+    {
+      "ticker": "IAG",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800TZHQRUSH1ESL13",
+      "entityName": "INTERNATIONAL CONSOLIDATED AIRLINES GROUP, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800TZHQRUSH1ESL13/2022-12-31/ESEF/GB/0/959800TZHQRUSH1ESL13-2022-12-31-T01.json",
+      "dateAddedFilingsXbrlOrg": "2023-03-02 10:05:26.032503",
+      "cachedPath": "data/pit-cache/esef-filings/IAG-2022-12-31.json",
+      "bytes": 4756345,
+      "sha256": "74d4e8c105a133c4b0dace8df8f8b543670bcab53733eae6b6089f11d5c82b9e",
+      "retrievedAt": "2026-12-21T13:04:14Z"
+    },
+    {
+      "ticker": "IAG",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800TZHQRUSH1ESL13",
+      "entityName": "INTERNATIONAL CONSOLIDATED AIRLINES GROUP, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800TZHQRUSH1ESL13/2023-12-31/ESEF/GB/0/959800TZHQRUSH1ESL13-2023-12-31-T01.json",
+      "dateAddedFilingsXbrlOrg": "2024-03-18 21:28:05.850136",
+      "cachedPath": "data/pit-cache/esef-filings/IAG-2023-12-31.json",
+      "bytes": 2974676,
+      "sha256": "fc660314110a551b42f53c99f37e2f74b2f293028bb3cfa3ddd6f7186b5593ea",
+      "retrievedAt": "2026-12-21T13:05:09Z"
+    },
+    {
+      "ticker": "IAG",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800TZHQRUSH1ESL13",
+      "entityName": "INTERNATIONAL CONSOLIDATED AIRLINES GROUP, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800TZHQRUSH1ESL13/2024-12-31/ESEF/GB/0/959800TZHQRUSH1ESL13-2024-12-31-T01.json",
+      "dateAddedFilingsXbrlOrg": "2025-03-06 11:20:03.375509",
+      "cachedPath": "data/pit-cache/esef-filings/IAG-2024-12-31.json",
+      "bytes": 10555213,
+      "sha256": "f6e0a49181c56122c225334585b34dcf6787333cd64fc362fd53462ce85a77a5",
+      "retrievedAt": "2026-12-21T13:05:35Z"
+    },
+    {
+      "ticker": "IAG",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800TZHQRUSH1ESL13",
+      "entityName": "INTERNATIONAL CONSOLIDATED AIRLINES GROUP, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800TZHQRUSH1ESL13/2025-12-31/ESEF/GB/0/959800TZHQRUSH1ESL13-2025-12-31-T01.json",
+      "dateAddedFilingsXbrlOrg": "2026-03-04 13:52:57.557667",
+      "cachedPath": "data/pit-cache/esef-filings/IAG-2025-12-31.json",
+      "bytes": 6318286,
+      "sha256": "3e80d0b003423b209eb807aa6c724988a7624a6c142a2ff18740621ea345e800",
+      "retrievedAt": "2026-12-21T13:05:35Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18814",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-03-03",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A85845535",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A85845535"
+    },
+    {
+      "registry": "19268",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-03-04",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A85845535",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A85845535"
+    },
+    {
+      "registry": "19698",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-03-01",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A85845535",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A85845535"
+    },
+    {
+      "registry": "20117",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-03-05",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A85845535",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A85845535"
+    },
+    {
+      "registry": "20523",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-03-05",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A85845535",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A85845535"
+    },
+    {
+      "registry": "20939",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-03-04",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A85845535",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A85845535"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "AMS",
+  "instrumentId": "cmvqgdwdn000gxn4g19v9r53d",
+  "generatedAt": "2026-12-21T13:17:22Z",
+  "sources": [
+    {
+      "ticker": "AMS",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "9598004A3FTY3TEHHN09",
+      "entityName": "AMADEUS IT GROUP SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/9598004A3FTY3TEHHN09/2021-12-31/ESEF/ES/0/9598004A3FTY3TEHHN09-2021-12-31-ES.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/AMS-2021-12-31.json",
+      "bytes": 101913,
+      "sha256": "657826a594215dd440149da3f0ad78e5cbd7d8327d52d582876cfd1b7d38acc9",
+      "retrievedAt": "2026-12-21T12:57:06Z"
+    },
+    {
+      "ticker": "AMS",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "9598004A3FTY3TEHHN09",
+      "entityName": "AMADEUS IT GROUP SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/9598004A3FTY3TEHHN09/2021-12-31/ESEF/ES/0/9598004A3FTY3TEHHN09-2021-12-31-ES.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/AMS-2021-12-31.json",
+      "bytes": 101913,
+      "sha256": "657826a594215dd440149da3f0ad78e5cbd7d8327d52d582876cfd1b7d38acc9",
+      "retrievedAt": "2026-12-21T12:57:06Z"
+    },
+    {
+      "ticker": "AMS",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "9598004A3FTY3TEHHN09",
+      "entityName": "AMADEUS IT GROUP SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/9598004A3FTY3TEHHN09/2022-12-31/ESEF/ES/0/9598004A3FTY3TEHHN09-20221231-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:23:56.809720",
+      "cachedPath": "data/pit-cache/esef-filings/AMS-2022-12-31.json",
+      "bytes": 7464688,
+      "sha256": "95b31c5f91e2a9950acd21662259b4b892e4fc0c91d5f7bccc4ed97ba05c8291",
+      "retrievedAt": "2026-12-21T12:57:08Z"
+    },
+    {
+      "ticker": "AMS",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "9598004A3FTY3TEHHN09",
+      "entityName": "AMADEUS IT GROUP SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/9598004A3FTY3TEHHN09/2023-12-31/ESEF/ES/0/9598004A3FTY3TEHHN09-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:03:31.134538",
+      "cachedPath": "data/pit-cache/esef-filings/AMS-2023-12-31.json",
+      "bytes": 9109285,
+      "sha256": "1c8480bd4f99b1b6c8f5c9580480012f0b0bc320c848de62d36c5e2e1194aace",
+      "retrievedAt": "2026-12-21T12:57:07Z"
+    },
+    {
+      "ticker": "AMS",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "9598004A3FTY3TEHHN09",
+      "entityName": "AMADEUS IT GROUP SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/9598004A3FTY3TEHHN09/2024-12-31/ESEF/ES/0/9598004A3FTY3TEHHN09-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:23:54.497569",
+      "cachedPath": "data/pit-cache/esef-filings/AMS-2024-12-31.json",
+      "bytes": 6596996,
+      "sha256": "498a8108fca838159c0c53fb3fd034e08d84e980ede138cd3c1e318f4de1be83",
+      "retrievedAt": "2026-12-21T12:57:06Z"
+    },
+    {
+      "ticker": "AMS",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "9598004A3FTY3TEHHN09",
+      "entityName": "AMADEUS IT GROUP SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/9598004A3FTY3TEHHN09/2025-12-31/ESEF/ES/0/9598004A3FTY3TEHHN09-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:47:10.995145",
+      "cachedPath": "data/pit-cache/esef-filings/AMS-2025-12-31.json",
+      "bytes": 3803896,
+      "sha256": "bce031e6336959946b5afea79a6d3a56a88d62015a2d29848d646908ad9ee7bf",
+      "retrievedAt": "2026-12-21T12:57:06Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18780",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-84236934",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934"
+    },
+    {
+      "registry": "19229",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-25",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-84236934",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934"
+    },
+    {
+      "registry": "19640",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-24",
+      "auditor": "ERNST & YOUNG",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-84236934",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934"
+    },
+    {
+      "registry": "20066",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-28",
+      "auditor": "ERNST & YOUNG",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-84236934",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934"
+    },
+    {
+      "registry": "20505",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-03-10",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-84236934",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934"
+    },
+    {
+      "registry": "20921",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-27",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-84236934",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

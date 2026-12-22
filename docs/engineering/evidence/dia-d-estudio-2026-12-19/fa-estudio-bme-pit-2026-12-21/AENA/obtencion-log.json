@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "AENA",
+  "instrumentId": "cmvqgdwde000axn4gsbk4g2uu",
+  "generatedAt": "2026-12-21T13:17:22Z",
+  "sources": [
+    {
+      "ticker": "AENA",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800R7QMXKF0NFMT29",
+      "entityName": "AENA S.M.E. SA",
+      "jsonUrl": "https://filings.xbrl.org/959800R7QMXKF0NFMT29/2021-12-31/ESEF/ES/0/959800R7QMXKF0NFMT29-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/AENA-2021-12-31.json",
+      "bytes": 122978,
+      "sha256": "5ad9451b383dd5f530ec2efb4e13778f05365c93df7f3321dac691988913f298",
+      "retrievedAt": "2026-12-21T12:56:52Z"
+    },
+    {
+      "ticker": "AENA",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800R7QMXKF0NFMT29",
+      "entityName": "AENA S.M.E. SA",
+      "jsonUrl": "https://filings.xbrl.org/959800R7QMXKF0NFMT29/2021-12-31/ESEF/ES/0/959800R7QMXKF0NFMT29-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/AENA-2021-12-31.json",
+      "bytes": 122978,
+      "sha256": "5ad9451b383dd5f530ec2efb4e13778f05365c93df7f3321dac691988913f298",
+      "retrievedAt": "2026-12-21T12:56:52Z"
+    },
+    {
+      "ticker": "AENA",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800R7QMXKF0NFMT29",
+      "entityName": "AENA S.M.E. SA",
+      "jsonUrl": "https://filings.xbrl.org/959800R7QMXKF0NFMT29/2022-12-31/ESEF/ES/0/959800R7QMXKF0NFMT29-20221231-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 13:06:47.246245",
+      "cachedPath": "data/pit-cache/esef-filings/AENA-2022-12-31.json",
+      "bytes": 16307665,
+      "sha256": "66b92f7a8e3897ff884528abed00ab35544a296f6ec9c96fccc9c8522a5b9666",
+      "retrievedAt": "2026-12-21T12:56:57Z"
+    },
+    {
+      "ticker": "AENA",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800R7QMXKF0NFMT29",
+      "entityName": "AENA S.M.E. SA",
+      "jsonUrl": "https://filings.xbrl.org/959800R7QMXKF0NFMT29/2023-12-31/ESEF/ES/0/959800R7QMXKF0NFMT29-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:05:31.062117",
+      "cachedPath": "data/pit-cache/esef-filings/AENA-2023-12-31.json",
+      "bytes": 12855614,
+      "sha256": "7561559b44bf58a79941e90f207271d70502433a48c91d3c37b80f319ec0e615",
+      "retrievedAt": "2026-12-21T12:56:53Z"
+    },
+    {
+      "ticker": "AENA",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800R7QMXKF0NFMT29",
+      "entityName": "AENA S.M.E. SA",
+      "jsonUrl": "https://filings.xbrl.org/959800R7QMXKF0NFMT29/2024-12-31/ESEF/ES/0/959800R7QMXKF0NFMT29-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:22:16.550176",
+      "cachedPath": "data/pit-cache/esef-filings/AENA-2024-12-31.json",
+      "bytes": 13572846,
+      "sha256": "0fb8320a4746e27e67b101859f01f2ab1d233872136bcd4f38e0927b7d5d98b7",
+      "retrievedAt": "2026-12-21T12:57:01Z"
+    },
+    {
+      "ticker": "AENA",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800R7QMXKF0NFMT29",
+      "entityName": "AENA S.M.E. SA",
+      "jsonUrl": "https://filings.xbrl.org/959800R7QMXKF0NFMT29/2025-12-31/ESEF/ES/0/959800R7QMXKF0NFMT29-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:51:55.414936",
+      "cachedPath": "data/pit-cache/esef-filings/AENA-2025-12-31.json",
+      "bytes": 8268761,
+      "sha256": "e533f6fd92187a0bb32c11b6fb0e3f3af3eebd87ada6f7ccec5a934394861570",
+      "retrievedAt": "2026-12-21T12:57:00Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18749",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-24",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A86212420",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A86212420"
+    },
+    {
+      "registry": "19202",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-23",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A86212420",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A86212420"
+    },
+    {
+      "registry": "19668",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-28",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A86212420",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A86212420"
+    },
+    {
+      "registry": "20063",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-28",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A86212420",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A86212420"
+    },
+    {
+      "registry": "20458",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-26",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A86212420",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A86212420"
+    },
+    {
+      "registry": "20871",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-25",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A86212420",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A86212420"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

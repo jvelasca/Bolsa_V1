@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "MEL",
+  "instrumentId": "cmvqgdwdj000dxn4g6rv8e5xh",
+  "generatedAt": "2026-12-21T13:17:30Z",
+  "sources": [
+    {
+      "ticker": "MEL",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800JRKSZ6YZD4EL80",
+      "entityName": "MELIA HOTELS INTERNATIONAL SA",
+      "jsonUrl": "https://filings.xbrl.org/959800JRKSZ6YZD4EL80/2021-12-31/ESEF/ES/0/959800JRKSZ6YZD4EL80-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/MEL-2021-12-31.json",
+      "bytes": 225776,
+      "sha256": "a6110c1775a112904907631a715d5bd2b5917996d45a3f479e56784684655adc",
+      "retrievedAt": "2026-12-21T13:11:33Z"
+    },
+    {
+      "ticker": "MEL",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800JRKSZ6YZD4EL80",
+      "entityName": "MELIA HOTELS INTERNATIONAL SA",
+      "jsonUrl": "https://filings.xbrl.org/959800JRKSZ6YZD4EL80/2021-12-31/ESEF/ES/0/959800JRKSZ6YZD4EL80-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/MEL-2021-12-31.json",
+      "bytes": 225776,
+      "sha256": "a6110c1775a112904907631a715d5bd2b5917996d45a3f479e56784684655adc",
+      "retrievedAt": "2026-12-21T13:11:33Z"
+    },
+    {
+      "ticker": "MEL",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800JRKSZ6YZD4EL80",
+      "entityName": "MELIA HOTELS INTERNATIONAL SA",
+      "jsonUrl": "https://filings.xbrl.org/959800JRKSZ6YZD4EL80/2022-12-31/ESEF/ES/0/959800JRKSZ6YZD4EL80-20221231-en.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:22:10.237575",
+      "cachedPath": "data/pit-cache/esef-filings/MEL-2022-12-31.json",
+      "bytes": 10879777,
+      "sha256": "457b54adb21276f11287123d9625283ad597724e2f10dba229b5cb74da27f824",
+      "retrievedAt": "2026-12-21T13:11:40Z"
+    },
+    {
+      "ticker": "MEL",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800JRKSZ6YZD4EL80",
+      "entityName": "MELIA HOTELS INTERNATIONAL SA",
+      "jsonUrl": "https://filings.xbrl.org/959800JRKSZ6YZD4EL80/2023-12-31/ESEF/ES/0/959800JRKSZ6YZD4EL80-20231231-en.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:01:59.864766",
+      "cachedPath": "data/pit-cache/esef-filings/MEL-2023-12-31.json",
+      "bytes": 10858031,
+      "sha256": "e4a4e761a33d61baee5ca6bc7d143fd28896b7c7d0cfd3a084b3eede233fb750",
+      "retrievedAt": "2026-12-21T13:11:54Z"
+    },
+    {
+      "ticker": "MEL",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800JRKSZ6YZD4EL80",
+      "entityName": "MELIA HOTELS INTERNATIONAL SA",
+      "jsonUrl": "https://filings.xbrl.org/959800JRKSZ6YZD4EL80/2024-12-31/ESEF/ES/0/959800JRKSZ6YZD4EL80-20241231-en.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:18:16.920932",
+      "cachedPath": "data/pit-cache/esef-filings/MEL-2024-12-31.json",
+      "bytes": 11347622,
+      "sha256": "5a6d5e2d1d181807f8bf18ecb688dcfa0a2bf1357b6c02001f730c018d49a2c7",
+      "retrievedAt": "2026-12-21T13:11:54Z"
+    },
+    {
+      "ticker": "MEL",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800JRKSZ6YZD4EL80",
+      "entityName": "MELIA HOTELS INTERNATIONAL SA",
+      "jsonUrl": "https://filings.xbrl.org/959800JRKSZ6YZD4EL80/2025-12-31/ESEF/ES/0/959800JRKSZ6YZD4EL80-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:50:55.390963",
+      "cachedPath": "data/pit-cache/esef-filings/MEL-2025-12-31.json",
+      "bytes": 6439535,
+      "sha256": "0cfb3758d7240d0967544caebbccc66a1879bfcea0500b9044d03c87c4c06fe8",
+      "retrievedAt": "2026-12-21T13:08:28Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18789",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A78304516",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78304516"
+    },
+    {
+      "registry": "19256",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-28",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A78304516",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78304516"
+    },
+    {
+      "registry": "19663",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-03-02",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A78304516",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78304516"
+    },
+    {
+      "registry": "20106",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-29",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A78304516",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78304516"
+    },
+    {
+      "registry": "20485",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-27",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A78304516",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78304516"
+    },
+    {
+      "registry": "20879",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-25",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A78304516",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78304516"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

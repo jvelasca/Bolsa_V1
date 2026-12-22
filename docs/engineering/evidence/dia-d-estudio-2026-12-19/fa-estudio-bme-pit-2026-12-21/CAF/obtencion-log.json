@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "CAF",
+  "instrumentId": "cmvqgdweg000wxn4gjpju8kmw",
+  "generatedAt": "2026-12-21T13:17:25Z",
+  "sources": [
+    {
+      "ticker": "CAF",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005275134",
+      "entityName": "CONSTRUCCIONES Y AUXILIAR DE FERROCARRILES, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005275134/2021-12-31/ESEF/ES/0/95980020140005275134-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/CAF-2021-12-31.json",
+      "bytes": 118771,
+      "sha256": "cb81b4e476c8f4ad2aed3aee7494fb7a4c481b1728bea07b569af3aac0bb1fce",
+      "retrievedAt": "2026-12-21T12:58:15Z"
+    },
+    {
+      "ticker": "CAF",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005275134",
+      "entityName": "CONSTRUCCIONES Y AUXILIAR DE FERROCARRILES, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005275134/2021-12-31/ESEF/ES/0/95980020140005275134-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/CAF-2021-12-31.json",
+      "bytes": 118771,
+      "sha256": "cb81b4e476c8f4ad2aed3aee7494fb7a4c481b1728bea07b569af3aac0bb1fce",
+      "retrievedAt": "2026-12-21T12:58:15Z"
+    },
+    {
+      "ticker": "CAF",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005275134",
+      "entityName": "CONSTRUCCIONES Y AUXILIAR DE FERROCARRILES, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005275134/2022-12-31/ESEF/ES/0/95980020140005275134-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:21:36.883946",
+      "cachedPath": "data/pit-cache/esef-filings/CAF-2022-12-31.json",
+      "bytes": 1831045,
+      "sha256": "ec981e4c8a7cf6443862429fa8e1a449683c4543dad0ca8ce44e184cfc4efdf2",
+      "retrievedAt": "2026-12-21T12:58:14Z"
+    },
+    {
+      "ticker": "CAF",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005275134",
+      "entityName": "CONSTRUCCIONES Y AUXILIAR DE FERROCARRILES, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005275134/2023-12-31/ESEF/ES/0/95980020140005275134-2023-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:02:53.300014",
+      "cachedPath": "data/pit-cache/esef-filings/CAF-2023-12-31.json",
+      "bytes": 2549355,
+      "sha256": "1b7d641c0d895e1782cd00ae669b4940553d0803197037047b07d7cd68c0961b",
+      "retrievedAt": "2026-12-21T12:59:25Z"
+    },
+    {
+      "ticker": "CAF",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005275134",
+      "entityName": "CONSTRUCCIONES Y AUXILIAR DE FERROCARRILES, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005275134/2024-12-31/ESEF/ES/0/95980020140005275134-2024-12-31-0-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:43:11.801454",
+      "cachedPath": "data/pit-cache/esef-filings/CAF-2024-12-31.json",
+      "bytes": 52793444,
+      "sha256": "8f388e699c5619d649f2e8a37f768412d572bf55cfabd774d1c9b5a40301fc87",
+      "retrievedAt": "2026-12-21T12:59:25Z"
+    },
+    {
+      "ticker": "CAF",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005275134",
+      "entityName": "CONSTRUCCIONES Y AUXILIAR DE FERROCARRILES, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005275134/2025-12-31/ESEF/ES/0/95980020140005275134-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:46:19.033737",
+      "cachedPath": "data/pit-cache/esef-filings/CAF-2025-12-31.json",
+      "bytes": 5093806,
+      "sha256": "0bb83c03c8edf2b6cf9c167ec6b38e71c2a27ac517d8d413bf0610e9057d13b4",
+      "retrievedAt": "2026-12-21T12:59:25Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18771",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-25",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A20001020",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A20001020"
+    },
+    {
+      "registry": "19239",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-25",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A20001020",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A20001020"
+    },
+    {
+      "registry": "19648",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-24",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A20001020",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A20001020"
+    },
+    {
+      "registry": "20059",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-27",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A20001020",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A20001020"
+    },
+    {
+      "registry": "20463",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-26",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A20001020",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A20001020"
+    },
+    {
+      "registry": "20933",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-27",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A20001020",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A20001020"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

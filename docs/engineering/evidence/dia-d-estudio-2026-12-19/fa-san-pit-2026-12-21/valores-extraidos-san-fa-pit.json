@@ -1,0 +1,449 @@
+{
+  "schemaVersion": "dia-d-fa-pit-extraction-san-v1",
+  "instrumentId": "cmvqgdwcp0000xn4gvuf7pqvl",
+  "symbol": "SAN",
+  "exchange": "BME",
+  "units": "EUR (millions in official statements converted to euros x1,000,000)",
+  "availableAtPolicy": "CNMV 'Fecha de publicación' official registry date; never inferred from local DB or capture date",
+  "retrievedAt": "2026-12-21T11:02:20Z",
+  "definitions": {
+    "totalRevenue": "Margen bruto (cuenta de pérdidas y ganancias consolidada)",
+    "netIncome": "Resultado atribuible a los propietarios de la dominante",
+    "totalStockholderEquity": "PATRIMONIO NETO - INTERESES MINORITARIOS (participaciones no dominantes)",
+    "totalAssets": "TOTAL ACTIVO",
+    "ordinarySharesNumber": "acciones emitidas - acciones propias al cierre (Notas 31 y 34)",
+    "totalCashFromOperatingActivities": "A. FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE EXPLOTACIÓN",
+    "capitalExpenditures": "-(Pagos por Activos tangibles + Pagos por Activos intangibles) de actividades de inversión",
+    "operatingIncome": "omitido: la cuenta de pérdidas y ganancias de un banco no presenta subtotal de resultado de explotación homogéneo"
+  },
+  "reports": [
+    {
+      "fiscalYear": 2020,
+      "endDate": "2020-12-31",
+      "period": "FY2020",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "auditorOpinion": "Limpia (consolidada)",
+      "language": "es",
+      "cnmvOfficialRegistry": "18744",
+      "officialPublicationDate": "2021-02-23",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A39000013 (columna 'Fecha de publicación (1)'; fila registro 18744)",
+      "sourcePdfFile": "cuentas-consolidadas-2021.pdf",
+      "sourcePdfFiscalYear": 2021,
+      "sourcePdfTitle": "Annual Report SPA 2021",
+      "sourcePdfCreationDate": "D:20220225112431Z",
+      "bytes": 15974780,
+      "sha256": "4340b8e46fa4972dc106803971f99dc818a68ecb1cb53b3d1fa19a30cf30eb06",
+      "downloadedAtUtc": "2026-12-21T10:55:04Z",
+      "statementPages": [
+        551,
+        552,
+        553,
+        554,
+        555,
+        556,
+        564
+      ],
+      "capitalNotePages": [
+        700,
+        701,
+        703
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2020.txt",
+        "extracto-nota-patrimonio-2020.txt"
+      ],
+      "evidenceNote": "FY2020 comparative ('2020*') extracted from Informe Anual 2021 (cuentas-consolidadas-2021.pdf, published 2022-02-25). Original FY2020 CNMV IFA registry 18744 was published 2021-02-23; that official CNMV publication date anchors availableAt.",
+      "shareCountReference": {
+        "issuedShares": 17340641302,
+        "treasuryShares": 28439022,
+        "ordinarySharesNumber": 17312202280,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 31 y 34)",
+        "issuedSharesSourcePage": 700,
+        "treasurySharesSourcePage": 703
+      },
+      "equityReference": {
+        "totalEquity": 91322000000.0,
+        "minorityInterest": 9846000000.0,
+        "totalStockholderEquity": 81476000000.0,
+        "formula": "PATRIMONIO NETO - INTERESES MINORITARIOS (participaciones no dominantes)"
+      },
+      "cashflowReference": {
+        "totalCashFromOperatingActivities": 66153000000.0,
+        "capexTangiblePayments": 7386000000.0,
+        "capexIntangiblePayments": 1134000000.0,
+        "capitalExpenditures": -8520000000.0,
+        "formula": "-(Pagos por Activos tangibles + Pagos por Activos intangibles) de actividades de inversión"
+      }
+    },
+    {
+      "fiscalYear": 2021,
+      "endDate": "2021-12-31",
+      "period": "FY2021",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "auditorOpinion": "Favorable (consolidada)",
+      "language": "es",
+      "cnmvOfficialRegistry": "19240",
+      "officialPublicationDate": "2022-02-25",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A39000013 (columna 'Fecha de publicación (1)'; fila registro 19240)",
+      "sourcePdfFile": "cuentas-consolidadas-2021.pdf",
+      "sourcePdfFiscalYear": 2021,
+      "sourcePdfTitle": "Annual Report SPA 2021",
+      "sourcePdfCreationDate": "D:20220225112431Z",
+      "bytes": 15974780,
+      "sha256": "4340b8e46fa4972dc106803971f99dc818a68ecb1cb53b3d1fa19a30cf30eb06",
+      "downloadedAtUtc": "2026-12-21T10:55:04Z",
+      "statementPages": [
+        551,
+        552,
+        553,
+        554,
+        555,
+        556,
+        564
+      ],
+      "capitalNotePages": [
+        700,
+        701,
+        703
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2021.txt",
+        "extracto-nota-patrimonio-2021.txt"
+      ],
+      "evidenceNote": "FY2021 statements from Informe Anual 2021.",
+      "shareCountReference": {
+        "issuedShares": 17340641302,
+        "treasuryShares": 277591940,
+        "ordinarySharesNumber": 17063049362,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 31 y 34)",
+        "issuedSharesSourcePage": 700,
+        "treasurySharesSourcePage": 703
+      },
+      "equityReference": {
+        "totalEquity": 97053000000.0,
+        "minorityInterest": 10123000000.0,
+        "totalStockholderEquity": 86930000000.0,
+        "formula": "PATRIMONIO NETO - INTERESES MINORITARIOS (participaciones no dominantes)"
+      },
+      "cashflowReference": {
+        "totalCashFromOperatingActivities": 56691000000.0,
+        "capexTangiblePayments": 10015000000.0,
+        "capexIntangiblePayments": 1388000000.0,
+        "capitalExpenditures": -11403000000.0,
+        "formula": "-(Pagos por Activos tangibles + Pagos por Activos intangibles) de actividades de inversión"
+      }
+    },
+    {
+      "fiscalYear": 2022,
+      "endDate": "2022-12-31",
+      "period": "FY2022",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "auditorOpinion": "Favorable (consolidada)",
+      "language": "es",
+      "cnmvOfficialRegistry": "19679",
+      "officialPublicationDate": "2023-02-28",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A39000013 (columna 'Fecha de publicación (1)'; fila registro 19679)",
+      "sourcePdfFile": "cuentas-consolidadas-2022.pdf",
+      "sourcePdfFiscalYear": 2022,
+      "sourcePdfTitle": "Banco Santander. Informe Anual 2022",
+      "sourcePdfCreationDate": "D:20230227203054Z",
+      "bytes": 53073061,
+      "sha256": "2b955de1beafd6b8e29f60ae02ffd820c6e4ea913b3103299dbc2e7035756635",
+      "downloadedAtUtc": "2026-12-21T10:55:06Z",
+      "statementPages": [
+        532,
+        533,
+        534,
+        535,
+        536,
+        537,
+        545
+      ],
+      "capitalNotePages": [
+        688,
+        689,
+        690,
+        691
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2022.txt",
+        "extracto-nota-patrimonio-2022.txt"
+      ],
+      "evidenceNote": "FY2022 statements from Informe Anual 2022.",
+      "shareCountReference": {
+        "issuedShares": 16794401584,
+        "treasuryShares": 243689025,
+        "ordinarySharesNumber": 16550712559,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 31 y 34)",
+        "issuedSharesSourcePage": 688,
+        "treasurySharesSourcePage": 690
+      },
+      "equityReference": {
+        "totalEquity": 97585000000.0,
+        "minorityInterest": 8481000000.0,
+        "totalStockholderEquity": 89104000000.0,
+        "formula": "PATRIMONIO NETO - INTERESES MINORITARIOS (participaciones no dominantes)"
+      },
+      "cashflowReference": {
+        "totalCashFromOperatingActivities": 27706000000.0,
+        "capexTangiblePayments": 9066000000.0,
+        "capexIntangiblePayments": 1774000000.0,
+        "capitalExpenditures": -10840000000.0,
+        "formula": "-(Pagos por Activos tangibles + Pagos por Activos intangibles) de actividades de inversión"
+      }
+    },
+    {
+      "fiscalYear": 2023,
+      "endDate": "2023-12-31",
+      "period": "FY2023",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "auditorOpinion": "Favorable (consolidada)",
+      "language": "es",
+      "cnmvOfficialRegistry": "20044",
+      "officialPublicationDate": "2024-02-19",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A39000013 (columna 'Fecha de publicación (1)'; fila registro 20044)",
+      "sourcePdfFile": "cuentas-consolidadas-2023.pdf",
+      "sourcePdfFiscalYear": 2023,
+      "sourcePdfTitle": "Santander. Informe Anual 2023",
+      "sourcePdfCreationDate": "D:20240219173040Z",
+      "bytes": 44643626,
+      "sha256": "f26d6ae21f064acfc66205554268698e50602cc4c98e17d30989c37d1516d016",
+      "downloadedAtUtc": "2026-12-21T10:55:06Z",
+      "statementPages": [
+        557,
+        558,
+        559,
+        560,
+        561,
+        562,
+        570
+      ],
+      "capitalNotePages": [
+        691,
+        692,
+        693,
+        694
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2023.txt",
+        "extracto-nota-patrimonio-2023.txt"
+      ],
+      "evidenceNote": "FY2023 statements from Informe Anual 2023.",
+      "shareCountReference": {
+        "issuedShares": 16184146059,
+        "treasuryShares": 297815673,
+        "ordinarySharesNumber": 15886330386,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 31 y 34)",
+        "issuedSharesSourcePage": 691,
+        "treasurySharesSourcePage": 694
+      },
+      "equityReference": {
+        "totalEquity": 104241000000.0,
+        "minorityInterest": 8818000000.0,
+        "totalStockholderEquity": 95423000000.0,
+        "formula": "PATRIMONIO NETO - INTERESES MINORITARIOS (participaciones no dominantes)"
+      },
+      "cashflowReference": {
+        "totalCashFromOperatingActivities": 5015000000.0,
+        "capexTangiblePayments": 11446000000.0,
+        "capexIntangiblePayments": 2197000000.0,
+        "capitalExpenditures": -13643000000.0,
+        "formula": "-(Pagos por Activos tangibles + Pagos por Activos intangibles) de actividades de inversión"
+      }
+    },
+    {
+      "fiscalYear": 2024,
+      "endDate": "2024-12-31",
+      "period": "FY2024",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "auditorOpinion": "Favorable (consolidada)",
+      "language": "es",
+      "cnmvOfficialRegistry": "20509",
+      "officialPublicationDate": "2025-02-28",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A39000013 (columna 'Fecha de publicación (1)'; fila registro 20509)",
+      "sourcePdfFile": "cuentas-consolidadas-2024.pdf",
+      "sourcePdfFiscalYear": 2024,
+      "sourcePdfTitle": "Santander Informe Anual 2024",
+      "sourcePdfCreationDate": "D:20250226101416Z",
+      "bytes": 43054844,
+      "sha256": "8b9f71535a64a6d2310590813cc47ac6048b0fdea53d985e83f5df0244a1dff6",
+      "downloadedAtUtc": "2026-12-21T10:55:09Z",
+      "statementPages": [
+        611,
+        612,
+        613,
+        614,
+        615,
+        616,
+        617,
+        625
+      ],
+      "capitalNotePages": [
+        746,
+        747,
+        748,
+        749
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2024.txt",
+        "extracto-nota-patrimonio-2024.txt"
+      ],
+      "evidenceNote": "FY2024 statements from Informe Anual 2024. The Informe Anual 2025 re-expresses 2024 comparatives (2024A, Margen bruto 58,380M); this FY2024 vintage keeps the originally published figure (61,876M) and does not backdate the later restatement.",
+      "shareCountReference": {
+        "issuedShares": 15152492322,
+        "treasuryShares": 15529459,
+        "ordinarySharesNumber": 15136962863,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 31 y 34)",
+        "issuedSharesSourcePage": 746,
+        "treasurySharesSourcePage": 749
+      },
+      "equityReference": {
+        "totalEquity": 107327000000.0,
+        "minorityInterest": 8726000000.0,
+        "totalStockholderEquity": 98601000000.0,
+        "formula": "PATRIMONIO NETO - INTERESES MINORITARIOS (participaciones no dominantes)"
+      },
+      "cashflowReference": {
+        "totalCashFromOperatingActivities": -24155000000.0,
+        "capexTangiblePayments": 8494000000.0,
+        "capexIntangiblePayments": 2104000000.0,
+        "capitalExpenditures": -10598000000.0,
+        "formula": "-(Pagos por Activos tangibles + Pagos por Activos intangibles) de actividades de inversión"
+      }
+    },
+    {
+      "fiscalYear": 2025,
+      "endDate": "2025-12-31",
+      "period": "FY2025",
+      "form": "Cuentas Anuales Consolidadas auditadas",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "auditorOpinion": "Favorable (consolidada)",
+      "language": "es",
+      "cnmvOfficialRegistry": "20875",
+      "officialPublicationDate": "2026-02-25",
+      "officialPublicationDateSource": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A39000013 (columna 'Fecha de publicación (1)'; fila registro 20875)",
+      "sourcePdfFile": "cuentas-consolidadas-2025.pdf",
+      "sourcePdfFiscalYear": 2025,
+      "sourcePdfTitle": "Santantander Informe Anual 2025",
+      "sourcePdfCreationDate": "D:20260226235432+01'00'",
+      "bytes": 38740548,
+      "sha256": "466f198032a287429fa17b24aea7ed0d575dee33dd925739ab8f2d209904e5d5",
+      "downloadedAtUtc": "2026-12-21T10:55:11Z",
+      "statementPages": [
+        649,
+        650,
+        651,
+        652,
+        653,
+        654,
+        655,
+        663
+      ],
+      "capitalNotePages": [
+        786,
+        787,
+        788,
+        789
+      ],
+      "extractFiles": [
+        "extracto-estados-primarios-2025.txt",
+        "extracto-nota-patrimonio-2025.txt"
+      ],
+      "evidenceNote": "FY2025 statements from Informe Anual 2025.",
+      "shareCountReference": {
+        "issuedShares": 14689319502,
+        "treasuryShares": 11077291,
+        "ordinarySharesNumber": 14678242211,
+        "formula": "acciones emitidas - acciones propias al cierre (Notas 31 y 34)",
+        "issuedSharesSourcePage": 786,
+        "treasurySharesSourcePage": 789
+      },
+      "equityReference": {
+        "totalEquity": 112748000000.0,
+        "minorityInterest": 9578000000.0,
+        "totalStockholderEquity": 103170000000.0,
+        "formula": "PATRIMONIO NETO - INTERESES MINORITARIOS (participaciones no dominantes)"
+      },
+      "cashflowReference": {
+        "totalCashFromOperatingActivities": -14835000000.0,
+        "capexTangiblePayments": 5854000000.0,
+        "capexIntangiblePayments": 1805000000.0,
+        "capitalExpenditures": -7659000000.0,
+        "formula": "-(Pagos por Activos tangibles + Pagos por Activos intangibles) de actividades de inversión"
+      }
+    }
+  ],
+  "values": {
+    "2020": {
+      "endDate": "2020-12-31",
+      "availableAt": "2021-02-23",
+      "totalAssets": 1508250000000.0,
+      "totalStockholderEquity": 81476000000.0,
+      "ordinarySharesNumber": 17312202280,
+      "totalRevenue": 44279000000.0,
+      "netIncome": -8771000000.0,
+      "totalCashFromOperatingActivities": 66153000000.0,
+      "capitalExpenditures": -8520000000.0
+    },
+    "2021": {
+      "endDate": "2021-12-31",
+      "availableAt": "2022-02-25",
+      "totalAssets": 1595835000000.0,
+      "totalStockholderEquity": 86930000000.0,
+      "ordinarySharesNumber": 17063049362,
+      "totalRevenue": 46404000000.0,
+      "netIncome": 8124000000.0,
+      "totalCashFromOperatingActivities": 56691000000.0,
+      "capitalExpenditures": -11403000000.0
+    },
+    "2022": {
+      "endDate": "2022-12-31",
+      "availableAt": "2023-02-28",
+      "totalAssets": 1734659000000.0,
+      "totalStockholderEquity": 89104000000.0,
+      "ordinarySharesNumber": 16550712559,
+      "totalRevenue": 52117000000.0,
+      "netIncome": 9605000000.0,
+      "totalCashFromOperatingActivities": 27706000000.0,
+      "capitalExpenditures": -10840000000.0
+    },
+    "2023": {
+      "endDate": "2023-12-31",
+      "availableAt": "2024-02-19",
+      "totalAssets": 1797062000000.0,
+      "totalStockholderEquity": 95423000000.0,
+      "ordinarySharesNumber": 15886330386,
+      "totalRevenue": 57423000000.0,
+      "netIncome": 11076000000.0,
+      "totalCashFromOperatingActivities": 5015000000.0,
+      "capitalExpenditures": -13643000000.0
+    },
+    "2024": {
+      "endDate": "2024-12-31",
+      "availableAt": "2025-02-28",
+      "totalAssets": 1837081000000.0,
+      "totalStockholderEquity": 98601000000.0,
+      "ordinarySharesNumber": 15136962863,
+      "totalRevenue": 61876000000.0,
+      "netIncome": 12574000000.0,
+      "totalCashFromOperatingActivities": -24155000000.0,
+      "capitalExpenditures": -10598000000.0
+    },
+    "2025": {
+      "endDate": "2025-12-31",
+      "availableAt": "2026-02-25",
+      "totalAssets": 1867515000000.0,
+      "totalStockholderEquity": 103170000000.0,
+      "ordinarySharesNumber": 14678242211,
+      "totalRevenue": 58670000000.0,
+      "netIncome": 14101000000.0,
+      "totalCashFromOperatingActivities": -14835000000.0,
+      "capitalExpenditures": -7659000000.0
+    }
+  }
+}

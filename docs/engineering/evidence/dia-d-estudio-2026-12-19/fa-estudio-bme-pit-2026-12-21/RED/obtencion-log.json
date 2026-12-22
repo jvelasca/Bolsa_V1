@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "RED",
+  "instrumentId": "cmvqgdwdk000exn4goe2qseo6",
+  "generatedAt": "2026-12-21T13:17:31Z",
+  "sources": [
+    {
+      "ticker": "RED",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493009HMD0C90GUV498",
+      "entityName": "REDEIA CORPORACION SA",
+      "jsonUrl": "https://filings.xbrl.org/5493009HMD0C90GUV498/2021-12-31/ESEF/ES/0/5493009HMD0C90GUV498-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/RED-2021-12-31.json",
+      "bytes": 140832,
+      "sha256": "121f3370b8b190e375124e306f092e7d39b111695fe2304aab734e8958a02d56",
+      "retrievedAt": "2026-12-21T13:11:28Z"
+    },
+    {
+      "ticker": "RED",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493009HMD0C90GUV498",
+      "entityName": "REDEIA CORPORACION SA",
+      "jsonUrl": "https://filings.xbrl.org/5493009HMD0C90GUV498/2021-12-31/ESEF/ES/0/5493009HMD0C90GUV498-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/RED-2021-12-31.json",
+      "bytes": 140832,
+      "sha256": "121f3370b8b190e375124e306f092e7d39b111695fe2304aab734e8958a02d56",
+      "retrievedAt": "2026-12-21T13:11:28Z"
+    },
+    {
+      "ticker": "RED",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493009HMD0C90GUV498",
+      "entityName": "REDEIA CORPORACION SA",
+      "jsonUrl": "https://filings.xbrl.org/5493009HMD0C90GUV498/2022-12-31/ESEF/ES/0/5493009HMD0C90GUV498-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 13:07:22.595750",
+      "cachedPath": "data/pit-cache/esef-filings/RED-2022-12-31.json",
+      "bytes": 2978683,
+      "sha256": "372c5d4ae96229b963d864c94e1aeca694c696daceea74620ed7da3f92ec3a0b",
+      "retrievedAt": "2026-12-21T13:11:40Z"
+    },
+    {
+      "ticker": "RED",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493009HMD0C90GUV498",
+      "entityName": "REDEIA CORPORACION SA",
+      "jsonUrl": "https://filings.xbrl.org/5493009HMD0C90GUV498/2023-12-31/ESEF/ES/0/5493009HMD0C90GUV498-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:03:41.406114",
+      "cachedPath": "data/pit-cache/esef-filings/RED-2023-12-31.json",
+      "bytes": 21375352,
+      "sha256": "acf4e25c108c1457307bd940218c21542a9f6d58ea8cf2e238f42596e86e4312",
+      "retrievedAt": "2026-12-21T13:11:28Z"
+    },
+    {
+      "ticker": "RED",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493009HMD0C90GUV498",
+      "entityName": "REDEIA CORPORACION SA",
+      "jsonUrl": "https://filings.xbrl.org/5493009HMD0C90GUV498/2024-12-31/ESEF/ES/0/5493009HMD0C90GUV498-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:19:53.877150",
+      "cachedPath": "data/pit-cache/esef-filings/RED-2024-12-31.json",
+      "bytes": 22082652,
+      "sha256": "56c71e136f7ce1857f3c0121f2ef72d9529db0d672a022e75ba4c3f230136452",
+      "retrievedAt": "2026-12-21T13:13:43Z"
+    },
+    {
+      "ticker": "RED",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493009HMD0C90GUV498",
+      "entityName": "REDEIA CORPORACION SA",
+      "jsonUrl": "https://filings.xbrl.org/5493009HMD0C90GUV498/2025-12-31/ESEF/ES/0/5493009HMD0C90GUV498-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:50:23.217961",
+      "cachedPath": "data/pit-cache/esef-filings/RED-2025-12-31.json",
+      "bytes": 11047431,
+      "sha256": "706bd8dab0b55a77fdcfbc5709a8fcb6b36667beb40ba456ffd818bba03a8da8",
+      "retrievedAt": "2026-12-21T13:14:58Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18753",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-24",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-78003662",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662"
+    },
+    {
+      "registry": "19204",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-23",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-78003662",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662"
+    },
+    {
+      "registry": "19673",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-28",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-78003662",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662"
+    },
+    {
+      "registry": "20070",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-28",
+      "auditor": "ERNST & YOUNG",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-78003662",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662"
+    },
+    {
+      "registry": "20462",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-26",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-78003662",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662"
+    },
+    {
+      "registry": "20889",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-26",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-78003662",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

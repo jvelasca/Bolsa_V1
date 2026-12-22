@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "CABK",
+  "instrumentId": "cmvqgdwdp000hxn4g3kggzp6o",
+  "generatedAt": "2026-12-21T13:17:25Z",
+  "sources": [
+    {
+      "ticker": "CABK",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "7CUNS533WID6K7DGFI87",
+      "entityName": "CAIXABANK SA",
+      "jsonUrl": "https://filings.xbrl.org/7CUNS533WID6K7DGFI87/2021-12-31/ESEF/ES/0/cabk-2021-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/CABK-2021-12-31.json",
+      "bytes": 244298,
+      "sha256": "2b8d38b71bffe0eb3eecc72cf273d9f15423c01e6e1c2776c5145c70cb332431",
+      "retrievedAt": "2026-12-21T12:59:24Z"
+    },
+    {
+      "ticker": "CABK",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "7CUNS533WID6K7DGFI87",
+      "entityName": "CAIXABANK SA",
+      "jsonUrl": "https://filings.xbrl.org/7CUNS533WID6K7DGFI87/2021-12-31/ESEF/ES/0/cabk-2021-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/CABK-2021-12-31.json",
+      "bytes": 244298,
+      "sha256": "2b8d38b71bffe0eb3eecc72cf273d9f15423c01e6e1c2776c5145c70cb332431",
+      "retrievedAt": "2026-12-21T12:59:24Z"
+    },
+    {
+      "ticker": "CABK",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "7CUNS533WID6K7DGFI87",
+      "entityName": "CAIXABANK SA",
+      "jsonUrl": "https://filings.xbrl.org/7CUNS533WID6K7DGFI87/2022-12-31/ESEF/ES/0/7CUNS533WID6K7DGFI87-20221231-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 13:08:16.107374",
+      "cachedPath": "data/pit-cache/esef-filings/CABK-2022-12-31.json",
+      "bytes": 64885709,
+      "sha256": "5a50e59e6c070f5e7d6beb0d22409ef9e0139279aef9699b0bffbd852bcd1bb9",
+      "retrievedAt": "2026-12-21T12:59:26Z"
+    },
+    {
+      "ticker": "CABK",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "7CUNS533WID6K7DGFI87",
+      "entityName": "CAIXABANK SA",
+      "jsonUrl": "https://filings.xbrl.org/7CUNS533WID6K7DGFI87/2023-12-31/ESEF/ES/0/7CUNS533WID6K7DGFI87-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:07:11.229334",
+      "cachedPath": "data/pit-cache/esef-filings/CABK-2023-12-31.json",
+      "bytes": 48542582,
+      "sha256": "405d3f5389ecbc1c22a41926fe203f0abdcbea52771529484c13e956be901321",
+      "retrievedAt": "2026-12-21T12:59:27Z"
+    },
+    {
+      "ticker": "CABK",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "7CUNS533WID6K7DGFI87",
+      "entityName": "CAIXABANK SA",
+      "jsonUrl": "https://filings.xbrl.org/7CUNS533WID6K7DGFI87/2024-12-31/ESEF/ES/0/7CUNS533WID6K7DGFI87-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:22:44.431391",
+      "cachedPath": "data/pit-cache/esef-filings/CABK-2024-12-31.json",
+      "bytes": 32388579,
+      "sha256": "0f7719a38c2cc1b0977a40427b98eb394540d0c92072ef76b537b239f200fbc8",
+      "retrievedAt": "2026-12-21T12:58:16Z"
+    },
+    {
+      "ticker": "CABK",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "7CUNS533WID6K7DGFI87",
+      "entityName": "CAIXABANK SA",
+      "jsonUrl": "https://filings.xbrl.org/7CUNS533WID6K7DGFI87/2025-12-31/ESEF/ES/0/7CUNS533WID6K7DGFI87-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:52:57.797086",
+      "cachedPath": "data/pit-cache/esef-filings/CABK-2025-12-31.json",
+      "bytes": 20594818,
+      "sha256": "3c990f761b3e5368a0248fb52b8d6681f92ada8834b6d1de03260eae9a13c3a6",
+      "retrievedAt": "2026-12-21T12:58:15Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18740",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-22",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A08663619",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619"
+    },
+    {
+      "registry": "19238",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-25",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08663619",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619"
+    },
+    {
+      "registry": "19624",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-17",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08663619",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619"
+    },
+    {
+      "registry": "20042",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-16",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08663619",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619"
+    },
+    {
+      "registry": "20454",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-21",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08663619",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619"
+    },
+    {
+      "registry": "20861",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-20",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08663619",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

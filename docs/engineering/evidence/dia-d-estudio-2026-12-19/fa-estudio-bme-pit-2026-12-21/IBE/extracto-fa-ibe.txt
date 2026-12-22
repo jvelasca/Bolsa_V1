@@ -1,0 +1,126 @@
+Ejercicio 2020-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2021-02-26
+registro CNMV: {'registry': '18803', 'fiscalClose': '2020-12-31', 'publicationDate': '2021-02-26', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A-48010615', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615'}
+
+totalAssets [Total activo] = 122518000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 47117000000.0
+  formula/concepto: ifrs-full:Equity
+ordinarySharesNumber [Número de acciones ordinarias] = 13110816.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2022-12-31
+totalRevenue [Ingresos totales] = 33145000000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 3611000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 5564000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 8347000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -5851000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+  nota: cifra comparativa extraida del informe oficial 2021-12-31
+
+Ejercicio 2021-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-02-25
+registro CNMV: {'registry': '19237', 'fiscalClose': '2021-12-31', 'publicationDate': '2022-02-25', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-48010615', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615'}
+
+totalAssets [Total activo] = 141752000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 56126000000.0
+  formula/concepto: ifrs-full:Equity
+ordinarySharesNumber [Número de acciones ordinarias] = 13110816.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2022-12-31
+totalRevenue [Ingresos totales] = 39114000000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 3885000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 7343000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 8106000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -6918000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2022-12-31 (informe 2022-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-02-28
+registro CNMV: {'registry': '19646', 'fiscalClose': '2022-12-31', 'publicationDate': '2023-02-28', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-48010615', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615'}
+
+totalAssets [Total activo] = 154667000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 41119000000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 13110816.0
+  formula/concepto: esef_notes_share_count (score=7):  2021 se describen en los siguientes cuadros: 2022 Nº Acciones a 31.12.2022 Precio de ejercicio Fecha de vencimiento Tipo de interés Millones de euros Total return swap 2.171.234 9,303 1/9/2023 Euribor 3 meses + 0,36% 20 Total return swap 1
+totalRevenue [Ingresos totales] = 53949000000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 4339000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 7984000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 10443000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -6787000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2023-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-02-23
+registro CNMV: {'registry': '20050', 'fiscalClose': '2023-12-31', 'publicationDate': '2024-02-23', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-48010615', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615'}
+
+totalAssets [Total activo] = 150033000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 43111000000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 6997405.0
+  formula/concepto: esef_notes_share_count (score=7): ato. Las características de estos contratos a 31 de diciembre de 2023 y 2022 se describen en los siguientes cuadros: 2023 Nº Acciones a 31.12.2023 Precio de ejercicio Fecha de vencimiento Tipo de interés Millones de euros Total return swap 
+totalRevenue [Ingresos totales] = 49335000000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 4803000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 8973000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 12130000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -7877000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2024-12-31 (informe 2024-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-02-28
+registro CNMV: {'registry': '20515', 'fiscalClose': '2024-12-31', 'publicationDate': '2025-02-28', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-48010615', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615'}
+
+totalAssets [Total activo] = 158293000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 47125000000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 6362094000.0
+  formula/concepto: esef_notes_share_count (score=3): gar. || 22. Patrimonio neto Capital suscrito Los movimientos habidos durante los ejercicios 2024 y 2023 en el capital social de IBERDROLA han sido los siguientes: sin dato Fecha de inscripción en el Registro Mercantil % Capital Número de ac
+totalRevenue [Ingresos totales] = 44739000000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 5612000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 9729000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 11925000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -8375000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2025-12-31 (informe 2025-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2026-02-27
+registro CNMV: {'registry': '20934', 'fiscalClose': '2025-12-31', 'publicationDate': '2026-02-27', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-48010615', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615'}
+
+totalAssets [Total activo] = 160762000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 50068000000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 16000000.0
+  formula/concepto: esef_notes_share_count (score=7):  y 2024 se describen en los siguientes cuadros: 2025 Nº Acciones a 31.12.2025 Precio de ejercicio Fecha de vencimiento Tipo de interés Millones de euros Total return swap 10.000.000 11,893 22/07/2026 Euribor 3 meses + 0,47% 119 Total return
+totalRevenue [Ingresos totales] = 44076000000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 6285000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 9755000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 11635000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -8318000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)

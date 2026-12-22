@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "ROVI",
+  "instrumentId": "cmvqgdwe3000pxn4gxb44sxyz",
+  "generatedAt": "2026-12-21T13:17:32Z",
+  "sources": [
+    {
+      "ticker": "ROVI",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005936480",
+      "entityName": "LABORATORIOS FARMACEUTICOS ROVI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005936480/2021-12-31/ESEF/ES/0/95980020140005936480-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ROVI-2021-12-31.json",
+      "bytes": 205071,
+      "sha256": "770cd6decb39662953c01eb8337a4adcbc31c7452ac745661d0597baeafd7a7f",
+      "retrievedAt": "2026-12-21T13:15:28Z"
+    },
+    {
+      "ticker": "ROVI",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005936480",
+      "entityName": "LABORATORIOS FARMACEUTICOS ROVI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005936480/2021-12-31/ESEF/ES/0/95980020140005936480-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ROVI-2021-12-31.json",
+      "bytes": 205071,
+      "sha256": "770cd6decb39662953c01eb8337a4adcbc31c7452ac745661d0597baeafd7a7f",
+      "retrievedAt": "2026-12-21T13:15:28Z"
+    },
+    {
+      "ticker": "ROVI",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005936480",
+      "entityName": "LABORATORIOS FARMACEUTICOS ROVI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005936480/2022-12-31/ESEF/ES/0/95980020140005936480-20221231-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:21:40.242163",
+      "cachedPath": "data/pit-cache/esef-filings/ROVI-2022-12-31.json",
+      "bytes": 6506389,
+      "sha256": "a8e4a2c508ba30e10aaeeef0f10f61ecc6c89974ecf1a9ec821ae39f27f1c143",
+      "retrievedAt": "2026-12-21T13:16:12Z"
+    },
+    {
+      "ticker": "ROVI",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005936480",
+      "entityName": "LABORATORIOS FARMACEUTICOS ROVI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005936480/2023-12-31/ESEF/ES/0/95980020140005936480-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:06:15.753809",
+      "cachedPath": "data/pit-cache/esef-filings/ROVI-2023-12-31.json",
+      "bytes": 6019487,
+      "sha256": "d51e12fa48ed593ac9e9fbe972df8b7abf16d927e26d7e814c5731e6b5177a6c",
+      "retrievedAt": "2026-12-21T13:16:27Z"
+    },
+    {
+      "ticker": "ROVI",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005936480",
+      "entityName": "LABORATORIOS FARMACEUTICOS ROVI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005936480/2024-12-31/ESEF/ES/0/95980020140005936480-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:20:32.108710",
+      "cachedPath": "data/pit-cache/esef-filings/ROVI-2024-12-31.json",
+      "bytes": 6186162,
+      "sha256": "bbbb352a8cf302a77cdd6c845c6245ba4e5dc2021504d6864889962d4e3c017a",
+      "retrievedAt": "2026-12-21T13:16:52Z"
+    },
+    {
+      "ticker": "ROVI",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005936480",
+      "entityName": "LABORATORIOS FARMACEUTICOS ROVI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005936480/2025-12-31/ESEF/ES/0/95980020140005936480-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:51:51.366003",
+      "cachedPath": "data/pit-cache/esef-filings/ROVI-2025-12-31.json",
+      "bytes": 3645734,
+      "sha256": "7250ce5458919d38ba62b41c4780cb6a2f751c7b775813eea5f51e3c1f2c19de",
+      "retrievedAt": "2026-12-21T13:16:52Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18747",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-24",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-28041283",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28041283"
+    },
+    {
+      "registry": "19203",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-23",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28041283",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28041283"
+    },
+    {
+      "registry": "19626",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-21",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28041283",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28041283"
+    },
+    {
+      "registry": "20056",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-27",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28041283",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28041283"
+    },
+    {
+      "registry": "20456",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-25",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28041283",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28041283"
+    },
+    {
+      "registry": "20872",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-25",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28041283",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28041283"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

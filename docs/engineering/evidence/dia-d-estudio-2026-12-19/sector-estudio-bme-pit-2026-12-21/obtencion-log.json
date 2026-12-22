@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "dia-d-sector-pit-estudio-bme-generation-v1",
+  "source": "CNMV",
+  "documentTitle": "Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles. Primer semestre 2021",
+  "url": "https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf",
+  "sha256": "2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+  "contentLength": 4649858,
+  "reusedPdfPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/sector-san-pit-2026-12-21/CNMV_IFC_1Semestre2021.pdf",
+  "reusedAcquisitionLogPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/sector-san-pit-2026-12-21/obtencion-log.json",
+  "pdfDuplicatedInThisFolder": false,
+  "fetchedAtStartUtc": "2026-12-20T13:23:45Z",
+  "fetchedAtEndUtc": "2026-12-20T13:23:47Z",
+  "retrievedAtUsedForObservations": "2026-12-20T13:23:47Z",
+  "httpHeaders": {
+    "last-modified": "Thu, 11 Nov 2021 16:35:35 GMT",
+    "content-type": "application/pdf",
+    "content-length": "4649858",
+    "etag": "\"57266271ad7d71:0\"",
+    "date": "Sun, 20 Dec 2026 13:23:45 GMT"
+  },
+  "pdfMetadata": {
+    "/Author": "Sistemas de Información",
+    "/CreationDate": "D:20211111093219+01'00'",
+    "/Creator": "Microsoft® Excel® 2010",
+    "/Keywords": "FICHERO INPUT GRAFICOS",
+    "/ModDate": "D:20211111114107+01'00'",
+    "/Producer": "Microsoft® Excel® 2010; modified using iTextSharp™ 5.4.3 ©2000-2013 1T3XT BVBA (AGPL-version)",
+    "/Subject": "SEGUNDO SEMESTRE 95",
+    "/Title": "INFORME AL CONSEJO"
+  },
+  "officialDateEvidence": {
+    "httpLastModified": "2021-11-11T16:35:35Z",
+    "pdfCreationDate": "2021-11-11T09:32:19+01:00",
+    "pdfModDate": "2021-11-11T11:41:07+01:00",
+    "reportPeriodEnd": "2021-06-30",
+    "dataReceptionCutoffNote": "19 de octubre de 2021",
+    "anchorDateChosen": "2021-11-11",
+    "anchorRationale": "Fecha de publicación oficial verificable (HTTP Last-Modified y metadatos PDF) del informe CNMV que contiene la clasificación sectorial; anterior a t0=2021-12-21 (y al t0 desplazado por warmup)."
+  },
+  "generatedAtUtc": "2026-12-21T12:32:20Z",
+  "mappingSummary": {
+    "ok": true,
+    "count": 33,
+    "symbols": [
+      "ACX",
+      "AENA",
+      "ALM",
+      "AMS",
+      "ANA",
+      "BBVA",
+      "BKT",
+      "CABK",
+      "CAF",
+      "CLNX",
+      "COL",
+      "ELE",
+      "ENG",
+      "FDR",
+      "FER",
+      "GRF",
+      "IAG",
+      "IBE",
+      "IDR",
+      "ITX",
+      "LOG",
+      "MAP",
+      "MEL",
+      "NTGY",
+      "PHM",
+      "RED",
+      "REP",
+      "ROVI",
+      "SAB",
+      "SCYR",
+      "TEF",
+      "UNI",
+      "VIS"
+    ],
+    "sectors": [
+      "Comercio y servicios",
+      "Construcción e inmobiliario",
+      "Energía",
+      "Entidades Financieras",
+      "Industria",
+      "Seguros"
+    ],
+    "pages": [
+      9,
+      10,
+      11
+    ]
+  },
+  "pageValidation": {
+    "ok": true,
+    "entriesVerified": 33,
+    "pages": [
+      9,
+      10,
+      11
+    ]
+  },
+  "evidenceFiles": [
+    "extracto-clasificacion-sectorial-estudio-bme.txt",
+    "mapa-cnmv-ifc-estudio-bme.json",
+    "por-valor/<TICKER>.json",
+    "observaciones-sector-estudio-bme-2026-12-21.json"
+  ],
+  "notes": "El PDF oficial no se duplica: se reutiliza el ya verificado en sector-san-pit-2026-12-21 y se registra su ruta y SHA-256. retrieved_at es la fecha real de descarga documentada en el obtencion-log reutilizado; no se fabrica ninguna fecha."
+}

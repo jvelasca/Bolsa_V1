@@ -1,0 +1,126 @@
+Ejercicio 2020-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2021-02-24
+registro CNMV: {'registry': '18745', 'fiscalClose': '2020-12-31', 'publicationDate': '2021-02-24', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A-28294726', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28294726'}
+
+totalAssets [Total activo] = 9008923000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 3192745000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 261990074.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2022-12-31
+totalRevenue [Ingresos totales] = 1053604000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 444002000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 614574000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 609530000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -58601000.0
+  formula/concepto: -abs(ena:PurchaseOfPropertyPlantAndEquipmentAndPurchaseOfInvestmentProperty)
+  nota: cifra comparativa extraida del informe oficial 2021-12-31
+
+Ejercicio 2021-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-02-22
+registro CNMV: {'registry': '19197', 'fiscalClose': '2021-12-31', 'publicationDate': '2022-02-22', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-28294726', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28294726'}
+
+totalAssets [Total activo] = 9873718000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 3158421000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 261990074.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2022-12-31
+totalRevenue [Ingresos totales] = 975686000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 403826000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 583369000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 579934000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -69854000.0
+  formula/concepto: -abs(ena:PurchaseOfPropertyPlantAndEquipmentAndPurchaseOfInvestmentProperty)
+
+Ejercicio 2022-12-31 (informe 2022-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-02-28
+registro CNMV: {'registry': '19629', 'fiscalClose': '2022-12-31', 'publicationDate': '2023-02-28', 'auditor': 'ERNST & YOUNG', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-28294726', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28294726'}
+
+totalAssets [Total activo] = 9398577000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 3076477000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 261990074.0
+  formula/concepto: esef_notes_share_count (score=13): relacionadas con el nuevo ILP 2022-2024, por los días en que efectivamente han estado en circulación durante el ejercicio 2022. || 3.1 Patrimonio neto a) Capital Social Tanto al cierre de los ejercicios 2022 y 2021 el capital social de Enag
+totalRevenue [Ingresos totales] = 957100000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 375774000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 478240000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 726031000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -90786000.0
+  formula/concepto: -abs(ena:PurchaseOfPropertyPlantAndEquipmentAndPurchaseOfInvestmentProperty)
+
+Ejercicio 2023-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-02-20
+registro CNMV: {'registry': '20045', 'fiscalClose': '2023-12-31', 'publicationDate': '2024-02-20', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-28294726', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28294726'}
+
+totalAssets [Total activo] = 8507270000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 2983686000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 261990074.0
+  formula/concepto: esef_notes_share_count (score=13): relacionadas con el nuevo ILP 2022-2024, por los días en que efectivamente han estado en circulación durante el ejercicio 2023. || 3.1 Patrimonio neto a) Capital Social Tanto al cierre de los ejercicios 2023 y 2022 el capital social de Enag
+totalRevenue [Ingresos totales] = 907570000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 342528000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 456878000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 568839000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -156967000.0
+  formula/concepto: -abs(ena:PurchaseOfPropertyPlantAndEquipmentAndPurchaseOfInvestmentProperty)
+
+Ejercicio 2024-12-31 (informe 2024-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-02-18
+registro CNMV: {'registry': '20449', 'fiscalClose': '2024-12-31', 'publicationDate': '2025-02-18', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-28294726', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28294726'}
+
+totalAssets [Total activo] = 7495935000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 2375762000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 261990074.0
+  formula/concepto: esef_notes_share_count (score=13): ante este ejercicio (véase Nota 3.1.c ), por los días en que efectivamente han estado en circulación durante el ejercicio 2024. || 3.1 Patrimonio neto a) Capital Social Tanto al cierre de los ejercicios 2024 y 2023 el capital social de Enag
+totalRevenue [Ingresos totales] = 905546000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = -299309000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 428729000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 454992000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -97892000.0
+  formula/concepto: -abs(ena:PurchaseOfPropertyPlantAndEquipmentAndPurchaseOfInvestmentProperty)
+
+Ejercicio 2025-12-31 (informe 2025-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2026-02-17
+registro CNMV: {'registry': '20856', 'fiscalClose': '2025-12-31', 'publicationDate': '2026-02-17', 'auditor': 'ERNST & YOUNG', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-28294726', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28294726'}
+
+totalAssets [Total activo] = 6823437000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 2301108000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 261990074.0
+  formula/concepto: esef_notes_share_count (score=13): s durante este ejercicio (véase Nota 3.1.c ), por los días en que efectivamente han estado en circulación durante el ejercicio 2025 . || 3.1 PATRIMONIO NETO a) Capital Social Al cierre de los ejercicios 2025 y 2024 el capital social de Enag
+totalRevenue [Ingresos totales] = 960401000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 339112000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 368108000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 212542000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -118122000.0
+  formula/concepto: -abs(ena:PurchaseOfPropertyPlantAndEquipmentAndPurchaseOfInvestmentProperty)

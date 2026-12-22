@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "FDR",
+  "instrumentId": "cmvqgdwe0000nxn4gd6p8kufx",
+  "generatedAt": "2026-12-21T13:17:27Z",
+  "sources": [
+    {
+      "ticker": "FDR",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005026620",
+      "entityName": "FLUIDRA S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005026620/2021-12-31/ESEF/ES/0/95980020140005026620-2021-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-05-03 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/FDR-2021-12-31.json",
+      "bytes": 170547,
+      "sha256": "554a46435ddc8ecfcf9d6d23359add713172efd8145baec874c448e8f76ace9f",
+      "retrievedAt": "2026-12-21T13:01:24Z"
+    },
+    {
+      "ticker": "FDR",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005026620",
+      "entityName": "FLUIDRA S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005026620/2021-12-31/ESEF/ES/0/95980020140005026620-2021-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-05-03 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/FDR-2021-12-31.json",
+      "bytes": 170547,
+      "sha256": "554a46435ddc8ecfcf9d6d23359add713172efd8145baec874c448e8f76ace9f",
+      "retrievedAt": "2026-12-21T13:01:24Z"
+    },
+    {
+      "ticker": "FDR",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005026620",
+      "entityName": "FLUIDRA S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005026620/2023-12-31/ESEF/ES/0/95980020140005026620-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:04:47.092077",
+      "cachedPath": "data/pit-cache/esef-filings/FDR-2023-12-31.json",
+      "bytes": 10730745,
+      "sha256": "27692bb3211096135d3662fb8b410c1c2b038392fa41aba783ef5cef092afda1",
+      "retrievedAt": "2026-12-21T13:01:24Z"
+    },
+    {
+      "ticker": "FDR",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005026620",
+      "entityName": "FLUIDRA S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005026620/2023-12-31/ESEF/ES/0/95980020140005026620-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:04:47.092077",
+      "cachedPath": "data/pit-cache/esef-filings/FDR-2023-12-31.json",
+      "bytes": 10730745,
+      "sha256": "27692bb3211096135d3662fb8b410c1c2b038392fa41aba783ef5cef092afda1",
+      "retrievedAt": "2026-12-21T13:01:24Z"
+    },
+    {
+      "ticker": "FDR",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005026620",
+      "entityName": "FLUIDRA S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005026620/2024-12-31/ESEF/ES/0/95980020140005026620-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:21:29.822526",
+      "cachedPath": "data/pit-cache/esef-filings/FDR-2024-12-31.json",
+      "bytes": 6802666,
+      "sha256": "137d6be098a7cf684ddc0a13ef27f8131330a8549d7ceee687495254ed37c877",
+      "retrievedAt": "2026-12-21T13:03:19Z"
+    },
+    {
+      "ticker": "FDR",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005026620",
+      "entityName": "FLUIDRA S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005026620/2025-12-31/ESEF/ES/0/95980020140005026620-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:45:16.087593",
+      "cachedPath": "data/pit-cache/esef-filings/FDR-2025-12-31.json",
+      "bytes": 3641405,
+      "sha256": "51a90a309d9ed6fecd9b36e5c9f21a2c79b554ed423a0d0f02df67d64e293006",
+      "retrievedAt": "2026-12-21T13:03:19Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18822",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-03-26",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-17728593",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593"
+    },
+    {
+      "registry": "19282",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-04-28",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-17728593",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593"
+    },
+    {
+      "registry": "19709",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-03-31",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-17728593",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593"
+    },
+    {
+      "registry": "20124",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-03-21",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-17728593",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593"
+    },
+    {
+      "registry": "20530",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-03-27",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-17728593",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593"
+    },
+    {
+      "registry": "20947",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-03-26",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-17728593",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

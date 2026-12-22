@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "IDR",
+  "instrumentId": "cmvqgdwee000vxn4gy74van54",
+  "generatedAt": "2026-12-21T13:17:29Z",
+  "sources": [
+    {
+      "ticker": "IDR",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005308793",
+      "entityName": "INDRA SISTEMAS, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005308793/2021-12-31/ESEF/ES/0/95980020140005308793-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-04-05 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/IDR-2021-12-31.json",
+      "bytes": 140267,
+      "sha256": "a2a70a2191afd81c20675966dc6246b0d9c7c24c8595c34677769c801749af59",
+      "retrievedAt": "2026-12-21T13:07:12Z"
+    },
+    {
+      "ticker": "IDR",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005308793",
+      "entityName": "INDRA SISTEMAS, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005308793/2021-12-31/ESEF/ES/0/95980020140005308793-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-04-05 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/IDR-2021-12-31.json",
+      "bytes": 140267,
+      "sha256": "a2a70a2191afd81c20675966dc6246b0d9c7c24c8595c34677769c801749af59",
+      "retrievedAt": "2026-12-21T13:07:12Z"
+    },
+    {
+      "ticker": "IDR",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005308793",
+      "entityName": "INDRA SISTEMAS, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005308793/2022-12-31/ESEF/ES/0/95980020140005308793-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:21:24.214578",
+      "cachedPath": "data/pit-cache/esef-filings/IDR-2022-12-31.json",
+      "bytes": 4002705,
+      "sha256": "f85d11ea0323e3b442777a2b15d59df5580605b599ff8d1525ab466a478451f0",
+      "retrievedAt": "2026-12-21T13:07:13Z"
+    },
+    {
+      "ticker": "IDR",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005308793",
+      "entityName": "INDRA SISTEMAS, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005308793/2023-12-31/ESEF/ES/0/95980020140005308793-2023-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:01:12.757608",
+      "cachedPath": "data/pit-cache/esef-filings/IDR-2023-12-31.json",
+      "bytes": 24420527,
+      "sha256": "d1b99e6330008c8e378424a6ed3377e68a5122170196266cd16a43cfb68e3378",
+      "retrievedAt": "2026-12-21T13:07:19Z"
+    },
+    {
+      "ticker": "IDR",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005308793",
+      "entityName": "INDRA SISTEMAS, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005308793/2024-12-31/ESEF/ES/0/95980020140005308793-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:23:43.197969",
+      "cachedPath": "data/pit-cache/esef-filings/IDR-2024-12-31.json",
+      "bytes": 10654445,
+      "sha256": "83f5111611f6b01604eb17c11bb8b7e8c869779ad30f38bc8c218d766d70d54f",
+      "retrievedAt": "2026-12-21T13:07:26Z"
+    },
+    {
+      "ticker": "IDR",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005308793",
+      "entityName": "INDRA SISTEMAS, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005308793/2025-12-31/ESEF/ES/0/95980020140005308793-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:50:50.297458",
+      "cachedPath": "data/pit-cache/esef-filings/IDR-2025-12-31.json",
+      "bytes": 6523855,
+      "sha256": "23e2c25e3fccce570477443e8ccf7f4dd85520157fdc1a77eab4e734a14285c5",
+      "retrievedAt": "2026-12-21T13:07:26Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18821",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-03-24",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-28599033",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28599033"
+    },
+    {
+      "registry": "19277",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-03-29",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28599033",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28599033"
+    },
+    {
+      "registry": "19706",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-03-29",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28599033",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28599033"
+    },
+    {
+      "registry": "20067",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-28",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28599033",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28599033"
+    },
+    {
+      "registry": "20467",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-26",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28599033",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28599033"
+    },
+    {
+      "registry": "20880",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-25",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28599033",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28599033"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

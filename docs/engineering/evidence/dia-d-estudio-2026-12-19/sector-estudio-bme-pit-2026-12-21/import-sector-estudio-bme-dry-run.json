@@ -1,0 +1,307 @@
+{
+  "ok": true,
+  "dryRun": true,
+  "applied": false,
+  "toInsert": [
+    {
+      "instrumentId": "cmvqgdwdy000mxn4gmmkmi60x",
+      "asOf": "2021-11-11",
+      "sector": "Industria",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > INDUSTRIA (ACERINOX); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwde000axn4gsbk4g2uu",
+      "asOf": "2021-11-11",
+      "sector": "Comercio y servicios",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > COMERCIO Y SERVICIOS (AENA); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwe7000rxn4go6bvhv1i",
+      "asOf": "2021-11-11",
+      "sector": "Industria",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > INDUSTRIA (ALMIRALL); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdn000gxn4g19v9r53d",
+      "asOf": "2021-11-11",
+      "sector": "Comercio y servicios",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > COMERCIO Y SERVICIOS (AMADEUS IT); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwej000yxn4gga2ifz4s",
+      "asOf": "2021-11-11",
+      "sector": "Construcción e inmobiliario",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > CONSTRUCCIÓN E INMOBILIARIO (ACCIONA); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+      "asOf": "2021-11-11",
+      "sector": "Entidades Financieras",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 11, Relación de entidades incluidas > ENTIDADES FINANCIERAS (BBVA); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdweb000txn4gp068nlbm",
+      "asOf": "2021-11-11",
+      "sector": "Entidades Financieras",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 11, Relación de entidades incluidas > ENTIDADES FINANCIERAS (BANKINTER); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdp000hxn4g3kggzp6o",
+      "asOf": "2021-11-11",
+      "sector": "Entidades Financieras",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 11, Relación de entidades incluidas > ENTIDADES FINANCIERAS (CAIXABANK); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdweg000wxn4gjpju8kmw",
+      "asOf": "2021-11-11",
+      "sector": "Industria",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > INDUSTRIA (CAF); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdm000fxn4gl7ewxazu",
+      "asOf": "2021-11-11",
+      "sector": "Comercio y servicios",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > COMERCIO Y SERVICIOS (CELLNEX TELECOM); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdu000kxn4gck9sv2qw",
+      "asOf": "2021-11-11",
+      "sector": "Construcción e inmobiliario",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > CONSTRUCCIÓN E INMOBILIARIO (INMOBILIARIA COLONIAL); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdweh000xxn4geeko4p02",
+      "asOf": "2021-11-11",
+      "sector": "Energía",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > ENERGIA (ENDESA); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwda0008xn4grf3xev4q",
+      "asOf": "2021-11-11",
+      "sector": "Energía",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > ENERGIA (ENAGAS); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwe0000nxn4gd6p8kufx",
+      "asOf": "2021-11-11",
+      "sector": "Comercio y servicios",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > COMERCIO Y SERVICIOS (FLUIDRA); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwd60006xn4g3meov0cl",
+      "asOf": "2021-11-11",
+      "sector": "Construcción e inmobiliario",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > CONSTRUCCIÓN E INMOBILIARIO (FERROVIAL); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdc0009xn4gvd84sf7d",
+      "asOf": "2021-11-11",
+      "sector": "Industria",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > INDUSTRIA (GRIFOLS); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdf000bxn4gb11xa5l7",
+      "asOf": "2021-11-11",
+      "sector": "Comercio y servicios",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > COMERCIO Y SERVICIOS (INTERN. CONS. AIRLINES); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwcy0002xn4g3vl2x0zy",
+      "asOf": "2021-11-11",
+      "sector": "Energía",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > ENERGIA (IBERDROLA); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwee000vxn4gy74van54",
+      "asOf": "2021-11-11",
+      "sector": "Comercio y servicios",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > COMERCIO Y SERVICIOS (INDRA SISTEMAS); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwd00003xn4gkb75hwsa",
+      "asOf": "2021-11-11",
+      "sector": "Industria",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > INDUSTRIA (INDITEX); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwds000jxn4gvaszwk73",
+      "asOf": "2021-11-11",
+      "sector": "Comercio y servicios",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > COMERCIO Y SERVICIOS (LOGISTA); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdh000cxn4gk9agkrlo",
+      "asOf": "2021-11-11",
+      "sector": "Seguros",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 11, Relación de entidades incluidas > SEGUROS (MAPFRE); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdj000dxn4g6rv8e5xh",
+      "asOf": "2021-11-11",
+      "sector": "Comercio y servicios",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > COMERCIO Y SERVICIOS (MELIA); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdw000lxn4gm3lbgu8f",
+      "asOf": "2021-11-11",
+      "sector": "Energía",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > ENERGIA (NATURGY); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwe5000qxn4g0c92inh0",
+      "asOf": "2021-11-11",
+      "sector": "Industria",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > INDUSTRIA (PHARMA MAR); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdk000exn4goe2qseo6",
+      "asOf": "2021-11-11",
+      "sector": "Energía",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > ENERGIA (RED ELECTRICA); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwd40005xn4ge72n69ad",
+      "asOf": "2021-11-11",
+      "sector": "Energía",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > ENERGIA (REPSOL); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwe3000pxn4gxb44sxyz",
+      "asOf": "2021-11-11",
+      "sector": "Industria",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > INDUSTRIA (LABORATORIOS ROVI); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwdr000ixn4gs7mv8e9h",
+      "asOf": "2021-11-11",
+      "sector": "Entidades Financieras",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 11, Relación de entidades incluidas > ENTIDADES FINANCIERAS (BANCO SABADELL); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwec000uxn4gqevyz27i",
+      "asOf": "2021-11-11",
+      "sector": "Construcción e inmobiliario",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > CONSTRUCCIÓN E INMOBILIARIO (SACYR); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwd20004xn4gfbf2ulo8",
+      "asOf": "2021-11-11",
+      "sector": "Comercio y servicios",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 10, Relación de entidades incluidas > COMERCIO Y SERVICIOS (TELEFÓNICA); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwe8000sxn4ggjl8fgul",
+      "asOf": "2021-11-11",
+      "sector": "Entidades Financieras",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 11, Relación de entidades incluidas > ENTIDADES FINANCIERAS (UNICAJA BANCO); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    },
+    {
+      "instrumentId": "cmvqgdwe1000oxn4gb9jej1m4",
+      "asOf": "2021-11-11",
+      "sector": "Industria",
+      "source": "cnmv_ifc_sector_classification",
+      "sourceReference": "CNMV, Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles, Primer semestre 2021, p. 9, Relación de entidades incluidas > INDUSTRIA (VISCOFAN); https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf ; SHA-256 2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df",
+      "sourceVersion": "CNMV-IFC-Primer-Semestre-2021",
+      "retrievedAt": "2026-12-20T13:23:47+00:00"
+    }
+  ],
+  "duplicates": [],
+  "conflicts": [],
+  "rejected": []
+}

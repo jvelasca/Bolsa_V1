@@ -1,0 +1,1829 @@
+{
+  "schemaVersion": "dia-d-fa-coverage-estudio-bme-v1",
+  "generatedAt": "2026-12-21T16:21:28Z",
+  "sessionBasis": "bme_calendar",
+  "since": "2021-12-21",
+  "until": "2026-12-21",
+  "calendarSessions": 1279,
+  "window": {
+    "t0": "2021-12-21",
+    "t1": "2026-12-21"
+  },
+  "tickersRequested": 33,
+  "tickersAudited": 33,
+  "allMissingFalse": true,
+  "missingTotal": 0,
+  "distressTotal": 0,
+  "tickers": [
+    {
+      "ticker": "ACX",
+      "instrumentId": "cmvqgdwdy000mxn4gmmkmi60x",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-04-05",
+        "2023-03-30",
+        "2024-02-29",
+        "2025-02-28",
+        "2026-02-26"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 4733109000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 5620528000.0
+      }
+    },
+    {
+      "ticker": "AENA",
+      "instrumentId": "cmvqgdwde000axn4gsbk4g2uu",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-24",
+        "2022-02-23",
+        "2023-02-28",
+        "2024-02-28",
+        "2025-02-26",
+        "2026-02-25"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-24",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 15663087000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-25",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 18192599000.0
+      }
+    },
+    {
+      "ticker": "ALM",
+      "instrumentId": "cmvqgdwe7000rxn4go6bvhv1i",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-22",
+        "2022-02-21",
+        "2023-02-20",
+        "2024-02-19",
+        "2025-02-24",
+        "2026-02-23"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-22",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 2291114000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-23",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 2337134000.0
+      }
+    },
+    {
+      "ticker": "AMS",
+      "instrumentId": "cmvqgdwdn000gxn4g19v9r53d",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-02-25",
+        "2023-02-24",
+        "2024-02-28",
+        "2025-03-10",
+        "2026-02-27"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 11768900000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-27",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 11470900000.0
+      }
+    },
+    {
+      "ticker": "ANA",
+      "instrumentId": "cmvqgdwej000yxn4gga2ifz4s",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-19",
+        "2022-03-10",
+        "2023-02-27",
+        "2024-03-01",
+        "2025-02-28",
+        "2026-02-26"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-19",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 18206631000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 35850000000.0
+      }
+    },
+    {
+      "ticker": "BBVA",
+      "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1279,
+      "sessionsWithoutOhlcv": [],
+      "sessionsWithoutOhlcvCount": 0,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-12",
+        "2022-02-15",
+        "2023-02-14",
+        "2024-02-09",
+        "2025-02-14",
+        "2026-02-13"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-12",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 733797000000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-13",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 859576000000.0
+      }
+    },
+    {
+      "ticker": "BKT",
+      "instrumentId": "cmvqgdweb000txn4gp068nlbm",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-25",
+        "2022-02-22",
+        "2023-02-22",
+        "2024-02-21",
+        "2025-02-21",
+        "2026-02-24"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-25",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 96252093000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-24",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 131018892000.0
+      }
+    },
+    {
+      "ticker": "CABK",
+      "instrumentId": "cmvqgdwdp000hxn4g3kggzp6o",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-22",
+        "2022-02-25",
+        "2023-02-17",
+        "2024-02-16",
+        "2025-02-21",
+        "2026-02-20"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-22",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 451520000000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-20",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 664040000000.0
+      }
+    },
+    {
+      "ticker": "CAF",
+      "instrumentId": "cmvqgdweg000wxn4gjpju8kmw",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-25",
+        "2022-02-25",
+        "2023-02-24",
+        "2024-02-27",
+        "2025-02-26",
+        "2026-02-27"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-25",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 4079151000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-27",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 5532945000.0
+      }
+    },
+    {
+      "ticker": "CLNX",
+      "instrumentId": "cmvqgdwdm000fxn4gl7ewxazu",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-02-25",
+        "2023-02-28",
+        "2024-02-29",
+        "2025-02-26",
+        "2026-02-27"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 24103728000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-27",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 42063557000.0
+      }
+    },
+    {
+      "ticker": "COL",
+      "instrumentId": "cmvqgdwdu000kxn4gck9sv2qw",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-03-09",
+        "2023-02-28",
+        "2024-02-29",
+        "2025-02-27",
+        "2026-02-26"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 12354976000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 12428728000.0
+      }
+    },
+    {
+      "ticker": "ELE",
+      "instrumentId": "cmvqgdweh000xxn4geeko4p02",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-24",
+        "2022-02-22",
+        "2023-02-24",
+        "2024-02-28",
+        "2025-02-27",
+        "2026-02-24"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-24",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 32062000000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-24",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 37482000000.0
+      }
+    },
+    {
+      "ticker": "ENG",
+      "instrumentId": "cmvqgdwda0008xn4grf3xev4q",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-24",
+        "2022-02-22",
+        "2023-02-28",
+        "2024-02-20",
+        "2025-02-18",
+        "2026-02-17"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-24",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 9008923000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-17",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 6823437000.0
+      }
+    },
+    {
+      "ticker": "FDR",
+      "instrumentId": "cmvqgdwe0000nxn4gd6p8kufx",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-03-26",
+        "2022-04-28",
+        "2023-03-31",
+        "2024-03-21",
+        "2025-03-27",
+        "2026-03-26"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-03-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 2805963000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-03-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 3414404000.0
+      }
+    },
+    {
+      "ticker": "FER",
+      "instrumentId": "cmvqgdwd60006xn4g3meov0cl",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-02-24",
+        "2023-03-22",
+        "2024-03-05",
+        "2025-02-28",
+        "2026-02-25"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 23091000000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-25",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 27420000000.0
+      }
+    },
+    {
+      "ticker": "GRF",
+      "instrumentId": "cmvqgdwdc0009xn4gvd84sf7d",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-02-28",
+        "2023-02-28",
+        "2024-03-08",
+        "2025-02-26",
+        "2026-02-26"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 15274776000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 19712000000.0
+      }
+    },
+    {
+      "ticker": "IAG",
+      "instrumentId": "cmvqgdwdf000bxn4gb11xa5l7",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-03-03",
+        "2022-03-04",
+        "2023-03-01",
+        "2024-03-05",
+        "2025-03-05",
+        "2026-03-04"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-03-03",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 30316000000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-03-04",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 42849000000.0
+      }
+    },
+    {
+      "ticker": "IBE",
+      "instrumentId": "cmvqgdwcy0002xn4g3vl2x0zy",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-02-25",
+        "2023-02-28",
+        "2024-02-23",
+        "2025-02-28",
+        "2026-02-27"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 122518000000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-27",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 160762000000.0
+      }
+    },
+    {
+      "ticker": "IDR",
+      "instrumentId": "cmvqgdwee000vxn4gy74van54",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-03-24",
+        "2022-03-29",
+        "2023-03-29",
+        "2024-02-28",
+        "2025-02-26",
+        "2026-02-25"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-03-24",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 4462902000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-25",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 9134785000.0
+      }
+    },
+    {
+      "ticker": "ITX",
+      "instrumentId": "cmvqgdwd00003xn4gkb75hwsa",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1279,
+      "sessionsWithoutOhlcv": [],
+      "sessionsWithoutOhlcvCount": 0,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-03-18",
+        "2022-03-16",
+        "2023-03-15",
+        "2024-03-13",
+        "2025-03-12",
+        "2026-03-11"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-03-18",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 26418000000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-03-11",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 35638000000.0
+      }
+    },
+    {
+      "ticker": "LOG",
+      "instrumentId": "cmvqgdwds000jxn4gvaszwk73",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-11-05",
+        "2022-11-04",
+        "2023-11-08",
+        "2024-11-06",
+        "2025-11-06"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-11-05",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 7587788000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2025-11-06",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 8307761000.0
+      }
+    },
+    {
+      "ticker": "MAP",
+      "instrumentId": "cmvqgdwdh000cxn4gk9agkrlo",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-11",
+        "2022-02-10",
+        "2023-02-09",
+        "2024-02-14",
+        "2025-02-12",
+        "2026-02-12"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-11",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 69152600000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-12",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 58512700000.0
+      }
+    },
+    {
+      "ticker": "MEL",
+      "instrumentId": "cmvqgdwdj000dxn4g6rv8e5xh",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-02-28",
+        "2023-03-02",
+        "2024-02-29",
+        "2025-02-27",
+        "2026-02-25"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 4072556000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-25",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 4655030000.0
+      }
+    },
+    {
+      "ticker": "NTGY",
+      "instrumentId": "cmvqgdwdw000lxn4gm3lbgu8f",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-05",
+        "2022-02-04",
+        "2023-02-21",
+        "2024-02-28",
+        "2025-02-21",
+        "2026-02-24"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-05",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 39545000000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-24",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 39101000000.0
+      }
+    },
+    {
+      "ticker": "PHM",
+      "instrumentId": "cmvqgdwe5000qxn4g0c92inh0",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-02-28",
+        "2023-02-28",
+        "2024-02-28",
+        "2025-02-28",
+        "2026-02-27"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 330259000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-27",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 395081000.0
+      }
+    },
+    {
+      "ticker": "RED",
+      "instrumentId": "cmvqgdwdk000exn4goe2qseo6",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-24",
+        "2022-02-23",
+        "2023-02-28",
+        "2024-02-28",
+        "2025-02-26",
+        "2026-02-26"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-24",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 12844089000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 15345312000.0
+      }
+    },
+    {
+      "ticker": "REP",
+      "instrumentId": "cmvqgdwd40005xn4ge72n69ad",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-18",
+        "2022-02-17",
+        "2023-02-16",
+        "2024-02-22",
+        "2025-02-20",
+        "2026-02-19"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-18",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 49302000000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-19",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 59428000000.0
+      }
+    },
+    {
+      "ticker": "ROVI",
+      "instrumentId": "cmvqgdwe3000pxn4gxb44sxyz",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-24",
+        "2022-02-23",
+        "2023-02-21",
+        "2024-02-27",
+        "2025-02-25",
+        "2026-02-25"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-24",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 574439000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-25",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 955691000.0
+      }
+    },
+    {
+      "ticker": "SAB",
+      "instrumentId": "cmvqgdwdr000ixn4gs7mv8e9h",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-16",
+        "2022-02-18",
+        "2023-02-20",
+        "2024-02-23",
+        "2025-02-10",
+        "2026-02-20"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-16",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 235763292000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-20",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 245392394000.0
+      }
+    },
+    {
+      "ticker": "SCYR",
+      "instrumentId": "cmvqgdwec000uxn4gqevyz27i",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-02-25",
+        "2023-02-24",
+        "2024-02-29",
+        "2025-02-28",
+        "2026-02-27"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 14391657000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-27",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 17571110000.0
+      }
+    },
+    {
+      "ticker": "TEF",
+      "instrumentId": "cmvqgdwd20004xn4gfbf2ulo8",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-25",
+        "2022-02-25",
+        "2023-02-23",
+        "2024-02-23",
+        "2025-02-28",
+        "2026-02-24"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-25",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 105051000000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-24",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 92017000000.0
+      }
+    },
+    {
+      "ticker": "UNI",
+      "instrumentId": "cmvqgdwe8000sxn4ggjl8fgul",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-02-17",
+        "2023-02-24",
+        "2024-02-29",
+        "2025-02-27",
+        "2026-02-26"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 65544265000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 98427639000.0
+      }
+    },
+    {
+      "ticker": "VIS",
+      "instrumentId": "cmvqgdwe1000oxn4gb9jej1m4",
+      "packSchemaVersion": "fa_statement_pack_v2",
+      "rowCounts": {
+        "balanceSheetHistory": 10,
+        "incomeStatementHistory": 10,
+        "cashflowStatementHistory": 10
+      },
+      "officialAvailableAtRows": 18,
+      "totalRows": 30,
+      "window": {
+        "t0": "2021-12-21",
+        "t1": "2026-12-21"
+      },
+      "sessionsChecked": 1279,
+      "sessionsWithOhlcv": 1278,
+      "sessionsWithoutOhlcv": [
+        "2026-12-21"
+      ],
+      "sessionsWithoutOhlcvCount": 1,
+      "missingCount": 0,
+      "missingDates": [],
+      "distressCount": 0,
+      "distressDates": [],
+      "distinctStatementAvailableAt": [
+        "2021-02-26",
+        "2022-02-24",
+        "2023-02-28",
+        "2024-02-29",
+        "2025-02-27",
+        "2026-02-26"
+      ],
+      "allMissingFalse": true,
+      "sampleFirst": {
+        "date": "2021-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2021-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 1040432000.0
+      },
+      "sampleLast": {
+        "date": "2026-12-21",
+        "missing": false,
+        "distress": false,
+        "reason": "fa_ok",
+        "statementAvailableAt": "2026-02-26",
+        "totalRevenue": null,
+        "netIncome": null,
+        "totalAssets": 1441576000.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+Ejercicio 2020-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2021-02-22
+registro CNMV: {'registry': '18740', 'fiscalClose': '2020-12-31', 'publicationDate': '2021-02-22', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A08663619', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619'}
+
+totalAssets [Total activo] = 451520000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 27118000000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 558515414.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2022-12-31
+totalRevenue [Ingresos totales] = 8410000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 1381000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 37562000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -690000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+  nota: cifra comparativa extraida del informe oficial 2021-12-31
+
+Ejercicio 2021-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-02-25
+registro CNMV: {'registry': '19238', 'fiscalClose': '2021-12-31', 'publicationDate': '2022-02-25', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A08663619', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619'}
+
+totalAssets [Total activo] = 680036000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 37013000000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 558515414.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2022-12-31
+totalRevenue [Ingresos totales] = 10274000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 5226000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 38628000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -678000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2022-12-31 (informe 2022-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-02-17
+registro CNMV: {'registry': '19624', 'fiscalClose': '2022-12-31', 'publicationDate': '2023-02-17', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A08663619', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619'}
+
+totalAssets [Total activo] = 592234000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 36639000000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 558515414.0
+  formula/concepto: esef_notes_share_count (score=3): do al amparo del acuerdo adoptado por la Junta General de Accionistas el 8 de abril de 2022, bajo el punto 9º del orden del día, tras la obtención de las autorizaciones regulatorias pertinentes. El capital social de CaixaBank se reduce en l
+totalRevenue [Ingresos totales] = 11594000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 3145000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = -79875000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -916000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2023-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-02-16
+registro CNMV: {'registry': '20042', 'fiscalClose': '2023-12-31', 'publicationDate': '2024-02-16', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A08663619', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619'}
+
+totalAssets [Total activo] = 607167000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 38206000000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 129404256.0
+  formula/concepto: esef_notes_share_count (score=3): hare buy-back ) por un importe monetario máximo de 500 millones de euros, con el propósito de reducir el capital social mediante la amortización de las mismas (ver OIR de 18 de septiembre de 2023). El 3 de enero de 2024, CaixaBank alcanzó l
+totalRevenue [Ingresos totales] = 14231000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 4816000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 15744000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -801000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2024-12-31 (informe 2024-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-02-21
+registro CNMV: {'registry': '20454', 'fiscalClose': '2024-12-31', 'publicationDate': '2025-02-21', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A08663619', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619'}
+
+totalAssets [Total activo] = 631003000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 37425000000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 49501868.0
+  formula/concepto: esef_notes_share_count (score=3): o 104.639.681 1,42 % 7.268.087.682 7.268.087.682 13-06-2024 SBB IV Julio 2024 500 Finalizado 93.149.836 1,28 % 7.174.937.846 7.174.937.846 04-12-2024 SBB V Noviembre 2024 500 En curso (1) (1) A 31 de diciembre de 2024 se han realizado opera
+totalRevenue [Ingresos totales] = 15873000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 5787000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 16846000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -755000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2025-12-31 (informe 2025-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2026-02-20
+registro CNMV: {'registry': '20861', 'fiscalClose': '2025-12-31', 'publicationDate': '2026-02-20', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A08663619', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08663619'}
+
+totalAssets [Total activo] = 664040000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 38962000000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 10822959.0
+  formula/concepto: esef_notes_share_count (score=3):  89.372.390 1,25 % 7.085.565.456 7.085.565.456 13-05-2025 SBB VI Junio 2025 500 Finalizado 61.044.767 0,86 % 7.024.520.689 7.024.520.689 05-12-2025 SBB VII Noviembre 2025 500 En curso (1) (1) A 31 de diciembre de 2025 se han realizado opera
+totalRevenue [Ingresos totales] = 16270000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 5891000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 4410000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -971000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)

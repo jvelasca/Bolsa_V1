@@ -1,0 +1,126 @@
+Ejercicio 2020-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2021-02-26
+registro CNMV: {'registry': '18780', 'fiscalClose': '2020-12-31', 'publicationDate': '2021-02-26', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A-84236934', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934'}
+
+totalAssets [Total activo] = 11768900000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 3744800000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 446714286.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 2174000000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = -625400000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = -770800000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 33000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -501500000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+  nota: cifra comparativa extraida del informe oficial 2021-12-31
+
+Ejercicio 2021-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-02-25
+registro CNMV: {'registry': '19229', 'fiscalClose': '2021-12-31', 'publicationDate': '2022-02-25', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-84236934', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934'}
+
+totalAssets [Total activo] = 11181900000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 3745300000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 445000000.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 2670000000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = -142400000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = -83000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 636300000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -460200000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2022-12-31 (informe 2022-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-02-24
+registro CNMV: {'registry': '19640', 'fiscalClose': '2022-12-31', 'publicationDate': '2023-02-24', 'auditor': 'ERNST & YOUNG', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-84236934', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934'}
+
+totalAssets [Total activo] = 11712200000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 4583300000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 450499205.0
+  formula/concepto: esef_notes_share_count (score=15): /(pérdidas) de empresas asociadas y entidades controladas conjuntamente por puesta en equivalencia (1,8) (5,7) || 17.1 Capital social Al 31 de diciembre de 2022 el capital social de la Sociedad asciende a 4,5 millones de euros ( 4,5 millone
+totalRevenue [Ingresos totales] = 4485900000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 664700000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 962700000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1440800000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -566700000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2023-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-02-28
+registro CNMV: {'registry': '20066', 'fiscalClose': '2023-12-31', 'publicationDate': '2024-02-28', 'auditor': 'ERNST & YOUNG', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-84236934', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934'}
+
+totalAssets [Total activo] = 10795400000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 4483400000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 450499205.0
+  formula/concepto: esef_notes_share_count (score=15): /(pérdidas) de empresas asociadas y entidades controladas conjuntamente por puesta en equivalencia (1,3) (1,8) || 16.1 Capital social Al 31 de diciembre de 2023 el capital social de la Sociedad asciende a 4,5 millones de euros ( 4,5 millone
+totalRevenue [Ingresos totales] = 5441200000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 1117600000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 1413900000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1794900000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -600500000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2024-12-31 (informe 2024-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-03-10
+registro CNMV: {'registry': '20505', 'fiscalClose': '2024-12-31', 'publicationDate': '2025-03-10', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-84236934', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934'}
+
+totalAssets [Total activo] = 11784300000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 5063600000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 450499205.0
+  formula/concepto: esef_notes_share_count (score=15): izadas por puesta en equivalencia 5,2 4,6 Total ingresos 49,4 50,3 Beneficio / (pérdida) del ejercicio 3,3 2,8 || 16.1 Capital social Al 31 de diciembre de 2024 el capital social de la Sociedad asciende a 4,5 millones de euros ( 4,5 millone
+totalRevenue [Ingresos totales] = 6141700000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 1253000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 1627600000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 2146000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -788100000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2025-12-31 (informe 2025-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2026-02-27
+registro CNMV: {'registry': '20921', 'fiscalClose': '2025-12-31', 'publicationDate': '2026-02-27', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-84236934', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-84236934'}
+
+totalAssets [Total activo] = 11470900000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 4853700000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 450499205.0
+  formula/concepto: esef_notes_share_count (score=15): izadas por puesta en equivalencia 5,6 5,2 Total ingresos 43,1 49,4 Beneficio / (pérdida) del ejercicio 6,7 3,3 || 16.1 Capital social Al 31 de diciembre de 2025 el capital social de la Sociedad asciende a 4,5 millones de euros ( 4,5 millone
+totalRevenue [Ingresos totales] = 6517000000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 1335700000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 1758400000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 2200900000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -814600000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)

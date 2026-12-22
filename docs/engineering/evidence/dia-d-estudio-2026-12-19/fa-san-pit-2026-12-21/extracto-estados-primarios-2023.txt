@@ -1,0 +1,666 @@
+=== PAGE 557 ===
+ 
+          
+  
+      
+           
+          
+        
+          
+           
+        
+         
+          
+        
+       
+             
+        
+         
+        
+       
+        
+      
+    
+          
+           
+        
+         
+          
+        
+     
+          
+        
+         
+        
+       
+        
+      
+          
+         
+        
+       
+        
+      
+          
+        
+               
+            
+    
+   
+  
+  
+Informe anual 2023 Índice Informe de auditoría 
+Estados financieros consolidados 
+Memoria consolidada 
+Anexos 
+Grupo Santander 
+BALANCES CONSOLIDADOS A 31 DE DICIEMBRE DE 2023, 2022 Y 2021 
+Millones de euros 
+ACTIVO Nota 2023 2022
+A 
+2021
+A 
+EFECTIVO, SALDOS EN EFECTIVO EN BANCOS CENTRALES
+Y OTROS DEPÓSITOS A LA VISTA 220.342 223.073 210.689 
+ACTIVOS FINANCIEROS MANTENIDOS PARA NEGOCIAR 176.921 156.118 116.953 
+Derivados 9 y 11 56.328 67.002 54.292 
+Instrumentos de patrimonio 8 15.057 10.066 15.077 
+Valores representativos de deuda 7 62.124 41.403 26.750 
+Préstamos y anticipos 43.412 37.647 20.834 
+Bancos centrales 6 17.717 11.595 3.608 
+Entidades de crédito 6 14.061 16.502 10.397 
+Clientela 10 11.634 9.550 6.829 
+ACTIVOS FINANCIEROS NO DESTINADOS A NEGOCIACIÓN VALORADOS 
+OBLIGATORIAMENTE A VALOR RAZONABLE CON CAMBIOS EN RESULTADOS 5.910 5.713 5.536 
+Instrumentos de patrimonio 8 4.068 3.711 4.042 
+Valores representativos de deuda 7 860 1.134 957 
+Préstamos y anticipos 982 868 537 
+Bancos centrales 6 — — — 
+Entidades de crédito 6 — — — 
+Clientela 10 982 868 537 
+ACTIVOS FINANCIEROS DESIGNADOS A VALOR 
+RAZONABLE CON CAMBIOS EN RESULTADOS 9.773 8.989 15.957 
+Valores representativos de deuda 7 3.095 2.542 2.516 
+Préstamos y anticipos 6.678 6.447 13.441 
+Bancos centrales 6 — — — 
+Entidades de crédito 6 459 673 3.152 
+Clientela 10 6.219 5.774 10.289 
+ACTIVOS FINANCIEROS A VALOR RAZONABLE CON 
+CAMBIOS EN OTRO RESULTADO GLOBAL 83.308 85.239 108.038 
+Instrumentos de patrimonio 8 1.761 1.941 2.453 
+Valores representativos de deuda 7 73.565 75.083 97.922 
+Préstamos y anticipos 7.982 8.215 7.663 
+Bancos centrales 6 — — — 
+Entidades de crédito 6 313 — — 
+Clientela 10 7.669 8.215 7.663 
+ACTIVOS FINANCIEROS A COSTE AMORTIZADO 1.191.403 1.147.044 1.037.898 
+Valores representativos de deuda 7 103.559 73.554 35.708 
+Préstamos y anticipos 1.087.844 1.073.490 1.002.190 
+Bancos centrales 6 20.082 15.375 15.657 
+Entidades de crédito 6 57.917 46.518 39.169 
+Clientela 10 1.009.845 1.011.597 947.364 
+DERIVADOS – CONTABILIDAD DE COBERTURAS 36 5.297 8.069 4.761 
+CAMBIOS DEL VALOR RAZONABLE DE LOS ELEMENTOS CUBIERTOS DE 
+UNA CARTERA CON COBERTURA DEL RIESGO DE TIPO DE INTERÉS 36 (788) (3.749) 410 
+557
+
+=== PAGE 558 ===
+          
+  
+           
+       
+      
+          
+       
+       
+        
+         
+       
+            
+       
+        
+        
+        
+         
+         
+       
+           
+      
+          
+       
+              
+       
+         
+                        
+            
+    
+   
+  
+  
+Informe anual 2023 
+ Índice Informe de auditoría 
+Estados financieros consolidados 
+Memoria consolidada 
+Anexos 
+BALANCES CONSOLIDADOS A 31 DE DICIEMBRE DE 2023, 2022 Y 2021 
+Millones de euros 
+ACTIVO Nota 2023 2022
+A 
+2021
+A 
+INVERSIONES EN NEGOCIOS CONJUNTOS Y ASOCIADAS 13 7.646 7.615 7.525 
+Negocios conjuntos 1.964 1.981 1.692 
+Asociadas 5.682 5.634 5.833 
+ACTIVOS POR CONTRATOS DE REASEGURO 237 308 283 
+ACTIVOS TANGIBLES 33.882 34.073 33.321 
+Inmovilizado material 16 32.926 33.044 32.342 
+De uso propio 13.408 13.489 13.259 
+Cedido en arrendamiento operativo 19.518 19.555 19.083 
+Inversiones inmobiliarias 16 956 1.029 979 
+De las cuales cedido en arrendamiento operativo 851 804 839 
+ACTIVOS INTANGIBLES 19.871 18.645 16.584 
+Fondo de comercio 17 14.017 13.741 12.713 
+Otros activos intangibles 18 5.854 4.904 3.871 
+ACTIVOS POR IMPUESTOS 31.390 29.987 25.196 
+Activos por impuestos corrientes 10.623 9.200 5.756 
+Activos por impuestos diferidos 27 20.767 20.787 19.440 
+OTROS ACTIVOS 8.856 10.082 8.595 
+Contratos de seguros vinculados a pensiones 14 93 104 149 
+Existencias 7 11 6 
+Resto de los otros activos 19 8.756 9.967 8.440 
+ACTIVOS NO CORRIENTES Y GRUPOS ENAJENABLES DE ELEMENTOS 
+QUE SE HAN CLASIFICADO COMO MANTENIDOS PARA LA VENTA 12 3.014 3.453 4.089 
+TOTAL ACTIVO 1.797.062 1.734.659 1.595.835 
+A. Se presentan, única y exclusivamente, a efectos comparativos (nota 1.d). 
+Las notas 1 a 54 descritas en la memoria y los anexos adjuntos forman parte integrante del balance consolidado a 31 de diciembre de 2023. 
+558
+
+=== PAGE 559 ===
+          
+  
+          
+        
+       
+      
+       
+        
+      
+          
+        
+    
+          
+      
+       
+        
+      
+          
+        
+        
+          
+      
+       
+        
+      
+          
+        
+        
+          
+        
+               
+          
+      
+             
+             
+            
+         
+       
+        
+         
+         
+       
+      
+              
+       
+            
+    
+   
+  
+  
+Informe anual 2023 
+ Índice Informe de auditoría 
+Estados financieros consolidados 
+Memoria consolidada 
+Anexos 
+BALANCES CONSOLIDADOS A 31 DE DICIEMBRE DE 2023, 2022 Y 2021 
+Millones de euros 
+PASIVO Nota 2023 2022
+A 
+2021
+A 
+PASIVOS FINANCIEROS MANTENIDOS PARA NEGOCIAR 122.270 115.185 79.469 
+Derivados 9 y 11 50.589 64.891 53.566 
+Posiciones cortas 9 26.174 22.515 12.236 
+Depósitos 45.507 27.779 13.667 
+Bancos centrales 20 7.808 5.757 1.038 
+Entidades de crédito 20 17.862 9.796 6.488 
+Clientela 21 19.837 12.226 6.141 
+Valores representativos de deuda emitidos 22 — — — 
+Otros pasivos financieros 24 — — — 
+PASIVOS FINANCIEROS DESIGNADOS A VALOR 
+RAZONABLE CON CAMBIOS EN RESULTADOS 40.367 40.268 14.943 
+Depósitos 34.996 34.841 9.489 
+Bancos centrales 20 1.209 1.740 607 
+Entidades de crédito 20 1.735 1.958 1.064 
+Clientela 21 32.052 31.143 7.818 
+Valores representativos de deuda emitidos 22 5.371 5.427 5.454 
+Otros pasivos financieros 24 — — — 
+Promemoria: pasivos subordinados 23 — — — 
+PASIVOS FINANCIEROS A COSTE AMORTIZADO 1.468.703 1.423.858 1.349.169 
+Depósitos 1.125.308 1.111.887 1.078.587 
+Bancos centrales 20 48.782 76.952 139.757 
+Entidades de crédito 20 81.246 68.582 52.235 
+Clientela 21 995.280 966.353 886.595 
+Valores representativos de deuda emitidos 22 303.208 274.912 240.709 
+Otros pasivos financieros 24 40.187 37.059 29.873 
+Promemoria: pasivos subordinados 23 30.912 25.926 26.196 
+DERIVADOS – CONTABILIDAD DE COBERTURAS 36 7.656 9.228 5.463 
+CAMBIOS DEL VALOR RAZONABLE DE LOS ELEMENTOS CUBIERTOS DE 
+UNA CARTERA CON COBERTURA DEL RIESGO DE TIPO DE INTERÉS 36 55 (117) 248 
+PASIVOS POR CONTRATOS DE SEGURO 15 17.799 16.426 18.560 
+PROVISIONES 25 8.441 8.149 9.583 
+Pensiones y otras obligaciones de prestaciones definidas posempleo 2.225 2.392 3.185 
+Otras retribuciones a los empleados a largo plazo 880 950 1.242 
+Cuestiones procesales y litigios por impuestos pendientes 2.715 2.074 1.996 
+Compromisos y garantías concedidas 702 734 733 
+Restantes provisiones 1.919 1.999 2.427 
+PASIVOS POR IMPUESTOS 9.932 9.468 8.649 
+Pasivos por impuestos corrientes 3.846 3.040 2.187 
+Pasivos por impuestos diferidos 27 6.086 6.428 6.462 
+OTROS PASIVOS 26 17.598 14.609 12.698 
+PASIVOS INCLUIDOS EN GRUPOS ENAJENABLES DE ELEMENTOS 
+QUE SE HAN CLASIFICADO COMO MANTENIDOS PARA LA VENTA — — — 
+TOTAL PASIVO 1.692.821 1.637.074 1.498.782 
+559
+
+=== PAGE 560 ===
+          
+  
+ 
+       
+      
+       
+         
+        
+            
+              
+          
+          
+       
+        
+       
+                
+      
+        
+             
+         
+         
+            
+           
+          
+         
+       
+       
+          
+     
+         
+        
+        
+         
+                        
+            
+    
+   
+  
+  
+Informe anual 2023 
+ Índice Informe de auditoría 
+Estados financieros consolidados 
+Memoria consolidada 
+Anexos 
+BALANCES CONSOLIDADOS A 31 DE DICIEMBRE DE 2023, 2022 Y 2021 
+Millones de euros 
+PATRIMONIO NETO Nota 2023 2022
+A 
+2021
+A 
+FONDOS PROPIOS 30 130.443 124.732 119.649 
+CAPITAL 31 8.092 8.397 8.670 
+Capital desembolsado 8.092 8.397 8.670 
+Capital no desembolsado exigido — — — 
+PRIMA DE EMISIÓN 32 44.373 46.273 47.979 
+INSTRUMENTOS DE PATRIMONIO EMITIDOS DISTINTOS DE CAPITAL 34 720 688 658 
+Componente de patrimonio neto de los instrumentos financieros compuestos — — — 
+Otros instrumentos de patrimonio emitidos 720 688 658 
+OTROS ELEMENTOS DE PATRIMONIO NETO 34 195 175 152 
+GANANCIAS ACUMULADAS 33 74.114 66.702 60.273 
+RESERVAS DE REVALORIZACIÓN 33 — — — 
+OTRAS RESERVAS 33 (5.751) (5.454) (4.477) 
+Reservas o pérdidas acumuladas de inversiones en negocios conjuntos y asociadas 1.762 1.553 1.572 
+Otras (7.513) (7.007) (6.049) 
+(-) ACCIONES PROPIAS 34 (1.078) (675) (894) 
+RESULTADO ATRIBUIBLE A LOS PROPIETARIOS DE LA DOMINANTE 11.076 9.605 8.124 
+(-) DIVIDENDOS A CUENTA 4 (1.298) (979) (836) 
+OTRO RESULTADO GLOBAL ACUMULADO 29 (35.020) (35.628) (32.719) 
+Elementos que no se reclasificarán en resultados (5.212) (4.635) (4.241) 
+Elementos que pueden reclasificarse en resultados (29.808) (30.993) (28.478) 
+INTERESES MINORITARIOS (participaciones no dominantes) 28 8.818 8.481 10.123 
+Otro resultado global acumulado (1.559) (1.856) (2.104) 
+Otras partidas 10.377 10.337 12.227 
+PATRIMONIO NETO 104.241 97.585 97.053 
+TOTAL PASIVO Y PATRIMONIO NETO 1.797.062 1.734.659 1.595.835 
+PRO MEMORIA: EXPOSICIONES FUERA DE BALANCE 35 
+Compromisos de préstamo concedidos 279.589 274.075 262.737 
+Garantías financieras concedidas 15.435 12.856 10.758 
+Otros compromisos concedidos 113.273 92.672 75.733 
+A. Se presentan, única y exclusivamente, a efectos comparativos (nota 1.d). 
+Las notas 1 a 54 descritas en la memoria y los anexos adjuntos forman parte integrante del balance consolidado a 31 de diciembre de 2023. 
+560
+
+=== PAGE 561 ===
+           
+                 
+           
+          
+          
+        
+          
+                 
+          
+          
+                
+              
+           
+           
+                   
+             
+      
+             
+           
+           
+                
+             
+      
+             
+           
+             
+           
+                 
+           
+           
+           
+            
+            
+          
+         
+  
+ 
+            
+    
+   
+  
+  
+Informe anual 2023 
+ Índice Informe de auditoría 
+Estados financieros consolidados 
+Memoria consolidada 
+Anexos 
+CUENTAS DE PÉRDIDAS Y GANANCIAS CONSOLIDADAS CORRESPONDIENTES A LOS EJERCICIOS ANUALES 
+TERMINADOS EL 31 DE DICIEMBRE DE 2023, 2022 Y 2021 
+Millones de euros 
+(Debe) Haber 
+Nota 2023 2022
+A 
+2021
+A 
+Ingresos por intereses 38 105.252 71.430 46.463 
+Activos financieros a valor razonable con cambios en otro resultado global 5.995 5.479 2.582 
+Activos financieros a coste amortizado 77.701 59.214 40.471 
+Restantes ingresos por intereses 21.556 6.737 3.410 
+Gastos por intereses 39 (61.991) (32.811) (13.093) 
+Margen de intereses 43.261 38.619 33.370 
+Ingresos por dividendos 40 571 488 513 
+Resultado de entidades valoradas por el método de la participación 13 613 702 432 
+Ingresos por comisiones 41 16.321 15.867 13.812 
+Gastos por comisiones 42 (4.264) (4.077) (3.310) 
+Ganancias o pérdidas al dar de baja en cuentas activos y pasivos financieros no valorados a
+valor razonable con cambios en resultados, netas 43 96 149 628 
+Activos financieros a coste amortizado (3) 34 89 
+Restantes activos y pasivos financieros 99 115 539 
+Ganancias o pérdidas por activos y pasivos financieros mantenidos para negociar, netas 43 2.322 842 1.141 
+Reclasificación de activos financieros desde valor razonable con cambios en otro resultado 
+global — — — 
+Reclasificación de activos financieros desde coste amortizado — — — 
+Otras ganancias o (-) pérdidas 2.322 842 1.141 
+Ganancias o pérdidas por activos financieros no destinados a negociación valorados
+obligatoriamente a valor razonable con cambios en resultados, netas 43 204 162 132 
+Reclasificación de activos financieros desde valor razonable con cambios en otro resultado 
+global — — — 
+Reclasificación de activos financieros desde coste amortizado — — — 
+Otras ganancias o (-) pérdidas 204 162 132 
+Ganancias o pérdidas por activos y pasivos financieros designados a valor razonable con
+cambios en resultados, netas 43 (93) 968 270 
+Ganancias o pérdidas resultantes de la contabilidad de coberturas, netas 43 63 74 (46) 
+Diferencias de cambio, netas 44 41 (542) (562) 
+Otros ingresos de explotación 45 1.104 1.510 2.255 
+Otros gastos de explotación 45 (2.827) (2.803) (2.442) 
+Ingresos por contratos de seguro o reaseguro 460 2.698 1.516 
+Gastos por contratos de seguro o reaseguro (449) (2.540) (1.305) 
+561
+
+=== PAGE 562 ===
+       
+        
+           
+            
+        
+            
+               
+                  
+                 
+             
+               
+        
+                  
+          
+          
+       
+                    
+            
+            
+           
+        
+                
+                   
+                
+                 
+        
+               
+             
+    
+          
+         
+          
+         
+  
+ 
+         
+                            
+      
+            
+    
+   
+  
+  
+Informe anual 2023 
+ Índice Informe de auditoría 
+Estados financieros consolidados 
+Memoria consolidada 
+Anexos 
+CUENTAS DE PÉRDIDAS Y GANANCIAS CONSOLIDADAS CORRESPONDIENTES A LOS EJERCICIOS ANUALES 
+TERMINADOS EL 31 DE DICIEMBRE DE 2023, 2022 Y 2021 
+Millones de euros 
+(Debe) Haber 
+Nota 2023 2022
+A 
+2021
+A 
+Margen bruto 57.423 52.117 46.404 
+Gastos de administración (22.241) (20.918) (18.659) 
+Gastos de personal 46 (13.726) (12.547) (11.216) 
+Otros gastos de administración 47 (8.515) (8.371) (7.443) 
+Amortización 16 y 18 (3.184) (2.985) (2.756) 
+Provisiones o reversión de provisiones 25 (2.678) (1.881) (2.814) 
+Deterioro del valor o reversión del deterioro del valor de activos financieros no valorados a 
+valor razonable con cambios en resultados y pérdidas o ganancias netas por modificación (12.956) (10.863) (7.407) 
+Activos financieros a valor razonable con cambios en otro resultado global (44) (7) (19) 
+Activos financieros a coste amortizado 10 (12.912) (10.856) (7.388) 
+Deterioro del valor o reversión del deterioro del valor de inversiones en negocios conjuntos o
+asociadas 17 y 18 — — — 
+Deterioro del valor o reversión del deterioro del valor de activos no financieros (237) (239) (231) 
+Activos tangibles 16 (136) (140) (150) 
+Activos intangibles 17 y 18 (73) (75) (71) 
+Otros (28) (24) (10) 
+Ganancias o pérdidas al dar de baja en cuentas activos no financieros, netas 48 313 12 53 
+Fondo de comercio negativo reconocido en resultados 39 — — 
+Ganancias o pérdidas procedentes de activos no corrientes y grupos enajenables de
+elementos clasificados como mantenidos para la venta no admisibles como actividades
+interrumpidas 49 (20) 7 (43) 
+Ganancias o pérdidas antes de impuestos procedentes de las actividades continuadas 16.459 15.250 14.547 
+Gastos o ingresos por impuestos sobre los resultados de las actividades continuadas 27 (4.276) (4.486) (4.894) 
+Ganancias o pérdidas después de impuestos procedentes de las actividades continuadas 12.183 10.764 9.653 
+Ganancias o pérdidas después de impuestos procedentes de actividades interrumpidas 37 — — — 
+Resultado del ejercicio 12.183 10.764 9.653 
+Atribuible a intereses minoritarios (participaciones no dominantes) 28 1.107 1.159 1.529 
+Atribuible a los propietarios de la dominante 11.076 9.605 8.124 
+Beneficio o pérdida por acción 
+Básico 4 0,654 0,539 0,438 
+Diluido 4 0,651 0,537 0,436 
+A. Se presentan, única y exclusivamente, a efectos comparativos (nota 1.d). 
+Las notas 1 a 54 descritas en la memoria y los anexos adjuntos forman parte integrante de la cuenta de pérdidas y ganancias consolidada correspondiente al ejercicio anual 
+terminado el 31 de diciembre de 2023. 
+562
+
+=== PAGE 570 ===
+              
+        
+                 
+      
+       
+             
+          
+          
+          
+               
+                
+          
+         
+             
+          
+               
+          
+         
+            
+              
+      
+         
+         
+             
+            
+                   
+            
+      
+         
+         
+             
+            
+                     
+            
+              
+      
+        
+         
+           
+           
+            
+      
+         
+           
+           
+            
+          
+         
+  
+            
+    
+   
+  
+  
+Informe anual 2023 
+ Índice Informe de auditoría 
+Estados financieros consolidados 
+Memoria consolidada 
+Anexos 
+ESTADOS DE FLUJOS DE EFECTIVO CONSOLIDADOS GENERADOS EN LOS EJERCICIOS ANUALES 
+TERMINADOS EL 31 DE DICIEMBRE DE 2023, 2022 Y 2021 
+Millones de euros 
+Nota 2023 2022
+A 
+2021
+A 
+A. FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE EXPLOTACIÓN 5.015 27.706 56.691 
+Resultado del ejercicio 12.183 10.764 9.653 
+Ajustes para obtener los flujos de efectivo de las actividades de explotación 26.948 23.970 21.363 
+Amortización 3.184 2.985 2.756 
+Otros ajustes 23.764 20.985 18.607 
+Aumento/ (disminución) neta de los activos de explotación 74.982 108.774 27.258 
+Activos financieros mantenidos para negociar 18.332 30.837 2.064 
+Activos financieros no destinados a negociación valorados obligatoriamente a valor
+razonable con cambios en resultados 286 218 969 
+Activos financieros designados a valor razonable con cambios en resultados 874 (7.083) (32.746) 
+Activos financieros a valor razonable con cambios en otro resultado global (4.470) (22.358) (9.152) 
+Activos financieros a coste amortizado 60.525 105.618 73.181 
+Otros activos de explotación (565) 1.542 (7.058) 
+Aumento/ (disminución) neta de los pasivos de explotación 46.080 107.244 56.945 
+Pasivos financieros mantenidos para negociar 5.450 29.533 (1.386) 
+Pasivos financieros designados a valor razonable con cambios en resultados (11) 27.705 (11.528) 
+Pasivos financieros a coste amortizado 40.138 55.595 79.114 
+Otros pasivos de explotación 503 (5.589) (9.255) 
+Cobros/ (Pagos) por impuestos sobre las ganancias (5.214) (5.498) (4.012) 
+B. FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE INVERSIÓN (5.366) (3.898) (3.715) 
+Pagos 15.056 11.776 11.669 
+Activos tangibles 16 11.446 9.066 10.015 
+Activos intangibles 18 2.197 1.774 1.388 
+Inversiones en negocios conjuntos y asociadas 13 139 152 126 
+Entidades dependientes y otras unidades de negocio 1.274 784 140 
+Activos no corrientes y pasivos que se han clasificado como mantenidos para la venta — — — 
+Otros pagos relacionados con actividades de inversión — — — 
+Cobros 9.690 7.878 7.954 
+Activos tangibles 16 7.074 5.558 6.382 
+Activos intangibles 18 — — — 
+Inversiones en negocios conjuntos y asociadas 13 814 533 672 
+Entidades dependientes y otras unidades de negocio 885 734 6 
+Activos no corrientes y pasivos que se han clasificado como mantenidos para la venta 12 917 1.053 894 
+Otros cobros relacionados con actividades de inversión — — — 
+C. FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE FINANCIACIÓN (2.058) (9.964) (1.322) 
+Pagos 10.187 10.665 7.741 
+Dividendos 4 2.261 1.848 1.313 
+Pasivos subordinados 23 2.931 2.291 2.684 
+Amortización de instrumentos de patrimonio propio — — — 
+Adquisición de instrumentos de patrimonio propio 3.109 2.050 1.645 
+Otros pagos relacionados con actividades de financiación 1.886 4.476 2.099 
+Cobros 8.129 701 6.419 
+Pasivos subordinados 23 7.007 119 5.340 
+Emisión de instrumentos de patrimonio propio — — — 
+Enajenación de instrumentos de patrimonio propio 825 573 854 
+Otros cobros relacionados con actividades de financiación 297 9 225 
+570

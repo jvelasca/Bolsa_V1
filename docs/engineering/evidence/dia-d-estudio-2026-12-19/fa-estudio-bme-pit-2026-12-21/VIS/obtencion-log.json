@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "VIS",
+  "instrumentId": "cmvqgdwe1000oxn4gb9jej1m4",
+  "generatedAt": "2026-12-21T13:17:34Z",
+  "sources": [
+    {
+      "ticker": "VIS",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005684765",
+      "entityName": "VISCOFAN SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005684765/2021-12-31/ESEF/ES/0/95980020140005684765-2021-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/VIS-2021-12-31.json",
+      "bytes": 114546,
+      "sha256": "eb46db989e0d0b863061447457d3b068bb3764d2b76262556c33f919e9eb139d",
+      "retrievedAt": "2026-12-21T13:13:42Z"
+    },
+    {
+      "ticker": "VIS",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005684765",
+      "entityName": "VISCOFAN SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005684765/2021-12-31/ESEF/ES/0/95980020140005684765-2021-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/VIS-2021-12-31.json",
+      "bytes": 114546,
+      "sha256": "eb46db989e0d0b863061447457d3b068bb3764d2b76262556c33f919e9eb139d",
+      "retrievedAt": "2026-12-21T13:13:42Z"
+    },
+    {
+      "ticker": "VIS",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005684765",
+      "entityName": "VISCOFAN SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005684765/2022-12-31/ESEF/ES/0/95980020140005684765-2022-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:24:18.212149",
+      "cachedPath": "data/pit-cache/esef-filings/VIS-2022-12-31.json",
+      "bytes": 3081091,
+      "sha256": "c79de4f1779f2769649490082d8def893796fd1c9af2e30d4cf1bc85075088ec",
+      "retrievedAt": "2026-12-21T13:07:13Z"
+    },
+    {
+      "ticker": "VIS",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005684765",
+      "entityName": "VISCOFAN SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005684765/2023-12-31/ESEF/ES/0/95980020140005684765-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:03:56.173642",
+      "cachedPath": "data/pit-cache/esef-filings/VIS-2023-12-31.json",
+      "bytes": 8671836,
+      "sha256": "fb01de32fc7b9bd0204b7cc0b05f1d6162e422a39ae11d8bbe416d3537817b82",
+      "retrievedAt": "2026-12-21T13:15:23Z"
+    },
+    {
+      "ticker": "VIS",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005684765",
+      "entityName": "VISCOFAN SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005684765/2024-12-31/ESEF/ES/0/95980020140005684765-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:22:02.608789",
+      "cachedPath": "data/pit-cache/esef-filings/VIS-2024-12-31.json",
+      "bytes": 8972542,
+      "sha256": "3e7dd977b082611c9c391aefae9f5ca5fe978167fd647d97815450b791fa7a3d",
+      "retrievedAt": "2026-12-21T13:14:44Z"
+    },
+    {
+      "ticker": "VIS",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005684765",
+      "entityName": "VISCOFAN SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005684765/2025-12-31/ESEF/ES/0/95980020140005684765-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:49:08.765640",
+      "cachedPath": "data/pit-cache/esef-filings/VIS-2025-12-31.json",
+      "bytes": 3953686,
+      "sha256": "1bfd2ec5313b34a3bfdde4a2a068f51cc9be6b800915f464c3bab07c5fc7b086",
+      "retrievedAt": "2026-12-21T13:14:58Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18801",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-31065501",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-31065501"
+    },
+    {
+      "registry": "19217",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-24",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-31065501",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-31065501"
+    },
+    {
+      "registry": "19681",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-28",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-31065501",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-31065501"
+    },
+    {
+      "registry": "20101",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-29",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-31065501",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-31065501"
+    },
+    {
+      "registry": "20488",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-27",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-31065501",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-31065501"
+    },
+    {
+      "registry": "20900",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-26",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-31065501",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-31065501"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "PHM",
+  "instrumentId": "cmvqgdwe5000qxn4g0c92inh0",
+  "generatedAt": "2026-12-21T13:17:30Z",
+  "sources": [
+    {
+      "ticker": "PHM",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800QWKZ45ZQC2AV58",
+      "entityName": "PHARMA MAR, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800QWKZ45ZQC2AV58/2021-12-31/ESEF/ES/0/959800QWKZ45ZQC2AV58-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/PHM-2021-12-31.json",
+      "bytes": 89463,
+      "sha256": "cdedf4dfbcc712eafe481603f55b0c1d9a9a026fb1371b96ddff91caa6021406",
+      "retrievedAt": "2026-12-21T13:12:32Z"
+    },
+    {
+      "ticker": "PHM",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800QWKZ45ZQC2AV58",
+      "entityName": "PHARMA MAR, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800QWKZ45ZQC2AV58/2021-12-31/ESEF/ES/0/959800QWKZ45ZQC2AV58-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/PHM-2021-12-31.json",
+      "bytes": 89463,
+      "sha256": "cdedf4dfbcc712eafe481603f55b0c1d9a9a026fb1371b96ddff91caa6021406",
+      "retrievedAt": "2026-12-21T13:12:32Z"
+    },
+    {
+      "ticker": "PHM",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800QWKZ45ZQC2AV58",
+      "entityName": "PHARMA MAR, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800QWKZ45ZQC2AV58/2022-12-31/ESEF/ES/0/959800QWKZ45ZQC2AV58-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 13:08:44.407097",
+      "cachedPath": "data/pit-cache/esef-filings/PHM-2022-12-31.json",
+      "bytes": 19397980,
+      "sha256": "a18fc0e53be3229a18954075afa0a477a192a551cf6f43d66da580dafdf1997a",
+      "retrievedAt": "2026-12-21T13:12:35Z"
+    },
+    {
+      "ticker": "PHM",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800QWKZ45ZQC2AV58",
+      "entityName": "PHARMA MAR, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800QWKZ45ZQC2AV58/2023-12-31/ESEF/ES/0/959800QWKZ45ZQC2AV58-2023-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:07:41.488887",
+      "cachedPath": "data/pit-cache/esef-filings/PHM-2023-12-31.json",
+      "bytes": 2428962,
+      "sha256": "e9261f8ff60c762f115f67effd7d96c42b2500f87b92bd2ef2a9592d81db3b48",
+      "retrievedAt": "2026-12-21T13:12:37Z"
+    },
+    {
+      "ticker": "PHM",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800QWKZ45ZQC2AV58",
+      "entityName": "PHARMA MAR, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800QWKZ45ZQC2AV58/2024-12-31/ESEF/ES/0/959800QWKZ45ZQC2AV58-2024-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:19:18.491449",
+      "cachedPath": "data/pit-cache/esef-filings/PHM-2024-12-31.json",
+      "bytes": 2344500,
+      "sha256": "035c931e487350604b165857ee852fcbe9f6b2ba0baec55ac40c02967baf60f7",
+      "retrievedAt": "2026-12-21T13:12:37Z"
+    },
+    {
+      "ticker": "PHM",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800QWKZ45ZQC2AV58",
+      "entityName": "PHARMA MAR, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800QWKZ45ZQC2AV58/2025-12-31/ESEF/ES/0/959800QWKZ45ZQC2AV58-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:47:07.478831",
+      "cachedPath": "data/pit-cache/esef-filings/PHM-2025-12-31.json",
+      "bytes": 2913685,
+      "sha256": "4ce57cd0ed33b614afd245f0ad460d84346bdb9ccab0fd92ec134f0318fce622",
+      "retrievedAt": "2026-12-21T13:13:29Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18809",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-78267176",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78267176"
+    },
+    {
+      "registry": "19262",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-28",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-78267176",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78267176"
+    },
+    {
+      "registry": "19677",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-28",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-78267176",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78267176"
+    },
+    {
+      "registry": "20072",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-28",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-78267176",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78267176"
+    },
+    {
+      "registry": "20508",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-28",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-78267176",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78267176"
+    },
+    {
+      "registry": "20923",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-27",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-78267176",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78267176"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

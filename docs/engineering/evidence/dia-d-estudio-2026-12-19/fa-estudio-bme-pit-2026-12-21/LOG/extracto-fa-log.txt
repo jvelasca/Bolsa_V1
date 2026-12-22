@@ -1,0 +1,126 @@
+Ejercicio 2020-09-30 (informe 2020-09-30, fuente cnmv_audita_pdf_fy2020_extract)
+availableAt (cnmv_ifa_official_publication): 2020-10-28
+registro CNMV: {'registry': '18728', 'fiscalClose': '2020-09-30', 'publicationDate': '2020-10-28', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A87008579', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579'}
+
+totalAssets [Total activo] = 7846940000.0
+  formula/concepto: Cuenta de resultados: resultado atribuible a la dominante
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 514164000.0
+  formula/concepto: Balance consolidado: patrimonio atribuible a la dominante
+ordinarySharesNumber [Número de acciones ordinarias] = 131788636.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2021-09-30
+totalRevenue [Ingresos totales] = 10559080000.0
+  formula/concepto: Estados de Resultados consolidados: 'Ingresos ordinarios' 10.559.080 miles EUR
+netIncome [Resultado neto atribuible] = 157184000.0
+  formula/concepto: Cuenta de resultados: resultado atribuible a la dominante
+operatingIncome [Resultado de explotación] = 206436000.0
+  formula/concepto: Cuenta de resultados: resultado atribuible a la dominante
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 830104000.0
+  formula/concepto: Cuenta de resultados: resultado atribuible a la dominante
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -37725000.0
+  formula/concepto: -(Inmovilizado material 25.409 + Inmovilizado intangible 12.316) miles EUR
+
+Ejercicio 2021-09-30 (informe 2022-09-30, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2021-11-05
+registro CNMV: {'registry': '19172', 'fiscalClose': '2021-09-30', 'publicationDate': '2021-11-05', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A87008579', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579'}
+
+totalAssets [Total activo] = 7587788000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 523640000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 131788636.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 10816832000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 173961000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 240327000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = -302028000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -40173000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+  nota: cifra comparativa extraida del informe oficial 2022-09-30
+
+Ejercicio 2022-09-30 (informe 2022-09-30, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-11-04
+registro CNMV: {'registry': '19613', 'fiscalClose': '2022-09-30', 'publicationDate': '2022-11-04', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A87008579', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579'}
+
+totalAssets [Total activo] = 7693982000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 561976000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 131687417.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 11463646000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 198848000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 266406000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 642963000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -36765000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2023-09-30 (informe 2023-09-30, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-11-08
+registro CNMV: {'registry': '20030', 'fiscalClose': '2023-09-30', 'publicationDate': '2023-11-08', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A87008579', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579'}
+
+totalAssets [Total activo] = 8061863000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 590707000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 132750000.0
+  formula/concepto: esef_notes_share_count (score=13): n del 50,01%. Al 30 de septiembre de 2023 y 2022 todas las acciones de la Sociedad Dominante gozan de iguales derechos políticos y económicos. || 13. Capital social Al cierre de los ejercicios 2023 y 2022 el capital social de la Sociedad Do
+totalRevenue [Ingresos totales] = 12427536000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 272254000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 293259000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 307636000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -44182000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2024-09-30 (informe 2024-09-30, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-11-06
+registro CNMV: {'registry': '20439', 'fiscalClose': '2024-09-30', 'publicationDate': '2024-11-06', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A87008579', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579'}
+
+totalAssets [Total activo] = 8080856000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 641472000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 132750000.0
+  formula/concepto: esef_notes_share_count (score=13): istribuidora de Publicaciones del Sur, S.L. 191 155 36 (27) Sociedades Holandesas — — 4.338 447 Otras sociedades 161 — 158 — 331 62 4.604 410 || 13. Capital social Al cierre de los ejercicios 2024 y 2023 el capital social de la Sociedad Dom
+totalRevenue [Ingresos totales] = 12985534000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 308235000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 326178000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 397308000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -47085000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2025-09-30 (informe 2025-09-30, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-11-06
+registro CNMV: {'registry': '20847', 'fiscalClose': '2025-09-30', 'publicationDate': '2025-11-06', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A87008579', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A87008579'}
+
+totalAssets [Total activo] = 8307761000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 642388000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 132750000.0
+  formula/concepto: esef_notes_share_count (score=13):  del 50,01%. Al 30 de septiembre de 2025 y 2024 todas las acciones de la Sociedad Dominante gozan de iguales derechos políticos y económicos. || 13. Capital social Al cierre de los ejercicios 2025 y 2024 el capital social de la Sociedad Dom
+totalRevenue [Ingresos totales] = 13536241000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 281072000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 318401000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 601178000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -54436000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
