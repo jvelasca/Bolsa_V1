@@ -22,9 +22,15 @@ PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) permanece OPEN.
    y [`02-cierre-pytest.txt`](../medicion-ficha-correcciones-2026-12-24/02-cierre-pytest.txt).
    Sondas en
    [`../../../../scripts/verify/verify_technical_analysis_measurement.py`](../../../../scripts/verify/verify_technical_analysis_measurement.py).
-   Revalidación en el árbol del sello:
+   Revalidación y fixes CI:
    [`validacion-sello.md`](./validacion-sello.md) (115 focalizados, 4071
-   aplicación con 5 omitidos, 5/5 sondas, web 4/4, hashes 0 discrepancias).
+   aplicación con 5 omitidos, 5/5 sondas, web 4/4 y suite completa 427
+   archivos / 3240 tests; Ruff/mypy/contract/Alembic y ratchet de formato
+   `format-ratchet.test.ts` 124 <= 130 tras el primer CI rojo). Hashes del árbol
+   sellado tras fixes:
+   [`02-cierre-hashes.post-ci-fix.sha256.txt`](./02-cierre-hashes.post-ci-fix.sha256.txt)
+   (0 discrepancias; el manifiesto original `02-cierre-hashes.sha256.txt` se
+   conserva intacto y cuadra con el commit de cierre `53fe1370`).
 3. **Inventario pre-sello.**
    [`inventario-pre-sello.md`](./inventario-pre-sello.md) documenta las 380
    entradas de `git status --porcelain=v1 -uall` previas al bump, con estado

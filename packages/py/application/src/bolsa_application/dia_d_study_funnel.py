@@ -26,7 +26,6 @@ from bolsa_analytics.signals.preset_catalog import (
     preset_definition,
     strategy_definition_from_preset,
 )
-
 from bolsa_application.closed_bars import clamp_bars_as_of
 from bolsa_application.dia_d_sim_lab_reselect import SimLabCandidate
 from bolsa_application.dia_d_sim_lab_score import (

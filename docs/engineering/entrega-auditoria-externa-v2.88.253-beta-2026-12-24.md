@@ -40,7 +40,8 @@ tag y el árbol.
 | [`evidence/v2.88.253/README.md`](./evidence/v2.88.253/README.md) | Qué sella y evidencia de cierre |
 | [`evidence/v2.88.253/residual-out-of-scope.md`](./evidence/v2.88.253/residual-out-of-scope.md) | Residual y exclusiones |
 | [`evidence/v2.88.253/inventario-pre-sello.md`](./evidence/v2.88.253/inventario-pre-sello.md) | Inventario completo pre-sello, estado Git y SHA-256 |
-| [`evidence/v2.88.253/validacion-sello.md`](./evidence/v2.88.253/validacion-sello.md) | Revalidación en el árbol del sello antes del commit/tag |
+| [`evidence/v2.88.253/validacion-sello.md`](./evidence/v2.88.253/validacion-sello.md) | Revalidación y correcciones exigidas por el CI de rama |
+| [`evidence/v2.88.253/02-cierre-hashes.post-ci-fix.sha256.txt`](./evidence/v2.88.253/02-cierre-hashes.post-ci-fix.sha256.txt) | SHA-256 del árbol sellado tras los fixes CI |
 | [`evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-plan-incremental.md`](./evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-plan-incremental.md) | Dictamen de cierre de fases 1–11 |
 | [`evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-hashes.sha256.txt`](./evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-hashes.sha256.txt) | SHA-256 de los ficheros centrales del plan |
 | [`evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-pytest.txt`](./evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-pytest.txt) | Comandos y resultados de la batería |
@@ -105,11 +106,26 @@ Diff a revisar: `v2.88.252-beta` → `v2.88.253-beta`.
 - Aplicación: **4071 passed, 5 skipped in 250.30s**.
 - Sondas: **5/5 `ok: true`**.
 - Web: `typecheck` exit 0; `lint` exit 0; tarjeta **4 passed**.
-- `02-cierre-hashes.sha256.txt`: **0 discrepancias** verificadas contra el árbol
-  antes de sellar.
+- `02-cierre-hashes.sha256.txt`: **0 discrepancias** en el commit de cierre
+  `53fe1370`. Tras los fixes CI, el árbol sellado se verifica con
+  [`evidence/v2.88.253/02-cierre-hashes.post-ci-fix.sha256.txt`](./evidence/v2.88.253/02-cierre-hashes.post-ci-fix.sha256.txt):
+  **0 discrepancias**.
 - Revalidación en el árbol del sello: **115 passed in 7.93s**, **4071 passed,
   5 skipped in 207.31s**, **5/5 sondas `ok: true`**, web `typecheck`/`lint`
-  exit 0 y tarjeta **4 passed**. Detalle:
+  exit 0 y tarjeta **4 passed**.
+- Primer CI de rama: `Python CI`
+  ([51545752119](https://github.com/jvelasca/Bolsa_V1/actions/runs/51545752119))
+  y `Frontend CI`
+  ([51545752130](https://github.com/jvelasca/Bolsa_V1/actions/runs/51545752130))
+  en rojo por Ruff `I001` (10 ficheros), guardias de head Alembic en `085`,
+  contrato OpenAPI sin regenerar y, al reejecutar la suite web, el ratchet
+  `format-ratchet.test.ts` (131 > 130 por 7 `.toFixed(2)` en la ficha).
+  Correcciones en commit posterior: Ruff **0**, `lint-imports` **4/4**, `mypy`
+  **679 ficheros sin issues**, focalizado + guarda Alembic **117 passed**
+  (**115 passed** en la batería focalizada final), `contract:check` OK, ficha
+  migrada a `formatNumberWith` de `@/lib/format` (total **124 <= 130**),
+  `typecheck`/`lint` verdes y suite web completa **427 archivos / 3240 tests
+  passed**. Detalle:
   [`evidence/v2.88.253/validacion-sello.md`](./evidence/v2.88.253/validacion-sello.md).
 
 ### Las dos observaciones del dictamen anterior

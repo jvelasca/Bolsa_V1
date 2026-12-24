@@ -35,8 +35,8 @@ Worker DÍA-D **OFF** por defecto de producto. Bump
 - Pytest focalizado: **115 passed** (ficha, goldens, learning feed, improvement, scorecard, aplicación y noticias).
 - Suite completa `packages/py/application/tests`: **4.071 passed, 5 skipped**.
 - Sondas reproducibles `scripts/verify/verify_technical_analysis_measurement.py`: **5/5 `ok: true`**.
-- Web: `typecheck` exit 0, `lint` exit 0, tarjeta `operativa-analisis-diario.test.tsx` **4 passed**.
-- Hashes de cierre `02-cierre-hashes.sha256.txt`: **0 discrepancias**.
+- Web: `typecheck` exit 0, `lint` exit 0, tarjeta `operativa-analisis-diario.test.tsx` **4 passed**, suite completa **427 archivos / 3240 tests passed**, ratchet `format-ratchet.test.ts` **124 <= 130**.
+- Hashes de cierre `02-cierre-hashes.sha256.txt`: **0 discrepancias** en el commit de cierre; tras los fixes exigidos por el primer CI de rama (Ruff `I001`, guardias Alembic `086`, `contract:gen` y formato de ficha), manifiesto post-fix `02-cierre-hashes.post-ci-fix.sha256.txt`: **0 discrepancias**.
 - Inventario pre-sello en `docs/engineering/evidence/v2.88.253/inventario-pre-sello.md`: 380 entradas (61 `M`, 319 `??`), con estado Git y SHA-256; 12 PNG recapturados restaurados a `.252` y borrador BBVA fuera del commit.
 
 ### Qué no certifica

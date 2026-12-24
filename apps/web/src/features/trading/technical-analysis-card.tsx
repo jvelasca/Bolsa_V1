@@ -5,7 +5,15 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
+import { formatNumberWith } from "@/lib/format";
 import { cn } from "@/lib/utils";
+
+function fixed2(value: number): string {
+  return formatNumberWith(value, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
 
 type Level = { price: number; method: string; family: string } | null;
 
@@ -157,7 +165,7 @@ function pct(value: number | null | undefined): string {
 
 function price(level: Level | undefined): string {
   if (level == null) return "Sin dato todavía";
-  return `${level.price.toFixed(2)} · ${level.method} · ${level.family}`;
+  return `${fixed2(level.price)} · ${level.method} · ${level.family}`;
 }
 
 function segmentRate(segment: ScorecardSegment): string {
@@ -216,7 +224,7 @@ function VoteList({ title, votes }: { title: string; votes: Vote[] }) {
       <ul className="mt-0.5 space-y-0.5">
         {votes.map((vote) => (
           <li key={vote.key}>
-            {vote.label}: {vote.value == null ? "Sin dato todavía" : vote.value.toFixed(2)}
+            {vote.label}: {vote.value == null ? "Sin dato todavía" : fixed2(vote.value)}
             {" · "}
             {vote.vote ? VOTE_LABEL[vote.vote] ?? vote.vote : vote.gap ?? "Sin dato todavía"}
           </li>
@@ -331,7 +339,7 @@ export function TechnicalAnalysisCard({
         <dd>
           {publication.rewardRiskR == null
             ? "Sin dato todavía"
-            : `${publication.rewardRiskR.toFixed(2)} R`}
+            : `${fixed2(publication.rewardRiskR)} R`}
           {publication.closeTarget ? " · objetivo cercano" : ""}
         </dd>
       </dl>
@@ -397,7 +405,7 @@ export function TechnicalAnalysisCard({
             Expectancy de referencia{" "}
             {scorecard.referenceExpectancyR == null
               ? "Sin dato todavía"
-              : `${scorecard.referenceExpectancyR.toFixed(2)} R`}
+              : `${fixed2(scorecard.referenceExpectancyR)} R`}
             . {scorecard.note}
           </p>
           {scorecard.inconclusiveAdverse ? (
@@ -407,10 +415,10 @@ export function TechnicalAnalysisCard({
             >
               Supuesto adverso INCONCLUSIVE: N{" "}
               {scorecard.inconclusiveAdverse.n ?? 0} · R asumido{" "}
-              {(scorecard.inconclusiveAdverse.assumedR ?? -1).toFixed(2)} R
+              {fixed2(scorecard.inconclusiveAdverse.assumedR ?? -1)} R
               {scorecard.inconclusiveAdverse.meanR == null
                 ? " · Sin fichas inconclusas"
-                : ` · media ${scorecard.inconclusiveAdverse.meanR.toFixed(2)} R · agregado ${(scorecard.inconclusiveAdverse.aggregateR ?? 0).toFixed(2)} R`}
+                : ` · media ${fixed2(scorecard.inconclusiveAdverse.meanR)} R · agregado ${fixed2(scorecard.inconclusiveAdverse.aggregateR ?? 0)} R`}
               . {scorecard.inconclusiveAdverse.label ??
                 "Supuesto adverso ADR-058 §10; no entra en la expectancy principal."}
             </p>

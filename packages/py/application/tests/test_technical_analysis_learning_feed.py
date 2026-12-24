@@ -6,8 +6,8 @@ from datetime import UTC, date, datetime
 from types import SimpleNamespace
 
 import pytest
-from bolsa_analytics.indicators.compute import OhlcvBar
 
+from bolsa_analytics.indicators.compute import OhlcvBar
 from bolsa_application.discovery_market_regime import classify_market_regime
 from bolsa_application.technical_analysis_service import TechnicalAnalysisService
 

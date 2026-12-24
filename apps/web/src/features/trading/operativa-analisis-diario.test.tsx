@@ -254,7 +254,7 @@ describe("OperativaAnalisisDiario", () => {
     expect(segmented.textContent).not.toContain(": 0.0 %");
     const adverse = screen.getByTestId("technical-analysis-inconclusive-adverse");
     expect(adverse.textContent).toContain("N 1");
-    expect(adverse.textContent).toContain("-1.00 R");
+    expect(adverse.textContent).toContain("-1,00 R");
     expect(adverse.textContent).toContain("expectancy principal");
     expect(
       screen.getByTestId("technical-analysis-overlap-warning").textContent,

@@ -7,13 +7,13 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+
 from bolsa_analytics.indicators.compute import OhlcvBar
+from bolsa_application import technical_analysis_service as service_module
+from bolsa_application.technical_analysis_service import TechnicalAnalysisService
 from bolsa_infrastructure.database.repositories.technical_analysis_repository import (
     profile_parameter_hash,
 )
-
-from bolsa_application import technical_analysis_service as service_module
-from bolsa_application.technical_analysis_service import TechnicalAnalysisService
 
 
 class _FakeProfileVersionRepository:

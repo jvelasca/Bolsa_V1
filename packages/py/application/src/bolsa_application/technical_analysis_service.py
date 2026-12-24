@@ -29,6 +29,12 @@ from bolsa_analytics.analysis.simulation_input_v1 import (
     build_candidate_simulation_input,
 )
 from bolsa_analytics.indicators.compute import OhlcvBar as AnalyticsBar
+from bolsa_application.discovery_market_regime import (
+    MATH_VERSION_MARKET_REGIME_V0,
+    NO_REGIME,
+    classify_market_regime,
+)
+from bolsa_application.technical_analysis_news import build_news_block
 from bolsa_domain.value_objects.timeframe import TimeFrame
 from bolsa_infrastructure.database.repositories.instrument_repository import (
     SqlAlchemyInstrumentRepository,
@@ -38,13 +44,6 @@ from bolsa_infrastructure.database.repositories.technical_analysis_repository im
     SqlAlchemyTechnicalAnalysisRepository,
 )
 from bolsa_market.market_calendar import CalendarError, canonical_calendar_venue
-
-from bolsa_application.discovery_market_regime import (
-    MATH_VERSION_MARKET_REGIME_V0,
-    NO_REGIME,
-    classify_market_regime,
-)
-from bolsa_application.technical_analysis_news import build_news_block
 
 _ALLOWED_TIMEFRAMES = {TimeFrame.D1, TimeFrame.W1}
 

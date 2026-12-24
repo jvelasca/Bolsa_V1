@@ -10,9 +10,8 @@ Cadena: ``083_dd_study_fb_uniq``. Id ≤32 chars.
 from __future__ import annotations
 
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
-
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 revision = "084_tech_analysis_cards"
 down_revision = "083_dd_study_fb_uniq"

@@ -16,9 +16,8 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
-
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 revision = "086_analysis_profile_versions"
 down_revision = "085_analysis_outcome_feed"

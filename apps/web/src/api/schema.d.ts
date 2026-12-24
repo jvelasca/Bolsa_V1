@@ -5042,6 +5042,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/technical-analysis/profile/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rollback Profile
+         * @description Activa una versión anterior del perfil sin borrar el historial.
+         */
+        post: operations["rollback_profile_api_technical_analysis_profile_rollback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/technical-analysis/profile/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Profile Versions
+         * @description Historial inmutable de versiones del perfil del motor de análisis.
+         */
+        get: operations["list_profile_versions_api_technical_analysis_profile_versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/top3-opportunities/latest": {
         parameters: {
             query?: never;
@@ -13093,6 +13133,16 @@ export interface components {
         ProcessAlertDeliveriesResponseDto: {
             /** Dispatches */
             dispatches?: components["schemas"]["AlertChannelDispatchDto"][];
+        };
+        /**
+         * ProfileRollbackRequest
+         * @description Solicitud de rollback gobernado a una versión anterior del perfil.
+         */
+        ProfileRollbackRequest: {
+            /** Reason */
+            reason?: string | null;
+            /** Targetversionid */
+            targetVersionId: string;
         };
         /** PromoteBody */
         PromoteBody: {
@@ -25771,6 +25821,63 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rollback_profile_api_technical_analysis_profile_rollback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileRollbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_profile_versions_api_technical_analysis_profile_versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

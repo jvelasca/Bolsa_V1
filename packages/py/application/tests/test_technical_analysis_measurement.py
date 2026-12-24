@@ -7,10 +7,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from bolsa_analytics.indicators.compute import OhlcvBar
-from bolsa_market.market_calendar import CalendarError, MarketCalendarCatalog
 
+from bolsa_analytics.indicators.compute import OhlcvBar
 from bolsa_application.technical_analysis_service import TechnicalAnalysisService
+from bolsa_market.market_calendar import CalendarError, MarketCalendarCatalog
 
 _MANIFESTS = MarketCalendarCatalog.from_path(
     Path(__file__).resolve().parents[4] / "config" / "market-calendars"

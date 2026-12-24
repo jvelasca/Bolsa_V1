@@ -23276,6 +23276,31 @@
         "title": "ProcessAlertDeliveriesResponseDto",
         "type": "object"
       },
+      "ProfileRollbackRequest": {
+        "description": "Solicitud de rollback gobernado a una versión anterior del perfil.",
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "targetVersionId": {
+            "title": "Targetversionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "targetVersionId"
+        ],
+        "title": "ProfileRollbackRequest",
+        "type": "object"
+      },
       "PromoteBody": {
         "additionalProperties": false,
         "properties": {
@@ -47074,6 +47099,74 @@
           }
         },
         "summary": "Veto Improvement",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/profile/rollback": {
+      "post": {
+        "description": "Activa una versión anterior del perfil sin borrar el historial.",
+        "operationId": "rollback_profile_api_technical_analysis_profile_rollback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileRollbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Rollback Profile Api Technical Analysis Profile Rollback Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rollback Profile",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/profile/versions": {
+      "get": {
+        "description": "Historial inmutable de versiones del perfil del motor de análisis.",
+        "operationId": "list_profile_versions_api_technical_analysis_profile_versions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Profile Versions Api Technical Analysis Profile Versions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Profile Versions",
         "tags": [
           "instrument-technical-analysis"
         ]

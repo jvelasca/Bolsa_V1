@@ -2,7 +2,7 @@
 
 Invariantes P3:
 - exactamente una head lineal (``ScriptDirectory.get_heads``);
-- la head actual es ``085_analysis_outcome_feed`` (y coincide con ``alembic_head()``);
+- la head actual es ``086_analysis_profile_versions`` (y coincide con ``alembic_head()``);
 - todo ``revision`` id cabe en ``alembic_version.version_num`` (``varchar(32)``).
 """
 

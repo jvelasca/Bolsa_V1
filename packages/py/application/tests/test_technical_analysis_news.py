@@ -7,9 +7,9 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+
 from bolsa_analytics.analysis.card_v1 import build_technical_analysis_card
 from bolsa_analytics.indicators.compute import OhlcvBar
-
 from bolsa_application import technical_analysis_news as news_module
 from bolsa_application.technical_analysis_news import (
     NEWS_INVALID_GAP,

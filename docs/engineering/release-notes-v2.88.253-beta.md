@@ -67,19 +67,31 @@ Diff: `v2.88.252-beta` → `v2.88.253-beta`.
 - Web: `pnpm --filter @bolsa/web typecheck` exit 0; `lint` exit 0;
   `vitest run src/features/trading/operativa-analisis-diario.test.tsx`:
   **4 passed**.
-- Hashes de cierre `02-cierre-hashes.sha256.txt`: **0 discrepancias** contra el
-  árbol sellado.
+- Hashes de cierre: `02-cierre-hashes.sha256.txt` (intacto) cuadra con el
+  commit de cierre `53fe1370` (**0 discrepancias**); tras los fixes exigidos por
+  CI (Ruff, orden de imports en 4 de esos ficheros), el árbol sellado se
+  verifica con `evidence/v2.88.253/02-cierre-hashes.post-ci-fix.sha256.txt`
+  (**0 discrepancias**).
 - Inventario pre-sello
   [`evidence/v2.88.253/inventario-pre-sello.md`](./evidence/v2.88.253/inventario-pre-sello.md):
   **380 entradas** (61 `M`, 319 `??`) con estado Git y SHA-256; 12 PNG
   recapturados restaurados a los bytes de `.252` y borrador BBVA fuera del
   commit.
 
-Revalidación en el árbol del sello (2026-12-24):
+Revalidación y correcciones CI (2026-12-24):
 [`evidence/v2.88.253/validacion-sello.md`](./evidence/v2.88.253/validacion-sello.md)
 — **115 passed in 7.93s**, **4071 passed, 5 skipped in 207.31s**, **5/5
-sondas `ok: true`**, web `typecheck`/`lint` exit 0, tarjeta **4 passed**,
-hashes de cierre **0 discrepancias**.
+sondas `ok: true`**, web `typecheck`/`lint` exit 0, tarjeta **4 passed**.
+El primer CI de rama (`Python CI` 51545752119 / `Frontend CI` 51545752130)
+quedó rojo por 10 `I001` de Ruff, guardias de head Alembic aún en `085`,
+contrato OpenAPI desactualizado y el ratchet de formato web (131 > 130 por 7
+`.toFixed(2)` en la ficha); corregidos en commit posterior (Ruff 0,
+lint-imports 4/4, mypy 679 ficheros, 117 y 115 passed focalizados + guarda
+Alembic, `contract:check` OK, ficha migrada a `formatNumberWith` con total
+124 <= 130, typecheck/lint verdes, suite web completa 427 archivos / 3240
+tests passed). Manifiesto post-fix:
+[`evidence/v2.88.253/02-cierre-hashes.post-ci-fix.sha256.txt`](./evidence/v2.88.253/02-cierre-hashes.post-ci-fix.sha256.txt)
+(**0 discrepancias**).
 
 Detalle: [`evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-plan-incremental.md`](./evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-plan-incremental.md).
 
