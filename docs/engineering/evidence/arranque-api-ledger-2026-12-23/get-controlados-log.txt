@@ -1,0 +1,19 @@
+GET de ficha registradas en el log de la API — 2026-12-23
+Fuente: terminal de run_dev.py con XTB_BRIDGE_AUTOSTART=0
+Solo aparecen BBVA, SAN y AAPL.
+
+INFO:     127.0.0.1:51139 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51139 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis?timeframe=1wk HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51139 - "GET /api/instruments/cmvqgdwcp0000xn4gvuf7pqvl/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51139 - "GET /api/instruments/ecbffcabd10844e5a874c9a2d/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis?timeframe=1wk HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcp0000xn4gvuf7pqvl/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/ecbffcabd10844e5a874c9a2d/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis/outcomes?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis/outcomes?timeframe=1wk HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcp0000xn4gvuf7pqvl/technical-analysis/outcomes?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/ecbffcabd10844e5a874c9a2d/technical-analysis/outcomes?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis/diagnosis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcp0000xn4gvuf7pqvl/technical-analysis/diagnosis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/ecbffcabd10844e5a874c9a2d/technical-analysis/diagnosis?timeframe=1d HTTP/1.1" 200 OK

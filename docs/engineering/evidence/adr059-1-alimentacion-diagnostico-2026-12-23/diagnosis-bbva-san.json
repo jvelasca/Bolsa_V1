@@ -1,0 +1,127 @@
+{
+  "diagnosisAsOf": "2026-12-23",
+  "source": "auditoria-ficha-v2-2026-12-23 cards JSON",
+  "note": "Huecos declarados: sin votos de familia ni régimen, porque el JSON auditado no los conserva. El recuento de estados, solape y corte temporal sí se reconstruye.",
+  "instruments": {
+    "BBVA.MC": {
+      "n": 421,
+      "coverage": {
+        "in_progress": 0,
+        "inconclusive": 5,
+        "invalidated": 23,
+        "neutral": 105,
+        "no_invalidation": 0,
+        "no_target": 62,
+        "target_hit": 225,
+        "threshold_held": 0,
+        "threshold_pierced": 1,
+        "unmeasured": 0
+      },
+      "technical": {
+        "closedOperable": 248,
+        "targetHit": 225,
+        "thresholdHeld": 0,
+        "invalidated": 23,
+        "hitRate": 0.9073,
+        "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+      },
+      "overlap": {
+        "closedOperable": 248,
+        "overlappingClosedOperable": 247,
+        "nonOverlappingEpisodes": 21,
+        "episodeHitRate": 0.7619,
+        "independentObservations": false,
+        "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+      },
+      "roles": {
+        "open": 0,
+        "technical_hit": 225,
+        "technical_hold": 0,
+        "technical_miss": 23,
+        "non_conclusive": 173,
+        "unmeasured": 0
+      },
+      "byDirection": {
+        "bearish": {
+          "n": 144,
+          "closedOperable": 113,
+          "targetHit": 94,
+          "hitRate": 0.8319
+        },
+        "neutral": {
+          "n": 105,
+          "closedOperable": 0,
+          "targetHit": 0,
+          "hitRate": null
+        },
+        "bullish": {
+          "n": 172,
+          "closedOperable": 135,
+          "targetHit": 131,
+          "hitRate": 0.9704
+        }
+      },
+      "artifactHash": "4186877ac49f0dad82b7e42bf1d59120b40f24f08039051fe4881319eaeb80e7"
+    },
+    "SAN.MC": {
+      "n": 421,
+      "coverage": {
+        "in_progress": 1,
+        "inconclusive": 2,
+        "invalidated": 33,
+        "neutral": 106,
+        "no_invalidation": 0,
+        "no_target": 64,
+        "target_hit": 212,
+        "threshold_held": 2,
+        "threshold_pierced": 1,
+        "unmeasured": 0
+      },
+      "technical": {
+        "closedOperable": 247,
+        "targetHit": 212,
+        "thresholdHeld": 2,
+        "invalidated": 33,
+        "hitRate": 0.8583,
+        "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+      },
+      "overlap": {
+        "closedOperable": 247,
+        "overlappingClosedOperable": 246,
+        "nonOverlappingEpisodes": 21,
+        "episodeHitRate": 0.9524,
+        "independentObservations": false,
+        "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+      },
+      "roles": {
+        "open": 1,
+        "technical_hit": 212,
+        "technical_hold": 2,
+        "technical_miss": 33,
+        "non_conclusive": 173,
+        "unmeasured": 0
+      },
+      "byDirection": {
+        "neutral": {
+          "n": 106,
+          "closedOperable": 0,
+          "targetHit": 0,
+          "hitRate": null
+        },
+        "bearish": {
+          "n": 143,
+          "closedOperable": 111,
+          "targetHit": 88,
+          "hitRate": 0.7928
+        },
+        "bullish": {
+          "n": 172,
+          "closedOperable": 136,
+          "targetHit": 124,
+          "hitRate": 0.9118
+        }
+      },
+      "artifactHash": "a5dcb269341be591031d69a099894bbf0df1d788b18935547f7a8b44ce27dd97"
+    }
+  }
+}

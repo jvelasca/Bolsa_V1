@@ -1,0 +1,236 @@
+{
+  "diagnosisVersion": "diagnosis_v1",
+  "feedVersion": "learning_feed_v1",
+  "diagnosisAsOf": "2025-04-02",
+  "n": 1,
+  "excludedFutureCards": 420,
+  "coverage": {
+    "in_progress": 0,
+    "inconclusive": 0,
+    "invalidated": 0,
+    "neutral": 1,
+    "no_invalidation": 0,
+    "no_target": 0,
+    "target_hit": 0,
+    "threshold_held": 0,
+    "threshold_pierced": 0,
+    "unmeasured": 0
+  },
+  "roles": {
+    "open": 0,
+    "technical_hit": 0,
+    "technical_hold": 0,
+    "technical_miss": 0,
+    "non_conclusive": 1,
+    "unmeasured": 0
+  },
+  "openWindows": {
+    "n": 0,
+    "cardIds": [],
+    "rule": "EN CURSO es ventana abierta. No es error ni acierto."
+  },
+  "resolutionDateGaps": {
+    "n": 0,
+    "cardIds": [],
+    "rule": "Un cierre sin fecha de resolución no se trata como desenlace conocido ni se mezcla con una ventana realmente abierta. Queda en el bloque de hueco."
+  },
+  "inconclusive": {
+    "n": 0,
+    "cardIds": [],
+    "rule": "INCONCLUSIVE no se convierte en acierto ni en fallo. Se informa aparte, con el supuesto adverso de expectancy si existe."
+  },
+  "technical": {
+    "closedOperable": 0,
+    "targetHit": 0,
+    "thresholdHeld": 0,
+    "invalidated": 0,
+    "hitRate": null,
+    "cardIds": [],
+    "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+  },
+  "overlap": {
+    "closedOperable": 0,
+    "overlappingClosedOperable": 0,
+    "nonOverlappingEpisodes": 0,
+    "episodeHitRate": null,
+    "episodeCardIds": [],
+    "independentObservations": true,
+    "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+  },
+  "byInstrument": {
+    "SAN.MC": {
+      "n": 1,
+      "cardIds": [
+        "SAN.MC-59-2025-04-02"
+      ],
+      "coverage": {
+        "in_progress": 0,
+        "inconclusive": 0,
+        "invalidated": 0,
+        "neutral": 1,
+        "no_invalidation": 0,
+        "no_target": 0,
+        "target_hit": 0,
+        "threshold_held": 0,
+        "threshold_pierced": 0,
+        "unmeasured": 0
+      },
+      "technical": {
+        "closedOperable": 0,
+        "targetHit": 0,
+        "thresholdHeld": 0,
+        "invalidated": 0,
+        "hitRate": null,
+        "cardIds": [],
+        "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+      },
+      "overlap": {
+        "closedOperable": 0,
+        "overlappingClosedOperable": 0,
+        "nonOverlappingEpisodes": 0,
+        "episodeHitRate": null,
+        "episodeCardIds": [],
+        "independentObservations": true,
+        "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+      }
+    }
+  },
+  "byTimeframe": {
+    "1d": {
+      "n": 1,
+      "cardIds": [
+        "SAN.MC-59-2025-04-02"
+      ],
+      "coverage": {
+        "in_progress": 0,
+        "inconclusive": 0,
+        "invalidated": 0,
+        "neutral": 1,
+        "no_invalidation": 0,
+        "no_target": 0,
+        "target_hit": 0,
+        "threshold_held": 0,
+        "threshold_pierced": 0,
+        "unmeasured": 0
+      },
+      "technical": {
+        "closedOperable": 0,
+        "targetHit": 0,
+        "thresholdHeld": 0,
+        "invalidated": 0,
+        "hitRate": null,
+        "cardIds": [],
+        "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+      },
+      "overlap": {
+        "closedOperable": 0,
+        "overlappingClosedOperable": 0,
+        "nonOverlappingEpisodes": 0,
+        "episodeHitRate": null,
+        "episodeCardIds": [],
+        "independentObservations": true,
+        "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+      }
+    }
+  },
+  "byDirection": {
+    "neutral": {
+      "n": 1,
+      "cardIds": [
+        "SAN.MC-59-2025-04-02"
+      ],
+      "coverage": {
+        "in_progress": 0,
+        "inconclusive": 0,
+        "invalidated": 0,
+        "neutral": 1,
+        "no_invalidation": 0,
+        "no_target": 0,
+        "target_hit": 0,
+        "threshold_held": 0,
+        "threshold_pierced": 0,
+        "unmeasured": 0
+      },
+      "technical": {
+        "closedOperable": 0,
+        "targetHit": 0,
+        "thresholdHeld": 0,
+        "invalidated": 0,
+        "hitRate": null,
+        "cardIds": [],
+        "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+      },
+      "overlap": {
+        "closedOperable": 0,
+        "overlappingClosedOperable": 0,
+        "nonOverlappingEpisodes": 0,
+        "episodeHitRate": null,
+        "episodeCardIds": [],
+        "independentObservations": true,
+        "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+      }
+    }
+  },
+  "byRegime": {
+    "undeclared": {
+      "n": 1,
+      "cardIds": [
+        "SAN.MC-59-2025-04-02"
+      ],
+      "coverage": {
+        "in_progress": 0,
+        "inconclusive": 0,
+        "invalidated": 0,
+        "neutral": 1,
+        "no_invalidation": 0,
+        "no_target": 0,
+        "target_hit": 0,
+        "threshold_held": 0,
+        "threshold_pierced": 0,
+        "unmeasured": 0
+      },
+      "technical": {
+        "closedOperable": 0,
+        "targetHit": 0,
+        "thresholdHeld": 0,
+        "invalidated": 0,
+        "hitRate": null,
+        "cardIds": [],
+        "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+      },
+      "overlap": {
+        "closedOperable": 0,
+        "overlappingClosedOperable": 0,
+        "nonOverlappingEpisodes": 0,
+        "episodeHitRate": null,
+        "episodeCardIds": [],
+        "independentObservations": true,
+        "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+      }
+    }
+  },
+  "byFamily": {},
+  "trace": {
+    "cardIds": [
+      "SAN.MC-59-2025-04-02"
+    ],
+    "rules": [
+      "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje.",
+      "EN CURSO es ventana abierta. No es error ni acierto.",
+      "INCONCLUSIVE no se convierte en acierto ni en fallo. Se informa aparte, con el supuesto adverso de expectancy si existe.",
+      "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido.",
+      "El diagnóstico solo usa desenlaces cuya fecha de resolución es igual o anterior a diagnosisAsOf. Si a esa fecha la ventana seguía abierta, cuenta como EN CURSO aunque hoy ya esté cerrada. El corte no filtra por updated_at ni por fedAt.",
+      "El voto de familia sale de maVotes e indicatorVotes ya publicados. No se recalcula el pack ni se usan barras posteriores al as-of.",
+      "Una ficha cerrada no se reescribe en silencio. Si cambia la evidencia de origen, se anexa una corrección con el estado anterior, la evidencia y la misma identidad. El diagnóstico posterior usa el estado corregido.",
+      "Un cierre sin fecha de resolución no se trata como desenlace conocido ni se mezcla con una ventana realmente abierta. Queda en el bloque de hueco."
+    ]
+  },
+  "isolation": {
+    "modifiesPublication": false,
+    "modifiesThresholds": false,
+    "promotesImprovement": false,
+    "activationAllowed": false
+  },
+  "note": "OBJETIVO ALCANZADO mide veracidad técnica, no rentabilidad.",
+  "artifactHash": "ea979497349db15aad8d1f55c9fb18a552a00167a90bd0cfa302a01dd79cc2b4"
+}

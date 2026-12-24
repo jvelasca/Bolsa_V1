@@ -10,9 +10,10 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bolsa_launcher.commands import run_captured, which_docker
+from bolsa_launcher.commands import pid_alive, run_captured, which_docker
 from bolsa_launcher.paths import (
     AGENT_LOGS_DIR,
+    ALEMBIC_VERSIONS_DIR,
     API_HEALTH_URL,
     API_PORT,
     API_READY_URL,
@@ -49,6 +50,13 @@ class ProbeSnapshot:
     components: dict[str, str] = field(default_factory=dict)
     scheduler_alive: bool = False
     queue_alive: bool = False
+    scheduler_pid: int | None = None
+    queue_pid: int | None = None
+    scheduler_pid_alive: bool = False
+    queue_pid_alive: bool = False
+    scheduler_heartbeat_fresh: bool = False
+    queue_heartbeat_fresh: bool = False
+    alembic_head: str = ""
     dia_d_worker_enabled: bool = False
     dia_d_can_process: bool = False
     dia_d_reason: str = ""
@@ -149,6 +157,7 @@ def alembic_revision() -> str:
 
 
 HEARTBEAT_TTL_SECONDS = 20.0
+HEARTBEAT_CLOCK_SKEW_SECONDS = 2.0
 
 
 def _read_heartbeat(role: str) -> dict[str, object] | None:
@@ -158,6 +167,18 @@ def _read_heartbeat(role: str) -> dict[str, object] | None:
     except (OSError, json.JSONDecodeError):
         return None
     return data if isinstance(data, dict) else None
+
+
+def _heartbeat_pid(payload: dict[str, object] | None) -> int | None:
+    if not payload:
+        return None
+    raw = payload.get("pid")
+    if isinstance(raw, int):
+        return raw if raw > 0 else None
+    if isinstance(raw, str) and raw.isdigit():
+        value = int(raw)
+        return value if value > 0 else None
+    return None
 
 
 def _heartbeat_fresh(payload: dict[str, object] | None) -> bool:
@@ -170,7 +191,44 @@ def _heartbeat_fresh(payload: dict[str, object] | None) -> bool:
         at = datetime_from_iso(stamp)
     except ValueError:
         return False
-    return (time.time() - at) <= HEARTBEAT_TTL_SECONDS
+    age = time.time() - at
+    if age < -HEARTBEAT_CLOCK_SKEW_SECONDS:
+        return False
+    if age < 0:
+        age = 0.0
+    if age > HEARTBEAT_TTL_SECONDS:
+        return False
+    pid = _heartbeat_pid(payload)
+    if pid is None or not pid_alive(pid):
+        return False
+    return True
+
+
+def alembic_head_revision() -> str:
+    if not ALEMBIC_VERSIONS_DIR.exists():
+        return ""
+    revisions: dict[str, str | None] = {}
+    for path in ALEMBIC_VERSIONS_DIR.glob("*.py"):
+        revision = ""
+        down: str | None = None
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for line in text.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("revision ="):
+                revision = stripped.split("=", 1)[1].strip().strip("\"'")
+            elif stripped.startswith("down_revision ="):
+                raw = stripped.split("=", 1)[1].strip()
+                down = None if raw in {"None", "none"} else raw.strip("\"'")
+        if revision:
+            revisions[revision] = down
+    downs = {down for down in revisions.values() if down}
+    heads = [rev for rev in revisions if rev not in downs]
+    if len(heads) == 1:
+        return heads[0]
+    return heads[0] if heads else ""
 
 
 def datetime_from_iso(stamp: str) -> float:
@@ -259,8 +317,17 @@ def snapshot() -> ProbeSnapshot:
     snap.web_up = web_ok and web_status < 500
     snap.xtb_up = snap.xtb_port_busy
     snap.last_stop_reason = last_dev_reason()
-    snap.scheduler_alive = _heartbeat_fresh(_read_heartbeat("scheduler"))
-    snap.queue_alive = _heartbeat_fresh(_read_heartbeat("queue"))
+    scheduler_hb = _read_heartbeat("scheduler")
+    queue_hb = _read_heartbeat("queue")
+    snap.scheduler_pid = _heartbeat_pid(scheduler_hb)
+    snap.queue_pid = _heartbeat_pid(queue_hb)
+    snap.scheduler_pid_alive = bool(snap.scheduler_pid and pid_alive(snap.scheduler_pid))
+    snap.queue_pid_alive = bool(snap.queue_pid and pid_alive(snap.queue_pid))
+    snap.scheduler_heartbeat_fresh = _heartbeat_fresh(scheduler_hb)
+    snap.queue_heartbeat_fresh = _heartbeat_fresh(queue_hb)
+    snap.scheduler_alive = snap.scheduler_heartbeat_fresh
+    snap.queue_alive = snap.queue_heartbeat_fresh
+    snap.alembic_head = alembic_head_revision()
     worker_ok, worker_status, worker_body = http_get(WORKER_STATUS_URL)
     if worker_ok and worker_status == 200:
         try:

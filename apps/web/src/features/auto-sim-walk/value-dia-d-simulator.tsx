@@ -56,7 +56,9 @@ import {
 import {
   SIM_WALK_MODE_A,
   SIM_WALK_MODE_B,
+  SIM_WALK_QUEUED_WAITING,
   SIM_WALK_VIRTUAL_MONEY,
+  SIM_WALK_WORKER_OFF,
   type SimWalkMode,
 } from "@/features/auto-sim-walk/sim-walk-honesty";
 import {
@@ -366,12 +368,14 @@ export function ValueDiaDSimulator({
 
   const [diaD, setDiaD] = useState(initialDiaD);
   const [mode, setMode] = useState<SimWalkMode>(SIM_WALK_MODE_B);
-  const [savedPolicyId, setSavedPolicyId] = useState("");
+  const [savedPolicyId, setSavedPolicyId] = useState<string>(
+    STUDY_POLICY_SELECTION,
+  );
   const [studyProfileId, setStudyProfileId] = useState<StudyPolicyProfileId>(
     DEFAULT_STUDY_POLICY_PROFILE,
   );
   const [confirmDisabledPolicy, setConfirmDisabledPolicy] = useState(false);
-  const [allowSectorFallback, setAllowSectorFallback] = useState(true);
+  const [allowSectorFallback, setAllowSectorFallback] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdNote, setCreatedNote] = useState<string | null>(null);
   const [runId, setRunId] = useState<string | null>(null);
@@ -394,10 +398,10 @@ export function ValueDiaDSimulator({
     setImmediateRun(null);
     setCreatedNote(null);
     setError(null);
-    setSavedPolicyId("");
+    setSavedPolicyId(STUDY_POLICY_SELECTION);
     setStudyProfileId(DEFAULT_STUDY_POLICY_PROFILE);
     setConfirmDisabledPolicy(false);
-    setAllowSectorFallback(true);
+    setAllowSectorFallback(false);
     setFrozenLaunch(null);
     setSymbolConflict(null);
     detailPollStartedRef.current = null;
@@ -1288,14 +1292,15 @@ export function ValueDiaDSimulator({
                 Detalles del fallback sectorial
               </summary>
               <p className="mt-1">
-                Activado por defecto: si no hay observación de sector ≤ DÍA-D,
-                usa la última disponible y marca el hueco{" "}
+                Desmarcado por defecto: el estudio certificable exige
+                observación de sector ≤ DÍA-D y falla cerrado si falta. Si lo
+                marcas y no hay observación ≤ DÍA-D, usa la última disponible y
+                marca el hueco{" "}
                 <code className="rounded bg-muted px-1 font-mono text-[10px]">
                   pit_sector_missing_as_of_fallback
                 </code>{" "}
                 en el resultado (no fabrica historial PIT; la liquidez sigue
-                siendo ≤ DÍA-D). Desmárcalo para exigir observación PIT estricta
-                ≤ DÍA-D (falla cerrado si falta).
+                siendo ≤ DÍA-D). Un run con fallback no certifica.
               </p>
             </details>
           </div>
@@ -1575,22 +1580,30 @@ export function ValueDiaDSimulator({
           {run.status === "queued" ? (
             <div
               className="space-y-1 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs"
-              data-testid="value-dia-d-sim-worker-off"
+              data-testid={
+                workerReady
+                  ? "value-dia-d-sim-queued-waiting"
+                  : "value-dia-d-sim-worker-off"
+              }
             >
               <p className="font-semibold">
                 En cola: esperando al motor de simulación.
               </p>
               <p className="text-muted-foreground">
-                El worker de simulación está apagado por defecto
-                (DIA_D_SIM_RUN_WORKER_ENABLED=false): un run en cola no avanza
-                hasta que un operador lo encienda. En local, copia{" "}
-                <code className="rounded bg-muted px-1 font-mono text-[10px]">
-                  DIA_D_SIM_RUN_WORKER_ENABLED=true
-                </code>{" "}
-                desde{" "}
-                <code className="rounded bg-muted px-1">.env.example</code> a tu{" "}
-                <code className="rounded bg-muted px-1">.env</code> y reinicia
-                la API.
+                {workerReady ? (
+                  SIM_WALK_QUEUED_WAITING
+                ) : (
+                  <>
+                    {SIM_WALK_WORKER_OFF} En local, copia{" "}
+                    <code className="rounded bg-muted px-1 font-mono text-[10px]">
+                      DIA_D_SIM_RUN_WORKER_ENABLED=true
+                    </code>{" "}
+                    desde{" "}
+                    <code className="rounded bg-muted px-1">.env.example</code>{" "}
+                    a tu <code className="rounded bg-muted px-1">.env</code> y
+                    reinicia la API.
+                  </>
+                )}
               </p>
             </div>
           ) : null}

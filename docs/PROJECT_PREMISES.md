@@ -326,6 +326,11 @@ El modelo es `InstrumentDailyAnalysisV1` / `buildInstrumentDailyAnalysis`
 `OperativaAnalisisDiario` (`apps/web/src/features/trading/operativa-analisis-diario.tsx`).
 Ver [arquitectura del análisis diario](./engineering/analisis-diario-operativa-mercado-2026-11-10.md).
 
+La ficha de análisis técnico ([ADR-058](./adr/058-ficha-analisis-tecnico.md)) se añade a esa
+banda. Publica dirección, porcentajes por familia, umbral, objetivos, R:R y estado.
+Una tasa alta de OBJETIVO ALCANZADO no es operativa ganadora. No sustituye el Dictamen
+ni el plan operativo, y no es una orden.
+
 ---
 
 ## 7. Premisa — Alcance monetario: la operativa es SIEMPRE simulada (2026-10-19)

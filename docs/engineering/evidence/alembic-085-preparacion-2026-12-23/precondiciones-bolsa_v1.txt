@@ -1,0 +1,43 @@
+ instruments |             cards             | feed 
+-------------+-------------------------------+------
+ instruments | instrument_technical_analyses | 
+(1 row)
+
+ instruments_n 
+---------------
+           197
+(1 row)
+
+ cards_n 
+---------
+      10
+(1 row)
+
+ rolname | rolsuper | rolcreatedb | rolcreaterole | rolcanlogin 
+---------+----------+-------------+---------------+-------------
+ bolsa   | t        | t           | t             | t
+(1 row)
+
+ instruments_refs | cards_refs | schema_create 
+------------------+------------+---------------
+ t                | t          | t
+(1 row)
+
+                     conname                      | contype |                                   def                                    
+--------------------------------------------------+---------+--------------------------------------------------------------------------
+ instrument_technical_analyses_instrument_id_fkey | f       | FOREIGN KEY (instrument_id) REFERENCES instruments(id) ON DELETE CASCADE
+ instrument_technical_analyses_pkey               | p       | PRIMARY KEY (id)
+ instruments_pkey                                 | p       | PRIMARY KEY (id)
+ instruments_symbol_exchange_key                  | u       | UNIQUE (symbol, exchange)
+ instruments_yahoo_symbol_key                     | u       | UNIQUE (yahoo_symbol)
+(5 rows)
+
+                       index_name                        |          table_name           
+---------------------------------------------------------+-------------------------------
+ instrument_technical_analyses_instrument_tf_created_idx | instrument_technical_analyses
+ instrument_technical_analyses_pkey                      | instrument_technical_analyses
+ instruments_pkey                                        | instruments
+ instruments_symbol_exchange_key                         | instruments
+ instruments_yahoo_symbol_key                            | instruments
+(5 rows)
+

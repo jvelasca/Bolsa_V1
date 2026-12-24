@@ -11,6 +11,16 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ValueDiaDSimulator } from "@/features/auto-sim-walk/value-dia-d-simulator";
+import { STUDY_POLICY_SELECTION } from "@/features/auto-sim-walk/value-dia-d-study-policy";
+
+const DEFAULT_STUDY_POLICY = {
+  enabled: true,
+  buyNotionalMax: 100000,
+  maxPositionPct: 95,
+  maxSingleNamePct: 95,
+  maxRiskPerTradePct: 10,
+  maxOpenPositions: 1,
+};
 
 const apiMocks = vi.hoisted(() => ({
   createDiaDSimRun: vi.fn(),
@@ -440,7 +450,8 @@ describe("ValueDiaDSimulator", () => {
     expect(body).not.toHaveProperty("preset");
     expect(body).not.toHaveProperty("executables");
     expect(body).not.toHaveProperty("barsBySymbol");
-    expect(body).not.toHaveProperty("policy");
+    expect(body?.policy).toMatchObject(DEFAULT_STUDY_POLICY);
+    expect(body).not.toHaveProperty("allowSectorAsOfFallback");
     expect(body).not.toHaveProperty("maxTradingDays");
   });
 
@@ -774,11 +785,12 @@ describe("ValueDiaDSimulator", () => {
     expect(bar).not.toHaveAttribute("aria-valuetext");
     expect(bar).toHaveAttribute("aria-valuenow", "0");
     expect(card.textContent).not.toContain("%");
-    expect(screen.getByTestId("value-dia-d-sim-worker-off")).toBeTruthy();
+    expect(screen.getByTestId("value-dia-d-sim-queued-waiting")).toBeTruthy();
+    expect(screen.queryByTestId("value-dia-d-sim-worker-off")).toBeNull();
     expect(screen.getByTestId("value-dia-d-sim-cancel")).toBeTruthy();
   });
 
-  it("queued declara worker apagado y permite cancelar", async () => {
+  it("queued con worker listo espera turno y permite cancelar", async () => {
     const queued = {
       ...completedRun(),
       status: "queued",
@@ -791,18 +803,58 @@ describe("ValueDiaDSimulator", () => {
     });
     await launchWith(queued);
 
-    await screen.findByTestId("value-dia-d-sim-worker-off");
+    await screen.findByTestId("value-dia-d-sim-queued-waiting");
     expect(screen.getByTestId("value-dia-d-sim-status").textContent).toContain(
       "En cola",
     );
     expect(
-      screen.getByTestId("value-dia-d-sim-worker-off").textContent,
-    ).toContain("DIA_D_SIM_RUN_WORKER_ENABLED=false");
+      screen.getByTestId("value-dia-d-sim-queued-waiting").textContent,
+    ).toContain("espera turno del motor de simulación");
+    expect(
+      screen.getByTestId("value-dia-d-sim-queued-waiting").textContent,
+    ).not.toContain("DIA_D_SIM_RUN_WORKER_ENABLED=false");
 
     fireEvent.click(screen.getByTestId("value-dia-d-sim-cancel"));
     await waitFor(() =>
       expect(apiMocks.cancelDiaDSimRun).toHaveBeenCalledWith("run-1"),
     );
+  });
+
+  it("queued declara worker apagado cuando el consumidor no puede procesar", async () => {
+    const queued = {
+      ...completedRun(),
+      status: "queued",
+      result: {},
+      progress: {},
+    };
+    apiMocks.createDiaDSimRun.mockResolvedValueOnce(queued);
+    apiMocks.getDiaDSimRun.mockResolvedValue(queued);
+    const { client } = renderSim();
+    await clickLaunch();
+    await waitFor(() =>
+      expect(apiMocks.createDiaDSimRun).toHaveBeenCalledTimes(1),
+    );
+    await screen.findByTestId("value-dia-d-sim-queued-waiting");
+
+    apiMocks.getDiaDSimWorkerStatus.mockResolvedValue({
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: false,
+      schedulerAlive: false,
+      workerRunning: false,
+      canProcess: false,
+      reason: "dia_d_worker_disabled",
+      message: "El worker de simulacion DIA-D esta apagado.",
+      activationAllowed: false,
+    });
+    await client.invalidateQueries({
+      queryKey: ["value-dia-d-worker-status"],
+    });
+
+    await screen.findByTestId("value-dia-d-sim-worker-off");
+    expect(
+      screen.getByTestId("value-dia-d-sim-worker-off").textContent,
+    ).toContain("DIA_D_SIM_RUN_WORKER_ENABLED=false");
+    expect(screen.queryByTestId("value-dia-d-sim-queued-waiting")).toBeNull();
   });
 
   it("un fallo strategy_not_resolved se declara cerrado y sin preset silencioso", async () => {
@@ -1019,7 +1071,7 @@ describe("ValueDiaDSimulator", () => {
       { id: "pol-2", name: "Política 2" },
     ]);
     rerenderSim();
-    await waitFor(() => expect(select.value).toBe(""));
+    await waitFor(() => expect(select.value).toBe(STUDY_POLICY_SELECTION));
     await screen.findByRole("option", { name: "Política 2" });
 
     await clickLaunch();
@@ -1029,6 +1081,9 @@ describe("ValueDiaDSimulator", () => {
     expect(apiMocks.createDiaDSimRun.mock.calls[0]?.[0]).toMatchObject({
       savedPolicyId: null,
     });
+    expect(apiMocks.createDiaDSimRun.mock.calls[0]?.[0]?.policy).toMatchObject(
+      DEFAULT_STUDY_POLICY,
+    );
   });
 
   it("distingue error de carga de políticas de una lista vacía", async () => {
@@ -1148,7 +1203,7 @@ describe("ValueDiaDSimulator", () => {
     expect(screen.queryByTestId("value-dia-d-sim-dia-d-origin")).toBeNull();
   });
 
-  it("envía valueInstrumentId y el fallback sectorial que arranca marcado por defecto", async () => {
+  it("envía valueInstrumentId y el fallback sectorial solo si se marca", async () => {
     const run = runForSymbol("AAA", {
       id: "run-inst",
       created: true,
@@ -1161,6 +1216,8 @@ describe("ValueDiaDSimulator", () => {
     const fallback = screen.getByTestId(
       "value-dia-d-sim-sector-fallback",
     ) as HTMLInputElement;
+    expect(fallback.checked).toBe(false);
+    fireEvent.click(fallback);
     expect(fallback.checked).toBe(true);
 
     await clickLaunch();
@@ -1175,7 +1232,7 @@ describe("ValueDiaDSimulator", () => {
     });
   });
 
-  it("no envía valueInstrumentId ni fallback si no constan o se desmarca", async () => {
+  it("no envía valueInstrumentId ni fallback si no constan o quedan desmarcados", async () => {
     const run = runForSymbol("AAA", { id: "run-plain", created: true });
     apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
@@ -1184,8 +1241,6 @@ describe("ValueDiaDSimulator", () => {
     const fallback = screen.getByTestId(
       "value-dia-d-sim-sector-fallback",
     ) as HTMLInputElement;
-    expect(fallback.checked).toBe(true);
-    fireEvent.click(fallback);
     expect(fallback.checked).toBe(false);
 
     await clickLaunch();
@@ -1639,6 +1694,9 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
     renderSim();
+    fireEvent.change(screen.getByTestId("value-dia-d-sim-policy"), {
+      target: { value: "" },
+    });
 
     const warning = await screen.findByTestId(
       "value-dia-d-sim-policy-disabled-warning",
@@ -1692,11 +1750,12 @@ describe("ValueDiaDSimulator", () => {
     expect(studyBody?.savedPolicyId).toBeNull();
     expect(studyBody?.policy).toMatchObject({
       enabled: true,
-      buyNotionalMax: 20000,
-      maxPositionPct: 20,
-      maxSingleNamePct: 20,
+      buyNotionalMax: 100000,
+      maxPositionPct: 95,
+      maxSingleNamePct: 95,
       riskBudgetPct: 10,
-      maxRiskPerTradePct: 2,
+      maxRiskPerTradePct: 10,
+      maxOpenPositions: 1,
     });
     expect(studyBody?.policy).not.toHaveProperty("accountId");
     expect(studyBody?.policy).not.toHaveProperty("version");
@@ -1716,7 +1775,9 @@ describe("ValueDiaDSimulator", () => {
     apiMocks.createDiaDSimRun.mockResolvedValueOnce(run);
     apiMocks.getDiaDSimRun.mockResolvedValue(run);
     renderSim();
-
+    fireEvent.change(screen.getByTestId("value-dia-d-sim-policy"), {
+      target: { value: "" },
+    });
     await screen.findByTestId("value-dia-d-sim-policy-disabled-warning");
     fireEvent.change(screen.getByTestId("value-dia-d-sim-policy"), {
       target: { value: "__estudio_virtual__" },
@@ -1773,7 +1834,7 @@ describe("ValueDiaDSimulator", () => {
     expect(
       (screen.getByTestId("value-dia-d-sim-study-profile") as HTMLSelectElement)
         .value,
-    ).toBe("estudio_20");
+    ).toBe("estudio_concentrado");
   });
 
   it("muestra banner de causa cuando el run congeló enabled=false y hubo 0 fills", async () => {

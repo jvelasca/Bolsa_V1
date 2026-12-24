@@ -40265,6 +40265,198 @@
         ]
       }
     },
+    "/api/instruments/{instrument_id}/technical-analysis": {
+      "get": {
+        "description": "Publica o sigue la ficha. ``reanalyze`` crea una ficha nueva.",
+        "operationId": "get_technical_analysis_api_instruments__instrument_id__technical_analysis_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instrument_id",
+            "required": true,
+            "schema": {
+              "title": "Instrument Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timeframe",
+            "required": false,
+            "schema": {
+              "default": "1d",
+              "title": "Timeframe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reanalyze",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Reanalyze",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Technical Analysis Api Instruments  Instrument Id  Technical Analysis Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Technical Analysis",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/instruments/{instrument_id}/technical-analysis/diagnosis": {
+      "get": {
+        "description": "Diagnóstico ADR-059.1. No modifica la ficha ni promociona mejoras.",
+        "operationId": "get_technical_analysis_diagnosis_api_instruments__instrument_id__technical_analysis_diagnosis_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instrument_id",
+            "required": true,
+            "schema": {
+              "title": "Instrument Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timeframe",
+            "required": false,
+            "schema": {
+              "default": "1d",
+              "title": "Timeframe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "diagnosisAsOf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Diagnosisasof"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Technical Analysis Diagnosis Api Instruments  Instrument Id  Technical Analysis Diagnosis Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Technical Analysis Diagnosis",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/instruments/{instrument_id}/technical-analysis/outcomes": {
+      "get": {
+        "description": "Ledger de desenlaces alimentados. No reescribe publicaciones.",
+        "operationId": "list_technical_analysis_outcomes_api_instruments__instrument_id__technical_analysis_outcomes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instrument_id",
+            "required": true,
+            "schema": {
+              "title": "Instrument Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timeframe",
+            "required": false,
+            "schema": {
+              "default": "1d",
+              "title": "Timeframe",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Technical Analysis Outcomes Api Instruments  Instrument Id  Technical Analysis Outcomes Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Technical Analysis Outcomes",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
     "/api/instruments/{instrument_id}/validate-xtb": {
       "post": {
         "operationId": "validate_instrument_xtb_api_instruments__instrument_id__validate_xtb_post",
@@ -46794,6 +46986,96 @@
         "summary": "Update Sync Settings",
         "tags": [
           "sync"
+        ]
+      }
+    },
+    "/api/technical-analysis/improvements/{proposal_id}/ack": {
+      "post": {
+        "description": "Integra una propuesta solo tras ACK humano.",
+        "operationId": "acknowledge_improvement_api_technical_analysis_improvements__proposal_id__ack_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Acknowledge Improvement Api Technical Analysis Improvements  Proposal Id  Ack Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acknowledge Improvement",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/improvements/{proposal_id}/veto": {
+      "post": {
+        "description": "Veta una propuesta o restaura la versión anterior si ya se había integrado.",
+        "operationId": "veto_improvement_api_technical_analysis_improvements__proposal_id__veto_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Veto Improvement Api Technical Analysis Improvements  Proposal Id  Veto Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Veto Improvement",
+        "tags": [
+          "instrument-technical-analysis"
         ]
       }
     },

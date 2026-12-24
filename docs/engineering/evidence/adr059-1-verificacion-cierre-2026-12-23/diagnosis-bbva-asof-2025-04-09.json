@@ -1,0 +1,298 @@
+{
+  "diagnosisVersion": "diagnosis_v1",
+  "feedVersion": "learning_feed_v1",
+  "diagnosisAsOf": "2025-04-09",
+  "n": 6,
+  "excludedFutureCards": 415,
+  "coverage": {
+    "in_progress": 1,
+    "inconclusive": 0,
+    "invalidated": 0,
+    "neutral": 0,
+    "no_invalidation": 0,
+    "no_target": 1,
+    "target_hit": 4,
+    "threshold_held": 0,
+    "threshold_pierced": 0,
+    "unmeasured": 0
+  },
+  "roles": {
+    "open": 1,
+    "technical_hit": 4,
+    "technical_hold": 0,
+    "technical_miss": 0,
+    "non_conclusive": 1,
+    "unmeasured": 0
+  },
+  "openWindows": {
+    "n": 1,
+    "cardIds": [
+      "BBVA.MC-64-2025-04-09"
+    ],
+    "rule": "EN CURSO es ventana abierta. No es error ni acierto."
+  },
+  "resolutionDateGaps": {
+    "n": 0,
+    "cardIds": [],
+    "rule": "Un cierre sin fecha de resolución no se trata como desenlace conocido ni se mezcla con una ventana realmente abierta. Queda en el bloque de hueco."
+  },
+  "inconclusive": {
+    "n": 0,
+    "cardIds": [],
+    "rule": "INCONCLUSIVE no se convierte en acierto ni en fallo. Se informa aparte, con el supuesto adverso de expectancy si existe."
+  },
+  "technical": {
+    "closedOperable": 4,
+    "targetHit": 4,
+    "thresholdHeld": 0,
+    "invalidated": 0,
+    "hitRate": 1.0,
+    "cardIds": [
+      "BBVA.MC-59-2025-04-02",
+      "BBVA.MC-60-2025-04-03",
+      "BBVA.MC-62-2025-04-07",
+      "BBVA.MC-63-2025-04-08"
+    ],
+    "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+  },
+  "overlap": {
+    "closedOperable": 4,
+    "overlappingClosedOperable": 3,
+    "nonOverlappingEpisodes": 1,
+    "episodeHitRate": 1.0,
+    "episodeCardIds": [
+      "BBVA.MC-59-2025-04-02"
+    ],
+    "independentObservations": false,
+    "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+  },
+  "byInstrument": {
+    "BBVA.MC": {
+      "n": 6,
+      "cardIds": [
+        "BBVA.MC-59-2025-04-02",
+        "BBVA.MC-60-2025-04-03",
+        "BBVA.MC-61-2025-04-04",
+        "BBVA.MC-62-2025-04-07",
+        "BBVA.MC-63-2025-04-08",
+        "BBVA.MC-64-2025-04-09"
+      ],
+      "coverage": {
+        "in_progress": 1,
+        "inconclusive": 0,
+        "invalidated": 0,
+        "neutral": 0,
+        "no_invalidation": 0,
+        "no_target": 1,
+        "target_hit": 4,
+        "threshold_held": 0,
+        "threshold_pierced": 0,
+        "unmeasured": 0
+      },
+      "technical": {
+        "closedOperable": 4,
+        "targetHit": 4,
+        "thresholdHeld": 0,
+        "invalidated": 0,
+        "hitRate": 1.0,
+        "cardIds": [
+          "BBVA.MC-59-2025-04-02",
+          "BBVA.MC-60-2025-04-03",
+          "BBVA.MC-62-2025-04-07",
+          "BBVA.MC-63-2025-04-08"
+        ],
+        "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+      },
+      "overlap": {
+        "closedOperable": 4,
+        "overlappingClosedOperable": 3,
+        "nonOverlappingEpisodes": 1,
+        "episodeHitRate": 1.0,
+        "episodeCardIds": [
+          "BBVA.MC-59-2025-04-02"
+        ],
+        "independentObservations": false,
+        "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+      }
+    }
+  },
+  "byTimeframe": {
+    "1d": {
+      "n": 6,
+      "cardIds": [
+        "BBVA.MC-59-2025-04-02",
+        "BBVA.MC-60-2025-04-03",
+        "BBVA.MC-61-2025-04-04",
+        "BBVA.MC-62-2025-04-07",
+        "BBVA.MC-63-2025-04-08",
+        "BBVA.MC-64-2025-04-09"
+      ],
+      "coverage": {
+        "in_progress": 1,
+        "inconclusive": 0,
+        "invalidated": 0,
+        "neutral": 0,
+        "no_invalidation": 0,
+        "no_target": 1,
+        "target_hit": 4,
+        "threshold_held": 0,
+        "threshold_pierced": 0,
+        "unmeasured": 0
+      },
+      "technical": {
+        "closedOperable": 4,
+        "targetHit": 4,
+        "thresholdHeld": 0,
+        "invalidated": 0,
+        "hitRate": 1.0,
+        "cardIds": [
+          "BBVA.MC-59-2025-04-02",
+          "BBVA.MC-60-2025-04-03",
+          "BBVA.MC-62-2025-04-07",
+          "BBVA.MC-63-2025-04-08"
+        ],
+        "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+      },
+      "overlap": {
+        "closedOperable": 4,
+        "overlappingClosedOperable": 3,
+        "nonOverlappingEpisodes": 1,
+        "episodeHitRate": 1.0,
+        "episodeCardIds": [
+          "BBVA.MC-59-2025-04-02"
+        ],
+        "independentObservations": false,
+        "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+      }
+    }
+  },
+  "byDirection": {
+    "bearish": {
+      "n": 6,
+      "cardIds": [
+        "BBVA.MC-59-2025-04-02",
+        "BBVA.MC-60-2025-04-03",
+        "BBVA.MC-61-2025-04-04",
+        "BBVA.MC-62-2025-04-07",
+        "BBVA.MC-63-2025-04-08",
+        "BBVA.MC-64-2025-04-09"
+      ],
+      "coverage": {
+        "in_progress": 1,
+        "inconclusive": 0,
+        "invalidated": 0,
+        "neutral": 0,
+        "no_invalidation": 0,
+        "no_target": 1,
+        "target_hit": 4,
+        "threshold_held": 0,
+        "threshold_pierced": 0,
+        "unmeasured": 0
+      },
+      "technical": {
+        "closedOperable": 4,
+        "targetHit": 4,
+        "thresholdHeld": 0,
+        "invalidated": 0,
+        "hitRate": 1.0,
+        "cardIds": [
+          "BBVA.MC-59-2025-04-02",
+          "BBVA.MC-60-2025-04-03",
+          "BBVA.MC-62-2025-04-07",
+          "BBVA.MC-63-2025-04-08"
+        ],
+        "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+      },
+      "overlap": {
+        "closedOperable": 4,
+        "overlappingClosedOperable": 3,
+        "nonOverlappingEpisodes": 1,
+        "episodeHitRate": 1.0,
+        "episodeCardIds": [
+          "BBVA.MC-59-2025-04-02"
+        ],
+        "independentObservations": false,
+        "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+      }
+    }
+  },
+  "byRegime": {
+    "undeclared": {
+      "n": 6,
+      "cardIds": [
+        "BBVA.MC-59-2025-04-02",
+        "BBVA.MC-60-2025-04-03",
+        "BBVA.MC-61-2025-04-04",
+        "BBVA.MC-62-2025-04-07",
+        "BBVA.MC-63-2025-04-08",
+        "BBVA.MC-64-2025-04-09"
+      ],
+      "coverage": {
+        "in_progress": 1,
+        "inconclusive": 0,
+        "invalidated": 0,
+        "neutral": 0,
+        "no_invalidation": 0,
+        "no_target": 1,
+        "target_hit": 4,
+        "threshold_held": 0,
+        "threshold_pierced": 0,
+        "unmeasured": 0
+      },
+      "technical": {
+        "closedOperable": 4,
+        "targetHit": 4,
+        "thresholdHeld": 0,
+        "invalidated": 0,
+        "hitRate": 1.0,
+        "cardIds": [
+          "BBVA.MC-59-2025-04-02",
+          "BBVA.MC-60-2025-04-03",
+          "BBVA.MC-62-2025-04-07",
+          "BBVA.MC-63-2025-04-08"
+        ],
+        "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+      },
+      "overlap": {
+        "closedOperable": 4,
+        "overlappingClosedOperable": 3,
+        "nonOverlappingEpisodes": 1,
+        "episodeHitRate": 1.0,
+        "episodeCardIds": [
+          "BBVA.MC-59-2025-04-02"
+        ],
+        "independentObservations": false,
+        "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+      }
+    }
+  },
+  "byFamily": {},
+  "trace": {
+    "cardIds": [
+      "BBVA.MC-59-2025-04-02",
+      "BBVA.MC-60-2025-04-03",
+      "BBVA.MC-61-2025-04-04",
+      "BBVA.MC-62-2025-04-07",
+      "BBVA.MC-63-2025-04-08",
+      "BBVA.MC-64-2025-04-09"
+    ],
+    "rules": [
+      "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje.",
+      "EN CURSO es ventana abierta. No es error ni acierto.",
+      "INCONCLUSIVE no se convierte en acierto ni en fallo. Se informa aparte, con el supuesto adverso de expectancy si existe.",
+      "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido.",
+      "El diagnóstico solo usa desenlaces cuya fecha de resolución es igual o anterior a diagnosisAsOf. Si a esa fecha la ventana seguía abierta, cuenta como EN CURSO aunque hoy ya esté cerrada. El corte no filtra por updated_at ni por fedAt.",
+      "El voto de familia sale de maVotes e indicatorVotes ya publicados. No se recalcula el pack ni se usan barras posteriores al as-of.",
+      "Una ficha cerrada no se reescribe en silencio. Si cambia la evidencia de origen, se anexa una corrección con el estado anterior, la evidencia y la misma identidad. El diagnóstico posterior usa el estado corregido.",
+      "Un cierre sin fecha de resolución no se trata como desenlace conocido ni se mezcla con una ventana realmente abierta. Queda en el bloque de hueco."
+    ]
+  },
+  "isolation": {
+    "modifiesPublication": false,
+    "modifiesThresholds": false,
+    "promotesImprovement": false,
+    "activationAllowed": false
+  },
+  "note": "OBJETIVO ALCANZADO mide veracidad técnica, no rentabilidad.",
+  "artifactHash": "ff50500dbef88428040b3acee90aee3e9eb14968fe6af28d2af8e8f0283cfdf2"
+}

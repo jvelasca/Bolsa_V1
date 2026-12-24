@@ -1106,6 +1106,37 @@ def test_run_mode_a_targets_execute_once_moderate_policy() -> None:
     assert "SIM" in curve[-1]["positions"]
 
 
+def test_run_mode_a_holds_full_book_while_thesis_valid() -> None:
+    """En el viaje DÍA-D, T1/T2 no recortan si la tesis sigue válida."""
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-08",
+        universe=("SIM",),
+        code_version="hold-while-thesis-valid",
+        slippage_bps=0.0,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=_target_bars(),
+        signal_provider=_BuyOnFirstDay(symbols=("SIM",)),
+        regime="BULL_TREND",
+        tunables=V2Tunables(top_n=5, min_edge=0.1, exit_template="moderate"),
+        allow_legacy_calendar=True,
+        hold_while_thesis_valid=True,
+    )
+    curve = art.daily_curve
+    initial_qty = curve[1]["positions"]["SIM"]
+    assert initial_qty > 0
+    for row in curve[2:]:
+        assert "target_1" not in row["exitReasonCodes"]
+        assert "target_2" not in row["exitReasonCodes"]
+        assert not any(f.get("side") == "SELL" for f in row["fills"])
+        assert row["positions"]["SIM"] == pytest.approx(initial_qty, abs=1e-3)
+    assert any("T1/T2" in note for note in art.notes)
+
+
 def test_run_mode_a_targets_close_full_conservative_without_dust() -> None:
     """Conservative: T1 50%, T2 100% del resto ⇒ cierre completo sin polvo."""
     inputs = make_sim_run_inputs(

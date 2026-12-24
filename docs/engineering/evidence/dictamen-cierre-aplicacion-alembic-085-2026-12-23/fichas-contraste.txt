@@ -1,0 +1,8 @@
+Contraste de fichas vivas frente a post-upgrade y frente al corte del dictamen de aplicación — 2026-12-23
+Captura de fichas: 2026-12-23T20:00:19.6957211+01:00
+Comparación ordenada por id: 2026-12-23T20:00:33.0446883+01:00
+post_upgrade_lines=10
+prev_live_lines=10
+live_lines=10
+match_post_upgrade=True
+match_prev_live=True

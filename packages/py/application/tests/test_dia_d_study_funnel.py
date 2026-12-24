@@ -12,6 +12,7 @@ from bolsa_application.dia_d_study_funnel import (
     PIT_CATALOG_BASIS,
     funnel_catalog_identity,
     run_study_funnel_as_of,
+    study_selection_score,
 )
 
 
@@ -89,3 +90,29 @@ def test_funnel_catalog_identity_is_stable_and_sensitive_to_grid(
     changed = funnel_catalog_identity()
     assert changed["catalogHash"] != first["catalogHash"]
     assert changed["catalogVersion"] == first["catalogVersion"]
+
+
+def test_study_selection_prefers_excess_then_permanence() -> None:
+    bounce = study_selection_score(
+        cpcv_score=9.0,
+        excess_return_pct=-80.0,
+        time_in_market_pct=5.0,
+    )
+    trend = study_selection_score(
+        cpcv_score=1.0,
+        excess_return_pct=-10.0,
+        time_in_market_pct=40.0,
+    )
+    same_excess_more_time = study_selection_score(
+        cpcv_score=0.5,
+        excess_return_pct=-10.0,
+        time_in_market_pct=70.0,
+    )
+    unmeasured = study_selection_score(
+        cpcv_score=99.0,
+        excess_return_pct=None,
+        time_in_market_pct=None,
+    )
+    assert trend > bounce
+    assert same_excess_more_time > trend
+    assert bounce > unmeasured

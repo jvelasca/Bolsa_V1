@@ -1,0 +1,69 @@
+{
+  "audit": "ficha-analisis-v2",
+  "asOf": "2026-12-23",
+  "scope": "P0/P1. Sin cambio de umbrales, pesos, T1 ni AUTO.",
+  "originalEvidenceUnchanged": true,
+  "originalSha256": "5acd7650ac3a473bac6a16bb7e114bbf63e2503a1f79cafc8cb2d46b397e0786",
+  "items": [
+    {
+      "id": "P0-PIT",
+      "verdict": "OK",
+      "summary": "La publicacion del replay usa daily[:end+1]. Mutar una vela futura no cambia huella, direccion ni R:R."
+    },
+    {
+      "id": "P0-REPLAY-REPRO",
+      "verdict": "OK",
+      "summary": "Reejecucion 2026-12-23 coincide con hit rate, N, expectancy, R:R e improvement del JSON original."
+    },
+    {
+      "id": "P0-EXPEDIENTE-TRAZA",
+      "verdict": "HALLAZGO",
+      "summary": "El JSON original no guarda lista por ficha, huella de serie ni umbrales. El agregado es reproducible ahora; el expediente solo no permite reconstruir cada desenlace."
+    },
+    {
+      "id": "P0-INMUTABILIDAD",
+      "verdict": "OK",
+      "summary": "update_follow_up no reescribe publication ni engine_version. El seguimiento usa umbral y objetivos originales. El replay de investigacion si recalcula con el motor actual."
+    },
+    {
+      "id": "P0-ESTADOS-T1",
+      "verdict": "HALLAZGO",
+      "summary": "Estados y T1 coinciden en motor, tests y etiquetas UI. OpenAPI no tipa el payload. La UI no glosa que PERFORADO, INVALIDADO y CONSERVADO no son equivalentes. Si 1h muestra umbral primero, el codigo exige cierre diario mas alla del umbral; ADR-058 dice que esa vela cuenta como cierre adverso."
+    },
+    {
+      "id": "P1-HITRATE-SOLAPE",
+      "verdict": "HALLAZGO",
+      "summary": "El hit rate excluye INCONCLUSIVE y PERFORADO. N=248/247 no son observaciones independientes: 247/248 y 246/247 ventanas se solapan. Episodios no solapados: 21 y 21."
+    },
+    {
+      "id": "P1-EXPECTANCY",
+      "verdict": "HALLAZGO",
+      "summary": "La expectancy del scorecard usa solo fichas cerradas operables y excluye el -1R de INCONCLUSIVE. ADR-058 pide informar ese supuesto aparte. Sin costes, fill ni tamano."
+    },
+    {
+      "id": "P1-SIN-1H",
+      "verdict": "OK",
+      "summary": "hourlyBars=0. BBVA 5 y SAN 2 fichas quedan INCONCLUSIVE. No inflan el hit rate."
+    },
+    {
+      "id": "P1-RECHAZO-55-45",
+      "verdict": "OK",
+      "summary": "El candidato sigue rejected_by_gate. analysis_engine_profile no tiene fila: rigen 60/40 por defecto. save_profile solo ocurre en ACK."
+    },
+    {
+      "id": "P1-ACK-VERSION",
+      "verdict": "HALLAZGO",
+      "summary": "ACK/veto mutan un unico perfil active con JSON previous. No hay profileVersion inmutable ni ACK ligado a identidad de version."
+    },
+    {
+      "id": "P1-CALENDARIO",
+      "verdict": "HALLAZGO",
+      "summary": "El hueco de sesion usa solo laborables, no el manifiesto de festivos BME. Conservador: un festivo sin barra no cierra como umbral conservado."
+    },
+    {
+      "id": "P1-MEJORA-REPLAY",
+      "verdict": "HALLAZGO",
+      "summary": "improvement_v1 empieza en indice 60, omite session_dates, as_of y barras 1h. El replay de investigacion empieza en 59 y si aplica huecos."
+    }
+  ]
+}

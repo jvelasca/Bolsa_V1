@@ -2998,6 +2998,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/instruments/{instrument_id}/technical-analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Technical Analysis
+         * @description Publica o sigue la ficha. ``reanalyze`` crea una ficha nueva.
+         */
+        get: operations["get_technical_analysis_api_instruments__instrument_id__technical_analysis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/instruments/{instrument_id}/technical-analysis/diagnosis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Technical Analysis Diagnosis
+         * @description Diagnóstico ADR-059.1. No modifica la ficha ni promociona mejoras.
+         */
+        get: operations["get_technical_analysis_diagnosis_api_instruments__instrument_id__technical_analysis_diagnosis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/instruments/{instrument_id}/technical-analysis/outcomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Technical Analysis Outcomes
+         * @description Ledger de desenlaces alimentados. No reescribe publicaciones.
+         */
+        get: operations["list_technical_analysis_outcomes_api_instruments__instrument_id__technical_analysis_outcomes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/instruments/{instrument_id}/validate-xtb": {
         parameters: {
             query?: never;
@@ -4940,6 +5000,46 @@ export interface paths {
         head?: never;
         /** Update Sync Settings */
         patch: operations["update_sync_settings_api_sync_settings_patch"];
+        trace?: never;
+    };
+    "/api/technical-analysis/improvements/{proposal_id}/ack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge Improvement
+         * @description Integra una propuesta solo tras ACK humano.
+         */
+        post: operations["acknowledge_improvement_api_technical_analysis_improvements__proposal_id__ack_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/technical-analysis/improvements/{proposal_id}/veto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Veto Improvement
+         * @description Veta una propuesta o restaura la versión anterior si ya se había integrado.
+         */
+        post: operations["veto_improvement_api_technical_analysis_improvements__proposal_id__veto_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/top3-opportunities/latest": {
@@ -21365,6 +21465,113 @@ export interface operations {
             };
         };
     };
+    get_technical_analysis_api_instruments__instrument_id__technical_analysis_get: {
+        parameters: {
+            query?: {
+                timeframe?: string;
+                reanalyze?: boolean;
+            };
+            header?: never;
+            path: {
+                instrument_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_technical_analysis_diagnosis_api_instruments__instrument_id__technical_analysis_diagnosis_get: {
+        parameters: {
+            query?: {
+                timeframe?: string;
+                diagnosisAsOf?: string | null;
+            };
+            header?: never;
+            path: {
+                instrument_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_technical_analysis_outcomes_api_instruments__instrument_id__technical_analysis_outcomes_get: {
+        parameters: {
+            query?: {
+                timeframe?: string;
+            };
+            header?: never;
+            path: {
+                instrument_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     validate_instrument_xtb_api_instruments__instrument_id__validate_xtb_post: {
         parameters: {
             query?: never;
@@ -25489,6 +25696,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SyncSettingsResponseDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_improvement_api_technical_analysis_improvements__proposal_id__ack_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    veto_improvement_api_technical_analysis_improvements__proposal_id__veto_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

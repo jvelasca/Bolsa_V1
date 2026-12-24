@@ -1,0 +1,25 @@
+Copia verificable — Alembic 085 preparación — 2026-12-23
+
+Intento con scripts/db-dump.mjs:
+- Destino: db-backups/alembic-085-preparacion-2026-12-23
+- Resultado: fallo ENOBUFS
+- Causa observada: la base ocupa 1003 MB; el script acumula stdout de pg_dump con maxBuffer 512 MB; en este Windows no hay binario gzip, así que el volcado sale sin comprimir.
+
+Copia efectiva, por streaming, sin pasar por el buffer de db-dump.mjs:
+- Comando: docker exec bolsa-postgres pg_dump -U bolsa -d bolsa_v1 -f /tmp/bolsa_v1_085_prep.sql
+- Copia al host: docker cp
+- SQL: db-backups/alembic-085-preparacion-2026-12-23/bolsa_v1-20261223-192211-506.sql
+- SQL bytes: 2475841963
+- Archivo gzip: db-backups/alembic-085-preparacion-2026-12-23/bolsa_v1-20261223-192211-506.sql.gz
+- gzip bytes: 254554496
+- SHA-256: 83c9dbc631c64a49e512d6899fee0a8d308cf04a50d6c81ca4fd611acd5b4e5e
+- Sidecar: bolsa_v1-20261223-192211-506.sql.gz.sha256
+- verifyChecksumSidecar: {"ok":true,"code":"OK"}
+- El SQL contiene 084_tech_analysis_cards
+- El SQL no contiene analysis_outcome_feed
+
+Restauración de prueba:
+- node scripts/db-restore.mjs --file <gzip> --yes --target-db bolsa_v1_085_prep --no-alembic
+- Destino de trabajo bolsa_v1: no restaurado
+- Resultado scratch: alembic 084, instruments 197, cards 10, analysis_outcome_feed ausente
+- Resultado bolsa_v1 tras restore: alembic 084, instruments 197, cards 10, analysis_outcome_feed ausente

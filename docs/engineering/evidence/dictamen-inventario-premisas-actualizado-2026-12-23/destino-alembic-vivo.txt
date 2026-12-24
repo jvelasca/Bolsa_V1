@@ -1,0 +1,20 @@
+Destino y revisión Alembic — contraste del dictamen de inventario actualizado — 2026-12-23
+Captura: 2026-12-23T20:22:48.5797376+01:00
+
+Consulta dentro del contenedor bolsa-postgres (socket local; SHOW port = 5432):
+ current_database | current_user | inet_server_port |          alembic          | instruments | cards | feed
+------------------+--------------+------------------+---------------------------+-------------+-------+------
+ bolsa_v1         | bolsa        |                  | 085_analysis_outcome_feed |         197 |    10 |    0
+(1 row)
+
+inet_server_port vacío: la sesión entra por socket Unix del contenedor. SHOW port = 5432.
+
+Contenedor: bolsa-postgres Up 7 hours (healthy) 0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+
+Sesiones ajenas a esta consulta:
+ pid | usename | application_name | client_addr | state
+-----+---------+------------------+-------------+-------
+(0 rows)
+
+Recuento vivo: bolsa_v1 / bolsa / 5432 / 085_analysis_outcome_feed / 197 instrumentos / 10 fichas / ledger 0.
+Coincide con el contraste de las 20:18 y con el corte 20:20 del dictamen.

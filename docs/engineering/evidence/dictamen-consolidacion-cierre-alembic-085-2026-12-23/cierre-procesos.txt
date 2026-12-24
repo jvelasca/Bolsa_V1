@@ -1,0 +1,48 @@
+Inventario de procesos — consolidación del cierre Alembic 085 — 2026-12-23
+Captura: 2026-12-23T20:05:58.4014120+01:00
+
+Consumidores de bolsa_v1 buscados: run_dev.py, launch.pyw, xtb-bridge-mock, scheduler_worker, queue_poll_worker, arq_worker, window-forward-runner.mjs, v2_76_forward, window-forward-task.cmd
+Coincidencias: 0
+Ningún consumidor de bolsa_v1 en marcha.
+
+netstat 8000/3002/5173/5432:
+  TCP    0.0.0.0:5432           0.0.0.0:0              LISTENING       20844
+  TCP    127.0.0.1:5173         0.0.0.0:0              LISTENING       11180
+  TCP    127.0.0.1:5173         127.0.0.1:51837        ESTABLISHED     11180
+  TCP    127.0.0.1:5173         127.0.0.1:58953        ESTABLISHED     11180
+  TCP    127.0.0.1:51837        127.0.0.1:5173         ESTABLISHED     17868
+  TCP    127.0.0.1:58953        127.0.0.1:5173         ESTABLISHED     17868
+  TCP    [::]:5432              [::]:0                 LISTENING       20844
+  TCP    [::1]:5432             [::]:0                 LISTENING       25376
+
+Tarea BolsaV1_WindowForward: Ready / Listo
+Postgres: bolsa-postgres Up 7 hours (healthy) 0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+Procesos vite: 2
+PID 16200 cmd.exe C:\windows\system32\cmd.exe /d /s /c vite
+PID 11180 node.exe node   "C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\web\node_modules\.bin\\..\vite\bin\vite.js"
+
+8000 LISTENING: False
+3002 LISTENING: False
+5173 LISTENING: True
+5432 LISTENING: True
+
+Conexiones hacia :8000 en la captura de las 20:05:58:
+::1:62056 -> ::1:8000 SynSent pid=17868
+::1:59212 -> ::1:8000 SynSent pid=17868
+127.0.0.1:52468 -> 127.0.0.1:8000 SynSent pid=17868
+
+Rechequeo: 2026-12-23T20:06:12.1806960+01:00
+CONSUMIDORES=0
+8000_LISTENING=False
+3002_LISTENING=False
+5173_LISTENING=True
+SYN_TO_8000=0
+Los reintentos a :8000 son intermitentes. Ausencia puntual de SYN_SENT no equivale a aislamiento.
+
+Recaptura: 2026-12-23T20:06:17.3677520+01:00
+  TCP    127.0.0.1:50875        127.0.0.1:8000         SYN_SENT        17868
+  TCP    [::1]:62808            [::1]:8000             SYN_SENT        17868
+PID 17868: Cursor.exe NetworkService. El cliente conectado a 5173 reintenta :8000.
+
+Vite en 5173 no abre sesión PostgreSQL. Si :8000 reaparece, la UI puede llamar a la ficha, seguir in_progress y alimentar el ledger.
+Este ciclo no detiene Vite.

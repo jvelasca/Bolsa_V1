@@ -1,0 +1,36 @@
+Scorecards de las GET controladas — arranque API y ledger — 2026-12-23
+Captura de los JSON guardados en este expediente.
+closedOperable=0 en los cuatro cortes. No hay desenlaces operables cerrados.
+
+get-bbva-1d.json
+  id=ac7813838e2e4723affb7bfbf status=in_progress asOf=2026-12-22
+  closedOperable=0 inProgress=5 targetHit=0 thresholdHeld=0 thresholdPierced=0 invalidated=0 inconclusive=0 hitRate= referenceExpectancyR=
+  nonConclusive.neutral=0 no_target=0 no_invalidation=0 threshold_pierced=0 inconclusive=0
+get-bbva-1wk.json
+  id=38db8ff7c56a49dbb85c13ca6 status=unmeasured asOf=2026-12-20
+  closedOperable=0 inProgress=0 targetHit=0 thresholdHeld=0 thresholdPierced=0 invalidated=0 inconclusive=0 hitRate= referenceExpectancyR=
+  nonConclusive.neutral=0 no_target=0 no_invalidation=0 threshold_pierced=0 inconclusive=0
+get-san-1d.json
+  id=28abe2ecb1074648885d34a52 status=neutral asOf=2026-12-22
+  closedOperable=0 inProgress=0 targetHit=0 thresholdHeld=0 thresholdPierced=0 invalidated=0 inconclusive=0 hitRate= referenceExpectancyR=
+  nonConclusive.neutral=2 no_target=0 no_invalidation=0 threshold_pierced=0 inconclusive=0
+get-aapl-1d.json
+  id=971fdd59c34d41b49d277088f status=in_progress asOf=2026-12-22
+  closedOperable=0 inProgress=1 targetHit=0 thresholdHeld=0 thresholdPierced=0 invalidated=0 inconclusive=0 hitRate= referenceExpectancyR=
+  nonConclusive.neutral=0 no_target=0 no_invalidation=0 threshold_pierced=0 inconclusive=0
+get-bbva-1d-repeat.json
+  id=ac7813838e2e4723affb7bfbf status=in_progress asOf=2026-12-22
+  closedOperable=0 inProgress=5 targetHit=0 thresholdHeld=0 thresholdPierced=0 invalidated=0 inconclusive=0 hitRate= referenceExpectancyR=
+  nonConclusive.neutral=0 no_target=0 no_invalidation=0 threshold_pierced=0 inconclusive=0
+get-bbva-1wk-repeat.json
+  id=38db8ff7c56a49dbb85c13ca6 status=unmeasured asOf=2026-12-20
+  closedOperable=0 inProgress=0 targetHit=0 thresholdHeld=0 thresholdPierced=0 invalidated=0 inconclusive=0 hitRate= referenceExpectancyR=
+  nonConclusive.neutral=0 no_target=0 no_invalidation=0 threshold_pierced=0 inconclusive=0
+get-san-1d-repeat.json
+  id=28abe2ecb1074648885d34a52 status=neutral asOf=2026-12-22
+  closedOperable=0 inProgress=0 targetHit=0 thresholdHeld=0 thresholdPierced=0 invalidated=0 inconclusive=0 hitRate= referenceExpectancyR=
+  nonConclusive.neutral=2 no_target=0 no_invalidation=0 threshold_pierced=0 inconclusive=0
+get-aapl-1d-repeat.json
+  id=971fdd59c34d41b49d277088f status=in_progress asOf=2026-12-22
+  closedOperable=0 inProgress=1 targetHit=0 thresholdHeld=0 thresholdPierced=0 invalidated=0 inconclusive=0 hitRate= referenceExpectancyR=
+  nonConclusive.neutral=0 no_target=0 no_invalidation=0 threshold_pierced=0 inconclusive=0

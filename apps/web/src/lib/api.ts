@@ -2137,6 +2137,43 @@ export const api = {
       }),
     ),
 
+  getTechnicalAnalysis: async (
+    instrumentId: string,
+    timeframe = "1d",
+    reanalyze = false,
+  ) => {
+    const query = new URLSearchParams({ timeframe });
+    if (reanalyze) query.set("reanalyze", "true");
+    const res = await fetch(
+      `${API_URL}/api/instruments/${instrumentId}/technical-analysis?${query.toString()}`,
+      { credentials: "include" },
+    );
+    if (!res.ok) {
+      throw new ApiError(res.statusText, res.status);
+    }
+    return (await res.json()) as {
+      data: import("@/features/trading/technical-analysis-card").TechnicalAnalysisPayload;
+    };
+  },
+
+  ackTechnicalAnalysisImprovement: async (proposalId: string) => {
+    const res = await fetch(
+      `${API_URL}/api/technical-analysis/improvements/${proposalId}/ack`,
+      { method: "POST", credentials: "include" },
+    );
+    if (!res.ok) throw new ApiError(res.statusText, res.status);
+    return res.json();
+  },
+
+  vetoTechnicalAnalysisImprovement: async (proposalId: string) => {
+    const res = await fetch(
+      `${API_URL}/api/technical-analysis/improvements/${proposalId}/veto`,
+      { method: "POST", credentials: "include" },
+    );
+    if (!res.ok) throw new ApiError(res.statusText, res.status);
+    return res.json();
+  },
+
   getInstrumentDailyOpinion: (
     instrumentId: string,
     asOfBarDate?: string,

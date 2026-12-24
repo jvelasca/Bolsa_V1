@@ -15,6 +15,7 @@ import {
   SIM_WALK_MODE_A,
   SIM_WALK_MODE_B,
   SIM_WALK_MODE_B_SCORE_NOTE,
+  SIM_WALK_QUEUED_WAITING,
   SIM_WALK_WORKER_OFF,
   type SimWalkMode,
 } from "@/features/auto-sim-walk/sim-walk-honesty";
@@ -116,6 +117,16 @@ export function SimWalkPanel() {
   const run = detailQ.data ?? selected;
   const result = parseSimWalkResult(run?.result);
   const progress = parseSimWalkProgress(run?.progress);
+  const workerQ = useQuery({
+    queryKey: ["dia-d-sim-worker-status"],
+    queryFn: async () => {
+      if (typeof api.getDiaDSimWorkerStatus !== "function") return null;
+      return (await api.getDiaDSimWorkerStatus()) ?? null;
+    },
+    staleTime: 5_000,
+    refetchInterval: 5_000,
+  });
+  const workerCanProcess = workerQ.data?.canProcess === true;
   const detailStatus = run?.status;
   const detailActive = isSimWalkActive(detailStatus);
 
@@ -224,6 +235,7 @@ export function SimWalkPanel() {
                 run={run}
                 result={result}
                 progress={progress}
+                workerCanProcess={workerCanProcess}
                 pollPaused={pollPaused}
                 cancelPending={cancelM.isPending}
                 cancelError={
@@ -639,6 +651,7 @@ function SimWalkRunView({
   run,
   result,
   progress,
+  workerCanProcess,
   pollPaused,
   cancelPending,
   cancelError,
@@ -648,6 +661,7 @@ function SimWalkRunView({
   run: DiaDSimRunDto;
   result: ReturnType<typeof parseSimWalkResult>;
   progress: ReturnType<typeof parseSimWalkProgress>;
+  workerCanProcess: boolean;
   pollPaused: boolean;
   cancelPending: boolean;
   cancelError: string | null;
@@ -686,9 +700,11 @@ function SimWalkRunView({
       {queued ? (
         <p
           className="text-sm text-muted-foreground"
-          data-testid="sim-walk-worker-off"
+          data-testid={
+            workerCanProcess ? "sim-walk-queued-waiting" : "sim-walk-worker-off"
+          }
         >
-          {SIM_WALK_WORKER_OFF}
+          {workerCanProcess ? SIM_WALK_QUEUED_WAITING : SIM_WALK_WORKER_OFF}
         </p>
       ) : null}
       {pollPaused ? (

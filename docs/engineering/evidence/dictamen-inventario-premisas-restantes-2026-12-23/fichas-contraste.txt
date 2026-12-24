@@ -1,0 +1,9 @@
+Contraste de fichas — dictamen de inventario de premisas — 2026-12-23
+
+Corte vivo 20:18:21 frente a inventario 20:11 ([../inventario-premisas-restantes-post-085-2026-12-23/fichas-vivo.sha-lines.txt](../inventario-premisas-restantes-post-085-2026-12-23/fichas-vivo.sha-lines.txt)):
+
+match_inventario=True
+fichas=10
+identidad, publicación, outcome, news y timestamps coinciden
+ledger=0
+Este ciclo no alimentó el ledger ni siguió fichas in_progress.

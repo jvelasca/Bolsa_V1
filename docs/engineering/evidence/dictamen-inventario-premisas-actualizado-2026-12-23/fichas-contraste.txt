@@ -1,0 +1,10 @@
+Contraste de fichas — dictamen de inventario de premisas actualizado — 2026-12-23
+
+Corte vivo 20:22:48 frente a contraste 20:18 ([../dictamen-inventario-premisas-restantes-2026-12-23/fichas-vivo.sha-lines.txt](../dictamen-inventario-premisas-restantes-2026-12-23/fichas-vivo.sha-lines.txt)):
+
+match_contraste=True
+fichas=10
+identidad, publicación, outcome, news y timestamps coinciden
+ledger=0
+Este ciclo no alimentó el ledger ni siguió fichas in_progress.
+El corte de las 20:20 del dictamen sigue vigente.

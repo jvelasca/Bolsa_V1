@@ -1,0 +1,1802 @@
+{
+  "audit": "multindicador-p2b",
+  "auditAsOf": "2026-12-23T13:35:37.068988+00:00",
+  "scope": "P2-B solo lectura. Sin cambio de umbrales, pesos, T1, pack ni AUTO.",
+  "originalEvidence": {
+    "path": "docs/engineering/evidence/ficha-analisis-v2-2026-12-23/replay-bbva-san.json",
+    "sha256Before": "5acd7650ac3a473bac6a16bb7e114bbf63e2503a1f79cafc8cb2d46b397e0786",
+    "sha256After": "5acd7650ac3a473bac6a16bb7e114bbf63e2503a1f79cafc8cb2d46b397e0786",
+    "unchanged": true
+  },
+  "wiring": {
+    "votesCallsCompute": {
+      "compute_sma": true,
+      "compute_ema": true,
+      "compute_dema": true,
+      "compute_tema": true,
+      "compute_rsi": true,
+      "compute_macd_full": true,
+      "compute_adx": true,
+      "compute_aroon": true,
+      "compute_psar": true,
+      "compute_bulls_power": true,
+      "compute_bears_power": true,
+      "compute_supertrend": true,
+      "compute_vortex": true,
+      "compute_stochastic": true,
+      "compute_williams_r": true,
+      "compute_cmo": true,
+      "compute_repulse": true,
+      "compute_roc_n_roll": true,
+      "compute_trix": true,
+      "compute_coppock": true
+    },
+    "computeDefines": {
+      "compute_sma": true,
+      "compute_ema": true,
+      "compute_dema": true,
+      "compute_tema": true,
+      "compute_rsi": true,
+      "compute_macd_full": true,
+      "compute_adx": true,
+      "compute_aroon": true,
+      "compute_psar": true,
+      "compute_bulls_power": true,
+      "compute_bears_power": true,
+      "compute_supertrend": true,
+      "compute_vortex": true,
+      "compute_stochastic": true,
+      "compute_williams_r": true,
+      "compute_cmo": true,
+      "compute_repulse": true,
+      "compute_roc_n_roll": true,
+      "compute_trix": true,
+      "compute_coppock": true
+    },
+    "cardCallsVotes": true,
+    "cardCallsZigzag": true,
+    "cardPackId": "analysis_pack_v2",
+    "levelsHasFourPivots": true,
+    "levelsUsesSupertrendAndPsar": true,
+    "servicePublishesCard": true,
+    "replayPublishesCard": true,
+    "uiShowsVotes": true,
+    "uiShowsRatios": true,
+    "improvementOnlyThresholds": true,
+    "candidateThresholds": [
+      [
+        65.0,
+        35.0
+      ],
+      [
+        70.0,
+        30.0
+      ],
+      [
+        55.0,
+        45.0
+      ]
+    ],
+    "profileStoresOnlyThresholds": true,
+    "allComputeCallsPresent": true,
+    "allComputeDefsPresent": true,
+    "files": {
+      "votes": "packages/py/analytics/src/bolsa_analytics/analysis/votes_v1.py",
+      "card": "packages/py/analytics/src/bolsa_analytics/analysis/card_v1.py",
+      "levels": "packages/py/analytics/src/bolsa_analytics/analysis/levels_v1.py",
+      "compute": "packages/py/analytics/src/bolsa_analytics/indicators/compute.py",
+      "improvement": "packages/py/analytics/src/bolsa_analytics/analysis/improvement_v1.py",
+      "service": "packages/py/application/src/bolsa_application/technical_analysis_service.py",
+      "replay": "scripts/research/replay_technical_analysis_v2.py",
+      "ui": "apps/web/src/features/trading/technical-analysis-card.tsx",
+      "profile": "packages/py/infrastructure/src/bolsa_infrastructure/database/models/tables.py"
+    }
+  },
+  "goldens": {
+    "fixture": "packages/py/analytics/tests/fixtures/indicator_golden.json",
+    "definitionIds": [
+      "adx",
+      "ali",
+      "aroon",
+      "bears",
+      "bulls",
+      "dc",
+      "ema",
+      "fr",
+      "ich",
+      "mfi",
+      "mom",
+      "obv",
+      "roc",
+      "rsi",
+      "sar",
+      "sd",
+      "sma",
+      "srsi",
+      "st",
+      "vwap",
+      "willr"
+    ],
+    "covered": [
+      {
+        "id": "sma",
+        "goldenIds": [
+          "sma"
+        ],
+        "presentInFixture": true,
+        "note": "Golden SMA periodo 3; la ficha usa 7/20/50/100."
+      },
+      {
+        "id": "ema",
+        "goldenIds": [
+          "ema"
+        ],
+        "presentInFixture": true,
+        "note": "Golden EMA periodo 3; la ficha usa 7/20/50/100."
+      },
+      {
+        "id": "rsi",
+        "goldenIds": [
+          "rsi"
+        ],
+        "presentInFixture": true,
+        "note": "Golden RSI periodo 3; la ficha usa 14."
+      },
+      {
+        "id": "willr",
+        "goldenIds": [
+          "willr"
+        ],
+        "presentInFixture": true,
+        "note": "Golden Williams %R periodo 5; la ficha usa 14."
+      },
+      {
+        "id": "adx",
+        "goldenIds": [
+          "adx"
+        ],
+        "presentInFixture": true,
+        "note": "Golden ADX periodo 5; la ficha usa 14."
+      },
+      {
+        "id": "aroon",
+        "goldenIds": [
+          "aroon"
+        ],
+        "presentInFixture": true,
+        "note": "Golden Aroon periodo 5; la ficha usa 14."
+      },
+      {
+        "id": "sar",
+        "goldenIds": [
+          "sar"
+        ],
+        "presentInFixture": true,
+        "note": "Golden PSAR 0.02/0.2, mismos parámetros que la ficha."
+      },
+      {
+        "id": "st",
+        "goldenIds": [
+          "st"
+        ],
+        "presentInFixture": true,
+        "note": "Golden SuperTrend 5/2; la ficha usa 10/3."
+      },
+      {
+        "id": "elder",
+        "goldenIds": [
+          "bears",
+          "bulls"
+        ],
+        "presentInFixture": true,
+        "note": "Golden Elder periodo 5; la ficha usa 13."
+      }
+    ],
+    "missing": [
+      {
+        "id": "macd",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Sin golden. Hay tests de warmup de MACD, no de valor de referencia."
+      },
+      {
+        "id": "stoch_kd",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Sin golden del estocástico lento 14/3/5."
+      },
+      {
+        "id": "dema",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Solo se comprueba que el último valor no es None."
+      },
+      {
+        "id": "tema",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Solo se comprueba que el último valor no es None."
+      },
+      {
+        "id": "vortex",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Solo se comprueba que el último valor no es None."
+      },
+      {
+        "id": "cmo",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Solo se comprueba que el último valor no es None."
+      },
+      {
+        "id": "trix",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Solo se comprueba que el último valor no es None."
+      },
+      {
+        "id": "coppock",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Solo se comprueba que el último valor no es None."
+      },
+      {
+        "id": "repulse",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Solo se comprueba que el último valor no es None."
+      },
+      {
+        "id": "roc_n_roll",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Solo se comprueba que el último valor no es None."
+      },
+      {
+        "id": "zigzag",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Test de no publicar el tramo abierto; sin golden numérico."
+      },
+      {
+        "id": "pivots",
+        "goldenIds": [],
+        "presentInFixture": false,
+        "note": "Sin test de Standard, Camarilla, Woodie ni Fibonacci."
+      }
+    ],
+    "existenceOnlyTests": [
+      "dema",
+      "tema",
+      "stoch_kd",
+      "vortex",
+      "cmo",
+      "trix",
+      "coppock",
+      "repulse",
+      "roc_n_roll"
+    ]
+  },
+  "inventory": [
+    {
+      "id": "sma_7",
+      "block": "ma",
+      "params": {
+        "period": 7
+      },
+      "compute": "compute_sma",
+      "votes": true,
+      "group": "ma_7"
+    },
+    {
+      "id": "sma_20",
+      "block": "ma",
+      "params": {
+        "period": 20
+      },
+      "compute": "compute_sma",
+      "votes": true,
+      "group": "ma_20"
+    },
+    {
+      "id": "sma_50",
+      "block": "ma",
+      "params": {
+        "period": 50
+      },
+      "compute": "compute_sma",
+      "votes": true,
+      "group": "ma_50"
+    },
+    {
+      "id": "sma_100",
+      "block": "ma",
+      "params": {
+        "period": 100
+      },
+      "compute": "compute_sma",
+      "votes": true,
+      "group": "ma_100"
+    },
+    {
+      "id": "ema_7",
+      "block": "ma",
+      "params": {
+        "period": 7
+      },
+      "compute": "compute_ema",
+      "votes": true,
+      "group": "ma_7"
+    },
+    {
+      "id": "ema_20",
+      "block": "ma",
+      "params": {
+        "period": 20
+      },
+      "compute": "compute_ema",
+      "votes": true,
+      "group": "ma_20"
+    },
+    {
+      "id": "ema_50",
+      "block": "ma",
+      "params": {
+        "period": 50
+      },
+      "compute": "compute_ema",
+      "votes": true,
+      "group": "ma_50"
+    },
+    {
+      "id": "ema_100",
+      "block": "ma",
+      "params": {
+        "period": 100
+      },
+      "compute": "compute_ema",
+      "votes": true,
+      "group": "ma_100"
+    },
+    {
+      "id": "dema_21",
+      "block": "ma",
+      "params": {
+        "period": 21
+      },
+      "compute": "compute_dema",
+      "votes": true,
+      "group": "ma_smooth"
+    },
+    {
+      "id": "tema_21",
+      "block": "ma",
+      "params": {
+        "period": 21
+      },
+      "compute": "compute_tema",
+      "votes": true,
+      "group": "ma_smooth"
+    },
+    {
+      "id": "price_sma_7",
+      "block": "ratio",
+      "params": {
+        "period": 7
+      },
+      "compute": "compute_sma",
+      "votes": false
+    },
+    {
+      "id": "price_sma_20",
+      "block": "ratio",
+      "params": {
+        "period": 20
+      },
+      "compute": "compute_sma",
+      "votes": false
+    },
+    {
+      "id": "price_sma_50",
+      "block": "ratio",
+      "params": {
+        "period": 50
+      },
+      "compute": "compute_sma",
+      "votes": false
+    },
+    {
+      "id": "price_sma_100",
+      "block": "ratio",
+      "params": {
+        "period": 100
+      },
+      "compute": "compute_sma",
+      "votes": false
+    },
+    {
+      "id": "price_ema_7",
+      "block": "ratio",
+      "params": {
+        "period": 7
+      },
+      "compute": "compute_ema",
+      "votes": false
+    },
+    {
+      "id": "price_ema_20",
+      "block": "ratio",
+      "params": {
+        "period": 20
+      },
+      "compute": "compute_ema",
+      "votes": false
+    },
+    {
+      "id": "price_ema_50",
+      "block": "ratio",
+      "params": {
+        "period": 50
+      },
+      "compute": "compute_ema",
+      "votes": false
+    },
+    {
+      "id": "price_ema_100",
+      "block": "ratio",
+      "params": {
+        "period": 100
+      },
+      "compute": "compute_ema",
+      "votes": false
+    },
+    {
+      "id": "rsi_14",
+      "block": "indicator",
+      "params": {
+        "period": 14
+      },
+      "compute": "compute_rsi",
+      "votes": true,
+      "group": "momentum"
+    },
+    {
+      "id": "stoch",
+      "block": "indicator",
+      "params": {
+        "k": 14,
+        "smoothK": 3,
+        "d": 5
+      },
+      "compute": "compute_stochastic",
+      "votes": true,
+      "group": "momentum"
+    },
+    {
+      "id": "willr_14",
+      "block": "indicator",
+      "params": {
+        "period": 14
+      },
+      "compute": "compute_williams_r",
+      "votes": true,
+      "group": "momentum"
+    },
+    {
+      "id": "cmo_20",
+      "block": "indicator",
+      "params": {
+        "period": 20
+      },
+      "compute": "compute_cmo",
+      "votes": true,
+      "group": "momentum"
+    },
+    {
+      "id": "roc_n_roll",
+      "block": "indicator",
+      "params": {
+        "period": 10,
+        "signalPeriod": 10
+      },
+      "compute": "compute_roc_n_roll",
+      "votes": true,
+      "group": "cycles"
+    },
+    {
+      "id": "repulse",
+      "block": "indicator",
+      "params": {
+        "period": 5,
+        "slowPeriod": 40,
+        "smooth": 3
+      },
+      "compute": "compute_repulse",
+      "votes": true,
+      "group": "structure"
+    },
+    {
+      "id": "trix",
+      "block": "indicator",
+      "params": {
+        "period": 15,
+        "signalPeriod": 9
+      },
+      "compute": "compute_trix",
+      "votes": true,
+      "group": "trend"
+    },
+    {
+      "id": "coppock",
+      "block": "indicator",
+      "params": {
+        "roc": [
+          14,
+          11
+        ],
+        "wma": 10
+      },
+      "compute": "compute_coppock",
+      "votes": true,
+      "group": "cycles"
+    },
+    {
+      "id": "macd",
+      "block": "indicator",
+      "params": {
+        "fast": 12,
+        "slow": 26,
+        "signal": 9
+      },
+      "compute": "compute_macd_full",
+      "votes": true,
+      "group": "trend"
+    },
+    {
+      "id": "dm",
+      "block": "indicator",
+      "params": {
+        "period": 14,
+        "adxMin": 20
+      },
+      "compute": "compute_adx",
+      "votes": true,
+      "group": "trend"
+    },
+    {
+      "id": "aroon_14",
+      "block": "indicator",
+      "params": {
+        "period": 14
+      },
+      "compute": "compute_aroon",
+      "votes": true,
+      "group": "trend"
+    },
+    {
+      "id": "psar",
+      "block": "indicator",
+      "params": {
+        "step": 0.02,
+        "maxAf": 0.2
+      },
+      "compute": "compute_psar",
+      "votes": true,
+      "group": "dynamic_trend"
+    },
+    {
+      "id": "supertrend",
+      "block": "indicator",
+      "params": {
+        "atrPeriod": 10,
+        "multiplier": 3.0
+      },
+      "compute": "compute_supertrend",
+      "votes": true,
+      "group": "dynamic_trend"
+    },
+    {
+      "id": "vortex_21",
+      "block": "indicator",
+      "params": {
+        "period": 21
+      },
+      "compute": "compute_vortex",
+      "votes": true,
+      "group": "trend"
+    },
+    {
+      "id": "elder_13",
+      "block": "indicator",
+      "params": {
+        "period": 13
+      },
+      "compute": "compute_bulls_power+compute_bears_power",
+      "votes": true,
+      "group": "structure"
+    },
+    {
+      "id": "zigzag",
+      "block": "structure",
+      "params": {
+        "reversalPct": 10.0
+      },
+      "compute": "compute_zigzag",
+      "votes": false
+    },
+    {
+      "id": "pivot_standard",
+      "block": "levels",
+      "params": {
+        "source": "previous_bar"
+      },
+      "compute": "levels_v1._pivot_sets",
+      "votes": false
+    },
+    {
+      "id": "pivot_camarilla",
+      "block": "levels",
+      "params": {
+        "source": "previous_bar"
+      },
+      "compute": "levels_v1._pivot_sets",
+      "votes": false
+    },
+    {
+      "id": "pivot_woodie",
+      "block": "levels",
+      "params": {
+        "source": "previous_bar"
+      },
+      "compute": "levels_v1._pivot_sets",
+      "votes": false
+    },
+    {
+      "id": "pivot_fibonacci",
+      "block": "levels",
+      "params": {
+        "source": "previous_bar"
+      },
+      "compute": "levels_v1._pivot_sets",
+      "votes": false
+    }
+  ],
+  "symbols": {
+    "BBVA.MC": {
+      "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+      "symbol": "BBVA",
+      "historyBars": 1612,
+      "replayBars": 500,
+      "firstReplayBar": "2025-01-09",
+      "lastReplayBar": "2026-12-22",
+      "seriesFingerprint500": "27ec74197cf551c91d67122bd3fb6ea5e2ec402139437c3492ee7214792d31d8",
+      "lastCard": {
+        "engineVersion": "analysis_engine_v2",
+        "indicatorPack": "analysis_pack_v2",
+        "barsFingerprint": "27ec74197cf551c91d67122bd3fb6ea5e2ec402139437c3492ee7214792d31d8",
+        "asOfTimestamp": "2026-12-22T00:00:00+00:00",
+        "direction": "bearish",
+        "mediasMovilesPct": 40.0,
+        "indicadoresTecnicosPct": 20.0,
+        "maVotes": [
+          {
+            "key": "sma_7",
+            "family": "ma",
+            "group": "ma_7",
+            "label": "MM7",
+            "value": 20.9357,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "ema_7",
+            "family": "ma",
+            "group": "ma_7",
+            "label": "MMexp7",
+            "value": 21.1769,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "sma_20",
+            "family": "ma",
+            "group": "ma_20",
+            "label": "MM20",
+            "value": 21.586,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "ema_20",
+            "family": "ma",
+            "group": "ma_20",
+            "label": "MMexp20",
+            "value": 21.5515,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "sma_50",
+            "family": "ma",
+            "group": "ma_50",
+            "label": "MM50",
+            "value": 22.2362,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "ema_50",
+            "family": "ma",
+            "group": "ma_50",
+            "label": "MMexp50",
+            "value": 22.2244,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "sma_100",
+            "family": "ma",
+            "group": "ma_100",
+            "label": "MM100",
+            "value": 23.4635,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "ema_100",
+            "family": "ma",
+            "group": "ma_100",
+            "label": "MMexp100",
+            "value": 22.5103,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "dema_21",
+            "family": "ma",
+            "group": "ma_smooth",
+            "label": "DEMA (21)",
+            "value": 21.01,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "tema_21",
+            "family": "ma",
+            "group": "ma_smooth",
+            "label": "TEMA (21)",
+            "value": 20.9132,
+            "vote": "bullish",
+            "gap": null
+          }
+        ],
+        "indicatorVotes": [
+          {
+            "key": "rsi_14",
+            "family": "indicator",
+            "group": "momentum",
+            "label": "RSI (14)",
+            "value": 46.9374,
+            "vote": "neutral",
+            "gap": null
+          },
+          {
+            "key": "macd",
+            "family": "indicator",
+            "group": "trend",
+            "label": "MACD (12,26,9)",
+            "value": -0.4113,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "dm",
+            "family": "indicator",
+            "group": "trend",
+            "label": "Directional Movement",
+            "value": 22.7421,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "aroon_14",
+            "family": "indicator",
+            "group": "trend",
+            "label": "AROON (14)",
+            "value": 7.1429,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "psar",
+            "family": "indicator",
+            "group": "dynamic_trend",
+            "label": "Parabolic SAR (0,02-0,2)",
+            "value": 21.6722,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "elder_13",
+            "family": "indicator",
+            "group": "structure",
+            "label": "Elder Ray (13)",
+            "value": 0.2755,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "supertrend",
+            "family": "indicator",
+            "group": "dynamic_trend",
+            "label": "Super Trend (3,10)",
+            "value": 22.1476,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "vortex_21",
+            "family": "indicator",
+            "group": "trend",
+            "label": "VORTEX (21)",
+            "value": 0.8789,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "stoch",
+            "family": "indicator",
+            "group": "momentum",
+            "label": "Stochastique (14,3,5)",
+            "value": 43.5056,
+            "vote": "neutral",
+            "gap": null
+          },
+          {
+            "key": "willr_14",
+            "family": "indicator",
+            "group": "momentum",
+            "label": "Williams %R (14)",
+            "value": -44.5887,
+            "vote": "neutral",
+            "gap": null
+          },
+          {
+            "key": "cmo_20",
+            "family": "indicator",
+            "group": "momentum",
+            "label": "Chande Momentum Oscillator (20)",
+            "value": -7.2698,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "repulse",
+            "family": "indicator",
+            "group": "structure",
+            "label": "Repulse (5,40,3)",
+            "value": 10.9787,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "roc_n_roll",
+            "family": "indicator",
+            "group": "cycles",
+            "label": "ROCnROLL",
+            "value": -1.6026,
+            "vote": "neutral",
+            "gap": null
+          },
+          {
+            "key": "trix",
+            "family": "indicator",
+            "group": "trend",
+            "label": "TRIX (15,9)",
+            "value": -0.2609,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "coppock",
+            "family": "indicator",
+            "group": "cycles",
+            "label": "Courbe Coppock",
+            "value": -9.2593,
+            "vote": "neutral",
+            "gap": null
+          }
+        ],
+        "priceMaRatios": [
+          {
+            "key": "price_sma_7",
+            "label": "Precio / MM7",
+            "value": 1.0265
+          },
+          {
+            "key": "price_ema_7",
+            "label": "Precio / MMexp7",
+            "value": 1.0148
+          },
+          {
+            "key": "price_sma_20",
+            "label": "Precio / MM20",
+            "value": 0.9956
+          },
+          {
+            "key": "price_ema_20",
+            "label": "Precio / MMexp20",
+            "value": 0.9971
+          },
+          {
+            "key": "price_sma_50",
+            "label": "Precio / MM50",
+            "value": 0.9664
+          },
+          {
+            "key": "price_ema_50",
+            "label": "Precio / MMexp50",
+            "value": 0.967
+          },
+          {
+            "key": "price_sma_100",
+            "label": "Precio / MM100",
+            "value": 0.9159
+          },
+          {
+            "key": "price_ema_100",
+            "label": "Precio / MMexp100",
+            "value": 0.9547
+          }
+        ],
+        "invalidation": {
+          "price": 21.672208,
+          "method": "psar",
+          "family": "trend"
+        },
+        "target1": {
+          "price": 21.263418,
+          "method": "s1",
+          "family": "camarilla"
+        },
+        "target2": {
+          "price": 21.236835,
+          "method": "s2",
+          "family": "camarilla"
+        },
+        "rewardRiskR": 1.2435,
+        "zigzagConfirmed": [
+          {
+            "timestamp": "2026-03-23T00:00:00+00:00",
+            "price": 17.375
+          },
+          {
+            "timestamp": "2026-04-17T00:00:00+00:00",
+            "price": 20.43
+          },
+          {
+            "timestamp": "2026-05-05T00:00:00+00:00",
+            "price": 17.705
+          },
+          {
+            "timestamp": "2026-09-29T00:00:00+00:00",
+            "price": 25.57
+          },
+          {
+            "timestamp": "2026-10-30T00:00:00+00:00",
+            "price": 21.030001
+          },
+          {
+            "timestamp": "2026-11-10T00:00:00+00:00",
+            "price": 23.959999
+          }
+        ],
+        "status": "in_progress",
+        "thresholds": {
+          "bullishMinPct": 60.0,
+          "bearishMaxPct": 40.0
+        }
+      },
+      "inventory": {
+        "maKeysMatch": true,
+        "indicatorKeysMatch": true,
+        "ratioKeysMatch": true,
+        "maKeys": [
+          "sma_7",
+          "ema_7",
+          "sma_20",
+          "ema_20",
+          "sma_50",
+          "ema_50",
+          "sma_100",
+          "ema_100",
+          "dema_21",
+          "tema_21"
+        ],
+        "indicatorKeys": [
+          "rsi_14",
+          "macd",
+          "dm",
+          "aroon_14",
+          "psar",
+          "elder_13",
+          "supertrend",
+          "vortex_21",
+          "stoch",
+          "willr_14",
+          "cmo_20",
+          "repulse",
+          "roc_n_roll",
+          "trix",
+          "coppock"
+        ],
+        "ratioKeys": [
+          "price_sma_7",
+          "price_ema_7",
+          "price_sma_20",
+          "price_ema_20",
+          "price_sma_50",
+          "price_ema_50",
+          "price_sma_100",
+          "price_ema_100"
+        ],
+        "maGroups": [
+          "ma_100",
+          "ma_20",
+          "ma_50",
+          "ma_7",
+          "ma_smooth"
+        ],
+        "indicatorGroups": [
+          "cycles",
+          "dynamic_trend",
+          "momentum",
+          "structure",
+          "trend"
+        ],
+        "maGroupsMatch": true,
+        "indicatorGroupsMatch": true,
+        "voteFields": [
+          "family",
+          "gap",
+          "group",
+          "key",
+          "label",
+          "value",
+          "vote"
+        ],
+        "voteHasParamsField": false,
+        "voteHasAsOfField": false,
+        "zigzagPublished": true,
+        "zigzagVotes": false,
+        "ratiosVote": false,
+        "measuredMa": 10,
+        "measuredIndicators": 15,
+        "gapsMa": [],
+        "gapsIndicators": []
+      },
+      "familyPercents": {
+        "mediasMovilesPct": 40.0,
+        "indicadoresTecnicosPct": 20.0,
+        "percentDenominator": "familias alcistas / familias medidas",
+        "recomputedMaPct": 40.0,
+        "recomputedIndicatorPct": 20.0,
+        "match": true
+      },
+      "lookaheadProbe": {
+        "publishIndex": 200,
+        "publishAsOf": "2025-10-21",
+        "mutatedIndex": 201,
+        "mutatedAsOf": "2025-10-22",
+        "windowExcludesMutatedBar": true,
+        "fingerprintBefore": "890e31d7d0f111c75717c463ad68c852280be081c1a1131bb88f39505a362939",
+        "fingerprintAfterFutureMutation": "890e31d7d0f111c75717c463ad68c852280be081c1a1131bb88f39505a362939",
+        "publicationUnchanged": true,
+        "voteDiffs": [],
+        "ratioDiffs": [],
+        "invalidationUnchanged": true,
+        "targetsUnchanged": true,
+        "controlIncludesMutatedBarChangesFingerprint": true,
+        "p0ProbeNote": "La sonda P0 mutaba la última vela de la serie y publicaba en el índice 200; esa vela no entraba en la ventana. Esta sonda muta la primera vela posterior."
+      },
+      "pivots": {
+        "available": true,
+        "sourceBar": "2026-12-21",
+        "families": {
+          "standard": {
+            "r1": 21.390000000000004,
+            "r2": 21.489999,
+            "s1": 21.100001000000006,
+            "s2": 20.910001000000005
+          },
+          "woodie": {
+            "r1": 21.435000500000005,
+            "r2": 21.51249925,
+            "s1": 21.145001500000006,
+            "s2": 20.932501250000005
+          },
+          "camarilla": {
+            "r1": 21.316584241666668,
+            "r2": 21.343167483333332,
+            "s1": 21.263417758333333,
+            "s2": 21.23683451666667
+          },
+          "fibonacci": {
+            "r1": 21.310779618,
+            "r2": 21.379219382000002,
+            "s1": 21.089220382000004,
+            "s2": 21.020780618000003
+          }
+        },
+        "familiesPresent": true,
+        "bullishTarget1": {
+          "price": 21.512499,
+          "method": "r2",
+          "family": "woodie"
+        },
+        "bullishTarget2": null,
+        "bearishTarget1": {
+          "price": 21.263418,
+          "method": "s1",
+          "family": "camarilla"
+        },
+        "bearishTarget2": {
+          "price": 21.236835,
+          "method": "s2",
+          "family": "camarilla"
+        }
+      },
+      "liveLookback400": {
+        "direction": "bearish",
+        "status": "in_progress",
+        "mediasMovilesPct": 40.0,
+        "indicadoresTecnicosPct": 20.0,
+        "inventory": {
+          "maKeysMatch": true,
+          "indicatorKeysMatch": true,
+          "ratioKeysMatch": true,
+          "maKeys": [
+            "sma_7",
+            "ema_7",
+            "sma_20",
+            "ema_20",
+            "sma_50",
+            "ema_50",
+            "sma_100",
+            "ema_100",
+            "dema_21",
+            "tema_21"
+          ],
+          "indicatorKeys": [
+            "rsi_14",
+            "macd",
+            "dm",
+            "aroon_14",
+            "psar",
+            "elder_13",
+            "supertrend",
+            "vortex_21",
+            "stoch",
+            "willr_14",
+            "cmo_20",
+            "repulse",
+            "roc_n_roll",
+            "trix",
+            "coppock"
+          ],
+          "ratioKeys": [
+            "price_sma_7",
+            "price_ema_7",
+            "price_sma_20",
+            "price_ema_20",
+            "price_sma_50",
+            "price_ema_50",
+            "price_sma_100",
+            "price_ema_100"
+          ],
+          "maGroups": [
+            "ma_100",
+            "ma_20",
+            "ma_50",
+            "ma_7",
+            "ma_smooth"
+          ],
+          "indicatorGroups": [
+            "cycles",
+            "dynamic_trend",
+            "momentum",
+            "structure",
+            "trend"
+          ],
+          "maGroupsMatch": true,
+          "indicatorGroupsMatch": true,
+          "voteFields": [
+            "family",
+            "gap",
+            "group",
+            "key",
+            "label",
+            "value",
+            "vote"
+          ],
+          "voteHasParamsField": false,
+          "voteHasAsOfField": false,
+          "zigzagPublished": true,
+          "zigzagVotes": false,
+          "ratiosVote": false,
+          "measuredMa": 10,
+          "measuredIndicators": 15,
+          "gapsMa": [],
+          "gapsIndicators": []
+        }
+      }
+    },
+    "SAN.MC": {
+      "instrumentId": "cmvqgdwcp0000xn4gvuf7pqvl",
+      "symbol": "SAN",
+      "historyBars": 1504,
+      "replayBars": 500,
+      "firstReplayBar": "2025-01-09",
+      "lastReplayBar": "2026-12-22",
+      "seriesFingerprint500": "105c146d93ce7a1f1cd104ab975a1a8044d399d8a2fc9da2aeb3a1abb70094b3",
+      "lastCard": {
+        "engineVersion": "analysis_engine_v2",
+        "indicatorPack": "analysis_pack_v2",
+        "barsFingerprint": "105c146d93ce7a1f1cd104ab975a1a8044d399d8a2fc9da2aeb3a1abb70094b3",
+        "asOfTimestamp": "2026-12-22T00:00:00+00:00",
+        "direction": "neutral",
+        "mediasMovilesPct": 60.0,
+        "indicadoresTecnicosPct": 40.0,
+        "maVotes": [
+          {
+            "key": "sma_7",
+            "family": "ma",
+            "group": "ma_7",
+            "label": "MM7",
+            "value": 10.2554,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "ema_7",
+            "family": "ma",
+            "group": "ma_7",
+            "label": "MMexp7",
+            "value": 10.3672,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "sma_20",
+            "family": "ma",
+            "group": "ma_20",
+            "label": "MM20",
+            "value": 10.5174,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "ema_20",
+            "family": "ma",
+            "group": "ma_20",
+            "label": "MMexp20",
+            "value": 10.4924,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "sma_50",
+            "family": "ma",
+            "group": "ma_50",
+            "label": "MM50",
+            "value": 10.8336,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "ema_50",
+            "family": "ma",
+            "group": "ma_50",
+            "label": "MMexp50",
+            "value": 10.8765,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "sma_100",
+            "family": "ma",
+            "group": "ma_100",
+            "label": "MM100",
+            "value": 11.71,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "ema_100",
+            "family": "ma",
+            "group": "ma_100",
+            "label": "MMexp100",
+            "value": 11.2105,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "dema_21",
+            "family": "ma",
+            "group": "ma_smooth",
+            "label": "DEMA (21)",
+            "value": 10.2647,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "tema_21",
+            "family": "ma",
+            "group": "ma_smooth",
+            "label": "TEMA (21)",
+            "value": 10.3059,
+            "vote": "bullish",
+            "gap": null
+          }
+        ],
+        "indicatorVotes": [
+          {
+            "key": "rsi_14",
+            "family": "indicator",
+            "group": "momentum",
+            "label": "RSI (14)",
+            "value": 49.0409,
+            "vote": "neutral",
+            "gap": null
+          },
+          {
+            "key": "macd",
+            "family": "indicator",
+            "group": "trend",
+            "label": "MACD (12,26,9)",
+            "value": -0.1618,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "dm",
+            "family": "indicator",
+            "group": "trend",
+            "label": "Directional Movement",
+            "value": 21.7548,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "aroon_14",
+            "family": "indicator",
+            "group": "trend",
+            "label": "AROON (14)",
+            "value": 7.1429,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "psar",
+            "family": "indicator",
+            "group": "dynamic_trend",
+            "label": "Parabolic SAR (0,02-0,2)",
+            "value": 10.8605,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "elder_13",
+            "family": "indicator",
+            "group": "structure",
+            "label": "Elder Ray (13)",
+            "value": 0.2681,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "supertrend",
+            "family": "indicator",
+            "group": "dynamic_trend",
+            "label": "Super Trend (3,10)",
+            "value": 10.8537,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "vortex_21",
+            "family": "indicator",
+            "group": "trend",
+            "label": "VORTEX (21)",
+            "value": 0.9283,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "stoch",
+            "family": "indicator",
+            "group": "momentum",
+            "label": "Stochastique (14,3,5)",
+            "value": 44.2413,
+            "vote": "neutral",
+            "gap": null
+          },
+          {
+            "key": "willr_14",
+            "family": "indicator",
+            "group": "momentum",
+            "label": "Williams %R (14)",
+            "value": -42.0601,
+            "vote": "neutral",
+            "gap": null
+          },
+          {
+            "key": "cmo_20",
+            "family": "indicator",
+            "group": "momentum",
+            "label": "Chande Momentum Oscillator (20)",
+            "value": 2.9149,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "repulse",
+            "family": "indicator",
+            "group": "structure",
+            "label": "Repulse (5,40,3)",
+            "value": 21.035,
+            "vote": "bullish",
+            "gap": null
+          },
+          {
+            "key": "roc_n_roll",
+            "family": "indicator",
+            "group": "cycles",
+            "label": "ROCnROLL",
+            "value": -0.6785,
+            "vote": "neutral",
+            "gap": null
+          },
+          {
+            "key": "trix",
+            "family": "indicator",
+            "group": "trend",
+            "label": "TRIX (15,9)",
+            "value": -0.2252,
+            "vote": "bearish",
+            "gap": null
+          },
+          {
+            "key": "coppock",
+            "family": "indicator",
+            "group": "cycles",
+            "label": "Courbe Coppock",
+            "value": -7.7296,
+            "vote": "bearish",
+            "gap": null
+          }
+        ],
+        "priceMaRatios": [
+          {
+            "key": "price_sma_7",
+            "label": "Precio / MM7",
+            "value": 1.0277
+          },
+          {
+            "key": "price_ema_7",
+            "label": "Precio / MMexp7",
+            "value": 1.0167
+          },
+          {
+            "key": "price_sma_20",
+            "label": "Precio / MM20",
+            "value": 1.0021
+          },
+          {
+            "key": "price_ema_20",
+            "label": "Precio / MMexp20",
+            "value": 1.0045
+          },
+          {
+            "key": "price_sma_50",
+            "label": "Precio / MM50",
+            "value": 0.9729
+          },
+          {
+            "key": "price_ema_50",
+            "label": "Precio / MMexp50",
+            "value": 0.9691
+          },
+          {
+            "key": "price_sma_100",
+            "label": "Precio / MM100",
+            "value": 0.9001
+          },
+          {
+            "key": "price_ema_100",
+            "label": "Precio / MMexp100",
+            "value": 0.9402
+          }
+        ],
+        "invalidation": null,
+        "target1": null,
+        "target2": null,
+        "rewardRiskR": null,
+        "zigzagConfirmed": [
+          {
+            "timestamp": "2026-05-05T00:00:00+00:00",
+            "price": 9.88
+          },
+          {
+            "timestamp": "2026-08-13T00:00:00+00:00",
+            "price": 13.12
+          },
+          {
+            "timestamp": "2026-10-30T00:00:00+00:00",
+            "price": 10.08
+          },
+          {
+            "timestamp": "2026-11-11T00:00:00+00:00",
+            "price": 11.416
+          },
+          {
+            "timestamp": "2026-11-25T00:00:00+00:00",
+            "price": 10.024
+          },
+          {
+            "timestamp": "2026-11-30T00:00:00+00:00",
+            "price": 11.228
+          }
+        ],
+        "status": "neutral",
+        "thresholds": {
+          "bullishMinPct": 60.0,
+          "bearishMaxPct": 40.0
+        }
+      },
+      "inventory": {
+        "maKeysMatch": true,
+        "indicatorKeysMatch": true,
+        "ratioKeysMatch": true,
+        "maKeys": [
+          "sma_7",
+          "ema_7",
+          "sma_20",
+          "ema_20",
+          "sma_50",
+          "ema_50",
+          "sma_100",
+          "ema_100",
+          "dema_21",
+          "tema_21"
+        ],
+        "indicatorKeys": [
+          "rsi_14",
+          "macd",
+          "dm",
+          "aroon_14",
+          "psar",
+          "elder_13",
+          "supertrend",
+          "vortex_21",
+          "stoch",
+          "willr_14",
+          "cmo_20",
+          "repulse",
+          "roc_n_roll",
+          "trix",
+          "coppock"
+        ],
+        "ratioKeys": [
+          "price_sma_7",
+          "price_ema_7",
+          "price_sma_20",
+          "price_ema_20",
+          "price_sma_50",
+          "price_ema_50",
+          "price_sma_100",
+          "price_ema_100"
+        ],
+        "maGroups": [
+          "ma_100",
+          "ma_20",
+          "ma_50",
+          "ma_7",
+          "ma_smooth"
+        ],
+        "indicatorGroups": [
+          "cycles",
+          "dynamic_trend",
+          "momentum",
+          "structure",
+          "trend"
+        ],
+        "maGroupsMatch": true,
+        "indicatorGroupsMatch": true,
+        "voteFields": [
+          "family",
+          "gap",
+          "group",
+          "key",
+          "label",
+          "value",
+          "vote"
+        ],
+        "voteHasParamsField": false,
+        "voteHasAsOfField": false,
+        "zigzagPublished": true,
+        "zigzagVotes": false,
+        "ratiosVote": false,
+        "measuredMa": 10,
+        "measuredIndicators": 15,
+        "gapsMa": [],
+        "gapsIndicators": []
+      },
+      "familyPercents": {
+        "mediasMovilesPct": 60.0,
+        "indicadoresTecnicosPct": 40.0,
+        "percentDenominator": "familias alcistas / familias medidas",
+        "recomputedMaPct": 60.0,
+        "recomputedIndicatorPct": 40.0,
+        "match": true
+      },
+      "lookaheadProbe": {
+        "publishIndex": 200,
+        "publishAsOf": "2025-10-21",
+        "mutatedIndex": 201,
+        "mutatedAsOf": "2025-10-22",
+        "windowExcludesMutatedBar": true,
+        "fingerprintBefore": "cbe9bb8c7ceea30eb66524719c0d4e81b2b977444abdf513e4c1a4863f93c071",
+        "fingerprintAfterFutureMutation": "cbe9bb8c7ceea30eb66524719c0d4e81b2b977444abdf513e4c1a4863f93c071",
+        "publicationUnchanged": true,
+        "voteDiffs": [],
+        "ratioDiffs": [],
+        "invalidationUnchanged": true,
+        "targetsUnchanged": true,
+        "controlIncludesMutatedBarChangesFingerprint": true,
+        "p0ProbeNote": "La sonda P0 mutaba la última vela de la serie y publicaba en el índice 200; esa vela no entraba en la ventana. Esta sonda muta la primera vela posterior."
+      },
+      "pivots": {
+        "available": true,
+        "sourceBar": "2026-12-21",
+        "families": {
+          "standard": {
+            "r1": 10.479333333333333,
+            "r2": 10.528666666666666,
+            "s1": 10.331333333333333,
+            "s2": 10.232666666666667
+          },
+          "woodie": {
+            "r1": 10.504000000000001,
+            "r2": 10.541,
+            "s1": 10.356000000000002,
+            "s2": 10.245000000000001
+          },
+          "camarilla": {
+            "r1": 10.443566666666666,
+            "r2": 10.457133333333333,
+            "s1": 10.416433333333334,
+            "s2": 10.402866666666666
+          },
+          "fibonacci": {
+            "r1": 10.437202666666666,
+            "r2": 10.472130666666667,
+            "s1": 10.324130666666667,
+            "s2": 10.289202666666666
+          }
+        },
+        "familiesPresent": true,
+        "bullishTarget1": {
+          "price": 10.541,
+          "method": "r2",
+          "family": "woodie"
+        },
+        "bullishTarget2": null,
+        "bearishTarget1": {
+          "price": 10.416433,
+          "method": "s1",
+          "family": "camarilla"
+        },
+        "bearishTarget2": {
+          "price": 10.402867,
+          "method": "s2",
+          "family": "camarilla"
+        }
+      },
+      "liveLookback400": {
+        "direction": "neutral",
+        "status": "neutral",
+        "mediasMovilesPct": 60.0,
+        "indicadoresTecnicosPct": 40.0,
+        "inventory": {
+          "maKeysMatch": true,
+          "indicatorKeysMatch": true,
+          "ratioKeysMatch": true,
+          "maKeys": [
+            "sma_7",
+            "ema_7",
+            "sma_20",
+            "ema_20",
+            "sma_50",
+            "ema_50",
+            "sma_100",
+            "ema_100",
+            "dema_21",
+            "tema_21"
+          ],
+          "indicatorKeys": [
+            "rsi_14",
+            "macd",
+            "dm",
+            "aroon_14",
+            "psar",
+            "elder_13",
+            "supertrend",
+            "vortex_21",
+            "stoch",
+            "willr_14",
+            "cmo_20",
+            "repulse",
+            "roc_n_roll",
+            "trix",
+            "coppock"
+          ],
+          "ratioKeys": [
+            "price_sma_7",
+            "price_ema_7",
+            "price_sma_20",
+            "price_ema_20",
+            "price_sma_50",
+            "price_ema_50",
+            "price_sma_100",
+            "price_ema_100"
+          ],
+          "maGroups": [
+            "ma_100",
+            "ma_20",
+            "ma_50",
+            "ma_7",
+            "ma_smooth"
+          ],
+          "indicatorGroups": [
+            "cycles",
+            "dynamic_trend",
+            "momentum",
+            "structure",
+            "trend"
+          ],
+          "maGroupsMatch": true,
+          "indicatorGroupsMatch": true,
+          "voteFields": [
+            "family",
+            "gap",
+            "group",
+            "key",
+            "label",
+            "value",
+            "vote"
+          ],
+          "voteHasParamsField": false,
+          "voteHasAsOfField": false,
+          "zigzagPublished": true,
+          "zigzagVotes": false,
+          "ratiosVote": false,
+          "measuredMa": 10,
+          "measuredIndicators": 15,
+          "gapsMa": [],
+          "gapsIndicators": []
+        }
+      }
+    }
+  },
+  "profile": {
+    "tablePresent": true,
+    "present": false,
+    "defaults": {
+      "bullishMinPct": 60.0,
+      "bearishMaxPct": 40.0
+    },
+    "hasImmutableVersionId": false
+  }
+}

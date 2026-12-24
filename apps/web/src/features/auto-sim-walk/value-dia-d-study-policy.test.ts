@@ -122,6 +122,7 @@ describe("value-dia-d-study-policy", () => {
       expect(profile.overrides.enabled).toBe(true);
       expect(profile.label.length).toBeGreaterThan(0);
     }
+    expect(DEFAULT_STUDY_POLICY_PROFILE).toBe("estudio_concentrado");
     expect(STUDY_POLICY_PROFILES[DEFAULT_STUDY_POLICY_PROFILE]).toBeTruthy();
   });
 

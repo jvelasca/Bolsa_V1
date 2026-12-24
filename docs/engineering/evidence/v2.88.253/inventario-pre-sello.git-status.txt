@@ -1,0 +1,380 @@
+ M apps/api-python/scripts/v2_103_reenvio_settlements_politica.py
+ M apps/api-python/src/bolsa_api/api/v1/router.py
+ M apps/api-python/tests/test_account_evidence_policy_pg.py
+ M apps/api-python/tests/test_auto_p7_lease_claim_pg.py
+ M apps/api-python/tests/test_auto_v57_auto16_applied_cost_pg.py
+ M apps/api-python/tests/test_auto_v88_27_durable_facts_idempotent_pg.py
+ M apps/api-python/tests/test_dia_d_cycle_verification_pg.py
+ M apps/api-python/tests/test_discovery_evidence_snapshot_pg.py
+ M apps/api-python/tests/test_signal_alerts_v111_pg.py
+ M apps/launcher/bolsa_launcher/commands.py
+ M apps/launcher/bolsa_launcher/main.py
+ M apps/launcher/bolsa_launcher/paths.py
+ M apps/launcher/bolsa_launcher/probes.py
+ M apps/launcher/bolsa_launcher/supervisor.py
+ M apps/launcher/bolsa_launcher/theme.py
+ M apps/launcher/bolsa_launcher/ui_main.py
+ M apps/launcher/bolsa_launcher/updater.py
+ M apps/launcher/bolsa_launcher/version.py
+ M apps/web/api/openapi.json
+ M apps/web/e2e/gp-e2e-value-dia-d-sim-graphics.spec.ts
+ M apps/web/src/api/schema.d.ts
+ M apps/web/src/features/auto-sim-walk/sim-walk-honesty.ts
+ M apps/web/src/features/auto-sim-walk/sim-walk-panel.test.tsx
+ M apps/web/src/features/auto-sim-walk/sim-walk-panel.tsx
+ M apps/web/src/features/auto-sim-walk/value-dia-d-simulator.test.tsx
+ M apps/web/src/features/auto-sim-walk/value-dia-d-simulator.tsx
+ M apps/web/src/features/auto-sim-walk/value-dia-d-study-policy.test.ts
+ M apps/web/src/features/auto-sim-walk/value-dia-d-study-policy.ts
+ M apps/web/src/features/trading/operativa-analisis-diario.test.tsx
+ M apps/web/src/features/trading/operativa-analisis-diario.tsx
+ M apps/web/src/lib/api.ts
+ M docs/PROJECT_PREMISES.md
+ M docs/engineering/PROJECT_STATE.md
+ M docs/engineering/analisis-diario-operativa-mercado-2026-11-10.md
+ M docs/engineering/backlog-trabajo-2026-08-20.md
+ M docs/engineering/evidence/dia-d-estudio-2026-12-19/06-mercado-dia-d-1440.png
+ M docs/engineering/evidence/dia-d-estudio-2026-12-19/07-mercado-dia-d-519.png
+ M docs/engineering/evidence/dia-d-estudio-2026-12-19/08-simular-valor-limpio-1440.png
+ M docs/engineering/evidence/dia-d-estudio-2026-12-19/09-simular-valor-limpio-519.png
+ M docs/engineering/evidence/dia-d-estudio-2026-12-19/10-progreso-running-1440.png
+ M docs/engineering/evidence/dia-d-estudio-2026-12-19/11-progreso-indeterminado-1440.png
+ M docs/engineering/evidence/mercado-dia-d-2026-12-21/mercado-dia-d-chart-chip-1440x900.png
+ M docs/engineering/evidence/mercado-dia-d-2026-12-21/mercado-dia-d-dock-1440x900.png
+ M docs/engineering/evidence/mercado-dia-d-2026-12-21/mercado-dia-d-dock-resumen-1440x900.png
+ M docs/engineering/evidence/mercado-dia-d-2026-12-21/mercado-dia-d-maximizada-1440x900.png
+ M docs/engineering/evidence/mercado-dia-d-2026-12-21/mercado-dia-d-narrow-403x900.png
+ M docs/engineering/evidence/mercado-dia-d-2026-12-21/mercado-dia-d-simulador-1440x900.png
+ M packages/py/ai/src/bolsa_ai/registry.py
+ M packages/py/analytics/src/bolsa_analytics/indicators/compute.py
+ M packages/py/analytics/src/bolsa_analytics/optimize/rules_grid.py
+ M packages/py/analytics/tests/test_rules_grid.py
+ M packages/py/application/src/bolsa_application/dia_d_sim_runs.py
+ M packages/py/application/src/bolsa_application/dia_d_sim_walk.py
+ M packages/py/application/src/bolsa_application/dia_d_study_funnel.py
+ M packages/py/application/tests/test_dia_d_sim_walk.py
+ M packages/py/application/tests/test_dia_d_study_funnel.py
+ M packages/py/infrastructure/src/bolsa_infrastructure/database/models/__init__.py
+ M packages/py/infrastructure/src/bolsa_infrastructure/database/models/tables.py
+ M packages/py/infrastructure/tests/test_alembic_global_head_and_revision_id_length.py
+ M scripts/lib/ports.mjs
+ M scripts/run-dev.mjs
+?? apps/api-python/src/bolsa_api/api/v1/routes/instrument_technical_analysis.py
+?? apps/launcher/bolsa_launcher/crashlog.py
+?? apps/launcher/tests/conftest.py
+?? apps/launcher/tests/test_commands_identity.py
+?? apps/launcher/tests/test_probes_heartbeat.py
+?? apps/launcher/tests/test_supervisor_adopt.py
+?? apps/launcher/tests/test_supervisor_db_guard.py
+?? apps/launcher/tests/test_supervisor_exclusive.py
+?? apps/launcher/tests/test_supervisor_stop_identity.py
+?? apps/launcher/tests/test_supervisor_stop_policy.py
+?? apps/launcher/tests/test_updater_policy.py
+?? apps/web/src/features/trading/technical-analysis-card.tsx
+?? docs/adr/058-ficha-analisis-tecnico.md
+?? docs/adr/059-autoaprendizaje-gobernado-ficha.md
+?? docs/engineering/backlog-versionado-pack-adr058-2026-12-24.md
+?? docs/engineering/dictamen-goldens-pack-adr058-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-consistencia-documental-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-cuarta-incorporacion-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-decima-incorporacion-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-novena-incorporacion-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-octava-incorporacion-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-quinta-incorporacion-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-segunda-incorporacion-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-septima-incorporacion-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-sexta-incorporacion-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-tercera-incorporacion-2026-12-23.md
+?? docs/engineering/dictamen-goldens-pack-adr058-undecima-incorporacion-2026-12-23.md
+?? docs/engineering/dictamen-p1-lanzador-qt-dia-d-cola-2026-12-22.md
+?? docs/engineering/dictamen-p1-lanzador-qt-expediente-documental-2026-12-22.md
+?? docs/engineering/dictamen-p1-lanzador-qt-pass-operativo-2026-12-22.md
+?? docs/engineering/evidence/adr059-1-alimentacion-diagnostico-2026-12-23/README.md
+?? docs/engineering/evidence/adr059-1-alimentacion-diagnostico-2026-12-23/diagnosis-bbva-san.json
+?? docs/engineering/evidence/adr059-1-alimentacion-diagnostico-2026-12-23/diagnosis-bbva.json
+?? docs/engineering/evidence/adr059-1-alimentacion-diagnostico-2026-12-23/diagnosis-san.json
+?? docs/engineering/evidence/adr059-1-alimentacion-diagnostico-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/adr059-1-alimentacion-diagnostico-2026-12-23/matriz-cobertura-estados.json
+?? docs/engineering/evidence/adr059-1-alimentacion-diagnostico-2026-12-23/pytest-results.txt
+?? docs/engineering/evidence/adr059-1-alimentacion-diagnostico-2026-12-23/run_diagnosis.py
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/README.md
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/diagnosis-bbva-asof-2025-04-02.json
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/diagnosis-bbva-asof-2025-04-09.json
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/diagnosis-bbva-san.json
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/diagnosis-bbva.json
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/diagnosis-san-asof-2025-04-02.json
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/diagnosis-san-asof-2025-04-09.json
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/diagnosis-san.json
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/matriz-cobertura-estados.json
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/pytest-results.txt
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/reconstruccion-temporal.json
+?? docs/engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/run_diagnosis.py
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/README.md
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/aborto-api-reaparecida.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/alembic-current-bolsa_v1.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/alembic-upgrade-085.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/baseline-fichas.sha-lines.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/baseline-fichas.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/cards-live-after-abort.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/cards-scratch-post-freeze.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/cierre-fichas.sha-lines.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/copia-backup-post-freeze.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/destino-bolsa_v1.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/destino-revalidacion.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/freeze-consumidores.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/freeze-ops-log.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/post-fichas.sha-lines.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/post-fichas.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/postcondiciones-bolsa_v1.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/restore-bolsa_v1-recuperacion.txt
+?? docs/engineering/evidence/alembic-085-aplicacion-2026-12-23/restore-scratch.txt
+?? docs/engineering/evidence/alembic-085-preparacion-2026-12-23/README.md
+?? docs/engineering/evidence/alembic-085-preparacion-2026-12-23/alembic-current-bolsa_v1.txt
+?? docs/engineering/evidence/alembic-085-preparacion-2026-12-23/alembic-heads-history.txt
+?? docs/engineering/evidence/alembic-085-preparacion-2026-12-23/copia-backup.txt
+?? docs/engineering/evidence/alembic-085-preparacion-2026-12-23/destino-bolsa_v1.txt
+?? docs/engineering/evidence/alembic-085-preparacion-2026-12-23/destino-identidad.txt
+?? docs/engineering/evidence/alembic-085-preparacion-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/alembic-085-preparacion-2026-12-23/ensayo-scratch-085.txt
+?? docs/engineering/evidence/alembic-085-preparacion-2026-12-23/precondiciones-bolsa_v1.txt
+?? docs/engineering/evidence/alembic-085-preparacion-2026-12-23/restore-scratch.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/README.md
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/arranque-api.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/autorizacion-expresa.md
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/copia-backup.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/diagnosis-aapl-1d.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/diagnosis-bbva-1d.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/diagnosis-san-1d.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/expedientes-intactos.sha256.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/fichas-baseline.sha-lines.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/fichas-baseline.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/fichas-cierre.sha-lines.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/fichas-post-feed.sha-lines.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/get-aapl-1d-repeat.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/get-aapl-1d.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/get-bbva-1d-repeat.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/get-bbva-1d.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/get-bbva-1wk-repeat.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/get-bbva-1wk.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/get-controlados-log.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/get-san-1d-repeat.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/get-san-1d.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/health-cierre.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/ledger-cierre.sha-lines.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/ledger-post-feed.sha-lines.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/ledger-post-repeat.sha-lines.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/outcomes-aapl-1d.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/outcomes-bbva-1d.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/outcomes-bbva-1wk.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/outcomes-san-1d.json
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/postcondiciones.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/preflight.txt
+?? docs/engineering/evidence/arranque-api-ledger-2026-12-23/scorecard.txt
+?? docs/engineering/evidence/auditoria-ficha-v2-2026-12-23/README.md
+?? docs/engineering/evidence/auditoria-ficha-v2-2026-12-23/cards-bbva-mc.json
+?? docs/engineering/evidence/auditoria-ficha-v2-2026-12-23/cards-san-mc.json
+?? docs/engineering/evidence/auditoria-ficha-v2-2026-12-23/contraste-replay.json
+?? docs/engineering/evidence/auditoria-ficha-v2-2026-12-23/matriz-p0-p1.json
+?? docs/engineering/evidence/auditoria-ficha-v2-2026-12-23/run_audit.py
+?? docs/engineering/evidence/auditoria-multindicador-p2b-2026-12-23/README.md
+?? docs/engineering/evidence/auditoria-multindicador-p2b-2026-12-23/contraste-pack.json
+?? docs/engineering/evidence/auditoria-multindicador-p2b-2026-12-23/inventario.json
+?? docs/engineering/evidence/auditoria-multindicador-p2b-2026-12-23/matriz-p2b.json
+?? docs/engineering/evidence/auditoria-multindicador-p2b-2026-12-23/run_audit.py
+?? docs/engineering/evidence/auditoria-multindicador-p2b-2026-12-23/votes-bbva-mc.json
+?? docs/engineering/evidence/auditoria-multindicador-p2b-2026-12-23/votes-san-mc.json
+?? docs/engineering/evidence/dia-d-estudio-2026-12-19/bbva-comentario-auditoria-externa-2026-12-21.md
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/MODEL-PREREGISTERED.md
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/README.md
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/baseline-payload-ACS-d70befca33c34fd9993edd731.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/baseline-payload-BBVA-952f4c76be0343c086f1bb67c.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/baseline-payload-ITX-063c149a12c6416eae1ea8b6b.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/baseline-payload-SAN-b60745ff943343cfb0e1f5751.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/cert-ACS-2ba5d040f0e94948bd7067ee0.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/cert-BBVA-0c3d699fd46f4d29a9433de99.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/cert-ITX-f1e2ea099f084defb10e44302.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/cert-SAN-8a622cf065bb4a83a7d7eeb90.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/cert-summary.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/cert_runs.py
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-ACS-2ba5d040f0e94948bd7067ee0.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-ACS-94eef97d236c4971a0a69ca2b.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-ACS-c6f8733cf6d24b558617e0525.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-ACS-d70befca33c34fd9993edd731.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-BBVA-0c3d699fd46f4d29a9433de99.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-BBVA-952f4c76be0343c086f1bb67c.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-BBVA-9d2507e7981643be87e357db5.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-ITX-063c149a12c6416eae1ea8b6b.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-ITX-b159376c2c6a4f50b9bbf3799.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-ITX-f1e2ea099f084defb10e44302.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-SAN-45f72c2a44bf4d8a9a37c784b.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-SAN-8a622cf065bb4a83a7d7eeb90.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-SAN-b60745ff943343cfb0e1f5751.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decomp-batch.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/decompose_run.py
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/pilot-ACS-c6f8733cf6d24b558617e0525.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/pilot-summary.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/repro-BBVA-9d2507e7981643be87e357db5.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/repro-ITX-b159376c2c6a4f50b9bbf3799.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/repro-SAN-45f72c2a44bf4d8a9a37c784b.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/repro-summary.json
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/repro_runs.py
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/ui-ACS-5y-refuted.png
+?? docs/engineering/evidence/dia-d-rentabilidad-2026-12-22/ui-ACS-cert-sistema-metrics.png
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/copia-post-freeze-sha256.txt
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/destino-alembic-vivo.txt
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/fichas-contraste.txt
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/fichas-cuatro-cortes.txt
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/fichas-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/fichas-vivo.txt
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/ledger-estructura-vivo.txt
+?? docs/engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/solicitud-autorizacion-arranque.md
+?? docs/engineering/evidence/dictamen-aprendizaje-ficha-adr058-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-aprendizaje-ficha-adr058-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/destino-alembic-vivo.txt
+?? docs/engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/expedientes-intactos.sha256.txt
+?? docs/engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/fichas-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/fichas-vivo.txt
+?? docs/engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/health-cierre.json
+?? docs/engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/ledger-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/vite-terminales.txt
+?? docs/engineering/evidence/dictamen-cierre-adr059-1-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-cierre-adr059-1-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-cierre-adr059-1-2026-12-23/goldens-results.txt
+?? docs/engineering/evidence/dictamen-cierre-adr059-1-2026-12-23/pytest-results.txt
+?? docs/engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/copia-post-freeze-sha256.txt
+?? docs/engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/destino-alembic-vivo.txt
+?? docs/engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/fichas-contraste.txt
+?? docs/engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/fichas-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/fichas-vivo.txt
+?? docs/engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/ledger-estructura-vivo.txt
+?? docs/engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/copia-post-freeze-sha256.txt
+?? docs/engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/destino-alembic-vivo.txt
+?? docs/engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/expedientes-intactos.sha256.txt
+?? docs/engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/fichas-contraste.txt
+?? docs/engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/fichas-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/fichas-vivo.txt
+?? docs/engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/ledger-estructura-vivo.txt
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/destino-alembic-vivo.txt
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/expedientes-intactos.sha256.txt
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/fichas-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/fichas-vivo.txt
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/health-cierre.json
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/ledger-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/technical-analysis-log.txt
+?? docs/engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/vite-terminales.txt
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/destino-alembic-vivo.txt
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/expedientes-intactos.sha256.txt
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/fichas-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/fichas-vivo.txt
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/health-cierre.json
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/ledger-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/technical-analysis-log.txt
+?? docs/engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/vite-terminales.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/destino-alembic-vivo.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/expedientes-intactos.sha256.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/fichas-contraste.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/fichas-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/fichas-vivo.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/goldens-results.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/destino-alembic-vivo.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/expedientes-intactos.sha256.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/fichas-contraste.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/fichas-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/fichas-vivo.txt
+?? docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/goldens-cobertura.json
+?? docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/goldens-results.txt
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/README.md
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/destino-alembic-vivo.txt
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/dictamen-recibido.md
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/expedientes-intactos.sha256.txt
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/fichas-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/fichas-vivo.txt
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/health-cierre.json
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/ledger-vivo.sha-lines.txt
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/technical-analysis-log.txt
+?? docs/engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/vite-terminales.txt
+?? docs/engineering/evidence/ficha-analisis-v2-2026-12-23/README.md
+?? docs/engineering/evidence/ficha-analisis-v2-2026-12-23/replay-bbva-san.json
+?? docs/engineering/evidence/goldens-pack-adr058-2026-12-23/README.md
+?? docs/engineering/evidence/goldens-pack-adr058-2026-12-23/inventario.json
+?? docs/engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/README.md
+?? docs/engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/cierre-procesos.txt
+?? docs/engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/destino-alembic-vivo.txt
+?? docs/engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/expedientes-intactos.sha256.txt
+?? docs/engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/fichas-contraste.txt
+?? docs/engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/fichas-vivo.sha-lines.txt
+?? docs/engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/fichas-vivo.txt
+?? docs/engineering/evidence/lanzador-qt-p1-f5-2026-12-22/README.md
+?? docs/engineering/evidence/medicion-ficha-correcciones-2026-12-24/00-baseline-hashes.sha256.txt
+?? docs/engineering/evidence/medicion-ficha-correcciones-2026-12-24/00-baseline-probes.txt
+?? docs/engineering/evidence/medicion-ficha-correcciones-2026-12-24/00-baseline.md
+?? docs/engineering/evidence/medicion-ficha-correcciones-2026-12-24/01-pytest-regresion.txt
+?? docs/engineering/evidence/medicion-ficha-correcciones-2026-12-24/01-regresion-hashes.sha256.txt
+?? docs/engineering/evidence/medicion-ficha-correcciones-2026-12-24/01-regresion-medicion.md
+?? docs/engineering/evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-hashes.sha256.txt
+?? docs/engineering/evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-plan-incremental.md
+?? docs/engineering/evidence/medicion-ficha-correcciones-2026-12-24/02-cierre-pytest.txt
+?? docs/engineering/evidence/revision-premisas-ficha-adr058-2026-12-23/README.md
+?? docs/engineering/puerta-adr059-2-aprendizaje-2026-12-24.md
+?? packages/py/ai/src/bolsa_ai/prompts/prompt_news_channel_v1.json
+?? packages/py/analytics/src/bolsa_analytics/analysis/__init__.py
+?? packages/py/analytics/src/bolsa_analytics/analysis/card_v1.py
+?? packages/py/analytics/src/bolsa_analytics/analysis/improvement_v1.py
+?? packages/py/analytics/src/bolsa_analytics/analysis/learning_feed_v1.py
+?? packages/py/analytics/src/bolsa_analytics/analysis/levels_v1.py
+?? packages/py/analytics/src/bolsa_analytics/analysis/outcome_v1.py
+?? packages/py/analytics/src/bolsa_analytics/analysis/scorecard_v1.py
+?? packages/py/analytics/src/bolsa_analytics/analysis/sessions_v1.py
+?? packages/py/analytics/src/bolsa_analytics/analysis/simulation_input_v1.py
+?? packages/py/analytics/src/bolsa_analytics/analysis/votes_v1.py
+?? packages/py/analytics/tests/analysis_pack_v2_reference.py
+?? packages/py/analytics/tests/fixtures/analysis_pack_v2_golden.json
+?? packages/py/analytics/tests/generate_analysis_pack_v2_golden.py
+?? packages/py/analytics/tests/test_analysis_card_v1.py
+?? packages/py/analytics/tests/test_analysis_improvement_v1.py
+?? packages/py/analytics/tests/test_analysis_learning_feed_v1.py
+?? packages/py/analytics/tests/test_analysis_pack_v2_golden.py
+?? packages/py/analytics/tests/test_analysis_scorecard_v1.py
+?? packages/py/application/src/bolsa_application/technical_analysis_news.py
+?? packages/py/application/src/bolsa_application/technical_analysis_service.py
+?? packages/py/application/tests/test_technical_analysis_closed_bars.py
+?? packages/py/application/tests/test_technical_analysis_learning_feed.py
+?? packages/py/application/tests/test_technical_analysis_measurement.py
+?? packages/py/application/tests/test_technical_analysis_news.py
+?? packages/py/application/tests/test_technical_analysis_profile_versions.py
+?? packages/py/infrastructure/alembic/versions/084_tech_analysis_cards.py
+?? packages/py/infrastructure/alembic/versions/085_analysis_outcome_feed.py
+?? packages/py/infrastructure/alembic/versions/086_analysis_profile_versions.py
+?? packages/py/infrastructure/src/bolsa_infrastructure/database/repositories/technical_analysis_repository.py
+?? packages/py/infrastructure/tests/test_086_analysis_profile_versions_pg.py
+?? scripts/lib/ports.test.mjs
+?? scripts/research/replay_technical_analysis_v2.py
+?? scripts/verify/verify_technical_analysis_measurement.py

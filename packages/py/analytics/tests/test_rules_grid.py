@@ -12,8 +12,11 @@ import math
 
 import pytest
 
-from bolsa_analytics.backtest import BacktestBarInput
-from bolsa_analytics.optimize.rules_grid import run_rules_grid_search
+from bolsa_analytics.backtest import REFERENCE_COSTS, BacktestBarInput
+from bolsa_analytics.optimize.rules_grid import (
+    _simulate_rules_strategy,
+    run_rules_grid_search,
+)
 
 
 def _cycle_bars(count: int = 300) -> list[BacktestBarInput]:
@@ -108,3 +111,17 @@ def test_rules_grid_search_fails_closed_without_trades() -> None:
 def test_rules_grid_search_rejects_empty_bars() -> None:
     with pytest.raises(ValueError):
         run_rules_grid_search([], param_points=[{}], template=lambda p: None)
+
+
+def test_simulate_rules_strategy_reports_time_in_market() -> None:
+    bars = _cycle_bars()
+    metrics = _simulate_rules_strategy(
+        bars,
+        _sma_definition(5, 20),
+        initial_cash=10_000.0,
+        costs=REFERENCE_COSTS,
+    )
+    tim = metrics["timeInMarketPct"]
+    assert tim is not None
+    assert 0.0 < float(tim) <= 100.0
+    assert metrics["excessReturnPct"] is not None

@@ -1,0 +1,10 @@
+Copia post-freeze — dictamen de aplicación Alembic 085 — 2026-12-23
+Captura: 2026-12-23T19:55:47.4116891+01:00
+
+Archivo: db-backups/alembic-085-aplicacion-2026-12-23/bolsa_v1-20261223-194033-908.sql.gz
+Bytes: 275342590
+LastWriteTime: 2026-12-23T19:41:19.0000000+01:00
+SHA-256 calculado: c3ac15178a50479cd37cd7f6d73883d1613a67051562808e1a0363ae1a9aaeee
+SHA-256 esperado: c3ac15178a50479cd37cd7f6d73883d1613a67051562808e1a0363ae1a9aaeee
+Sidecar: c3ac15178a50479cd37cd7f6d73883d1613a67051562808e1a0363ae1a9aaeee  bolsa_v1-20261223-194033-908.sql.gz
+Coincide: True

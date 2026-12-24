@@ -1,0 +1,73 @@
+Huellas SHA-256 de expedientes previos — inventario de premisas restantes — 2026-12-23
+Captura baseline: 2026-12-23T20:11:22.5717966+01:00
+Algoritmo: SHA-256, hexadecimal en minúsculas.
+Rutas relativas a docs/engineering/evidence/.
+Esta captura se tomó antes de escribir el README del inventario. Solo se escribieron ficheros de este expediente nuevo.
+
+b1bae9efa0a121ed8ab4941f65bd740877cd0e801236ee645e601f6b33afa246  alembic-085-preparacion-2026-12-23/alembic-current-bolsa_v1.txt
+1dd8633b5d04f6d723c68aaea16adb7fb6a02bc25a51a92eec2fb7f1bfdd3885  alembic-085-preparacion-2026-12-23/alembic-heads-history.txt
+2b94dbec6ed940cfab254c1ce7a0d0c520ce36576cc6f67f5fa161a0913857b2  alembic-085-preparacion-2026-12-23/copia-backup.txt
+fa5287ccee3c7a8b3dfe4f1bc3b011f74eacb86fca42013727398e7bb1942b0b  alembic-085-preparacion-2026-12-23/destino-bolsa_v1.txt
+168b825a4c7c3f08de7510520b352081bb2869712adcd7ab37a71c11f31d7256  alembic-085-preparacion-2026-12-23/destino-identidad.txt
+cc04be7a908d8204dbce8707a820fbe108252cd8c678b537d548a340fed6e77c  alembic-085-preparacion-2026-12-23/dictamen-recibido.md
+bcce8e13a7bec4c80cd388bd485a4d64adbaca0c0f81f3abf7b9f50eaee130c3  alembic-085-preparacion-2026-12-23/ensayo-scratch-085.txt
+ac7f4c86c50328cf230ee2fef94e917b3e6900cfaa803bd9fc8ae85d0274c728  alembic-085-preparacion-2026-12-23/precondiciones-bolsa_v1.txt
+96cb2a23e576761f74927a353cc69638fa615f0777f3a77fa1c359ebb4462a09  alembic-085-preparacion-2026-12-23/README.md
+5a02925cd4af51266dc34417603659fa2a7844552a5c5213977c257def42f739  alembic-085-preparacion-2026-12-23/restore-scratch.txt
+a87288861e40bb2e4d35ab6193f98f2461dc885a4ac2ac537c5f9ef5c444ad5f  alembic-085-aplicacion-2026-12-23/aborto-api-reaparecida.txt
+462650223fb902ed47191c7f1a99ed4cf19581f3cd22775d795512eb1640eea6  alembic-085-aplicacion-2026-12-23/alembic-current-bolsa_v1.txt
+35861def0b3bc6d3a51c5dfcda7e1d8e1ebd7203bee8444e9d25c1df5ee82741  alembic-085-aplicacion-2026-12-23/alembic-upgrade-085.txt
+a5a0779e8652f591a14cfb6720a345fc6563d35e93aa1fab218c9e95732923e9  alembic-085-aplicacion-2026-12-23/baseline-fichas.sha-lines.txt
+7d22a987fb0884f93833dd44e89e2c2b5a0a8c2656d614117d65812884eb9320  alembic-085-aplicacion-2026-12-23/baseline-fichas.txt
+97270c44b3004898b6e1be65cb844c622512f45fb5142522235e521711d1f965  alembic-085-aplicacion-2026-12-23/cards-live-after-abort.txt
+4fae6e6834cc99236783627c3c76692f512fda4672d89e46cb752fb858bbebf0  alembic-085-aplicacion-2026-12-23/cards-scratch-post-freeze.txt
+a5a0779e8652f591a14cfb6720a345fc6563d35e93aa1fab218c9e95732923e9  alembic-085-aplicacion-2026-12-23/cierre-fichas.sha-lines.txt
+2a28d898bba0cd27c369f2414bcbe6c04db0bbe4fb25d06b068e24327ccaf4cc  alembic-085-aplicacion-2026-12-23/copia-backup-post-freeze.txt
+de6372f1b222aebb777c8acbc5ee351c3e16793873d28067307896de2fe2b344  alembic-085-aplicacion-2026-12-23/destino-bolsa_v1.txt
+f7edb8c6ea2ebf1ff23884f9f458ab366103fd127ee3113b183b4abf401431bd  alembic-085-aplicacion-2026-12-23/destino-revalidacion.txt
+6ba3f94bcb47a8e06d2e0d1a06608b770cbb3518623a2bf4af78d0280d31806d  alembic-085-aplicacion-2026-12-23/dictamen-recibido.md
+ff07485f5b08cebe361a78f3374be7ab0f18b88e9c57d2604eb6e62fda04d0b4  alembic-085-aplicacion-2026-12-23/freeze-consumidores.txt
+0175adea38cb4636eff5a91be7f5b9b0070676a46a8a012b8c996506e44522ae  alembic-085-aplicacion-2026-12-23/freeze-ops-log.txt
+f8f80cac8b233ed09fb3de826269de57dc2e6fd91a9eed1af00e468d737a9b39  alembic-085-aplicacion-2026-12-23/postcondiciones-bolsa_v1.txt
+a5a0779e8652f591a14cfb6720a345fc6563d35e93aa1fab218c9e95732923e9  alembic-085-aplicacion-2026-12-23/post-fichas.sha-lines.txt
+7d22a987fb0884f93833dd44e89e2c2b5a0a8c2656d614117d65812884eb9320  alembic-085-aplicacion-2026-12-23/post-fichas.txt
+2ce6b4c2ffc11c1117ca243b9d5ca1cc8b24914e9eafaa041b11932160eb096c  alembic-085-aplicacion-2026-12-23/README.md
+7c203ea01ac7baa12ad1741e1b5293231e4e9c5e6c36f0f24eb0ac5941bb6393  alembic-085-aplicacion-2026-12-23/restore-bolsa_v1-recuperacion.txt
+57c61baf1307042447cd17d046ecf8e2dae02c8acf4672e91fb6fe5543b64051  alembic-085-aplicacion-2026-12-23/restore-scratch.txt
+fa7a59524deeeb595b005636eedd6db3f643a2efbad088e6d41c975be974d82c  dictamen-aplicacion-alembic-085-2026-12-23/cierre-procesos.txt
+f381236157e2ee031cadbeb3e18b6704f803934a173d61bcc0cd0891f9d1b9c8  dictamen-aplicacion-alembic-085-2026-12-23/copia-post-freeze-sha256.txt
+d144d7dd4762e8c86d71990805fe76dba43de4b3ae8fad4ce4e49db48ec42941  dictamen-aplicacion-alembic-085-2026-12-23/destino-alembic-vivo.txt
+cff711073905832eda8da0d22b1ead0b25858ce75cfd0e2eeacacc108967fa2c  dictamen-aplicacion-alembic-085-2026-12-23/dictamen-recibido.md
+c4eb27caa49abcceb8d14ea3fa5e17151e073f1d7e5d2bb9412536cda36d878d  dictamen-aplicacion-alembic-085-2026-12-23/fichas-contraste.txt
+a2847723bcd2f589db7d64d015640cc19222b0ad12932f3c75d7ba95fc74bbf8  dictamen-aplicacion-alembic-085-2026-12-23/fichas-cuatro-cortes.txt
+22c77e233cd0185d482f188eea0cad9221110fe3c4b7bf757d17a15783f22766  dictamen-aplicacion-alembic-085-2026-12-23/fichas-vivo.sha-lines.txt
+627701be3839dc9cde97800e7f270a18e270232408de94158bab23d0978c5527  dictamen-aplicacion-alembic-085-2026-12-23/fichas-vivo.txt
+80d104a7a24852e22c6d776dfd042d5d588397717702048b0191694703d1b1c7  dictamen-aplicacion-alembic-085-2026-12-23/ledger-estructura-vivo.txt
+9ed4e107fae3b8b0ca016fedf690a54de3bc364fcadcadf2cb50e49c21e540a8  dictamen-aplicacion-alembic-085-2026-12-23/README.md
+d25b3a378dad0e06db1e410281c14d8599e0d37d0819b1638bf11d4268ffb565  dictamen-aplicacion-alembic-085-2026-12-23/solicitud-autorizacion-arranque.md
+3f52174ec17c8431c29ce16930105952871dccd1edf42943669a6bf2c684d757  dictamen-cierre-aplicacion-alembic-085-2026-12-23/cierre-procesos.txt
+878dec9bd456000b8c65b136e6fccbc43f2de090853cf5e1f31a31daf100aacc  dictamen-cierre-aplicacion-alembic-085-2026-12-23/copia-post-freeze-sha256.txt
+dcf51804c9bbe1d8aaae3854ec227f5613a3a81080a607ba964a965fbf013b8a  dictamen-cierre-aplicacion-alembic-085-2026-12-23/destino-alembic-vivo.txt
+b5f90ea90618a87ce3d9a7ba7749cc3a58d533d7d757fad85b3dea9820b226b8  dictamen-cierre-aplicacion-alembic-085-2026-12-23/dictamen-recibido.md
+da3479ba817f984e677539e47f415cb4be76dbe6fe4dca0a8f8e9274c1d2b0d3  dictamen-cierre-aplicacion-alembic-085-2026-12-23/fichas-contraste.txt
+7ed085c51d2324af5d83103eb6d2ef2bdd6dec3a23047ffeae45c2bbf49345f5  dictamen-cierre-aplicacion-alembic-085-2026-12-23/fichas-vivo.sha-lines.txt
+e7aa4627edb7ce6b1b46d74f699b95ff2db672f56e7ee74445c63235596e6642  dictamen-cierre-aplicacion-alembic-085-2026-12-23/fichas-vivo.txt
+41bd0a359ac1daa4753bf4a1e742d43e99615367beda81ae5d696bbb22e6ab97  dictamen-cierre-aplicacion-alembic-085-2026-12-23/ledger-estructura-vivo.txt
+c3624438ee7c6c470c8140866821a756565033d8fbbc1a7cd8cca96530bcf871  dictamen-cierre-aplicacion-alembic-085-2026-12-23/README.md
+9ca9cf6bfb1d5744e140c0081f28cafd84949215c43eb0e1527fcb91b1cc5d0f  dictamen-consolidacion-cierre-alembic-085-2026-12-23/cierre-procesos.txt
+9dd5e360a6a90b5af6cc60de64aeb57e0d204e0229145f2cf4a7a1f0c9000181  dictamen-consolidacion-cierre-alembic-085-2026-12-23/copia-post-freeze-sha256.txt
+6e95cdee4f8224edbafa0753859f5fc6b1f2d2bba1024f636cb079bd25b200b1  dictamen-consolidacion-cierre-alembic-085-2026-12-23/destino-alembic-vivo.txt
+3963faa2b36edf544ce35b136636052b5f4735f677f6fb3c707cb887aa728f82  dictamen-consolidacion-cierre-alembic-085-2026-12-23/dictamen-recibido.md
+7701a020d0a515a5acdadb9df802824bbf3856dc362942b90d610c483ee438f1  dictamen-consolidacion-cierre-alembic-085-2026-12-23/expedientes-intactos.sha256.txt
+71e97e0059808744fe60e22ff312ff22ae859e9b2037b178b003ef56b76ffd56  dictamen-consolidacion-cierre-alembic-085-2026-12-23/fichas-contraste.txt
+a5a0779e8652f591a14cfb6720a345fc6563d35e93aa1fab218c9e95732923e9  dictamen-consolidacion-cierre-alembic-085-2026-12-23/fichas-vivo.sha-lines.txt
+64917c12cce4b574ee8dc3e2c3dba04f22aa8009faf368c3d4068dd113cedea2  dictamen-consolidacion-cierre-alembic-085-2026-12-23/fichas-vivo.txt
+2a511f0516f31ee10ed5e6811ae8c27acb681665af3e4f6c8bf6db08dff3519b  dictamen-consolidacion-cierre-alembic-085-2026-12-23/ledger-estructura-vivo.txt
+e005d9a7050b22f5207e58f6b334d29b4c7a7c3c397f36aa7301b35d2fabe74f  dictamen-consolidacion-cierre-alembic-085-2026-12-23/README.md
+
+Recálculo de cierre: 2026-12-23T20:12:14.0110962+01:00
+Ficheros baseline: 60
+Ficheros recálculo: 60
+Diferencias: 0
+Intactos: True
+Los expedientes previos conservan las mismas huellas. Este ciclo no los reescribió.

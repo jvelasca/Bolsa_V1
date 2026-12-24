@@ -1,0 +1,73 @@
+{
+  "audit": "multindicador-p2b",
+  "asOf": "2026-12-23",
+  "scope": "P2-B solo lectura. P0/P1 de la ficha v2 permanece cerrado. Sin cambio de umbrales, pesos, T1, pack ni AUTO.",
+  "originalEvidenceUnchanged": true,
+  "originalSha256": "5acd7650ac3a473bac6a16bb7e114bbf63e2503a1f79cafc8cb2d46b397e0786",
+  "items": [
+    {
+      "id": "CALCULO",
+      "verdict": "HALLAZGO",
+      "summary": "El pack ADR-058 esta implementado en compute.py y votes_v1.py. BBVA y SAN publican 10 medias y 15 indicadores medidos, sin huecos. Faltan goldens numericos de MACD, estocastico lento 14/3/5, DEMA, TEMA, Vortex, CMO, TRIX, Coppock, Repulse, ROCnROLL, ZigZag y los cuatro pivots. Los goldens existentes usan a menudo un periodo distinto al de la ficha."
+    },
+    {
+      "id": "USO-MOTOR",
+      "verdict": "OK",
+      "summary": "card_v1.build_technical_analysis_card llama a compute_analysis_votes. El servicio vivo y el replay publican con ese mismo motor. Pack declarado analysis_pack_v2."
+    },
+    {
+      "id": "VALORES-PUBLICADOS",
+      "verdict": "HALLAZGO",
+      "summary": "Cada voto publica key, family, group, label, value, vote y gap. Los parametros van en la etiqueta. La fecha es asOfTimestamp de la ficha. El voto no lleva campo propio de parametros ni de fecha. La UI muestra valor, voto o hueco."
+    },
+    {
+      "id": "MEDIAS",
+      "verdict": "OK",
+      "summary": "SMA/EMA 7/20/50/100, DEMA 21 y TEMA 21 votan precio frente a media. Precio/media se publica y no vuelve a votar. SMA y EMA del mismo periodo comparten familia. BBVA 40 % y SAN 60 % coinciden con el recuento de familias."
+    },
+    {
+      "id": "PIVOTS",
+      "verdict": "HALLAZGO",
+      "summary": "levels_v1 calcula Standard, Woodie, Camarilla y Fibonacci con la vela anterior. En BBVA 2026-12-22 T1 bajista es Camarilla S1 21,263418. No hay test numerico de los cuatro metodos."
+    },
+    {
+      "id": "PIT-POR-INDICADOR",
+      "verdict": "OK",
+      "summary": "Mutar la vela 2025-10-22 y publicar en 2025-10-21 no cambia votos, ratios, umbral, objetivos ni ZigZag en BBVA ni en SAN. Incluir esa vela mutada si cambia la huella."
+    },
+    {
+      "id": "SELECCION",
+      "verdict": "NO IMPLEMENTADO",
+      "summary": "No hay registro de indicadores candidatos ni seleccionados. El pack es fijo. improvement_v1 solo prueba umbrales 65/35, 70/30 y 55/45."
+    },
+    {
+      "id": "OPTIMIZACION",
+      "verdict": "NO IMPLEMENTADO",
+      "summary": "No hay barrido de periodos, pesos ni combinaciones de indicadores. El perfil activo solo guarda bullishMinPct y bearishMaxPct."
+    },
+    {
+      "id": "VALIDACION",
+      "verdict": "PARCIAL",
+      "summary": "El bucle de mejora usa fuera de muestra y walk-forward, y solo para umbrales. No valida un pack de indicadores distinto del vigente."
+    },
+    {
+      "id": "ACK",
+      "verdict": "HALLAZGO",
+      "summary": "ACK escribe una sola fila analysis_engine_profile.id=active. No hay profileVersion inmutable ni identidad de pack aceptado. En BD local no hay fila active: rigen 60/40."
+    },
+    {
+      "id": "ROLLBACK",
+      "verdict": "HALLAZGO",
+      "summary": "El veto restaura el JSON previous y lo pone a null. Un solo nivel de rollback. No recupera un historial de versiones de pack."
+    }
+  ],
+  "dictamen": {
+    "calculoPackAdr058": "DEMOSTRADO",
+    "integracionAnalysisEngineV2": "DEMOSTRADA",
+    "ponderacionPorFamilias": "DEMOSTRADA",
+    "seleccionIndividual": "NO IMPLEMENTADA",
+    "optimizacionParametros": "NO IMPLEMENTADA",
+    "goldensCompletos": "NO",
+    "ackInmutable": "DEFICIENCIA"
+  }
+}

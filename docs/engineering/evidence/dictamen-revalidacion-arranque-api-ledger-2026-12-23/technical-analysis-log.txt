@@ -1,0 +1,38 @@
+Recuento de technical-analysis — revalidación adicional del cierre de arranque API y ledger — 2026-12-23
+Captura: 2026-12-23T22:54:04.0726764+01:00
+Fuente: terminal 215403 de run_dev.py con XTB_BRIDGE_AUTOSTART=0
+Este ciclo no llamó a GET de ficha, outcomes ni diagnosis.
+
+Total llamadas technical-analysis: 15
+GET de ficha: 8
+GET de outcomes: 4
+GET de diagnosis: 3
+
+INFO:     127.0.0.1:51139 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51139 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis?timeframe=1wk HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51139 - "GET /api/instruments/cmvqgdwcp0000xn4gvuf7pqvl/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51139 - "GET /api/instruments/ecbffcabd10844e5a874c9a2d/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis?timeframe=1wk HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcp0000xn4gvuf7pqvl/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/ecbffcabd10844e5a874c9a2d/technical-analysis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis/outcomes?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis/outcomes?timeframe=1wk HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcp0000xn4gvuf7pqvl/technical-analysis/outcomes?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/ecbffcabd10844e5a874c9a2d/technical-analysis/outcomes?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis/diagnosis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/cmvqgdwcp0000xn4gvuf7pqvl/technical-analysis/diagnosis?timeframe=1d HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62067 - "GET /api/instruments/ecbffcabd10844e5a874c9a2d/technical-analysis/diagnosis?timeframe=1d HTTP/1.1" 200 OK
+
+Lectura: el recuento permanece en 15. Todas pertenecen al ciclo controlado de BBVA, SAN y AAPL.
+No hay GET de ficha posterior al cierre del arranque, al contraste de las 20:43, a la consolidación de las 20:47 ni al cierre final de las 22:48.
+
+## Rastro ajeno al proceso :8000 autorizado
+
+Terminal 2 conserva una línea histórica:
+GET /api/instruments/ecbffcabd10844e5a874c9a2d/technical-analysis?timeframe=1d HTTP/1.1 404 Not Found
+Esa traza aparece junto a recargas de Vite a las 13:29 y a health/ready 503 de una sesión anterior del mismo terminal.
+No figura en el log 215403 de la API autorizada. Esta revisión no la cuenta entre las 15 llamadas del ciclo controlado.
+El corte vivo de fichas y ledger coincide con las 22:48: esa traza 404 no alteró el estado acreditado.
+
+Otras llamadas technical-analysis del día están en terminales ya cerrados (789393, 789394, 946571, 946572, 946573), anteriores al arranque autorizado de las 20:33.

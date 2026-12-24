@@ -1,0 +1,5 @@
+Contraste de fichas vivas frente a post-fichas.sha-lines.txt — 2026-12-23
+Captura: 2026-12-23T19:56:00.8512969+01:00
+baseline_lines=10
+live_lines=10
+match=True

@@ -1,0 +1,5 @@
+       version_num       
+-------------------------
+ 084_tech_analysis_cards
+(1 row)
+

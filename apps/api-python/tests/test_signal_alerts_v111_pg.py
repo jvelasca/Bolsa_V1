@@ -47,7 +47,7 @@ if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 _REQUIRED = "SIGNAL_ALERTS_PG_REQUIRED"
-_ALEMBIC_HEAD = "083_dd_study_fb_uniq"
+_ALEMBIC_HEAD = "085_analysis_outcome_feed"
 _SUBSCRIPTIONS = "signal_alert_subscriptions"
 _DELIVERIES = "alert_deliveries"
 

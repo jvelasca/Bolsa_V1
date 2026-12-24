@@ -56,7 +56,8 @@ export const STUDY_POLICY_PROFILES: Record<
   },
 };
 
-export const DEFAULT_STUDY_POLICY_PROFILE: StudyPolicyProfileId = "estudio_20";
+export const DEFAULT_STUDY_POLICY_PROFILE: StudyPolicyProfileId =
+  "estudio_concentrado";
 
 const SERVER_MANAGED_POLICY_KEYS = new Set([
   "accountId",

@@ -1439,6 +1439,8 @@ def execute_sim_walk_pack(
             fa_gate=fa_gate,
             refresh_lab_pool=_refresh_lab_pool if study_funnel_walk else None,
             funnel_trace=funnel_trace,
+            hold_while_thesis_valid=bool(value_symbol),
+            study_selection_ranking=bool(study_funnel_walk),
         )
     else:
         provider_a = FrozenExecutableSimSignalProvider(bindings=bindings)
@@ -1455,6 +1457,7 @@ def execute_sim_walk_pack(
             calendar_manifest=calendar_manifest,
             allow_legacy_calendar=allow_legacy_calendar,
             fa_gate=fa_gate,
+            hold_while_thesis_valid=bool(value_symbol),
         )
     result = artifact_to_result_dict(
         artifact,

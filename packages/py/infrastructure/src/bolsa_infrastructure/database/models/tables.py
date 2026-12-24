@@ -2196,6 +2196,174 @@ class InstrumentDailyOpinionRow(Base):
     updated_at: Mapped[datetime] = mapped_column("updated_at", DateTime(timezone=True))
 
 
+class InstrumentTechnicalAnalysisRow(Base):
+    """Ficha de análisis técnico publicada. La publicación no se reescribe (ADR-058)."""
+
+    __tablename__ = "instrument_technical_analyses"
+    __table_args__ = (
+        Index(
+            "instrument_technical_analyses_instrument_tf_created_idx",
+            "instrument_id",
+            "timeframe",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    instrument_id: Mapped[str] = mapped_column(
+        "instrument_id",
+        ForeignKey("instruments.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    timeframe: Mapped[str] = mapped_column(String, nullable=False)
+    as_of_bar_date: Mapped[date] = mapped_column("as_of_bar_date", Date, nullable=False)
+    engine_version: Mapped[str] = mapped_column("engine_version", String, nullable=False)
+    publication: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    status: Mapped[str] = mapped_column(String, nullable=False)
+    outcome: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    news: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        "updated_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
+class AnalysisOutcomeFeedRow(Base):
+    """Ledger ADR-059.1: un snapshot vigente por ficha. No reescribe la publicación."""
+
+    __tablename__ = "analysis_outcome_feed"
+    __table_args__ = (
+        UniqueConstraint("card_id", name="analysis_outcome_feed_card_id_key"),
+        Index(
+            "analysis_outcome_feed_instrument_tf_asof_idx",
+            "instrument_id",
+            "timeframe",
+            "as_of_bar_date",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    card_id: Mapped[str] = mapped_column(
+        "card_id",
+        ForeignKey("instrument_technical_analyses.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    instrument_id: Mapped[str] = mapped_column(
+        "instrument_id",
+        ForeignKey("instruments.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    timeframe: Mapped[str] = mapped_column(String, nullable=False)
+    as_of_bar_date: Mapped[date] = mapped_column("as_of_bar_date", Date, nullable=False)
+    engine_version: Mapped[str] = mapped_column("engine_version", String, nullable=False)
+    status: Mapped[str] = mapped_column(String, nullable=False)
+    identity_key: Mapped[str] = mapped_column("identity_key", String, nullable=False)
+    resolved_bar_date: Mapped[date | None] = mapped_column("resolved_bar_date", Date, nullable=True)
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    fed_at: Mapped[datetime] = mapped_column(
+        "fed_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        "updated_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
+class AnalysisImprovementProposalRow(Base):
+    """Propuesta de mejora del motor de análisis. No se integra sin ACK."""
+
+    __tablename__ = "analysis_improvement_proposals"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    instrument_id: Mapped[str] = mapped_column(
+        "instrument_id",
+        ForeignKey("instruments.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    status: Mapped[str] = mapped_column(String, nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(
+        "decided_at", DateTime(timezone=True), nullable=True
+    )
+
+
+class AnalysisEngineProfileVersionRow(Base):
+    """Versión inmutable del perfil del motor de análisis (ADR-059 §8)."""
+
+    __tablename__ = "analysis_engine_profile_versions"
+    __table_args__ = (
+        UniqueConstraint(
+            "version",
+            name="analysis_engine_profile_versions_version_key",
+        ),
+        CheckConstraint(
+            "version >= 1",
+            name="analysis_engine_profile_versions_version_positive",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    parent_version_id: Mapped[str | None] = mapped_column(
+        "parent_version_id",
+        String,
+        ForeignKey(
+            "analysis_engine_profile_versions.id",
+            name="analysis_engine_profile_versions_parent_version_id_fkey",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+    )
+    engine_version: Mapped[str] = mapped_column("engine_version", String, nullable=False)
+    indicator_pack: Mapped[str] = mapped_column("indicator_pack", String, nullable=False)
+    bullish_min_pct: Mapped[float] = mapped_column("bullish_min_pct", Float, nullable=False)
+    bearish_max_pct: Mapped[float] = mapped_column("bearish_max_pct", Float, nullable=False)
+    parameters: Mapped[dict[str, Any]] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=dict,
+        server_default=text("'{}'::jsonb"),
+    )
+    parameter_hash: Mapped[str] = mapped_column("parameter_hash", String, nullable=False)
+    source_proposal_id: Mapped[str | None] = mapped_column(
+        "source_proposal_id", String, nullable=True
+    )
+    activation_reason: Mapped[str] = mapped_column(
+        "activation_reason", String, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
+class AnalysisEngineProfileRow(Base):
+    """Puntero al perfil activo del motor de análisis y espejo de sus umbrales."""
+
+    __tablename__ = "analysis_engine_profile"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    bullish_min_pct: Mapped[float] = mapped_column("bullish_min_pct", Float, nullable=False)
+    bearish_max_pct: Mapped[float] = mapped_column("bearish_max_pct", Float, nullable=False)
+    previous: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    active_version_id: Mapped[str | None] = mapped_column(
+        "active_version_id",
+        String,
+        ForeignKey(
+            "analysis_engine_profile_versions.id",
+            name="analysis_engine_profile_active_version_id_fkey",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        "updated_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
 class InstrumentNarrativeRow(Base):
     """Resumen corto de evolución por instrumento (scope estudio/global/trading)."""
 

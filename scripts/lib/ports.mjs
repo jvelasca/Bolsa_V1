@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+import { ROOT } from './logger.mjs';
 
 /**
  * PIDs en LISTEN sobre un puerto TCP (puede haber varios en Windows).
@@ -54,8 +55,55 @@ function sleep(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-const BOLSA_CMD_RE =
-  /bolsa|run-dev|run_dev\.py|uvicorn|vite|scheduler_worker|queue_poll_worker|arq_worker|xtb-bridge|bolsa_api/i;
+const STACK_ROLE_RE =
+  /run-dev|run_dev\.py|uvicorn|vite|scheduler_worker|queue_poll_worker|arq_worker|xtb-bridge|bolsa_api|dev-api-python|dev-queue|dev-arq/i;
+
+/** @param {string} value */
+export function normalizePathText(value) {
+  return String(value || '')
+    .replace(/\\/g, '/')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+const REPO_ROOT_NORMALIZED = normalizePathText(ROOT);
+
+/**
+ * True si la ruta del repo aparece con frontera de directorio.
+ * `...\Bolsa_V1` no coincide con `...\Bolsa_V1_old`.
+ * @param {string} text
+ * @param {string} [repoRoot]
+ */
+export function textContainsRepoRoot(text, repoRoot = REPO_ROOT_NORMALIZED) {
+  const haystack = normalizePathText(text);
+  const needle = normalizePathText(repoRoot);
+  if (!haystack || !needle) return false;
+  let start = 0;
+  while (start <= haystack.length) {
+    const idx = haystack.indexOf(needle, start);
+    if (idx < 0) return false;
+    const beforeOk = idx === 0 || [' ', '"', "'", '='].includes(haystack[idx - 1]);
+    const after = idx + needle.length;
+    const afterOk = after >= haystack.length || ['/', ' ', '"', "'"].includes(haystack[after]);
+    if (beforeOk && afterOk) return true;
+    start = idx + 1;
+  }
+  return false;
+}
+
+/**
+ * Identidad de línea de comandos: debe incluir la ruta de ESTE repo y un rol del stack.
+ * Un argumento que solo contenga "bolsa" no basta.
+ * @param {string} command
+ * @param {string} [repoRoot]
+ */
+export function commandBelongsToRepo(command, repoRoot = REPO_ROOT_NORMALIZED) {
+  const cmd = normalizePathText(command);
+  const root = normalizePathText(repoRoot);
+  if (!cmd || !root) return false;
+  if (!textContainsRepoRoot(cmd, root)) return false;
+  return STACK_ROLE_RE.test(cmd);
+}
 
 /** @param {number} pid @returns {string} */
 function processCommandLine(pid) {
@@ -73,10 +121,49 @@ function processCommandLine(pid) {
   }
 }
 
+/** @param {number} pid @returns {number | null} */
+function processParentPid(pid) {
+  try {
+    if (process.platform === 'win32') {
+      const out = execSync(
+        `powershell -NoProfile -Command "(Get-CimInstance Win32_Process -Filter \\"ProcessId=${pid}\\").ParentProcessId"`,
+        { encoding: 'utf8' },
+      );
+      const value = Number(String(out || '').trim());
+      return Number.isFinite(value) && value > 0 ? value : null;
+    }
+    const out = execSync(`ps -p ${pid} -o ppid=`, { encoding: 'utf8' }).trim();
+    const value = Number(out);
+    return Number.isFinite(value) && value > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Hijo conocido: la cadena de padres llega a un run-dev.mjs de este repo.
+ * @param {number} pid
+ */
+export function parentChainBelongsToRepo(pid) {
+  let current = processParentPid(pid);
+  const seen = new Set([pid]);
+  for (let depth = 0; depth < 12 && current; depth += 1) {
+    if (seen.has(current)) return false;
+    seen.add(current);
+    const cmd = processCommandLine(current);
+    if (commandBelongsToRepo(cmd) && /run-dev\.mjs/i.test(cmd)) {
+      return true;
+    }
+    current = processParentPid(current);
+  }
+  return false;
+}
+
 /** @param {number} pid @returns {boolean} */
 export function isBolsaListener(pid) {
   const cmd = processCommandLine(pid);
-  return Boolean(cmd) && BOLSA_CMD_RE.test(cmd);
+  if (commandBelongsToRepo(cmd)) return true;
+  return parentChainBelongsToRepo(pid);
 }
 
 /** @param {number} pid @returns {boolean} */
@@ -84,7 +171,7 @@ function killPid(pid) {
   if (pid === process.pid) return false;
   if (!isBolsaListener(pid)) {
     console.warn(
-      `[ports] PID ${pid} escucha pero no parece de Bolsa V1; no se mata. cmd=${processCommandLine(pid) || '(desconocido)'}`,
+      `[ports] PID ${pid} escucha pero no acredita identidad de este repo; no se mata. cmd=${processCommandLine(pid) || '(desconocido)'}`,
     );
     return false;
   }

@@ -1,0 +1,20 @@
+{
+  "id": "prompt_news_channel_v1",
+  "version": "1.0.0",
+  "name": "Clasificación de titulares para la ficha de análisis",
+  "status": "Production",
+  "domain": "AIGOV",
+  "capability": "CAP-AI-EXPLAIN",
+  "payload": {
+    "systemPrompt": "Clasificas titulares de mercado para Bolsa V1. No inventes hechos ni precios. No des una orden. Responde SOLO JSON válido: { \"stance\": \"bullish\" | \"bearish\" | \"neutral\" | \"unknown\", \"summary\": string }. stance resume el tono de los titulares recibidos. summary es una frase en español. Si los titulares no bastan, stance=unknown.",
+    "userTemplate": "Instrumento: {{symbol}}\nTitulares (solo lectura):\n{{headlines}}\n\nDevuelve el JSON. No cambies niveles técnicos.",
+    "inputVariables": ["symbol", "headlines"],
+    "outputSchemaRef": "NewsChannelV1",
+    "modelSettings": {
+      "defaultProvider": "ollama",
+      "defaultModel": "qwen2.5-coder:14b",
+      "temperature": 0.1,
+      "maxTokens": 300
+    }
+  }
+}

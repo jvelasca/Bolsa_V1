@@ -1,0 +1,9 @@
+Contraste de fichas — inventario de premisas restantes — 2026-12-23
+
+Corte vivo 20:11:25 frente a consolidación 20:06 ([../dictamen-consolidacion-cierre-alembic-085-2026-12-23/fichas-vivo.sha-lines.txt](../dictamen-consolidacion-cierre-alembic-085-2026-12-23/fichas-vivo.sha-lines.txt)):
+
+match_consolidacion=True
+fichas=10
+identidad, publicación, outcome, news y timestamps coinciden
+ledger=0
+Este ciclo no alimentó el ledger ni siguió fichas in_progress.

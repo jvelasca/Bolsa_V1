@@ -79,7 +79,7 @@ QToolButton {{
     color: {TEXT};
     border: 1px solid {BORDER};
     border-radius: 10px;
-    padding: 8px 14px;
+    padding: 8px 12px 8px 10px;
     font-weight: 700;
     min-height: 22px;
 }}
@@ -206,7 +206,7 @@ QPushButton {{
     color: {TEXT};
     border: 1px solid {BORDER};
     border-radius: 10px;
-    padding: 8px 16px;
+    padding: 8px 16px 8px 12px;
     font-weight: 700;
     min-height: 20px;
 }}

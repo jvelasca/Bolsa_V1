@@ -1,0 +1,21 @@
+Destino y revisión Alembic — cierre del dictamen de aplicación Alembic 085 — 2026-12-23
+Captura: 2026-12-23T20:00:19.6957211+01:00
+
+Consulta TCP dentro del contenedor a 127.0.0.1:5432:
+ current_database | current_user | inet_server_port |          alembic          | instruments | cards | feed 
+------------------+--------------+------------------+---------------------------+-------------+-------+------
+ bolsa_v1         | bolsa        |             5432 | 085_analysis_outcome_feed |         197 |    10 |    0
+(1 row)
+
+Contenedor: bolsa-postgres Up 7 hours (healthy) 0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+
+Revisión:
+        version_num        
+---------------------------
+ 085_analysis_outcome_feed
+(1 row)
+
+Sesiones ajenas a esta consulta:
+ pid | usename | application_name | client_addr | state 
+-----+---------+------------------+-------------+-------
+(0 rows)

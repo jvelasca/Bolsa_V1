@@ -773,6 +773,7 @@ def run_mode_a(
     calendar_manifest: Any | None = None,
     allow_legacy_calendar: bool = False,
     fa_gate: Callable[[str, str], Mapping[str, Any] | None] | None = None,
+    hold_while_thesis_valid: bool = False,
 ) -> SimRunArtifact:
     """Bucle headless Modo A: decide en close(D), fill en open(D+1), libro virtual.
 
@@ -819,6 +820,7 @@ def run_mode_a(
         calendar_manifest=calendar_manifest,
         allow_legacy_calendar=allow_legacy_calendar,
         fa_gate=fa_gate,
+        hold_while_thesis_valid=hold_while_thesis_valid,
     )
 
 
@@ -851,6 +853,8 @@ def run_mode_b(
     fa_gate: Callable[[str, str], Mapping[str, Any] | None] | None = None,
     refresh_lab_pool: Callable[[str], Sequence[Any]] | None = None,
     funnel_trace: list[dict[str, Any]] | None = None,
+    hold_while_thesis_valid: bool = False,
+    study_selection_ranking: bool = False,
 ) -> SimRunArtifact:
     """Bucle headless Modo B (S5.1/S5.2): LAB PIT semanal + feedback cerrado.
 
@@ -916,6 +920,14 @@ def run_mode_b(
         "de salida (thesis_invalidation) hasta cerrarla; la rotación semanal de #1 "
         "aplica solo a nuevas entradas y se registra en rotationEvents. Stops, "
         "T1/T2 y trailing siguen como suelo garantista."
+        if not hold_while_thesis_valid
+        else (
+            "Salida de estrategia: la estrategia que abrió la posición conserva su regla "
+            "de salida (thesis_invalidation) hasta cerrarla; la rotación semanal de #1 "
+            "aplica solo a nuevas entradas y se registra en rotationEvents. Mientras la "
+            "tesis siga válida no se recorta el libro con T1/T2. Stop estructural, "
+            "invalidación, régimen y FA siguen siendo salidas de protección."
+        )
     )
 
     def _binding_snapshot() -> dict[str, tuple[str, str, str]]:
@@ -1042,6 +1054,17 @@ def run_mode_b(
                     pool_k=pool_top_k,
                 )
                 pool = batch.candidates
+                if study_selection_ranking:
+                    from bolsa_application.dia_d_study_funnel import (  # noqa: PLC0415
+                        apply_study_funnel_selection_scores,
+                    )
+
+                    pool = apply_study_funnel_selection_scores(
+                        pool,
+                        bars_by_symbol=bars_by_symbol,
+                        as_of=day,
+                        initial_cash=score_cash,
+                    )
                 pool_holder["candidates"] = tuple(pool)
                 accumulate_score_failures(
                     score_failure_rows,
@@ -1075,6 +1098,8 @@ def run_mode_b(
             "labPoolTopK": pool_top_k,
             "labPoolMaxPerSymbol": max_per_sym,
             **lab_score_digest_fields(initial_cash=score_cash),
+            "studySelectionRanking": bool(study_selection_ranking),
+            "holdWhileThesisValid": bool(hold_while_thesis_valid),
         }
         if max_per_sym <= 1:
             pool_honesty = (
@@ -1125,6 +1150,14 @@ def run_mode_b(
             "portfolioFeedback in-memory cerrado (persist=False); cero writes PG.",
             "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
             strategy_exit_honesty,
+            *(
+                (
+                    "Viaje DÍA-D: ranking de estudio PIT por exceso vs B&H, "
+                    "permanencia y CPCV; el CPCV sigue siendo fail-closed de elegibilidad.",
+                )
+                if study_selection_ranking
+                else ()
+            ),
             EDGE_BASIS_NOTE,
         )
     else:
@@ -1181,6 +1214,7 @@ def run_mode_b(
         calendar_manifest=calendar_manifest,
         allow_legacy_calendar=allow_legacy_calendar,
         fa_gate=fa_gate,
+        hold_while_thesis_valid=hold_while_thesis_valid,
     )
     if rotation_events:
         artifact = replace(
@@ -1232,6 +1266,7 @@ def _run_sim_walk_loop(
     calendar_manifest: Any | None = None,
     allow_legacy_calendar: bool = False,
     fa_gate: Callable[[str, str], Mapping[str, Any] | None] | None = None,
+    hold_while_thesis_valid: bool = False,
 ) -> SimRunArtifact:
 
     from bolsa_analytics.cognitive.exit_policy import (  # noqa: PLC0415
@@ -1282,6 +1317,8 @@ def _run_sim_walk_loop(
 
     calendar_descriptor: Mapping[str, Any] | None = inputs.calendar_descriptor
     effective_hash_extra: dict[str, Any] = dict(hash_extra or {})
+    if hold_while_thesis_valid:
+        effective_hash_extra["holdWhileThesisValid"] = True
     if calendar_manifest is not None:
         from bolsa_market.market_calendar import calendar_input_descriptor  # noqa: PLC0415
 
@@ -1629,6 +1666,16 @@ def _run_sim_walk_loop(
             reasons = tuple(
                 str(code) for code in (getattr(outcome, "exit_reasons", ()) or ())
             )
+            reason_set = {code.strip().lower() for code in reasons if str(code).strip()}
+            if (
+                hold_while_thesis_valid
+                and symbol not in strategy_exit_symbols
+                and reason_set
+                and reason_set <= {"target_1", "target_2"}
+            ):
+                # No persistir flags T1/T2: si se marcan, el trail armaría un scalp.
+                positions_state[symbol] = pos
+                continue
             pending.append(
                 PendingFill(
                     symbol=symbol,
@@ -1836,6 +1883,11 @@ def _run_sim_walk_loop(
             "Stop tocado en D ⇒ SELL en open(D+1) (gap), no al precio del stop.",
             "Sizing PIT a close(D) (execution_price=None); fill a open(D+1)+slippage bps.",
             EDGE_BASIS_NOTE,
+        )
+    if hold_while_thesis_valid:
+        artifact_notes = (
+            *artifact_notes,
+            "Viaje DÍA-D: mientras la tesis siga válida no se recorta el libro con T1/T2.",
         )
     if calendar_descriptor is not None:
         artifact_notes = (

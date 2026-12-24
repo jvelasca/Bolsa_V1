@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from bolsa_launcher.commands import run_captured, which_pnpm
 from bolsa_launcher.paths import REPO_ROOT
+from bolsa_launcher.probes import stack_already_running
 from bolsa_launcher.supervisor import Supervisor
 
 
@@ -13,7 +14,36 @@ def git_porcelain() -> str:
 
 
 def run_update(supervisor: Supervisor) -> tuple[bool, str]:
-    lines: list[str] = []
+    lines: list[str] = [
+        "Actualizador de desarrollo: git pull --ff-only, sin tag fijado ni rollback.",
+    ]
+    snap = supervisor.current_snapshot()
+    owned = supervisor.owned_app_running
+    foreign = stack_already_running(snap) and not owned
+    if foreign:
+        supervisor.last_message = (
+            "Hay un stack ajeno en marcha. No se actualiza ni se migra mientras esa APP siga viva."
+        )
+        return False, supervisor.last_message
+
+    was_running = owned
+    if was_running:
+        stop_ok, stop_detail = supervisor.stop_app()
+        lines.append(stop_detail)
+        if not stop_ok:
+            supervisor.last_message = (
+                f"{stop_detail} No se instala ni se migra porque la APP no se detuvo."
+            )
+            return False, "\n".join(lines + [supervisor.last_message])
+
+    supervisor.refresh_child()
+    snap = supervisor.current_snapshot()
+    if supervisor.owned_app_running or stack_already_running(snap):
+        supervisor.last_message = (
+            "Sigue habiendo un stack en marcha. No se instala ni se migra."
+        )
+        return False, "\n".join(lines + [supervisor.last_message])
+
     dirty = git_porcelain()
     if dirty:
         lines.append("Árbol git con cambios locales: no se hace git pull.")
@@ -32,10 +62,6 @@ def run_update(supervisor: Supervisor) -> tuple[bool, str]:
     lines.append((py.stdout or py.stderr or "").strip() or "dependencias Python")
     if py.returncode != 0:
         return False, "\n".join(lines)
-
-    was_running = supervisor.owned_app_running
-    if was_running:
-        supervisor.stop_app()
 
     ensure = run_captured([which_pnpm(), "db:ensure"], timeout=180)
     lines.append((ensure.stdout or ensure.stderr or "").strip() or "pnpm db:ensure")

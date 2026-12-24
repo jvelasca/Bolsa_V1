@@ -1,0 +1,20 @@
+Arranque de API — 2026-12-23
+
+Vite detenido: 2026-12-23T20:33:18+01:00. PIDs 16200 y 11180.
+Tras la parada: 5173, 8000 y 3002 libres. 5432 en marcha.
+
+API: 2026-12-23T20:33:24+01:00
+Comando: .\.venv\Scripts\python.exe apps\api-python\run_dev.py
+XTB_BRIDGE_AUTOSTART=0
+Uvicorn en 0.0.0.0:8000. Application startup complete.
+No apareció el mensaje de mock XTB.
+
+Comprobación 20:33:34:
+- GET /api/health: status ok, schema_revision 085_analysis_outcome_feed
+- AUTO worker_enabled false
+- PAPER_D_EXECUTE off
+- :8000 LISTENING
+- :3002 LISTENING False
+- Alembic 085
+- ledger 0 antes de las GET
+- fichas 10

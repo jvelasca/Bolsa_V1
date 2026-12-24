@@ -1,0 +1,1027 @@
+{
+  "pack": "analysis_pack_v2",
+  "engineVersion": "analysis_engine_v2",
+  "reference": "independent-python",
+  "testsRerun": "32 passed in 0.17s",
+  "fixtureSeriesKeys": [
+    "adx",
+    "aroon_down",
+    "aroon_up",
+    "cmo_20",
+    "coppock",
+    "dema_21",
+    "elder_13",
+    "elder_bears",
+    "elder_bulls",
+    "ema_100",
+    "ema_20",
+    "ema_50",
+    "ema_7",
+    "macd",
+    "macd_hist",
+    "macd_signal",
+    "minus_di",
+    "plus_di",
+    "psar",
+    "repulse_fast",
+    "repulse_slow",
+    "roc_n_roll",
+    "roc_n_roll_signal",
+    "rsi_14",
+    "sma_100",
+    "sma_20",
+    "sma_50",
+    "sma_7",
+    "stoch_d",
+    "stoch_k",
+    "supertrend",
+    "tema_21",
+    "trix",
+    "trix_signal",
+    "vortex_minus",
+    "vortex_plus",
+    "willr_14",
+    "zigzag"
+  ],
+  "warmupDedicatedKeys": [
+    "adx",
+    "aroon_up",
+    "coppock",
+    "dema_21",
+    "ema_7",
+    "macd",
+    "macd_signal",
+    "psar",
+    "repulse_slow",
+    "roc_n_roll",
+    "rsi_14",
+    "sma_100",
+    "sma_7",
+    "stoch_d",
+    "stoch_k",
+    "supertrend",
+    "tema_21",
+    "trix",
+    "vortex_plus",
+    "zigzag"
+  ],
+  "goldensInventoryCovered": [
+    "sma_7",
+    "sma_20",
+    "sma_50",
+    "sma_100",
+    "ema_7",
+    "ema_20",
+    "ema_50",
+    "ema_100",
+    "dema_21",
+    "tema_21",
+    "price_sma_7",
+    "price_sma_20",
+    "price_sma_50",
+    "price_sma_100",
+    "price_ema_7",
+    "price_ema_20",
+    "price_ema_50",
+    "price_ema_100",
+    "rsi_14",
+    "stoch",
+    "willr_14",
+    "cmo_20",
+    "macd",
+    "trix",
+    "dm",
+    "vortex_21",
+    "aroon_14",
+    "supertrend",
+    "psar",
+    "elder_13",
+    "repulse",
+    "coppock",
+    "roc_n_roll",
+    "zigzag",
+    "pivot_standard",
+    "pivot_woodie",
+    "pivot_camarilla",
+    "pivot_fibonacci"
+  ],
+  "p2bClaimedMissingBecauseIndicatorGoldenOnly": [
+    "MACD",
+    "estocastico",
+    "DEMA",
+    "TEMA",
+    "Vortex",
+    "CMO",
+    "TRIX",
+    "Coppock",
+    "Repulse",
+    "ROCnROLL",
+    "ZigZag",
+    "pivots"
+  ],
+  "inventoryPremisasStaleClaim": "Goldens numericos incompletos citando P2-B",
+  "limit20Indicators": {
+    "foundInRepo": false,
+    "foundInAdr058": false,
+    "note": "No aparece un limite de 20 indicadores activos en ADR-058 ni en el inventario documental del pack. ADR-058 agrupa por familias; Precio/MM no vota; ZigZag no vota; pivots no votan."
+  },
+  "rows": [
+    {
+      "label": "RSI",
+      "packKey": "rsi_14",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "rsi_14"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "rsi_14"
+      ],
+      "edgeDedicated": true,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "rsi_14": 14
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: rsi_14."
+      ]
+    },
+    {
+      "label": "MACD",
+      "packKey": "macd",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "macd",
+        "macd_signal",
+        "macd_hist"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "macd",
+        "macd_signal"
+      ],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "macd": 25,
+        "macd_signal": 33,
+        "macd_hist": 33
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: macd_hist. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde."
+      ]
+    },
+    {
+      "label": "Directional Movement",
+      "packKey": "dm",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "adx",
+        "plus_di",
+        "minus_di"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "adx"
+      ],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "adx": 26,
+        "plus_di": 13,
+        "minus_di": 13
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: plus_di, minus_di. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde."
+      ]
+    },
+    {
+      "label": "Aroon",
+      "packKey": "aroon_14",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "aroon_up",
+        "aroon_down"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "aroon_up"
+      ],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "aroon_up": 13,
+        "aroon_down": 13
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: aroon_down. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde."
+      ]
+    },
+    {
+      "label": "DEMA",
+      "packKey": "dema_21",
+      "group": "ma_smooth",
+      "votes": true,
+      "seriesKeys": [
+        "dema_21"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "dema_21"
+      ],
+      "edgeDedicated": true,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "dema_21": 40
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: dema_21.",
+        "ADR-058 las coloca en el bloque de medias, familia ma_smooth."
+      ]
+    },
+    {
+      "label": "TEMA",
+      "packKey": "tema_21",
+      "group": "ma_smooth",
+      "votes": true,
+      "seriesKeys": [
+        "tema_21"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "tema_21"
+      ],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "tema_21": 60
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: tema_21.",
+        "Sin caso limite dedicado en los tests de borde.",
+        "ADR-058 las coloca en el bloque de medias, familia ma_smooth."
+      ]
+    },
+    {
+      "label": "PSAR",
+      "packKey": "psar",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "psar"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "psar"
+      ],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "psar": 0
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: psar.",
+        "Sin caso limite dedicado en los tests de borde."
+      ]
+    },
+    {
+      "label": "Elder Ray",
+      "packKey": "elder_13",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "elder_bulls",
+        "elder_bears",
+        "elder_13"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "elder_bulls": 12,
+        "elder_bears": 12,
+        "elder_13": 12
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: elder_bulls, elder_bears, elder_13. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde."
+      ]
+    },
+    {
+      "label": "SuperTrend",
+      "packKey": "supertrend",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "supertrend"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "supertrend"
+      ],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "supertrend": 9
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: supertrend.",
+        "Sin caso limite dedicado en los tests de borde."
+      ]
+    },
+    {
+      "label": "ZigZag",
+      "packKey": "zigzag",
+      "group": "confirmacion",
+      "votes": false,
+      "seriesKeys": [
+        "zigzag"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "zigzag"
+      ],
+      "edgeDedicated": true,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "zigzag": 27
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: zigzag.",
+        "Publica fecha del extremo, no confirmationTimestamp. Tests de serie, pivotes, tramo abierto y timestamp publicado."
+      ]
+    },
+    {
+      "label": "Vortex",
+      "packKey": "vortex_21",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "vortex_plus",
+        "vortex_minus"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "vortex_plus"
+      ],
+      "edgeDedicated": true,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "vortex_plus": 21,
+        "vortex_minus": 21
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: vortex_minus. El digest del fixture si comprueba firstDefinedIndex."
+      ]
+    },
+    {
+      "label": "Stochastic",
+      "packKey": "stoch",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "stoch_k",
+        "stoch_d"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "stoch_k",
+        "stoch_d"
+      ],
+      "edgeDedicated": true,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "stoch_k": 15,
+        "stoch_d": 19
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: stoch_k, stoch_d."
+      ]
+    },
+    {
+      "label": "Williams %R",
+      "packKey": "willr_14",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "willr_14"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": true,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "willr_14": 13
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: willr_14. El digest del fixture si comprueba firstDefinedIndex."
+      ]
+    },
+    {
+      "label": "CMO",
+      "packKey": "cmo_20",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "cmo_20"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": true,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "cmo_20": 20
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: cmo_20. El digest del fixture si comprueba firstDefinedIndex."
+      ]
+    },
+    {
+      "label": "Repulse",
+      "packKey": "repulse",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "repulse_fast",
+        "repulse_slow"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "repulse_slow"
+      ],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "repulse_fast": 6,
+        "repulse_slow": 45
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: repulse_fast. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde."
+      ]
+    },
+    {
+      "label": "ROCnROLL",
+      "packKey": "roc_n_roll",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "roc_n_roll",
+        "roc_n_roll_signal"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "roc_n_roll"
+      ],
+      "edgeDedicated": true,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "roc_n_roll": 10,
+        "roc_n_roll_signal": 19
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: roc_n_roll_signal. El digest del fixture si comprueba firstDefinedIndex."
+      ]
+    },
+    {
+      "label": "TRIX",
+      "packKey": "trix",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "trix",
+        "trix_signal"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "trix"
+      ],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "trix": 43,
+        "trix_signal": 51
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: trix_signal. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde."
+      ]
+    },
+    {
+      "label": "Coppock",
+      "packKey": "coppock",
+      "group": "indicator",
+      "votes": true,
+      "seriesKeys": [
+        "coppock"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "coppock"
+      ],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "coppock": 23
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: coppock.",
+        "Sin caso limite dedicado en los tests de borde."
+      ]
+    },
+    {
+      "label": "SMA 7",
+      "packKey": "sma_7",
+      "group": "ma",
+      "votes": true,
+      "seriesKeys": [
+        "sma_7"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "sma_7"
+      ],
+      "edgeDedicated": true,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "sma_7": 6
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: sma_7."
+      ]
+    },
+    {
+      "label": "EMA 7",
+      "packKey": "ema_7",
+      "group": "ma",
+      "votes": true,
+      "seriesKeys": [
+        "ema_7"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "ema_7"
+      ],
+      "edgeDedicated": true,
+      "cardLastValue": false,
+      "firstDefinedIndex": {
+        "ema_7": 6
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: ema_7.",
+        "El test de ultimo valor de ficha no afirma todas las medias; la serie completa si se compara."
+      ]
+    },
+    {
+      "label": "SMA 20",
+      "packKey": "sma_20",
+      "group": "ma",
+      "votes": true,
+      "seriesKeys": [
+        "sma_20"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": false,
+      "firstDefinedIndex": {
+        "sma_20": 19
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: sma_20. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde.",
+        "El test de ultimo valor de ficha no afirma todas las medias; la serie completa si se compara."
+      ]
+    },
+    {
+      "label": "EMA 20",
+      "packKey": "ema_20",
+      "group": "ma",
+      "votes": true,
+      "seriesKeys": [
+        "ema_20"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": false,
+      "firstDefinedIndex": {
+        "ema_20": 19
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: ema_20. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde.",
+        "El test de ultimo valor de ficha no afirma todas las medias; la serie completa si se compara."
+      ]
+    },
+    {
+      "label": "SMA 50",
+      "packKey": "sma_50",
+      "group": "ma",
+      "votes": true,
+      "seriesKeys": [
+        "sma_50"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": false,
+      "firstDefinedIndex": {
+        "sma_50": 49
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: sma_50. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde.",
+        "El test de ultimo valor de ficha no afirma todas las medias; la serie completa si se compara."
+      ]
+    },
+    {
+      "label": "EMA 50",
+      "packKey": "ema_50",
+      "group": "ma",
+      "votes": true,
+      "seriesKeys": [
+        "ema_50"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": false,
+      "firstDefinedIndex": {
+        "ema_50": 49
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: ema_50. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde.",
+        "El test de ultimo valor de ficha no afirma todas las medias; la serie completa si se compara."
+      ]
+    },
+    {
+      "label": "SMA 100",
+      "packKey": "sma_100",
+      "group": "ma",
+      "votes": true,
+      "seriesKeys": [
+        "sma_100"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": true,
+      "warmupDedicatedKeys": [
+        "sma_100"
+      ],
+      "edgeDedicated": false,
+      "cardLastValue": false,
+      "firstDefinedIndex": {
+        "sma_100": 99
+      },
+      "notes": [
+        "Calentamiento dedicado presente para: sma_100.",
+        "Sin caso limite dedicado en los tests de borde.",
+        "El test de ultimo valor de ficha no afirma todas las medias; la serie completa si se compara."
+      ]
+    },
+    {
+      "label": "EMA 100",
+      "packKey": "ema_100",
+      "group": "ma",
+      "votes": true,
+      "seriesKeys": [
+        "ema_100"
+      ],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {
+        "ema_100": 99
+      },
+      "notes": [
+        "Calentamiento dedicado ausente para: ema_100. El digest del fixture si comprueba firstDefinedIndex.",
+        "Sin caso limite dedicado en los tests de borde."
+      ]
+    },
+    {
+      "label": "Precio/SMA7",
+      "packKey": "price_sma_7",
+      "group": "ratio",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Ratio: cubierto por test_price_ma_ratios_publish_and_do_not_vote. No vota."
+      ]
+    },
+    {
+      "label": "Precio/EMA7",
+      "packKey": "price_ema_7",
+      "group": "ratio",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Ratio: cubierto por test_price_ma_ratios_publish_and_do_not_vote. No vota."
+      ]
+    },
+    {
+      "label": "Precio/SMA20",
+      "packKey": "price_sma_20",
+      "group": "ratio",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Ratio: cubierto por test_price_ma_ratios_publish_and_do_not_vote. No vota."
+      ]
+    },
+    {
+      "label": "Precio/EMA20",
+      "packKey": "price_ema_20",
+      "group": "ratio",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Ratio: cubierto por test_price_ma_ratios_publish_and_do_not_vote. No vota."
+      ]
+    },
+    {
+      "label": "Precio/SMA50",
+      "packKey": "price_sma_50",
+      "group": "ratio",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Ratio: cubierto por test_price_ma_ratios_publish_and_do_not_vote. No vota."
+      ]
+    },
+    {
+      "label": "Precio/EMA50",
+      "packKey": "price_ema_50",
+      "group": "ratio",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Ratio: cubierto por test_price_ma_ratios_publish_and_do_not_vote. No vota."
+      ]
+    },
+    {
+      "label": "Precio/SMA100",
+      "packKey": "price_sma_100",
+      "group": "ratio",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Ratio: cubierto por test_price_ma_ratios_publish_and_do_not_vote. No vota."
+      ]
+    },
+    {
+      "label": "Precio/EMA100",
+      "packKey": "price_ema_100",
+      "group": "ratio",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Ratio: cubierto por test_price_ma_ratios_publish_and_do_not_vote. No vota."
+      ]
+    },
+    {
+      "label": "Pivot Standard",
+      "packKey": "pivot_standard",
+      "group": "pivot",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Pivot: formula independiente sobre vela anterior. T1/T2 no publican OHLC ni availableAt."
+      ]
+    },
+    {
+      "label": "Pivot Woodie",
+      "packKey": "pivot_woodie",
+      "group": "pivot",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Pivot: formula independiente sobre vela anterior. T1/T2 no publican OHLC ni availableAt."
+      ]
+    },
+    {
+      "label": "Pivot Camarilla",
+      "packKey": "pivot_camarilla",
+      "group": "pivot",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Pivot: formula independiente sobre vela anterior. T1/T2 no publican OHLC ni availableAt."
+      ]
+    },
+    {
+      "label": "Pivot Fibonacci",
+      "packKey": "pivot_fibonacci",
+      "group": "pivot",
+      "votes": false,
+      "seriesKeys": [],
+      "inGoldensInventoryCovered": true,
+      "seriesMatchIndependent": true,
+      "fixtureDigest": true,
+      "warmupDedicated": false,
+      "warmupDedicatedKeys": [],
+      "edgeDedicated": false,
+      "cardLastValue": true,
+      "firstDefinedIndex": {},
+      "notes": [
+        "Pivot: formula independiente sobre vela anterior. T1/T2 no publican OHLC ni availableAt."
+      ]
+    }
+  ],
+  "summary": {
+    "analyzersWithIndependentSeries": 18,
+    "analyzers": 18,
+    "mediasWithIndependentSeries": 8,
+    "ratiosWithGoldenLast": 8,
+    "pivotsWithIndependentFormula": 4,
+    "warmupDedicatedIsSample": true,
+    "edgeDedicatedIsSample": true,
+    "cardLastValueIsSampleForMovingAverages": true,
+    "numericDiscrepancies": [],
+    "contractFindings": [
+      {
+        "id": "ZIGZAG-CONFIRMATION-TIMESTAMP",
+        "summary": "La ficha publica el timestamp del extremo. La fecha de confirmacion existe en la referencia y no se publica."
+      },
+      {
+        "id": "PIVOT-REFERENCE-SESSION",
+        "summary": "T1/T2 publican price, method y family. No publican OHLC de la vela anterior ni availableAt."
+      }
+    ],
+    "verdict": "Hay referencia numerica independiente para los 18 analizadores, 8 medias, 8 ratios y 4 pivots. 32 tests no equivalen a un test dedicado por formula. El calentamiento y los casos limite son una muestra; el digest del fixture cubre firstDefinedIndex de todas las series. La cita del inventario a P2-B esta desfasada."
+  }
+}

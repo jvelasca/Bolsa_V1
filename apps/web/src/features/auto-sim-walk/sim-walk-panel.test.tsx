@@ -13,6 +13,8 @@ import {
   SIM_WALK_HONESTY_TITLE,
   SIM_WALK_HONESTY_TITLE_B,
   SIM_WALK_MODE_B_SCORE_NOTE,
+  SIM_WALK_QUEUED_WAITING,
+  SIM_WALK_WORKER_OFF,
 } from "@/features/auto-sim-walk/sim-walk-honesty";
 import { ApiError } from "@/lib/api";
 
@@ -91,6 +93,17 @@ beforeEach(() => {
   vi.mocked(api.listDiaDSimRuns).mockClear();
   vi.mocked(api.listSavedPortfolioAutoPolicies).mockClear();
   vi.mocked(api.getPortfolioAutoPolicy).mockClear();
+  vi.mocked(api.getDiaDSimWorkerStatus).mockReset();
+  vi.mocked(api.getDiaDSimWorkerStatus).mockResolvedValue({
+    schemaVersion: "dia-d-sim-worker-status-v1",
+    workerEnabled: true,
+    schedulerAlive: true,
+    workerRunning: true,
+    canProcess: true,
+    reason: "ok",
+    message: "Worker DIA-D listo.",
+    activationAllowed: false,
+  });
 });
 
 afterEach(cleanup);
@@ -108,7 +121,43 @@ describe("SimWalkPanel", () => {
     expect(document.body.textContent).not.toContain("simulate_saved_policy");
   });
 
-  it("en queued muestra motor apagado y progreso leído del DTO", async () => {
+  it("en queued con worker listo espera turno y no declara el motor apagado", async () => {
+    state.runs = [
+      {
+        id: "run-q",
+        accountId: "acc-1",
+        status: "queued",
+        payload: {},
+        progress: { usedTradingDays: 0, requestedTradingDays: 12 },
+        result: {},
+        attempt: 0,
+      },
+    ];
+    renderPanel("/auto/sistema?tab=sim-walk&run=run-q");
+    await waitFor(() => {
+      expect(screen.getByTestId("sim-walk-queued-waiting")).toBeTruthy();
+    });
+    expect(screen.getByTestId("sim-walk-queued-waiting").textContent).toBe(
+      SIM_WALK_QUEUED_WAITING,
+    );
+    expect(screen.queryByTestId("sim-walk-worker-off")).toBeNull();
+    expect(screen.getByTestId("sim-walk-run-progress").textContent).toContain(
+      "0 / 12 días",
+    );
+    expect(screen.getByTestId("sim-walk-honesty-banner")).toBeTruthy();
+  });
+
+  it("en queued con worker no disponible declara el motor apagado", async () => {
+    vi.mocked(api.getDiaDSimWorkerStatus).mockResolvedValue({
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: false,
+      schedulerAlive: false,
+      workerRunning: false,
+      canProcess: false,
+      reason: "dia_d_worker_disabled",
+      message: "El worker de simulacion DIA-D esta apagado.",
+      activationAllowed: false,
+    });
     state.runs = [
       {
         id: "run-q",
@@ -124,10 +173,10 @@ describe("SimWalkPanel", () => {
     await waitFor(() => {
       expect(screen.getByTestId("sim-walk-worker-off")).toBeTruthy();
     });
-    expect(screen.getByTestId("sim-walk-run-progress").textContent).toContain(
-      "0 / 12 días",
+    expect(screen.getByTestId("sim-walk-worker-off").textContent).toBe(
+      SIM_WALK_WORKER_OFF,
     );
-    expect(screen.getByTestId("sim-walk-honesty-banner")).toBeTruthy();
+    expect(screen.queryByTestId("sim-walk-queued-waiting")).toBeNull();
   });
 
   it("reproductor recorre dailyCurve y no inventa métricas", async () => {
@@ -193,6 +242,7 @@ describe("SimWalkPanel", () => {
       "cap_day",
     );
     expect(screen.queryByTestId("sim-walk-worker-off")).toBeNull();
+    expect(screen.queryByTestId("sim-walk-queued-waiting")).toBeNull();
   });
 
   it("encola sin policy inline: el servidor usa la activa", async () => {
@@ -440,6 +490,7 @@ describe("SimWalkPanel", () => {
       SIM_WALK_HONESTY_TITLE_B,
     );
     expect(screen.queryByTestId("sim-walk-worker-off")).toBeNull();
+    expect(screen.queryByTestId("sim-walk-queued-waiting")).toBeNull();
   });
 
   it("selector de política guardada envía savedPolicyId sin policy", async () => {
@@ -493,7 +544,7 @@ describe("SimWalkPanel", () => {
     ];
     renderPanel("/auto/sistema?tab=sim-walk&run=run-q");
     await waitFor(() => {
-      expect(screen.getByTestId("sim-walk-worker-off")).toBeTruthy();
+      expect(screen.getByTestId("sim-walk-queued-waiting")).toBeTruthy();
     });
     // Cap de poll en cola = 5 min.
     await vi.advanceTimersByTimeAsync(5 * 60 * 1000 + 20_000);

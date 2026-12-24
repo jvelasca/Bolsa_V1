@@ -1,7 +1,8 @@
 # Versionado — product / tag / package / schema / API
 
-> **AsOf:** 2026-12-22 · **Padre:** [`CURRENT_SYSTEM.md`](../CURRENT_SYSTEM.md).  
-> **Estado:** política. Tip de auditoría vigente: product `V2.88.252-beta` · tag `v2.88.252-beta` · package `2.11.252-beta`. Los sellos históricos `v2.88.250-beta` y `v2.88.251-beta` quedan **NO CERTIFICABLE** por CI de tag rojo y **no se mueven**. Último tag previo certificado: `v2.88.247-beta`. Los packages `2.11.248-beta` y `2.11.249-beta` no tuvieron tag. El sello `.252` vive en `feat/dia-d-por-valor-simulador`; `main` sigue en `.247`. Detalle: [`entrega-auditoria-externa-v2.88.252-beta-2026-12-22.md`](./entrega-auditoria-externa-v2.88.252-beta-2026-12-22.md).
+> **AsOf:** 2026-12-24 · **Padre:** [`CURRENT_SYSTEM.md`](../CURRENT_SYSTEM.md).
+>
+> **Estado:** política. Tip de auditoría vigente: product `V2.88.253-beta` · tag `v2.88.253-beta` · package `2.11.253-beta`. El sello `.253` publica el cierre comunicado del plan incremental ADR-058/059 fases 1–11 y el inventario pre-sello con estado Git y huellas SHA-256; los sellos `v2.88.252-beta`, `v2.88.251-beta` y `v2.88.250-beta` **no se mueven**. Los sellos `.251` y `.250` quedan **NO CERTIFICABLE** por CI de tag rojo. Último tag previo certificado: `v2.88.247-beta`. Los packages `2.11.248-beta` y `2.11.249-beta` no tuvieron tag. El sello `.253` vive en `feat/dia-d-por-valor-simulador`; `main` sigue en `.247`. Detalle: [`entrega-auditoria-externa-v2.88.253-beta-2026-12-24.md`](./entrega-auditoria-externa-v2.88.253-beta-2026-12-24.md).
 
 Cinco números distintos. No son intercambiables. Una fila de docs no debe fingir que los cinco coinciden.
 

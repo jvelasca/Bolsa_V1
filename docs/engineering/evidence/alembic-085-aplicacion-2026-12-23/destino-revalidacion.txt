@@ -1,0 +1,40 @@
+Revalidación de destino — Alembic 085 aplicación — 2026-12-23
+
+Momento: tras el freeze, antes del dump post-freeze.
+
+.env DATABASE_URL=postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1?schema=public
+alembic.ini sqlalchemy.url = postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1
+
+docker port bolsa-postgres 5432:
+0.0.0.0:5432
+[::]:5432
+
+Contenedor: /bolsa-postgres running postgres:16-alpine
+
+Conexión TCP desde el host (SQLAlchemy, localhost:5432):
+tcp_identity ('bolsa_v1', 'bolsa', '172.18.0.2/32', 5432, 'PostgreSQL 16.14 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit')
+alembic 084_tech_analysis_cards
+
+Consulta en contenedor:
+ current_database | current_user
+ bolsa_v1         | bolsa
+
+Precondiciones:
+ instruments=197
+ cards=10
+ analysis_outcome_feed ausente
+ padres instrument_technical_analyses e instruments presentes
+ sin objetos outcome_feed / analysis_outcome
+ rol bolsa con CREATE en schema public
+
+Alembic CLI (packages/py/infrastructure):
+current: 084_tech_analysis_cards
+heads: 085_analysis_outcome_feed (head)
+history: 084_tech_analysis_cards -> 085_analysis_outcome_feed (head)
+
+Backup de preparación:
+db-backups/alembic-085-preparacion-2026-12-23/bolsa_v1-20261223-192211-506.sql.gz
+SHA-256 83c9dbc631c64a49e512d6899fee0a8d308cf04a50d6c81ca4fd611acd5b4e5e
+sidecar coincide
+
+Resultado: PASS

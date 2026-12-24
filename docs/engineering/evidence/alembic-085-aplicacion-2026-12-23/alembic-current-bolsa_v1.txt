@@ -1,0 +1,4 @@
+version_num        
+---------------------------
+ 085_analysis_outcome_feed
+(1 row)

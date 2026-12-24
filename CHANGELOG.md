@@ -6,6 +6,47 @@ All notable releases of Bolsa V1.
 
 Recapturas PNG `06`–`11`, borrador BBVA no publicado, `.env` local y `.venv` del lanzador quedan fuera de este sello.
 
+## [2.11.253-beta] — **Sello de auditoría externa: cierre del plan incremental de medición ADR-058/059**
+
+**Naturaleza:** sello anotado `v2.88.253-beta` sobre `feat/dia-d-por-valor-simulador`.
+Publica el cierre comunicado del plan incremental ADR-058/059 fases 1–11 para
+contraste independiente externo desde GitHub. No fusiona PR
+[#133](https://github.com/jvelasca/Bolsa_V1/pull/133) y no mueve `main`.
+Los tags históricos `v2.88.252-beta` (`c85ff9a1`), `v2.88.251-beta`
+(`a824b15e`) y `v2.88.250-beta` (`444760fa`) **no se mueven**.
+Alembic head `086_analysis_profile_versions`. Sin migraciones aplicadas sobre
+`bolsa_v1` en este ciclo (la `085` quedó aplicada en ciclo previo según su
+expediente). DINERO VIRTUAL. `activationAllowed=false`. AUTO/PAPER **OFF**.
+Worker DÍA-D **OFF** por defecto de producto. Bump
+`2.11.252-beta` → `2.11.253-beta`.
+
+### Cierre comunicado del plan incremental
+
+- Medición con calendario/venue y ventanas corregidos; `threshold_first` con `1h` probado; regresión de sondas 5/5.
+- Scorecard versionado por motor, perfil, activo, timeframe y periodo; `-1R` adverso de inconclusas informado aparte.
+- Perfil inmutable con ACK y rollback multinivel (migración `086` no aplicada sobre `bolsa_v1` en este ciclo).
+- Integración diagnóstico-simulador con episodios no solapados e integración automática desactivada.
+- Noticias por proxy gobernado y contrato validado; payload inválido queda inconcluso y no altera porcentajes técnicos.
+- Backlog versionado del pack (RSI en serie plana, confirmación ZigZag, trazabilidad de pivots): documentado, **no ejecutado**; pack v2 y goldens intactos.
+- Puerta ADR-059.2 **CERRADA**: sin autorización expresa ni muestra cerrada suficiente; no se inicia optimización.
+
+### Evidencia de cierre
+
+- Pytest focalizado: **115 passed** (ficha, goldens, learning feed, improvement, scorecard, aplicación y noticias).
+- Suite completa `packages/py/application/tests`: **4.071 passed, 5 skipped**.
+- Sondas reproducibles `scripts/verify/verify_technical_analysis_measurement.py`: **5/5 `ok: true`**.
+- Web: `typecheck` exit 0, `lint` exit 0, tarjeta `operativa-analisis-diario.test.tsx` **4 passed**.
+- Hashes de cierre `02-cierre-hashes.sha256.txt`: **0 discrepancias**.
+- Inventario pre-sello en `docs/engineering/evidence/v2.88.253/inventario-pre-sello.md`: 380 entradas (61 `M`, 319 `??`), con estado Git y SHA-256; 12 PNG recapturados restaurados a `.252` y borrador BBVA fuera del commit.
+
+### Qué no certifica
+
+No es certificación independiente ni demuestra aprendizaje generalizable,
+mejora progresiva de la tasa de éxito ni optimización acreditada por activo y
+régimen. ACS, BBVA, SAN e ITX siguen **REFUTED**. El certificador remoto es el
+Release tag CI de `v2.88.253-beta`; hasta que ese workflow termine en verde no
+se declara CI de tag verde.
+
 ## [2.11.252-beta] — **Sello corrector: Golden Day 2.0 siembra FA PIT**
 
 **Naturaleza:** corrector posterior al dictamen preliminar **NO CERTIFICABLE / NO CERRADO** de

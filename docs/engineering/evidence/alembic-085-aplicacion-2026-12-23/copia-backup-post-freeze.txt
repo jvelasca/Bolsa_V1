@@ -1,0 +1,23 @@
+Copia post-freeze — Alembic 085 aplicación — 2026-12-23
+
+No se usó scripts/db-dump.mjs.
+
+Comando:
+docker exec bolsa-postgres pg_dump -U bolsa -d bolsa_v1 -f /tmp/bolsa_v1-20261223-194033-908.sql
+gzip en el contenedor
+docker cp al host
+
+Inicio dump: 2026-12-23T19:40:33+01:00
+Fin dump: 2026-12-23T19:40:50+01:00
+SQL bytes en contenedor: 2478335570
+gzip bytes: 275342590
+Archivo: db-backups/alembic-085-aplicacion-2026-12-23/bolsa_v1-20261223-194033-908.sql.gz
+SHA-256: c3ac15178a50479cd37cd7f6d73883d1613a67051562808e1a0363ae1a9aaeee
+Sidecar: bolsa_v1-20261223-194033-908.sql.gz.sha256
+
+Marcadores del SQL descomprimido:
+- contiene 084_tech_analysis_cards
+- no contiene analysis_outcome_feed
+- no contiene 085_analysis_outcome_feed
+
+Nota: a las 19:40:36, durante el dump, otra sesión arrancó la API. El snapshot de pg_dump conservó 084: la scratch restaurada desde este gzip volvió a 084, 197 instrumentos, 10 fichas, ledger ausente.

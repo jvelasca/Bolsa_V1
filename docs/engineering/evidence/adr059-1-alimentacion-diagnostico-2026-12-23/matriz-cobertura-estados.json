@@ -1,0 +1,26 @@
+{
+  "BBVA.MC": {
+    "in_progress": 0,
+    "inconclusive": 5,
+    "invalidated": 23,
+    "neutral": 105,
+    "no_invalidation": 0,
+    "no_target": 62,
+    "target_hit": 225,
+    "threshold_held": 0,
+    "threshold_pierced": 1,
+    "unmeasured": 0
+  },
+  "SAN.MC": {
+    "in_progress": 1,
+    "inconclusive": 2,
+    "invalidated": 33,
+    "neutral": 106,
+    "no_invalidation": 0,
+    "no_target": 64,
+    "target_hit": 212,
+    "threshold_held": 2,
+    "threshold_pierced": 1,
+    "unmeasured": 0
+  }
+}

@@ -1,0 +1,41 @@
+﻿{
+    "t0":  "2021-12-22",
+    "t1":  "2026-12-22",
+    "mode":  "B",
+    "seed":  0,
+    "policy":  {
+                   "enabled":  true,
+                   "feedbackMode":  "governed",
+                   "riskBudgetPct":  10,
+                   "buyNotionalMax":  20000,
+                   "buyNotionalMin":  100,
+                   "cashReserveMin":  0,
+                   "maxPositionPct":  20,
+                   "minNamesTarget":  3,
+                   "sellNotionalMin":  50,
+                   "targetPositions":  6,
+                   "autoAdoptTopRank":  1,
+                   "maxOpenPositions":  10,
+                   "maxSingleNamePct":  20,
+                   "buyNotionalDayMax":  null,
+                   "portfolioGrossMax":  null,
+                   "buyNotionalWeekMax":  null,
+                   "maxRiskPerTradePct":  2,
+                   "autoRotateOnDegrade":  true,
+                   "requireLabValidated":  true,
+                   "maxSectorExposurePct":  40,
+                   "maxCorrelationClusterExposurePct":  40
+               },
+    "preset":  "sma_crossover",
+    "universe":  [
+                     "SAN"
+                 ],
+    "labPoolTopK":  5,
+    "slippageBps":  5.0,
+    "valueSymbol":  "SAN",
+    "initialCapital":  100000.0,
+    "maxTradingDays":  260,
+    "computeContrast":  false,
+    "valueInstrumentId":  "cmvqgdwcp0000xn4gvuf7pqvl",
+    "allowSectorAsOfFallback":  true
+}

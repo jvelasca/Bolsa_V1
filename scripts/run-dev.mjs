@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import os from 'node:os';
 import { ensureLogDirs, logError, logInfo, pruneStampedLogs, ROOT, writeAgentLog } from './lib/logger.mjs';
 import { ensurePortFree, freePort } from './lib/ports.mjs';
@@ -50,6 +50,11 @@ const XTB_BRIDGE_AUTOSTART = process.env.XTB_BRIDGE_AUTOSTART !== '0';
 const SCAN_QUEUE_BACKEND = (process.env.SCAN_QUEUE_BACKEND ?? 'postgres').toLowerCase();
 
 ensureLogDirs();
+writeAgentLog('dev', {
+  status: 'starting',
+  pid: process.pid,
+  stop_protocol: 1,
+});
 
 // F-SEG-2: rotación por retención — conservar solo las sesiones `dev` más
 // recientes. Sin esta poda `logs/dev/dev-*.log` acumula ~155,8 MB (uno por cada
@@ -472,6 +477,8 @@ function tryMarkStackReady() {
   writeAgentLog('startup', readLatestStartupReport() ?? { status: 'ready' });
   writeAgentLog('dev', {
     status: 'ready',
+    pid: process.pid,
+    stop_protocol: 1,
     webPort: WEB_PORT,
     apiPort: API_PORT,
     schedulerAlive: workers.schedulerAlive,
@@ -559,6 +566,59 @@ apiChild.on('close', (code, signal) => {
 });
 // El manejo de exit/reinicio de Vite vive dentro de `startWebChild()` (evita duplicar
 // lógica sobre un `webChild` que puede reasignarse en cada reinicio).
+
+const STOP_REQUEST_FILE = join(ROOT, 'logs', 'agent', 'launcher-stop.request');
+const OWNED_FILE = join(ROOT, 'logs', 'agent', 'launcher-owned.json');
+
+function normalizeRootText(value) {
+  return String(value || '')
+    .replace(/\\/g, '/')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+function readJsonFile(path) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function expectedStopSessionId() {
+  const fromEnv = String(process.env.BOLSA_LAUNCHER_SESSION_ID || '').trim();
+  if (fromEnv) return fromEnv;
+  const owned = readJsonFile(OWNED_FILE);
+  if (owned && Number(owned.pid) === process.pid) {
+    return String(owned.session_id || '').trim();
+  }
+  return '';
+}
+
+function stopRequestMatchesThisSession(data) {
+  if (!data || typeof data !== 'object') return false;
+  if (Number(data.pid) !== process.pid) return false;
+  if (normalizeRootText(data.repo_root) !== normalizeRootText(ROOT)) return false;
+  const expectedSession = expectedStopSessionId();
+  const requestedSession = String(data.session_id || '').trim();
+  if (!expectedSession || !requestedSession || requestedSession !== expectedSession) {
+    return false;
+  }
+  return true;
+}
+
+const stopWatch = setInterval(() => {
+  if (!existsSync(STOP_REQUEST_FILE)) return;
+  const data = readJsonFile(STOP_REQUEST_FILE);
+  if (!stopRequestMatchesThisSession(data)) return;
+  try {
+    unlinkSync(STOP_REQUEST_FILE);
+  } catch {
+    // El lanzador también limpia el fichero al terminar.
+  }
+  shutdown(0, 'launcher-stop');
+}, 400);
+stopWatch.unref?.();
 
 process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));
