@@ -23,7 +23,16 @@ Los expedientes históricos se conservan byte a byte: los anexos de reauditoría
 son ficheros nuevos en su mismo directorio y no reescriben el README original.
 Las huellas SHA-256 de los 7 README afectados siguen coincidiendo con
 [`v2.88.253/inventario-pre-sello.sha256.txt`](../v2.88.253/inventario-pre-sello.sha256.txt)
-(comprobación en [`historicos-intactos.txt`](./historicos-intactos.txt)).
+(comprobación en [`historicos-intactos.txt`](./historicos-intactos.txt)). La
+comprobación se reprodujo de forma independiente con
+[`verify_historicos_hashes.py`](./verify_historicos_hashes.py), que recalcula
+las 7 huellas contra el manifiesto; el resultado quedó registrado en
+[`hashes-recalculados-2026-12-25.txt`](./hashes-recalculados-2026-12-25.txt)
+con `MATCH` en los 7 README y `differences=0`:
+
+```powershell
+.\.venv\Scripts\python.exe docs/engineering/evidence/reauditoria-premisas-2026-12-25/verify_historicos_hashes.py
+```
 
 ## Matriz requisito → estado → fuente
 

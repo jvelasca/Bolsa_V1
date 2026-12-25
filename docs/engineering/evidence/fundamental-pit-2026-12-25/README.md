@@ -15,12 +15,14 @@ canal de noticias ni los modos AUTO/PAPER/LIVE. No escribe en BD, no envía
 
 | Aspecto | Regla |
 | --- | --- |
-| Canal | `channel=fundamental_pit`, contrato `fundamental_pit_v1`, schema `1.0.0` |
+| Canal | `channel=fundamental_pit`, contrato `fundamental_pit_v1`, schema `1.1.0` (aditivo sobre `1.0.0`) |
 | Entrada | `instruments.profile_snapshot.statementPack` (`fa_statement_pack_v2` o `v1` con vintages) |
 | Corte temporal | `endDate ≤ asOf` y disponibilidad real `availableAt` dentro del día `asOf` (corte fin de jornada UTC) |
 | Vintage | Se elige el último vintage disponible por periodo; una revisión no se retrofecha |
 | Huecos | Pack ausente/legacy/publicado después → `fa_pit_missing`; cada campo no disponible → `fa_pit_field_missing` |
-| Categorías | `income`, `balance`, `margins`, `growth`, `debt`, `ratios`, `cashflow` |
+| Categorías | `income`, `balance`, `margins`, `growth`, `debt`, `ratios`, `cashflow`; campos esenciales en `ESSENTIAL_FUNDAMENTAL_FIELDS` (auxiliares `earningsGrowth`, `forwardPe`, `priceToBook`) |
+| Completitud | `completeness.level` (`complete` / `partial` / `gap`), `complete`, `essentialFields`, `essentialPresent`, `missingEssentialFields`, `auxiliaryFieldsMissing`, `coverage`, `confidence`; `usableForScoring=true` no implica análisis completo |
+| Guard de consumo | `evaluate_fundamental_pit_consumption(contract, ...)`: comprueba contrato, `status`/`usableForScoring`, campos esenciales, `coverage`/`confidence` y procedencia dentro del corte UTC; devuelve `mode`, `consumable`, `checks`, `blockingReasons` |
 | Procedencia | `publications[]` con `history`, `endDate`, `availableAt`, `availableAtSource`; `statementAvailableAt`, `sourceVersion`, `excludedStatementRows` |
 | Interpretación | Por activo (`scope=per_asset`) con `bias` determinista de `score_fund_v1`; `regime` es contexto y no altera pesos/umbrales en v1 (`regimeApplied=false`) |
 | Separación | `independentOfNewsChannel=true`, `independentOfTechnicalEngine=true`, `separateFromTechnicalPercentages=true`, `writesTechnicalAnalysis=false`, `writesNewsChannel=false`, `integratesAutomatically=false`, `activationAllowed=false` |
@@ -44,10 +46,33 @@ importa ni se altera.
   packages/py/analytics/tests/test_fundamental_card_f1.py -q
 ```
 
-Resultado: **59 passed** (incluye 6 pruebas nuevas del contrato). Cubren: hueco
-antes de la publicación, uso exclusivo del vintage disponible, revisión no
-retroactiva, huecos por campo en pack parcial, pack ausente/legacy, determinismo
-del hash, etiqueta de régimen sin cambio de score y separación de canales.
+Resultado: **63 passed** (incluye 10 pruebas del contrato, 4 nuevas de esta
+ampliación). Cubren: hueco antes de la publicación, uso exclusivo del vintage
+disponible, revisión no retroactiva, huecos por campo en pack parcial, pack
+ausente/legacy, determinismo del hash, etiqueta de régimen sin cambio de score,
+separación de canales, scoring parcial no completo, corte completo consumible
+con política explícita de cobertura/confianza, bloqueo de `gap` y procedencia
+no verificable, y modo `scoring_only` explícito.
+
+## Completeness y guard de consumo
+
+`status=partial` y `usableForScoring=true` pueden coexistir: el score
+determinista se calcula con los estados y señales disponibles en el corte. Para
+evitar que eso se lea como análisis completo:
+
+- `completeness.level=complete` exige score utilizable y todos los campos
+  esenciales presentes; `missingEssentialFields` enumera los ausentes y
+  `auxiliaryFieldsMissing` los no esenciales que puede faltar el pack PIT.
+- Un corte sin ejercicio anterior (sin `revenueGrowth`) queda `partial` aunque
+  tenga score; el guard estricto lo rechaza.
+- `evaluate_fundamental_pit_consumption` verifica `status`/`usableForScoring`,
+  campos esenciales, `coverage`/`confidence` (con `min_coverage` y
+  `allowed_confidence` opcionales) y procedencia verificable (`publications[]`,
+  `availableAt` dentro del corte UTC, `availableAtSource`,
+  `statementAvailableAt`).
+- `require_complete=True` es el modo por defecto y bloquea `gap` o parciales
+  por campos esenciales; `require_complete=False` declara `mode=scoring_only`
+  de forma explícita y solo admite scoring determinista utilizable.
 
 ## Validación con datos reales de publicación (solo lectura)
 
@@ -92,7 +117,9 @@ Captura: `2026-12-25T19:31:21.546741+00:00`, transacción `READ ONLY`.
 ## Dictamen de Fase 6
 
 - **Contrato fundamental PIT**: definido, implementado en aislamiento y validado
-  con pruebas y datos reales de publicación.
+  con pruebas y datos reales de publicación; la semántica de completitud y el
+  guard de consumo se añadieron de forma aditiva (`schemaVersion 1.1.0`) para
+  no confundir scoring utilizable con análisis completo.
 - **Canal de noticias**: requisito original sigue cumplido con `NewsChannelV1`
   sin cambios.
 - **Integración**: no se ha cableado al motor técnico ni a publicaciones; no se

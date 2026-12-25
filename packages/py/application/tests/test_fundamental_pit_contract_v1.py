@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 import pytest
-from bolsa_analytics.knowledge.fundamental_assessment import bias_from_fund_score
 
+from bolsa_analytics.knowledge.fundamental_assessment import bias_from_fund_score
 from bolsa_application.fundamental_pit_contract_v1 import (
+    ESSENTIAL_FUNDAMENTAL_FIELDS,
     FUNDAMENTAL_PIT_CHANNEL,
     FUNDAMENTAL_PIT_CONTRACT_VERSION,
     NEWS_CHANNEL_VERSION,
     TECHNICAL_ENGINE_VERSION,
     build_fundamental_pit_contract,
+    evaluate_fundamental_pit_consumption,
 )
 
 _INSTRUMENT_ID = "cmvqgdwd80007xn4gqshq1me7"
@@ -364,3 +367,135 @@ def test_contract_separation_and_regime_context() -> None:
     assert with_regime["gaps"] == base["gaps"]
     assert with_regime["interpretation"]["regimeApplied"] is False
     assert with_regime["contractHash"] != base["contractHash"]
+
+
+def test_partial_scoring_is_not_complete_and_strict_guard_blocks_it() -> None:
+    june_2021 = _call(_snapshot(), as_of="2021-06-01")
+    assert june_2021["status"] == "partial"
+    assert june_2021["usableForScoring"] is True
+    completeness = june_2021["completeness"]
+    assert completeness["level"] == "partial"
+    assert completeness["complete"] is False
+    assert completeness["usableForScoring"] is True
+    assert completeness["scoringUsableDoesNotImplyComplete"] is True
+    assert "growth.revenueGrowth" in completeness["missingEssentialFields"]
+    assert completeness["coverage"] == june_2021["scoring"]["coverage"]
+    assert completeness["confidence"] == june_2021["scoring"]["confidence"]
+    assert all(
+        field
+        for group, fields in ESSENTIAL_FUNDAMENTAL_FIELDS.items()
+        for field in fields
+    )
+
+    strict = evaluate_fundamental_pit_consumption(june_2021)
+    assert strict["mode"] == "complete"
+    assert strict["consumable"] is False
+    assert any(
+        reason.startswith("essential_fields_complete:")
+        for reason in strict["blockingReasons"]
+    )
+
+    scoring_only = evaluate_fundamental_pit_consumption(
+        june_2021, require_complete=False
+    )
+    assert scoring_only["mode"] == "scoring_only"
+    assert scoring_only["consumable"] is True
+    assert scoring_only["blockingReasons"] == []
+
+
+def test_complete_cut_is_consumable_with_explicit_coverage_and_confidence_policy() -> None:
+    result = _call(_snapshot(), as_of="2022-06-01")
+    assert result["status"] == "partial"
+    assert result["usableForScoring"] is True
+    completeness = result["completeness"]
+    assert completeness["level"] == "complete"
+    assert completeness["complete"] is True
+    assert completeness["missingEssentialFields"] == []
+    assert "growth.earningsGrowth" in completeness["auxiliaryFieldsMissing"]
+    assert "ratios.forwardPe" in completeness["auxiliaryFieldsMissing"]
+    assert "ratios.priceToBook" in completeness["auxiliaryFieldsMissing"]
+    assert completeness["essentialPresent"] == completeness["essentialFields"]
+
+    guard = evaluate_fundamental_pit_consumption(result)
+    assert guard["consumable"] is True
+    assert guard["blockingReasons"] == []
+    assert all(check["passed"] for check in guard["checks"])
+    assert any(check["name"] == "provenance_verified" for check in guard["checks"])
+
+    coverage = result["scoring"]["coverage"]
+    assert isinstance(coverage, (int, float))
+    too_high = evaluate_fundamental_pit_consumption(
+        result, min_coverage=float(coverage) + 0.01
+    )
+    assert too_high["consumable"] is False
+    assert any(reason.startswith("coverage:") for reason in too_high["blockingReasons"])
+
+    confidence = result["scoring"]["confidence"]
+    disallowed = "HIGH" if confidence != "HIGH" else "LOW"
+    wrong_confidence = evaluate_fundamental_pit_consumption(
+        result, allowed_confidence=(disallowed,)
+    )
+    assert wrong_confidence["consumable"] is False
+    assert any(
+        reason.startswith("confidence:") for reason in wrong_confidence["blockingReasons"]
+    )
+
+
+def test_gap_and_unverified_provenance_are_blocked_by_guard() -> None:
+    gap = _call(_snapshot(), as_of="2021-02-11")
+    assert gap["completeness"]["level"] == "gap"
+    assert gap["completeness"]["complete"] is False
+    for guard in (
+        evaluate_fundamental_pit_consumption(gap),
+        evaluate_fundamental_pit_consumption(gap, require_complete=False),
+    ):
+        assert guard["consumable"] is False
+        assert any(
+            reason.startswith("status_and_scoring:")
+            for reason in guard["blockingReasons"]
+        )
+
+    complete = _call(_snapshot(), as_of="2022-06-01")
+    tampered_source = copy.deepcopy(complete)
+    tampered_source["provenance"]["publications"][0]["availableAtSource"] = ""
+    blocked_source = evaluate_fundamental_pit_consumption(tampered_source)
+    assert blocked_source["consumable"] is False
+    assert any(
+        "provenance_verified" in reason
+        and "availableAtSource_missing" in reason
+        for reason in blocked_source["blockingReasons"]
+    )
+    assert (
+        evaluate_fundamental_pit_consumption(
+            tampered_source, require_verified_provenance=False
+        )["consumable"]
+        is True
+    )
+
+    tampered_time = copy.deepcopy(complete)
+    tampered_time["provenance"]["publications"][0]["availableAt"] = "2022-06-02"
+    blocked_time = evaluate_fundamental_pit_consumption(tampered_time)
+    assert blocked_time["consumable"] is False
+    assert any(
+        "availableAt_after_cutoff" in reason
+        for reason in blocked_time["blockingReasons"]
+    )
+
+    tampered_empty = copy.deepcopy(complete)
+    tampered_empty["provenance"]["publications"] = []
+    blocked_empty = evaluate_fundamental_pit_consumption(tampered_empty)
+    assert blocked_empty["consumable"] is False
+    assert any(
+        "publications_empty" in reason
+        for reason in blocked_empty["blockingReasons"]
+    )
+
+
+def test_completeness_and_guard_are_deterministic() -> None:
+    first = _call(_snapshot(), as_of="2022-06-01")
+    second = _call(_snapshot(), as_of="2022-06-01")
+    assert first == second
+    assert first["completeness"] == second["completeness"]
+    assert evaluate_fundamental_pit_consumption(first) == (
+        evaluate_fundamental_pit_consumption(second)
+    )

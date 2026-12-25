@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from datetime import UTC, date, datetime, time, timedelta
 from hashlib import sha256
 from typing import Any
 
@@ -34,8 +35,9 @@ from bolsa_market.fundamentals_as_of import (
 )
 
 FUNDAMENTAL_PIT_CONTRACT_VERSION = "fundamental_pit_v1"
-FUNDAMENTAL_PIT_SCHEMA_VERSION = "1.0.0"
+FUNDAMENTAL_PIT_SCHEMA_VERSION = "1.1.0"
 FUNDAMENTAL_PIT_CHANNEL = "fundamental_pit"
+FUNDAMENTAL_PIT_CONSUMPTION_GUARD_VERSION = "fundamental_pit_consumption_guard_v1"
 NEWS_CHANNEL_VERSION = "NewsChannelV1"
 TECHNICAL_ENGINE_VERSION = "analysis_engine_v2"
 
@@ -53,6 +55,23 @@ _REQUIRED_FINANCIAL_FIELDS: dict[str, tuple[str, ...]] = {
     "debt": ("debtToEquity", "currentRatio"),
     "ratios": ("trailingPe", "forwardPe", "priceToBook", "roe", "roa", "fcfYield"),
     "cashflow": ("freeCashflow",),
+}
+
+# Campos que el pack PIT puede no traer y que no impiden considerar el análisis
+# suficientemente completo: múltiplos forward/book y crecimiento de beneficio no
+# se derivan de estados históricos sin consenso de analistas.
+_AUXILIARY_FINANCIAL_FIELDS: dict[str, tuple[str, ...]] = {
+    "growth": ("earningsGrowth",),
+    "ratios": ("forwardPe", "priceToBook"),
+}
+
+ESSENTIAL_FUNDAMENTAL_FIELDS: dict[str, tuple[str, ...]] = {
+    group: tuple(
+        field
+        for field in fields
+        if field not in _AUXILIARY_FINANCIAL_FIELDS.get(group, ())
+    )
+    for group, fields in _REQUIRED_FINANCIAL_FIELDS.items()
 }
 
 
@@ -217,6 +236,263 @@ def _contract_hash(payload: dict[str, Any]) -> str:
     return sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _cutoff_instant(as_of: Any) -> datetime | None:
+    text = str(as_of or "").strip()[:10]
+    if not text:
+        return None
+    try:
+        day = date.fromisoformat(text)
+    except ValueError:
+        return None
+    return datetime.combine(day + timedelta(days=1), time.min, tzinfo=UTC)
+
+
+def _parse_instant(value: Any) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
+
+
+def _build_completeness(
+    *,
+    status: str,
+    financials: Mapping[str, Mapping[str, Any]],
+    usable_for_scoring: bool,
+    coverage: Any,
+    confidence: Any,
+) -> dict[str, Any]:
+    essential_fields: list[str] = []
+    essential_present: list[str] = []
+    missing_essential: list[str] = []
+    for group, fields in ESSENTIAL_FUNDAMENTAL_FIELDS.items():
+        for field in fields:
+            key = f"{group}.{field}"
+            essential_fields.append(key)
+            if financials.get(group, {}).get(field) is not None:
+                essential_present.append(key)
+            else:
+                missing_essential.append(key)
+    auxiliary_fields = [
+        f"{group}.{field}"
+        for group, fields in _AUXILIARY_FINANCIAL_FIELDS.items()
+        for field in fields
+        if financials.get(group, {}).get(field) is None
+    ]
+    if status == "gap":
+        level = "gap"
+    elif usable_for_scoring and not missing_essential:
+        level = "complete"
+    else:
+        level = "partial"
+    return {
+        "level": level,
+        "complete": level == "complete",
+        "usableForScoring": usable_for_scoring,
+        "scoringUsableDoesNotImplyComplete": True,
+        "definition": (
+            "complete exige score determinista utilizable y todos los campos "
+            "esenciales presentes en el corte asOf; status=partial puede "
+            "coexistir con level=complete cuando solo faltan campos auxiliares "
+            "no esenciales. usableForScoring=true solo indica que el score pudo "
+            "calcularse, no que el análisis fundamental esté completo."
+        ),
+        "essentialFields": essential_fields,
+        "essentialPresent": essential_present,
+        "missingEssentialFields": missing_essential,
+        "auxiliaryFieldsMissing": auxiliary_fields,
+        "coverage": coverage,
+        "confidence": confidence,
+    }
+
+
+def evaluate_fundamental_pit_consumption(
+    contract: Mapping[str, Any],
+    *,
+    require_complete: bool = True,
+    min_coverage: float | None = None,
+    allowed_confidence: tuple[str, ...] | set[str] | None = None,
+    require_verified_provenance: bool = True,
+) -> dict[str, Any]:
+    """Guard determinista de consumo de ``fundamental_pit_v1``.
+
+    No altera el contrato ni calcula scores: exige de forma explícita
+    ``status``/``usableForScoring``, campos esenciales, ``coverage`` y
+    ``confidence`` y procedencia verificable dentro del corte UTC de ``asOf``.
+    En modo estricto (``require_complete=True``) un bloque parcial por campos
+    esenciales o un ``gap`` quedan bloqueados; ``require_complete=False``
+    declara el modo ``scoring_only`` de forma explícita y solo admite un score
+    determinista utilizable.
+    """
+    checks: list[dict[str, Any]] = []
+
+    def add_check(
+        name: str,
+        passed: bool,
+        reason: str | None = None,
+        *,
+        required: bool = True,
+    ) -> None:
+        checks.append(
+            {
+                "name": name,
+                "passed": bool(passed),
+                "required": bool(required),
+                "reason": reason,
+            }
+        )
+
+    if not isinstance(contract, Mapping):
+        add_check("contract_present", False, "contract_not_a_mapping")
+        return {
+            "guard": FUNDAMENTAL_PIT_CONSUMPTION_GUARD_VERSION,
+            "mode": "complete" if require_complete else "scoring_only",
+            "consumable": False,
+            "checks": checks,
+            "blockingReasons": ["contract_present: contract_not_a_mapping"],
+        }
+
+    is_contract = contract.get("contract") == FUNDAMENTAL_PIT_CONTRACT_VERSION
+    add_check(
+        "contract_version",
+        is_contract,
+        None if is_contract else "unexpected_contract_version",
+    )
+
+    status = contract.get("status")
+    usable = contract.get("usableForScoring") is True
+    status_ok = status in ("available", "partial") and usable
+    add_check(
+        "status_and_scoring",
+        status_ok,
+        None
+        if status_ok
+        else f"status={status!r} usableForScoring={contract.get('usableForScoring')!r}",
+    )
+
+    completeness = contract.get("completeness")
+    completeness_map = completeness if isinstance(completeness, Mapping) else {}
+    missing_essential = completeness_map.get("missingEssentialFields")
+    missing_list = (
+        list(missing_essential) if isinstance(missing_essential, list) else None
+    )
+    essential_ok = (
+        completeness_map.get("level") == "complete"
+        and completeness_map.get("complete") is True
+        and missing_list == []
+    )
+    add_check(
+        "essential_fields_complete",
+        essential_ok,
+        None
+        if essential_ok
+        else (
+            "missing_essential_fields="
+            + ",".join(str(item) for item in missing_list or ["unknown"])
+        ),
+        required=require_complete,
+    )
+
+    scoring = contract.get("scoring")
+    scoring_map = scoring if isinstance(scoring, Mapping) else {}
+    coverage = scoring_map.get("coverage")
+    confidence = scoring_map.get("confidence")
+    coverage_present = isinstance(coverage, (int, float)) and not isinstance(coverage, bool)
+    coverage_ok = coverage_present and (
+        min_coverage is None or float(coverage) >= float(min_coverage)
+    )
+    add_check(
+        "coverage",
+        coverage_ok,
+        None
+        if coverage_ok
+        else (
+            f"coverage={coverage!r} min_coverage={min_coverage!r}"
+            if coverage_present
+            else "coverage_missing"
+        ),
+    )
+    confidence_ok = isinstance(confidence, str) and bool(confidence)
+    if confidence_ok and allowed_confidence is not None:
+        confidence_ok = confidence in set(allowed_confidence)
+    add_check(
+        "confidence",
+        confidence_ok,
+        None
+        if confidence_ok
+        else f"confidence={confidence!r} allowed={allowed_confidence!r}",
+    )
+
+    if require_verified_provenance:
+        provenance = contract.get("provenance")
+        provenance_map = provenance if isinstance(provenance, Mapping) else {}
+        publications = provenance_map.get("publications")
+        issues: list[str] = []
+        as_of_text = str(contract.get("asOf") or "").strip()[:10]
+        cutoff = _cutoff_instant(as_of_text)
+        if cutoff is None:
+            issues.append("asOf_invalid")
+        if not isinstance(publications, list) or not publications:
+            issues.append("publications_empty")
+        else:
+            for index, item in enumerate(publications):
+                if not isinstance(item, Mapping):
+                    issues.append(f"publication_{index}_invalid")
+                    continue
+                if item.get("history") not in _HISTORY_KEYS:
+                    issues.append(f"publication_{index}_history_invalid")
+                end_date = str(item.get("endDate") or "").strip()[:10]
+                if not end_date:
+                    issues.append(f"publication_{index}_endDate_missing")
+                elif cutoff is not None and as_of_text and end_date > as_of_text:
+                    issues.append(f"publication_{index}_endDate_after_asOf")
+                if not str(item.get("availableAt") or "").strip():
+                    issues.append(f"publication_{index}_availableAt_missing")
+                else:
+                    instant = _parse_instant(item.get("availableAt"))
+                    if instant is None:
+                        issues.append(f"publication_{index}_availableAt_invalid")
+                    elif cutoff is not None and instant >= cutoff:
+                        issues.append(f"publication_{index}_availableAt_after_cutoff")
+                if not str(item.get("availableAtSource") or "").strip():
+                    issues.append(f"publication_{index}_availableAtSource_missing")
+        statement_available = provenance_map.get("statementAvailableAt")
+        if not str(statement_available or "").strip():
+            issues.append("statementAvailableAt_missing")
+        else:
+            instant = _parse_instant(statement_available)
+            if instant is None:
+                issues.append("statementAvailableAt_invalid")
+            elif cutoff is not None and instant >= cutoff:
+                issues.append("statementAvailableAt_after_cutoff")
+        if provenance_map.get("pointInTime") == "blocked":
+            issues.append("pointInTime_blocked")
+        add_check(
+            "provenance_verified",
+            not issues,
+            None if not issues else ";".join(issues),
+        )
+
+    blocking = [
+        f"{check['name']}: {check['reason']}"
+        for check in checks
+        if check["required"] and not check["passed"]
+    ]
+    consumable = not blocking
+    return {
+        "guard": FUNDAMENTAL_PIT_CONSUMPTION_GUARD_VERSION,
+        "mode": "complete" if require_complete else "scoring_only",
+        "consumable": consumable,
+        "checks": checks,
+        "blockingReasons": blocking,
+    }
+
+
 def build_fundamental_pit_contract(
     *,
     instrument_id: str,
@@ -280,6 +556,29 @@ def build_fundamental_pit_contract(
         status = "partial"
     else:
         status = "available"
+    usable_for_scoring = bool(
+        card is not None
+        and score_fund is not None
+        and metadata_dict.get("pointInTime") != "blocked"
+    )
+    scoring_coverage = metadata_dict.get("coverage")
+    scoring_confidence = metadata_dict.get("confidence")
+    scoring = {
+        "scoreVersion": score_version,
+        "scoreFund": score_fund,
+        "scoreDisplay100": score_display,
+        "distress": distress,
+        "pillars": card.get("pillars") if card else None,
+        "coverage": scoring_coverage,
+        "confidence": scoring_confidence,
+    }
+    completeness = _build_completeness(
+        status=status,
+        financials=financials,
+        usable_for_scoring=usable_for_scoring,
+        coverage=scoring_coverage,
+        confidence=scoring_confidence,
+    )
 
     payload: dict[str, Any] = {
         "contract": FUNDAMENTAL_PIT_CONTRACT_VERSION,
@@ -293,11 +592,8 @@ def build_fundamental_pit_contract(
         "asOf": day,
         "regime": regime_text,
         "status": status,
-        "usableForScoring": bool(
-            card is not None
-            and score_fund is not None
-            and metadata_dict.get("pointInTime") != "blocked"
-        ),
+        "usableForScoring": usable_for_scoring,
+        "completeness": completeness,
         "provenance": {
             "statementPackSchema": pack.get("schemaVersion") if pack else None,
             "capturedAt": pack.get("capturedAt") if pack else None,
@@ -311,15 +607,7 @@ def build_fundamental_pit_contract(
         },
         "financials": financials,
         "gaps": gaps,
-        "scoring": {
-            "scoreVersion": score_version,
-            "scoreFund": score_fund,
-            "scoreDisplay100": score_display,
-            "distress": distress,
-            "pillars": card.get("pillars") if card else None,
-            "coverage": metadata_dict.get("coverage"),
-            "confidence": metadata_dict.get("confidence"),
-        },
+        "scoring": scoring,
         "interpretation": {
             "scope": "per_asset",
             "basis": "deterministic_fund_score_v1",

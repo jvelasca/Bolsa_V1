@@ -9,7 +9,7 @@ cambia el canal de noticias `NewsChannelV1` ni el motor técnico
 ## Decisión
 
 Se define el contrato versionado **`fundamental_pit_v1`** (`schemaVersion
-1.0.0`), implementado en
+1.1.0`, ampliación aditiva compatible con `1.0.0`), implementado en
 [`fundamental_pit_contract_v1.py`](../../packages/py/application/src/bolsa_application/fundamental_pit_contract_v1.py)
 y validado en el expediente
 [`fundamental-pit-2026-12-25`](../engineering/evidence/fundamental-pit-2026-12-25/README.md).
@@ -55,19 +55,64 @@ El bloque fundamental es independiente en datos y salida:
 - `ratios`: `trailingPe`, `forwardPe`, `priceToBook`, `roe`, `roa`, `fcfYield`.
 - `cashflow`: `freeCashflow`.
 
+Los campos esenciales (`ESSENTIAL_FUNDAMENTAL_FIELDS`) son todos los anteriores
+salvo los auxiliares que el pack PIT puede no traer legítimamente
+(`growth.earningsGrowth`, `ratios.forwardPe`, `ratios.priceToBook`).
+
 Además publica `status` (`available` / `partial` / `gap`),
-`usableForScoring`, `scoring` (`scoreVersion`, `scoreFund`,
+`usableForScoring`, `completeness`, `scoring` (`scoreVersion`, `scoreFund`,
 `scoreDisplay100`, `distress`, `pillars`, `coverage`, `confidence`),
 `separation` y `contractHash` SHA-256 determinista. La interpretación es por
 activo (`scope=per_asset`) y usa el scoring determinista `fund_score_v1`; el
 campo `regime` es contexto y en `v1` no cambia pesos ni umbrales
 (`regimeApplied=false`).
 
+## Scoring parcial y completitud
+
+`usableForScoring=true` solo significa que el score determinista pudo
+calcularse (hay estados y señales en el corte, sin `pointInTime=blocked`); no
+significa que el análisis fundamental esté completo. Para separar ambos
+conceptos, `completeness` publica:
+
+- `level` (`complete` / `partial` / `gap`) y `complete`;
+- `usableForScoring` y `scoringUsableDoesNotImplyComplete=true`;
+- `essentialFields`, `essentialPresent`, `missingEssentialFields` y
+  `auxiliaryFieldsMissing`;
+- `coverage` y `confidence` tomados de `scoring`;
+- `definition` de la regla.
+
+`level=complete` exige `usableForScoring=true` y todos los campos esenciales
+presentes; `status=partial` puede coexistir con `level=complete` cuando solo
+faltan campos auxiliares. Un corte sin `revenueGrowth` por falta de ejercicio
+anterior queda `level=partial` aunque tenga score.
+
+El guard determinista `evaluate_fundamental_pit_consumption(contract, ...)`
+devuelve `guard`, `mode`, `consumable`, `checks` y `blockingReasons` y
+comprueba de forma explícita:
+
+1. versión de contrato, `status` y `usableForScoring`;
+2. campos esenciales presentes (obligatorio en modo estricto
+   `require_complete=True`);
+3. `coverage` y `confidence` presentes y, si el consumidor los pasa,
+   `min_coverage` y `allowed_confidence`;
+4. procedencia verificable: `publications[]` no vacía, con `history`,
+   `endDate ≤ asOf`, `availableAt` dentro del corte UTC fin de jornada,
+   `availableAtSource` y `statementAvailableAt` verificables;
+5. `pointInTime != blocked`.
+
+En modo estricto un `gap` o un bloque con campos esenciales ausentes queda
+bloqueado. `require_complete=False` declara explícitamente el modo
+`scoring_only`, que admite un score determinista utilizable sin presentarlo
+como análisis completo. El guard no integra el bloque en la ficha ni en
+decisiones de cartera; cualquier consumo real exigirá plan y autorización
+propios.
+
 ## Validación
 
 - Pruebas nuevas en
   [`test_fundamental_pit_contract_v1.py`](../../packages/py/application/tests/test_fundamental_pit_contract_v1.py)
-  más la batería PIT existente: **59 passed**.
+  más la batería PIT existente: **63 passed** (10 del contrato, incluidas
+  parcial/completo/`gap`, procedencia y modo `scoring_only`).
 - Validación en solo lectura sobre `bolsa_v1`: 181 instrumentos con
   `statementPack`, 35 con fechas oficiales CNMV; BBVA y ACS validados en cortes
   antes/después de la publicación anual con **14/14 comprobaciones en PASS**,
