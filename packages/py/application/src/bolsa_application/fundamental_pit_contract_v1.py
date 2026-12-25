@@ -403,9 +403,9 @@ def evaluate_fundamental_pit_consumption(
     coverage = scoring_map.get("coverage")
     confidence = scoring_map.get("confidence")
     coverage_present = isinstance(coverage, (int, float)) and not isinstance(coverage, bool)
-    coverage_ok = coverage_present and (
-        min_coverage is None or float(coverage) >= float(min_coverage)
-    )
+    coverage_ok = False
+    if isinstance(coverage, (int, float)) and not isinstance(coverage, bool):
+        coverage_ok = min_coverage is None or float(coverage) >= float(min_coverage)
     add_check(
         "coverage",
         coverage_ok,
