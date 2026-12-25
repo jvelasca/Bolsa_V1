@@ -86,3 +86,33 @@ Revalidación local tras los fixes:
   incluida la tarjeta (**4 passed**) y `format-ratchet.test.ts`.
 - Los cambios de Ruff en los 10 ficheros son solo orden de imports; no cambian
   lógica ni salidas.
+
+## Release tag CI — ROJO, tag inmóvil (2026-12-25 UTC)
+
+El push del tag anotado `v2.88.253-beta` sobre `5febe911` disparó el
+[Release tag CI 51751527722](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527722),
+que terminó en **failure**. El tag **no se mueve**. El CI de rama del mismo SHA
+sí había pasado (Python `51657843190`, Frontend `51657843216`, Optimize lab
+`51657843219`, Fase 2 `51657843191`; PR equivalentes en verde).
+
+- **`frontend`**: `Test web` con 1 timeout de 5000 ms en
+  `src/features/auto-monitor/dia-d-auto-run.test.tsx:119`
+  (`1 failed | 3239 passed`; `Contract check` y `Build web` skipped). El mismo
+  SHA pasó Frontend CI en rama y en el push del tag (`51751527712`).
+- **`playwright (mock E2E)`**: 10 failed, 1 flaky, 87 skipped, 177 passed
+  (23.7 m). Los mocks genéricos responden `{ data: [] }` a la ruta nueva
+  `/api/instruments/:id/technical-analysis`; `TechnicalAnalysisCard` no valida
+  la forma y accede a `publication.direction`, rompiendo el render mock de
+  Mercado/DECISIÓN (faltan `operativa-recomendacion-principal` y
+  `market-structure-readout`). Es una regresión de contrato mock/ficha que solo
+  ejercita el Release tag CI.
+- **`certify`**: failure agregado por los dos jobs anteriores.
+- **Push del tag `Python CI`** ([51751527682](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527682)):
+  `quality`/`Pytest` con 1 fallo aislado
+  (`test_index_membership_join_leave.py::test_sync_subscribed_runs_only_ready_catalog_lists`,
+  `assert 1 == 2`; `1 failed, 7999 passed, 104 skipped`), no reproducido en el
+  CI de rama del mismo SHA.
+
+Consecuencia: `v2.88.253-beta` **no se declara certificado** por CI de tag;
+`v2.88.252-beta` sigue siendo el último tag con Release tag CI verde. Detalle:
+[`release-tag-ci-rojo.md`](./release-tag-ci-rojo.md).

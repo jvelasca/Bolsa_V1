@@ -41,6 +41,15 @@ PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) permanece OPEN.
    [`../../entrega-auditoria-externa-v2.88.253-beta-2026-12-24.md`](../../entrega-auditoria-externa-v2.88.253-beta-2026-12-24.md)
    y notas
    [`../../release-notes-v2.88.253-beta.md`](../../release-notes-v2.88.253-beta.md).
+5. **Estado del CI de tag.** El
+   [Release tag CI 51751527722](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527722)
+   terminó en **failure** (`frontend` por timeout de 1 test y `playwright (mock
+   E2E)` por la ficha nueva frente al mock genérico `{ data: [] }`; `certify`
+   agregado en rojo). El tag `v2.88.253-beta` **no se mueve** (sigue en
+   `5febe911`). Este sello **no se declara certificado** por CI de tag;
+   `v2.88.252-beta` sigue siendo el último tag con Release tag CI verde. Detalle
+   en [`release-tag-ci-rojo.md`](./release-tag-ci-rojo.md) (commit posterior de
+   rama; no está dentro del árbol del tag).
 
 ## Límites declarados
 

@@ -10,6 +10,16 @@
 > **Premisa:** **DINERO VIRTUAL** · `activationAllowed=false` · AUTO/PAPER
 > **OFF**. Worker DÍA-D **OFF** por defecto de producto. **ADR-059.2 CERRADA**.
 > **No fusiona** PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133).
+>
+> **Estado CI de tag (2026-12-25):** el
+> [Release tag CI 51751527722](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527722)
+> terminó en **failure** (`frontend` por timeout de 1 test y `playwright (mock
+> E2E)` por 10 fallos de contrato mock/ficha; `certify` agregado en rojo). El
+> tag `v2.88.253-beta` **no se mueve** (sigue en `5febe911`). El sello **no se
+> declara certificado** por CI de tag; `v2.88.252-beta` sigue siendo el último
+> tag con Release tag CI verde. Detalle:
+> [`evidence/v2.88.253/release-tag-ci-rojo.md`](./evidence/v2.88.253/release-tag-ci-rojo.md)
+> (commit posterior de rama, fuera del árbol del tag).
 
 Este documento **no** es un dictamen independiente. Es el expediente de la parte
 autora; la evidencia de cierre es la comunicada y debe contrastarse contra el
@@ -171,13 +181,45 @@ El certificador de este sello es el **`Release tag CI` del tag
 `v2.88.253-beta`**. El CI de rama se espera antes de crear el tag. Si el Release
 tag CI sale rojo, el tag nuevo **no se mueve** y se documenta el run.
 
+**Resultado observado:** el CI de rama en `5febe911` terminó en verde (push
+Python CI [51657843190](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657843190),
+Frontend CI [51657843216](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657843216),
+Optimize lab [51657843219](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657843219),
+Fase 2 [51657843191](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657843191),
+y PR equivalentes en verde). El **Release tag CI**
+[51751527722](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527722)
+terminó en **failure**:
+
+- `frontend`: `Test web` con 1 timeout de 5000 ms en
+  `dia-d-auto-run.test.tsx:119` (`1 failed | 3239 passed`); el mismo SHA pasó
+  Frontend CI en rama y en el push del tag.
+- `playwright (mock E2E)`: 10 failed, 1 flaky, 87 skipped, 177 passed. Los
+  mocks genéricos responden `{ data: [] }` a la ruta nueva
+  `/api/instruments/:id/technical-analysis`; `TechnicalAnalysisCard` no valida
+  la forma y accede a `publication.direction`, rompiendo el render mock de
+  Mercado/DECISIÓN. Es una regresión de contrato mock/ficha que solo ejerce el
+  Release tag CI.
+- `certify`: failure agregado por los jobs anteriores.
+- Adicionalmente, el push del tag `Python CI`
+  ([51751527682](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527682))
+  falló `Pytest` por 1 test aislado (`1 failed, 7999 passed, 104 skipped`) en
+  `test_index_membership_join_leave.py`, que pasó en rama.
+
+El tag anotado `v2.88.253-beta` permanece inmóvil en `5febe911`. El sello **no
+se declara certificado** por CI de tag; cualquier corrección requiere un sello
+posterior. Detalle:
+[`evidence/v2.88.253/release-tag-ci-rojo.md`](./evidence/v2.88.253/release-tag-ci-rojo.md)
+(commit posterior de la rama; no está dentro del tag).
+
 Verificación local comunicada el 2026-12-24 sobre el árbol sellado (no sustituye
 el CI remoto):
 
 - Focalizado: **115 passed**
 - Suite de aplicación: **4071 passed, 5 skipped**
 - Sondas: **5/5 `ok: true`**
-- Web typecheck/lint: exit 0; test de tarjeta: **4 passed**
+- Web typecheck/lint: exit 0; test de tarjeta: **4 passed**; suite completa
+  **427 archivos / 3240 tests passed**; ratchet `format-ratchet.test.ts`
+  **124 <= 130**
 
 ---
 

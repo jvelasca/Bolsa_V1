@@ -37,6 +37,7 @@ Worker DÍA-D **OFF** por defecto de producto. Bump
 - Sondas reproducibles `scripts/verify/verify_technical_analysis_measurement.py`: **5/5 `ok: true`**.
 - Web: `typecheck` exit 0, `lint` exit 0, tarjeta `operativa-analisis-diario.test.tsx` **4 passed**, suite completa **427 archivos / 3240 tests passed**, ratchet `format-ratchet.test.ts` **124 <= 130**.
 - Hashes de cierre `02-cierre-hashes.sha256.txt`: **0 discrepancias** en el commit de cierre; tras los fixes exigidos por el primer CI de rama (Ruff `I001`, guardias Alembic `086`, `contract:gen` y formato de ficha), manifiesto post-fix `02-cierre-hashes.post-ci-fix.sha256.txt`: **0 discrepancias**.
+- **Release tag CI rojo:** [run 51751527722](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527722) **failure** (`frontend` por timeout de 1 test y `playwright (mock E2E)` por la ficha nueva frente al mock genérico `{ data: [] }`; `certify` agregado en rojo). El tag `v2.88.253-beta` (pin `5febe911`) **no se mueve**; el sello no se declara certificado por CI de tag. Detalle en `docs/engineering/evidence/v2.88.253/release-tag-ci-rojo.md`.
 - Inventario pre-sello en `docs/engineering/evidence/v2.88.253/inventario-pre-sello.md`: 380 entradas (61 `M`, 319 `??`), con estado Git y SHA-256; 12 PNG recapturados restaurados a `.252` y borrador BBVA fuera del commit.
 
 ### Qué no certifica

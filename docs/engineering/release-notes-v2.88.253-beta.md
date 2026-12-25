@@ -112,13 +112,65 @@ demuestra rentabilidad.
 - No reproduce la BD local ni aplica migraciones sobre `bolsa_v1`.
 - No autoriza operativa real, AUTO, PAPER o LIVE.
 
-## CI
+## CI de la rama en `5febe911`
 
-El certificador es el **Release tag CI** de `v2.88.253-beta`. El CI de rama se
-espera antes de etiquetar. Si el tag sale rojo, **no se mueve** y se documenta
-el fallo con su run. Hasta que el Release tag CI termine en verde, el CI del
-tag no se declara verde ni el cierre externo certificado. Los sellos `.250` y
-`.251` siguen **NO CERTIFICABLE** por CI de tag rojo.
+- Python CI push: [51657843190](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657843190) **success**
+- Frontend CI push: [51657843216](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657843216) **success**
+- Optimize lab push: [51657843219](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657843219) **success**
+- Fase 2 scientific push: [51657843191](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657843191) **success**
+- PR: Python [51657851617](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657851617), Frontend
+  [51657851624](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657851624),
+  Gitleaks [51657851703](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657851703),
+  Fase 2 [51657851639](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657851639),
+  Optimize lab [51657851739](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657851739)
+  — todos **success**.
+
+Esos workflows de rama **no sustituyen** el Release tag CI.
+
+## Release tag CI — ROJO, tag inmóvil
+
+Run: [51751527722](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527722) **failure**
+
+SHA auditado: `5febe911b1c124a5a0c598cc578ea3b3824f87ec` (pin PAPER tras el
+cierre `2e2bc437`). El tag **no se mueve**; un corrector sería un sello
+posterior. `v2.88.252-beta` sigue siendo el último tag con Release tag CI verde;
+`.250` y `.251` siguen **NO CERTIFICABLE**.
+
+Jobs en rojo:
+
+- `frontend (typecheck/lint/test/build + contract:check)`: `Test web` con
+  **1 failed | 3239 passed (3240)**; timeout de 5000 ms en
+  `src/features/auto-monitor/dia-d-auto-run.test.tsx:119`.
+  `Contract check` y `Build web` quedaron skipped. El mismo SHA pasó Frontend
+  CI en rama ([51657843216](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657843216))
+  y en el push del tag ([51751527712](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527712)).
+- `playwright (mock E2E)`: **10 failed, 1 flaky, 87 skipped, 177 passed**
+  (23.7 m). Fallan escenarios mock de Mercado/DECISIÓN
+  (`gp-e2e-mercado-dia-d-access-feedback-mock.spec.ts` y
+  `gp-s5-rediseno-s1-s4.spec.ts`) que esperan
+  `operativa-recomendacion-principal` o `market-structure-readout`. Causa
+  identificada: la ficha nueva consulta `/api/instruments/:id/technical-analysis`;
+  el catch-all mock responde `{ data: [] }` por defecto, la ficha no valida esa
+  forma y accede a `publication.direction` sobre `undefined`, rompiendo el
+  render mock. Es una regresión de contrato mock/ficha que solo ejerce el
+  Release tag CI.
+- `certify (aggregate + artifact)`: failure por los dos jobs anteriores.
+
+Además, el push del tag `Python CI`
+([51751527682](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527682))
+falló `quality`/`Pytest` con `1 failed, 7999 passed, 104 skipped` en
+`test_index_membership_join_leave.py::test_sync_subscribed_runs_only_ready_catalog_lists`
+(`assert 1 == 2`), mientras el mismo SHA pasó Python CI en la rama
+([51657843190](https://github.com/jvelasca/Bolsa_V1/actions/runs/51657843190)).
+
+El resto de jobs del Release tag CI quedó en verde: security, shared,
+decision-spine, python offline, lifecycle-pg, replay-repro, dr-verify,
+a7-gate, playwright S5/Axe/live AUTO daily, entre otros. Detalle completo:
+[`evidence/v2.88.253/release-tag-ci-rojo.md`](./evidence/v2.88.253/release-tag-ci-rojo.md)
+(commit posterior de la rama; no forma parte del árbol del tag).
+
+Hasta que un sello posterior tenga Release tag CI verde, `v2.88.253-beta` **no
+se declara certificado** por el CI del tag.
 
 ## Excluido del sello
 
