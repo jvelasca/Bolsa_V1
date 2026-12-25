@@ -36,7 +36,7 @@ La APP aprende de cada análisis, identifica dónde falla, propone mejoras, las 
 5. **Puertas conjuntas.** Ninguna propuesta se promociona por superar una sola métrica. Se conservan las puertas de ADR-058 §18: muestra mínima, veracidad fuera de muestra, expectancy de referencia, walk-forward y robustez en más de un valor. Un instrumento no promociona el perfil global.
 6. **Sin optimizar sobre la evaluación.** El aprendizaje no usa los mismos datos con los que se evalúa. Toda mejora de pack, ponderación o umbral se demuestra en un tramo temporal reservado.
 7. **Propuestas justificadas.** Los candidatos salen de evidencia de error, no de un barrido arbitrario. El LLM, si interviene, propone o narra. No fija umbral, objetivo, estado ni promoción.
-8. **Identidad inmutable.** Cada versión integrada del motor tiene identidad, trazabilidad, comparación con la anterior y rollback. El perfil actual, sin `profileVersion` y con un solo nivel `previous`, no cumple todavía este requisito.
+8. **Identidad inmutable.** Cada versión integrada del motor tiene identidad, trazabilidad, comparación con la anterior y rollback. Implementado en código: `analysis_engine_profile_versions` (migración `086_analysis_profile_versions`), con `parent_version_id`, `parameter_hash`, ACK que crea versión hija y rollback multinivel que conserva el historial ([`technical_analysis_service.py`](../../packages/py/application/src/bolsa_application/technical_analysis_service.py)). La redacción histórica que declaraba el perfil sin `profileVersion` y con un solo nivel `previous` se conserva en el anexo de reauditoría de 2026-12-25.
 9. **Análisis, no órdenes.** Versionar el motor de análisis no envía órdenes. `activationAllowed` permanece false. AUTO, PAPER y LIVE siguen apagados hasta un plan propio e independiente.
 10. **Medición intacta.** Este ADR no cambia umbrales 60/40, T1, pack, fórmulas ni el contrato de estados de ADR-058.
 
@@ -60,9 +60,9 @@ Fuera de este ciclo de gobernanza. Cada recorte exige plan propio, batería y ev
 2. **Generación de hipótesis.** A partir exclusivamente del diagnóstico 059.1. Hipótesis explícitas, identificables y reproducibles; comparaciones por activo, horizonte, dirección, régimen y familia; separación temporal entre generación y evaluación; N bruto y episodios visibles; resultado CONFIRMADA, REFUTADA o INCONCLUSA. No modifica parámetros ni ADR-058. El criterio rector es hallar patrones que generalicen fuera de la muestra que los hizo parecer buenos. Este recorte permanece sin abrir.
 3. **Selección y optimización** de familias y combinaciones, con hold-out temporal. Averiguar qué combinaciones funcionan por activo y régimen, controlando la redundancia ya reducida por el voto de familia. Entra después de las hipótesis, no en su lugar.
 4. **P2-A.** Otros valores y un tramo no usado para diseñar 60/40. Entra en cuanto haya candidatos de pack.
-5. **Identidad inmutable de versión, ACK y rollback** de más de un nivel.
+5. **Identidad inmutable de versión, ACK y rollback** de más de un nivel. Implementado en código con la migración `086_analysis_profile_versions`; verificado en solo lectura el 2026-12-25 sobre `bolsa_v1`: revisión `086_analysis_profile_versions`, una versión base sembrada (`version=1`, `activation_reason=base_seed`) y perfil activo apuntando a ella.
 6. **Contrato temporal de ZigZag y pivots**, si aún no está cerrado cuando el aprendizaje los use como evidencia.
-7. **Contrato propio de noticias y fundamentales.** Fuentes, fechas de publicación y disponibilidad, interpretación y validación histórica. El canal de titulares de ADR-058 §17 existe; no es ese contrato.
+7. **Contrato propio de noticias y fundamentales.** Fuentes, fechas de publicación y disponibilidad, interpretación y validación histórica. El canal de titulares de ADR-058 §17 existe como `NewsChannelV1`; no es ese contrato. El contrato fundamental PIT `fundamental_pit_v1` queda definido en el [anexo de contrato fundamental PIT de 2026-12-25](./059-anexo-contrato-fundamental-pit-2026-12-25.md), separado tanto del canal de noticias como de `analysis_engine_v2`.
 
 El recorte 1 queda funcionalmente verificado con batería y replay temporal. La persistencia local de `085` está aplicada en `bolsa_v1` y el cierre de aplicación queda consolidado. Persistencia aceptada. Autorización expresa de arranque de API concedida. El [arranque de API y alimentación del ledger](../engineering/evidence/arranque-api-ledger-2026-12-23/README.md) dejó 10 filas en el ledger vivo. El [contraste independiente de ese arranque](../engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/README.md) revalidó esas 10 filas en la base viva. La [consolidación de ese contraste](../engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/README.md) cierra el ciclo documental y deja la salvedad de supervisión no aislada. El [cierre final de ese dictamen](../engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/README.md) toma esa consolidación como referencia de cierre. La [revalidación adicional de ese cierre](../engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/README.md) reconfirma ese corte. La API y Vite permanecen en marcha. XTB, launcher, workers y runner forward siguen parados. El [inventario de premisas restantes](../engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/README.md), el [contraste de su dictamen](../engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/README.md), el [contraste del dictamen actualizado](../engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/README.md), ese arranque, su contraste, esta consolidación, el cierre final y la revalidación adicional no abren el recorte 2. Las 6 fichas `in_progress` siguen abiertas. El siguiente recorte técnico, cuando se abra, será el 2: formular hipótesis, no modificar parámetros. Este ciclo no lo abre. Diagnosticar fallos precede a seleccionar un pack nuevo. El ledger vivo ya está alimentado; aún no hay desenlaces operables cerrados suficientes para hipótesis. Diez filas no son diez observaciones independientes. El seguimiento de fichas abiertas no es aprendizaje.
 
@@ -73,3 +73,41 @@ El recorte 1 queda funcionalmente verificado con batería y replay temporal. La 
 - Una mejora validada en laboratorio no entra en publicaciones nuevas hasta el ACK.
 - No hay plan de trading automático en este ADR.
 - P0/P1 de la ficha permanece cerrado.
+
+## Anexo de reauditoría — 2026-12-25
+
+Actualización documental tras contrastar el código sellado por
+`v2.88.254-beta` (`6da6897e`) y su único commit posterior, docs-only
+(`a1dcf787`). No cambia el contrato de medición ADR-058 ni abre ADR-059.2.
+
+- **Regla 8 actualizada.** El versionado inmutable del perfil ya existe en
+  código: migración `086_analysis_profile_versions`, `parent_version_id`,
+  `parameter_hash`, `source_proposal_id`, ACK que crea una versión hija y
+  rollback a cualquier versión anterior sin borrar historial. Pruebas:
+  [`test_technical_analysis_profile_versions.py`](../../packages/py/application/tests/test_technical_analysis_profile_versions.py).
+  Redacción histórica superada (se conserva como antecedente): «El perfil
+  actual, sin `profileVersion` y con un solo nivel `previous`, no cumple todavía
+  este requisito».
+- **Programa, punto 5 actualizado.** La identidad inmutable de versión, ACK y
+  rollback de más de un nivel está implementada en código. La sonda de solo
+  lectura del 2026-12-25 confirma la migración `086` aplicada en `bolsa_v1` y
+  una versión base sembrada (versión 1, `base_seed`) como perfil activo.
+- **Lo que no cambia.** ADR-059.2 sigue sin abrir; la selección y optimización
+  de familias e indicadores y la demostración de generalización siguen
+  pendientes; el bucle B mantiene `(65,35)`, `(70,30)` y `(55,45)` con puertas y
+  ACK humano; `activationAllowed=false`; AUTO/PAPER/LIVE siguen apagados.
+- **Evidencia canónica:**
+  [`reauditoria-premisas-2026-12-25`](../engineering/evidence/reauditoria-premisas-2026-12-25/README.md).
+
+## Anexo de contrato de análisis fundamental PIT — 2026-12-25
+
+Desarrolla el punto 7 del programa sin modificar ADR-058, `analysis_engine_v2`
+ni `NewsChannelV1`. Define `fundamental_pit_v1` en
+[`059-anexo-contrato-fundamental-pit-2026-12-25.md`](./059-anexo-contrato-fundamental-pit-2026-12-25.md),
+implementado en aislamiento en
+[`fundamental_pit_contract_v1.py`](../../packages/py/application/src/bolsa_application/fundamental_pit_contract_v1.py)
+y validado con pruebas (**59 passed**) y datos reales de publicación en
+[`fundamental-pit-2026-12-25`](../engineering/evidence/fundamental-pit-2026-12-25/README.md).
+El bloque es independiente de porcentajes técnicos y noticias; no se cablea a
+publicaciones ni decisiones operativas en este ciclo. ADR-059.2 sigue cerrada;
+`activationAllowed=false`; AUTO/PAPER/LIVE siguen fuera.

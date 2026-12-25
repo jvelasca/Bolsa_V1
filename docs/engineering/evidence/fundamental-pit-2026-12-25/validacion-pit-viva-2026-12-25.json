@@ -1,0 +1,1604 @@
+{
+  "allChecksPassed": true,
+  "assets": {
+    "ACS": {
+      "cuts": [
+        {
+          "asOf": "2021-04-04",
+          "closePrice": 27.895632,
+          "contract": {
+            "contractHash": "d4c7648874722ea18b0e1a931b3690196da372b53ee107f9c045235aaa764243",
+            "financials": {
+              "balance": {
+                "totalAssets": null,
+                "totalCash": null,
+                "totalDebt": null,
+                "totalStockholderEquity": null
+              },
+              "cashflow": {
+                "freeCashflow": null
+              },
+              "debt": {
+                "currentRatio": null,
+                "debtToEquity": null
+              },
+              "growth": {
+                "earningsGrowth": null,
+                "revenueGrowth": null
+              },
+              "income": {
+                "ebitda": null,
+                "netIncome": null,
+                "operatingIncome": null,
+                "totalRevenue": null
+              },
+              "margins": {
+                "operatingMargin": null,
+                "profitMargin": null
+              },
+              "ratios": {
+                "fcfYield": null,
+                "forwardPe": null,
+                "priceToBook": null,
+                "roa": null,
+                "roe": null,
+                "trailingPe": null
+              }
+            },
+            "gaps": [
+              {
+                "code": "fa_pit_missing",
+                "field": null,
+                "group": "statements",
+                "reason": "no_statement_vintage_available_at_as_of"
+              }
+            ],
+            "interpretation": {
+              "bias": "unknown",
+              "regime": "unspecified",
+              "regimeApplied": false,
+              "warnings": []
+            },
+            "provenance": {
+              "capturedAt": "2026-12-25T18:24:39+00:00",
+              "excludedStatementRows": 42,
+              "pointInTime": null,
+              "publications": [],
+              "sourceVersion": null,
+              "statementAvailableAt": null,
+              "statementPackSchema": "fa_statement_pack_v2"
+            },
+            "scoring": {
+              "confidence": null,
+              "coverage": null,
+              "distress": false,
+              "pillars": null,
+              "scoreDisplay100": null,
+              "scoreFund": null,
+              "scoreVersion": null
+            },
+            "separation": {
+              "activationAllowed": false,
+              "independentOfNewsChannel": true,
+              "independentOfTechnicalEngine": true,
+              "integratesAutomatically": false,
+              "newsChannelVersion": "NewsChannelV1",
+              "separateFromTechnicalPercentages": true,
+              "technicalEngineVersion": "analysis_engine_v2",
+              "writesNewsChannel": false,
+              "writesTechnicalAnalysis": false
+            },
+            "status": "gap",
+            "usableForScoring": false
+          }
+        },
+        {
+          "asOf": "2022-04-01",
+          "closePrice": 24.307356,
+          "contract": {
+            "contractHash": "9e63670f492d7000f53e336f90a00ccd5cdd97d17b69262851644e9c2a95c893",
+            "financials": {
+              "balance": {
+                "totalAssets": 35664345000.0,
+                "totalCash": null,
+                "totalDebt": null,
+                "totalStockholderEquity": 6334304000.0
+              },
+              "cashflow": {
+                "freeCashflow": -183066000.0
+              },
+              "debt": {
+                "currentRatio": null,
+                "debtToEquity": null
+              },
+              "growth": {
+                "earningsGrowth": null,
+                "revenueGrowth": -0.20324085199807335
+              },
+              "income": {
+                "ebitda": 543167000.0,
+                "netIncome": 3045413000.0,
+                "operatingIncome": 543167000.0,
+                "totalRevenue": 27836658000.0
+              },
+              "margins": {
+                "operatingMargin": 0.0195126512672606,
+                "profitMargin": 0.10940296784190114
+              },
+              "ratios": {
+                "fcfYield": -0.027308,
+                "forwardPe": null,
+                "priceToBook": null,
+                "roa": 0.08539096960844227,
+                "roe": 0.48078099819648695,
+                "trailingPe": 2.2012367791576404
+              }
+            },
+            "gaps": [
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalDebt",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalCash",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "earningsGrowth",
+                "group": "growth",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "debtToEquity",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "currentRatio",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "forwardPe",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "priceToBook",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              }
+            ],
+            "interpretation": {
+              "bias": "neutral",
+              "regime": "unspecified",
+              "regimeApplied": false,
+              "warnings": [
+                "FA as-of: reconstruida desde estados financieros ≤ DÍA D (sin TTM live Yahoo; marketCap vía precio×acciones si hay barra).",
+                "Pilar risk (solvency) sin datos; cobertura incompleta",
+                "Sesgo fundamental neutral"
+              ]
+            },
+            "provenance": {
+              "capturedAt": "2026-12-25T18:24:39+00:00",
+              "excludedStatementRows": 36,
+              "pointInTime": "reconstructed",
+              "publications": [
+                {
+                  "availableAt": "2022-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2021-04-05",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2022-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2021-04-05",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2022-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2021-04-05",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "cashflowStatementHistory"
+                }
+              ],
+              "sourceVersion": "yahoo_quote_summary_v3_asof_statements_v3_pit_vintage",
+              "statementAvailableAt": "2022-03-31",
+              "statementPackSchema": "fa_statement_pack_v2"
+            },
+            "scoring": {
+              "confidence": "MEDIUM",
+              "coverage": 0.8,
+              "distress": false,
+              "pillars": {
+                "growth": -0.6,
+                "quality": 0.1,
+                "risk": 0.0,
+                "value": 0.85
+              },
+              "scoreDisplay100": 63,
+              "scoreFund": 0.2531,
+              "scoreVersion": "fund_score_v1"
+            },
+            "separation": {
+              "activationAllowed": false,
+              "independentOfNewsChannel": true,
+              "independentOfTechnicalEngine": true,
+              "integratesAutomatically": false,
+              "newsChannelVersion": "NewsChannelV1",
+              "separateFromTechnicalPercentages": true,
+              "technicalEngineVersion": "analysis_engine_v2",
+              "writesNewsChannel": false,
+              "writesTechnicalAnalysis": false
+            },
+            "status": "partial",
+            "usableForScoring": true
+          }
+        },
+        {
+          "asOf": "2026-03-30",
+          "closePrice": 102.599998,
+          "contract": {
+            "contractHash": "ff2cf06f27efd12bf3c1e4f305b8b2e04b795c4a9286b55fe1ac58d2bc6a6998",
+            "financials": {
+              "balance": {
+                "totalAssets": 42025282000.0,
+                "totalCash": null,
+                "totalDebt": null,
+                "totalStockholderEquity": 4714213000.0
+              },
+              "cashflow": {
+                "freeCashflow": 2132023000.0
+              },
+              "debt": {
+                "currentRatio": null,
+                "debtToEquity": null
+              },
+              "growth": {
+                "earningsGrowth": null,
+                "revenueGrowth": 0.16496168660155774
+              },
+              "income": {
+                "ebitda": 824683000.0,
+                "netIncome": 827580000.0,
+                "operatingIncome": 824683000.0,
+                "totalRevenue": 41633120000.0
+              },
+              "margins": {
+                "operatingMargin": 0.019808340090773882,
+                "profitMargin": 0.019877924114262875
+              },
+              "ratios": {
+                "fcfYield": 0.081554,
+                "forwardPe": null,
+                "priceToBook": null,
+                "roa": 0.019692431808072102,
+                "roe": 0.1755499804527288,
+                "trailingPe": 31.58888926460627
+              }
+            },
+            "gaps": [
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalDebt",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalCash",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "earningsGrowth",
+                "group": "growth",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "debtToEquity",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "currentRatio",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "forwardPe",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "priceToBook",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              }
+            ],
+            "interpretation": {
+              "bias": "neutral",
+              "regime": "unspecified",
+              "regimeApplied": false,
+              "warnings": [
+                "FA as-of: reconstruida desde estados financieros ≤ DÍA D (sin TTM live Yahoo; marketCap vía precio×acciones si hay barra).",
+                "Sesgo fundamental neutral"
+              ]
+            },
+            "provenance": {
+              "capturedAt": "2026-12-25T18:24:39+00:00",
+              "excludedStatementRows": 27,
+              "pointInTime": "reconstructed",
+              "publications": [
+                {
+                  "availableAt": "2025-04-02",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2024-04-04",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2023-03-29",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2022-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2021-04-05",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2025-04-02",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2024-04-04",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2023-03-29",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2022-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2021-04-05",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2025-04-02",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2024-04-04",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2023-03-29",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2022-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2021-04-05",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "cashflowStatementHistory"
+                }
+              ],
+              "sourceVersion": "yahoo_quote_summary_v3_asof_statements_v3_pit_vintage",
+              "statementAvailableAt": "2025-04-02",
+              "statementPackSchema": "fa_statement_pack_v2"
+            },
+            "scoring": {
+              "confidence": "MEDIUM",
+              "coverage": 1.0,
+              "distress": false,
+              "pillars": {
+                "growth": 0.85,
+                "quality": 0.1,
+                "risk": 0.2,
+                "value": -0.35
+              },
+              "scoreDisplay100": 56,
+              "scoreFund": 0.1125,
+              "scoreVersion": "fund_score_v1"
+            },
+            "separation": {
+              "activationAllowed": false,
+              "independentOfNewsChannel": true,
+              "independentOfTechnicalEngine": true,
+              "integratesAutomatically": false,
+              "newsChannelVersion": "NewsChannelV1",
+              "separateFromTechnicalPercentages": true,
+              "technicalEngineVersion": "analysis_engine_v2",
+              "writesNewsChannel": false,
+              "writesTechnicalAnalysis": false
+            },
+            "status": "partial",
+            "usableForScoring": true
+          }
+        },
+        {
+          "asOf": "2026-03-31",
+          "closePrice": 104.800003,
+          "contract": {
+            "contractHash": "a0392584456a612c5dbf8a479d8b7c6fc75aae5c39e35f8fec2bb7c0730989cf",
+            "financials": {
+              "balance": {
+                "totalAssets": 45189213000.0,
+                "totalCash": null,
+                "totalDebt": null,
+                "totalStockholderEquity": 4815316000.0
+              },
+              "cashflow": {
+                "freeCashflow": 2303003000.0
+              },
+              "debt": {
+                "currentRatio": null,
+                "debtToEquity": null
+              },
+              "growth": {
+                "earningsGrowth": null,
+                "revenueGrowth": 0.19730832087530312
+              },
+              "income": {
+                "ebitda": 1448339000.0,
+                "netIncome": 950340000.0,
+                "operatingIncome": 1448339000.0,
+                "totalRevenue": 49847681000.0
+              },
+              "margins": {
+                "operatingMargin": 0.02905529346490562,
+                "profitMargin": 0.019064878865678828
+              },
+              "ratios": {
+                "fcfYield": 0.084604,
+                "forwardPe": null,
+                "priceToBook": null,
+                "roa": 0.021030240115046926,
+                "roe": 0.19735776426718413,
+                "trailingPe": 28.643318522659225
+              }
+            },
+            "gaps": [
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalDebt",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalCash",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "earningsGrowth",
+                "group": "growth",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "debtToEquity",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "currentRatio",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "forwardPe",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "priceToBook",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              }
+            ],
+            "interpretation": {
+              "bias": "neutral",
+              "regime": "unspecified",
+              "regimeApplied": false,
+              "warnings": [
+                "FA as-of: reconstruida desde estados financieros ≤ DÍA D (sin TTM live Yahoo; marketCap vía precio×acciones si hay barra).",
+                "Sesgo fundamental neutral"
+              ]
+            },
+            "provenance": {
+              "capturedAt": "2026-12-25T18:24:39+00:00",
+              "excludedStatementRows": 24,
+              "pointInTime": "reconstructed",
+              "publications": [
+                {
+                  "availableAt": "2026-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2025-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2025-04-02",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2024-04-04",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2023-03-29",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2022-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2021-04-05",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2026-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2025-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2025-04-02",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2024-04-04",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2023-03-29",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2022-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2021-04-05",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2026-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2025-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2025-04-02",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2024-04-04",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2023-03-29",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2022-03-31",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2021-04-05",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "cashflowStatementHistory"
+                }
+              ],
+              "sourceVersion": "yahoo_quote_summary_v3_asof_statements_v3_pit_vintage",
+              "statementAvailableAt": "2026-03-31",
+              "statementPackSchema": "fa_statement_pack_v2"
+            },
+            "scoring": {
+              "confidence": "MEDIUM",
+              "coverage": 1.0,
+              "distress": false,
+              "pillars": {
+                "growth": 0.85,
+                "quality": 0.1,
+                "risk": 0.2,
+                "value": -0.35
+              },
+              "scoreDisplay100": 56,
+              "scoreFund": 0.1125,
+              "scoreVersion": "fund_score_v1"
+            },
+            "separation": {
+              "activationAllowed": false,
+              "independentOfNewsChannel": true,
+              "independentOfTechnicalEngine": true,
+              "integratesAutomatically": false,
+              "newsChannelVersion": "NewsChannelV1",
+              "separateFromTechnicalPercentages": true,
+              "technicalEngineVersion": "analysis_engine_v2",
+              "writesNewsChannel": false,
+              "writesTechnicalAnalysis": false
+            },
+            "status": "partial",
+            "usableForScoring": true
+          }
+        }
+      ],
+      "exchange": "BME",
+      "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+      "symbol": "ACS"
+    },
+    "BBVA": {
+      "cuts": [
+        {
+          "asOf": "2021-02-11",
+          "closePrice": 4.382,
+          "contract": {
+            "contractHash": "4b6c4da5aa99557ecbd254bfaac8355bc0ca9058bed46277b42bc71e17d119e3",
+            "financials": {
+              "balance": {
+                "totalAssets": null,
+                "totalCash": null,
+                "totalDebt": null,
+                "totalStockholderEquity": null
+              },
+              "cashflow": {
+                "freeCashflow": null
+              },
+              "debt": {
+                "currentRatio": null,
+                "debtToEquity": null
+              },
+              "growth": {
+                "earningsGrowth": null,
+                "revenueGrowth": null
+              },
+              "income": {
+                "ebitda": null,
+                "netIncome": null,
+                "operatingIncome": null,
+                "totalRevenue": null
+              },
+              "margins": {
+                "operatingMargin": null,
+                "profitMargin": null
+              },
+              "ratios": {
+                "fcfYield": null,
+                "forwardPe": null,
+                "priceToBook": null,
+                "roa": null,
+                "roe": null,
+                "trailingPe": null
+              }
+            },
+            "gaps": [
+              {
+                "code": "fa_pit_missing",
+                "field": null,
+                "group": "statements",
+                "reason": "no_statement_vintage_available_at_as_of"
+              }
+            ],
+            "interpretation": {
+              "bias": "unknown",
+              "regime": "unspecified",
+              "regimeApplied": false,
+              "warnings": []
+            },
+            "provenance": {
+              "capturedAt": "2026-12-25T18:23:37+00:00",
+              "excludedStatementRows": 42,
+              "pointInTime": null,
+              "publications": [],
+              "sourceVersion": null,
+              "statementAvailableAt": null,
+              "statementPackSchema": "fa_statement_pack_v2"
+            },
+            "scoring": {
+              "confidence": null,
+              "coverage": null,
+              "distress": false,
+              "pillars": null,
+              "scoreDisplay100": null,
+              "scoreFund": null,
+              "scoreVersion": null
+            },
+            "separation": {
+              "activationAllowed": false,
+              "independentOfNewsChannel": true,
+              "independentOfTechnicalEngine": true,
+              "integratesAutomatically": false,
+              "newsChannelVersion": "NewsChannelV1",
+              "separateFromTechnicalPercentages": true,
+              "technicalEngineVersion": "analysis_engine_v2",
+              "writesNewsChannel": false,
+              "writesTechnicalAnalysis": false
+            },
+            "status": "gap",
+            "usableForScoring": false
+          }
+        },
+        {
+          "asOf": "2022-03-01",
+          "closePrice": 5.084,
+          "contract": {
+            "contractHash": "7b849f2f0dc9bdb8263c0a1a8baf696ec7a0127a471f6e4363533f7f4bf5fcb7",
+            "financials": {
+              "balance": {
+                "totalAssets": 662885000000.0,
+                "totalCash": null,
+                "totalDebt": null,
+                "totalStockholderEquity": 43907000000.0
+              },
+              "cashflow": {
+                "freeCashflow": -2188000000.0
+              },
+              "debt": {
+                "currentRatio": null,
+                "debtToEquity": null
+              },
+              "growth": {
+                "earningsGrowth": null,
+                "revenueGrowth": 0.044629574531389465
+              },
+              "income": {
+                "ebitda": null,
+                "netIncome": 4653000000.0,
+                "operatingIncome": null,
+                "totalRevenue": 21066000000.0
+              },
+              "margins": {
+                "operatingMargin": null,
+                "profitMargin": 0.22087724295072628
+              },
+              "ratios": {
+                "fcfYield": -0.066365,
+                "forwardPe": null,
+                "priceToBook": null,
+                "roa": 0.007019317076114258,
+                "roe": 0.10597399047987792,
+                "trailingPe": 7.08552970078229
+              }
+            },
+            "gaps": [
+              {
+                "code": "fa_pit_field_missing",
+                "field": "operatingIncome",
+                "group": "income",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "ebitda",
+                "group": "income",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalDebt",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalCash",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "operatingMargin",
+                "group": "margins",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "earningsGrowth",
+                "group": "growth",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "debtToEquity",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "currentRatio",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "forwardPe",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "priceToBook",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              }
+            ],
+            "interpretation": {
+              "bias": "bullish",
+              "regime": "unspecified",
+              "regimeApplied": false,
+              "warnings": [
+                "FA as-of: reconstruida desde estados financieros ≤ DÍA D (sin TTM live Yahoo; marketCap vía precio×acciones si hay barra)."
+              ]
+            },
+            "provenance": {
+              "capturedAt": "2026-12-25T18:23:37+00:00",
+              "excludedStatementRows": 36,
+              "pointInTime": "reconstructed",
+              "publications": [
+                {
+                  "availableAt": "2022-02-15",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2021-02-12",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2022-02-15",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2021-02-12",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2022-02-15",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2021-02-12",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "cashflowStatementHistory"
+                }
+              ],
+              "sourceVersion": "yahoo_quote_summary_v3_asof_statements_v3_pit_vintage",
+              "statementAvailableAt": "2022-02-15",
+              "statementPackSchema": "fa_statement_pack_v2"
+            },
+            "scoring": {
+              "confidence": "MEDIUM",
+              "coverage": 1.0,
+              "distress": false,
+              "pillars": {
+                "growth": 0.25,
+                "quality": 0.1,
+                "risk": 0.2,
+                "value": 0.85
+              },
+              "scoreDisplay100": 71,
+              "scoreFund": 0.4125,
+              "scoreVersion": "fund_score_v1"
+            },
+            "separation": {
+              "activationAllowed": false,
+              "independentOfNewsChannel": true,
+              "independentOfTechnicalEngine": true,
+              "integratesAutomatically": false,
+              "newsChannelVersion": "NewsChannelV1",
+              "separateFromTechnicalPercentages": true,
+              "technicalEngineVersion": "analysis_engine_v2",
+              "writesNewsChannel": false,
+              "writesTechnicalAnalysis": false
+            },
+            "status": "partial",
+            "usableForScoring": true
+          }
+        },
+        {
+          "asOf": "2026-02-12",
+          "closePrice": 19.795,
+          "contract": {
+            "contractHash": "1db43d536739f245b24dcfc1b11af007b0953ec37d1f02ac612edc72517c192d",
+            "financials": {
+              "balance": {
+                "totalAssets": 772402000000.0,
+                "totalCash": null,
+                "totalDebt": null,
+                "totalStockholderEquity": 55655000000.0
+              },
+              "cashflow": {
+                "freeCashflow": -20201000000.0
+              },
+              "debt": {
+                "currentRatio": null,
+                "debtToEquity": null
+              },
+              "growth": {
+                "earningsGrowth": null,
+                "revenueGrowth": 0.20103581341818427
+              },
+              "income": {
+                "ebitda": null,
+                "netIncome": 10054000000.0,
+                "operatingIncome": null,
+                "totalRevenue": 35481000000.0
+              },
+              "margins": {
+                "operatingMargin": null,
+                "profitMargin": 0.2833629266367915
+              },
+              "ratios": {
+                "fcfYield": -0.169236,
+                "forwardPe": null,
+                "priceToBook": null,
+                "roa": 0.013016538020357274,
+                "roe": 0.180648638936304,
+                "trailingPe": 11.872504215673365
+              }
+            },
+            "gaps": [
+              {
+                "code": "fa_pit_field_missing",
+                "field": "operatingIncome",
+                "group": "income",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "ebitda",
+                "group": "income",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalDebt",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalCash",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "operatingMargin",
+                "group": "margins",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "earningsGrowth",
+                "group": "growth",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "debtToEquity",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "currentRatio",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "forwardPe",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "priceToBook",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              }
+            ],
+            "interpretation": {
+              "bias": "bullish",
+              "regime": "unspecified",
+              "regimeApplied": false,
+              "warnings": [
+                "FA as-of: reconstruida desde estados financieros ≤ DÍA D (sin TTM live Yahoo; marketCap vía precio×acciones si hay barra)."
+              ]
+            },
+            "provenance": {
+              "capturedAt": "2026-12-25T18:23:37+00:00",
+              "excludedStatementRows": 27,
+              "pointInTime": "reconstructed",
+              "publications": [
+                {
+                  "availableAt": "2025-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2024-02-09",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2023-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2022-02-15",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2021-02-12",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2025-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2024-02-09",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2023-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2022-02-15",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2021-02-12",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2025-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2024-02-09",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2023-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2022-02-15",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2021-02-12",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "cashflowStatementHistory"
+                }
+              ],
+              "sourceVersion": "yahoo_quote_summary_v3_asof_statements_v3_pit_vintage",
+              "statementAvailableAt": "2025-02-14",
+              "statementPackSchema": "fa_statement_pack_v2"
+            },
+            "scoring": {
+              "confidence": "MEDIUM",
+              "coverage": 1.0,
+              "distress": false,
+              "pillars": {
+                "growth": 0.85,
+                "quality": 0.9,
+                "risk": 0.2,
+                "value": 0.85
+              },
+              "scoreDisplay100": 87,
+              "scoreFund": 0.7325,
+              "scoreVersion": "fund_score_v1"
+            },
+            "separation": {
+              "activationAllowed": false,
+              "independentOfNewsChannel": true,
+              "independentOfTechnicalEngine": true,
+              "integratesAutomatically": false,
+              "newsChannelVersion": "NewsChannelV1",
+              "separateFromTechnicalPercentages": true,
+              "technicalEngineVersion": "analysis_engine_v2",
+              "writesNewsChannel": false,
+              "writesTechnicalAnalysis": false
+            },
+            "status": "partial",
+            "usableForScoring": true
+          }
+        },
+        {
+          "asOf": "2026-02-15",
+          "closePrice": 19.115,
+          "contract": {
+            "contractHash": "e343aa7df8bb56b67e6f43cbac731b850287b0b5f534ce381cfa04d2038e77a0",
+            "financials": {
+              "balance": {
+                "totalAssets": 859576000000.0,
+                "totalCash": null,
+                "totalDebt": null,
+                "totalStockholderEquity": 57357000000.0
+              },
+              "cashflow": {
+                "freeCashflow": 13162000000.0
+              },
+              "debt": {
+                "currentRatio": null,
+                "debtToEquity": null
+              },
+              "growth": {
+                "earningsGrowth": null,
+                "revenueGrowth": 0.04086694287083228
+              },
+              "income": {
+                "ebitda": null,
+                "netIncome": 10511000000.0,
+                "operatingIncome": null,
+                "totalRevenue": 36931000000.0
+              },
+              "margins": {
+                "operatingMargin": null,
+                "profitMargin": 0.28461184370853754
+              },
+              "ratios": {
+                "fcfYield": 0.117947,
+                "forwardPe": null,
+                "priceToBook": null,
+                "roa": 0.01222812177166417,
+                "roe": 0.1832557490803215,
+                "trailingPe": 10.616709196432309
+              }
+            },
+            "gaps": [
+              {
+                "code": "fa_pit_field_missing",
+                "field": "operatingIncome",
+                "group": "income",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "ebitda",
+                "group": "income",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalDebt",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "totalCash",
+                "group": "balance",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "operatingMargin",
+                "group": "margins",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "earningsGrowth",
+                "group": "growth",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "debtToEquity",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "currentRatio",
+                "group": "debt",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "forwardPe",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              },
+              {
+                "code": "fa_pit_field_missing",
+                "field": "priceToBook",
+                "group": "ratios",
+                "reason": "not_available_at_as_of"
+              }
+            ],
+            "interpretation": {
+              "bias": "bullish",
+              "regime": "unspecified",
+              "regimeApplied": false,
+              "warnings": [
+                "FA as-of: reconstruida desde estados financieros ≤ DÍA D (sin TTM live Yahoo; marketCap vía precio×acciones si hay barra)."
+              ]
+            },
+            "provenance": {
+              "capturedAt": "2026-12-25T18:23:37+00:00",
+              "excludedStatementRows": 24,
+              "pointInTime": "reconstructed",
+              "publications": [
+                {
+                  "availableAt": "2026-02-13",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2025-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2025-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2024-02-09",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2023-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2022-02-15",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2021-02-12",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "balanceSheetHistory"
+                },
+                {
+                  "availableAt": "2026-02-13",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2025-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2025-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2024-02-09",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2023-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2022-02-15",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2021-02-12",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "incomeStatementHistory"
+                },
+                {
+                  "availableAt": "2026-02-13",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2025-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2025-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2024-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2024-02-09",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2023-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2023-02-14",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2022-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2022-02-15",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2021-12-31",
+                  "history": "cashflowStatementHistory"
+                },
+                {
+                  "availableAt": "2021-02-12",
+                  "availableAtSource": "cnmv_ifa_official_publication",
+                  "endDate": "2020-12-31",
+                  "history": "cashflowStatementHistory"
+                }
+              ],
+              "sourceVersion": "yahoo_quote_summary_v3_asof_statements_v3_pit_vintage",
+              "statementAvailableAt": "2026-02-13",
+              "statementPackSchema": "fa_statement_pack_v2"
+            },
+            "scoring": {
+              "confidence": "MEDIUM",
+              "coverage": 1.0,
+              "distress": false,
+              "pillars": {
+                "growth": 0.25,
+                "quality": 0.9,
+                "risk": 0.2,
+                "value": 0.85
+              },
+              "scoreDisplay100": 81,
+              "scoreFund": 0.6125,
+              "scoreVersion": "fund_score_v1"
+            },
+            "separation": {
+              "activationAllowed": false,
+              "independentOfNewsChannel": true,
+              "independentOfTechnicalEngine": true,
+              "integratesAutomatically": false,
+              "newsChannelVersion": "NewsChannelV1",
+              "separateFromTechnicalPercentages": true,
+              "technicalEngineVersion": "analysis_engine_v2",
+              "writesNewsChannel": false,
+              "writesTechnicalAnalysis": false
+            },
+            "status": "partial",
+            "usableForScoring": true
+          }
+        }
+      ],
+      "exchange": "BME",
+      "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+      "symbol": "BBVA"
+    }
+  },
+  "capturedAt": "2026-12-25T19:31:21.546741+00:00",
+  "checks": [
+    {
+      "asOf": "2021-02-11",
+      "name": "BBVA: before first official publication -> gap",
+      "passed": true
+    },
+    {
+      "asOf": "2021-02-11",
+      "name": "BBVA: all included publications available <= 2021-02-11",
+      "passed": true
+    },
+    {
+      "asOf": "2022-03-01",
+      "name": "BBVA: all included publications available <= 2022-03-01",
+      "passed": true
+    },
+    {
+      "asOf": "2026-02-12",
+      "name": "BBVA: all included publications available <= 2026-02-12",
+      "passed": true
+    },
+    {
+      "asOf": "2026-02-15",
+      "name": "BBVA: all included publications available <= 2026-02-15",
+      "passed": true
+    },
+    {
+      "asOf": "2021-04-04",
+      "name": "ACS: before first official publication -> gap",
+      "passed": true
+    },
+    {
+      "asOf": "2021-04-04",
+      "name": "ACS: all included publications available <= 2021-04-04",
+      "passed": true
+    },
+    {
+      "asOf": "2022-04-01",
+      "name": "ACS: all included publications available <= 2022-04-01",
+      "passed": true
+    },
+    {
+      "asOf": "2026-03-30",
+      "name": "ACS: all included publications available <= 2026-03-30",
+      "passed": true
+    },
+    {
+      "asOf": "2026-03-31",
+      "name": "ACS: all included publications available <= 2026-03-31",
+      "passed": true
+    },
+    {
+      "asOf": "2026-02-12",
+      "name": "BBVA: 2026-02-12 uses FY2024 before FY2025 publication",
+      "passed": true
+    },
+    {
+      "asOf": "2026-02-15",
+      "name": "BBVA: 2026-02-15 uses FY2025 after publication",
+      "passed": true
+    },
+    {
+      "asOf": "2026-03-30",
+      "name": "ACS: 2026-03-30 uses FY2024 before FY2025 publication",
+      "passed": true
+    },
+    {
+      "asOf": "2026-03-31",
+      "name": "ACS: 2026-03-31 uses FY2025 after publication",
+      "passed": true
+    }
+  ],
+  "contract": "fundamental_pit_v1",
+  "invariants": {
+    "activationAllowed": false,
+    "autoPaperLive": "OFF",
+    "newsChannelModified": false,
+    "readOnly": true,
+    "technicalEngineModified": false
+  },
+  "readOnly": true,
+  "source": "bolsa_v1.instruments.profile_snapshot (fa_statement_pack_v2)"
+}

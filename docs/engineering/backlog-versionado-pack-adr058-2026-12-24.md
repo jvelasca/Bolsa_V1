@@ -75,5 +75,28 @@ AUTO/PAPER/LIVE. Tampoco se abre ADR-059.2 por ejecutar este backlog.
 
 ## Estado de ejecución
 
-Ningún ítem se ha implementado en este ciclo. Permanecen en backlog hasta que
-el usuario autorice abrir el contrato versionado correspondiente.
+**Actualización 2026-12-25 (Fase 3 del plan de reauditoría ADR-058/059).**
+Los tres ítems quedan implementados en un contrato aislado
+`analysis_pack_v3`, con referencia independiente y goldens propios en
+`packages/py/analytics/tests/analysis_pack_v3_reference.py`,
+`fixtures/analysis_pack_v3_golden.json` y
+`test_analysis_pack_v3_contract.py`:
+
+- **BK-PACK-01:** `compute_rsi_v3` publica `50.0` neutro en serie plana
+  (`avg_gain == 0` y `avg_loss == 0`); la subida pura conserva `100.0`. v2 sigue
+  publicando `100.0` en serie plana.
+- **BK-PACK-02:** `compute_zigzag_v3` publica `confirmationIndex`,
+  `confirmationTimestamp`, `confirmationDate` y `availableAt`; un pivote no
+  confirmado no entra en el corte as-of.
+- **BK-PACK-03:** `resolve_targets_v3` publica OHLC de la vela de referencia,
+  `session` y `availableAt`; sin barra disponible en el corte no genera nivel.
+
+Verificación: **43 passed** (11 v3 + 32 goldens v2) y suite completa de
+analytics **1660 passed**; `git diff` de `levels_v1.py`, `compute.py` y los
+goldens v2 vacío. `analysis_pack_v2`, `analysis_engine_v2` y la ficha v2 no
+cambian. El nuevo pack no está cableado a publicaciones: su uso en el motor
+exige autorización expresa del usuario. Expediente:
+[`pack-v3-2026-12-25`](./evidence/pack-v3-2026-12-25/README.md).
+
+Estado anterior (2026-12-24): ningún ítem se había implementado; permanecían en
+backlog sin autorización para abrir el contrato versionado.

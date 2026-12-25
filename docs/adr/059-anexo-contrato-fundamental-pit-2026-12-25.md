@@ -1,0 +1,80 @@
+# Anexo de ADR-059 — contrato de análisis fundamental PIT — 2026-12-25
+
+Este anexo desarrolla el punto 7 del programa de
+[ADR-059](./059-autoaprendizaje-gobernado-ficha.md) para el análisis
+fundamental. No modifica el contrato de medición ADR-058, no abre ADR-059.2, no
+cambia el canal de noticias `NewsChannelV1` ni el motor técnico
+`analysis_engine_v2`. `activationAllowed=false`; AUTO/PAPER/LIVE siguen fuera.
+
+## Decisión
+
+Se define el contrato versionado **`fundamental_pit_v1`** (`schemaVersion
+1.0.0`), implementado en
+[`fundamental_pit_contract_v1.py`](../../packages/py/application/src/bolsa_application/fundamental_pit_contract_v1.py)
+y validado en el expediente
+[`fundamental-pit-2026-12-25`](../engineering/evidence/fundamental-pit-2026-12-25/README.md).
+
+El bloque fundamental es independiente en datos y salida:
+
+- No consume `analysis_engine_v2`, sus porcentajes ni sus estados.
+- No consume ni escribe `NewsChannelV1` (canal de titulares de ADR-058 §17).
+- No escribe BD, no envía órdenes y no se integra automáticamente en
+  publicaciones (`integratesAutomatically=false`).
+- Reutiliza, sin modificarlos, los módulos existentes
+  `fundamentals_as_of.py`, `fundamental_card.py`, `fundamental_assessment.py`,
+  `fundamental_inputs.py`, `score_fund.py`, `as_of_cut.py` y
+  `fundamental_gate.py`.
+
+## Contrato temporal PIT
+
+1. Un estado financiero solo entra en el corte `asOf` si su cierre
+   `endDate ≤ asOf` y su disponibilidad real `availableAt` cae dentro del día
+   `asOf` (corte fin de jornada UTC de `fundamentals_as_of.py`).
+2. Si un mismo periodo tiene varios vintages (revisión o re-expresión), se usa
+   el último disponible en el corte; nunca se retrofecha una revisión ni se
+   sobrescribe un vintage antiguo conservando su fecha.
+3. `availableAt` debe ser verificable. Un pack ausente, legacy sin vintage o
+   publicado después del corte no se usa: se declara hueco
+   `fa_pit_missing` y el bloque queda `status=gap`.
+4. Cada campo financiero no disponible en el corte se declara hueco
+   `fa_pit_field_missing` con `group`, `field` y `reason`. No se rellena con el
+   snapshot live de hoy ni con ceros implícitos.
+5. La procedencia se publica en `provenance.publications[]` (`history`,
+   `endDate`, `availableAt`, `availableAtSource`), junto con
+   `statementAvailableAt`, `sourceVersion` y `excludedStatementRows`.
+
+## Categorías y salida
+
+`financials` agrupa los campos exigidos del análisis fundamental:
+
+- `income`: `totalRevenue`, `netIncome`, `operatingIncome`, `ebitda`.
+- `balance`: `totalAssets`, `totalStockholderEquity`, `totalDebt`, `totalCash`.
+- `margins`: `operatingMargin`, `profitMargin`.
+- `growth`: `revenueGrowth`, `earningsGrowth`.
+- `debt`: `debtToEquity`, `currentRatio`.
+- `ratios`: `trailingPe`, `forwardPe`, `priceToBook`, `roe`, `roa`, `fcfYield`.
+- `cashflow`: `freeCashflow`.
+
+Además publica `status` (`available` / `partial` / `gap`),
+`usableForScoring`, `scoring` (`scoreVersion`, `scoreFund`,
+`scoreDisplay100`, `distress`, `pillars`, `coverage`, `confidence`),
+`separation` y `contractHash` SHA-256 determinista. La interpretación es por
+activo (`scope=per_asset`) y usa el scoring determinista `fund_score_v1`; el
+campo `regime` es contexto y en `v1` no cambia pesos ni umbrales
+(`regimeApplied=false`).
+
+## Validación
+
+- Pruebas nuevas en
+  [`test_fundamental_pit_contract_v1.py`](../../packages/py/application/tests/test_fundamental_pit_contract_v1.py)
+  más la batería PIT existente: **59 passed**.
+- Validación en solo lectura sobre `bolsa_v1`: 181 instrumentos con
+  `statementPack`, 35 con fechas oficiales CNMV; BBVA y ACS validados en cortes
+  antes/después de la publicación anual con **14/14 comprobaciones en PASS**,
+  sin backdating y con huecos explícitos.
+- El requisito original de noticias sigue cubierto por `NewsChannelV1`; este
+  anexo no lo sustituye ni lo modifica.
+
+El contrato queda definido y validado en aislamiento. Su cableado a la ficha
+técnica, a noticias o a cualquier decisión operativa no forma parte de este
+anexo y exigirá plan y autorización propios.
