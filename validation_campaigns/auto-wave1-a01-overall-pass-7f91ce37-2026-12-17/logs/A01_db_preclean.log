@@ -1,0 +1,60 @@
+PRE-EXISTING SYNTHETIC ORPHAN CLEANUP ON ISOLATED DATABASE ONLY
+
+--- BEFORE ---
+  current_database  
+--------------------
+ bolsa_v1_audit_a01
+(1 row)
+
+ orphan_exit_orders 
+--------------------
+                  4
+(1 row)
+
+       exit_order_id        |     instrument_id     |       created_at       
+----------------------------+-----------------------+------------------------
+ 01MA1S8P1G9F9YCENK62NWKGQ2 | inst-idch-0000000000  | 2026-12-17 10:37:46+00
+ 01MA1S8PY7MP78VBZBX0SZFGRP | inst-idch-0000000000  | 2026-12-17 10:37:47+00
+ 01MA1S8QTKZYX7PFSTQNVQSQ57 | inst-idchp-0000000001 | 2026-12-17 10:37:48+00
+ 01MA1S8RQARWY6H4010N8FKK9J | inst-idch-0000000000  | 2026-12-17 10:37:49+00
+(4 rows)
+
+--- DELETE ---
+BEGIN
+DELETE 4
+COMMIT
+
+--- AFTER ---
+ remaining_auto_exit_orders 
+----------------------------
+                          0
+(1 row)
+
+
+--- POST-TEST SYNTHETIC ORPHAN CLEANUP (after full A-01 suite, before CLI seed) ---
+Reason: the 5-file A-01 suite leaves 4 orphan synthetic auto_exit_orders rows (instrument_id inst-idch-* / inst-idchp-*); isolated database only (bolsa_v1_audit_a01).
+--- BEFORE ---
+  current_database  
+--------------------
+ bolsa_v1_audit_a01
+(1 row)
+
+       exit_order_id        |     instrument_id     |       created_at       
+----------------------------+-----------------------+------------------------
+ 01MA26KBMBK1BG9S4TCJ00MPTG | inst-idch-0000000000  | 2026-12-17 14:30:48+00
+ 01MA26KCQ3S1BXZM69KDJPKH6K | inst-idch-0000000000  | 2026-12-17 14:30:49+00
+ 01MA26KDNW73NTVH12NQFXAE18 | inst-idchp-0000000001 | 2026-12-17 14:30:50+00
+ 01MA26KESQ58R2D0KH8T09T2GJ | inst-idch-0000000000  | 2026-12-17 14:30:51+00
+(4 rows)
+
+--- DELETE ---
+BEGIN
+DELETE 4
+COMMIT
+
+--- AFTER ---
+ remaining_auto_exit_orders 
+----------------------------
+                          0
+(1 row)
+

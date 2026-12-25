@@ -26,6 +26,8 @@ export const AUTO_CARTERA_PATH = "/auto/cartera" as const;
 export const AUTO_RIESGO_PATH = "/auto/riesgo" as const;
 export const AUTO_ANALISIS_PATH = "/auto/analisis" as const;
 export const AUTO_SISTEMA_PATH = "/auto/sistema" as const;
+/** Simulación DÍA-D por valor (viaje en el tiempo D→hoy con la operativa AUTO). */
+export const AUTO_SIMULAR_VALOR_PATH = "/auto/simular-valor" as const;
 
 /** Base de la operación canónica (selección por `cycleId` en la URL). */
 export const AUTO_OPERACION_BASE_PATH = "/auto/operar/operacion" as const;
@@ -44,6 +46,7 @@ export const AUTO_SECTION = {
   cartera: "cartera",
   riesgo: "riesgo",
   analisis: "analisis",
+  simular: "simular",
   sistema: "sistema",
 } as const;
 
@@ -110,6 +113,13 @@ export const AUTO_NAV: { label: string; items: readonly AutoNavItem[] } = {
       tier: "secondary",
     },
     {
+      id: AUTO_SECTION.simular,
+      label: "Simular valor",
+      path: AUTO_SIMULAR_VALOR_PATH,
+      hint: "Viaje en el tiempo D→hoy: evalúa el catálogo actual con datos ≤ D valor a valor",
+      tier: "secondary",
+    },
+    {
       id: AUTO_SECTION.sistema,
       label: "Sistema",
       path: AUTO_SISTEMA_PATH,
@@ -163,6 +173,34 @@ export function autoDiaDHref(input?: {
   if (window) params.set("window", window);
   if (symbol) params.set("symbol", symbol);
   return `${AUTO_ANALISIS_PATH}?${params.toString()}`;
+}
+
+export type ValueDiaDSimOrigin =
+  | "cartera"
+  | "estudio"
+  | "lista"
+  | "monitor"
+  | "mercado";
+
+/**
+ * Deep-link a la simulación DÍA-D por valor. `diaD` y `instrumentId` son opcionales:
+ * sin `diaD`, la página lo deriva (apertura de la posición) o usa el predeterminado.
+ */
+export function valueDiaDSimHref(input: {
+  symbol: string;
+  diaD?: string | null;
+  instrumentId?: string | null;
+  from?: ValueDiaDSimOrigin | null;
+}): string {
+  const params = new URLSearchParams({
+    symbol: input.symbol.trim().toUpperCase(),
+  });
+  const diaD = input.diaD?.trim();
+  const instrumentId = input.instrumentId?.trim();
+  if (diaD) params.set("diaD", diaD.slice(0, 10));
+  if (instrumentId) params.set("instrumentId", instrumentId);
+  if (input.from) params.set("from", input.from);
+  return `${AUTO_SIMULAR_VALOR_PATH}?${params.toString()}`;
 }
 
 /**

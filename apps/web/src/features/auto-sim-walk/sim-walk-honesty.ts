@@ -31,6 +31,9 @@ export const SIM_WALK_VIRTUAL_MONEY =
 export const SIM_WALK_WORKER_OFF =
   "El motor de simulación está apagado por defecto (DIA_D_SIM_RUN_WORKER_ENABLED=false). Un run en cola no avanza hasta que un operador lo encienda en local." as const;
 
+export const SIM_WALK_QUEUED_WAITING =
+  "El run está en cola y espera turno del motor de simulación." as const;
+
 export const SIM_WALK_MODE_A = "A" as const;
 export const SIM_WALK_MODE_B = "B" as const;
 export const SIM_WALK_HONESTY_LABEL = "hindsight" as const;

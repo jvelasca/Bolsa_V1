@@ -1,0 +1,357 @@
+{
+  "schemaVersion": "auto-wave1-a01-h-iso-02-registration-check-v1",
+  "campaignId": "auto-wave1-a01-h-iso-02-2026-12-17",
+  "findingId": "H-A01-ISO-02",
+  "requirementId": "A-01",
+  "requirement": "Identidad canonica consistente en todos los subsistemas; casing, colisiones y ambiguedad fail-closed; modo --db con capas reales y fallo cerrado ante capas no medidas.",
+  "closureCriterion": "Registrar el dictamen independiente de H-A01-ISO-02 sobre el commit publicado 1a4248c3 y su evidencia reproducible; distinguir la resolucion tecnica de H-A01-ISO-02 del cierre formal de A-01. Este documento NO cierra A-01 ni aplica adjudicacion en la matriz.",
+  "shaAudited": {
+    "subject": "commit-de-codigo-publicado",
+    "commitSha": "1a4248c36d90c3ea98477490cc9ab7bd55cf8e68",
+    "shortSha": "1a4248c3",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "previousCommit": "ad5fb80722f62ff93f091b9eb63957dd7eefb62f",
+    "baseMain": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "diffFiles": [
+      "packages/py/infrastructure/src/bolsa_infrastructure/database/audit_pg.py",
+      "apps/api-python/tests/test_auto_identity_audit_db_snapshot.py"
+    ],
+    "diffStat": "2 files changed, 100 insertions(+), 5 deletions(-)"
+  },
+  "checkStatus": "PASS_TECNICO_PROVISIONAL_INDEPENDIENTE_REGISTRADO",
+  "technicalStatus": "PASS",
+  "verdict": "H-A01-ISO-02: PASS tecnico provisional por inspeccion del codigo publicado y ejecucion satisfactoria del job especifico A-01 en CI. A-01 global sigue sin cierre formal.",
+  "closureApplied": false,
+  "a01Status": "sin cierre formal; pendiente de adjudicacion y de mantener la evidencia exigida por el protocolo",
+  "independence": {
+    "auditor": "auditoria independiente de solo lectura sobre GitHub",
+    "inspectedSubject": "commit publicado 1a4248c36d90c3ea98477490cc9ab7bd55cf8e68 en GitHub, no copia local ni estado anterior",
+    "report": "docs/engineering/auditoria-independiente-a01-h-iso-02-1a4248c3-2026-12-17.md",
+    "auditPack": "docs/engineering/audit-pack-a01-h-iso-02-1a4248c3-2026-12-17.md",
+    "auditorChangesToGitHubFilesCampaignsGovernance": "ninguno"
+  },
+  "summary": "H-A01-ISO-02: normalize_pg_url deja de aplicar strip() y de aceptar espacios iniciales con \\s*; resolve_audit_database_url conserva el nombre de base tal como se parsea y rechaza espacios exteriores antes de aceptar el patron permitido; la comparacion con current_database() y expected_db usa el valor exacto sin recortar; la validacion sigue antes de crear engine. Bateria anadida en test_auto_identity_audit_db_snapshot.py: espacios, tabuladores, CR y LF en ambos extremos del nombre, espacios exteriores de la URL y nombre efectivo distinto con espacio inicial; prueba de no creacion de engine y callback no invocado. Registro local sobre 1a4248c3: 48 tests snapshot DB, 94 hermeticos A-01, 3 PostgreSQL aislado, 97 suite completa A-01, 0 skips; ruff PASS; import-linter 4/0; CI remoto de 1a4248c3 en success (Python CI 50018073857 6/6 jobs, Fase 2 scientific 50018074016).",
+  "fix": {
+    "file": "packages/py/infrastructure/src/bolsa_infrastructure/database/audit_pg.py",
+    "changes": [
+      "normalize_pg_url: re.sub(r\"^postgresql(\\+psycopg)?://\", \"postgresql+psycopg://\", raw) sin strip() ni \\s*.",
+      "resolve_audit_database_url: database = parsed.database or \"\"; rechazo audit_pg_database_not_allowed:{database} si database != database.strip(), antes de AUDIT_PG_DATABASE_PATTERN.",
+      "_verify_destination_and_readonly: actual_db = str(actual or \"\") sin strip(); comparacion exacta con expected_db.",
+      "with_audit_readonly_session: expected_db = make_url(url).database or \"\" sin strip(); la validacion de configuracion ocurre antes de _create_audit_engine."
+    ]
+  },
+  "testsAdded": {
+    "file": "apps/api-python/tests/test_auto_identity_audit_db_snapshot.py",
+    "linesAdded": 89,
+    "cases": [
+      "test_resolve_audit_database_url_rejects_literal_whitespace_database_names: 8 casos (espacio, tabulador, LF y CR en ambos extremos del nombre de base)",
+      "test_resolve_audit_database_url_rejects_outer_whitespace_url: 3 casos (espacio inicial, espacio final, tabulador inicial y LF final)",
+      "test_with_audit_readonly_session_rejects_literal_space_db_before_creating_engine: create_async_engine sustituido por funcion que falla si se invoca y callback no ejecutado",
+      "test_verify_destination_rejects_literal_whitespace_database_name: nombre efectivo con espacio inicial frente a esperado exacto"
+    ]
+  },
+  "reproducibleResults": {
+    "dbConfigSuite": {
+      "command": "uv run --no-sync pytest apps/api-python/tests/test_auto_identity_audit_db_snapshot.py -q -rs -p no:cacheprovider",
+      "observed": "48 passed in 1.73s",
+      "exitCode": 0,
+      "skips": 0,
+      "log": "logs/A01_db_snapshot.log",
+      "logSha256": "sha256:0c46584cf792026a5369e2c576c54b8fb5246e733641f6a06bd29b62f224ac2c"
+    },
+    "hermeticA01Suite": {
+      "command": "uv run --no-sync pytest packages/py/application/tests/test_auto_identity_audit.py packages/py/infrastructure/tests/test_instrument_identity_repository.py apps/api-python/tests/test_auto_identity_audit_db_snapshot.py apps/api-python/tests/test_auto_wave1_audit_clis.py -q -rs -p no:cacheprovider",
+      "observed": "94 passed in 22.51s",
+      "exitCode": 0,
+      "skips": 0,
+      "log": "logs/A01_hermetic_suite.log",
+      "logSha256": "sha256:c1e6139205b55dfcd73756f3f03ff4295ac56f46d70a6a632ee8325f37657717"
+    },
+    "postgresIsolatedSuite": {
+      "command": "uv run --no-sync pytest apps/api-python/tests/test_auto_identity_audit_pg.py -q -rs -p no:cacheprovider",
+      "observed": "3 passed in 1.92s",
+      "exitCode": 0,
+      "skips": 0,
+      "log": "logs/A01_pg_isolated.log",
+      "logSha256": "sha256:17c766e5b64c45949618adc5afdd060a82be345145dfc1786d90f679f130dfae"
+    },
+    "fullA01Suite": {
+      "command": "uv run --no-sync pytest packages/py/application/tests/test_auto_identity_audit.py packages/py/infrastructure/tests/test_instrument_identity_repository.py apps/api-python/tests/test_auto_identity_audit_db_snapshot.py apps/api-python/tests/test_auto_identity_audit_pg.py apps/api-python/tests/test_auto_wave1_audit_clis.py -q -rs -p no:cacheprovider",
+      "observed": "97 passed in 25.13s",
+      "exitCode": 0,
+      "skips": 0,
+      "log": "logs/A01_full_suite.log",
+      "logSha256": "sha256:07d3dac8fdb49a97d82d8251e6b2055ad5c1cd2562f49a3e4fe9bef2799df547"
+    },
+    "ruff": {
+      "command": "uv run --no-sync ruff check packages/py apps/api-python --config pyproject.toml",
+      "observed": "All checks passed!",
+      "exitCode": 0,
+      "log": "logs/ruff.log",
+      "logSha256": "sha256:aecaebc5e72bf09daa34e48d64dba55c240533f4434d81b9678e88de9215e313"
+    },
+    "importLinter": {
+      "command": "uv run --no-sync lint-imports --config packages/py/.importlinter",
+      "observed": "Contracts: 4 kept, 0 broken.",
+      "exitCode": 0,
+      "log": "logs/import_linter.log",
+      "logSha256": "sha256:25446886cdd748ec82b210fdddc7f3e7329f9c6e2b38b6aa90535d4d44817aa8"
+    },
+    "mypyLocal": {
+      "command": "uv run --no-sync mypy packages/py apps/api-python",
+      "observed": "ImportError: DLL load failed while importing mypy: Una directiva de Control de aplicaciones bloqueo este archivo.",
+      "exitCode": 1,
+      "status": "NOT_RUN_LIMITACION_ENTORNO",
+      "note": "Limitacion del entorno Windows local, no del codigo; el contraste remoto es el job quality de Python CI sobre el SHA publicado.",
+      "log": "logs/mypy.log",
+      "logSha256": "sha256:eb58afe47d1d934dc4f8e9b1aeabc317bae69f1d05eea699be92ed64e07972bb"
+    }
+  },
+  "environment": {
+    "os": "Windows 10.0.26300",
+    "postgres": "postgres:16-alpine (contenedor bolsa-postgres, puerto 5432)",
+    "isolatedDatabase": "bolsa_v1_audit_a01",
+    "operationalDatabaseUsed": false,
+    "pytestEnv": "AUTO_AUDIT_PG_DATABASE_URL=postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01; DATABASE_URL=postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01; AUTO_AUDIT_PG_REQUIRED=1; PYTHONDONTWRITEBYTECODE=1",
+    "standaloneCliEnv": "Sin DATABASE_URL en el proceso; AUTO_AUDIT_PG_DATABASE_URL apuntando a bolsa_v1_audit_a01; AUTO_AUDIT_PG_REQUIRED=1; PYTHONDONTWRITEBYTECODE=1",
+    "outputs": "Generados en %TEMP%\\a01-h-iso-02-1a4248c3 fuera del repositorio; el arbol rastreado permanecio limpio (dirty=false)"
+  },
+  "cliEvidence": [
+    {
+      "case": "run1_isolated_db",
+      "artifact": "artifacts/auto_identity_audit.db.json",
+      "artifactSha256": "sha256:d7c9e22d5d51010388cd3c6a0b71e6d34730d8f7e3fd375baa6a0bfa6d91fe62",
+      "log": "logs/A01_auto_identity_audit_db_cli.log",
+      "logSha256": "sha256:81a7227affb2eb9cfa5901e8fa5251470293290bb963bab7eec2653500f52d53",
+      "exitCode": 2,
+      "overall": "FAIL",
+      "issues": [
+        "identity_catalog_empty",
+        "identity_layer_unavailable:bindings"
+      ],
+      "evidenceHash": "sha256:b83fb994557f47d5a5252d9e18b1fab734362f24bb61856e68fc414236691747",
+      "codeSha": "1a4248c36d90c3ea98477490cc9ab7bd55cf8e68",
+      "dirty": false,
+      "interpretation": "Comportamiento fail-closed esperado sobre base aislada vacia (bindings no medida); no es un PASS de A-01."
+    },
+    {
+      "case": "run2_isolated_db_reproducibility",
+      "artifact": "artifacts/auto_identity_audit.db.run2.json",
+      "artifactSha256": "sha256:2a520dda281a014685daf2c23378ebc8edcd30550c5e22711d52b7ef9eda771d",
+      "log": "logs/A01_auto_identity_audit_db_cli_run2.log",
+      "logSha256": "sha256:3a5da8b0df86f7b24279635dea67147a304346b6a50baea0e7ba570a124ba144",
+      "exitCode": 2,
+      "overall": "FAIL",
+      "issues": [
+        "identity_catalog_empty",
+        "identity_layer_unavailable:bindings"
+      ],
+      "evidenceHash": "sha256:b83fb994557f47d5a5252d9e18b1fab734362f24bb61856e68fc414236691747",
+      "codeSha": "1a4248c36d90c3ea98477490cc9ab7bd55cf8e68",
+      "dirty": false,
+      "interpretation": "report identico a run1 y evidenceHash identico; solo difiere generatedAtUtc."
+    },
+    {
+      "case": "reject_outer_space_url",
+      "url": " postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01",
+      "artifact": "artifacts/auto_identity_audit.reject_outer_space_url.json",
+      "artifactSha256": "sha256:ecdbc65c1b8ef257fbe4a5bc06e128595621e83b38e41d20fff20c0b6ae80877",
+      "log": "logs/A01_cli_reject_outer_space_url.log",
+      "logSha256": "sha256:5d35b3bb3708d4ab0b3a0fa20c62444db67593cc8ef24fba765458b6a080b7f3",
+      "exitCode": 2,
+      "overall": "FAIL",
+      "issues": [
+        "identity_source_unavailable:AuditDatabaseError:audit_pg_url_invalid"
+      ],
+      "evidenceHash": "sha256:52aaf73005407954e170f48670d2c6b06ed9f242017b90650df42fc1dade79d9",
+      "codeSha": "1a4248c36d90c3ea98477490cc9ab7bd55cf8e68",
+      "dirty": false,
+      "interpretation": "Rechazo fail-closed antes de crear engine; normalize_pg_url ya no recorta espacios exteriores."
+    },
+    {
+      "case": "reject_literal_space_database",
+      "url": "postgresql://bolsa:bolsa_dev@localhost:5432/ bolsa_v1_audit_a01",
+      "artifact": "artifacts/auto_identity_audit.reject_space_db.json",
+      "artifactSha256": "sha256:b0a34ac51eefb44d9d62d59f9414cae0e39dd6168b88affab528eea9689f6728",
+      "log": "logs/A01_cli_reject_space_db.log",
+      "logSha256": "sha256:6cbf760869e1831e238828cee44af7c84fb76d40577c582f3315c2c7ec800222",
+      "exitCode": 2,
+      "overall": "FAIL",
+      "issues": [
+        "identity_source_unavailable:AuditDatabaseError:audit_pg_database_not_allowed: bolsa_v1_audit_a01"
+      ],
+      "evidenceHash": "sha256:3dd26cd779fc722d583b7eee9ad3afe6dfd49805eadfcd4830f6be7dff01aad0",
+      "codeSha": "1a4248c36d90c3ea98477490cc9ab7bd55cf8e68",
+      "dirty": false,
+      "interpretation": "Rechazo fail-closed de nombre de base con espacio literal inicial antes de crear engine."
+    },
+    {
+      "case": "reject_encoded_space_database",
+      "url": "postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01%20",
+      "artifact": "artifacts/auto_identity_audit.reject_encoded_space_db.json",
+      "artifactSha256": "sha256:a15761481bb4145975a5ec2d748e0a5400b1b86d4da96dc727e3bd9574bc509f",
+      "log": "logs/A01_cli_reject_encoded_space_db.log",
+      "logSha256": "sha256:a1503bf9db05cf984c32df38108a837424c07cff1e5840b99bec43f3a89ee235",
+      "exitCode": 2,
+      "overall": "FAIL",
+      "issues": [
+        "identity_source_unavailable:AuditDatabaseError:audit_pg_database_not_allowed:bolsa_v1_audit_a01%20"
+      ],
+      "evidenceHash": "sha256:f4ce5b6904ca6b34ba544583944267b48c0b87daf07508c20640ee3e47e6584a",
+      "codeSha": "1a4248c36d90c3ea98477490cc9ab7bd55cf8e68",
+      "dirty": false,
+      "interpretation": "Rechazo fail-closed de nombre de base con espacio codificado antes de crear engine."
+    }
+  ],
+  "ciEvidence": {
+    "headSha": "1a4248c36d90c3ea98477490cc9ab7bd55cf8e68",
+    "auditorObservedInProgress": [
+      "quality",
+      "auto-v2-durable-pg"
+    ],
+    "runs": [
+      {
+        "workflow": "Python CI",
+        "runId": 50018073857,
+        "headSha": "1a4248c36d90c3ea98477490cc9ab7bd55cf8e68",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "quality": "success",
+          "a01-audit-pg": "success",
+          "auto-v2-durable-pg": "success",
+          "grammar-discovery-pg": "success",
+          "lifecycle-pg": "success",
+          "paper-forward-pg": "success"
+        },
+        "artifact": "artifacts/ci_python_run_50018073857.json",
+        "artifactSha256": "sha256:2d9f30ec8738603b600d025351a613aab5bcf1607eb00382901665ee23805dea"
+      },
+      {
+        "workflow": "Fase 2 scientific",
+        "runId": 50018074016,
+        "headSha": "1a4248c36d90c3ea98477490cc9ab7bd55cf8e68",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "fase2-battery": "success"
+        },
+        "artifact": "artifacts/ci_fase2_run_50018074016.json",
+        "artifactSha256": "sha256:15b6d6d4fcbd6a307f3f05c193ab1e07590ffca1e39530d4d42b4a4726937fbd"
+      }
+    ]
+  },
+  "governance": {
+    "masterMatrix": "0/65",
+    "gate0Pit": "BLOCKED",
+    "a01": "sin cierre formal; candidato con PASS tecnico independiente sobre cc1f031f; adjudicacion no aplicada",
+    "hA01Iso01": "correccion c7a8813e pendiente de auditoria adversarial independiente",
+    "hA01Iso02": "PASS tecnico provisional por inspeccion del codigo publicado 1a4248c3 y job a01-audit-pg en CI; dictamen registrado; A-01 global sin cierre formal",
+    "pr132": "no aprobada",
+    "routeB": "no autorizada",
+    "autoPaper": "no autorizado",
+    "workers": "OFF",
+    "realMoney": "no autorizado",
+    "activationDecision": "NO AUTORIZADA"
+  },
+  "evidence": [
+    {
+      "path": "logs/A01_db_snapshot.log",
+      "type": "pytest-log",
+      "sha256": "sha256:0c46584cf792026a5369e2c576c54b8fb5246e733641f6a06bd29b62f224ac2c"
+    },
+    {
+      "path": "logs/A01_hermetic_suite.log",
+      "type": "pytest-log",
+      "sha256": "sha256:c1e6139205b55dfcd73756f3f03ff4295ac56f46d70a6a632ee8325f37657717"
+    },
+    {
+      "path": "logs/A01_pg_isolated.log",
+      "type": "pytest-pg-log",
+      "sha256": "sha256:17c766e5b64c45949618adc5afdd060a82be345145dfc1786d90f679f130dfae"
+    },
+    {
+      "path": "logs/A01_full_suite.log",
+      "type": "pytest-pg-log",
+      "sha256": "sha256:07d3dac8fdb49a97d82d8251e6b2055ad5c1cd2562f49a3e4fe9bef2799df547"
+    },
+    {
+      "path": "logs/ruff.log",
+      "type": "ruff-log",
+      "sha256": "sha256:aecaebc5e72bf09daa34e48d64dba55c240533f4434d81b9678e88de9215e313"
+    },
+    {
+      "path": "logs/import_linter.log",
+      "type": "import-linter-log",
+      "sha256": "sha256:25446886cdd748ec82b210fdddc7f3e7329f9c6e2b38b6aa90535d4d44817aa8"
+    },
+    {
+      "path": "logs/mypy.log",
+      "type": "mypy-log-limitacion-entorno",
+      "sha256": "sha256:eb58afe47d1d934dc4f8e9b1aeabc317bae69f1d05eea699be92ed64e07972bb"
+    },
+    {
+      "path": "logs/A01_auto_identity_audit_db_cli.log",
+      "type": "cli-log",
+      "sha256": "sha256:81a7227affb2eb9cfa5901e8fa5251470293290bb963bab7eec2653500f52d53"
+    },
+    {
+      "path": "logs/A01_auto_identity_audit_db_cli_run2.log",
+      "type": "cli-log",
+      "sha256": "sha256:3a5da8b0df86f7b24279635dea67147a304346b6a50baea0e7ba570a124ba144"
+    },
+    {
+      "path": "logs/A01_cli_reject_outer_space_url.log",
+      "type": "cli-log",
+      "sha256": "sha256:5d35b3bb3708d4ab0b3a0fa20c62444db67593cc8ef24fba765458b6a080b7f3"
+    },
+    {
+      "path": "logs/A01_cli_reject_space_db.log",
+      "type": "cli-log",
+      "sha256": "sha256:6cbf760869e1831e238828cee44af7c84fb76d40577c582f3315c2c7ec800222"
+    },
+    {
+      "path": "logs/A01_cli_reject_encoded_space_db.log",
+      "type": "cli-log",
+      "sha256": "sha256:a1503bf9db05cf984c32df38108a837424c07cff1e5840b99bec43f3a89ee235"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.db.json",
+      "type": "audit-json",
+      "sha256": "sha256:d7c9e22d5d51010388cd3c6a0b71e6d34730d8f7e3fd375baa6a0bfa6d91fe62"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.db.run2.json",
+      "type": "audit-json",
+      "sha256": "sha256:2a520dda281a014685daf2c23378ebc8edcd30550c5e22711d52b7ef9eda771d"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.reject_outer_space_url.json",
+      "type": "audit-json",
+      "sha256": "sha256:ecdbc65c1b8ef257fbe4a5bc06e128595621e83b38e41d20fff20c0b6ae80877"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.reject_space_db.json",
+      "type": "audit-json",
+      "sha256": "sha256:b0a34ac51eefb44d9d62d59f9414cae0e39dd6168b88affab528eea9689f6728"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.reject_encoded_space_db.json",
+      "type": "audit-json",
+      "sha256": "sha256:a15761481bb4145975a5ec2d748e0a5400b1b86d4da96dc727e3bd9574bc509f"
+    },
+    {
+      "path": "artifacts/ci_python_run_50018073857.json",
+      "type": "github-actions-run-json",
+      "sha256": "sha256:2d9f30ec8738603b600d025351a613aab5bcf1607eb00382901665ee23805dea"
+    },
+    {
+      "path": "artifacts/ci_fase2_run_50018074016.json",
+      "type": "github-actions-run-json",
+      "sha256": "sha256:15b6d6d4fcbd6a307f3f05c193ab1e07590ffca1e39530d4d42b4a4726937fbd"
+    }
+  ],
+  "nextStep": "Mantener A-01 sin cierre formal hasta la adjudicacion en el proceso de gobernanza; no autorizar activacion ni cambios de Gate 0, PR #132, workers, AUTO/PAPER o dinero real."
+}

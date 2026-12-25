@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "BBVA",
+  "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+  "generatedAt": "2026-12-21T13:17:23Z",
+  "sources": [
+    {
+      "ticker": "BBVA",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "K8MS7FD7N5Z2WQ51AZ71",
+      "entityName": "BANCO BILBAO VIZCAYA ARGENTARIA SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/K8MS7FD7N5Z2WQ51AZ71/2021-12-31/ESEF/ES/0/K8MS7FD7N5Z2WQ51AZ71-20211231-en.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/BBVA-2021-12-31.json",
+      "bytes": 1086586,
+      "sha256": "73e0be98b48655d8db6bb11f1145c3e6a4832dd239aac6fb7a5d4b94fc2d2d49",
+      "retrievedAt": "2026-12-21T12:57:20Z"
+    },
+    {
+      "ticker": "BBVA",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "K8MS7FD7N5Z2WQ51AZ71",
+      "entityName": "BANCO BILBAO VIZCAYA ARGENTARIA SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/K8MS7FD7N5Z2WQ51AZ71/2021-12-31/ESEF/ES/0/K8MS7FD7N5Z2WQ51AZ71-20211231-en.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/BBVA-2021-12-31.json",
+      "bytes": 1086586,
+      "sha256": "73e0be98b48655d8db6bb11f1145c3e6a4832dd239aac6fb7a5d4b94fc2d2d49",
+      "retrievedAt": "2026-12-21T12:57:20Z"
+    },
+    {
+      "ticker": "BBVA",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "K8MS7FD7N5Z2WQ51AZ71",
+      "entityName": "BANCO BILBAO VIZCAYA ARGENTARIA SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/K8MS7FD7N5Z2WQ51AZ71/2022-12-31/ESEF/ES/0/K8MS7FD7N5Z2WQ51AZ71-20221231-en.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:24:41.225750",
+      "cachedPath": "data/pit-cache/esef-filings/BBVA-2022-12-31.json",
+      "bytes": 34292540,
+      "sha256": "6ee13a2c88ce3cd375ae256d5fb74977956db5c98241beb74878f38924d71964",
+      "retrievedAt": "2026-12-21T12:57:51Z"
+    },
+    {
+      "ticker": "BBVA",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "K8MS7FD7N5Z2WQ51AZ71",
+      "entityName": "BANCO BILBAO VIZCAYA ARGENTARIA SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/K8MS7FD7N5Z2WQ51AZ71/2023-12-31/ESEF/ES/0/K8MS7FD7N5Z2WQ51AZ71-20231231-en.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:04:15.529693",
+      "cachedPath": "data/pit-cache/esef-filings/BBVA-2023-12-31.json",
+      "bytes": 25693102,
+      "sha256": "ffeeecb0fce287ad9abea7b9a8156366bf66a5453634e5eb8b355295b89a5b4a",
+      "retrievedAt": "2026-12-21T12:57:48Z"
+    },
+    {
+      "ticker": "BBVA",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "K8MS7FD7N5Z2WQ51AZ71",
+      "entityName": "BANCO BILBAO VIZCAYA ARGENTARIA SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/K8MS7FD7N5Z2WQ51AZ71/2024-12-31/ESEF/ES/0/K8MS7FD7N5Z2WQ51AZ71-20241231-0-en.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:22:54.540521",
+      "cachedPath": "data/pit-cache/esef-filings/BBVA-2024-12-31.json",
+      "bytes": 25859306,
+      "sha256": "c882516ac98426837b538ff5305768cbc29a11624bedbc9940cd0e56c780aa40",
+      "retrievedAt": "2026-12-21T12:57:48Z"
+    },
+    {
+      "ticker": "BBVA",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "K8MS7FD7N5Z2WQ51AZ71",
+      "entityName": "BANCO BILBAO VIZCAYA ARGENTARIA SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/K8MS7FD7N5Z2WQ51AZ71/2025-12-31/ESEF/ES/0/K8MS7FD7N5Z2WQ51AZ71-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:53:35.758555",
+      "cachedPath": "data/pit-cache/esef-filings/BBVA-2025-12-31.json",
+      "bytes": 19575044,
+      "sha256": "3a6f6b093fba0b24c28c70ebca099b6ba948a7da15dd26ffbbc77692fe0fc060",
+      "retrievedAt": "2026-12-21T12:57:48Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18734",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-12",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A48265169",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169"
+    },
+    {
+      "registry": "19190",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-15",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A48265169",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169"
+    },
+    {
+      "registry": "19620",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-14",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A48265169",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169"
+    },
+    {
+      "registry": "20040",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-09",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A48265169",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169"
+    },
+    {
+      "registry": "20448",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-14",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A48265169",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169"
+    },
+    {
+      "registry": "20854",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-13",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A48265169",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

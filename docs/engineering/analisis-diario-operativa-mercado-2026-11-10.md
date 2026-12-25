@@ -60,6 +60,8 @@ flowchart LR
 
 El builder es determinista y sin efectos: mismas entradas ⇒ misma salida.
 
+La banda también proyecta la ficha de análisis técnico (`GET /instruments/{id}/technical-analysis`, ADR-058). Esa ficha no recalcula el parte diario ni el plan operativo.
+
 ### 2.1 Tono (solo presentación)
 
 `strong_bullish|bullish|bullish_stack → bullish` · `weak → range` · `bearish|strong_bearish|bearish_stack → bearish`

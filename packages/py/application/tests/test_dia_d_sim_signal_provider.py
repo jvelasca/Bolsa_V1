@@ -9,6 +9,7 @@ from bolsa_application.dia_d_sim_signal_provider import (
     EDGE_BASIS,
     FrozenExecutableBinding,
     FrozenExecutableSimSignalProvider,
+    evaluate_strategy_exit,
 )
 from bolsa_application.dia_d_sim_walk import EDGE_BASIS_NOTE, bars_as_of
 
@@ -234,3 +235,44 @@ def test_no_lookahead_future_bar_does_not_change_signal() -> None:
     assert baseline[0].price == polluted[0].price == 20.0
     # PIT clamp descartó la barra futura.
     assert pit[-1]["close"] == 20.0
+
+
+def test_binding_without_context_does_not_invent_sector_or_liquidity() -> None:
+    provider = FrozenExecutableSimSignalProvider(
+        bindings={
+            "AAA": FrozenExecutableBinding(
+                executable=_short_sma_executable(),
+                strategy_definition_id="st-aaa",
+                strategy_version="1",
+                edge=0.8,
+            )
+        }
+    )
+    bars = [_bar(f"2026-01-{i:02d}", 10.0) for i in range(1, 8)] + [
+        _bar("2026-01-08", 20.0)
+    ]
+    signals = provider.signals_for_day(
+        "2026-01-08",
+        bars_by_symbol={"AAA": bars},
+        universe=("AAA",),
+        next_day="2026-01-09",
+    )
+    assert len(signals) == 1
+    assert signals[0].sector is None
+    assert signals[0].liquidity_notional is None
+
+
+def test_strategy_exit_fires_on_bearish_cross_and_not_before() -> None:
+    executable = _short_sma_executable()
+    rising = [_bar(f"2026-01-{i:02d}", 10.0 + i * 0.5) for i in range(1, 7)]
+    assert evaluate_strategy_exit(executable, rising, "AAA") is False
+    falling = [*rising, _bar("2026-01-07", 9.0)]
+    assert evaluate_strategy_exit(executable, falling, "AAA") is True
+
+
+def test_strategy_exit_fail_closed_on_insufficient_bars() -> None:
+    executable = _short_sma_executable()
+    bars = [_bar("2026-01-01", 10.0), _bar("2026-01-02", 9.0)]
+    assert evaluate_strategy_exit(executable, bars, "AAA") is False
+    assert evaluate_strategy_exit({}, bars, "AAA") is False
+    assert evaluate_strategy_exit(executable, [], "AAA") is False

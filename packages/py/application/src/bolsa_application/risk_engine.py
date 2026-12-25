@@ -15,10 +15,18 @@ Prohibido: Research/dictamen → Broker sin este check.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
 
+from bolsa_analytics.cognitive.data_quality_contract import (
+    DATA_QUALITY_CONTRACT_VERSION,
+    DataQualityContractError,
+    build_data_quality_contract,
+    build_missing_data_quality_contract,
+    validate_data_quality_contract,
+)
 from bolsa_analytics.cognitive.edge_report import EdgeReport
 from bolsa_analytics.cognitive.operational_incident import (
     IncidentOpeningStatus,
@@ -82,27 +90,82 @@ def data_freshness_veto_reason(
     return None
 
 
+def risk_quality_missing(
+    *,
+    source: str,
+    reason: str,
+    value_state: Literal[
+        "unknown", "not_evaluated", "unavailable", "null"
+    ] = "not_evaluated",
+) -> dict[str, Any]:
+    """Contrato fail-closed explícito para decisiones sin dimensiones medidas."""
+    return build_missing_data_quality_contract(
+        as_of=datetime.now(UTC).isoformat(),
+        source=source,
+        reason=reason,
+        value_state=value_state,
+    )
+
+
+def build_opening_quality_contract(
+    fields: Mapping[str, Any] | None,
+    *,
+    source: str,
+    as_of: str | None = None,
+    missing_reason: str = "opening_quality_not_measured",
+) -> dict[str, Any]:
+    """Construye el contrato medido o el de ausencia fail-closed (nunca ``None``)."""
+    instant = as_of or datetime.now(UTC).isoformat()
+    if fields:
+        return build_data_quality_contract(
+            fields,
+            as_of=instant,
+            provenance={
+                "source": source,
+                "version": DATA_QUALITY_CONTRACT_VERSION,
+            },
+        )
+    return build_missing_data_quality_contract(
+        as_of=instant,
+        source=source,
+        reason=missing_reason,
+        value_state="not_evaluated",
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class RiskDecision:
-    """Veredicto Risk Engine (ALLOW|DENY + reasons)."""
+    """Veredicto Risk Engine (ALLOW|DENY + reasons) con contrato de calidad obligatorio."""
 
     verdict: RiskVerdict
     reasons: tuple[str, ...]
     engine_version: str = RISK_ENGINE_VERSION
     """Resultado del Cognitive Guard anidado (None si veto previo al Gate)."""
     guard: CognitiveGuardResult | None = None
+    """A-02/A-09: contrato de calidad versionado obligatorio y validado."""
+    data_quality: dict[str, Any] | None = None
+
+    def __post_init__(self) -> None:
+        if self.data_quality is None:
+            raise DataQualityContractError("risk_decision_data_quality_required")
+        validated = validate_data_quality_contract(self.data_quality)
+        object.__setattr__(self, "data_quality", validated)
 
     @property
     def allowed(self) -> bool:
         return self.verdict == "ALLOW"
 
     def to_dict(self) -> dict[str, Any]:
+        contract = self.data_quality
+        if contract is None:  # pragma: no cover - garantizado por __post_init__
+            raise DataQualityContractError("risk_decision_data_quality_required")
         return {
             "verdict": self.verdict,
             "allowed": self.allowed,
             "reasons": list(self.reasons),
             "engineVersion": self.engine_version,
             "cognitiveGate": None if self.guard is None else self.guard.to_dict(),
+            "dataQuality": dict(contract),
         }
 
 
@@ -148,6 +211,7 @@ def check_opening(
     incident_status: IncidentOpeningStatus | None = None,
     require_incident_veto: bool = False,
     sanity_warnings: tuple[str, ...] | list[str] | None = None,
+    data_quality: dict[str, Any] | None = None,
 ) -> RiskDecision:
     """Evalúa una apertura. Exits siguen el bypass del Cognitive Guard.
 
@@ -157,12 +221,25 @@ def check_opening(
     de estrategia (AUTO). OR-4: drift paper o live unavailable/drift (venue live)
     VETO aperturas. DEX-3: incidente activo → ``incident:unresolved``. Sin auto-heal.
     No aplica a ``exit`` / ``exit_hint`` / ``reduce``.
+
+    A-02/F1: ``data_quality`` es obligatorio en la decisión resultante. Si el
+    llamador no aporta contrato, se adjunta un contrato de ausencia fail-closed
+    explícito (nunca ``None``); si aporta uno inválido, la validación falla.
     """
+    quality_contract = (
+        risk_quality_missing(
+            source="risk_engine",
+            reason="opening_quality_not_measured",
+        )
+        if data_quality is None
+        else validate_data_quality_contract(data_quality)
+    )
     if kill_switch:
         return RiskDecision(
             verdict="DENY",
             reasons=("kill_switch_active",),
             guard=None,
+            data_quality=quality_contract,
         )
 
     kind = (signal_kind or "").lower()
@@ -185,6 +262,7 @@ def check_opening(
                 verdict="DENY",
                 reasons=(freshness_reason,),
                 guard=None,
+                data_quality=quality_contract,
             )
         if sanity_warnings:
             sanity_reason = sanity_opening_veto_reason(sanity_warnings)
@@ -193,6 +271,7 @@ def check_opening(
                     verdict="DENY",
                     reasons=(sanity_reason,),
                     guard=None,
+                    data_quality=quality_contract,
                 )
 
     if kind not in _EXIT_SIGNAL_KINDS and require_account_mandate:
@@ -207,6 +286,7 @@ def check_opening(
                 verdict="DENY",
                 reasons=(mandate_reason,),
                 guard=None,
+                data_quality=quality_contract,
             )
 
     if kind not in _EXIT_SIGNAL_KINDS and (
@@ -230,6 +310,7 @@ def check_opening(
                 verdict="DENY",
                 reasons=(recon_reason,),
                 guard=None,
+                data_quality=quality_contract,
             )
 
     if kind not in _EXIT_SIGNAL_KINDS and (
@@ -244,6 +325,7 @@ def check_opening(
                 verdict="DENY",
                 reasons=(incident_reason,),
                 guard=None,
+                data_quality=quality_contract,
             )
 
     if (
@@ -259,6 +341,7 @@ def check_opening(
                 f"book_max_open_positions:{open_positions_count}>={book_max_open_positions}",
             ),
             guard=None,
+            data_quality=quality_contract,
         )
 
     guard = enforce_cognitive_policy_for_opening(
@@ -290,9 +373,11 @@ def check_opening(
             verdict="DENY",
             reasons=guard.reasons,
             guard=guard,
+            data_quality=quality_contract,
         )
     return RiskDecision(
         verdict="ALLOW",
         reasons=guard.reasons,
         guard=guard,
+        data_quality=quality_contract,
     )

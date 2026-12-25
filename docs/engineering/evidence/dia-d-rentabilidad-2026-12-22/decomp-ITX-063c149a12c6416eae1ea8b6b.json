@@ -1,0 +1,588 @@
+{
+  "id": "063c149a12c6416eae1ea8b6b",
+  "symbol": "ITX",
+  "status": "completed",
+  "t0": "2021-12-21",
+  "t1": "2026-12-21",
+  "fallback": null,
+  "policy": {
+    "buyNotionalMax": 5000.0,
+    "maxPositionPct": 20.0,
+    "maxRiskPerTradePct": 1.0,
+    "maxOpenPositions": 10
+  },
+  "days": 1279,
+  "investedDays": 102,
+  "cashDays": 1177,
+  "investedPct": 7.975,
+  "maxExposureCurve": 0.051835,
+  "avgExposure": 0.003001,
+  "avgCashWeight": 0.996999,
+  "netReturnPct": -0.64317,
+  "buyHoldReturnPct": 113.941793,
+  "excessVsBuyHoldPct": -114.584963,
+  "priceBasis": "close",
+  "priceBasisNote": "El walk marca a close; adj_close se exige en el gate de calidad y los splits/dividendos quedan declarados, no reescritos en fills.",
+  "fills": 38,
+  "buys": 14,
+  "sells": 24,
+  "sellPartialsObserved": 10,
+  "sellClosedObserved": 14,
+  "buyNotionalMin": 4960.7071,
+  "buyNotionalMaxObserved": 5073.2069,
+  "buyNotionalMean": 5013.1457,
+  "buyVsCapPct": 100.2629,
+  "buyVsCapitalPct": 5.0131,
+  "exitHistogram": {
+    "target_1": 7,
+    "thesis_invalidation": 7,
+    "trail": 10,
+    "structural_stop": 11,
+    "target_2": 3
+  },
+  "vetoHistogram": {
+    "regime_invalid": 5
+  },
+  "closedRoundTrips": 24,
+  "verdict": "REFUTED",
+  "reason": "negative_net_return",
+  "studyExperiment": "walk_forward",
+  "strategyIdentity": {
+    "asOf": "2021-12-21",
+    "mode": "B",
+    "top3": [
+      {
+        "rank": 1,
+        "score": 7.592169390569145,
+        "presetKey": "rsi_oversold_bounce",
+        "executable": {
+          "id": "preset:rsi_oversold_bounce",
+          "kind": "indicator_signals",
+          "name": "RSI sobreventa (<30)",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_compare",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 14
+                  },
+                  "definitionId": "rsi"
+                },
+                "operator": "gt",
+                "rightValue": 55,
+                "signalKind": "exit"
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_compare",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 14
+                  },
+                  "definitionId": "rsi"
+                },
+                "operator": "lt",
+                "rightValue": 30,
+                "signalKind": "entry_long"
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "ITX"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "rsi_oversold_bounce",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "period": 14
+              },
+              "definitionId": "rsi"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "strategyVersion": "1",
+        "strategyDefinitionId": "preset:rsi_oversold_bounce"
+      },
+      {
+        "rank": 2,
+        "score": 0.35434692783297256,
+        "presetKey": "macd_signal_cross",
+        "executable": {
+          "id": "preset:macd_signal_cross",
+          "kind": "indicator_signals",
+          "name": "Cruce MACD / señal",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "line": "main",
+                    "fastPeriod": 12,
+                    "slowPeriod": 26,
+                    "signalPeriod": 9
+                  },
+                  "definitionId": "macd"
+                },
+                "direction": "bearish",
+                "rightSpec": {
+                  "parameters": {
+                    "line": "signal",
+                    "fastPeriod": 12,
+                    "slowPeriod": 26,
+                    "signalPeriod": 9
+                  },
+                  "definitionId": "macd"
+                },
+                "signalKind": "exit"
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "line": "main",
+                    "fastPeriod": 12,
+                    "slowPeriod": 26,
+                    "signalPeriod": 9
+                  },
+                  "definitionId": "macd"
+                },
+                "direction": "bullish",
+                "rightSpec": {
+                  "parameters": {
+                    "line": "signal",
+                    "fastPeriod": 12,
+                    "slowPeriod": 26,
+                    "signalPeriod": 9
+                  },
+                  "definitionId": "macd"
+                },
+                "signalKind": "entry_long"
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "ITX"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "macd_signal_cross",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "line": "main",
+                "fastPeriod": 12,
+                "slowPeriod": 26,
+                "signalPeriod": 9
+              },
+              "definitionId": "macd"
+            },
+            {
+              "parameters": {
+                "line": "signal",
+                "fastPeriod": 12,
+                "slowPeriod": 26,
+                "signalPeriod": 9
+              },
+              "definitionId": "macd"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "strategyVersion": "1",
+        "strategyDefinitionId": "preset:macd_signal_cross"
+      },
+      {
+        "rank": 3,
+        "score": -0.2682594781085251,
+        "presetKey": "sma_crossover",
+        "executable": {
+          "id": "preset:sma_crossover",
+          "kind": "indicator_signals",
+          "name": "Cruce SMA 20/50",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 20
+                  },
+                  "definitionId": "sma"
+                },
+                "direction": "bearish",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "exit"
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 20
+                  },
+                  "definitionId": "sma"
+                },
+                "direction": "bullish",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "entry_long"
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "ITX"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "sma_crossover",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "period": 20
+              },
+              "definitionId": "sma"
+            },
+            {
+              "parameters": {
+                "period": 50
+              },
+              "definitionId": "sma"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "strategyVersion": "1",
+        "strategyDefinitionId": "preset:sma_crossover"
+      }
+    ],
+    "source": "study_funnel_pit",
+    "symbol": "ITX",
+    "presetKey": "rsi_oversold_bounce",
+    "selection": "headless_funnel_as_of_d",
+    "catalogHash": "44e87bc14315c95896bc69e280f540b9f0504f3f13129a6e0742a1194937c03f",
+    "catalogVersion": "1+headless_pit_v1",
+    "pitCatalogBasis": "current_catalog_evaluated_historically",
+    "strategyVersion": "1",
+    "strategyDefinitionId": "preset:rsi_oversold_bounce"
+  },
+  "funnelTop": [
+    {
+      "rank": 1,
+      "score": 46.07676939056914,
+      "presetKey": "macd_zero_line",
+      "executable": {
+        "id": "preset:macd_zero_line",
+        "kind": "indicator_signals",
+        "name": "MACD cruza línea cero",
+        "risk": {},
+        "exits": {
+          "rules": [
+            {
+              "type": "indicator_compare",
+              "leftSpec": {
+                "parameters": {
+                  "line": "main",
+                  "fastPeriod": 12,
+                  "slowPeriod": 26,
+                  "signalPeriod": 9
+                },
+                "definitionId": "macd"
+              },
+              "operator": "lt",
+              "rightValue": 0,
+              "signalKind": "exit"
+            }
+          ],
+          "operator": "all"
+        },
+        "origin": "preset",
+        "sizing": {
+          "mode": "fixed_cash",
+          "value": 1
+        },
+        "entries": {
+          "rules": [
+            {
+              "type": "indicator_compare",
+              "leftSpec": {
+                "parameters": {
+                  "line": "main",
+                  "fastPeriod": 12,
+                  "slowPeriod": 26,
+                  "signalPeriod": 9
+                },
+                "definitionId": "macd"
+              },
+              "operator": "gt",
+              "rightValue": 0,
+              "signalKind": "entry_long"
+            }
+          ],
+          "operator": "all"
+        },
+        "version": 1,
+        "universe": {
+          "instrumentIds": [
+            "ITX"
+          ]
+        },
+        "execution": {
+          "fillModel": "bar_close",
+          "slippageBps": 0,
+          "commissionBps": 0
+        },
+        "presetKey": "macd_zero_line",
+        "timeframe": "1d",
+        "indicatorSpecs": [
+          {
+            "parameters": {
+              "line": "main",
+              "fastPeriod": 12,
+              "slowPeriod": 26,
+              "signalPeriod": 9
+            },
+            "definitionId": "macd"
+          }
+        ],
+        "dataSnapshotPolicy": "latest"
+      },
+      "strategyVersion": "1",
+      "strategyDefinitionId": "preset:macd_zero_line"
+    },
+    {
+      "rank": 2,
+      "score": 40.84196939056914,
+      "presetKey": "vwap_reclaim",
+      "executable": {
+        "id": "preset:vwap_reclaim",
+        "kind": "indicator_signals",
+        "name": "Recuperación VWAP",
+        "risk": {},
+        "exits": {
+          "rules": [
+            {
+              "type": "price_vs_indicator",
+              "operator": "lt",
+              "signalKind": "exit",
+              "indicatorSpec": {
+                "parameters": {},
+                "definitionId": "vwap"
+              }
+            }
+          ],
+          "operator": "all"
+        },
+        "origin": "preset",
+        "sizing": {
+          "mode": "fixed_cash",
+          "value": 1
+        },
+        "entries": {
+          "rules": [
+            {
+              "type": "price_vs_indicator",
+              "operator": "gt",
+              "signalKind": "entry_long",
+              "indicatorSpec": {
+                "parameters": {},
+                "definitionId": "vwap"
+              }
+            }
+          ],
+          "operator": "all"
+        },
+        "version": 1,
+        "universe": {
+          "instrumentIds": [
+            "ITX"
+          ]
+        },
+        "execution": {
+          "fillModel": "bar_close",
+          "slippageBps": 0,
+          "commissionBps": 0
+        },
+        "presetKey": "vwap_reclaim",
+        "timeframe": "1d",
+        "indicatorSpecs": [
+          {
+            "parameters": {},
+            "definitionId": "vwap"
+          }
+        ],
+        "dataSnapshotPolicy": "latest"
+      },
+      "strategyVersion": "1",
+      "strategyDefinitionId": "preset:vwap_reclaim"
+    },
+    {
+      "rank": 3,
+      "score": 38.966669390569145,
+      "presetKey": "death_cross",
+      "executable": {
+        "id": "preset:death_cross",
+        "kind": "indicator_signals",
+        "name": "Death cross SMA 50/200",
+        "risk": {},
+        "exits": {
+          "rules": [
+            {
+              "type": "indicator_cross",
+              "leftSpec": {
+                "parameters": {
+                  "period": 50
+                },
+                "definitionId": "sma"
+              },
+              "direction": "bullish",
+              "rightSpec": {
+                "parameters": {
+                  "period": 200
+                },
+                "definitionId": "sma"
+              },
+              "signalKind": "exit"
+            }
+          ],
+          "operator": "all"
+        },
+        "origin": "preset",
+        "sizing": {
+          "mode": "fixed_cash",
+          "value": 1
+        },
+        "entries": {
+          "rules": [
+            {
+              "type": "indicator_cross",
+              "leftSpec": {
+                "parameters": {
+                  "period": 50
+                },
+                "definitionId": "sma"
+              },
+              "direction": "bearish",
+              "rightSpec": {
+                "parameters": {
+                  "period": 200
+                },
+                "definitionId": "sma"
+              },
+              "signalKind": "entry_long"
+            }
+          ],
+          "operator": "all"
+        },
+        "version": 1,
+        "universe": {
+          "instrumentIds": [
+            "ITX"
+          ]
+        },
+        "execution": {
+          "fillModel": "bar_close",
+          "slippageBps": 0,
+          "commissionBps": 0
+        },
+        "presetKey": "death_cross",
+        "timeframe": "1d",
+        "indicatorSpecs": [
+          {
+            "parameters": {
+              "period": 50
+            },
+            "definitionId": "sma"
+          },
+          {
+            "parameters": {
+              "period": 200
+            },
+            "definitionId": "sma"
+          }
+        ],
+        "dataSnapshotPolicy": "latest"
+      },
+      "strategyVersion": "1",
+      "strategyDefinitionId": "preset:death_cross"
+    }
+  ],
+  "signalEvalStats": {
+    "lastDay": "2026-12-21",
+    "byReason": {},
+    "edgeBasis": "constant_binding",
+    "emittedBuys": 23,
+    "failedSymbols": [],
+    "lastDayByReason": {},
+    "symbolsConsidered": 1279
+  },
+  "qualityAdjCloseRatio": 1.0
+}

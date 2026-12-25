@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "auto-wave1-remediation-campaign-report-v1",
+  "campaignId": "auto-wave1-remediacion-2026-12-16",
+  "wave": "Remediacion conjunta Ola 1 — A-01, A-02, A-07 y A-09",
+  "previousCampaignReadOnly": "validation_campaigns/auto-wave1-2026-12-16",
+  "previousCampaignIntegrity": "37/37 hashes OK sin modificar",
+  "createdAtUtc": "2026-12-16T17:46:33Z",
+  "generatedAtUtc": "2026-12-16T17:46:33Z",
+  "baselineFile": "baseline.json",
+  "campaignStatus": "BLOCKED",
+  "technicalStatus": "INCONCLUSIVE",
+  "exitCode": 2,
+  "aggregationReason": "A-02, A-07 y A-09 tienen evidencia tecnica hermética en PASS y son candidatos a CERRADO pendientes de verificador independiente. A-01 tiene implementacion hermética en PASS pero la suite PostgreSQL aislada quedo NOT_RUN porque AUTO_AUDIT_PG_DATABASE_URL/AUDIT_PG_DATABASE_URL no se declaro; no se convierte NOT_RUN en PASS y no se reutiliza bolsa_v1. La campana permanece BLOCKED por Gate 0 PIT historico BLOCKED y la matriz maestra sigue 0/65.",
+  "code": {
+    "subject": "arbol-local",
+    "sha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T17:49:24+01:00",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:d014337b633d7f8875baed142249abd03440c086d538de18d7c17affdb6739a0",
+    "dirtyDiffHashMethod": "SHA-256 de la concatenacion ordenada (UTF-8) de lineas '<ruta>:<sha256-del-contenido>' de los 64 ficheros rastreados modificados y 16 no rastreados declarados, excluyendo validation_campaigns/, caches y artefactos generados",
+    "fixedShas": {
+      "main": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+      "localBaseline": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+      "pr132": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094"
+    }
+  },
+  "environment": {
+    "os": "win32 10.0.26300",
+    "database": "fixtures hermeticos; PostgreSQL aislado NO declarado -> NOT_RUN; no se usa .env/bolsa_v1",
+    "venue": "virtual",
+    "workersAutoPaper": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "productionDatabaseWrites": "ninguna; auditorias read-only y sin migraciones"
+  },
+  "fixturePolicy": {
+    "fixtureClass": "SYNTHETIC_TECHNICAL",
+    "isHistorical": false,
+    "validatesPitHistory": false,
+    "validatesEconomicResults": false,
+    "vectorsPath": "tests/fixtures/data-quality/vectors.json",
+    "note": "Ningun resultado se presenta como validacion historica, PIT real ni economica."
+  },
+  "summary": {
+    "requirementsRemediated": 4,
+    "technicalPass": 3,
+    "technicalPassHermeticPendingPg": ["A-01"],
+    "requirementsClosedAppliedToMaster": 0,
+    "historicalMatrixClosed": "0/65",
+    "candidatesForClosurePendingIndependentVerifier": ["A-02", "A-07", "A-09"],
+    "notClosed": ["A-01"],
+    "notClosedReason": {
+      "A-01": "Suites hermeticas PASS; PostgreSQL aislado NOT_RUN (2 skipped) por ausencia de AUTO_AUDIT_PG_DATABASE_URL/AUDIT_PG_DATABASE_URL. No se reutiliza la base bolsa_v1."
+    },
+    "pytestInvocationSummaries": {
+      "A01_unit_identity_hermetic": "48 passed, 2 skipped",
+      "A01_pg_identity_isolated": "NOT_RUN (2 skipped)",
+      "A02_A09_data_quality": "264 passed",
+      "A07_calendar": "154 passed"
+    },
+    "vitestInvocationSummaries": {
+      "A09_web_targeted": "51 passed (5 files)",
+      "A09_web_full": "3090 passed (414 files)",
+      "A09_shared_full": "1041 passed | 1 todo (108 files)"
+    },
+    "auditCliSummaries": {
+      "auto_identity_audit": "overall=PASS, checks=3, issues=[], exit 0",
+      "auto_data_integrity_audit": "overall=PASS, checks=17, issues=[], exit 0"
+    }
+  },
+  "requirementResults": [
+    {
+      "requirementId": "A-01",
+      "checkFile": "checks/REQ-A-01.json",
+      "checkStatus": "INCONCLUSIVE",
+      "technicalStatus": "INCONCLUSIVE",
+      "proposedVerdict": "NO CERRADO",
+      "verdict": "PENDIENTE_PG_AISLADO_Y_VERIFICADOR_INDEPENDIENTE",
+      "summary": "Snapshot --db corregido (hypothesisId real, fills desde sim_fill_finance_context, bindings unavailable con FAIL explicito), capas ausentes rechazadas y rechazo de bolsa_v1. Hermetico PASS (48 passed); PostgreSQL aislado NOT_RUN (2 skipped) por base aislada no declarada."
+    },
+    {
+      "requirementId": "A-02",
+      "checkFile": "checks/REQ-A-02.json",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS",
+      "proposedVerdict": "CERRADO",
+      "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+      "summary": "Contrato obligatorio en todas las rutas, validacion estricta de derivados y hash, ausencia fail-closed en journal/API/DTO, snapshot sin etiquetas como valor. 264 passed; auditoria de integridad PASS."
+    },
+    {
+      "requirementId": "A-07",
+      "checkFile": "checks/REQ-A-07.json",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS",
+      "proposedVerdict": "CERRADO",
+      "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+      "summary": "Manifiesto versionado y catalogo de configuracion; propagacion a produccion; fail-closed sin manifiesto/venue fuera de cobertura/sesion sin barra; replay cambia inputHash con manifiesto. 154 passed; AUTO-DI-CAL PASS."
+    },
+    {
+      "requirementId": "A-09",
+      "checkFile": "checks/REQ-A-09.json",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS",
+      "proposedVerdict": "CERRADO",
+      "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+      "summary": "dataQuality tipado API->shared->UI, OpenAPI/schema regenerados, validador TS con derivados y SHA-256 canonico en paridad con Python por vectores compartidos; paneles rechazan contratos manipulados y declaran ausencia fail-closed. 51 dirigidos, 3090 web, 1041 shared y typecheck PASS."
+    }
+  ],
+  "findingsDuringExecution": [
+    {
+      "id": "F-01",
+      "description": "Al ejecutar la suite ampliada de A-07, 3 tests de causalidad de pack hermetico fallaron porque execute_sim_walk_pack ahora falla cerrado sin manifiesto. Se corrigio el arnes dia_d_sim_causality_audit.py para pasar allow_legacy_calendar=True de forma explicita solo en el arnes de auditoria de pack hermetico; execute_sim_walk_pack mantiene allow_legacy_calendar=False por defecto. Re-ejecucion A-07: 154 passed.",
+      "status": "CORREGIDO_Y_VERIFICADO"
+    }
+  ],
+  "governance": {
+    "masterMatrix": "0/65",
+    "gate0PitHistorical": "BLOCKED",
+    "pr132": "NO APROBADA",
+    "routeA": "APROBADA",
+    "routeB": "NO AUTORIZADA",
+    "autoPaperActivation": "NO AUTORIZADA",
+    "workers": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "previousCampaignUntouched": true,
+    "planFileUntouched": true
+  }
+}

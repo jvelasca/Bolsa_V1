@@ -11,20 +11,79 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { AutoNoTradeExplanationView } from "@/features/auto/auto-no-trade-panel";
 import { buildAutoNoTradeExplanation } from "@/features/auto/auto-no-trade-explanation";
+import { vectorContract } from "@/test/data-quality-vectors";
 
 afterEach(cleanup);
 
 function renderView(
   explanation: ReturnType<typeof buildAutoNoTradeExplanation>,
+  dataQuality?: unknown,
 ) {
   return render(
     <MemoryRouter>
-      <AutoNoTradeExplanationView explanation={explanation} />
+      <AutoNoTradeExplanationView
+        explanation={explanation}
+        dataQuality={dataQuality}
+      />
     </MemoryRouter>,
   );
 }
 
 describe("AutoNoTradeExplanationView", () => {
+  it("A-02/A-09: calidad presente, 0 real y ausencia distinta", () => {
+    const quality = vectorContract(
+      "all-states-zero-null-empty-unknown-not-evaluated-unavailable-stale",
+    );
+    renderView(
+      buildAutoNoTradeExplanation({ day: null, discovery: null, engine: null }),
+      quality,
+    );
+    const zero = screen.getByTestId(
+      "auto-no-trade-data-quality-field-zero",
+    ).textContent!;
+    expect(zero).toContain("0");
+    const unknown = screen.getByTestId(
+      "auto-no-trade-data-quality-field-unknown",
+    );
+    expect(unknown.textContent).toContain("Desconocido");
+    expect(unknown.textContent).not.toContain("0");
+  });
+
+  it("A-02/A-09: sin contrato de calidad se declara con el contrato fail-closed y no se rellena con 0", () => {
+    renderView(
+      buildAutoNoTradeExplanation({ day: null, discovery: null, engine: null }),
+    );
+    const block = screen.getByTestId("auto-no-trade-data-quality");
+    expect(block.dataset.qualityState).toBe("available");
+    expect(block.textContent).toContain("warning");
+    expect(block.textContent).toContain("bloquea apertura");
+    expect(block.textContent).not.toContain("Sin contrato de calidad");
+    const absent = screen.getByTestId(
+      "auto-no-trade-data-quality-field-marketData",
+    );
+    expect(absent.textContent).toContain("Desconocido");
+    expect(absent.textContent).not.toContain("0");
+  });
+
+  it("A-02/A-09: un contrato manipulado se rechaza como inválido", () => {
+    const tampered = JSON.parse(
+      JSON.stringify(
+        vectorContract(
+          "all-states-zero-null-empty-unknown-not-evaluated-unavailable-stale",
+        ),
+      ),
+    );
+    tampered.fields.zero.value = 999;
+    renderView(
+      buildAutoNoTradeExplanation({ day: null, discovery: null, engine: null }),
+      tampered,
+    );
+    const block = screen.getByTestId("auto-no-trade-data-quality");
+    expect(block.dataset.qualityState).toBe("invalid_contract");
+    expect(block.textContent).toContain("Contrato de calidad inválido");
+    expect(block.textContent).not.toContain("999");
+  });
+
   it("sin datos pinta las seis causas y ninguna se afirma", () => {
     renderView(
       buildAutoNoTradeExplanation({ day: null, discovery: null, engine: null }),

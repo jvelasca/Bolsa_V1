@@ -34,6 +34,7 @@ import { inspectorBarShortcutNavigate } from "@/features/charts/chart-inspector-
 import { ChartInspectorShortcutButton } from "@/features/charts/chart-inspector-shortcut-button";
 import { ChartInstrumentAiButton } from "@/features/charts/chart-instrument-ai-button";
 import { ChartInstrumentZone } from "@/features/charts/chart-instrument-zone";
+import { ChartDiaDLink } from "@/features/charts/chart-dia-d-link";
 import { instrumentForQuickTrade } from "@/features/charts/chart-quick-trade-buttons";
 import { ChartSeriesTypeZone } from "@/features/charts/chart-series-type-zone";
 import { ChartTimeframeBar } from "@/features/charts/chart-timeframe-bar";
@@ -276,6 +277,18 @@ export function ChartToolbarChartBar({
       zoneBlock(
         <ChartInstrumentZone instrument={instrument} listLabel={listLabel} />,
         "chart-toolbar-data-zone",
+      ),
+    );
+  }
+
+  if (symbol.trim()) {
+    dataZones.push(
+      zoneBlock(
+        <ChartDiaDLink
+          symbol={symbol}
+          instrumentId={instrumentId ?? instrument?.id}
+        />,
+        "chart-toolbar-data-zone shrink-0",
       ),
     );
   }

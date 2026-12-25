@@ -1277,10 +1277,66 @@ export const LOCK_TTL_MS = 12 * 60 * 60 * 1000;
  * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
  * DESPUES de este re-anclaje (o quedarian `STALE`).
  */
+/**
+ * RE-ANCLAJE 2026-12-22 — pin del arbol re-anclado a `92e45a83`
+ * (`apps` `bc249f0859152584cc4b426453125f3705d9a25e` / `packages` `74f6c94a6c8119268ddb8709a3183e54f0ce1863`).
+ * Motivo: sello 2.11.250-beta auditoria externa
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
+/**
+ * RE-ANCLAJE 2026-12-22 — pin del arbol re-anclado a `652a9407`
+ * (`apps` `511979ea36b071efd2d3a71b100cd36bfe4a8eca` / `packages` `74f6c94a6c8119268ddb8709a3183e54f0ce1863`).
+ * Motivo: sello 2.11.251-beta corrector de auditoria
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
+/**
+ * RE-ANCLAJE 2026-12-22 — pin del arbol re-anclado a `7c97790a`
+ * (`apps` `f0035b5447bc16d47e31d5347d1a7695285510ab` / `packages` `74f6c94a6c8119268ddb8709a3183e54f0ce1863`).
+ * Motivo: sello 2.11.251-beta corrector de auditoria
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
+/**
+ * RE-ANCLAJE 2026-12-22 — pin del arbol re-anclado a `54a98f48`
+ * (`apps` `2495d6a4356453c5281ecd28c895a225b5c458bc` / `packages` `74f6c94a6c8119268ddb8709a3183e54f0ce1863`).
+ * Motivo: sello 2.11.252-beta corrector Golden Day
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
+/**
+ * RE-ANCLAJE 2026-12-24 — pin del arbol re-anclado a `53fe1370`
+ * (`apps` `8ea7a8f1158d5b18844a78747c3423bf4244a0a8` / `packages` `250cb111fa8da684259fe21a9a1c7e6b065fb766`).
+ * Motivo: sello 2.11.253-beta cierre medicion ADR-058/059
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
+/**
+ * RE-ANCLAJE 2026-12-24 — pin del arbol re-anclado a `2e2bc437`
+ * (`apps` `2bb8e75a63f91e5354fecf0d1292c44096361d37` / `packages` `1756a8243dc79e0013ed8fe66b449a4c813a6729`).
+ * Motivo: sello 2.11.253-beta cierre medicion ADR-058/059
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
+/**
+ * RE-ANCLAJE 2026-12-25 — pin del arbol re-anclado a `9049a05b`
+ * (`apps` `20f5eb2943258657979f7f48f1d146cc4594130c` / `packages` `e0f2f7fb9507d8a26066b1f3b5f24d81e5737a16`).
+ * Motivo: sello 2.11.254-beta corrector posterior a v2.88.253-beta
+ * Editar este pin NO mueve a su vez el arbol: este modulo vive en `scripts/`,
+ * que NO participa del freeze. Los dias que CERTIFICAN la ventana deben correrse
+ * DESPUES de este re-anclaje (o quedarian `STALE`).
+ */
 export const WINDOW_CONFIG = Object.freeze({
-  commit: 'a976d4ad',
-  appsHash: '22bac19360dd89cbb7679e3f600636836358fa3e',
-  packagesHash: '544c96cad4c04ecb30b2eb58e552a8333c0059ac',
+  commit: '9049a05b',
+  appsHash: '20f5eb2943258657979f7f48f1d146cc4594130c',
+  packagesHash: 'e0f2f7fb9507d8a26066b1f3b5f24d81e5737a16',
   account: '1484e253d2d54645945a6b1d7',
   versionA: 'v283-window-a',
   versionB: 'v283-window-b',

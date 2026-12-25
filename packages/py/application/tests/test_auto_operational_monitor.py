@@ -2097,3 +2097,51 @@ async def test_read_operational_monitor_is_complete_with_an_empty_but_healthy_sc
     assert dto["incompleteReads"] == []
     assert set(dto["readStatus"].values()) == {READ_COMPLETE}
     assert not any(note.startswith("read_failed:") for note in dto["notes"])
+
+
+def _quality_decision_entry(data_quality: Any) -> dict[str, Any]:
+    return {
+        "event_type": "auto_entry_decision",
+        "decision_id": "D-1",
+        "created_at": "2026-12-16T10:00:00Z",
+        "payload": {
+            "approved": False,
+            "action": "HOLD",
+            "reasonCodes": ["stale_data"],
+            "dataQuality": data_quality,
+        },
+    }
+
+
+def test_cycle_decision_missing_or_invalid_quality_emits_explicit_contract() -> None:
+    from bolsa_analytics.cognitive.data_quality_contract import (
+        validate_data_quality_contract,
+    )
+    from bolsa_application import auto_operational_monitor as monitor
+
+    missing = monitor._cycle_decision([_quality_decision_entry(None)])
+    assert missing is not None
+    validated = validate_data_quality_contract(missing["dataQuality"])
+    assert validated["fields"]["marketData"]["reason"] == "decision_quality_missing"
+    assert validated["summary"]["blocksNewEntry"] is True
+
+    tampered = build_quality_contract_for_monitor()
+    tampered["fields"]["marketData"]["severity"] = "ok"
+    invalid = monitor._cycle_decision([_quality_decision_entry(tampered)])
+    assert invalid is not None
+    validated_invalid = validate_data_quality_contract(invalid["dataQuality"])
+    assert validated_invalid["fields"]["marketData"]["reason"].startswith(
+        "decision_quality_invalid:"
+    )
+    assert validated_invalid["summary"]["blocksNewEntry"] is True
+
+
+def build_quality_contract_for_monitor() -> dict[str, Any]:
+    from bolsa_analytics.cognitive.data_quality_contract import (
+        build_data_quality_contract,
+    )
+
+    return build_data_quality_contract(
+        {"marketData": {"value": None, "valueState": "unknown", "freshness": "unknown"}},
+        as_of="2026-12-16T10:00:00Z",
+    )

@@ -29,6 +29,62 @@ def _iso(value: datetime | None) -> str | None:
     return None if value is None else value.isoformat()
 
 
+def _text(value: Any) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def _bool_or_none(value: Any) -> bool | None:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered == "true":
+            return True
+        if lowered == "false":
+            return False
+    return None
+
+
+_PROGRESS_ORDER_KEYS = (
+    "usedTradingDays",
+    "used_trading_days",
+    "index",
+    "dayIndex",
+    "day_index",
+)
+
+
+def _progress_regresses(existing: dict[str, Any], incoming: dict[str, Any]) -> bool:
+    for key in _PROGRESS_ORDER_KEYS:
+        if key not in existing or key not in incoming:
+            continue
+        old_raw = existing.get(key)
+        new_raw = incoming.get(key)
+        if old_raw is None or new_raw is None:
+            continue
+        try:
+            old = int(old_raw)
+            new = int(new_raw)
+        except (TypeError, ValueError):
+            continue
+        if new < old:
+            return True
+    return False
+
+
+def _merge_progress(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
+    merged = dict(existing or {})
+    merged.update(dict(incoming or {}))
+    if existing and (
+        existing.get("cancelRequested") or existing.get("cancel_requested")
+    ):
+        merged["cancelRequested"] = True
+    return merged
+
+
 class SqlAlchemyDiaDSimRunRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
@@ -81,6 +137,111 @@ class SqlAlchemyDiaDSimRunRepository:
         )
         rows = (await self._session.execute(stmt)).scalars().all()
         return [self._map(r) for r in rows]
+
+    async def latest_value_feedback(
+        self,
+        *,
+        account_id: str,
+        instrument_id: str | None = None,
+        symbol: str | None = None,
+    ) -> dict[str, Any] | None:
+        """Último run completado por valor para la cuenta, sin cargar ``dailyCurve``.
+
+        Proyecta solo los campos de realimentación desde JSONB. ``instrumentId`` y
+        ``symbol`` actúan como filtros fail-closed: un run de otro valor no casa.
+        """
+        payload = DiaDSimRunRow.payload
+        result = DiaDSimRunRow.result
+        stmt = (
+            select(
+                DiaDSimRunRow.id,
+                DiaDSimRunRow.created_at,
+                DiaDSimRunRow.finished_at,
+                payload["valueSymbol"].astext.label("payload_symbol"),
+                payload["valueInstrumentId"].astext.label("payload_instrument_id"),
+                payload["t0"].astext.label("payload_t0"),
+                payload["t1"].astext.label("payload_t1"),
+                result["valueSymbol"].astext.label("result_symbol"),
+                result["studyExperiment"].astext.label("study_experiment"),
+                result["valueVerdict"].label("value_verdict"),
+                result["feedbackApplied"].astext.label("feedback_applied"),
+                result["feedbackJournalRecorded"].astext.label(
+                    "feedback_journal_recorded"
+                ),
+                result["feedbackSkipReason"].astext.label("feedback_skip_reason"),
+                result["feedbackJournal"].label("feedback_journal"),
+                result["dictamenReview"].label("dictamen_review"),
+                result["requestedWindow"].label("requested_window"),
+                result["effectiveWindow"].label("effective_window"),
+                result["openPositionRecommendation"].label(
+                    "open_position_recommendation"
+                ),
+            )
+            .where(
+                DiaDSimRunRow.account_id == account_id,
+                DiaDSimRunRow.status == SIM_RUN_STATUS_COMPLETED,
+            )
+            .order_by(desc(DiaDSimRunRow.created_at))
+            .limit(200)
+        )
+        rows = (await self._session.execute(stmt)).mappings().all()
+
+        target_instrument = str(instrument_id or "").strip()
+        target_symbol = str(symbol or "").strip().upper()
+        for row in rows:
+            row_instrument = str(row.get("payload_instrument_id") or "").strip()
+            row_symbol = str(
+                row.get("payload_symbol") or row.get("result_symbol") or ""
+            ).strip().upper()
+            if target_instrument and row_instrument:
+                if row_instrument != target_instrument:
+                    continue
+            elif target_symbol and row_symbol == target_symbol:
+                pass
+            else:
+                continue
+            verdict = row.get("value_verdict")
+            journal = row.get("feedback_journal")
+            dictamen = row.get("dictamen_review")
+            requested = row.get("requested_window")
+            effective = row.get("effective_window")
+            recommendation = row.get("open_position_recommendation")
+            return {
+                "run_id": row["id"],
+                "symbol": row_symbol or None,
+                "instrument_id": row_instrument or None,
+                "dia_d": _text(row.get("payload_t0")),
+                "today": _text(row.get("payload_t1")),
+                "created_at": _iso(row.get("created_at")),
+                "finished_at": _iso(row.get("finished_at")),
+                "study_experiment": _text(row.get("study_experiment")),
+                "value_verdict": dict(verdict) if isinstance(verdict, dict) else None,
+                "feedback_applied": _bool_or_none(row.get("feedback_applied")),
+                "feedback_journal_recorded": _bool_or_none(
+                    row.get("feedback_journal_recorded")
+                ),
+                "feedback_skip_reason": _text(row.get("feedback_skip_reason")),
+                "feedback_journal": [
+                    dict(entry) for entry in journal if isinstance(entry, dict)
+                ]
+                if isinstance(journal, list)
+                else [],
+                "dictamen_review": dict(dictamen)
+                if isinstance(dictamen, dict)
+                else None,
+                "requested_window": dict(requested)
+                if isinstance(requested, dict)
+                else None,
+                "effective_window": dict(effective)
+                if isinstance(effective, dict)
+                else None,
+                "open_position_recommendation": (
+                    dict(recommendation)
+                    if isinstance(recommendation, dict)
+                    else None
+                ),
+            }
+        return None
 
     async def enqueue_with_outcome(
         self, *, account_id: str, payload: dict[str, Any]
@@ -237,14 +398,18 @@ class SqlAlchemyDiaDSimRunRepository:
             return False
         if not self._attempt_fencing_ok(row, expected_attempt=expected_attempt):
             return False
-        merged = dict(row.progress or {})
-        merged.update(dict(progress or {}))
-        # Preserve cancel flag if already set.
-        if row.progress and (
-            row.progress.get("cancelRequested") or row.progress.get("cancel_requested")
-        ):
-            merged["cancelRequested"] = True
-        row.progress = merged
+        existing = dict(row.progress or {})
+        incoming = dict(progress or {})
+        # Monotónico: un item tardío del watcher no puede retroceder el contador.
+        if _progress_regresses(existing, incoming):
+            if incoming.get("cancelRequested"):
+                merged = dict(existing)
+                merged["cancelRequested"] = True
+                row.progress = merged
+            row.heartbeat_at = now or datetime.now(UTC)
+            await self._session.flush()
+            return True
+        row.progress = _merge_progress(existing, incoming)
         row.heartbeat_at = now or datetime.now(UTC)
         await self._session.flush()
         return True
@@ -280,6 +445,26 @@ class SqlAlchemyDiaDSimRunRepository:
             return False
         return row.status == SIM_RUN_STATUS_RUNNING
 
+    async def lock_attempt(
+        self, run_id: str, *, expected_attempt: int
+    ) -> bool:
+        """Bloquea la fila del run (FOR UPDATE) y valida lease + estado running.
+
+        Debe llamarse al inicio de la transacción terminal, antes de escribir
+        feedback o completar: si otro worker reclamó el run, devuelve False y
+        el llamador hace rollback sin persistir nada.
+        """
+        stmt = (
+            select(DiaDSimRunRow)
+            .where(DiaDSimRunRow.id == run_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        row = (await self._session.execute(stmt)).scalar_one_or_none()
+        if row is None:
+            return False
+        return self._attempt_fencing_ok(row, expected_attempt=expected_attempt)
+
     async def complete(
         self,
         run_id: str,
@@ -287,6 +472,7 @@ class SqlAlchemyDiaDSimRunRepository:
         *,
         expected_attempt: int,
         input_hash: str | None = None,
+        progress: dict[str, Any] | None = None,
         now: datetime | None = None,
     ) -> bool:
         row = await self._row(run_id)
@@ -301,6 +487,9 @@ class SqlAlchemyDiaDSimRunRepository:
         else:
             row.status = SIM_RUN_STATUS_COMPLETED
         row.result = dict(result or {})
+        if progress is not None:
+            # Terminal autoritativo: se escribe en la MISMA transacción que el estado final.
+            row.progress = _merge_progress(dict(row.progress or {}), dict(progress))
         if input_hash:
             row.input_hash = input_hash
         row.finished_at = moment
@@ -339,6 +528,7 @@ class SqlAlchemyDiaDSimRunRepository:
         *,
         expected_attempt: int,
         result: dict[str, Any] | None = None,
+        progress: dict[str, Any] | None = None,
         now: datetime | None = None,
     ) -> bool:
         row = await self._row(run_id)
@@ -350,6 +540,8 @@ class SqlAlchemyDiaDSimRunRepository:
         row.status = SIM_RUN_STATUS_CANCELLED
         if result is not None:
             row.result = dict(result)
+        if progress is not None:
+            row.progress = _merge_progress(dict(row.progress or {}), dict(progress))
         row.finished_at = moment
         row.heartbeat_at = moment
         await self._session.flush()

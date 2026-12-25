@@ -861,6 +861,9 @@ def build_active_strategy_hold_journal_entry(
         payload["gatedState"] = hold.gated_state.to_dict()
     if str(hold.detail or "").strip():
         payload["holdDetail"] = str(hold.detail)
+    payload["dataQuality"] = _quality_contract_missing(
+        as_of=as_of, source="auto_active_strategy_hold"
+    )
 
     return DecisionJournalEntryRecord(
         id=f"JNL-{uuid4().hex[:12]}",
@@ -1396,6 +1399,10 @@ def plan_v2_tick(
     portfolio_feedback: Any | None = None,
     portfolio_feedback_load_failed: bool = False,
     buy_period_budget: Any | None = None,
+    realized_net_profit: float = 0.0,
+    prev_reinvest_active: bool = False,
+    correlation_series: Mapping[str, Mapping[Any, float]] | None = None,
+    pending_sale_cash: float = 0.0,
 ) -> V2TickPlan:
     """Planifica las entradas del tick: rankeo → decisión → TradePlan → propuesta.
 
@@ -1787,6 +1794,256 @@ def plan_v2_tick(
         # Si el optimizador NO llegó a decidir (tope de combinatoria), el tick cae al
         # camino del ranking sin inventar nada y ``optimizer_decision`` lleva el motivo.
 
+    # ── Asignador v1 (Fase 1 · ADR-057 §7) ────────────────────────────────────
+    # Con política v2 habilitada, el reparto FIFO se sustituye por un reparto conjunto
+    # determinista en céntimos exactos: una sola instantánea de cartera, pesos objetivo
+    # basados en ``D_t``, riesgo por operación y presupuesto global sobre ``C_ref``.
+    portfolio_plan: Any | None = None
+    allocator_notional_by_key: dict[str, float] = {}
+    allocator_veto_by_key: dict[str, str] = {}
+    portfolio_limits: Any | None = None
+    portfolio_detail_base: dict[str, Any] | None = None
+    if policy_enabled and ordered and not feedback_blocks_entries:
+        from bolsa_application.portfolio_allocator import (  # noqa: PLC0415
+            AllocatorCandidate,
+            AllocatorPolicyParams,
+            AllocatorSnapshot,
+            run_allocator_v1,
+        )
+        from bolsa_application.portfolio_capital import (  # noqa: PLC0415
+            compute_effective_limits,
+        )
+
+        equity_raw = _finite_or_none(getattr(snapshot, "equity", None))
+        equity_t = float(equity_raw) if equity_raw is not None else 0.0
+        positions = tuple(getattr(snapshot, "positions", ()) or ())
+        exposures: dict[str, float] = {}
+        sector_exposures: dict[str, float] = {}
+        for pos in positions:
+            iid = getattr(pos, "instrument_id", None) or getattr(pos, "symbol", None)
+            if not iid:
+                continue
+            mv = _finite_or_none(getattr(pos, "market_value", None)) or 0.0
+            if mv <= 0.0:
+                continue
+            sid = str(iid)
+            exposures[sid] = exposures.get(sid, 0.0) + float(mv)
+            sec = str(getattr(pos, "sector", None) or "")
+            if sec:
+                sector_exposures[sec] = sector_exposures.get(sec, 0.0) + float(mv)
+        exposure_breakdown = getattr(snapshot, "exposure", None)
+        if exposure_breakdown is not None and equity_t > 0:
+            if not exposures:
+                for iid, pct in (
+                    getattr(exposure_breakdown, "by_asset", {}) or {}
+                ).items():
+                    val = _finite_or_none(pct)
+                    if val is not None and val > 0:
+                        exposures[str(iid)] = float(val) / 100.0 * equity_t
+            if not sector_exposures:
+                for sec, pct in (
+                    getattr(exposure_breakdown, "by_sector", {}) or {}
+                ).items():
+                    val = _finite_or_none(pct)
+                    if val is not None and val > 0:
+                        sector_exposures[str(sec)] = float(val) / 100.0 * equity_t
+        gross_t = float(sum(exposures.values()))
+        if gross_t <= 0.0 and exposure_breakdown is not None and equity_t > 0:
+            total_pct = _finite_or_none(
+                getattr(exposure_breakdown, "total_pct", None)
+            )
+            if total_pct is not None and total_pct > 0:
+                gross_t = total_pct / 100.0 * equity_t
+        try:
+            portfolio_limits = compute_effective_limits(
+                portfolio_policy,
+                equity_t=equity_t,
+                realized_net_profit=float(realized_net_profit or 0.0),
+                gross_t=gross_t,
+                prev_reinvest_active=bool(prev_reinvest_active),
+            )
+        except ValueError:
+            portfolio_limits = None
+            for signal in ordered:
+                allocator_veto_by_key[_key_of(signal)] = "capital_unmeasured"
+        if portfolio_limits is not None:
+            policy_params = AllocatorPolicyParams(
+                version=int(getattr(portfolio_policy, "version", 1) or 1),
+                target_positions=int(
+                    getattr(portfolio_policy, "target_positions", 6) or 6
+                ),
+                max_open_positions=int(
+                    getattr(portfolio_policy, "max_open_positions", 10) or 10
+                ),
+                buy_notional_min=float(
+                    getattr(portfolio_policy, "buy_notional_min", 100.0)
+                ),
+                buy_notional_max=float(
+                    getattr(portfolio_policy, "buy_notional_max", 5_000.0)
+                ),
+                max_single_name_pct=float(
+                    getattr(portfolio_policy, "max_single_name_pct", 20.0)
+                ),
+                max_sector_exposure_pct=float(
+                    getattr(portfolio_policy, "max_sector_exposure_pct", 40.0)
+                ),
+                max_risk_per_trade=float(portfolio_limits.max_risk_per_trade),
+                max_pairwise_correlation=float(
+                    getattr(portfolio_policy, "max_pairwise_correlation", 0.80)
+                ),
+                correlation_lookback_days=int(
+                    getattr(portfolio_policy, "correlation_lookback_days", 60) or 60
+                ),
+                correlation_min_observations=int(
+                    getattr(portfolio_policy, "correlation_min_observations", 40) or 40
+                ),
+                correlation_cluster_threshold=float(
+                    getattr(portfolio_policy, "correlation_cluster_threshold", 0.60)
+                ),
+                max_correlation_cluster_exposure_pct=float(
+                    getattr(
+                        portfolio_policy,
+                        "max_correlation_cluster_exposure_pct",
+                        40.0,
+                    )
+                ),
+            )
+            cash_prop = _finite_or_none(getattr(snapshot, "available_cash", None))
+            cash_base = float(cash_prop) if cash_prop is not None else 0.0
+            reserve_min = float(
+                getattr(portfolio_policy, "cash_reserve_min", 0.0) or 0.0
+            )
+            cash_available_buy = max(0.0, cash_base - reserve_min)
+            risk_used_raw = _finite_or_none(getattr(snapshot, "risk_used", None)) or 0.0
+            pending_risk_raw = (
+                _finite_or_none(getattr(snapshot, "pending_risk", None)) or 0.0
+            )
+            risk_remaining = max(
+                0.0,
+                float(portfolio_limits.risk_budget)
+                - float(risk_used_raw)
+                - float(pending_risk_raw),
+            )
+            day_remaining: float | None = None
+            week_remaining: float | None = None
+            alloc_snapshot = AllocatorSnapshot(
+                c_ref=float(portfolio_limits.c_ref),
+                d_t=float(portfolio_limits.d_t),
+                cash_available_buy=cash_available_buy,
+                gross_t=gross_t,
+                gross_cap=float(portfolio_limits.gross_cap),
+                risk_remaining=risk_remaining,
+                exposures=exposures,
+                sector_exposures=sector_exposures,
+                open_positions_count=len(positions),
+                period_day_remaining=day_remaining,
+                period_week_remaining=week_remaining,
+                pending_sale_cash=float(pending_sale_cash or 0.0),
+                data_version=str(as_of or ""),
+                risk_used=float(risk_used_raw),
+            )
+            alloc_candidates: list[Any] = []
+            for signal in ordered:
+                alloc_atr = signal.atr
+                if (
+                    alloc_atr is None
+                    and signal.price > 0
+                    and not cfg.atr_required
+                ):
+                    alloc_atr = signal.price * cfg.atr_pct_fallback
+                exec_raw = signal.execution_price
+                if (
+                    exec_raw is not None
+                    and math.isfinite(exec_raw)
+                    and exec_raw > 0
+                ):
+                    alloc_price = float(exec_raw)
+                else:
+                    alloc_price = float(signal.price or 0.0)
+                stop_pct = (
+                    float(alloc_atr) * float(cfg.atr_multiplier) / alloc_price
+                    if (
+                        alloc_atr is not None
+                        and float(alloc_atr) > 0
+                        and alloc_price > 0
+                    )
+                    else 0.0
+                )
+                ctx = _context_for_signal(signal)
+                alloc_sector = str(
+                    getattr(ctx, "sector", None) or signal.sector or ""
+                )
+                alloc_candidates.append(
+                    AllocatorCandidate(
+                        instrument_id=_key_of(signal),
+                        strategy_key=str(
+                            signal.strategy_preset_key
+                            or signal.strategy_definition_id
+                            or signal.strategy_version
+                            or "unversioned"
+                        ),
+                        strategy_version=str(signal.strategy_version or "unversioned"),
+                        signal_id=str(
+                            signal.signal_id
+                            or f"{signal.instrument_id}:{as_of}"
+                        ),
+                        price=alloc_price,
+                        stop_distance_pct=stop_pct,
+                        sector=alloc_sector,
+                        expected_edge_bps=(
+                            float(signal.edge) * 10_000.0
+                            if signal.edge is not None
+                            else None
+                        ),
+                    )
+                )
+            portfolio_plan = run_allocator_v1(
+                snapshot=alloc_snapshot,
+                policy=policy_params,
+                candidates=alloc_candidates,
+                correlation_series=correlation_series,
+                enforce_correlation=correlation_series is not None,
+                as_of=as_of or None,
+            )
+            allocator_notional_by_key = {
+                order.instrument_id: order.notional
+                for order in portfolio_plan.buy_orders
+            }
+            for veto in portfolio_plan.vetoes:
+                allocator_veto_by_key[veto.instrument_id] = veto.reason
+            portfolio_detail_base = {
+                "orderMode": portfolio_plan.order_mode,
+                "policyVersion": portfolio_plan.policy_version,
+                "inputHash": portfolio_plan.input_hash,
+                "allocationTrace": [
+                    step.to_dict() for step in portfolio_plan.allocation_trace
+                ],
+                "capital": {
+                    "cRef": float(portfolio_limits.c_ref),
+                    "dT": float(portfolio_limits.d_t),
+                    "rT": float(portfolio_limits.r_t),
+                    "reinvestActive": bool(portfolio_limits.reinvest_active),
+                    "newExposureFrozen": bool(
+                        portfolio_limits.new_exposure_frozen
+                    ),
+                },
+            }
+        else:
+            portfolio_detail_base = {
+                "orderMode": "priority_not_normalized",
+                "policyVersion": int(getattr(portfolio_policy, "version", 1) or 1),
+                "inputHash": "",
+                "allocationTrace": [],
+                "capital": {"unmeasured": True},
+            }
+    elif portfolio_policy is not None and policy_enabled:
+        portfolio_detail_base = {
+            "orderMode": "priority_not_normalized",
+            "policyVersion": int(getattr(portfolio_policy, "version", 1) or 1),
+            "inputHash": "",
+            "allocationTrace": [],
+        }
+
     # V2.43/AUTO-3 — el gobernador se consulta SOLO si el flag está ON. La política se
     # resuelve UNA vez por tick; la lectura se resuelve por candidata porque las bandas de
     # volatilidad (ATR de la señal) y liquidez (su ``TradeContext``) son datos suyos.
@@ -1920,12 +2177,14 @@ def plan_v2_tick(
         decision_config = _decision_config_for_tick(
             cfg, portfolio_policy=portfolio_policy, governor=governor
         )
+        risk_adjust_factor = 1.0
         if adaptive is not None:
             multiplier = adaptive.risk_multiplier_for(str(signal.strategy_version or ""))
             if multiplier < 1.0:
                 decision_config = replace(
                     decision_config, adaptive_risk_multiplier=multiplier
                 )
+                risk_adjust_factor *= max(0.0, float(multiplier))
         if feedback_active and portfolio_feedback is not None:
             weight = float(
                 portfolio_feedback.weight_for(
@@ -1938,6 +2197,39 @@ def plan_v2_tick(
                 decision_config = replace(
                     decision_config, feedback_weight_multiplier=weight
                 )
+                risk_adjust_factor *= max(0.0, float(weight))
+        allocated_notional = allocator_notional_by_key.get(signal_key)
+        allocated_cap = allocated_notional
+        if (
+            policy_enabled
+            and portfolio_plan is not None
+            and allocated_notional is not None
+            and decision_config.allocator is not None
+        ):
+            alloc_cfg = decision_config.allocator
+            cap_value = float(allocated_notional) * risk_adjust_factor
+            allocated_cap = cap_value
+            if alloc_cfg.max_position_value is not None:
+                cap_value = min(float(alloc_cfg.max_position_value), cap_value)
+            alloc_updates: dict[str, Any] = {"max_position_value": cap_value}
+            # El techo de riesgo por operación se calcula sobre ``C_ref``, no sobre la
+            # equity viva: se reescala el porcentaje que el motor aplicará a la equity.
+            eq_for_risk = _finite_or_none(getattr(snapshot, "equity", None))
+            if (
+                portfolio_limits is not None
+                and alloc_cfg.max_risk_per_trade_pct is not None
+                and eq_for_risk is not None
+                and float(eq_for_risk) > 0.0
+            ):
+                alloc_updates["max_risk_per_trade_pct"] = (
+                    float(alloc_cfg.max_risk_per_trade_pct)
+                    * float(portfolio_limits.c_ref)
+                    / float(eq_for_risk)
+                )
+            decision_config = replace(
+                decision_config,
+                allocator=replace(alloc_cfg, **alloc_updates),
+            )
         # Handoff ESTUDIO → AUTO: la propuesta del parte manda en la IDENTIDAD del plan y
         # en la geometría publicada. Sin propuesta el camino es el histórico (Δ = 0).
         proposal = _proposal_for(signal)
@@ -2077,6 +2369,41 @@ def plan_v2_tick(
                 allocation=None,
                 plan_violations=(),
             )
+        allocator_veto = allocator_veto_by_key.get(signal_key)
+        if policy_enabled and portfolio_plan is not None:
+            if (
+                allocator_veto is None
+                and allocated_notional is None
+                and signal_key not in allocator_notional_by_key
+            ):
+                allocator_veto = "allocation_unavailable"
+            if (
+                allocated_notional is not None
+                and decision.approved
+                and decision.allocation is not None
+            ):
+                # El importe final no puede superar el techo conjunto del Asignador v1.
+                final_value = _finite_or_none(
+                    decision.allocation.get("positionValue")
+                )
+                if (
+                    final_value is not None
+                    and allocated_cap is not None
+                    and final_value > allocated_cap + 0.01
+                ):
+                    allocator_veto = "allocation_exceeds_plan"
+            if allocator_veto is not None:
+                decision = replace(
+                    decision,
+                    approved=False,
+                    action="HOLD",
+                    reason_codes=cast(
+                        "tuple[DecisionReasonCode, ...]", (allocator_veto,)
+                    ),
+                    trade_plan=None,
+                    allocation=None,
+                    plan_violations=(),
+                )
         candidate_period_notional = 0.0
         if (
             decision.approved
@@ -2222,6 +2549,17 @@ def plan_v2_tick(
                 # D-1 — si la propuesta NO se adoptó por precio, el journal lleva el
                 # motivo y los números que lo decidieron (mercado, entrada, stop, target).
                 proposal_price_conflict_detail=proposal_price_detail,
+                portfolio_policy_detail=(
+                    {
+                        **portfolio_detail_base,
+                        "allocation": {
+                            "notional": allocator_notional_by_key.get(signal_key),
+                            "veto": allocator_veto_by_key.get(signal_key),
+                        },
+                    }
+                    if portfolio_detail_base is not None
+                    else None
+                ),
             )
         )
 
@@ -2451,6 +2789,7 @@ def build_position_management_journal_entry(
     as_of: str,
     detail: Mapping[str, Any] | None = None,
     strategy_version: str | None = None,
+    data_quality: Mapping[str, Any] | None = None,
 ) -> DecisionJournalEntryRecord:
     """AUTO-2 — journal de la gestión de posición (ratchet, transiciones, degradación).
 
@@ -2473,6 +2812,15 @@ def build_position_management_journal_entry(
         payload["strategyVersion"] = str(strategy_version)
     if detail:
         payload.update(dict(detail))
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        validate_data_quality_contract,
+    )
+
+    payload["dataQuality"] = (
+        dict(validate_data_quality_contract(data_quality))
+        if data_quality is not None
+        else _quality_contract_missing(as_of=as_of, source="auto_position_management")
+    )
     return DecisionJournalEntryRecord(
         id=f"JNL-{uuid4().hex[:12]}",
         decision_id=f"POS-{uuid4().hex[:12]}",
@@ -2908,6 +3256,87 @@ def _opportunity_row(
     )
 
 
+def _quality_contract_missing(
+    *, as_of: Any, source: str, reason: str = "decision_quality_missing"
+) -> dict[str, Any]:
+    """Contrato fail-closed cuando una decisión no trae ``dataQuality``."""
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        build_missing_data_quality_contract,
+    )
+
+    return build_missing_data_quality_contract(
+        as_of=as_of, source=source, reason=reason
+    )
+
+
+def _quality_contract_from_decision(
+    decision: Any, *, as_of: Any, source: str = "auto_v2_entry"
+) -> dict[str, Any]:
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        validate_data_quality_contract,
+    )
+
+    raw = getattr(decision, "data_quality", None)
+    if raw is None:
+        return _quality_contract_missing(as_of=as_of, source=source)
+    return dict(validate_data_quality_contract(raw))
+
+
+def _quality_contract_for_signal(
+    signal: V2Signal, *, as_of: Any, source: str = "auto_v2_entry_signal"
+) -> dict[str, Any]:
+    """Contrato de calidad de una señal rechazada/HOLD (valores reales, sin relleno)."""
+    from bolsa_analytics.cognitive.data_quality_contract import (  # noqa: PLC0415
+        DATA_QUALITY_CONTRACT_VERSION,
+        build_data_quality_contract,
+    )
+
+    price_raw = getattr(signal, "price", None)
+    price_state = None
+    price_value: Any = None
+    if price_raw is not None:
+        try:
+            candidate = float(price_raw)
+        except (TypeError, ValueError):
+            candidate = None
+        if candidate is None or not math.isfinite(candidate) or candidate <= 0:
+            price_state = "unavailable"
+        else:
+            price_value = candidate
+    fields: dict[str, Any] = {
+        "price": {
+            "value": price_value,
+            "valueState": price_state,
+            "observedAt": getattr(signal, "bar_timestamp", None),
+            "dimension": "market_data",
+            "source": source,
+            "version": DATA_QUALITY_CONTRACT_VERSION,
+        }
+    }
+    liquidity = getattr(signal, "liquidity_notional", None)
+    if liquidity is not None:
+        liq_value: float | None
+        try:
+            liq_value = float(liquidity)
+            if not math.isfinite(liq_value):
+                liq_value = None
+        except (TypeError, ValueError):
+            liq_value = None
+        fields["liquidity"] = {
+            "value": liq_value,
+            "valueState": None if liq_value is not None else "unavailable",
+            "observedAt": getattr(signal, "bar_timestamp", None),
+            "dimension": "volume",
+            "source": source,
+            "version": DATA_QUALITY_CONTRACT_VERSION,
+        }
+    return build_data_quality_contract(
+        fields,
+        as_of=as_of or None,
+        provenance={"source": source, "version": DATA_QUALITY_CONTRACT_VERSION},
+    )
+
+
 def _rejected_signal_entry(
     signal: V2Signal,
     reason: str,
@@ -2943,6 +3372,7 @@ def _rejected_signal_entry(
         "barTimestamp": signal.bar_timestamp,
         "validUntil": signal.valid_until,
         "indicator": "strategy",
+        "dataQuality": _quality_contract_for_signal(signal, as_of=as_of),
     }
     # V2.45/AUTO-5 — identidad de estrategia ADITIVA en el ``payload`` JSONB (sin migración:
     # el journal durable no tiene columna de estrategia y no la gana aquí). Sin versión la
@@ -3093,6 +3523,7 @@ def _journal_entry(
     entry_regime_scope: str | None = None,
     daily_proposal: Mapping[str, Any] | None = None,
     proposal_price_conflict_detail: Mapping[str, Any] | None = None,
+    portfolio_policy_detail: Mapping[str, Any] | None = None,
 ) -> DecisionJournalEntryRecord:
     from uuid import uuid4
 
@@ -3190,6 +3621,12 @@ def _journal_entry(
     # ausencia es información, jamás un relleno.
     if proposal_price_conflict_detail is not None:
         payload["proposalPriceConflict"] = dict(proposal_price_conflict_detail)
+    if portfolio_policy_detail is not None:
+        detail = dict(portfolio_policy_detail)
+        payload["portfolioPolicyV2"] = detail
+        for key in ("orderMode", "policyVersion", "inputHash", "allocationTrace"):
+            if key in detail:
+                payload[key] = detail[key]
     if decision.opportunity_score is not None:
         payload["opportunityScore"] = decision.opportunity_score
     if score is not None and score.rank is not None:
@@ -3245,6 +3682,10 @@ def _journal_entry(
         payload["marketRegime"] = decision.market_regime
         payload["riskRegime"] = decision.risk_regime
         payload["operationalState"] = decision.operational_state
+    # A-02 — TODA decisión lleva contrato de calidad versionado (JSONB, sin migración).
+    payload["dataQuality"] = _quality_contract_from_decision(
+        decision, as_of=as_of, source="auto_v2_entry"
+    )
 
     return DecisionJournalEntryRecord(
         id=f"JNL-{uuid4().hex[:12]}",

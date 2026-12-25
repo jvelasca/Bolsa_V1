@@ -21,6 +21,12 @@ import {
 const shared = vi.hoisted(() => ({
   context: null as unknown,
   opinion: null as unknown,
+  opinionOptions: null as unknown,
+  feedbackQuery: {
+    data: undefined,
+    isLoading: false,
+    isError: false,
+  } as unknown,
 }));
 
 vi.mock("@tanstack/react-query", () => ({
@@ -195,10 +201,20 @@ vi.mock("@/features/trading/use-instrument-operational-context", () => ({
 }));
 
 vi.mock("@/features/trading/use-instrument-daily-opinions", () => ({
-  useInstrumentDailyOpinions: () => ({
-    data: shared.opinion ? [shared.opinion] : [],
-    isLoading: false,
-  }),
+  useInstrumentDailyOpinions: (
+    _ids: string[],
+    options?: Record<string, unknown>,
+  ) => {
+    shared.opinionOptions = options ?? null;
+    return {
+      data: shared.opinion ? [shared.opinion] : [],
+      isLoading: false,
+    };
+  },
+}));
+
+vi.mock("@/features/trading/use-latest-value-dia-d-feedback", () => ({
+  useLatestValueDiaDFeedback: () => shared.feedbackQuery,
 }));
 
 // ── Bloques hijos: stubs que declaran qué reciben ─────────────────────────
@@ -280,6 +296,8 @@ function allSectionsOpen(open: boolean) {
 }
 
 beforeEach(() => {
+  shared.feedbackQuery = { data: undefined, isLoading: false, isError: false };
+  shared.opinionOptions = null;
   shared.context = {
     instrumentId: "inst-1",
     accountId: "acc-1",
@@ -484,6 +502,68 @@ describe("TradingOperativaPanel — dock en cinco grupos", () => {
     expect(evidencia.contains(screen.getByTestId("chips-stub"))).toBe(true);
     expect(evidencia.contains(screen.getByTestId("outcomes-stub"))).toBe(true);
     expect(evidencia.contains(screen.getByTestId("auto-stub"))).toBe(true);
+  });
+
+  it("Seguimiento del día ofrece Simular DÍA-D del valor sin confundirlo con Verificar D→hoy", () => {
+    render(<TradingOperativaPanel surface="dock" />);
+
+    const seguimiento = screen.getByTestId("operativa-section-seguimientoDia");
+    const simLink = screen.getByTestId("decision-dia-d-sim-link");
+    expect(seguimiento.contains(simLink)).toBe(true);
+    expect(simLink.getAttribute("href")).toBe(
+      "/auto/simular-valor?symbol=BBVA&instrumentId=inst-1&from=mercado",
+    );
+    expect(simLink.getAttribute("aria-label")).toContain("BBVA");
+    expect(simLink.textContent).toContain("Simular DÍA-D");
+
+    expect(
+      seguimiento.contains(screen.getByTestId("decision-dia-d-doors-note")),
+    ).toBe(true);
+    expect(
+      screen.getByTestId("decision-dia-d-doors-note").textContent,
+    ).toContain("Verificar D→hoy");
+    expect(
+      screen.queryByRole("button", { name: "Verificar D→hoy" }),
+    ).toBeNull();
+
+    expect(
+      seguimiento.contains(screen.getByTestId("decision-dia-d-feedback-empty")),
+    ).toBe(true);
+    expect(
+      screen.getByTestId("decision-dia-d-feedback-virtual-lock").textContent,
+    ).toContain("activationAllowed=false");
+  });
+
+  it("fuerza el dictamen de hoy si el último DÍA-D lo invalidó", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    shared.feedbackQuery = {
+      data: {
+        data: {
+          runId: "run-1",
+          symbol: "BBVA",
+          instrumentId: "inst-1",
+          diaD: "2024-01-02",
+          today,
+          studyExperiment: "walk_forward",
+          valueVerdict: { verdict: "CONFIRMED" },
+          feedbackApplied: true,
+          feedbackJournalRecorded: true,
+          feedbackSkipReason: null,
+          feedbackJournal: [],
+          dictamenReview: {
+            invalidatedAsOf: today,
+            reason: "dia_d_study_feedback",
+          },
+          activationAllowed: false,
+        },
+        notes: [],
+      },
+      isLoading: false,
+      isError: false,
+    };
+    render(<TradingOperativaPanel surface="dock" />);
+
+    expect(shared.opinionOptions).toMatchObject({ forceRefresh: true });
   });
 });
 

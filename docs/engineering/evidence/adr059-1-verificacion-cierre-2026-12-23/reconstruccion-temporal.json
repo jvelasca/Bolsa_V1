@@ -1,0 +1,62 @@
+{
+  "2026-12-23": {
+    "BBVA.MC": {
+      "n": 421,
+      "inProgress": 0,
+      "openWindows": 0,
+      "closedOperable": 248,
+      "rawClosedOperable": 248,
+      "nonOverlappingEpisodes": 21,
+      "independentObservations": false
+    },
+    "SAN.MC": {
+      "n": 421,
+      "inProgress": 1,
+      "openWindows": 1,
+      "closedOperable": 247,
+      "rawClosedOperable": 247,
+      "nonOverlappingEpisodes": 21,
+      "independentObservations": false
+    }
+  },
+  "2025-04-02": {
+    "BBVA.MC": {
+      "n": 1,
+      "inProgress": 1,
+      "openWindows": 1,
+      "closedOperable": 0,
+      "rawClosedOperable": 0,
+      "nonOverlappingEpisodes": 0,
+      "independentObservations": true
+    },
+    "SAN.MC": {
+      "n": 1,
+      "inProgress": 0,
+      "openWindows": 0,
+      "closedOperable": 0,
+      "rawClosedOperable": 0,
+      "nonOverlappingEpisodes": 0,
+      "independentObservations": true
+    }
+  },
+  "2025-04-09": {
+    "BBVA.MC": {
+      "n": 6,
+      "inProgress": 1,
+      "openWindows": 1,
+      "closedOperable": 4,
+      "rawClosedOperable": 4,
+      "nonOverlappingEpisodes": 1,
+      "independentObservations": false
+    },
+    "SAN.MC": {
+      "n": 6,
+      "inProgress": 2,
+      "openWindows": 2,
+      "closedOperable": 1,
+      "rawClosedOperable": 1,
+      "nonOverlappingEpisodes": 1,
+      "independentObservations": true
+    }
+  }
+}

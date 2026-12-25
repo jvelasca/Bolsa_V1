@@ -1,0 +1,312 @@
+{
+  "comparison": [
+    {
+      "declared": 20.0,
+      "executed": 0.0,
+      "measurement": "COMPLETE",
+      "step": "SIGNAL",
+      "verdict": "DIVERGENT"
+    },
+    {
+      "declared": 0.0,
+      "executed": 0.0,
+      "measurement": "COMPLETE",
+      "step": "TOP_N",
+      "verdict": "MATCH"
+    },
+    {
+      "declared": 20.0,
+      "executed": 0.0,
+      "measurement": "COMPLETE",
+      "step": "RISK",
+      "verdict": "DIVERGENT"
+    },
+    {
+      "declared": 0.0,
+      "executed": null,
+      "measurement": "UNKNOWN",
+      "step": "RESERVATION",
+      "verdict": "NOT_MEASURED"
+    },
+    {
+      "declared": 0.0,
+      "executed": 0.0,
+      "measurement": "COMPLETE",
+      "step": "ORDER",
+      "verdict": "MATCH"
+    },
+    {
+      "declared": 0.0,
+      "executed": null,
+      "measurement": "UNKNOWN",
+      "step": "FILL",
+      "verdict": "NOT_MEASURED"
+    },
+    {
+      "declared": 9.0,
+      "executed": null,
+      "measurement": "UNKNOWN",
+      "step": "PROTECTION",
+      "verdict": "NOT_MEASURED"
+    },
+    {
+      "declared": null,
+      "executed": 0.0,
+      "measurement": "UNKNOWN",
+      "step": "SETTLEMENT",
+      "verdict": "NOT_MEASURED"
+    },
+    {
+      "declared": null,
+      "executed": null,
+      "measurement": "UNKNOWN",
+      "step": "CYCLE_CLOSED",
+      "verdict": "NOT_MEASURED"
+    }
+  ],
+  "day": "2025-01-01",
+  "declared": {
+    "CYCLE_CLOSED": null,
+    "FILL": 0,
+    "ORDER": 0,
+    "PROTECTION": 9,
+    "RESERVATION": 0,
+    "RISK": 20,
+    "SETTLEMENT": null,
+    "SIGNAL": 20,
+    "TOP_N": 0
+  },
+  "declaredDetail": {
+    "replayHorizon": {
+      "completed": true,
+      "lastDay": "2025-01-29",
+      "ticks": 111,
+      "totalTicks": 111,
+      "truncationReason": null
+    },
+    "replayTotals": {
+      "decided": 2220,
+      "fills": 240,
+      "orders": 65,
+      "proposals": 73,
+      "vetoes": 2157
+    },
+    "tick": {
+      "bookMeasurement": "COMPLETE",
+      "day": "2024-12-31",
+      "fills": 0,
+      "liveReservations": 0,
+      "openPositions": 9,
+      "orders": 0,
+      "proposals": 0,
+      "regime": "BEAR_TREND",
+      "releasedByCancel": 0,
+      "releasedByFill": 0,
+      "reservedRisk": 0.0,
+      "vetoes": 20
+    },
+    "watchA": [
+      "00c9dfa339f54d8282559886c",
+      "01c68329d40947edbef8e68aa",
+      "02f4563312794f9a813d60f1a",
+      "07621d3dc7b945a3be08c1840",
+      "0777f43dabc14bc293b8860e0",
+      "07c16c6dc739457b94150ece4",
+      "083a8ec8709247a2abcef0e95",
+      "08846392fac34bd99be7370e6",
+      "0ade61bff8ea4005b1dcbbaef",
+      "0fc9b8cad8474e0f811568bb9"
+    ],
+    "watchB": [
+      "103c29b5256749c0a93550397",
+      "12205be6a1df43afae07f7e98",
+      "1343457a3c0c4b398f6c5b182",
+      "135b7ede352b4a33b560046ed",
+      "1455d6a314274947a89b869e1",
+      "15a313d4d66945349ec2b49c7",
+      "17a3de5bfe4341c9945013183",
+      "19340e4585da4e939a9fa879f",
+      "1a1025d561d64941838bce44e",
+      "1b514d4e76044e31abebaa799"
+    ]
+  },
+  "executed": {
+    "ORDER": 0,
+    "RISK": 0,
+    "SETTLEMENT": 0,
+    "SIGNAL": 0,
+    "TOP_N": 0
+  },
+  "executedDetail": {
+    "anyDurableFacts": false,
+    "chainCounts": {
+      "ORDER": 0,
+      "RISK": 0,
+      "SETTLEMENT": 0,
+      "SIGNAL": 0,
+      "TOP_N": 0
+    },
+    "closeWindowEnd": "2025-01-30T00:00:00+00:00",
+    "closedCycles": [],
+    "cycleClosureUnmeasured": true,
+    "cycleIdentities": [],
+    "day": "2024-12-31",
+    "exitOrdersCreated": 0,
+    "fills": 0,
+    "journalEntries": 0,
+    "openCycles": [],
+    "openedCycles": [],
+    "reservationsCreated": 0,
+    "scope": {
+      "instrumentIds": [
+        "00C9DFA339F54D8282559886C",
+        "00c9dfa339f54d8282559886c",
+        "01C68329D40947EDBEF8E68AA",
+        "01c68329d40947edbef8e68aa",
+        "02F4563312794F9A813D60F1A",
+        "02f4563312794f9a813d60f1a",
+        "07621D3DC7B945A3BE08C1840",
+        "07621d3dc7b945a3be08c1840",
+        "0777F43DABC14BC293B8860E0",
+        "0777f43dabc14bc293b8860e0",
+        "07C16C6DC739457B94150ECE4",
+        "07c16c6dc739457b94150ece4",
+        "083A8EC8709247A2ABCEF0E95",
+        "083a8ec8709247a2abcef0e95",
+        "08846392FAC34BD99BE7370E6",
+        "08846392fac34bd99be7370e6",
+        "0ADE61BFF8EA4005B1DCBBAEF",
+        "0FC9B8CAD8474E0F811568BB9",
+        "0ade61bff8ea4005b1dcbbaef",
+        "0fc9b8cad8474e0f811568bb9",
+        "103C29B5256749C0A93550397",
+        "103c29b5256749c0a93550397",
+        "12205BE6A1DF43AFAE07F7E98",
+        "12205be6a1df43afae07f7e98",
+        "1343457A3C0C4B398F6C5B182",
+        "1343457a3c0c4b398f6c5b182",
+        "135B7EDE352B4A33B560046ED",
+        "135b7ede352b4a33b560046ed",
+        "1455D6A314274947A89B869E1",
+        "1455d6a314274947a89b869e1",
+        "15A313D4D66945349EC2B49C7",
+        "15a313d4d66945349ec2b49c7",
+        "17A3DE5BFE4341C9945013183",
+        "17a3de5bfe4341c9945013183",
+        "19340E4585DA4E939A9FA879F",
+        "19340e4585da4e939a9fa879f",
+        "1A1025D561D64941838BCE44E",
+        "1B514D4E76044E31ABEBAA799",
+        "1a1025d561d64941838bce44e",
+        "1b514d4e76044e31abebaa799"
+      ],
+      "kind": "watch"
+    },
+    "windowEnd": "2025-01-01T00:00:00+00:00",
+    "windowStart": "2024-12-31T00:00:00+00:00"
+  },
+  "kind": "DIA_D_AUTO",
+  "limits": [
+    "Sandbox read-only: no escribe en la BD durable ni sustituye la ventana PAPER.",
+    "El cubo de calendario sale del reloj de pared: un replay no fabrica cubos durables.",
+    "Aproximacion D1: un dia = un tick.",
+    "Un paso sin traza durable se declara NOT_MEASURED; nunca se rellena con 0.",
+    "AUTO_ENGINE_SIM_REAL_PRICE no se fuerza: el precio del replay es el price_script inyectado.",
+    "CYCLE_CLOSED usa una identidad unica: D-cycle = ciclo cuya APERTURA ocurre en D; el cycle_id del replay vive en memoria y el durable en la ventana PAPER, asi que se compara la REGLA (1/0/None), no una union literal de ids.",
+    "El lado EJECUTADO cubre las NUEVE etapas: SIGNAL/TOP_N/RISK/ORDER/SETTLEMENT se cuentan desde hechos durables (journal de decisión, foto TOP3 y reservas con riesgo); una fuente ilegible deja el paso en None (hueco declarado), nunca 0.",
+    "El lado EJECUTADO se acota al watch del replay (meta.watchInstrumentIds); en la verificación de un valor no cuenta hechos durables de otros valores de la cuenta.",
+    "El día solicitado 2025-01-01 no es una sesión con barra D1: el replay se ejecutó sobre la sesión anterior 2024-12-31 (motivo: prior_session)."
+  ],
+  "meta": {
+    "account": "default-account-seed",
+    "bump": "2.11.249-beta",
+    "day": "2025-01-01",
+    "dayResolution": {
+      "adjusted": true,
+      "barDays": 1329,
+      "firstBarDay": "2021-10-29",
+      "lastBarDay": "2026-12-18",
+      "reason": "prior_session",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31"
+    },
+    "historyDays": 90,
+    "horizonDays": 20,
+    "nature": "INVESTIGACION",
+    "phase": "V2.89 DIA-D AUTO SANDBOX",
+    "realPriceForcedOff": true,
+    "replayEnd": "2025-01-29",
+    "replayStart": "2024-08-26",
+    "requestedDay": "2025-01-01",
+    "sessionDay": "2024-12-31",
+    "survivorBiasRisk": true,
+    "universeCoverage": null,
+    "universeExcludedNoBars": null,
+    "venue": "paper",
+    "versionA": "v283-window-a",
+    "watch": [
+      "00c9dfa339f54d8282559886c",
+      "01c68329d40947edbef8e68aa",
+      "02f4563312794f9a813d60f1a",
+      "07621d3dc7b945a3be08c1840",
+      "0777f43dabc14bc293b8860e0",
+      "07c16c6dc739457b94150ece4",
+      "083a8ec8709247a2abcef0e95",
+      "08846392fac34bd99be7370e6",
+      "0ade61bff8ea4005b1dcbbaef",
+      "0fc9b8cad8474e0f811568bb9",
+      "103c29b5256749c0a93550397",
+      "12205be6a1df43afae07f7e98",
+      "1343457a3c0c4b398f6c5b182",
+      "135b7ede352b4a33b560046ed",
+      "1455d6a314274947a89b869e1",
+      "15a313d4d66945349ec2b49c7",
+      "17a3de5bfe4341c9945013183",
+      "19340e4585da4e939a9fa879f",
+      "1a1025d561d64941838bce44e",
+      "1b514d4e76044e31abebaa799"
+    ],
+    "watchInstrumentIds": [
+      "00c9dfa339f54d8282559886c",
+      "01c68329d40947edbef8e68aa",
+      "02f4563312794f9a813d60f1a",
+      "07621d3dc7b945a3be08c1840",
+      "0777f43dabc14bc293b8860e0",
+      "07c16c6dc739457b94150ece4",
+      "083a8ec8709247a2abcef0e95",
+      "08846392fac34bd99be7370e6",
+      "0ade61bff8ea4005b1dcbbaef",
+      "0fc9b8cad8474e0f811568bb9",
+      "103c29b5256749c0a93550397",
+      "12205be6a1df43afae07f7e98",
+      "1343457a3c0c4b398f6c5b182",
+      "135b7ede352b4a33b560046ed",
+      "1455d6a314274947a89b869e1",
+      "15a313d4d66945349ec2b49c7",
+      "17a3de5bfe4341c9945013183",
+      "19340e4585da4e939a9fa879f",
+      "1a1025d561d64941838bce44e",
+      "1b514d4e76044e31abebaa799"
+    ],
+    "watchSize": 20,
+    "watchSource": "catalog"
+  },
+  "oos": {
+    "closedCount": 0,
+    "open": [],
+    "openCount": 0,
+    "realized": [],
+    "realizedRTotal": 0,
+    "unmeasured": [],
+    "unmeasuredCount": 0
+  },
+  "readOnly": true,
+  "schemaVersion": "dia-d-auto-v1",
+  "summary": {
+    "divergent": 2,
+    "match": 2,
+    "notMeasured": 5,
+    "steps": 9,
+    "verdict": "DIVERGENT"
+  }
+}

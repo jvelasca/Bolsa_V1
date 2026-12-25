@@ -4,6 +4,347 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
+Recapturas PNG `06`–`11`, borrador BBVA no publicado, `.env` local y `.venv` del lanzador quedan fuera de los sellos `.253` y `.254`.
+
+## [2.11.254-beta] — **Sello corrector: Release tag CI rojo de `.253` (contrato técnico, mock E2E, timeout y red en tests)**
+
+**Naturaleza:** sello corrector posterior a `v2.88.253-beta`. El tag
+`v2.88.253-beta` (objeto `95d531bc` → commit
+`5febe911b1c124a5a0c598cc578ea3b3824f87ec`) **no se mueve** y sigue **NO
+CERTIFICADO** por su Release tag CI rojo. `v2.88.252-beta` (`c85ff9a1`) sigue
+siendo el último tag con Release tag CI verde; `.251` y `.250` siguen **NO
+CERTIFICABLE**. No fusiona PR
+[#133](https://github.com/jvelasca/Bolsa_V1/pull/133) ni mueve `main` (`04796120`,
+tag `v2.88.247-beta`). Alembic head `086_analysis_profile_versions`; sin
+migraciones aplicadas sobre `bolsa_v1` en este ciclo. DINERO VIRTUAL.
+`activationAllowed=false`. AUTO/PAPER **OFF**. Worker DÍA-D **OFF** por defecto
+de producto. Bump `2.11.253-beta` → `2.11.254-beta`.
+
+### Correcciones respecto a `.253`
+
+- **Contrato API fijado con test.** Nuevo
+  `apps/api-python/tests/test_instrument_technical_analysis_route.py` (5 casos):
+  `GET /api/instruments/{id}/technical-analysis` devuelve siempre
+  `{"data": { ..., "publication": { ... } }}` tanto en ficha medida como en
+  `unmeasured` (con `publication.gaps`), y responde `404`/`422`. Se documenta
+  que `{"data": []}` **no** es contrato.
+- **`TechnicalAnalysisCard` resiliente.** La ficha distingue publicación
+  existente, ausencia de publicación (`technical-analysis-no-publication`),
+  respuesta vacía o malformada (`technical-analysis-empty`) y error de API
+  (`technical-analysis-error`); no accede a campos de `publication` sin guarda
+  y no confunde ausencia con análisis neutro. Nuevas regresiones en
+  `apps/web/src/features/trading/technical-analysis-card.test.tsx` (4 casos).
+- **Mock E2E fiel.** `routeBody` en `apps/web/e2e/helpers/e2e-mock-routes.ts`
+  responde a `GET /api/instruments/:id/technical-analysis` con el shape real
+  `unmeasured` y sus `gaps`, sin inventar dirección ni señal; ya no cae al
+  fallback `{ data: [] }`.
+- **Timeout `dia-d-auto-run.test.tsx`.** Los tests que usan `SLOW_CI` (10 s)
+  declaran `TEST_TIMEOUT = 15_000` por test, sin subir el timeout global de
+  Vitest; 5 repeticiones bajo carga CPU terminaron `0` fallos.
+- **Aislamiento Python.** `test_sync_subscribed_runs_only_ready_catalog_lists`
+  sustituye `default_constituent_provider()` por un stub async determinista
+  (IBEX35/SPX listos, resto `None`), eliminando la descarga real de SPX y la
+  flakiness de red; 10 repeticiones `0` fallos.
+
+### Validación local
+
+- Python: `ruff` **All checks passed**; `lint-imports` **4/4 KEPT** (790
+  ficheros, 4677 dependencias); `mypy` **679 ficheros** sin errores;
+  `pytest` aplicación + guardia de bump + contrato de ficha + goldens de
+  tarjeta/scorecard: **4121 passed in 228.22s**.
+- Web: `typecheck` exit 0; `lint` exit 0; suite completa **428 archivos / 3244
+  tests passed**; `contract:check` **OK**; `build` OK.
+- Playwright mock afectado: `gp-s5-rediseno-s1-s4.spec.ts` **11 passed**;
+  `gp-e2e-mercado-dia-d-access-feedback-mock.spec.ts` **4 passed**.
+- Evidencia: [`docs/engineering/evidence/v2.88.254/README.md`](docs/engineering/evidence/v2.88.254/README.md)
+  · [`validacion-sello.md`](docs/engineering/evidence/v2.88.254/validacion-sello.md)
+  · manifiesto SHA-256 [`02-cierre-hashes.sha256.txt`](docs/engineering/evidence/v2.88.254/02-cierre-hashes.sha256.txt)
+  · notas [`release-notes-v2.88.254-beta.md`](docs/engineering/release-notes-v2.88.254-beta.md).
+
+### Qué no certifica
+
+No cambia cálculos ni ADR-058/059; no demuestra aprendizaje generalizable,
+mejora progresiva de la tasa ni optimización acreditada. ACS, BBVA, SAN e ITX
+siguen **REFUTED**. El certificador remoto es el Release tag CI de
+`v2.88.254-beta` sobre su SHA exacto; hasta que ese workflow termine en verde
+este sello no se declara certificado por CI de tag.
+
+## [2.11.253-beta] — **Sello de auditoría externa: cierre del plan incremental de medición ADR-058/059**
+
+**Naturaleza:** sello anotado `v2.88.253-beta` sobre `feat/dia-d-por-valor-simulador`.
+Publica el cierre comunicado del plan incremental ADR-058/059 fases 1–11 para
+contraste independiente externo desde GitHub. No fusiona PR
+[#133](https://github.com/jvelasca/Bolsa_V1/pull/133) y no mueve `main`.
+Los tags históricos `v2.88.252-beta` (`c85ff9a1`), `v2.88.251-beta`
+(`a824b15e`) y `v2.88.250-beta` (`444760fa`) **no se mueven**.
+Alembic head `086_analysis_profile_versions`. Sin migraciones aplicadas sobre
+`bolsa_v1` en este ciclo (la `085` quedó aplicada en ciclo previo según su
+expediente). DINERO VIRTUAL. `activationAllowed=false`. AUTO/PAPER **OFF**.
+Worker DÍA-D **OFF** por defecto de producto. Bump
+`2.11.252-beta` → `2.11.253-beta`.
+
+### Cierre comunicado del plan incremental
+
+- Medición con calendario/venue y ventanas corregidos; `threshold_first` con `1h` probado; regresión de sondas 5/5.
+- Scorecard versionado por motor, perfil, activo, timeframe y periodo; `-1R` adverso de inconclusas informado aparte.
+- Perfil inmutable con ACK y rollback multinivel (migración `086` no aplicada sobre `bolsa_v1` en este ciclo).
+- Integración diagnóstico-simulador con episodios no solapados e integración automática desactivada.
+- Noticias por proxy gobernado y contrato validado; payload inválido queda inconcluso y no altera porcentajes técnicos.
+- Backlog versionado del pack (RSI en serie plana, confirmación ZigZag, trazabilidad de pivots): documentado, **no ejecutado**; pack v2 y goldens intactos.
+- Puerta ADR-059.2 **CERRADA**: sin autorización expresa ni muestra cerrada suficiente; no se inicia optimización.
+
+### Evidencia de cierre
+
+- Pytest focalizado: **115 passed** (ficha, goldens, learning feed, improvement, scorecard, aplicación y noticias).
+- Suite completa `packages/py/application/tests`: **4.071 passed, 5 skipped**.
+- Sondas reproducibles `scripts/verify/verify_technical_analysis_measurement.py`: **5/5 `ok: true`**.
+- Web: `typecheck` exit 0, `lint` exit 0, tarjeta `operativa-analisis-diario.test.tsx` **4 passed**, suite completa **427 archivos / 3240 tests passed**, ratchet `format-ratchet.test.ts` **124 <= 130**.
+- Hashes de cierre `02-cierre-hashes.sha256.txt`: **0 discrepancias** en el commit de cierre; tras los fixes exigidos por el primer CI de rama (Ruff `I001`, guardias Alembic `086`, `contract:gen` y formato de ficha), manifiesto post-fix `02-cierre-hashes.post-ci-fix.sha256.txt`: **0 discrepancias**.
+- **Release tag CI rojo:** [run 51751527722](https://github.com/jvelasca/Bolsa_V1/actions/runs/51751527722) **failure** (`frontend` por timeout de 1 test y `playwright (mock E2E)` por la ficha nueva frente al mock genérico `{ data: [] }`; `certify` agregado en rojo). El tag `v2.88.253-beta` (pin `5febe911`) **no se mueve**; el sello no se declara certificado por CI de tag. Detalle en `docs/engineering/evidence/v2.88.253/release-tag-ci-rojo.md`.
+- Inventario pre-sello en `docs/engineering/evidence/v2.88.253/inventario-pre-sello.md`: 380 entradas (61 `M`, 319 `??`), con estado Git y SHA-256; 12 PNG recapturados restaurados a `.252` y borrador BBVA fuera del commit.
+
+### Qué no certifica
+
+No es certificación independiente ni demuestra aprendizaje generalizable,
+mejora progresiva de la tasa de éxito ni optimización acreditada por activo y
+régimen. ACS, BBVA, SAN e ITX siguen **REFUTED**. El certificador remoto es el
+Release tag CI de `v2.88.253-beta`; hasta que ese workflow termine en verde no
+se declara CI de tag verde.
+
+## [2.11.252-beta] — **Sello corrector: Golden Day 2.0 siembra FA PIT**
+
+**Naturaleza:** corrector posterior al dictamen preliminar **NO CERTIFICABLE / NO CERRADO** de
+`v2.88.251-beta`. Ese tag **no se mueve**. Publica en
+`feat/dia-d-por-valor-simulador` el seed `statementPack` PIT del fixture Golden Day 2.0.
+No fusiona PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) y no mueve `main`.
+Alembic head `083_dd_study_fb_uniq`. DINERO VIRTUAL. `activationAllowed=false`.
+AUTO/PAPER OFF. Worker DÍA-D OFF por defecto de producto.
+Bump `2.11.251-beta` → `2.11.252-beta`.
+
+### Custodia de `.251`
+
+- Tag `v2.88.251-beta` sigue en `a824b15ec2d242a543dc0b8f14e579374b7cb9dc`.
+- Tag `v2.88.250-beta` sigue en `444760fa0457091efd12e1c09efb2605c9fb951b`.
+- Dictamen de entrada: [`docs/engineering/dictamen-preliminar-v2.88.251-beta-2026-12-22.md`](docs/engineering/dictamen-preliminar-v2.88.251-beta-2026-12-22.md).
+- Release tag CI [`51065087212`](https://github.com/jvelasca/Bolsa_V1/actions/runs/51065087212) **failure**: `lifecycle-pg` en Golden Day 2.0 (`2 failed, 1 passed`; `0 de 3` posiciones, `buy_orders=0`) y `certify` derivado. Playwright mock **success**.
+
+### Golden Day 2.0
+
+- El fixture `_seed_instrument` siembra `healthy_statement_pack()` as-of, con el sector del instrumento.
+- Sin pack el BUY se veta por `fa_pit_missing`. Sembrar el pack **no** relaja el gate.
+- El mismo helper lo reutilizan Crash/Recovery, Concurrent, Multiprocess, DÍA-D trace, identity battery y ESTUDIO chain.
+
+## [2.11.251-beta] — **Sello corrector: gates rojos de `.250`, worker DÍA-D visible y lanzador Qt**
+
+**Naturaleza:** corrector posterior al dictamen preliminar **NO CERTIFICABLE** de
+`v2.88.250-beta`. Ese tag **no se mueve**. Publica en
+`feat/dia-d-por-valor-simulador` el cierre de `lifecycle-pg`, Playwright mock PIT
+y `certify`, más el lanzador Qt endurecido. No fusiona
+PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) y no mueve `main`.
+Alembic head `083_dd_study_fb_uniq`. DINERO VIRTUAL. `activationAllowed=false`.
+AUTO/PAPER OFF. Worker DÍA-D OFF por defecto de producto.
+Bump `2.11.250-beta` → `2.11.251-beta`.
+
+### Custodia de `.250`
+
+- Tag `v2.88.250-beta` sigue en `444760fa0457091efd12e1c09efb2605c9fb951b`.
+- Dictamen de entrada: [`docs/engineering/dictamen-preliminar-v2.88.250-beta-2026-12-22.md`](docs/engineering/dictamen-preliminar-v2.88.250-beta-2026-12-22.md).
+- Expediente del Qt **tal como estaba** antes del corrector: [`docs/engineering/lanzador-qt-expediente-local-2026-12-22.md`](docs/engineering/lanzador-qt-expediente-local-2026-12-22.md).
+
+### Gates del tag `.250`
+
+- Playwright mock: `GET /api/dia-d-sim/pit-preflight` ya no cae en `{ data: [] }`. Hay payload certificable para `universe=value` y `universe=estudio`, y un caso negativo. El fail-closed PIT no se relaja.
+- PostgreSQL ciclo de vida: los tests A9/zero-human pinean `AUTO_ENGINE_SIM_V2=0` y `AUTO_ENGINE_SIM_REAL_PRICE=0`. Tras el pin, el veto restante era `fa_pit_missing`; se siembra `healthy_statement_pack`. No se relaja el gate FA PIT.
+- Jobs offline ignoran esos ficheros PG para que el certificador siga siendo el job con fail-if-skipped.
+
+### Worker DÍA-D
+
+- `GET /api/dia-d-sim/worker-status` expone flag, scheduler vivo y `canProcess`.
+- `POST /api/dia-d-sim/runs` responde 409 `dia_d_worker_unavailable` si el consumidor no puede procesar.
+- La UI no habilita el lanzamiento si `canProcess` no es `true`.
+
+### Arranque
+
+- `waitForApi` espera `/api/health/ready` con `status=ready`.
+- `run-dev` espera latidos de scheduler y cola; si un worker muere, el stack deja de estar listo.
+- `dev:auto` carga `.env` antes del perfil y no enciende el worker DÍA-D.
+- Caché de migraciones exige identidad de `DATABASE_URL` y revisión Alembic viva.
+- `DATABASE_URL` remoto aborta salvo `BOLSA_ALLOW_REMOTE_DB=1`.
+- `freePort` no mata listeners ajenos a Bolsa.
+- Lanzador Qt versionado: `pnpm launcher`; **Iniciar APP** lanza `node scripts/run-dev.mjs`.
+- Compose `restart: "no"`.
+
+### Limpieza BBVA
+
+- `run_cleanup` reconcilia dentro de la transacción y solo hace commit si las postcondiciones pasan.
+- Este acto **no** ejecuta `--apply`.
+
+### POST-TAG `.251`
+
+- Release tag CI [`51065087212`](https://github.com/jvelasca/Bolsa_V1/actions/runs/51065087212) **failure**. El tag **no se mueve**.
+- Dictamen preliminar externo: **NO CERTIFICABLE / NO CERRADO**.
+- Playwright mock del tag: **success**. `lifecycle-pg` falló en Golden Day 2.0; `certify` cayó por ese job.
+- El seed FA PIT de Golden Day **no** forma parte de `a824b15e`. Queda para el sello posterior `2.11.252-beta`.
+
+## [2.11.250-beta] — **Sello de auditoría: DÍA-D por valor, A-01 y estudios REFUTED**
+
+**Naturaleza:** primer tag GitHub posterior a `v2.88.247-beta`. Publica en
+`feat/dia-d-por-valor-simulador` el trabajo acumulado de la rama, sin fusionar
+PR [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) y sin mover `main`.
+Los packages `2.11.248-beta` y `2.11.249-beta` existieron en la rama **sin tag**.
+Alembic head `083_dd_study_fb_uniq`. DINERO VIRTUAL. `activationAllowed=false`.
+Bump `2.11.249-beta` → `2.11.250-beta`.
+
+### Sello y hueco de tags
+
+- Tag previo certificado: `v2.88.247-beta` (`04796120`). Sin GitHub Release.
+- No se reconstruyen tags `v2.88.248-beta` / `v2.88.249-beta`.
+- Expediente: [`docs/engineering/entrega-auditoria-externa-v2.88.250-beta-2026-12-22.md`](docs/engineering/entrega-auditoria-externa-v2.88.250-beta-2026-12-22.md).
+
+### Absorbido de Unreleased (estudio, ya en la rama)
+
+### Listas de valores, frescura degradada y operativa sobre «Estudio»
+
+- **Lecturas de visualización sin 500 por calendario A-07 ausente:** `GET /api/lists`,
+  `GET /api/lists/{id}/quotes`, `GET /api/instruments` y búsqueda degradan la frescura
+  a `unknown` con `expectedLastBarDate=null` cuando no hay manifiesto. El panel de
+  listas muestra el error real sin estados vacíos engañosos, `ListSyncStatusCell`
+  representa `unknown` con tooltip informativo y `/auto/simular-valor` distingue el
+  error de consulta del estado vacío real.
+- **Opt-in local de calendario legado:** `MARKET_CALENDAR_ALLOW_LEGACY` (default
+  `false`; producción fail-closed) habilita el calendario legado en repositorios de
+  instrumentos/listas, gate manual (`GetInstrumentDataStatus`), scan, contexto
+  operacional, `OhlcvMarketDataPort` y la fuente PIT de liquidez del trade manual.
+  Documentado en `.env.example`; activado solo en el `.env` local.
+- **Operativa manual sobre Estudio:** `POST /api/portfolio/trade`, el Confirm SEMI
+  y `FillPendingOrder` reciben ahora la fuente A-05 `liquidity_pit` (ADV20 PIT sobre
+  OHLCV diarias) en lugar de vetar siempre con `liquidity_pit:unavailable`; con
+  opt-in legacy permiten compra y venta manual sobre un miembro de Estudio y sin
+  opt-in siguen fail-closed (`sanity:unavailable`).
+- **Operativa AUTO sobre Estudio:** el job diario `estudio_daily` se encola para
+  **cada** cuenta activa del owner (dedupe por cuenta/día) y las allowlists CSV de
+  `estudio_watch`/`auto_orchestrator_worker` aceptan IDs o símbolos/yahoo del catálogo
+  antes de intersectar con el universo canónico Estudio, manteniendo fail-closed.
+- **Pestaña Estudios oculta:** se retira de `ANALISIS_TABS` hasta que exista contrato
+  backend (`/api/auto/estudios` no existe); `?tab=estudios` cae al tab por defecto y
+  el E2E mock queda omitido.
+- **Verificación local (2026-12-18):** Pytest dirigido de ambos lotes y suite
+  completa (unidades + integración/workers sobre PostgreSQL local, omitiendo
+  `test_vectorbt_optuna.py` por bloqueo DLL/AppLocker de Windows sobre
+  `llvmlite.dll`): **8373 passed, 15 skipped, 0 failed**; Ruff `All checks passed`;
+  mypy `666` ficheros sin incidencias; Vitest completo `423` archivos / `3165`
+  tests en verde; `pnpm --filter web typecheck` OK y `pnpm --filter web lint` con
+  `0 errors` (24 warnings preexistentes); Playwright E2E mock `7 passed, 13 skipped`
+  (Estudios omitido por diseño); prueba real de UI en `:5173` (`/trading` con 4
+  listas y 81 filas de Estudio sin 500, `/auto/analisis` con 4 pestañas y fallback de
+  `?tab=estudios`, `/auto/simular-valor` con picker Cartera/Estudio, banner,
+  reproducción y realimentación, y `/auto-monitor` sin errores de consola).
+  Defectos detectados y corregidos durante la verificación: falta de propagación de
+  `liquidity_pit` en Confirm/FillPendingOrder; caché global de constituents
+  SP100/STOXX sin teardown que contaminaba `test_lists.py` con una colisión de
+  `instruments`; tres tests async de `live_a7` sin marca `pytest.mark.asyncio`; y el
+  scheduler de `test_a9_scheduler_process_pg_zero_human.py` encolando
+  `estudio_daily` para cuentas activas y contaminando la cola global que reclamaba el
+  E2E de cadena diaria. Limitación local documentada: `import-linter` bloqueado por
+  `grimp._rustgrimp`. Son comprobaciones locales, no verificación independiente ni
+  certificación de CI remoto.
+- **Seguridad:** no se activan flags `AUTO_*`/`PAPER_*` ni cambia
+  `activationAllowed=false`; no se autoriza operativa real. Sin bump de versión.
+
+### Remediación de limitaciones pendientes (Docker, ESLint, E2E y calendarios A-07)
+
+- **Verificación Python en Docker Linux:** nuevo `scripts/py-check-docker.mjs` y
+  scripts `imports:py:docker` / `test:py:vectorbt:docker` con
+  `ghcr.io/astral-sh/uv:python3.12-bookworm`, `UV_PROJECT_ENVIRONMENT=/tmp/venv`
+  y `uv sync --frozen`; resultados locales `4 contracts kept, 0 broken` y
+  `4 passed` en `test_vectorbt_optuna.py` sin tocar `.venv` ni `uv.lock`.
+- **ESLint sin warnings:** corregidos los 24 avisos
+  `react-hooks/exhaustive-deps` en hooks/controladores/paneles de backtests,
+  gráficos, diario, mesa, operaciones y listas; `pnpm --filter @bolsa/web lint`
+  queda con `0 errors, 0 warnings`, `typecheck` OK y Vitest `423` archivos /
+  `3165` tests.
+- **E2E mock desbloqueados:** `openAutoDesk` abre «Evidencia» y el `<details>`
+  `auto-desk-summary`; v25/v26/v28/v29 sustituyen `test.skip` e `if (desk)` por
+  aserciones reales y se completan fixtures de foco de gráfico y Hoy Posiciones
+  vacío; snapshots `win32` de v29 actualizados. Resultado: `44 passed, 13 skipped`
+  (los 13 de Estudios, omitidos por diseño).
+- **Calendarios A-07 reales:** `canonical_calendar_venue()` normaliza aliases y
+  sufijos Yahoo; se provisionan 8 manifiestos `market-calendar-manifest-v1`
+  (`BME`, `XETRA`, `EURONEXT_PARIS`, `BORSA_ITALIANA`, `EURONEXT_AMSTERDAM`,
+  `EURONEXT_BRUSSELS`, `NASDAQ_HELSINKI`, `US`) generados con
+  `exchange-calendars==4.13.4` pinneado y validables con
+  `scripts/generate_market_calendar_manifests.py --check`; worker DÍA-D y
+  llamadores de frescura resuelven venue real y fallan cerrados ante ambigüedad
+  o fuera de cobertura; `expected_last_daily_bar` usa `as_of` por defecto.
+- **Verificación local (2026-12-18):** Pytest completo en Docker (Ruff + 6
+  suites de `packages/py/*/tests` y `apps/api-python/tests`, incluido
+  `test_vectorbt_optuna.py`): **8404 passed, 15 skipped, 0 failed**; mypy `666`
+  ficheros sin incidencias; smoke estricto con
+  `MARKET_CALENDAR_ALLOW_LEGACY=false` (sin tocar `.env`): `/api/lists` 200 (4),
+  `/api/lists/estudio/quotes` 200 (81 filas: 15 `current`, 66 `stale`),
+  `/api/instruments` 200 (206 filas: 113 `current`, 73 `stale`, 20 `empty`);
+  smoke de UI en `:5173`: Listas/Estudio con frescura real por manifiesto y panel
+  AUTO visible tras abrir «Evidencia». Detalle en
+  [`remediacion-limitaciones-pendientes-2026-12-18.md`](docs/engineering/remediacion-limitaciones-pendientes-2026-12-18.md).
+  Son comprobaciones locales; no certificación de CI remoto. No se tocan
+  Estudios, Gate 0 PIT, flags AUTO/PAPER ni `activationAllowed=false`.
+
+### Cierre de la UI y el flujo DÍA-D por valor
+
+- **Alcance:** Cartera transmite `diaD` como fecha de apertura derivada de las
+  transacciones; Estudio, listas y monitor convergen en `/auto/simular-valor`;
+  el banner diferencia fecha simulada y hoy real; película día a día y
+  realimentación con confirmación; `valueVerdict` en el resultado del run con
+  `dia_d_confirmed`, `dia_d_refuted`, `INCONCLUSIVE` y estado de re-etiquetado;
+  E2E mock de Cartera → simulador → banner → reproducción → Aplicar con
+  confirmación.
+- **Verificación local:** Pytest `13 passed` en
+  `test_dia_d_sim_value_run.py`; Vitest `45 passed` (8 archivos); E2E mock
+  `2 passed`. Son comprobaciones locales, no verificación independiente ni
+  certificación de CI remoto.
+- **Seguridad:** `DIA_D_SIM_RUN_WORKER_ENABLED=true` solo habilita el worker de
+  simulación DÍA-D por valor; es independiente de los workers AUTO/PAPER y no
+  autoriza ejecución real (`activationAllowed=false` se mantiene). El estado de
+  autorización de AUTO no cambia.
+- Sin bump de versión ni sello de evidencia en aquel acto local; queda absorbido aquí.
+
+### Estudios y CI de este sello
+
+- Evidencia SAN y BME-33 publicada; manifiestos SHA-256 y verificador
+  `dia_d_estudio_evidence_audit.py`. ACS/BBVA/SAN/ITX **REFUTED**.
+- 35 BME listos; 45 no-BME bloqueados fail-closed.
+- Corrector Frontend CI: mock de preflight PIT en `estudio-daily-ops-panel.test.tsx`.
+- Residual: [`docs/engineering/evidence/v2.88.250/residual-out-of-scope.md`](docs/engineering/evidence/v2.88.250/residual-out-of-scope.md).
+
+## [2.11.249-beta] — **Bindings A-01: cobertura, productor atómico y backfill 081**
+
+**Naturaleza:** cierra los dos huecos de bindings detectados en la auditoría
+de `a033cc70`: (1) integridad de cobertura — `audit_auto_identity()` exige
+binding para toda fila de `evidences` (`identity_evidence_unbound:<label>`,
+`AUTO-ID-03=FAIL`, exit `2` en la CLI); una capa `bindings` vacía solo es
+válida si `evidences` también está vacía; (2) integridad de escritura —
+`SqlAlchemyResearchEvidenceRepository.insert_evidence()` crea el binding con el
+mismo `instrument_id` y `created_at` dentro de la misma transacción (si falla
+el binding se revierte la evidencia); (3) integridad histórica — migración
+`081_a01_bindings_backfill` (head Alembic `081_a01_bindings_backfill`) inserta
+de forma idempotente (`ON CONFLICT (instrument_id, evidence_id) DO NOTHING`,
+`source='a01_backfill_081'`) los vínculos ausentes y su downgrade elimina solo
+esas filas. Pruebas unitarias y PG actualizadas (19 unitarias A-01, schema
+contract/head). Worker OFF. Bump `2.11.248-beta` → `2.11.249-beta`.
+
+## [2.11.248-beta] — **Remediación A-01 y conexión de auditoría aislada**
+
+**Naturaleza:** corrige los tres defectos detectados en la primera ejecución
+real de la suite PostgreSQL aislada de A-01: (1) conexión de auditoría
+explícita y fail-closed desde `AUTO_AUDIT_PG_DATABASE_URL` (sin `.env` ni
+`get_settings`/`DATABASE_URL`), con allowlist `bolsa_v1_audit*`, rechazo de
+`bolsa_v1`, verificación de `current_database()` y `transaction_read_only`;
+(2) interfaz async reutilizable `run_audit()` invocada con `await` desde
+pruebas y `main()` síncrono solo como borde CLI; (3) aislamiento de entorno en
+pruebas con `monkeypatch` y casos adversariales de base ausente/no permitida.
+Worker OFF. Sin migración nueva en este sello (head vigente
+`079_opinion_data_quality`). Bump `2.11.247-beta` → `2.11.248-beta`.
+
 ## [2.11.247-beta] — **CI corrector: ruff I001 CPCV tip**
 
 **Naturaleza:** cierra el `python`/ruff rojo de `v2.88.246-beta` — I001

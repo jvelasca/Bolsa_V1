@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "auto-wave1-requirement-check-v1",
+  "campaignId": "auto-wave1-2026-12-16",
+  "requirementId": "A-01",
+  "requirement": "Identidad canónica consistente en todos los subsistemas; casing, colisiones y ambigüedad fail-closed.",
+  "closureCriterion": "auto_identity_audit.py read-only con JSON reproducible y overall=PASS; falla cerrada ante identidad ausente/ambigua; suites de identidad PG PASS en BD aislada.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T17:49:24+01:00",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:b5789ee78ef3883263bf6e2400feb29ad83020eeff7a00eec638403960879716",
+    "dirtyDiffNote": "Solo quedan los 11 ficheros rastreados modificados y 4 documentos no rastreados declarados en baseline.json; no se recalcula el dirtyDiffHash histórico. Los cambios de Ola 1 se atribuyen a los commits de implementationCommits.",
+    "packageVersion": "0.1.0 (metadato del artefacto CLI); línea base de producto v2.88.247-beta"
+  },
+  "attribution": {
+    "subject": "arbol-local",
+    "notAttributedTo": ["main 04796120dc9148faea3963c9b0f295ce0d3a6d8b", "PR #132 41532bd1d48a99bd4ac3d5a82ebadc8826f12094"],
+    "implementationCommits": ["118b074a6b4211ca828afb0799ac3eed0fdf9ea0"],
+    "sharedFixtureCommit": "6e24bd5c194b7a923e3da7ab3763f24753c3c815",
+    "accreditingFiles": [
+      "packages/py/application/src/bolsa_application/auto_identity_audit.py",
+      "packages/py/application/tests/test_auto_identity_audit.py",
+      "packages/py/infrastructure/tests/test_instrument_identity_repository.py",
+      "apps/api-python/tests/test_auto_identity_audit_pg.py",
+      "apps/api-python/scripts/auto_identity_audit.py",
+      "tests/fixtures/auto-wave1/identity_chain.json"
+    ]
+  },
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest packages/py/application/tests/test_auto_identity_audit.py packages/py/infrastructure/tests/test_instrument_identity_repository.py -q",
+        "environment": "Hermético, sin PostgreSQL ni red; fixture sintético tests/fixtures/auto-wave1/identity_chain.json",
+        "observed": "14 passed",
+        "exitCode": 0,
+        "log": "logs/A01_unit_identity.log",
+        "logSha256": "sha256:a5e5347daf1ccf95f7e7bd9ef1a08b16d2cd7f68af7e2d2bfbe6c491fe7f343d"
+      },
+      {
+        "command": "$env:AUTO_IDENTITY_CHAIN_PG_REQUIRED='1'; uv run pytest apps/api-python/tests/test_auto_identity_audit_pg.py apps/api-python/tests/test_auto_identity_chain_battery_pg.py apps/api-python/tests/test_auto_identity_chain_pnl_residual_pg.py apps/api-python/tests/test_auto_v44_exit_identity_pg.py -q",
+        "environment": "PostgreSQL aislado de validación con flag fail-hard AUTO_IDENTITY_CHAIN_PG_REQUIRED=1; workers OFF; dos instrumentos BBVA (BMAD EUR y BMV MXN) sintéticos",
+        "observed": "9 passed",
+        "exitCode": 0,
+        "log": "logs/A01_pg_identity.log",
+        "logSha256": "sha256:047f2bea718e58a72c04a5b722452231bc9a8687ef6fb43b88c735c5169e70b5"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_identity_audit.py --out validation_campaigns/auto-wave1-2026-12-16/artifacts/auto_identity_audit.fixture.json",
+        "environment": "Modo fixture hermético; fixtureClass=SYNTHETIC_TECHNICAL; read-only; sin migraciones",
+        "observed": "overall=PASS, checks=3 (AUTO-ID-01/02/03), tickerCollisions={BBVA:[inst-bbva-es,inst-bbva-mx]} separados por instrumentId, evidenceHash=sha256:6b6552fce02be8818802f7dfa840ece5e3ec65b6e5964a2de89fe0c8e4658f82",
+        "exitCode": 0,
+        "log": "logs/A10_auto_identity_audit.log",
+        "logSha256": "sha256:e3af90c56aa5821cb9800db0987294e7ffa0c0a7f109edb67c775bbb141e6335"
+      }
+    ],
+    "idempotency": {
+      "observed": "Dos ejecuciones consecutivas producen el mismo evidenceHash sha256:6b6552fce02be8818802f7dfa840ece5e3ec65b6e5964a2de89fe0c8e4658f82 y exit 0",
+      "summary": "logs/A10_idempotency_summary.log"
+    }
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "Ticker duplicado BBVA no se fusiona: se conservan dos instrumentId canónicos distintos",
+      "Resolución por ticker ambiguo falla cerrada",
+      "Símbolo único sin instrumentId se rechaza como referencia no canónica",
+      "ID ausente, ID huérfano, casing incoherente y colisión de mayúsculas fallan cerrados",
+      "Referencia cruzada incoherente entre capas, binding/evidencia a instrumento ausente y snapshot inválido fallan cerrados",
+      "Auditoría PG detecta referencias huérfanas y casing incoherente en base aislada",
+      "CLI detecta identidad ambigua y referencias huérfanas en fixture mutado con exit 2"
+    ],
+    "tests": [
+      "packages/py/application/tests/test_auto_identity_audit.py::test_ticker_duplicate_is_never_merged",
+      "packages/py/application/tests/test_auto_identity_audit.py::test_ambiguous_resolution_by_ticker_fails_closed",
+      "packages/py/application/tests/test_auto_identity_audit.py::test_unique_symbol_without_id_is_non_canonical_reference",
+      "packages/py/application/tests/test_auto_identity_audit.py::test_missing_instrument_id_fails_closed",
+      "packages/py/application/tests/test_auto_identity_audit.py::test_orphan_instrument_id_fails_closed",
+      "packages/py/application/tests/test_auto_identity_audit.py::test_incoherent_casing_fails_closed",
+      "packages/py/application/tests/test_auto_identity_audit.py::test_duplicate_catalog_id_and_case_collision_fail_closed",
+      "packages/py/application/tests/test_auto_identity_audit.py::test_cross_layer_mismatch_and_missing_reference_fail_closed",
+      "packages/py/application/tests/test_auto_identity_audit.py::test_binding_to_missing_instrument_fails_closed",
+      "packages/py/application/tests/test_auto_identity_audit.py::test_invalid_snapshot_fails_closed",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_identity_audit_detects_ambiguous_and_orphan_references"
+    ],
+    "command": "uv run pytest packages/py/application/tests/test_auto_identity_audit.py apps/api-python/tests/test_auto_wave1_audit_clis.py -q",
+    "expected": "Detección y rechazo fail-closed con motivo estable; CLI con exit 2 ante identidad ambigua/huérfana",
+    "observed": "Todos los casos adversariales en PASS dentro de 14 unitarios y 27 pruebas CLI; el caso CLI mutado devuelve FAIL/exit 2",
+    "exitCode": 0,
+    "log": "logs/A01_unit_identity.log, logs/A10_cli_tests.log"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/auto_identity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:5f891fb80872f2c76eb0b34935785eb4158517f6eda01a2d4b34139a18680dbb",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A01_unit_identity.log",
+      "type": "pytest-log",
+      "sha256": "sha256:a5e5347daf1ccf95f7e7bd9ef1a08b16d2cd7f68af7e2d2bfbe6c491fe7f343d",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A01_pg_identity.log",
+      "type": "pytest-pg-log",
+      "sha256": "sha256:047f2bea718e58a72c04a5b722452231bc9a8687ef6fb43b88c735c5169e70b5",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A10_auto_identity_audit.log",
+      "type": "cli-log",
+      "sha256": "sha256:e3af90c56aa5821cb9800db0987294e7ffa0c0a7f109edb67c775bbb141e6335",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    }
+  ],
+  "checkStatus": "PASS",
+  "technicalStatus": "PASS",
+  "dependency": {
+    "requirements": ["A-10"],
+    "gate0": "BLOCKED (no impide el criterio técnico de A-01 con fixtures y PG aislado; no se declara validación histórica real)",
+    "state": "Dependencia técnica satisfecha; validación histórica real no reclamada"
+  },
+  "responsible": "Equipo técnico Ola 1 — aplicación/identidad y auditoría",
+  "verifier": "pendiente de verificación independiente",
+  "verificationDateUtc": "2026-12-16T16:55:00Z",
+  "proposedVerdict": "CERRADO",
+  "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+  "closureApplied": false,
+  "limitations": [
+    "Fixtures sintéticos etiquetados SYNTHETIC_TECHNICAL; no validan historia PIT real ni resultados económicos",
+    "La suite PG se ejecutó en PostgreSQL aislado con workers OFF",
+    "El cierre definitivo en la matriz requiere verificación independiente según protocolo §6.7; no se altera la matriz maestra 0/65"
+  ],
+  "activationDecision": "NO AUTORIZADA / no aplica; no modifica Gate 0, PR #132, workers AUTO/PAPER ni dinero real"
+}

@@ -115,6 +115,7 @@ class _FakeFactory:
         return _FakeSession(self._rows)
 
 
+@pytest.mark.asyncio
 async def test_a_foreign_fresh_claim_is_reported_as_contention() -> None:
     reason = await guard.foreign_claim_reason(
         _FakeFactory([("c3a-deadbeef", "live-recovery-4242", None)])
@@ -125,6 +126,7 @@ async def test_a_foreign_fresh_claim_is_reported_as_contention() -> None:
     assert "c3a-deadbeef" in reason  # y la fila que se le adelantó
 
 
+@pytest.mark.asyncio
 async def test_this_suite_workers_do_not_count_as_contention() -> None:
     assert (
         await guard.foreign_claim_reason(
@@ -134,6 +136,7 @@ async def test_this_suite_workers_do_not_count_as_contention() -> None:
     )
 
 
+@pytest.mark.asyncio
 async def test_an_unreadable_claim_query_is_not_turned_into_a_skip() -> None:
     class _BrokenFactory:
         def __call__(self) -> object:

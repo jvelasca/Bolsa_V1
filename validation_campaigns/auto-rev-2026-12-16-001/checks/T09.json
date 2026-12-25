@@ -1,0 +1,52 @@
+﻿{
+    "schemaVersion":  "dia-d-sim-audit-v1",
+    "campaignId":  "auto-rev-2026-12-16-001",
+    "profile":  "synthetic",
+    "code":  {
+                 "subject":  "arbol-local",
+                 "sha":  "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+                 "packageVersion":  "2.11.247-beta",
+                 "dirty":  true,
+                 "dirtyDiffHash":  "sha256:7fa21fdcab073537265ebf4f243181e157655ae46080d04dba8a017baa510e05"
+             },
+    "executedAtUtc":  "2026-12-16T08:35:17Z",
+    "responsible":  "revisión automatizada sobre protocolo",
+    "verifier":  "pendiente de verificación independiente",
+    "activationAuthorized":  false,
+    "checkId":  "T09",
+    "group":  "Ejecución",
+    "requirementIds":  [
+                           "B-07",
+                           "C-02"
+                       ],
+    "status":  "PASS",
+    "subchecks":  [
+                      {
+                          "observed":  "78 passed",
+                          "status":  "PASS",
+                          "name":  "T09_execution_unit",
+                          "exitCode":  0,
+                          "log":  "logs/T09_execution_unit.log"
+                      },
+                      {
+                          "observed":  "3 passed",
+                          "status":  "PASS",
+                          "name":  "T09_golden_day_pg",
+                          "exitCode":  0,
+                          "log":  "logs/T09_golden_day_pg.log"
+                      },
+                      {
+                          "observed":  "4 passed",
+                          "status":  "PASS",
+                          "name":  "T09_fill_cycle_seal_pg",
+                          "exitCode":  0,
+                          "log":  "logs/T09_fill_cycle_seal_pg.log"
+                      }
+                  ],
+    "notMeasured":  [
+                        "Conciliación independiente con ledger"
+                    ],
+    "limitations":  [
+                        "Conciliación de ciclo/día existente"
+                    ]
+}

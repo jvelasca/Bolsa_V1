@@ -1,0 +1,46 @@
+﻿COMMAND: uv run --no-sync pytest apps/api-python/tests/test_auto_p7_lease_claim_pg.py -q
+ENV_EXTRA: {"AUTO_P7_LEASE_PG_REQUIRED":"1"}
+F...                                                                     [100%]
+================================== FAILURES ===================================
+________ test_migration_063_roundtrip_adds_and_drops_the_lease_columns ________
+
+lease_pg_factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x000002217D5AC3D0>, autoflush=True, expire_on_commit=False)
+
+    @pytest.mark.asyncio
+    async def test_migration_063_roundtrip_adds_and_drops_the_lease_columns(
+        lease_pg_factory: async_sessionmaker[AsyncSession],
+    ) -> None:
+        """``downgrade`` a 062 retira las tres columnas y el índice; ``upgrade head`` los recrea."""
+        pytest.importorskip("alembic")
+        from dotenv import load_dotenv
+    
+        load_dotenv(_DOTENV, override=False)
+    
+        from alembic import command
+        from sqlalchemy import create_engine
+    
+        from bolsa_infrastructure.config import get_settings
+        from bolsa_infrastructure.database.migrations import _alembic_config, alembic_head
+    
+        get_settings.cache_clear()
+        settings = get_settings()
+        url = settings.database_url
+        assert url is not None
+        url = url.replace("postgresql://", "postgresql+psycopg://", 1).split("?", 1)[0]
+    
+        engine = create_engine(url)
+        cfg = _alembic_config()
+        columns = ("lease_owner", "lease_generation", "lease_expires_at")
+        try:
+>           assert alembic_head() == _HEAD, "la guardia de la head tiene que apuntar a 068"
+E           AssertionError: la guardia de la head tiene que apuntar a 068
+E           assert '078_sector_obs_provenance' == '074_dia_d_sim_runs'
+E             
+E             - 074_dia_d_sim_runs
+E             + 078_sector_obs_provenance
+
+apps\api-python\tests\test_auto_p7_lease_claim_pg.py:216: AssertionError
+=========================== short test summary info ===========================
+FAILED apps\api-python\tests\test_auto_p7_lease_claim_pg.py::test_migration_063_roundtrip_adds_and_drops_the_lease_columns
+1 failed, 3 passed in 3.21s
+EXIT=1

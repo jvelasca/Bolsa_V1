@@ -236,6 +236,7 @@ async def _seed_account(session: AsyncSession) -> str:
 
 async def _seed_instrument(session: AsyncSession, instrument_id: str) -> None:
     from bolsa_infrastructure.database.models.tables import InstrumentRow
+    from tests.support.fa_pit import healthy_statement_pack
 
     if await session.get(InstrumentRow, instrument_id) is not None:
         return
@@ -257,7 +258,8 @@ async def _seed_instrument(session: AsyncSession, instrument_id: str) -> None:
             # veta por ``sector_unknown``/``liquidity_unknown`` y no se ejercita el productor).
             sector="Technology",
             profile_snapshot={
-                "fundamentals": {"advUsd": 50_000_000.0, "fetchedAt": now.isoformat()}
+                "fundamentals": {"advUsd": 50_000_000.0, "fetchedAt": now.isoformat()},
+                "statementPack": healthy_statement_pack(),
             },
             created_at=now,
             updated_at=now,

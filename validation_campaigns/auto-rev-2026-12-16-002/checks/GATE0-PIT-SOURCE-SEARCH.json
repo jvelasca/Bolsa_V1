@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "dia-d-sim-audit-v1",
+  "campaignId": "auto-rev-2026-12-16-002",
+  "checkId": "GATE0-PIT-SOURCE-EVALUATION",
+  "group": "Datos PIT / Gate 0",
+  "requirementIds": ["A-04", "A-05", "A-06", "A-08", "D-02", "D-04", "D-05", "H-09"],
+  "status": "NOT_RUN",
+  "gateStatus": "BLOCKED",
+  "t0": "2026-11-02",
+  "criteria": {
+    "requiredTemporalRule": "as_of <= retrieved_at <= 2026-11-02",
+    "requiredProvenance": ["source externo no prohibido", "source_reference verificable", "source_version", "hash SHA-256", "fecha UTC"],
+    "requiredCoverage": "81/81 instrumentos de LISTA ESTUDIO",
+    "forbidden": ["retrofechar retrieved_at", "Yahoo quoteSummary live/XTB como histórico", "catálogo actual instruments.sector/catálogo actual"]
+  },
+  "candidates": [
+    {"id": "C1", "description": "Snapshot archivado de clasificación sectorial con fecha <= 2026-11-02", "status": "POR_VALIDAR", "found_in_repository": false},
+    {"id": "C2", "description": "Export histórico de proveedor (GICS/ICB/TRBC u otro) sellado <= t0", "status": "POR_VALIDAR", "found_in_repository": false},
+    {"id": "C3", "description": "Documentación regulatoria/emisor fechada <= t0", "status": "POR_VALIDAR", "found_in_repository": false},
+    {"id": "C4", "description": "Capturas archivadas fechadas <= t0 de páginas de clasificación", "status": "POR_VALIDAR", "found_in_repository": false}
+  ],
+  "searchPerformed": {
+    "repositoryGlobs": ["**/*sector*{pit,export,history,historical,snapshot}*.{json,csv,xlsx,xml}"],
+    "repositoryFilesFound": 0,
+    "documentationReviewed": [
+      "docs/engineering/plan-cobertura-historica-sector-pit-gate0-2026-12-16.md",
+      "docs/engineering/valoracion-cierre-tecnico-captura-pit-2026-12-16.md",
+      "docs/engineering/dictamen-consolidado-captura-pit-gate0-2026-12-16.md",
+      "docs/MARKET_DATA.md",
+      "docs/DATA_MODEL.md"
+    ],
+    "localExportHash": null,
+    "importDryRunExecuted": false,
+    "importAppliedExecuted": false,
+    "databaseWrites": "ninguna escritura sobre BD productiva; scripts read-only ejecutados solo contra BD aislada de validación"
+  },
+  "conclusion": "No existe en el repositorio ni se ha validado en esta revisión un export histórico con temporalidad y procedencia verificables para t0=2026-11-02. No se ejecuta importación ni dry-run sin export. Gate 0 PIT histórico permanece BLOCKED y NO SUPERADO; no se retrofecha retrieved_at ni se usan capturas de diciembre/Yahoo/XTB/catálogo actual como histórico.",
+  "evidence": ["logs/scripts-docs-inventory.log", "logs/T01_script_pit_preflight.log", "logs/T01_script_pit_integrity.log", "logs/T02_script_identity_audit.log"],
+  "responsible": "revisión automatizada sobre protocolo",
+  "verifier": "pendiente de verificación independiente",
+  "activationAuthorized": false
+}

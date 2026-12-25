@@ -151,6 +151,7 @@ async def _seed_instrument(session: AsyncSession, instrument_id: str) -> None:
     from datetime import UTC, datetime
 
     from bolsa_infrastructure.database.models.tables import InstrumentRow
+    from tests.support.fa_pit import healthy_statement_pack
 
     # Con identidad determinista (fin del sorteo) el segundo run reusa la MISMA PK; el
     # alta es idempotente y no se borra (posiciones y reservas de runs anteriores la
@@ -178,7 +179,8 @@ async def _seed_instrument(session: AsyncSession, instrument_id: str) -> None:
             # certifica el camino real de producción, no un atajo del test.
             sector="Technology",
             profile_snapshot={
-                "fundamentals": {"advUsd": 50_000_000.0, "fetchedAt": now.isoformat()}
+                "fundamentals": {"advUsd": 50_000_000.0, "fetchedAt": now.isoformat()},
+                "statementPack": healthy_statement_pack(),
             },
             created_at=now,
             updated_at=now,

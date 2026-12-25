@@ -1,0 +1,61 @@
+﻿{
+    "schemaVersion":  "dia-d-sim-audit-v1",
+    "campaignId":  "auto-rev-2026-12-16-001",
+    "profile":  "synthetic",
+    "code":  {
+                 "subject":  "arbol-local",
+                 "sha":  "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+                 "packageVersion":  "2.11.247-beta",
+                 "dirty":  true,
+                 "dirtyDiffHash":  "sha256:7fa21fdcab073537265ebf4f243181e157655ae46080d04dba8a017baa510e05"
+             },
+    "executedAtUtc":  "2026-12-16T08:35:17Z",
+    "responsible":  "revisión automatizada sobre protocolo",
+    "verifier":  "pendiente de verificación independiente",
+    "activationAuthorized":  false,
+    "checkId":  "T17",
+    "group":  "UI",
+    "requirementIds":  [
+                           "H-01",
+                           "H-02",
+                           "H-03",
+                           "H-04",
+                           "H-05",
+                           "H-06",
+                           "H-07",
+                           "H-08",
+                           "H-09"
+                       ],
+    "status":  "FAIL",
+    "subchecks":  [
+                      {
+                          "observed":  "2 failed, 3067 passed: format-ratchet 133\u003e131; barrido global detecta DÍA-D en operations-panel.tsx",
+                          "status":  "FAIL",
+                          "name":  "T17_web_unit",
+                          "exitCode":  1,
+                          "log":  "logs/T17_web_unit.log"
+                      },
+                      {
+                          "observed":  "645 passed en 67 ficheros AUTO",
+                          "status":  "PASS",
+                          "name":  "T17_web_auto_focused",
+                          "exitCode":  0,
+                          "log":  "logs/T17_web_auto_focused.log"
+                      },
+                      {
+                          "observed":  "54 failed por falta de ejecutable Playwright Chromium en caché de entorno; no evaluable como fallo de producto",
+                          "status":  "INCONCLUSIVE",
+                          "name":  "T17_playwright_mock",
+                          "exitCode":  1,
+                          "log":  "logs/T17_playwright_mock.log"
+                      }
+                  ],
+    "notMeasured":  [
+                        "WCAG 2.2 AA sobre estados reales",
+                        "E2E sin mocks",
+                        "Playwright no ejecutado por navegador ausente"
+                    ],
+    "limitations":  [
+                        "Fallos unitarios reales en web; Playwright bloqueado por entorno"
+                    ]
+}

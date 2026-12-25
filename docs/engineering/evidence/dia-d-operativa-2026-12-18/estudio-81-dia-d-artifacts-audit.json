@@ -1,0 +1,5955 @@
+{
+  "generatedAt": "2026-12-18",
+  "requestedDay": "2025-01-01",
+  "accountId": "default-account-seed",
+  "totalValues": 81,
+  "batchElapsedSeconds": 233.7,
+  "succeeded": 80,
+  "failed": 1,
+  "allSucceededHave9Steps": true,
+  "allSucceededHaveOos": true,
+  "allSucceededHaveLimits": true,
+  "allSucceededReadOnly": true,
+  "allSucceededSchemaV1": true,
+  "allSucceededScopedToInstrument": true,
+  "sessionDays": {
+    "2024-12-31": 58,
+    "2024-12-30": 22
+  },
+  "summaryVerdicts": {
+    "DIVERGENT": 80
+  },
+  "failedErrors": {
+    "ACS (cmvqgdwd80007xn4gqshq1me7)": "# BLOQUEADO: no se pudo ejercitar el DÍA-D AUTO (RuntimeError: no hay sesión con barra D1 para el día 2025-01-01: before_range (calendario de barras 2026-07-02..2026-12-18))"
+  },
+  "limitsHaveSessionResolutionCount": 80,
+  "limitsHaveWatchScopeCount": 80,
+  "values": [
+    {
+      "symbol": "ABI",
+      "instrumentId": "a730ceae1aaf40b8ad09a6148",
+      "watchToken": "ABI",
+      "exitCode": 0,
+      "elapsedSeconds": 25.91,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ABI-a730ceae1aaf40b8ad09a6148.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-29",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ABI"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "a730ceae1aaf40b8ad09a6148"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "A730CEAE1AAF40B8AD09A6148",
+        "ABI",
+        "a730ceae1aaf40b8ad09a6148"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ACS",
+      "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+      "watchToken": "ACS",
+      "exitCode": 2,
+      "elapsedSeconds": 14.72,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ACS-cmvqgdwd80007xn4gqshq1me7.json",
+      "artifactExists": false,
+      "error": "# BLOQUEADO: no se pudo ejercitar el DÍA-D AUTO (RuntimeError: no hay sesión con barra D1 para el día 2025-01-01: before_range (calendario de barras 2026-07-02..2026-12-18))"
+    },
+    {
+      "symbol": "ACX",
+      "instrumentId": "cmvqgdwdy000mxn4gmmkmi60x",
+      "watchToken": "ACX",
+      "exitCode": 0,
+      "elapsedSeconds": 25.28,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ACX-cmvqgdwdy000mxn4gmmkmi60x.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5878,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ACX"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdy000mxn4gmmkmi60x"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "ACX",
+        "CMVQGDWDY000MXN4GMMKMI60X",
+        "cmvqgdwdy000mxn4gmmkmi60x"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "AD",
+      "instrumentId": "63645e36cd91479fb4dce859d",
+      "watchToken": "AD",
+      "exitCode": 0,
+      "elapsedSeconds": 25.72,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\AD-63645e36cd91479fb4dce859d.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5880,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "AD"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "63645e36cd91479fb4dce859d"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "63645E36CD91479FB4DCE859D",
+        "63645e36cd91479fb4dce859d",
+        "AD"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ADS",
+      "instrumentId": "9b44a1207f244dc9805d7533e",
+      "watchToken": "ADS",
+      "exitCode": 0,
+      "elapsedSeconds": 25.98,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ADS-9b44a1207f244dc9805d7533e.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "ADS"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "9b44a1207f244dc9805d7533e"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "9B44A1207F244DC9805D7533E",
+        "9b44a1207f244dc9805d7533e",
+        "ADS"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ADYEN",
+      "instrumentId": "c676c3b46364463681a011453",
+      "watchToken": "ADYEN",
+      "exitCode": 0,
+      "elapsedSeconds": 25.47,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ADYEN-c676c3b46364463681a011453.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5886,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ADYEN"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "c676c3b46364463681a011453"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "ADYEN",
+        "C676C3B46364463681A011453",
+        "c676c3b46364463681a011453"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "AENA",
+      "instrumentId": "cmvqgdwde000axn4gsbk4g2uu",
+      "watchToken": "AENA",
+      "exitCode": 0,
+      "elapsedSeconds": 25.53,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\AENA-cmvqgdwde000axn4gsbk4g2uu.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5884,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "AENA"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwde000axn4gsbk4g2uu"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "AENA",
+        "CMVQGDWDE000AXN4GSBK4G2UU",
+        "cmvqgdwde000axn4gsbk4g2uu"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "AI",
+      "instrumentId": "0ade61bff8ea4005b1dcbbaef",
+      "watchToken": "AI",
+      "exitCode": 0,
+      "elapsedSeconds": 25.48,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\AI-0ade61bff8ea4005b1dcbbaef.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-29",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "AI"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "0ade61bff8ea4005b1dcbbaef"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "0ADE61BFF8EA4005B1DCBBAEF",
+        "0ade61bff8ea4005b1dcbbaef",
+        "AI"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "AIR",
+      "instrumentId": "7aacbcc4942049768596bc7a8",
+      "watchToken": "AIR",
+      "exitCode": 0,
+      "elapsedSeconds": 25.72,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\AIR-7aacbcc4942049768596bc7a8.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5880,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "AIR"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "7aacbcc4942049768596bc7a8"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "7AACBCC4942049768596BC7A8",
+        "7aacbcc4942049768596bc7a8",
+        "AIR"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ALM",
+      "instrumentId": "cmvqgdwe7000rxn4go6bvhv1i",
+      "watchToken": "ALM",
+      "exitCode": 0,
+      "elapsedSeconds": 25.56,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ALM-cmvqgdwe7000rxn4go6bvhv1i.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ALM"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwe7000rxn4go6bvhv1i"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "ALM",
+        "CMVQGDWE7000RXN4GO6BVHV1I",
+        "cmvqgdwe7000rxn4go6bvhv1i"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ALV",
+      "instrumentId": "5934446a162142c0bc6c0a7a0",
+      "watchToken": "ALV",
+      "exitCode": 0,
+      "elapsedSeconds": 27.17,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ALV-5934446a162142c0bc6c0a7a0.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "ALV"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "5934446a162142c0bc6c0a7a0"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "5934446A162142C0BC6C0A7A0",
+        "5934446a162142c0bc6c0a7a0",
+        "ALV"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "AMS",
+      "instrumentId": "cmvqgdwdn000gxn4g19v9r53d",
+      "watchToken": "AMS",
+      "exitCode": 0,
+      "elapsedSeconds": 28.69,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\AMS-cmvqgdwdn000gxn4g19v9r53d.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5880,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "AMS"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdn000gxn4g19v9r53d"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "AMS",
+        "CMVQGDWDN000GXN4G19V9R53D",
+        "cmvqgdwdn000gxn4g19v9r53d"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ANA",
+      "instrumentId": "cmvqgdwej000yxn4gga2ifz4s",
+      "watchToken": "ANA",
+      "exitCode": 0,
+      "elapsedSeconds": 28.02,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ANA-cmvqgdwej000yxn4gga2ifz4s.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ANA"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwej000yxn4gga2ifz4s"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "ANA",
+        "CMVQGDWEJ000YXN4GGA2IFZ4S",
+        "cmvqgdwej000yxn4gga2ifz4s"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ARGX",
+      "instrumentId": "88bfa9289a9d4301a868ce924",
+      "watchToken": "ARGX",
+      "exitCode": 0,
+      "elapsedSeconds": 28.06,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ARGX-88bfa9289a9d4301a868ce924.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5885,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ARGX"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "88bfa9289a9d4301a868ce924"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "88BFA9289A9D4301A868CE924",
+        "88bfa9289a9d4301a868ce924",
+        "ARGX"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ASML",
+      "instrumentId": "f5e77c0bc6564fc48e25a7504",
+      "watchToken": "ASML",
+      "exitCode": 0,
+      "elapsedSeconds": 28.6,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ASML-f5e77c0bc6564fc48e25a7504.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5884,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ASML"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "f5e77c0bc6564fc48e25a7504"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "ASML",
+        "F5E77C0BC6564FC48E25A7504",
+        "f5e77c0bc6564fc48e25a7504"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "BAS",
+      "instrumentId": "1343457a3c0c4b398f6c5b182",
+      "watchToken": "BAS",
+      "exitCode": 0,
+      "elapsedSeconds": 28.25,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\BAS-1343457a3c0c4b398f6c5b182.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "BAS"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "1343457a3c0c4b398f6c5b182"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "1343457A3C0C4B398F6C5B182",
+        "1343457a3c0c4b398f6c5b182",
+        "BAS"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "BAYN",
+      "instrumentId": "34673ecf981044e986cf670e7",
+      "watchToken": "BAYN",
+      "exitCode": 0,
+      "elapsedSeconds": 27.84,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\BAYN-34673ecf981044e986cf670e7.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "BAYN"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "34673ecf981044e986cf670e7"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "34673ECF981044E986CF670E7",
+        "34673ecf981044e986cf670e7",
+        "BAYN"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "BBVA",
+      "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+      "watchToken": "cmvqgdwcw0001xn4gctx3pvn0",
+      "exitCode": 0,
+      "elapsedSeconds": 28.9,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\BBVA-cmvqgdwcw0001xn4gctx3pvn0.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5888,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "cmvqgdwcw0001xn4gctx3pvn0"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwcw0001xn4gctx3pvn0"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWCW0001XN4GCTX3PVN0",
+        "cmvqgdwcw0001xn4gctx3pvn0"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "BBVA",
+      "instrumentId": "fe401049c989432dbae2ec3bd",
+      "watchToken": "fe401049c989432dbae2ec3bd",
+      "exitCode": 0,
+      "elapsedSeconds": 28.13,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\BBVA-fe401049c989432dbae2ec3bd.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5886,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1287,
+        "firstBarDay": "2021-11-02",
+        "lastBarDay": "2026-12-17",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "fe401049c989432dbae2ec3bd"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "fe401049c989432dbae2ec3bd"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "FE401049C989432DBAE2EC3BD",
+        "fe401049c989432dbae2ec3bd"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "BKT",
+      "instrumentId": "cmvqgdweb000txn4gp068nlbm",
+      "watchToken": "BKT",
+      "exitCode": 0,
+      "elapsedSeconds": 28.91,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\BKT-cmvqgdweb000txn4gp068nlbm.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "BKT"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdweb000txn4gp068nlbm"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "BKT",
+        "CMVQGDWEB000TXN4GP068NLBM",
+        "cmvqgdweb000txn4gp068nlbm"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "BMW",
+      "instrumentId": "5fe7f9ad1a284e3eb91d2432e",
+      "watchToken": "BMW",
+      "exitCode": 0,
+      "elapsedSeconds": 29.3,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\BMW-5fe7f9ad1a284e3eb91d2432e.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "BMW"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "5fe7f9ad1a284e3eb91d2432e"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "5FE7F9AD1A284E3EB91D2432E",
+        "5fe7f9ad1a284e3eb91d2432e",
+        "BMW"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "BN",
+      "instrumentId": "53746238a6d549f68b8f36e9f",
+      "watchToken": "BN",
+      "exitCode": 0,
+      "elapsedSeconds": 27.73,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\BN-53746238a6d549f68b8f36e9f.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 6816,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "BN"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "53746238a6d549f68b8f36e9f"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "53746238A6D549F68B8F36E9F",
+        "53746238a6d549f68b8f36e9f",
+        "BN"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "DIVERGENT",
+        "RISK": "MATCH",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "DIVERGENT",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 3,
+        "match": 1,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "BNP",
+      "instrumentId": "fa25897fc15f49dc8a359fce9",
+      "watchToken": "BNP",
+      "exitCode": 0,
+      "elapsedSeconds": 27.9,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\BNP-fa25897fc15f49dc8a359fce9.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "BNP"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "fa25897fc15f49dc8a359fce9"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "BNP",
+        "FA25897FC15F49DC8A359FCE9",
+        "fa25897fc15f49dc8a359fce9"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "CABK",
+      "instrumentId": "cmvqgdwdp000hxn4g3kggzp6o",
+      "watchToken": "CABK",
+      "exitCode": 0,
+      "elapsedSeconds": 27.84,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\CABK-cmvqgdwdp000hxn4g3kggzp6o.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5884,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "CABK"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdp000hxn4g3kggzp6o"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CABK",
+        "CMVQGDWDP000HXN4G3KGGZP6O",
+        "cmvqgdwdp000hxn4g3kggzp6o"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "CAF",
+      "instrumentId": "cmvqgdweg000wxn4gjpju8kmw",
+      "watchToken": "CAF",
+      "exitCode": 0,
+      "elapsedSeconds": 27.45,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\CAF-cmvqgdweg000wxn4gjpju8kmw.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "CAF"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdweg000wxn4gjpju8kmw"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CAF",
+        "CMVQGDWEG000WXN4GJPJU8KMW",
+        "cmvqgdweg000wxn4gjpju8kmw"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "CLNX",
+      "instrumentId": "cmvqgdwdm000fxn4gl7ewxazu",
+      "watchToken": "CLNX",
+      "exitCode": 0,
+      "elapsedSeconds": 27.33,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\CLNX-cmvqgdwdm000fxn4gl7ewxazu.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5884,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "CLNX"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdm000fxn4gl7ewxazu"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CLNX",
+        "CMVQGDWDM000FXN4GL7EWXAZU",
+        "cmvqgdwdm000fxn4gl7ewxazu"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "COL",
+      "instrumentId": "cmvqgdwdu000kxn4gck9sv2qw",
+      "watchToken": "COL",
+      "exitCode": 0,
+      "elapsedSeconds": 27.7,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\COL-cmvqgdwdu000kxn4gck9sv2qw.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "COL"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdu000kxn4gck9sv2qw"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWDU000KXN4GCK9SV2QW",
+        "COL",
+        "cmvqgdwdu000kxn4gck9sv2qw"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "CS",
+      "instrumentId": "73e6a5057eb349dface1bb04a",
+      "watchToken": "CS",
+      "exitCode": 0,
+      "elapsedSeconds": 27.5,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\CS-73e6a5057eb349dface1bb04a.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5878,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "CS"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "73e6a5057eb349dface1bb04a"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "73E6A5057EB349DFACE1BB04A",
+        "73e6a5057eb349dface1bb04a",
+        "CS"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "DB1",
+      "instrumentId": "670319b2ecc6489a9f4f72a7c",
+      "watchToken": "DB1",
+      "exitCode": 0,
+      "elapsedSeconds": 27.72,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\DB1-670319b2ecc6489a9f4f72a7c.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 6818,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "DB1"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "670319b2ecc6489a9f4f72a7c"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "670319B2ECC6489A9F4F72A7C",
+        "670319b2ecc6489a9f4f72a7c",
+        "DB1"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "DIVERGENT",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "DIVERGENT",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 4,
+        "match": 0,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "DBK",
+      "instrumentId": "528c84f3ca15445faa3346be4",
+      "watchToken": "DBK",
+      "exitCode": 0,
+      "elapsedSeconds": 27.8,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\DBK-528c84f3ca15445faa3346be4.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5883,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "DBK"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "528c84f3ca15445faa3346be4"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "528C84F3CA15445FAA3346BE4",
+        "528c84f3ca15445faa3346be4",
+        "DBK"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "DG",
+      "instrumentId": "df560c9ab7e84718bc779a588",
+      "watchToken": "DG",
+      "exitCode": 0,
+      "elapsedSeconds": 26.16,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\DG-df560c9ab7e84718bc779a588.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5879,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "DG"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "df560c9ab7e84718bc779a588"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "DF560C9AB7E84718BC779A588",
+        "DG",
+        "df560c9ab7e84718bc779a588"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "DHL",
+      "instrumentId": "c441570f9b4d4d6caa3e9b968",
+      "watchToken": "DHL",
+      "exitCode": 0,
+      "elapsedSeconds": 26.27,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\DHL-c441570f9b4d4d6caa3e9b968.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "DHL"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "c441570f9b4d4d6caa3e9b968"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "C441570F9B4D4D6CAA3E9B968",
+        "DHL",
+        "c441570f9b4d4d6caa3e9b968"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "DTE",
+      "instrumentId": "f1f5627bb982414f980f0c1f6",
+      "watchToken": "DTE",
+      "exitCode": 0,
+      "elapsedSeconds": 26.78,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\DTE-f1f5627bb982414f980f0c1f6.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "DTE"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "f1f5627bb982414f980f0c1f6"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "DTE",
+        "F1F5627BB982414F980F0C1F6",
+        "f1f5627bb982414f980f0c1f6"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "EL",
+      "instrumentId": "103c29b5256749c0a93550397",
+      "watchToken": "EL",
+      "exitCode": 0,
+      "elapsedSeconds": 26.58,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\EL-103c29b5256749c0a93550397.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5880,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "EL"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "103c29b5256749c0a93550397"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "103C29B5256749C0A93550397",
+        "103c29b5256749c0a93550397",
+        "EL"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ELE",
+      "instrumentId": "cmvqgdweh000xxn4geeko4p02",
+      "watchToken": "ELE",
+      "exitCode": 0,
+      "elapsedSeconds": 26.74,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ELE-cmvqgdweh000xxn4geeko4p02.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ELE"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdweh000xxn4geeko4p02"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWEH000XXN4GEEKO4P02",
+        "ELE",
+        "cmvqgdweh000xxn4geeko4p02"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ENEL",
+      "instrumentId": "ae5b9d42042c4fec809a3b2e1",
+      "watchToken": "ENEL",
+      "exitCode": 0,
+      "elapsedSeconds": 26.73,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ENEL-ae5b9d42042c4fec809a3b2e1.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5884,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1306,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "ENEL"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "ae5b9d42042c4fec809a3b2e1"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "AE5B9D42042C4FEC809A3B2E1",
+        "ENEL",
+        "ae5b9d42042c4fec809a3b2e1"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ENG",
+      "instrumentId": "cmvqgdwda0008xn4grf3xev4q",
+      "watchToken": "ENG",
+      "exitCode": 0,
+      "elapsedSeconds": 26.77,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ENG-cmvqgdwda0008xn4grf3xev4q.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ENG"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwda0008xn4grf3xev4q"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWDA0008XN4GRF3XEV4Q",
+        "ENG",
+        "cmvqgdwda0008xn4grf3xev4q"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ENGI",
+      "instrumentId": "2323f09f3b7f42399e69735a6",
+      "watchToken": "ENGI",
+      "exitCode": 0,
+      "elapsedSeconds": 26.39,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ENGI-2323f09f3b7f42399e69735a6.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5884,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ENGI"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "2323f09f3b7f42399e69735a6"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "2323F09F3B7F42399E69735A6",
+        "2323f09f3b7f42399e69735a6",
+        "ENGI"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ENI",
+      "instrumentId": "fb552ad9aa7e4e33bebedf026",
+      "watchToken": "ENI",
+      "exitCode": 0,
+      "elapsedSeconds": 26.09,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ENI-fb552ad9aa7e4e33bebedf026.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1306,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "ENI"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "fb552ad9aa7e4e33bebedf026"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "ENI",
+        "FB552AD9AA7E4E33BEBEDF026",
+        "fb552ad9aa7e4e33bebedf026"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ENR",
+      "instrumentId": "602d82519c0a4e9995a866eb9",
+      "watchToken": "ENR",
+      "exitCode": 0,
+      "elapsedSeconds": 26.44,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ENR-602d82519c0a4e9995a866eb9.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5883,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "ENR"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "602d82519c0a4e9995a866eb9"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "602D82519C0A4E9995A866EB9",
+        "602d82519c0a4e9995a866eb9",
+        "ENR"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "FDR",
+      "instrumentId": "cmvqgdwe0000nxn4gd6p8kufx",
+      "watchToken": "FDR",
+      "exitCode": 0,
+      "elapsedSeconds": 31.34,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\FDR-cmvqgdwe0000nxn4gd6p8kufx.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "FDR"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwe0000nxn4gd6p8kufx"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWE0000NXN4GD6P8KUFX",
+        "FDR",
+        "cmvqgdwe0000nxn4gd6p8kufx"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "FER",
+      "instrumentId": "cmvqgdwd60006xn4g3meov0cl",
+      "watchToken": "FER",
+      "exitCode": 0,
+      "elapsedSeconds": 31.1,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\FER-cmvqgdwd60006xn4g3meov0cl.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5880,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "FER"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwd60006xn4g3meov0cl"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWD60006XN4G3MEOV0CL",
+        "FER",
+        "cmvqgdwd60006xn4g3meov0cl"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "GRF",
+      "instrumentId": "cmvqgdwdc0009xn4gvd84sf7d",
+      "watchToken": "GRF",
+      "exitCode": 0,
+      "elapsedSeconds": 32.57,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\GRF-cmvqgdwdc0009xn4gvd84sf7d.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5883,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "GRF"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdc0009xn4gvd84sf7d"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWDC0009XN4GVD84SF7D",
+        "GRF",
+        "cmvqgdwdc0009xn4gvd84sf7d"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "IAG",
+      "instrumentId": "cmvqgdwdf000bxn4gb11xa5l7",
+      "watchToken": "IAG",
+      "exitCode": 0,
+      "elapsedSeconds": 32.16,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\IAG-cmvqgdwdf000bxn4gb11xa5l7.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "IAG"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdf000bxn4gb11xa5l7"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWDF000BXN4GB11XA5L7",
+        "IAG",
+        "cmvqgdwdf000bxn4gb11xa5l7"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "IBE",
+      "instrumentId": "cmvqgdwcy0002xn4g3vl2x0zy",
+      "watchToken": "IBE",
+      "exitCode": 0,
+      "elapsedSeconds": 32.41,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\IBE-cmvqgdwcy0002xn4g3vl2x0zy.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "IBE"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwcy0002xn4g3vl2x0zy"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWCY0002XN4G3VL2X0ZY",
+        "IBE",
+        "cmvqgdwcy0002xn4g3vl2x0zy"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "IDR",
+      "instrumentId": "cmvqgdwee000vxn4gy74van54",
+      "watchToken": "IDR",
+      "exitCode": 0,
+      "elapsedSeconds": 32.36,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\IDR-cmvqgdwee000vxn4gy74van54.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "IDR"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwee000vxn4gy74van54"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWEE000VXN4GY74VAN54",
+        "IDR",
+        "cmvqgdwee000vxn4gy74van54"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "IFX",
+      "instrumentId": "3c82105756c44f5782a3a3bd6",
+      "watchToken": "IFX",
+      "exitCode": 0,
+      "elapsedSeconds": 31.74,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\IFX-3c82105756c44f5782a3a3bd6.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "IFX"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "3c82105756c44f5782a3a3bd6"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "3C82105756C44F5782A3A3BD6",
+        "3c82105756c44f5782a3a3bd6",
+        "IFX"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "INGA",
+      "instrumentId": "3d38e195625144b8bce91ac4f",
+      "watchToken": "INGA",
+      "exitCode": 0,
+      "elapsedSeconds": 32.55,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\INGA-3d38e195625144b8bce91ac4f.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "INGA"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "3d38e195625144b8bce91ac4f"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "3D38E195625144B8BCE91AC4F",
+        "3d38e195625144b8bce91ac4f",
+        "INGA"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ISP",
+      "instrumentId": "2f5a877fc8da4e359ec794e16",
+      "watchToken": "ISP",
+      "exitCode": 0,
+      "elapsedSeconds": 32.82,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ISP-2f5a877fc8da4e359ec794e16.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1306,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "ISP"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "2f5a877fc8da4e359ec794e16"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "2F5A877FC8DA4E359EC794E16",
+        "2f5a877fc8da4e359ec794e16",
+        "ISP"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ITX",
+      "instrumentId": "cmvqgdwd00003xn4gkb75hwsa",
+      "watchToken": "ITX",
+      "exitCode": 0,
+      "elapsedSeconds": 31.86,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ITX-cmvqgdwd00003xn4gkb75hwsa.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5883,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ITX"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwd00003xn4gkb75hwsa"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWD00003XN4GKB75HWSA",
+        "ITX",
+        "cmvqgdwd00003xn4gkb75hwsa"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "LOG",
+      "instrumentId": "cmvqgdwds000jxn4gvaszwk73",
+      "watchToken": "LOG",
+      "exitCode": 0,
+      "elapsedSeconds": 30.17,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\LOG-cmvqgdwds000jxn4gvaszwk73.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "LOG"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwds000jxn4gvaszwk73"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWDS000JXN4GVASZWK73",
+        "LOG",
+        "cmvqgdwds000jxn4gvaszwk73"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "MAP",
+      "instrumentId": "cmvqgdwdh000cxn4gk9agkrlo",
+      "watchToken": "MAP",
+      "exitCode": 0,
+      "elapsedSeconds": 28.78,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\MAP-cmvqgdwdh000cxn4gk9agkrlo.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "MAP"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdh000cxn4gk9agkrlo"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWDH000CXN4GK9AGKRLO",
+        "MAP",
+        "cmvqgdwdh000cxn4gk9agkrlo"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "MBG",
+      "instrumentId": "1c55566d5eac48ffa9566ea48",
+      "watchToken": "MBG",
+      "exitCode": 0,
+      "elapsedSeconds": 27.77,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\MBG-1c55566d5eac48ffa9566ea48.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "MBG"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "1c55566d5eac48ffa9566ea48"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "1C55566D5EAC48FFA9566EA48",
+        "1c55566d5eac48ffa9566ea48",
+        "MBG"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "MC",
+      "instrumentId": "850c48e116ea42c1b934262e0",
+      "watchToken": "MC",
+      "exitCode": 0,
+      "elapsedSeconds": 28.39,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\MC-850c48e116ea42c1b934262e0.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5880,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "MC"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "850c48e116ea42c1b934262e0"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "850C48E116EA42C1B934262E0",
+        "850c48e116ea42c1b934262e0",
+        "MC"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "MEL",
+      "instrumentId": "cmvqgdwdj000dxn4g6rv8e5xh",
+      "watchToken": "MEL",
+      "exitCode": 0,
+      "elapsedSeconds": 27.75,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\MEL-cmvqgdwdj000dxn4g6rv8e5xh.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "MEL"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdj000dxn4g6rv8e5xh"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWDJ000DXN4G6RV8E5XH",
+        "MEL",
+        "cmvqgdwdj000dxn4g6rv8e5xh"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "MUV2",
+      "instrumentId": "6779fba8eef3498abe87f4bdd",
+      "watchToken": "MUV2",
+      "exitCode": 0,
+      "elapsedSeconds": 28.11,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\MUV2-6779fba8eef3498abe87f4bdd.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5884,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "MUV2"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "6779fba8eef3498abe87f4bdd"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "6779FBA8EEF3498ABE87F4BDD",
+        "6779fba8eef3498abe87f4bdd",
+        "MUV2"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "NOKIA",
+      "instrumentId": "0fc9b8cad8474e0f811568bb9",
+      "watchToken": "NOKIA",
+      "exitCode": 0,
+      "elapsedSeconds": 27.86,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\NOKIA-0fc9b8cad8474e0f811568bb9.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5886,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1293,
+        "firstBarDay": "2021-10-29",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "NOKIA"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "0fc9b8cad8474e0f811568bb9"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "0FC9B8CAD8474E0F811568BB9",
+        "0fc9b8cad8474e0f811568bb9",
+        "NOKIA"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "NTGY",
+      "instrumentId": "cmvqgdwdw000lxn4gm3lbgu8f",
+      "watchToken": "NTGY",
+      "exitCode": 0,
+      "elapsedSeconds": 28.71,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\NTGY-cmvqgdwdw000lxn4gm3lbgu8f.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5884,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "NTGY"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdw000lxn4gm3lbgu8f"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWDW000LXN4GM3LBGU8F",
+        "NTGY",
+        "cmvqgdwdw000lxn4gm3lbgu8f"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "OR",
+      "instrumentId": "02f4563312794f9a813d60f1a",
+      "watchToken": "OR",
+      "exitCode": 0,
+      "elapsedSeconds": 27.99,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\OR-02f4563312794f9a813d60f1a.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-29",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "OR"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "02f4563312794f9a813d60f1a"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "02F4563312794F9A813D60F1A",
+        "02f4563312794f9a813d60f1a",
+        "OR"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "PHM",
+      "instrumentId": "cmvqgdwe5000qxn4g0c92inh0",
+      "watchToken": "PHM",
+      "exitCode": 0,
+      "elapsedSeconds": 28.18,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\PHM-cmvqgdwe5000qxn4g0c92inh0.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5883,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "PHM"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwe5000qxn4g0c92inh0"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWE5000QXN4G0C92INH0",
+        "PHM",
+        "cmvqgdwe5000qxn4g0c92inh0"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "PRX",
+      "instrumentId": "9045f56d71eb4b209f931b4ae",
+      "watchToken": "PRX",
+      "exitCode": 0,
+      "elapsedSeconds": 27.04,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\PRX-9045f56d71eb4b209f931b4ae.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 6820,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "PRX"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "9045f56d71eb4b209f931b4ae"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "9045F56D71EB4B209F931B4AE",
+        "9045f56d71eb4b209f931b4ae",
+        "PRX"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "DIVERGENT",
+        "RISK": "MATCH",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "DIVERGENT",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 3,
+        "match": 1,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "RACE",
+      "instrumentId": "5d2a2a1edce74b7da8832c4a6",
+      "watchToken": "RACE",
+      "exitCode": 0,
+      "elapsedSeconds": 28.31,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\RACE-5d2a2a1edce74b7da8832c4a6.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1306,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "RACE"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "5d2a2a1edce74b7da8832c4a6"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "5D2A2A1EDCE74B7DA8832C4A6",
+        "5d2a2a1edce74b7da8832c4a6",
+        "RACE"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "RED",
+      "instrumentId": "cmvqgdwdk000exn4goe2qseo6",
+      "watchToken": "RED",
+      "exitCode": 0,
+      "elapsedSeconds": 28.52,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\RED-cmvqgdwdk000exn4goe2qseo6.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "RED"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdk000exn4goe2qseo6"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWDK000EXN4GOE2QSEO6",
+        "RED",
+        "cmvqgdwdk000exn4goe2qseo6"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "REP",
+      "instrumentId": "cmvqgdwd40005xn4ge72n69ad",
+      "watchToken": "REP",
+      "exitCode": 0,
+      "elapsedSeconds": 28.95,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\REP-cmvqgdwd40005xn4ge72n69ad.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5880,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "REP"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwd40005xn4ge72n69ad"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWD40005XN4GE72N69AD",
+        "REP",
+        "cmvqgdwd40005xn4ge72n69ad"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "RHM",
+      "instrumentId": "527525a71b5d4991874f791ec",
+      "watchToken": "RHM",
+      "exitCode": 0,
+      "elapsedSeconds": 28.77,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\RHM-527525a71b5d4991874f791ec.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5880,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "RHM"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "527525a71b5d4991874f791ec"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "527525A71B5D4991874F791EC",
+        "527525a71b5d4991874f791ec",
+        "RHM"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "RMS",
+      "instrumentId": "b3a46b686b444af9a21117269",
+      "watchToken": "RMS",
+      "exitCode": 0,
+      "elapsedSeconds": 29.07,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\RMS-b3a46b686b444af9a21117269.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "RMS"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "b3a46b686b444af9a21117269"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "B3A46B686B444AF9A21117269",
+        "RMS",
+        "b3a46b686b444af9a21117269"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "ROVI",
+      "instrumentId": "cmvqgdwe3000pxn4gxb44sxyz",
+      "watchToken": "ROVI",
+      "exitCode": 0,
+      "elapsedSeconds": 29.02,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\ROVI-cmvqgdwe3000pxn4gxb44sxyz.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5885,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "ROVI"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwe3000pxn4gxb44sxyz"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWE3000PXN4GXB44SXYZ",
+        "ROVI",
+        "cmvqgdwe3000pxn4gxb44sxyz"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "SAB",
+      "instrumentId": "cmvqgdwdr000ixn4gs7mv8e9h",
+      "watchToken": "SAB",
+      "exitCode": 0,
+      "elapsedSeconds": 29.26,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\SAB-cmvqgdwdr000ixn4gs7mv8e9h.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "SAB"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwdr000ixn4gs7mv8e9h"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWDR000IXN4GS7MV8E9H",
+        "SAB",
+        "cmvqgdwdr000ixn4gs7mv8e9h"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "SAF",
+      "instrumentId": "f690b36d793d4982843af9816",
+      "watchToken": "SAF",
+      "exitCode": 0,
+      "elapsedSeconds": 28.72,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\SAF-f690b36d793d4982843af9816.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5880,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "SAF"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "f690b36d793d4982843af9816"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "F690B36D793D4982843AF9816",
+        "SAF",
+        "f690b36d793d4982843af9816"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "SAN",
+      "instrumentId": "a602b52b7b3a4c2486b0e6c60",
+      "watchToken": "a602b52b7b3a4c2486b0e6c60",
+      "exitCode": 0,
+      "elapsedSeconds": 29.37,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\SAN-a602b52b7b3a4c2486b0e6c60.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5888,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "a602b52b7b3a4c2486b0e6c60"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "a602b52b7b3a4c2486b0e6c60"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "A602B52B7B3A4C2486B0E6C60",
+        "a602b52b7b3a4c2486b0e6c60"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "SAN",
+      "instrumentId": "cmvqgdwcp0000xn4gvuf7pqvl",
+      "watchToken": "cmvqgdwcp0000xn4gvuf7pqvl",
+      "exitCode": 0,
+      "elapsedSeconds": 31.9,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\SAN-cmvqgdwcp0000xn4gvuf7pqvl.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5888,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "cmvqgdwcp0000xn4gvuf7pqvl"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwcp0000xn4gvuf7pqvl"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWCP0000XN4GVUF7PQVL",
+        "cmvqgdwcp0000xn4gvuf7pqvl"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "SAP",
+      "instrumentId": "ad533b4799844514b0c74de4c",
+      "watchToken": "SAP",
+      "exitCode": 0,
+      "elapsedSeconds": 29.78,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\SAP-ad533b4799844514b0c74de4c.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "SAP"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "ad533b4799844514b0c74de4c"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "AD533B4799844514B0C74DE4C",
+        "SAP",
+        "ad533b4799844514b0c74de4c"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "SCYR",
+      "instrumentId": "cmvqgdwec000uxn4gqevyz27i",
+      "watchToken": "SCYR",
+      "exitCode": 0,
+      "elapsedSeconds": 29.67,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\SCYR-cmvqgdwec000uxn4gqevyz27i.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5884,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "SCYR"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwec000uxn4gqevyz27i"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWEC000UXN4GQEVYZ27I",
+        "SCYR",
+        "cmvqgdwec000uxn4gqevyz27i"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "SGO",
+      "instrumentId": "3cef9fa60efa48c183e89e535",
+      "watchToken": "SGO",
+      "exitCode": 0,
+      "elapsedSeconds": 29.03,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\SGO-3cef9fa60efa48c183e89e535.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5880,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "SGO"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "3cef9fa60efa48c183e89e535"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "3CEF9FA60EFA48C183E89E535",
+        "3cef9fa60efa48c183e89e535",
+        "SGO"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "SIE",
+      "instrumentId": "320b1fcc2a4d453da942684c5",
+      "watchToken": "SIE",
+      "exitCode": 0,
+      "elapsedSeconds": 28.93,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\SIE-320b1fcc2a4d453da942684c5.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1310,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "SIE"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "320b1fcc2a4d453da942684c5"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "320B1FCC2A4D453DA942684C5",
+        "320b1fcc2a4d453da942684c5",
+        "SIE"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "SU",
+      "instrumentId": "df414790b6a34089871b29110",
+      "watchToken": "SU",
+      "exitCode": 0,
+      "elapsedSeconds": 28.99,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\SU-df414790b6a34089871b29110.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5877,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1315,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "SU"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "df414790b6a34089871b29110"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "DF414790B6A34089871B29110",
+        "SU",
+        "df414790b6a34089871b29110"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "TEF",
+      "instrumentId": "cmvqgdwd20004xn4gfbf2ulo8",
+      "watchToken": "TEF",
+      "exitCode": 0,
+      "elapsedSeconds": 28.94,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\TEF-cmvqgdwd20004xn4gfbf2ulo8.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "TEF"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwd20004xn4gfbf2ulo8"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWD20004XN4GFBF2ULO8",
+        "TEF",
+        "cmvqgdwd20004xn4gfbf2ulo8"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "TTE",
+      "instrumentId": "c3f6fdc5666a4f0abd43109b3",
+      "watchToken": "TTE",
+      "exitCode": 0,
+      "elapsedSeconds": 28.46,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\TTE-c3f6fdc5666a4f0abd43109b3.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5881,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1316,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "TTE"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "c3f6fdc5666a4f0abd43109b3"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "C3F6FDC5666A4F0ABD43109B3",
+        "TTE",
+        "c3f6fdc5666a4f0abd43109b3"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "UCG",
+      "instrumentId": "47f373b05a0e4b26b9434b241",
+      "watchToken": "UCG",
+      "exitCode": 0,
+      "elapsedSeconds": 28.59,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\UCG-47f373b05a0e4b26b9434b241.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-30",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1306,
+        "firstBarDay": "2021-11-01",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-30"
+      },
+      "watch": [
+        "UCG"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "47f373b05a0e4b26b9434b241"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "47F373B05A0E4B26B9434B241",
+        "47f373b05a0e4b26b9434b241",
+        "UCG"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "UNI",
+      "instrumentId": "cmvqgdwe8000sxn4ggjl8fgul",
+      "watchToken": "UNI",
+      "exitCode": 0,
+      "elapsedSeconds": 28.11,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\UNI-cmvqgdwe8000sxn4ggjl8fgul.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "UNI"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwe8000sxn4ggjl8fgul"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWE8000SXN4GGJL8FGUL",
+        "UNI",
+        "cmvqgdwe8000sxn4ggjl8fgul"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    },
+    {
+      "symbol": "VIS",
+      "instrumentId": "cmvqgdwe1000oxn4gb9jej1m4",
+      "watchToken": "VIS",
+      "exitCode": 0,
+      "elapsedSeconds": 15.88,
+      "artifactPath": "C:\\Users\\josea\\AppData\\Local\\Temp\\dia-d-audit-values\\VIS-cmvqgdwe1000oxn4gb9jej1m4.json",
+      "artifactExists": true,
+      "error": null,
+      "artifactSizeBytes": 5882,
+      "schemaVersion": "dia-d-auto-v1",
+      "readOnly": true,
+      "day": "2025-01-01",
+      "requestedDay": "2025-01-01",
+      "sessionDay": "2024-12-31",
+      "dayResolution": {
+        "adjusted": true,
+        "barDays": 1317,
+        "firstBarDay": "2021-10-27",
+        "lastBarDay": "2026-12-18",
+        "reason": "prior_session",
+        "requestedDay": "2025-01-01",
+        "sessionDay": "2024-12-31"
+      },
+      "watch": [
+        "VIS"
+      ],
+      "watchSize": 1,
+      "watchInstrumentIds": [
+        "cmvqgdwe1000oxn4gb9jej1m4"
+      ],
+      "scopeKind": "watch",
+      "scopeInstrumentIds": [
+        "CMVQGDWE1000OXN4GB9JEJ1M4",
+        "VIS",
+        "cmvqgdwe1000oxn4gb9jej1m4"
+      ],
+      "scopedToInstrument": true,
+      "stepsCount": 9,
+      "stepVerdicts": {
+        "SIGNAL": "DIVERGENT",
+        "TOP_N": "MATCH",
+        "RISK": "DIVERGENT",
+        "RESERVATION": "NOT_MEASURED",
+        "ORDER": "MATCH",
+        "FILL": "NOT_MEASURED",
+        "PROTECTION": "NOT_MEASURED",
+        "SETTLEMENT": "NOT_MEASURED",
+        "CYCLE_CLOSED": "NOT_MEASURED"
+      },
+      "summary": {
+        "divergent": 2,
+        "match": 2,
+        "notMeasured": 5,
+        "steps": 9,
+        "verdict": "DIVERGENT"
+      },
+      "oosKeys": [
+        "closedCount",
+        "open",
+        "openCount",
+        "realized",
+        "realizedRTotal",
+        "unmeasured",
+        "unmeasuredCount"
+      ],
+      "oosUnmeasuredCount": 0,
+      "oosOpenCount": 0,
+      "oosClosedCount": 0,
+      "oosRealizedRTotal": 0,
+      "limitsCount": 9,
+      "limitsHaveSessionResolution": true,
+      "limitsHaveWatchScope": true
+    }
+  ]
+}

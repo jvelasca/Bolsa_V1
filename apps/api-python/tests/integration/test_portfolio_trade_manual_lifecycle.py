@@ -152,7 +152,8 @@ async def test_manual_buy_and_sell_emit_lifecycle_and_do_not_lock_the_account() 
                 assert ("POSITION_CLOSED", "applied") in kinds, kinds
 
                 # La recompra era el síntoma: antes respondía 403 lifecycle_drift.
-                await trade("buy", 5, "cccccccccc")
+                # Notional 100 (10 × 10) respeta el mínimo por defecto de la política AUTO.
+                await trade("buy", 10, "cccccccccc")
 
                 # Venta parcial: reduce el remanente (T1_EXECUTED) sin cerrar.
                 await trade("sell", 2, "dddddddddd")

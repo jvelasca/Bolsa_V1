@@ -33,6 +33,7 @@ from bolsa_api.api.v1.routes import (
     instrument_daily_opinions,
     instrument_narratives,
     instrument_strategy_tops,
+    instrument_technical_analysis,
     instruments,
     investor_profiles,
     lifecycle,
@@ -74,6 +75,10 @@ api_v1_router.include_router(instruments.router, tags=["instruments"])
 api_v1_router.include_router(instrument_strategy_tops.router, tags=["instrument-strategy-tops"])
 api_v1_router.include_router(instrument_narratives.router, tags=["instrument-narratives"])
 api_v1_router.include_router(instrument_daily_opinions.router, tags=["instrument-daily-opinions"])
+api_v1_router.include_router(
+    instrument_technical_analysis.router,
+    tags=["instrument-technical-analysis"],
+)
 api_v1_router.include_router(indicators_compute.router, tags=["indicators"])
 api_v1_router.include_router(indicators_draft.router, tags=["indicators"])
 api_v1_router.include_router(signals_evaluate.router, tags=["signals"])

@@ -1,0 +1,3033 @@
+{
+  "asOf": "2026-12-16T10:00:00+00:00",
+  "validContracts": [
+    {
+      "name": "all-states-zero-null-empty-unknown-not-evaluated-unavailable-stale",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "fixture-vector",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "emptyList": {
+            "field": "emptyList",
+            "value": [],
+            "valueState": "empty",
+            "freshness": "not_measured",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "emptyString": {
+            "field": "emptyString",
+            "value": "",
+            "valueState": "empty",
+            "freshness": "fresh",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "notEvaluated": {
+            "field": "notEvaluated",
+            "value": null,
+            "valueState": "not_evaluated",
+            "freshness": "not_measured",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "null": {
+            "field": "null",
+            "value": null,
+            "valueState": "null",
+            "freshness": "fresh",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "stale": {
+            "field": "stale",
+            "value": 12.5,
+            "valueState": "available",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "unavailable": {
+            "field": "unavailable",
+            "value": null,
+            "valueState": "unavailable",
+            "freshness": "stale",
+            "severity": "error",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": "source_down"
+          },
+          "unknown": {
+            "field": "unknown",
+            "value": null,
+            "valueState": "unknown",
+            "freshness": "unknown",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": "not_loaded"
+          },
+          "zero": {
+            "field": "zero",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 8,
+          "valueStates": {
+            "available": 2,
+            "null": 1,
+            "empty": 2,
+            "unknown": 1,
+            "not_evaluated": 1,
+            "unavailable": 1
+          },
+          "freshnessStates": {
+            "fresh": 3,
+            "stale": 2,
+            "unknown": 1,
+            "not_measured": 2
+          },
+          "severity": "error",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:a013dd06b012e2728e355accd306be237fb7fc569eca8bc8d9684733ac4a1819"
+      }
+    },
+    {
+      "name": "unordered-keys",
+      "contract": {
+        "contractHash": "sha256:a013dd06b012e2728e355accd306be237fb7fc569eca8bc8d9684733ac4a1819",
+        "summary": {
+          "allowsProtectiveExit": true,
+          "blocksProtectiveExit": false,
+          "blocksNewEntry": true,
+          "severity": "error",
+          "freshnessStates": {
+            "not_measured": 2,
+            "unknown": 1,
+            "stale": 2,
+            "fresh": 3
+          },
+          "valueStates": {
+            "unavailable": 1,
+            "not_evaluated": 1,
+            "unknown": 1,
+            "empty": 2,
+            "null": 1,
+            "available": 2
+          },
+          "fieldCount": 8
+        },
+        "fields": {
+          "zero": {
+            "reason": null,
+            "provenance": {
+              "observedAt": null,
+              "version": "data-quality-contract-v1",
+              "source": "unspecified"
+            },
+            "allowsProtectiveExit": true,
+            "blocking": {
+              "blocksProtectiveExit": false,
+              "blocksNewEntry": false
+            },
+            "severity": "ok",
+            "freshness": "fresh",
+            "valueState": "available",
+            "value": 0,
+            "field": "zero"
+          },
+          "unknown": {
+            "reason": "not_loaded",
+            "provenance": {
+              "observedAt": null,
+              "version": "data-quality-contract-v1",
+              "source": "unspecified"
+            },
+            "allowsProtectiveExit": true,
+            "blocking": {
+              "blocksProtectiveExit": false,
+              "blocksNewEntry": true
+            },
+            "severity": "warning",
+            "freshness": "unknown",
+            "valueState": "unknown",
+            "value": null,
+            "field": "unknown"
+          },
+          "unavailable": {
+            "reason": "source_down",
+            "provenance": {
+              "observedAt": null,
+              "version": "data-quality-contract-v1",
+              "source": "unspecified"
+            },
+            "allowsProtectiveExit": true,
+            "blocking": {
+              "blocksProtectiveExit": false,
+              "blocksNewEntry": true
+            },
+            "severity": "error",
+            "freshness": "stale",
+            "valueState": "unavailable",
+            "value": null,
+            "field": "unavailable"
+          },
+          "stale": {
+            "reason": null,
+            "provenance": {
+              "observedAt": null,
+              "version": "data-quality-contract-v1",
+              "source": "unspecified"
+            },
+            "allowsProtectiveExit": true,
+            "blocking": {
+              "blocksProtectiveExit": false,
+              "blocksNewEntry": true
+            },
+            "severity": "warning",
+            "freshness": "stale",
+            "valueState": "available",
+            "value": 12.5,
+            "field": "stale"
+          },
+          "null": {
+            "reason": null,
+            "provenance": {
+              "observedAt": null,
+              "version": "data-quality-contract-v1",
+              "source": "unspecified"
+            },
+            "allowsProtectiveExit": true,
+            "blocking": {
+              "blocksProtectiveExit": false,
+              "blocksNewEntry": true
+            },
+            "severity": "warning",
+            "freshness": "fresh",
+            "valueState": "null",
+            "value": null,
+            "field": "null"
+          },
+          "notEvaluated": {
+            "reason": null,
+            "provenance": {
+              "observedAt": null,
+              "version": "data-quality-contract-v1",
+              "source": "unspecified"
+            },
+            "allowsProtectiveExit": true,
+            "blocking": {
+              "blocksProtectiveExit": false,
+              "blocksNewEntry": true
+            },
+            "severity": "warning",
+            "freshness": "not_measured",
+            "valueState": "not_evaluated",
+            "value": null,
+            "field": "notEvaluated"
+          },
+          "emptyString": {
+            "reason": null,
+            "provenance": {
+              "observedAt": null,
+              "version": "data-quality-contract-v1",
+              "source": "unspecified"
+            },
+            "allowsProtectiveExit": true,
+            "blocking": {
+              "blocksProtectiveExit": false,
+              "blocksNewEntry": true
+            },
+            "severity": "warning",
+            "freshness": "fresh",
+            "valueState": "empty",
+            "value": "",
+            "field": "emptyString"
+          },
+          "emptyList": {
+            "reason": null,
+            "provenance": {
+              "observedAt": null,
+              "version": "data-quality-contract-v1",
+              "source": "unspecified"
+            },
+            "allowsProtectiveExit": true,
+            "blocking": {
+              "blocksProtectiveExit": false,
+              "blocksNewEntry": true
+            },
+            "severity": "warning",
+            "freshness": "not_measured",
+            "valueState": "empty",
+            "value": [],
+            "field": "emptyList"
+          }
+        },
+        "policy": {
+          "thresholds": {
+            "volume": 3600.0,
+            "quote": 60.0,
+            "atr": 3600.0,
+            "market_data": 300.0
+          },
+          "policyVersion": "data-quality-policy-v1"
+        },
+        "provenance": {
+          "version": "v1",
+          "source": "fixture-vector"
+        },
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "policyVersion": "data-quality-policy-v1",
+        "contractVersion": "data-quality-contract-v1"
+      }
+    },
+    {
+      "name": "unicode",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "fuente-ñandú",
+          "version": "v1",
+          "nota": "áéíóú — 東京 😀"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "café": {
+            "field": "café",
+            "value": "mañana",
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "fuente-ñandú",
+              "version": "v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "señal_€": {
+            "field": "señal_€",
+            "value": "Alcista — € 😀",
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "fuente-ñandú",
+              "version": "v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 2,
+            "null": 0,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 2,
+            "stale": 0,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "ok",
+          "blocksNewEntry": false,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:54544883fb27ae52a2504a85fdf805e3e1d788eda6c15980edba3e789c432c71"
+      }
+    },
+    {
+      "name": "numeric-canonicalization",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "unspecified",
+          "version": "data-quality-contract-v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "fraction": {
+            "field": "fraction",
+            "value": 0.1,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "intAsFloat": {
+            "field": "intAsFloat",
+            "value": 300.0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "large": {
+            "field": "large",
+            "value": 1e20,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "negative": {
+            "field": "negative",
+            "value": -12.5,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "tiny": {
+            "field": "tiny",
+            "value": 1e-7,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 5,
+          "valueStates": {
+            "available": 5,
+            "null": 0,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 5,
+            "stale": 0,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "ok",
+          "blocksNewEntry": false,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:88a63ed076ad547465f701962cf741500fc3a74f95167f24c93522e9e169d3f8"
+      }
+    },
+    {
+      "name": "empty-contract-fail-closed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "unspecified",
+          "version": "data-quality-contract-v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {},
+        "summary": {
+          "fieldCount": 0,
+          "valueStates": {
+            "available": 0,
+            "null": 0,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 0,
+            "stale": 0,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:61301c9de0d022a78cb3a50272478a50dd8884360e57930ca1dd958e11bc9f8d"
+      }
+    }
+  ],
+  "missingContracts": [
+    {
+      "name": "auto-no-trade-panel-fallback",
+      "input": {
+        "source": "auto_no_trade_panel",
+        "reason": "decision_quality_missing"
+      },
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": null,
+        "provenance": {
+          "source": "auto_no_trade_panel",
+          "version": "data-quality-contract-v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "marketData": {
+            "field": "marketData",
+            "value": null,
+            "valueState": "unknown",
+            "freshness": "unknown",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "auto_no_trade_panel",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": "decision_quality_missing"
+          }
+        },
+        "summary": {
+          "fieldCount": 1,
+          "valueStates": {
+            "available": 0,
+            "null": 0,
+            "empty": 0,
+            "unknown": 1,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 0,
+            "stale": 0,
+            "unknown": 1,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:d020e9c9e68e41caa624602dd918170bb12900cdb3f80dfad71523bc8119874b"
+      }
+    },
+    {
+      "name": "decision-explain-panel-fallback",
+      "input": {
+        "source": "decision_explain_panel",
+        "reason": "decision_quality_missing"
+      },
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": null,
+        "provenance": {
+          "source": "decision_explain_panel",
+          "version": "data-quality-contract-v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "marketData": {
+            "field": "marketData",
+            "value": null,
+            "valueState": "unknown",
+            "freshness": "unknown",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "decision_explain_panel",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": "decision_quality_missing"
+          }
+        },
+        "summary": {
+          "fieldCount": 1,
+          "valueStates": {
+            "available": 0,
+            "null": 0,
+            "empty": 0,
+            "unknown": 1,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 0,
+            "stale": 0,
+            "unknown": 1,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:1d00a6db91ef4fe200e1b811344e07a7d3d7c446a639338bf14aab3137ad8abc"
+      }
+    },
+    {
+      "name": "not-evaluated-not-measured",
+      "input": {
+        "source": "ui_fixture",
+        "reason": "manual_absence",
+        "valueState": "not_evaluated",
+        "freshness": "not_measured"
+      },
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": null,
+        "provenance": {
+          "source": "ui_fixture",
+          "version": "data-quality-contract-v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "marketData": {
+            "field": "marketData",
+            "value": null,
+            "valueState": "not_evaluated",
+            "freshness": "not_measured",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "ui_fixture",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": "manual_absence"
+          }
+        },
+        "summary": {
+          "fieldCount": 1,
+          "valueStates": {
+            "available": 0,
+            "null": 0,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 1,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 0,
+            "stale": 0,
+            "unknown": 0,
+            "not_measured": 1
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:8b57e359788ee3e0aacf3ebe9d18d87a56b42bf847a9914f24a33eca8cc89d7b"
+      }
+    }
+  ],
+  "tamperedContracts": [
+    {
+      "name": "value-changed-without-rehash",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 1,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:56af62353239757784dadc4e223f3bfd7430a634b2922d9c8e377ff4a5a6b192"
+      },
+      "expectedError": "data_quality_contract_hash_mismatch"
+    },
+    {
+      "name": "severity-mismatch-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "critical",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:c93657134cdd3d08314389716c730fc71c7eecbc6c7d8092749c32e8d145b3e7"
+      },
+      "expectedError": "data_quality_severity_mismatch:score"
+    },
+    {
+      "name": "blocks-new-entry-mismatch-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:067aec7867dd5c52e069ca6b5cf4a0675d8689e7fb12d214b7fbf9580c1846ed"
+      },
+      "expectedError": "data_quality_blocks_entry_mismatch:score"
+    },
+    {
+      "name": "blocks-protective-exit-forbidden-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": true
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:fc341be5ff9bdd80d2d9b2ff604b0a1e614e9c8e448aced9dfb2a2482350e4d6"
+      },
+      "expectedError": "data_quality_blocks_protective_exit_forbidden:score"
+    },
+    {
+      "name": "allows-protective-exit-invalid-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": false,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:a426f972d08996ff60beac71daa393f20bcaccc3869717d5fc2901bd92b65c5f"
+      },
+      "expectedError": "data_quality_allows_protective_exit_invalid:score"
+    },
+    {
+      "name": "summary-value-states-mismatch-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 99,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:dbd7350970e126f2e7960469bc128ef5a10ba1e805f1e4de96c1c2939fa3d382"
+      },
+      "expectedError": "data_quality_summary_value_states_mismatch"
+    },
+    {
+      "name": "summary-freshness-states-mismatch-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 99,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:55969e01afe274f89f6e6e60aba7ed662d8f3c3d6f327f78b7f17ed4447c41d5"
+      },
+      "expectedError": "data_quality_summary_freshness_states_mismatch"
+    },
+    {
+      "name": "summary-field-count-mismatch-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 99,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:4c6687a16ec289119316ec41b209507084d06bf2c3fe04eea786e72edbd7a94d"
+      },
+      "expectedError": "data_quality_summary_field_count_mismatch"
+    },
+    {
+      "name": "summary-severity-mismatch-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "critical",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:2e38adada38d63380121ddc75e7a3399d2a7c69c9dea1ac92998bf4809fb3f2e"
+      },
+      "expectedError": "data_quality_summary_severity_mismatch"
+    },
+    {
+      "name": "summary-blocks-entry-mismatch-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": false,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:e7c6da6c8a76defe8322cfc6ad2f6f653e0ce8acdba383e11234a0f656781150"
+      },
+      "expectedError": "data_quality_summary_blocks_entry_mismatch"
+    },
+    {
+      "name": "summary-blocks-protective-exit-forbidden-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": true,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:b97bdf18d6d1b3b6b51ddf7fd2e019a315e5546d35443f4df87ad1a76adf785b"
+      },
+      "expectedError": "data_quality_summary_blocks_protective_exit_forbidden"
+    },
+    {
+      "name": "summary-allows-protective-exit-invalid-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": false
+        },
+        "contractHash": "sha256:d90bb52ee1e2e5e603f7f30e8ec233cb47a0ebf9d6f7a15f58afa63010c9a1c4"
+      },
+      "expectedError": "data_quality_summary_allows_protective_exit_invalid"
+    },
+    {
+      "name": "policy-negative-threshold-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": -1,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:16023749961862d1ad55bb4bd851f4844a09aba55309eed2e54eeae6b0c77c47"
+      },
+      "expectedError": "data_quality_policy_threshold_invalid:market_data"
+    },
+    {
+      "name": "policy-version-mismatch-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "other",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:2ccbb861bc7bc94b6738631c17585267ee7cb8faed4019b0b64c2114f3caf73d"
+      },
+      "expectedError": "data_quality_policy_version_mismatch"
+    },
+    {
+      "name": "policy-extra-key-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          },
+          "extra": true
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:38a3ba7e3c3301ffb56f3342c0b4621f0c1eb8989d678399fd055db0582ba01e"
+      },
+      "expectedError": "data_quality_policy_incoherent"
+    },
+    {
+      "name": "policy-thresholds-extra-key-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0,
+            "extra": 1
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:9ec6200011d4c20dff7f8ea3798e6933cedeb1db2c197d5c0ab4b9fb99a5740d"
+      },
+      "expectedError": "data_quality_policy_thresholds_invalid"
+    },
+    {
+      "name": "zero-with-unknown-state-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": 0,
+            "valueState": "unknown",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:aaa98b161c22aa25d3e564cc4c743147e5abe5b48bc27a583dbf51a617535801"
+      },
+      "expectedError": "data_quality_unknown_must_not_carry_value"
+    },
+    {
+      "name": "available-with-null-value-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": null,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:2183897b598f256b73870e322b596d824bdd068b9997a3a7bee42e96ebb40f41"
+      },
+      "expectedError": "data_quality_available_requires_value"
+    },
+    {
+      "name": "available-bool-value-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": true,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:4fda749c14569046aa116035df47e49a861b3136c87fa1c0520da43cee3519c1"
+      },
+      "expectedError": "data_quality_value_bool_not_allowed"
+    },
+    {
+      "name": "field-name-mismatch-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "other",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:67b4bd5bf968caa9907f917dbca92750b51c3fdee081589a3b48b30f7d06188a"
+      },
+      "expectedError": "data_quality_field_name_mismatch:score"
+    },
+    {
+      "name": "unknown-versions-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v999",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:f676204d99228486b2b497af9c0d02174b85816549fa22b046720b341c6f0b21"
+      },
+      "expectedError": "data_quality_contract_version_unknown:'data-quality-contract-v999'"
+    },
+    {
+      "name": "invalid-value-state-rehashed",
+      "contract": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "tamper-base",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "score": {
+            "field": "score",
+            "value": 0,
+            "valueState": "invented",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "unspecified",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 2,
+          "valueStates": {
+            "available": 1,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 1,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:1e848f5fc08837c7b4fea6709e6544611ed68e3fd9b3a60b3c2f078ea32ef92e"
+      },
+      "expectedError": "data_quality_value_state_invalid:score"
+    }
+  ],
+  "freshnessCases": [
+    {
+      "name": "fresh-at-exact-threshold",
+      "observedAt": 999700.0,
+      "now": 1000000.0,
+      "maxAgeSeconds": 300,
+      "expectedState": "fresh",
+      "expectedReason": null
+    },
+    {
+      "name": "stale-beyond-threshold",
+      "observedAt": 999699.9999,
+      "now": 1000000.0,
+      "maxAgeSeconds": 300,
+      "expectedState": "stale",
+      "expectedReason": "age_exceeds_threshold:300.000100>300.000000"
+    },
+    {
+      "name": "not-measured-missing-observation",
+      "observedAt": null,
+      "now": 1000000.0,
+      "expectedState": "not_measured",
+      "expectedReason": "observation_missing"
+    },
+    {
+      "name": "unknown-invalid-observed",
+      "observedAt": "not-a-date",
+      "now": 1000000.0,
+      "dimension": "quote",
+      "expectedState": "unknown",
+      "expectedReason": "timestamp_invalid"
+    },
+    {
+      "name": "unknown-now-invalid",
+      "observedAt": 1000000.0,
+      "now": "not-a-date",
+      "maxAgeSeconds": 300,
+      "expectedState": "unknown",
+      "expectedReason": "now_invalid"
+    },
+    {
+      "name": "unknown-in-future",
+      "observedAt": 1000001.0,
+      "now": 1000000.0,
+      "maxAgeSeconds": 300,
+      "expectedState": "unknown",
+      "expectedReason": "timestamp_in_future"
+    },
+    {
+      "name": "not-measured-unknown-dimension",
+      "observedAt": 1000000.0,
+      "now": 1000000.0,
+      "dimension": "unknown_dim",
+      "expectedState": "not_measured",
+      "expectedReason": "threshold_not_measured"
+    },
+    {
+      "name": "fresh-iso-with-z",
+      "observedAt": "2026-12-16T10:00:00Z",
+      "now": "2026-12-16T10:01:00Z",
+      "dimension": "quote",
+      "expectedState": "fresh",
+      "expectedReason": null
+    }
+  ],
+  "pipeline": {
+    "journalEntry": {
+      "event_type": "auto_entry_decision",
+      "decision_id": "dec-2026-12-16-AAPL",
+      "created_at": "2026-12-16T10:00:00+00:00",
+      "payload": {
+        "approved": false,
+        "action": "HOLD",
+        "reasonCodes": ["stale_data"],
+        "dataQuality": {
+          "contractVersion": "data-quality-contract-v1",
+          "policyVersion": "data-quality-policy-v1",
+          "asOf": "2026-12-16T10:00:00+00:00",
+          "provenance": {
+            "source": "journal-decision",
+            "version": "v1"
+          },
+          "policy": {
+            "policyVersion": "data-quality-policy-v1",
+            "thresholds": {
+              "market_data": 300.0,
+              "atr": 3600.0,
+              "quote": 60.0,
+              "volume": 3600.0
+            }
+          },
+          "fields": {
+            "marketData": {
+              "field": "marketData",
+              "value": 0,
+              "valueState": "available",
+              "freshness": "fresh",
+              "severity": "ok",
+              "blocking": {
+                "blocksNewEntry": false,
+                "blocksProtectiveExit": false
+              },
+              "allowsProtectiveExit": true,
+              "provenance": {
+                "source": "journal-decision",
+                "version": "data-quality-contract-v1",
+                "observedAt": null
+              },
+              "reason": null
+            },
+            "quote": {
+              "field": "quote",
+              "value": null,
+              "valueState": "null",
+              "freshness": "stale",
+              "severity": "warning",
+              "blocking": {
+                "blocksNewEntry": true,
+                "blocksProtectiveExit": false
+              },
+              "allowsProtectiveExit": true,
+              "provenance": {
+                "source": "journal-decision",
+                "version": "data-quality-contract-v1",
+                "observedAt": null
+              },
+              "reason": "observation_missing"
+            },
+            "señal": {
+              "field": "señal",
+              "value": "Alcista — €",
+              "valueState": "available",
+              "freshness": "fresh",
+              "severity": "ok",
+              "blocking": {
+                "blocksNewEntry": false,
+                "blocksProtectiveExit": false
+              },
+              "allowsProtectiveExit": true,
+              "provenance": {
+                "source": "journal-decision",
+                "version": "data-quality-contract-v1",
+                "observedAt": null
+              },
+              "reason": null
+            }
+          },
+          "summary": {
+            "fieldCount": 3,
+            "valueStates": {
+              "available": 2,
+              "null": 1,
+              "empty": 0,
+              "unknown": 0,
+              "not_evaluated": 0,
+              "unavailable": 0
+            },
+            "freshnessStates": {
+              "fresh": 2,
+              "stale": 1,
+              "unknown": 0,
+              "not_measured": 0
+            },
+            "severity": "warning",
+            "blocksNewEntry": true,
+            "blocksProtectiveExit": false,
+            "allowsProtectiveExit": true
+          },
+          "contractHash": "sha256:f799828cd2a111000cfe37b4f34ded97381876c1c679d04aede6d2748e853573"
+        }
+      }
+    },
+    "decisionDto": {
+      "decisionId": "dec-2026-12-16-AAPL",
+      "approved": false,
+      "action": "HOLD",
+      "opportunityId": null,
+      "allocation": null,
+      "tradePlan": null,
+      "reasonCodes": ["stale_data"],
+      "dataQuality": {
+        "contractVersion": "data-quality-contract-v1",
+        "policyVersion": "data-quality-policy-v1",
+        "asOf": "2026-12-16T10:00:00+00:00",
+        "provenance": {
+          "source": "journal-decision",
+          "version": "v1"
+        },
+        "policy": {
+          "policyVersion": "data-quality-policy-v1",
+          "thresholds": {
+            "market_data": 300.0,
+            "atr": 3600.0,
+            "quote": 60.0,
+            "volume": 3600.0
+          }
+        },
+        "fields": {
+          "marketData": {
+            "field": "marketData",
+            "value": 0,
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "journal-decision",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          },
+          "quote": {
+            "field": "quote",
+            "value": null,
+            "valueState": "null",
+            "freshness": "stale",
+            "severity": "warning",
+            "blocking": {
+              "blocksNewEntry": true,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "journal-decision",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": "observation_missing"
+          },
+          "señal": {
+            "field": "señal",
+            "value": "Alcista — €",
+            "valueState": "available",
+            "freshness": "fresh",
+            "severity": "ok",
+            "blocking": {
+              "blocksNewEntry": false,
+              "blocksProtectiveExit": false
+            },
+            "allowsProtectiveExit": true,
+            "provenance": {
+              "source": "journal-decision",
+              "version": "data-quality-contract-v1",
+              "observedAt": null
+            },
+            "reason": null
+          }
+        },
+        "summary": {
+          "fieldCount": 3,
+          "valueStates": {
+            "available": 2,
+            "null": 1,
+            "empty": 0,
+            "unknown": 0,
+            "not_evaluated": 0,
+            "unavailable": 0
+          },
+          "freshnessStates": {
+            "fresh": 2,
+            "stale": 1,
+            "unknown": 0,
+            "not_measured": 0
+          },
+          "severity": "warning",
+          "blocksNewEntry": true,
+          "blocksProtectiveExit": false,
+          "allowsProtectiveExit": true
+        },
+        "contractHash": "sha256:f799828cd2a111000cfe37b4f34ded97381876c1c679d04aede6d2748e853573"
+      },
+      "at": "2026-12-16T10:00:00Z",
+      "measurement": "COMPLETE"
+    },
+    "contract": {
+      "contractVersion": "data-quality-contract-v1",
+      "policyVersion": "data-quality-policy-v1",
+      "asOf": "2026-12-16T10:00:00+00:00",
+      "provenance": {
+        "source": "journal-decision",
+        "version": "v1"
+      },
+      "policy": {
+        "policyVersion": "data-quality-policy-v1",
+        "thresholds": {
+          "market_data": 300.0,
+          "atr": 3600.0,
+          "quote": 60.0,
+          "volume": 3600.0
+        }
+      },
+      "fields": {
+        "marketData": {
+          "field": "marketData",
+          "value": 0,
+          "valueState": "available",
+          "freshness": "fresh",
+          "severity": "ok",
+          "blocking": {
+            "blocksNewEntry": false,
+            "blocksProtectiveExit": false
+          },
+          "allowsProtectiveExit": true,
+          "provenance": {
+            "source": "journal-decision",
+            "version": "data-quality-contract-v1",
+            "observedAt": null
+          },
+          "reason": null
+        },
+        "quote": {
+          "field": "quote",
+          "value": null,
+          "valueState": "null",
+          "freshness": "stale",
+          "severity": "warning",
+          "blocking": {
+            "blocksNewEntry": true,
+            "blocksProtectiveExit": false
+          },
+          "allowsProtectiveExit": true,
+          "provenance": {
+            "source": "journal-decision",
+            "version": "data-quality-contract-v1",
+            "observedAt": null
+          },
+          "reason": "observation_missing"
+        },
+        "señal": {
+          "field": "señal",
+          "value": "Alcista — €",
+          "valueState": "available",
+          "freshness": "fresh",
+          "severity": "ok",
+          "blocking": {
+            "blocksNewEntry": false,
+            "blocksProtectiveExit": false
+          },
+          "allowsProtectiveExit": true,
+          "provenance": {
+            "source": "journal-decision",
+            "version": "data-quality-contract-v1",
+            "observedAt": null
+          },
+          "reason": null
+        }
+      },
+      "summary": {
+        "fieldCount": 3,
+        "valueStates": {
+          "available": 2,
+          "null": 1,
+          "empty": 0,
+          "unknown": 0,
+          "not_evaluated": 0,
+          "unavailable": 0
+        },
+        "freshnessStates": {
+          "fresh": 2,
+          "stale": 1,
+          "unknown": 0,
+          "not_measured": 0
+        },
+        "severity": "warning",
+        "blocksNewEntry": true,
+        "blocksProtectiveExit": false,
+        "allowsProtectiveExit": true
+      },
+      "contractHash": "sha256:f799828cd2a111000cfe37b4f34ded97381876c1c679d04aede6d2748e853573"
+    }
+  }
+}

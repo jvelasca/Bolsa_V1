@@ -1,0 +1,126 @@
+Ejercicio 2020-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2021-02-24
+registro CNMV: {'registry': '18753', 'fiscalClose': '2020-12-31', 'publicationDate': '2021-02-24', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A-78003662', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662'}
+
+totalAssets [Total activo] = 12844089000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 3435602000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 540160870.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 1985751000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 621185000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 929007000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1380422000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -545329000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)
+  nota: cifra comparativa extraida del informe oficial 2021-12-31
+
+Ejercicio 2021-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-02-23
+registro CNMV: {'registry': '19204', 'fiscalClose': '2021-12-31', 'publicationDate': '2022-02-23', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-78003662', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662'}
+
+totalAssets [Total activo] = 13984478000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 3631082000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 540180159.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 1952958000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 680627000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 991970000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1605176000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -555905000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)
+
+Ejercicio 2022-12-31 (informe 2022-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-02-28
+registro CNMV: {'registry': '19673', 'fiscalClose': '2022-12-31', 'publicationDate': '2023-02-28', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-78003662', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662'}
+
+totalAssets [Total activo] = 14781520000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 4789535000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 541080000.0
+  formula/concepto: esef_notes_share_count (score=12): (119) 145.176 123.637 105.684 Resultado después de Impuestos (928) 117 42.662 55.375 56.636 Resultado atribuido a Participaciones no dominantes (279) 26 4.697 5.631 12.038 || Fondos propios o Capital social A 31 de diciembre de 2022 y de 20
+totalRevenue [Ingresos totales] = 2015036000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 664731000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 961554000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1566829000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -536185000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)
+
+Ejercicio 2023-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-02-28
+registro CNMV: {'registry': '20070', 'fiscalClose': '2023-12-31', 'publicationDate': '2024-02-28', 'auditor': 'ERNST & YOUNG', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-78003662', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662'}
+
+totalAssets [Total activo] = 14484847000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 5408760000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 541080000.0
+  formula/concepto: esef_notes_share_count (score=12):  S.A.U. mantienen un nivel de rating a largo plazo en ‘A-’ y se sitúan a corto plazo en ‘F1’ con una perspectiva estable. b) Patrimonio neto atribuido a la Sociedad dominante • Fondos propios ◦ Capital social A 31 de diciembre de 2023 y de 
+totalRevenue [Ingresos totales] = 2064071000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 689640000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 989670000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 491905000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -956254000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)
+
+Ejercicio 2024-12-31 (informe 2024-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-02-26
+registro CNMV: {'registry': '20462', 'fiscalClose': '2024-12-31', 'publicationDate': '2025-02-26', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-78003662', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662'}
+
+totalAssets [Total activo] = 15090219000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 5153957000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 541080000.0
+  formula/concepto: esef_notes_share_count (score=12): n y Red Eléctrica mantienen un nivel de rating a largo plazo en “A-” y a corto plazo en “F1” con una perspectiva estable. b) Patrimonio neto atribuido a la Sociedad dominante • Fondos propios ◦ Capital social A 31 de diciembre de 2024 y de 
+totalRevenue [Ingresos totales] = 1594204000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 368438000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 761360000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 955629000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -1078626000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)
+
+Ejercicio 2025-12-31 (informe 2025-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2026-02-26
+registro CNMV: {'registry': '20889', 'fiscalClose': '2025-12-31', 'publicationDate': '2026-02-26', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-78003662', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-78003662'}
+
+totalAssets [Total activo] = 15345312000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 5248068000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 541080000.0
+  formula/concepto: esef_notes_share_count (score=12): n y Red Eléctrica mantienen un nivel de rating a largo plazo en “A-” y a corto plazo en “F1” con una perspectiva estable. b) Patrimonio neto atribuido a la Sociedad dominante • Fondos propios ◦ Capital social A 31 de diciembre de 2025 y de 
+totalRevenue [Ingresos totales] = 1659517000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 505643000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 806825000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1013195000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -1407063000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)

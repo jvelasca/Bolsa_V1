@@ -22,6 +22,7 @@ este instrumento existe para no repetir.
 from __future__ import annotations
 
 import math
+from bisect import bisect_right
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -86,6 +87,67 @@ def normalize_day(value: Any) -> str:
     if len(text) >= 10 and text[:4].isdigit() and text[4] == "-" and text[7] == "-":
         return text[:10]
     return ""
+
+
+#: Motivos declarados por :func:`resolve_dia_d_session`.
+DAY_RESOLUTION_EXACT = "exact"
+DAY_RESOLUTION_PRIOR_SESSION = "prior_session"
+DAY_RESOLUTION_AFTER_LAST_BAR = "after_last_bar"
+DAY_RESOLUTION_BEFORE_RANGE = "before_range"
+DAY_RESOLUTION_NO_PRIOR_CONTEXT = "no_prior_context"
+DAY_RESOLUTION_NO_BARS = "no_bars"
+DAY_RESOLUTION_INVALID_DAY = "invalid_day"
+
+
+def resolve_dia_d_session(
+    requested_day: Any, bar_days: Sequence[Any]
+) -> dict[str, Any]:
+    """Resuelve el día solicitado a la ÚLTIMA sesión con barra ``<= requested_day``.
+
+    Un día sin barra D1 (festivo, fin de semana, fecha posterior a la última barra) no
+    puede ejercitar el replay: se resuelve de forma TRANSPARENTE a la sesión anterior que
+    tenga al menos una barra previa de contexto. La resolución se declara en el resultado
+    (``requestedDay``, ``sessionDay``, ``adjusted``, ``reason``) para que artefacto y UI
+    no oculten el ajuste.
+
+    Fail-closed: sin barras, día ilegible, fecha anterior a la primera barra o primera
+    barra sin contexto previo devuelven ``sessionDay=None`` con un motivo explícito.
+    """
+    days = sorted({day for raw in bar_days if (day := normalize_day(raw))})
+    requested = normalize_day(requested_day)
+    base: dict[str, Any] = {
+        "requestedDay": requested,
+        "sessionDay": None,
+        "adjusted": False,
+        "reason": "",
+        "firstBarDay": days[0] if days else None,
+        "lastBarDay": days[-1] if days else None,
+        "barDays": len(days),
+    }
+    if not requested:
+        return {**base, "reason": DAY_RESOLUTION_INVALID_DAY}
+    if not days:
+        return {**base, "reason": DAY_RESOLUTION_NO_BARS}
+    if requested < days[0]:
+        return {**base, "reason": DAY_RESOLUTION_BEFORE_RANGE}
+    index = bisect_right(days, requested) - 1
+    # El replay necesita al menos una barra previa para calentar contexto (``start_index``).
+    if index < 1:
+        return {**base, "reason": DAY_RESOLUTION_NO_PRIOR_CONTEXT}
+    session = days[index]
+    if session == requested:
+        return {**base, "sessionDay": session, "reason": DAY_RESOLUTION_EXACT}
+    reason = (
+        DAY_RESOLUTION_AFTER_LAST_BAR
+        if requested > days[-1]
+        else DAY_RESOLUTION_PRIOR_SESSION
+    )
+    return {
+        **base,
+        "sessionDay": session,
+        "adjusted": True,
+        "reason": reason,
+    }
 
 
 def finite_number(value: Any) -> float | None:
@@ -312,6 +374,13 @@ def _json_safe(value: Any) -> Any:
 
 __all__ = [
     "CHAIN_STEPS",
+    "DAY_RESOLUTION_AFTER_LAST_BAR",
+    "DAY_RESOLUTION_BEFORE_RANGE",
+    "DAY_RESOLUTION_EXACT",
+    "DAY_RESOLUTION_INVALID_DAY",
+    "DAY_RESOLUTION_NO_BARS",
+    "DAY_RESOLUTION_NO_PRIOR_CONTEXT",
+    "DAY_RESOLUTION_PRIOR_SESSION",
     "DEFAULT_LIMITS",
     "SCHEMA_VERSION",
     "VERDICT_DIVERGENT",
@@ -324,6 +393,7 @@ __all__ = [
     "cycle_closure_summary",
     "finite_number",
     "normalize_day",
+    "resolve_dia_d_session",
     "summarize_comparison",
     "values_equal",
 ]

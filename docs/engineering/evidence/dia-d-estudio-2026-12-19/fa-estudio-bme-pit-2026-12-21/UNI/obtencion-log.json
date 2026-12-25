@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "UNI",
+  "instrumentId": "cmvqgdwe8000sxn4ggjl8fgul",
+  "generatedAt": "2026-12-21T13:17:34Z",
+  "sources": [
+    {
+      "ticker": "UNI",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493007SJLLCTM6J6M37",
+      "entityName": "UNICAJA BANCO SA",
+      "jsonUrl": "https://filings.xbrl.org/5493007SJLLCTM6J6M37/2021-12-31/ESEF/ES/0/5493007SJLLCTM6J6M37-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/UNI-2021-12-31.json",
+      "bytes": 412363,
+      "sha256": "bbf50fcc9560829c53b571a4e2319276cc21669cd66288814692d1020ec57c50",
+      "retrievedAt": "2026-12-21T13:13:42Z"
+    },
+    {
+      "ticker": "UNI",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493007SJLLCTM6J6M37",
+      "entityName": "UNICAJA BANCO SA",
+      "jsonUrl": "https://filings.xbrl.org/5493007SJLLCTM6J6M37/2021-12-31/ESEF/ES/0/5493007SJLLCTM6J6M37-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/UNI-2021-12-31.json",
+      "bytes": 412363,
+      "sha256": "bbf50fcc9560829c53b571a4e2319276cc21669cd66288814692d1020ec57c50",
+      "retrievedAt": "2026-12-21T13:13:42Z"
+    },
+    {
+      "ticker": "UNI",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493007SJLLCTM6J6M37",
+      "entityName": "UNICAJA BANCO SA",
+      "jsonUrl": "https://filings.xbrl.org/5493007SJLLCTM6J6M37/2022-12-31/ESEF/ES/0/5493007SJLLCTM6J6M37-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 13:07:37.864904",
+      "cachedPath": "data/pit-cache/esef-filings/UNI-2022-12-31.json",
+      "bytes": 4929951,
+      "sha256": "4925fdc8e8ae35915b46ffb0a7eff3322974bcfcb8c56f4dc43db568bff02635",
+      "retrievedAt": "2026-12-21T13:13:43Z"
+    },
+    {
+      "ticker": "UNI",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493007SJLLCTM6J6M37",
+      "entityName": "UNICAJA BANCO SA",
+      "jsonUrl": "https://filings.xbrl.org/5493007SJLLCTM6J6M37/2023-12-31/ESEF/ES/0/5493007SJLLCTM6J6M37-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:06:25.961889",
+      "cachedPath": "data/pit-cache/esef-filings/UNI-2023-12-31.json",
+      "bytes": 28232593,
+      "sha256": "414a92bd53d7340cc7eb5adf7be25e734f430ed592f39cb7aaac8dffa4971c08",
+      "retrievedAt": "2026-12-21T13:12:27Z"
+    },
+    {
+      "ticker": "UNI",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493007SJLLCTM6J6M37",
+      "entityName": "UNICAJA BANCO SA",
+      "jsonUrl": "https://filings.xbrl.org/5493007SJLLCTM6J6M37/2024-12-31/ESEF/ES/0/5493007SJLLCTM6J6M37-20241231-0-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:18:53.003488",
+      "cachedPath": "data/pit-cache/esef-filings/UNI-2024-12-31.json",
+      "bytes": 29761945,
+      "sha256": "e7cb52eb15a0ad8ecaf39517561f5af8d379926fe3c0a9c78cc8b5a19c706165",
+      "retrievedAt": "2026-12-21T13:07:28Z"
+    },
+    {
+      "ticker": "UNI",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5493007SJLLCTM6J6M37",
+      "entityName": "UNICAJA BANCO SA",
+      "jsonUrl": "https://filings.xbrl.org/5493007SJLLCTM6J6M37/2025-12-31/ESEF/ES/0/5493007SJLLCTM6J6M37-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:48:23.592501",
+      "cachedPath": "data/pit-cache/esef-filings/UNI-2025-12-31.json",
+      "bytes": 16990863,
+      "sha256": "0b3d1cd9cca5d32e2fdaf58991d65e1e012a741f1d28a1fd8a7639195d70bca7",
+      "retrievedAt": "2026-12-21T13:07:27Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18797",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A93139053",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A93139053"
+    },
+    {
+      "registry": "19192",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-17",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A93139053",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A93139053"
+    },
+    {
+      "registry": "19642",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-24",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A93139053",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A93139053"
+    },
+    {
+      "registry": "20105",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-29",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A93139053",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A93139053"
+    },
+    {
+      "registry": "20487",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-27",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A93139053",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A93139053"
+    },
+    {
+      "registry": "20905",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-26",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A93139053",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A93139053"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

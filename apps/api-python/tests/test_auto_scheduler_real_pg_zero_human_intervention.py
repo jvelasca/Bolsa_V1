@@ -16,6 +16,12 @@ duplica el efecto financiero (idempotencia por ``simulated_idempotency_key``).
 GOBIERNO DE HONESTIDAD (patrón del repo): sin PostgreSQL real/credenciales de dev
 hace ``pytest.skip``; con ``AUTO_SCHEDULER_PG_REQUIRED=1`` (job ``lifecycle-pg``)
 un skip silencioso es un FALLO duro. NUNCA abre el bridge LIVE.
+
+Modo pineado: Decision Spine A9 histórico con precio determinista.
+``AUTO_ENGINE_SIM_V2=0`` y ``AUTO_ENGINE_SIM_REAL_PRICE=0`` se fijan en el
+test para que no herede flags del proceso padre.
+El instrumento se siembra con ``statementPack`` PIT; el gate ``fa_pit_missing``
+sigue fail-closed y no se relaja.
 """
 
 from __future__ import annotations
@@ -83,11 +89,26 @@ async def _seed_instrument(session: AsyncSession, instrument_id: str) -> None:
     from datetime import UTC, datetime
 
     from bolsa_infrastructure.database.models.tables import InstrumentRow
+    from tests.support.fa_pit import healthy_statement_pack
 
     # W3 (v2.88.16): identidad DETERMINISTA (``_filling_instrument_id``) en vez de un id
     # aleatorio por corrida. El alta es idempotente: un rerun del mismo día reusa la MISMA
     # PK (posiciones y reservas de runs anteriores la referencian) en vez de chocar.
-    if await session.get(InstrumentRow, instrument_id) is not None:
+    # El gate FA PIT no se relaja: se siembra un pack con vintage para que el día A9
+    # pueda certificar el spine, igual que el resto de tests PG de AUTO.
+    pack = {
+        "fundamentals": {"advUsd": 50_000_000.0, "fetchedAt": datetime.now(UTC).isoformat()},
+        "statementPack": healthy_statement_pack(),
+    }
+    existing = await session.get(InstrumentRow, instrument_id)
+    if existing is not None:
+        snapshot = dict(existing.profile_snapshot or {})
+        if not isinstance(snapshot.get("statementPack"), dict):
+            snapshot.update(pack)
+            existing.profile_snapshot = snapshot
+            existing.sector = existing.sector or "Technology"
+            existing.updated_at = datetime.now(UTC)
+            await session.commit()
         return
 
     session.add(
@@ -102,6 +123,8 @@ async def _seed_instrument(session: AsyncSession, instrument_id: str) -> None:
             currency="EUR",
             type="stock",
             is_active=True,
+            sector="Technology",
+            profile_snapshot=pack,
             created_at=datetime.now(UTC),
             updated_at=datetime.now(UTC),
         )
@@ -370,6 +393,9 @@ async def test_auto_scheduler_real_pg_zero_human_intervention(
     monkeypatch.setenv("AUTO_ENGINE_SIMULATED_VENUE", "simulated")
     monkeypatch.setenv("AUTO_ENGINE_SIMULATED_WATCH", instrument_id)
     monkeypatch.setenv("AUTO_SIMULATION_WORKER_ENABLED", "1")
+    # Día A9 in-process: Decision Spine scripteado + precio determinista.
+    monkeypatch.setenv("AUTO_ENGINE_SIM_V2", "0")
+    monkeypatch.setenv("AUTO_ENGINE_SIM_REAL_PRICE", "0")
 
     try:
         async with sched_pg_factory() as session:
@@ -396,7 +422,10 @@ async def test_auto_scheduler_real_pg_zero_human_intervention(
             report_open = await runtime.run_tick()
             if worker._open.get(instrument_id, Decimal("0")) > 0:
                 break
-        assert report_open is not None and report_open.opened >= 1, report_open
+        assert report_open is not None and report_open.opened >= 1, (
+            report_open,
+            getattr(worker, "_last_gate_reason", None),
+        )
         assert worker._open.get(instrument_id, Decimal("0")) > 0
 
         counts_after_open = await _counts(

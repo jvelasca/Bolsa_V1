@@ -263,11 +263,29 @@ def test_normalize_execution_research_trials_preserves_source() -> None:
     assert out["labPoolSource"] == LAB_POOL_SOURCE_RESEARCH_TRIALS
 
 
+def _binding_context(symbol: str, as_of: str) -> dict[str, dict[str, Any]]:
+    return {
+        symbol: {
+            "sector": "technology",
+            "sectorAsOf": as_of,
+            "sectorSource": "instrument_sector_observations",
+            "liquidityNotional": 1_000_000.0,
+            "liquidityAsOf": as_of,
+            "liquidityBasis": "ohlcv_adv20_close_times_volume",
+            "liquiditySessions": 20,
+            "currency": "USD",
+            "liquidityCurrency": "USD",
+        }
+    }
+
+
 def test_resolve_mode_b_lab_pool_fallback_singleton() -> None:
     pool, source, top_k = resolve_mode_b_lab_pool(
         {"labPoolTopK": 5},
         executables={"AAA": {"id": "only", "presetKey": "sma_crossover"}},
         universe=["AAA"],
+        binding_context=_binding_context("AAA", "2026-01-01"),
+        as_of="2026-01-01",
     )
     assert source == LAB_POOL_SOURCE_EXECUTABLES_FALLBACK
     assert top_k == 5
@@ -306,6 +324,7 @@ def _sma_executable(fast: int, slow: int, *, def_id: str) -> dict[str, Any]:
     slow_spec = {"definitionId": "sma", "parameters": {"period": slow}}
     return {
         "id": def_id,
+        "version": 1,
         "presetKey": "sma_crossover",
         "indicatorSpecs": [fast_spec, slow_spec],
         "entries": {
@@ -369,12 +388,14 @@ def test_execute_pack_multi_candidates_honesty_and_selection() -> None:
             "universe": ["SIM"],
             "policy": _policy(),
             "barsBySymbol": {"SIM": bars},
+            "bindingContext": _binding_context("SIM", bars[10]["timestamp"][:10]),
             "executables": {"SIM": _sma_executable(2, 5, def_id="seed")},
             "labCandidates": candidates,
             "labPoolTopK": 5,
             "maxTradingDays": 20,
         },
         account_id="acc-multi",
+        allow_legacy_calendar=True,
     )
     notes = " ".join(str(n) for n in result["notes"])
     assert result["honestyLabel"] == "walk-forward"
@@ -424,6 +445,7 @@ def test_execute_pack_multi_candidates_cannot_forge_research_trials_source() -> 
                 "universe": ["SIM"],
                 "policy": _policy(),
                 "barsBySymbol": {"SIM": bars},
+                "bindingContext": _binding_context("SIM", bars[10]["timestamp"][:10]),
                 "executables": {"SIM": _sma_executable(2, 5, def_id="seed")},
                 "labCandidates": candidates,
                 "labPoolSource": LAB_POOL_SOURCE_RESEARCH_TRIALS,
@@ -445,13 +467,97 @@ def test_execute_pack_fallback_singleton_honesty() -> None:
             "universe": ["SIM"],
             "policy": _policy(),
             "barsBySymbol": bars,
+            "bindingContext": _binding_context("SIM", days[0]),
             "preset": "sma_crossover",
             "maxTradingDays": 20,
         },
         account_id="acc-single",
+        allow_legacy_calendar=True,
     )
     notes = " ".join(str(n) for n in result["notes"])
     assert "singleton" in notes or "eligibility filter" in notes
     assert LAB_POOL_SOURCE_EXECUTABLES_FALLBACK in notes or "executables_fallback" in notes
     assert result["labPoolSource"] == LAB_POOL_SOURCE_EXECUTABLES_FALLBACK
     assert result.get("labPoolMaxPerSymbol") == 1
+
+
+def test_mode_b_candidates_and_weekly_rebind_keep_frozen_context(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import math
+    from datetime import date, timedelta
+
+    from bolsa_application.dia_d_sim_signal_provider import (
+        RebindingExecutableSimSignalProvider,
+    )
+
+    day0 = date.fromisoformat("2026-01-01")
+    bars: list[dict[str, Any]] = []
+    for i in range(80):
+        price = 100.0 + 15.0 * math.sin(i / 8.0) + i * 0.15
+        day = (day0 + timedelta(days=i)).isoformat()
+        bars.append(
+            {
+                "timestamp": f"{day}T00:00:00Z",
+                "open": price,
+                "high": price * 1.01,
+                "low": price * 0.99,
+                "close": price,
+                "volume": 1_000.0,
+            }
+        )
+    t0 = bars[10]["timestamp"][:10]
+    candidates = [
+        {
+            "symbol": "SIM",
+            "executable": _sma_executable(2, 5, def_id="ctx-high"),
+            "strategyDefinitionId": "ctx-high",
+            "edge": 0.1,
+        },
+        {
+            "symbol": "SIM",
+            "executable": _sma_executable(3, 8, def_id="ctx-low"),
+            "strategyDefinitionId": "ctx-low",
+            "edge": 0.99,
+        },
+    ]
+    rebound: list[dict[str, Any]] = []
+    original_rebind = RebindingExecutableSimSignalProvider.rebind
+
+    def _record_rebind(
+        self: RebindingExecutableSimSignalProvider,
+        bindings: Any,
+    ) -> None:
+        rebound.append(dict(bindings))
+        original_rebind(self, bindings)
+
+    monkeypatch.setattr(RebindingExecutableSimSignalProvider, "rebind", _record_rebind)
+    result = execute_sim_walk_pack(
+        {
+            "mode": "B",
+            "t0": t0,
+            "t1": bars[70]["timestamp"][:10],
+            "universe": ["SIM"],
+            "policy": _policy(),
+            "barsBySymbol": {"SIM": bars},
+            "bindingContext": _binding_context("SIM", t0),
+            "executables": {"SIM": _sma_executable(2, 5, def_id="seed")},
+            "labCandidates": candidates,
+            "labPoolTopK": 5,
+            "maxTradingDays": 200,
+        },
+        account_id="acc-ctx-b",
+        allow_legacy_calendar=True,
+    )
+    assert rebound
+    for snapshot in rebound:
+        binding = snapshot["SIM"]
+        assert binding.sector == "technology"
+        assert binding.liquidity_notional == pytest.approx(1_000_000.0)
+        assert binding.sector_as_of == t0
+        assert binding.sector_source == "instrument_sector_observations"
+        assert binding.liquidity_as_of == t0
+        assert binding.liquidity_basis == "ohlcv_adv20_close_times_volume"
+        assert binding.liquidity_sessions == 20
+    assert result["bindingContext"]["SIM"]["sector"] == "technology"
+    assert result["bindingContext"]["SIM"]["liquidityNotional"] == 1_000_000.0

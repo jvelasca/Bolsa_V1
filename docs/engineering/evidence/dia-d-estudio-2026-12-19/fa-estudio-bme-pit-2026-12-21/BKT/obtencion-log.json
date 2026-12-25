@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "BKT",
+  "instrumentId": "cmvqgdweb000txn4gp068nlbm",
+  "generatedAt": "2026-12-21T13:17:24Z",
+  "sources": [
+    {
+      "ticker": "BKT",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "VWMYAEQSTOPNV0SUGU82",
+      "entityName": "BANKINTER SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/VWMYAEQSTOPNV0SUGU82/2021-12-31/ESEF/ES/0/VWMYAEQSTOPNV0SUGU82-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/BKT-2021-12-31.json",
+      "bytes": 843055,
+      "sha256": "5794206ea9e2ab55366f558188a3fbf31cf737c07b984fa7302fedf372064ed6",
+      "retrievedAt": "2026-12-21T12:57:58Z"
+    },
+    {
+      "ticker": "BKT",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "VWMYAEQSTOPNV0SUGU82",
+      "entityName": "BANKINTER SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/VWMYAEQSTOPNV0SUGU82/2021-12-31/ESEF/ES/0/VWMYAEQSTOPNV0SUGU82-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/BKT-2021-12-31.json",
+      "bytes": 843055,
+      "sha256": "5794206ea9e2ab55366f558188a3fbf31cf737c07b984fa7302fedf372064ed6",
+      "retrievedAt": "2026-12-21T12:57:58Z"
+    },
+    {
+      "ticker": "BKT",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "VWMYAEQSTOPNV0SUGU82",
+      "entityName": "BANKINTER SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/VWMYAEQSTOPNV0SUGU82/2022-12-31/ESEF/ES/0/VWMYAEQSTOPNV0SUGU82-20221231-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:40:35.286226",
+      "cachedPath": "data/pit-cache/esef-filings/BKT-2022-12-31.json",
+      "bytes": 25125156,
+      "sha256": "5d8b5e3935b23ad76f3f8f4672e6ba55a2ca2e354e55a42a35129da15892ea81",
+      "retrievedAt": "2026-12-21T12:57:59Z"
+    },
+    {
+      "ticker": "BKT",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "VWMYAEQSTOPNV0SUGU82",
+      "entityName": "BANKINTER SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/VWMYAEQSTOPNV0SUGU82/2023-12-31/ESEF/ES/0/VWMYAEQSTOPNV0SUGU82-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:07:05.263034",
+      "cachedPath": "data/pit-cache/esef-filings/BKT-2023-12-31.json",
+      "bytes": 20316763,
+      "sha256": "8a8a1718efbcf7c3fa0bf5d4f2388b406a10abbd6725c82bed4f3dda5eefc03f",
+      "retrievedAt": "2026-12-21T12:57:59Z"
+    },
+    {
+      "ticker": "BKT",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "VWMYAEQSTOPNV0SUGU82",
+      "entityName": "BANKINTER SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/VWMYAEQSTOPNV0SUGU82/2024-12-31/ESEF/ES/0/VWMYAEQSTOPNV0SUGU82-20241231-0-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:21:02.414573",
+      "cachedPath": "data/pit-cache/esef-filings/BKT-2024-12-31.json",
+      "bytes": 23261651,
+      "sha256": "bfb32f988d45e93c79f16dd07abefbb8f2b25d54a30596eb4fc19f2a854b2257",
+      "retrievedAt": "2026-12-21T12:57:59Z"
+    },
+    {
+      "ticker": "BKT",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "VWMYAEQSTOPNV0SUGU82",
+      "entityName": "BANKINTER SOCIEDAD ANONIMA",
+      "jsonUrl": "https://filings.xbrl.org/VWMYAEQSTOPNV0SUGU82/2025-12-31/ESEF/ES/0/VWMYAEQSTOPNV0SUGU82-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:52:35.260670",
+      "cachedPath": "data/pit-cache/esef-filings/BKT-2025-12-31.json",
+      "bytes": 13964302,
+      "sha256": "3c2bbb5dd8bb2db4983e039c201538f234e68a4ef374fb2a08cbcae72dadf965",
+      "retrievedAt": "2026-12-21T12:58:04Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18763",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-25",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A28157360",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360"
+    },
+    {
+      "registry": "19199",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-22",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A28157360",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360"
+    },
+    {
+      "registry": "19630",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-22",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A28157360",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360"
+    },
+    {
+      "registry": "20046",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-21",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A28157360",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360"
+    },
+    {
+      "registry": "20452",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-21",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A28157360",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360"
+    },
+    {
+      "registry": "20860",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-24",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A28157360",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

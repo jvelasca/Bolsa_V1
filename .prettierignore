@@ -9,3 +9,8 @@ apps/web/src/api/schema.d.ts
 # VERBATIM (su SHA-256 se publica en el tag). Prettier la reformatearia (JSON) y
 # romperia la huella; se versiona sin formatear a proposito.
 docs/engineering/evidence/
+
+# Evidencia cruda de campanas de validacion (validation_campaigns/**): artefactos
+# CLI y logs versionados VERBATIM con hashes.sha256 propio; prettier los
+# reformatearia y romperia los hashes publicados.
+validation_campaigns/

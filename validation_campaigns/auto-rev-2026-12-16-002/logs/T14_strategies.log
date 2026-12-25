@@ -1,0 +1,8 @@
+COMMAND: uv run --no-sync pytest packages/py/application/tests/test_dia_d_sim_walk.py packages/py/application/tests/test_dia_d_sim_lab_pool.py packages/py/application/tests/test_dia_d_sim_lab_score.py packages/py/application/tests/test_dia_d_sim_mode_b_s51.py packages/py/application/tests/test_dia_d_as_run_eval.py packages/py/application/tests/test_strategy_shadow_phase.py packages/py/application/tests/test_paper_forward_phase.py packages/py/application/tests/test_strategy_verification_cadence.py apps/api-python/tests/test_dia_d_sim_run_worker.py apps/api-python/tests/test_dia_d_sim_value_run.py -q
+ENV_EXTRA: {"DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+........................................................................ [ 34%]
+........................................................................ [ 69%]
+................................................................         [100%]
+208 passed in 6.71s
+
+EXIT=0

@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "SCYR",
+  "instrumentId": "cmvqgdwec000uxn4gqevyz27i",
+  "generatedAt": "2026-12-21T13:17:33Z",
+  "sources": [
+    {
+      "ticker": "SCYR",
+      "targetEnd": "2020-12-31",
+      "kind": "cnmv_audita_pdf_fy2020_extract",
+      "cachedPath": "data/pit-cache/scry-fy2020-pages.txt",
+      "bytes": 14112,
+      "sha256": "4c0a3291505d3b7fae6705fc8ec6f7c525ec00cb55b9125c0be73bbe63377f47",
+      "retrievedAt": "2026-12-21T12:57:16Z",
+      "pages": "15-22"
+    },
+    {
+      "ticker": "SCYR",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800XKAB9VNAVN9425",
+      "entityName": "SACYR SA",
+      "jsonUrl": "https://filings.xbrl.org/959800XKAB9VNAVN9425/2022-12-31/ESEF/ES/0/959800XKAB9VNAVN9425-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 13:06:06.871821",
+      "cachedPath": "data/pit-cache/esef-filings/SCYR-2022-12-31.json",
+      "bytes": 11772705,
+      "sha256": "77635b8e741e8d08e3a2032bb97a21220b4630e43c5544c7e3174328a8c53576",
+      "retrievedAt": "2026-12-21T13:17:06Z"
+    },
+    {
+      "ticker": "SCYR",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800XKAB9VNAVN9425",
+      "entityName": "SACYR SA",
+      "jsonUrl": "https://filings.xbrl.org/959800XKAB9VNAVN9425/2022-12-31/ESEF/ES/0/959800XKAB9VNAVN9425-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 13:06:06.871821",
+      "cachedPath": "data/pit-cache/esef-filings/SCYR-2022-12-31.json",
+      "bytes": 11772705,
+      "sha256": "77635b8e741e8d08e3a2032bb97a21220b4630e43c5544c7e3174328a8c53576",
+      "retrievedAt": "2026-12-21T13:17:06Z"
+    },
+    {
+      "ticker": "SCYR",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800XKAB9VNAVN9425",
+      "entityName": "SACYR SA",
+      "jsonUrl": "https://filings.xbrl.org/959800XKAB9VNAVN9425/2023-12-31/ESEF/ES/0/959800XKAB9VNAVN9425-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:04:56.194756",
+      "cachedPath": "data/pit-cache/esef-filings/SCYR-2023-12-31.json",
+      "bytes": 20735591,
+      "sha256": "e6644eabe08fa0a2e671ccb0a86d772ca3ee6dc1112dacd109f9abc478007578",
+      "retrievedAt": "2026-12-21T13:11:54Z"
+    },
+    {
+      "ticker": "SCYR",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800XKAB9VNAVN9425",
+      "entityName": "SACYR SA",
+      "jsonUrl": "https://filings.xbrl.org/959800XKAB9VNAVN9425/2024-12-31/ESEF/ES/0/959800XKAB9VNAVN9425-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:20:37.427756",
+      "cachedPath": "data/pit-cache/esef-filings/SCYR-2024-12-31.json",
+      "bytes": 22310889,
+      "sha256": "bba43ccbf68783544e4a340a38e00aa42e902ce062b52c1c44c77000b19cfff1",
+      "retrievedAt": "2026-12-21T13:11:54Z"
+    },
+    {
+      "ticker": "SCYR",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800XKAB9VNAVN9425",
+      "entityName": "SACYR SA",
+      "jsonUrl": "https://filings.xbrl.org/959800XKAB9VNAVN9425/2025-12-31/ESEF/ES/0/959800XKAB9VNAVN9425-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:46:24.330855",
+      "cachedPath": "data/pit-cache/esef-filings/SCYR-2025-12-31.json",
+      "bytes": 15763482,
+      "sha256": "4b9bfcec407f1d1300b37b18230fa30f4cbe39c732a2a0cbb595d4b6dd63b5d7",
+      "retrievedAt": "2026-12-21T13:11:54Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18798",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-28013811",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811"
+    },
+    {
+      "registry": "19232",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-25",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28013811",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811"
+    },
+    {
+      "registry": "19645",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-24",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28013811",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811"
+    },
+    {
+      "registry": "20104",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-29",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28013811",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811"
+    },
+    {
+      "registry": "20514",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-28",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28013811",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811"
+    },
+    {
+      "registry": "20932",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-27",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28013811",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

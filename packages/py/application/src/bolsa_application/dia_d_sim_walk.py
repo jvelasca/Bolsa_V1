@@ -115,6 +115,10 @@ DEFAULT_WINDOW_MONTHS = 12
 DEFAULT_MAX_TRADING_DAYS = 260
 DEFAULT_INITIAL_CAPITAL = 100_000.0
 DEFAULT_SLIPPAGE_BPS = 5.0
+#: Tolva de cantidad residual ("polvo"): por debajo se considera cierre efectivo.
+_QTY_DUST_TOLERANCE = 1e-4
+#: Tolerancia de conciliación libro virtual ↔ PositionState.remaining_quantity.
+_QTY_RECONCILE_TOLERANCE = 1e-4
 
 PROMOTE_DISARM_MESSAGE = (
     "Promote dejó enabled=False (AUTO desarmado); debes volver a activar con PUT."
@@ -158,6 +162,11 @@ class SimRunInputs:
     seed: int = 0
     code_version: str = SCHEMA_VERSION
     max_trading_days: int = DEFAULT_MAX_TRADING_DAYS
+    # A-07: descriptor versionado/digest del calendario usado (None = legacy).
+    calendar_descriptor: Mapping[str, Any] | None = None
+    # Trazabilidad determinista de extensión de inputs (p. ej. backfill OHLCV).
+    # Solo se incluye en ``input_hash`` cuando existe, para no alterar hashes legacy.
+    input_provenance: Mapping[str, Any] | None = None
 
     def honesty_label(self) -> HonestyLabel:
         return honesty_label_for(self.mode)
@@ -182,6 +191,7 @@ class SimRunArtifact:
     signal_eval_stats: Mapping[str, Any] | None = None
     feedback_actions: tuple[Mapping[str, Any], ...] | None = None
     score_failures: tuple[Mapping[str, Any], ...] | None = None
+    rotation_events: tuple[Mapping[str, Any], ...] | None = None
     aborted: bool = False
     notes: tuple[str, ...] = (
         "S1.1 Modo A: cupos + PositionManager SELL + régimen PIT + reject cash.",
@@ -292,6 +302,9 @@ class PendingFill:
     trade_plan: Mapping[str, Any] | None = None
     exit_reason_codes: tuple[str, ...] = ()
     strategy_definition_id: str | None = None
+    #: Snapshot de la estrategia que abre la posición: conserva su regla de salida
+    #: aunque una rotación semanal posterior cambie el binding del símbolo.
+    strategy_executable: Mapping[str, Any] | None = None
 
 
 @runtime_checkable
@@ -367,6 +380,7 @@ def make_sim_run_inputs(
     seed: int = 0,
     code_version: str | None = None,
     max_trading_days: int = DEFAULT_MAX_TRADING_DAYS,
+    input_provenance: Mapping[str, Any] | None = None,
 ) -> SimRunInputs:
     """Factory: normaliza universo, inyecta ``code_version`` y valida."""
     inputs = SimRunInputs(
@@ -380,6 +394,9 @@ def make_sim_run_inputs(
         seed=int(seed),
         code_version=str(code_version) if code_version is not None else resolve_code_version(),
         max_trading_days=int(max_trading_days),
+        input_provenance=(
+            dict(input_provenance) if input_provenance is not None else None
+        ),
     )
     validate_sim_run_inputs(inputs)
     return inputs
@@ -421,6 +438,10 @@ def input_hash(
             "spreadBps": float(REFERENCE_COSTS.spread_bps),
         },
     }
+    if inputs.calendar_descriptor is not None:
+        payload["calendar"] = inputs.calendar_descriptor
+    if inputs.input_provenance is not None:
+        payload["input_provenance"] = dict(inputs.input_provenance)
     if extra:
         payload["extra"] = dict(extra)
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
@@ -506,8 +527,24 @@ def _collect_trading_days(
     t0: str,
     t1: str,
     universe: Sequence[str],
+    calendar_manifest: Any | None = None,
+    allow_legacy_calendar: bool = False,
 ) -> tuple[str, ...]:
-    """Unión ordenada de días bursátiles en ``[t0, t1]`` (sin tope)."""
+    """Días bursátiles en ``[t0, t1]``.
+
+    Con manifiesto (A-07) el calendario es la autoridad: solo sesiones válidas
+    dentro de cobertura, festivos excluidos y fechas fuera de rango fallan
+    cerradas. Sin manifiesto falla cerrado salvo ``allow_legacy_calendar=True``.
+    """
+    if calendar_manifest is not None:
+        start = date.fromisoformat(str(t0).strip()[:10])
+        end = date.fromisoformat(str(t1).strip()[:10])
+        sessions = calendar_manifest.trading_days(start, end)
+        return tuple(day.isoformat() for day in sessions)
+    if not allow_legacy_calendar:
+        from bolsa_market.market_calendar import CalendarError  # noqa: PLC0415
+
+        raise CalendarError("calendar_manifest_required")
     days: set[str] = set()
     for symbol in universe:
         for bar in bars_by_symbol.get(symbol, ()) or ():
@@ -524,10 +561,23 @@ def trading_calendar(
     t1: str,
     universe: Sequence[str],
     max_trading_days: int,
+    calendar_manifest: Any | None = None,
+    allow_legacy_calendar: bool = False,
 ) -> tuple[str, ...]:
-    """Unión ordenada de días bursátiles en ``[t0, t1]`` acotada a ``max_trading_days``."""
+    """Días bursátiles en ``[t0, t1]`` acotados a ``max_trading_days``.
+
+    Con ``calendar_manifest`` (A-07) usa las sesiones válidas del manifiesto, no la
+    unión de barras (una sesión sin barra no se convierte en un día inventado con
+    precios sintéticos; el motor falla cerrado). Sin manifiesto se exige
+    ``allow_legacy_calendar=True`` de forma explícita.
+    """
     ordered = _collect_trading_days(
-        bars_by_symbol, t0=t0, t1=t1, universe=universe
+        bars_by_symbol,
+        t0=t0,
+        t1=t1,
+        universe=universe,
+        calendar_manifest=calendar_manifest,
+        allow_legacy_calendar=allow_legacy_calendar,
     )
     if len(ordered) > int(max_trading_days):
         return ordered[: int(max_trading_days)]
@@ -690,6 +740,21 @@ def _stops_from_positions(positions_state: Mapping[str, Any]) -> dict[str, float
     return stops
 
 
+def _executable_for_symbol(
+    signal_provider: Any,
+    symbol: str,
+) -> Mapping[str, Any] | None:
+    """Snapshot del executable vigente en el proveedor (o ``None`` si no lo expone)."""
+    resolver = getattr(signal_provider, "executable_for_symbol", None)
+    if not callable(resolver):
+        return None
+    try:
+        raw = resolver(symbol)
+    except Exception:  # noqa: BLE001 — fail-closed: sin snapshot no se inventa salida
+        return None
+    return dict(raw) if isinstance(raw, Mapping) else None
+
+
 def run_mode_a(
     inputs: SimRunInputs,
     *,
@@ -705,11 +770,19 @@ def run_mode_a(
     sector_by_symbol: Mapping[str, str] | None = None,
     should_abort: Callable[[], bool] | None = None,
     on_day_progress: Callable[[Mapping[str, Any]], None] | None = None,
+    calendar_manifest: Any | None = None,
+    allow_legacy_calendar: bool = False,
+    fa_gate: Callable[[str, str], Mapping[str, Any] | None] | None = None,
+    hold_while_thesis_valid: bool = False,
 ) -> SimRunArtifact:
     """Bucle headless Modo A: decide en close(D), fill en open(D+1), libro virtual.
 
     Aislamiento: no escribe stores operativos ni política activa. El motor se
     invoca vía ``plan_v2_tick`` / ``build_worker_snapshot`` (inyectables para tests).
+
+    A-07/F2: sin ``calendar_manifest`` la ejecución falla cerrada. La compatibilidad
+    con la unión legada de barras exige opt-in explícito ``allow_legacy_calendar=True``
+    (solo tests/arneses declarados).
 
     ``regime`` opcional: override de test. Si es ``None``, se clasifica PIT cada día
     (``classify_market_regime`` → ``aggregate_trial_regime`` → ``map_trial_regime``).
@@ -744,6 +817,10 @@ def run_mode_a(
         hash_extra=None,
         honesty_notes=None,
         closed_loop_feedback=False,
+        calendar_manifest=calendar_manifest,
+        allow_legacy_calendar=allow_legacy_calendar,
+        fa_gate=fa_gate,
+        hold_while_thesis_valid=hold_while_thesis_valid,
     )
 
 
@@ -771,12 +848,22 @@ def run_mode_b(
     lab_score_initial_cash: float | None = None,
     lab_pool_source: str | None = None,
     lab_pool_top_k: int | None = None,
+    calendar_manifest: Any | None = None,
+    allow_legacy_calendar: bool = False,
+    fa_gate: Callable[[str, str], Mapping[str, Any] | None] | None = None,
+    refresh_lab_pool: Callable[[str], Sequence[Any]] | None = None,
+    funnel_trace: list[dict[str, Any]] | None = None,
+    hold_while_thesis_valid: bool = False,
+    study_selection_ranking: bool = False,
 ) -> SimRunArtifact:
     """Bucle headless Modo B (S5.1/S5.2): LAB PIT semanal + feedback cerrado.
 
     Camino nominal: ``lab_candidates`` + reselección PIT en frontera ISO.
     Con ``rescore_on_rebind=True`` (pack/API S5.2) se puntúa el pool en cada
     frontera con barras ``<= D`` antes de reseleccionar.
+
+    A-07/F2: sin ``calendar_manifest`` falla cerrado; la unión legada de barras solo
+    se habilita con ``allow_legacy_calendar=True`` explícito (tests/arneses).
     """
     validate_sim_run_inputs(inputs)
     if inputs.mode != "B":
@@ -827,6 +914,74 @@ def run_mode_b(
         if lab_score_initial_cash is not None
         else LAB_SCORE_INITIAL_CASH_DEFAULT
     )
+    rotation_events: list[dict[str, Any]] = []
+    strategy_exit_honesty = (
+        "Salida de estrategia: la estrategia que abrió la posición conserva su regla "
+        "de salida (thesis_invalidation) hasta cerrarla; la rotación semanal de #1 "
+        "aplica solo a nuevas entradas y se registra en rotationEvents. Stops, "
+        "T1/T2 y trailing siguen como suelo garantista."
+        if not hold_while_thesis_valid
+        else (
+            "Salida de estrategia: la estrategia que abrió la posición conserva su regla "
+            "de salida (thesis_invalidation) hasta cerrarla; la rotación semanal de #1 "
+            "aplica solo a nuevas entradas y se registra en rotationEvents. Mientras la "
+            "tesis siga válida no se recorta el libro con T1/T2. Stop estructural, "
+            "invalidación, régimen y FA siguen siendo salidas de protección."
+        )
+    )
+
+    def _binding_snapshot() -> dict[str, tuple[str, str, str]]:
+        raw = getattr(signal_provider, "bindings", None)
+        if not isinstance(raw, Mapping):
+            return {}
+        out: dict[str, tuple[str, str, str]] = {}
+        for sym, binding in raw.items():
+            executable = getattr(binding, "executable", None)
+            exec_map = executable if isinstance(executable, Mapping) else {}
+            out[str(sym).strip().upper()] = (
+                str(getattr(binding, "strategy_definition_id", None) or ""),
+                str(exec_map.get("id") or ""),
+                str(getattr(binding, "strategy_version", None) or ""),
+            )
+        return out
+
+    def _record_rotation(
+        day: str,
+        week_key: str | None,
+        reason: str,
+        before: Mapping[str, tuple[str, str, str]],
+        after: Mapping[str, tuple[str, str, str]],
+    ) -> None:
+        changes: list[dict[str, Any]] = []
+        for sym in sorted(set(before) | set(after)):
+            old = before.get(sym)
+            new = after.get(sym)
+            if old == new:
+                continue
+            changes.append(
+                {
+                    "symbol": sym,
+                    "fromStrategyDefinitionId": old[0] if old and old[0] else None,
+                    "toStrategyDefinitionId": new[0] if new and new[0] else None,
+                    "fromExecutableId": old[1] if old and old[1] else None,
+                    "toExecutableId": new[1] if new and new[1] else None,
+                    "fromStrategyVersion": old[2] if old and old[2] else None,
+                    "toStrategyVersion": new[2] if new and new[2] else None,
+                }
+            )
+        if not changes:
+            return
+        rotation_events.append(
+            {
+                "asOf": day,
+                "weekKey": week_key,
+                "kind": "rotation" if before else "initial",
+                "reason": reason,
+                "appliesTo": "new_entries_only",
+                "openPositionsRetainEntryStrategy": True,
+                "changes": changes,
+            }
+        )
 
     if use_lab:
         from bolsa_application.dia_d_sim_lab_pool import (  # noqa: PLC0415
@@ -843,24 +998,81 @@ def run_mode_b(
         pool_source = str(lab_pool_source or "").strip() or "unspecified"
         pool_top_k = int(lab_pool_top_k) if lab_pool_top_k is not None else max_per_sym
 
+        pool_holder: dict[str, tuple[Any, ...]] = {"candidates": tuple(candidates)}
+
+        def _pool_rank1_degraded(day: str, pool: tuple[Any, ...]) -> bool:
+            if not pool:
+                return True
+            batch = score_sim_lab_candidates_on_pit_bars(
+                pool,
+                bars_by_symbol=bars_by_symbol,
+                as_of=day,
+                initial_cash=score_cash,
+                pool_k=pool_top_k,
+            )
+            scored = [c for c in batch.candidates if c.score is not None]
+            if not scored:
+                return True
+            scored.sort(key=lambda c: float(c.score or 0.0), reverse=True)
+            return float(scored[0].score or 0.0) < 0.0
+
         def _before_day(day: str) -> None:
             week_key = iso_week_key(day)
-            pool = candidates
-            if rescore_on_rebind and week_state["key"] != week_key:
+            week_changed = week_state["key"] != week_key
+            degraded = False
+            if (
+                refresh_lab_pool is not None
+                and not week_changed
+                and week_state["key"] is not None
+            ):
+                degraded = _pool_rank1_degraded(day, pool_holder["candidates"])
+            if refresh_lab_pool is not None and (week_changed or degraded):
+                refreshed = tuple(refresh_lab_pool(day) or ())
+                if refreshed:
+                    pool_holder["candidates"] = refreshed
+                    if funnel_trace is not None:
+                        funnel_trace.append(
+                            {
+                                "asOf": day,
+                                "reason": (
+                                    "rank1_degraded" if degraded else "iso_week_or_start"
+                                ),
+                                "topK": len(refreshed),
+                            }
+                        )
+                if degraded:
+                    # Fuerza rebind mid-week: apply_weekly solo rebinda al cambiar ISO.
+                    week_state["key"] = None
+                    week_changed = True
+            pool = pool_holder["candidates"]
+            if rescore_on_rebind and week_changed:
                 batch = score_sim_lab_candidates_on_pit_bars(
-                    candidates,
+                    pool,
                     bars_by_symbol=bars_by_symbol,
                     as_of=day,
                     initial_cash=score_cash,
                     pool_k=pool_top_k,
                 )
                 pool = batch.candidates
+                if study_selection_ranking:
+                    from bolsa_application.dia_d_study_funnel import (  # noqa: PLC0415
+                        apply_study_funnel_selection_scores,
+                    )
+
+                    pool = apply_study_funnel_selection_scores(
+                        pool,
+                        bars_by_symbol=bars_by_symbol,
+                        as_of=day,
+                        initial_cash=score_cash,
+                    )
+                pool_holder["candidates"] = tuple(pool)
                 accumulate_score_failures(
                     score_failure_rows,
                     score_failure_seen,
                     batch.score_failures_payload(),
                     counters=score_failure_counters,
                 )
+            before_bindings = _binding_snapshot()
             week_state["key"], _rebound = apply_weekly_lab_rebind(
                 signal_provider,
                 reselector,
@@ -870,6 +1082,14 @@ def run_mode_b(
                 bars_by_symbol=bars_by_symbol,
                 universe=universe,
             )
+            if _rebound:
+                _record_rotation(
+                    day,
+                    week_state["key"],
+                    "rank1_degraded" if degraded else "iso_week",
+                    before_bindings,
+                    _binding_snapshot(),
+                )
 
         hash_extra = {
             "labCandidatesDigest": cand_digest,
@@ -878,6 +1098,8 @@ def run_mode_b(
             "labPoolTopK": pool_top_k,
             "labPoolMaxPerSymbol": max_per_sym,
             **lab_score_digest_fields(initial_cash=score_cash),
+            "studySelectionRanking": bool(study_selection_ranking),
+            "holdWhileThesisValid": bool(hold_while_thesis_valid),
         }
         if max_per_sym <= 1:
             pool_honesty = (
@@ -910,9 +1132,16 @@ def run_mode_b(
             f"(reselector={reselector_id}; no stub).",
             pool_honesty,
             k_penalty_honesty,
-            "S5.2 Modo B: lab pool membership fixed at t0 "
-            "(research_trials ledger / is_score); weekly path rescores only "
-            "— no mid-walk pool growth.",
+            (
+                "S5.2 Modo B: lab pool membership fixed at t0 "
+                "(research_trials ledger / is_score); weekly path rescores only "
+                "— no mid-walk pool growth."
+                if refresh_lab_pool is None
+                else (
+                    "Viaje DÍA-D walk-forward: re-embudo headless en frontera "
+                    "ISO con barras ≤ D; TOP-3 se reconstruye, no se relee el ledger."
+                )
+            ),
             "S5.2 Modo B: membership ranking inherits selection bias of "
             "research_trials; ≠ CPCV/OOS selection quality.",
             f"labCandidatesDigest={cand_digest}",
@@ -920,18 +1149,36 @@ def run_mode_b(
             "Week key avanza en frontera ISO aunque no haya elegible LAB.",
             "portfolioFeedback in-memory cerrado (persist=False); cero writes PG.",
             "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
+            strategy_exit_honesty,
+            *(
+                (
+                    "Viaje DÍA-D: ranking de estudio PIT por exceso vs B&H, "
+                    "permanencia y CPCV; el CPCV sigue siendo fail-closed de elegibilidad.",
+                )
+                if study_selection_ranking
+                else ()
+            ),
             EDGE_BASIS_NOTE,
         )
     else:
         digest = rebind_schedule_digest(schedule)
 
         def _before_day(day: str) -> None:
+            before_bindings = _binding_snapshot()
             week_state["key"], _rebound = apply_weekly_rebind_stub(
                 signal_provider,
                 schedule,
                 day=day,
                 last_week_key=week_state["key"],
             )
+            if _rebound:
+                _record_rotation(
+                    day,
+                    week_state["key"],
+                    "stub_schedule",
+                    before_bindings,
+                    _binding_snapshot(),
+                )
 
         hash_extra = {"rebindDigest": digest}
         honesty_notes = (
@@ -939,6 +1186,7 @@ def run_mode_b(
             f"rebindDigest={digest}",
             "portfolioFeedback in-memory (persist=False); cero writes PG.",
             "DINERO VIRTUAL · workers AUTO OFF · no escribe política activa.",
+            strategy_exit_honesty,
             EDGE_BASIS_NOTE,
         )
 
@@ -963,7 +1211,22 @@ def run_mode_b(
         honesty_notes=honesty_notes,
         closed_loop_feedback=bool(closed_loop_feedback),
         score_failures=score_failure_rows,
+        calendar_manifest=calendar_manifest,
+        allow_legacy_calendar=allow_legacy_calendar,
+        fa_gate=fa_gate,
+        hold_while_thesis_valid=hold_while_thesis_valid,
     )
+    if rotation_events:
+        artifact = replace(
+            artifact,
+            rotation_events=tuple(dict(row) for row in rotation_events),
+            notes=(
+                *artifact.notes,
+                f"rotationEvents={len(rotation_events)} "
+                "(rotación semanal #1 aplica a nuevas entradas; posición viva conserva "
+                "la regla de salida de la estrategia que la abrió)",
+            ),
+        )
     total_sf = int(score_failure_counters.get("total", 0))
     truncated_sf = int(score_failure_counters.get("truncated", 0))
     if total_sf <= 0:
@@ -1000,8 +1263,19 @@ def _run_sim_walk_loop(
     honesty_notes: tuple[str, ...] | None,
     closed_loop_feedback: bool = False,
     score_failures: Sequence[Mapping[str, Any]] | list[Mapping[str, Any]] | None = None,
+    calendar_manifest: Any | None = None,
+    allow_legacy_calendar: bool = False,
+    fa_gate: Callable[[str, str], Mapping[str, Any] | None] | None = None,
+    hold_while_thesis_valid: bool = False,
 ) -> SimRunArtifact:
 
+    from bolsa_analytics.cognitive.exit_policy import (  # noqa: PLC0415
+        resolve_exit_policy,
+    )
+    from bolsa_analytics.cognitive.position_lifecycle import (  # noqa: PLC0415
+        compute_trail_stop,
+        is_trail_armed,
+    )
     from bolsa_analytics.cognitive.position_state import (  # noqa: PLC0415
         apply_position_current_stop,
         apply_position_reduce,
@@ -1014,6 +1288,9 @@ def _run_sim_walk_loop(
         plan_v2_tick,
         position_manager_package,
         position_manager_stop_update,
+    )
+    from bolsa_application.dia_d_sim_signal_provider import (  # noqa: PLC0415
+        evaluate_strategy_exit,
     )
     from bolsa_application.portfolio_auto_feedback import (  # noqa: PLC0415
         FeedbackAuditLog,
@@ -1038,10 +1315,20 @@ def _run_sim_walk_loop(
     if regime_override == "":
         regime_override = None
 
+    calendar_descriptor: Mapping[str, Any] | None = inputs.calendar_descriptor
+    effective_hash_extra: dict[str, Any] = dict(hash_extra or {})
+    if hold_while_thesis_valid:
+        effective_hash_extra["holdWhileThesisValid"] = True
+    if calendar_manifest is not None:
+        from bolsa_market.market_calendar import calendar_input_descriptor  # noqa: PLC0415
+
+        calendar_descriptor = calendar_input_descriptor([calendar_manifest])
+        effective_hash_extra["calendar"] = calendar_descriptor
     normalized = replace(
         inputs,
         universe=normalize_universe(inputs.universe),
         code_version=inputs.code_version or resolve_code_version(),
+        calendar_descriptor=calendar_descriptor,
     )
     policy = policy_from_dict(account_id, dict(normalized.policy))
     caps_on = period_caps_active(policy)
@@ -1057,6 +1344,8 @@ def _run_sim_walk_loop(
         t0=normalized.t0,
         t1=normalized.t1,
         universe=normalized.universe,
+        calendar_manifest=calendar_manifest,
+        allow_legacy_calendar=allow_legacy_calendar,
     )
     requested_days = len(full_calendar)
     truncated = requested_days > int(normalized.max_trading_days)
@@ -1066,10 +1355,27 @@ def _run_sim_walk_loop(
         else full_calendar
     )
     bars_index = _index_bars_by_day(bars_by_symbol)
+    if calendar_manifest is not None:
+        from bolsa_market.market_calendar import CalendarError  # noqa: PLC0415
+
+        for required_day in calendar:
+            for required_symbol in normalized.universe:
+                bar = _bar_on_day(
+                    None,
+                    required_day,
+                    index=bars_index.get(required_symbol),
+                )
+                if bar is None or bar_open(bar) is None or bar_close(bar) is None:
+                    raise CalendarError(
+                        "calendar_session_bar_missing:"
+                        f"{required_day}:{required_symbol}"
+                    )
 
     book = VirtualBook(cash=float(normalized.initial_capital))
     pending: list[PendingFill] = []
     positions_state: dict[str, Any] = {}
+    #: Estrategia que abrió cada posición (regla de salida congelada hasta cerrarla).
+    position_strategy: dict[str, dict[str, Any]] = {}
     buy_fill_ledger: list[Any] = []
     curve: list[dict[str, Any]] = []
     aborted = False
@@ -1150,6 +1456,15 @@ def _run_sim_walk_loop(
                 )
                 if born is not None:
                     positions_state[order.symbol] = born
+                position_strategy[order.symbol] = {
+                    "strategyDefinitionId": order.strategy_definition_id,
+                    "executable": (
+                        dict(order.strategy_executable)
+                        if isinstance(order.strategy_executable, Mapping)
+                        else None
+                    ),
+                    "entryDay": day,
+                }
                 if closed_loop_feedback and portfolio_feedback_state is not None:
                     feedback_lots.setdefault(order.symbol, []).append(
                         {
@@ -1159,17 +1474,28 @@ def _run_sim_walk_loop(
                         }
                     )
             else:
+                book_qty_before = float(book.positions.get(order.symbol, 0.0))
                 book.apply_sell(
                     order.symbol,
                     order.quantity,
                     fill_px,
                     commission=commission,
                 )
+                book_qty_after = float(book.positions.get(order.symbol, 0.0))
+                executed_qty = max(0.0, book_qty_before - book_qty_after)
                 pos = positions_state.get(order.symbol)
                 if pos is not None:
+                    reasons_norm = {
+                        str(code).strip().lower()
+                        for code in order.exit_reason_codes
+                    }
+                    state_qty = min(
+                        executed_qty if executed_qty > 0 else float(order.quantity),
+                        float(getattr(pos, "remaining_quantity", 0.0) or 0.0),
+                    )
                     reduced = apply_position_reduce(
                         pos,
-                        float(order.quantity),
+                        state_qty,
                         exit_price=fill_px,
                         at=f"{day}T00:00:00Z",
                         reason=(
@@ -1177,16 +1503,45 @@ def _run_sim_walk_loop(
                             if order.exit_reason_codes
                             else "sim_walk_sell"
                         ),
+                        mark_target1_achieved="target_1" in reasons_norm,
+                        mark_target2_achieved="target_2" in reasons_norm,
+                    )
+                    remaining_after = (
+                        float(getattr(reduced, "remaining_quantity", 0.0) or 0.0)
+                        if reduced is not None
+                        else 0.0
                     )
                     if (
                         reduced is None
                         or getattr(reduced, "status", None) == "CLOSED"
-                        or float(getattr(reduced, "remaining_quantity", 0.0) or 0.0)
-                        <= 1e-12
+                        or remaining_after <= _QTY_DUST_TOLERANCE
                     ):
                         positions_state.pop(order.symbol, None)
+                        # Polvo residual en el libro: se liquida al mismo fill y desaparece.
+                        if 0.0 < book_qty_after <= _QTY_DUST_TOLERANCE:
+                            book.apply_sell(
+                                order.symbol,
+                                book_qty_after,
+                                fill_px,
+                                commission=0.0,
+                            )
                     else:
+                        if (
+                            abs(book_qty_after - remaining_after)
+                            > _QTY_RECONCILE_TOLERANCE
+                        ):
+                            raise RuntimeError(
+                                "sim_walk_book_position_mismatch:"
+                                f"{order.symbol}:{book_qty_after}:{remaining_after}"
+                            )
+                        if book_qty_after != remaining_after:
+                            book.positions[order.symbol] = remaining_after
                         positions_state[order.symbol] = reduced
+                if (
+                    order.symbol not in positions_state
+                    or float(book.positions.get(order.symbol, 0.0)) <= 0
+                ):
+                    position_strategy.pop(order.symbol, None)
                 if closed_loop_feedback and portfolio_feedback_state is not None:
                     _apply_closed_loop_on_sell(
                         symbol=order.symbol,
@@ -1243,26 +1598,53 @@ def _run_sim_walk_loop(
         pending_sell_symbols = {
             order.symbol for order in pending if order.side == "SELL"
         }
+        exit_template = getattr(effective_tunables, "exit_template", None)
+        exit_policy = resolve_exit_policy(exit_template)
+        # Salida de la ESTRATEGIA que abrió cada posición (regla congelada hasta cerrarla;
+        # una rotación semanal de binding no cambia la salida de una posición viva).
+        strategy_exit_symbols: set[str] = set()
+        for symbol in list(positions_state.keys()):
+            ctx = position_strategy.get(symbol) or {}
+            executable = ctx.get("executable")
+            bars = pit_bars.get(symbol) or pit_bars.get(str(symbol).upper()) or ()
+            if isinstance(executable, Mapping) and bars:
+                if evaluate_strategy_exit(executable, bars, symbol):
+                    strategy_exit_symbols.add(symbol)
         for symbol, pos in list(positions_state.items()):
             remaining = float(getattr(pos, "remaining_quantity", 0.0) or 0.0)
             if remaining <= 0 or getattr(pos, "status", None) == "CLOSED":
                 positions_state.pop(symbol, None)
+                position_strategy.pop(symbol, None)
                 continue
             mark = marks.get(symbol)
             if mark is None:
                 continue
             bar = bars_index.get(symbol, {}).get(day)
+            trail_stop = (
+                compute_trail_stop(pos, trail_width=exit_policy.trail_width)
+                if is_trail_armed(pos)
+                else None
+            )
             outcome = plan_v2_position_outcome(
                 pos,
                 mark_price=float(mark),
                 regime=day_regime,
                 now=as_of_iso,
                 at=as_of_iso,
+                thesis_invalid=symbol in strategy_exit_symbols,
+                exit_template=exit_template,
+                trail_hint=trail_stop is not None,
+                trail_stop=trail_stop,
                 bar_low=_bar_extreme(bar, "low") if bar is not None else None,
                 bar_high=_bar_extreme(bar, "high") if bar is not None else None,
             )
             if outcome is None or isinstance(outcome, PositionManagerSkip):
                 continue
+            # Persistir SIEMPRE el estado marcado (MFE/MAE, highWatermark, flags T1/T2)
+            # antes de aplicar el stop propuesto; sin esto ExitPlan vuelve a disparar T1/T2.
+            marked_pos = getattr(outcome, "position", None)
+            if marked_pos is not None:
+                positions_state[symbol] = marked_pos
             new_stop = position_manager_stop_update(outcome)
             if new_stop is not None:
                 updated = apply_position_current_stop(
@@ -1284,6 +1666,16 @@ def _run_sim_walk_loop(
             reasons = tuple(
                 str(code) for code in (getattr(outcome, "exit_reasons", ()) or ())
             )
+            reason_set = {code.strip().lower() for code in reasons if str(code).strip()}
+            if (
+                hold_while_thesis_valid
+                and symbol not in strategy_exit_symbols
+                and reason_set
+                and reason_set <= {"target_1", "target_2"}
+            ):
+                # No persistir flags T1/T2: si se marcan, el trail armaría un scalp.
+                positions_state[symbol] = pos
+                continue
             pending.append(
                 PendingFill(
                     symbol=symbol,
@@ -1298,6 +1690,38 @@ def _run_sim_walk_loop(
             pending_sell_symbols.add(symbol)
             approved_sells.append(symbol)
             exit_reason_codes.extend(reasons)
+
+        if fa_gate is not None:
+            for symbol, pos in list(positions_state.items()):
+                remaining = float(getattr(pos, "remaining_quantity", 0.0) or 0.0)
+                if remaining <= 0 or symbol in pending_sell_symbols:
+                    continue
+                fa_row = fa_gate(day, symbol) or {}
+                if not fa_row:
+                    continue
+                if bool(fa_row.get("missing")):
+                    veto_note = "fa_pit_missing"
+                elif bool(fa_row.get("distress")):
+                    veto_note = "fa_distress"
+                else:
+                    continue
+                mark = marks.get(symbol)
+                if mark is None or next_day is None:
+                    continue
+                pending.append(
+                    PendingFill(
+                        symbol=symbol,
+                        side="SELL",
+                        quantity=remaining,
+                        fill_day=next_day,
+                        decision_day=day,
+                        decision_price=float(mark),
+                        exit_reason_codes=(veto_note,),
+                    )
+                )
+                pending_sell_symbols.add(symbol)
+                approved_sells.append(symbol)
+                exit_reason_codes.append(veto_note)
 
         # (b–d) Rebind stub (Mode B) + señales PIT + plan_v2_tick (entradas).
         if before_day_signals is not None:
@@ -1348,6 +1772,7 @@ def _run_sim_walk_loop(
         approved_symbols: list[str] = []
         veto_codes: list[str] = []
         queued: list[dict[str, Any]] = []
+        fa_vetoes_today: list[str] = []
         sid_by_symbol: dict[str, str | None] = {}
         for sig in signals:
             sym = str(getattr(sig, "instrument_id", "") or "").strip()
@@ -1365,6 +1790,16 @@ def _run_sim_walk_loop(
             qty = _quantity_from_decision(decision)
             if not symbol or qty <= 0:
                 continue
+            if fa_gate is not None:
+                fa_row = fa_gate(day, symbol) or {}
+                if bool(fa_row.get("missing")):
+                    veto_codes.append("fa_pit_missing")
+                    fa_vetoes_today.append("fa_pit_missing")
+                    continue
+                if bool(fa_row.get("distress")):
+                    veto_codes.append("fa_distress")
+                    fa_vetoes_today.append("fa_distress")
+                    continue
             approved_symbols.append(symbol)
             if next_day is None:
                 queued.append(
@@ -1390,6 +1825,7 @@ def _run_sim_walk_loop(
                     decision_price=decision_price,
                     trade_plan=_trade_plan_dict(decision),
                     strategy_definition_id=sid_by_symbol.get(symbol),
+                    strategy_executable=_executable_for_symbol(signal_provider, symbol),
                 )
             )
             queued.append(
@@ -1415,6 +1851,7 @@ def _run_sim_walk_loop(
             "exitReasonCodes": sorted(set(exit_reason_codes)),
             "queuedFills": queued,
             "vetoReasonCodes": sorted(set(veto_codes)),
+            "faVetoes": sorted(set(fa_vetoes_today)),
             "decisions": len(getattr(plan, "decisions", ()) or ()),
             "regime": day_regime,
         }
@@ -1433,7 +1870,7 @@ def _run_sim_walk_loop(
                 }
             )
 
-    digest = input_hash(normalized, extra=hash_extra)
+    digest = input_hash(normalized, extra=effective_hash_extra)
     if honesty_notes is not None:
         artifact_notes = honesty_notes
     else:
@@ -1446,6 +1883,16 @@ def _run_sim_walk_loop(
             "Stop tocado en D ⇒ SELL en open(D+1) (gap), no al precio del stop.",
             "Sizing PIT a close(D) (execution_price=None); fill a open(D+1)+slippage bps.",
             EDGE_BASIS_NOTE,
+        )
+    if hold_while_thesis_valid:
+        artifact_notes = (
+            *artifact_notes,
+            "Viaje DÍA-D: mientras la tesis siga válida no se recorta el libro con T1/T2.",
+        )
+    if calendar_descriptor is not None:
+        artifact_notes = (
+            *artifact_notes,
+            "CalendarManifest: " + str(calendar_descriptor.get("digest") or ""),
         )
     if aborted:
         artifact_notes = (*artifact_notes, "Run abortado cooperativamente (should_abort).")

@@ -473,6 +473,7 @@ async def test_default_orchestrator_real_wiring_end_to_end_pg(
         SqlAlchemyListRepository,
     )
     from bolsa_infrastructure.ids import new_id
+    from tests.support.fa_pit import healthy_statement_pack
 
     suffix = uuid.uuid4().hex[:10]
     instrument_id = f"inst-v227-{suffix}"
@@ -523,6 +524,14 @@ async def test_default_orchestrator_real_wiring_end_to_end_pg(
                     currency="EUR",
                     type="stock",
                     is_active=True,
+                    sector="Technology",
+                    profile_snapshot={
+                        "fundamentals": {
+                            "advUsd": 50_000_000.0,
+                            "fetchedAt": now.isoformat(),
+                        },
+                        "statementPack": healthy_statement_pack(),
+                    },
                     created_at=now,
                     updated_at=now,
                 )

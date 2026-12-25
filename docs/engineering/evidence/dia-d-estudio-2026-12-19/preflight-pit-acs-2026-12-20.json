@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "dia-d-sim-pit-preflight-v1",
+  "ok": false,
+  "t0": "2021-12-18",
+  "gaps": [],
+  "instruments": [
+    {
+      "key": "ACS",
+      "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+      "symbol": "ACS",
+      "currency": "EUR",
+      "sector": null,
+      "sectorAsOf": null,
+      "sectorSource": null,
+      "sectorReference": null,
+      "sectorSourceVersion": null,
+      "sectorRetrievedAt": null,
+      "barsAvailable": 766,
+      "validSessions": 765,
+      "liquidityNotional": 18828773.1441207,
+      "liquidityAsOf": "2021-12-17",
+      "liquidityBasis": "ohlcv_adv20_close_times_volume",
+      "liquiditySessions": 20,
+      "liquidityCurrency": "EUR",
+      "gaps": [
+        "sector_missing"
+      ]
+    }
+  ],
+  "universeMode": "value",
+  "universeSource": "argument:--value-symbol"
+}

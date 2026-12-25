@@ -1,6 +1,6 @@
 # Premisas de proyecto — Bolsa V1
 
-> **AsOf:** 2026-08-22 · **AsOf (operativa §5):** 2026-10-03 · **AsOf (prioridades de producto §6):** 2026-10-08 · **AsOf (alcance monetario §7):** 2026-10-19 · **AsOf (§7.5 cartera AUTO + walker DÍA-D):** 2026-12-11  
+> **AsOf:** 2026-08-22 · **AsOf (operativa §5):** 2026-10-03 · **AsOf (prioridades de producto §6):** 2026-10-08 · **AsOf (alcance monetario §7):** 2026-10-19 · **AsOf (§7.5 cartera AUTO + walker DÍA-D):** 2026-12-11 · **AsOf (§7.6 cartera AUTO autónoma y DÍA-D integral):** 2026-12-15 · **AsOf (§7.7 viaje DÍA-D por valor):** 2026-12-19  
 > **Qué es:** reglas de producto y de ingeniería que aplican a **todo** el monorepo.  
 > **Para quién:** equipo, auditores externos, quien retome el código.  
 > No sustituye ADRs: las ADRs deciden arquitectura; estas premisas fijan _cómo se trabaja y se documenta_.
@@ -88,6 +88,7 @@ R-12 entregó Track A–C, R12-409, EXEC-B-CONC, R12-SCHED, R12-ACCOUNTS, R12-AU
 | Responsive (chart / trading)                          | [RESPONSIVE_PREMISES.md](./RESPONSIVE_PREMISES.md)                                                                                                      |
 | Cuentas DEMO vs Paper                                 | [account-premises-demo-vs-paper-2026-07-31.md](./engineering/account-premises-demo-vs-paper-2026-07-31.md)                                              |
 | Backtesting DÍA D                                     | [backtesting-dia-d-premises-2026-07-31.md](./engineering/backtesting-dia-d-premises-2026-07-31.md)                                                      |
+| **Viaje DÍA-D por valor (estudio largo + realimentación)** | §7.7 de este archivo · [premisa](./engineering/viaje-en-el-tiempo-dia-d-premisa-estudio-2026-12-19.md) · [ADR-056](./adr/056-dia-d-sim-walk.md) |
 | LAB ≠ TRADING                                         | [ADR-019](./adr/019-dual-universes-lab-vs-trading.md) · [diseño](./engineering/dual-universes-lab-trading-design-2026-08-02.md)                         |
 | Freeze post-auditorías                                | [post-audit-decision-freeze-2026-08-03.md](./engineering/post-audit-decision-freeze-2026-08-03.md)                                                      |
 | Orquestación / relevo / anti-alucinación (R-8)        | §4 de este archivo · [plan R-8](./engineering/plan-r8-prevencion-riesgo-2026-08-20.md)                                                                  |
@@ -95,6 +96,7 @@ R-12 entregó Track A–C, R12-409, EXEC-B-CONC, R12-SCHED, R12-ACCOUNTS, R12-AU
 | **Prioridades de producto (operativa diaria · entrada/salida · estrategia/indicadores · DÍA-D)** | §6 de este archivo · [auditoría operativa diaria](./engineering/auditoria-operativa-auto-fase-2-2026-10-08.md)                                           |
 | **Análisis diario del valor en DECISIÓN (tendencia · indicadores Lab · entrada/salida)** | §6.4 de este archivo · [arquitectura](./engineering/analisis-diario-operativa-mercado-2026-11-10.md) |
 | **Alcance monetario: operativa SIEMPRE simulada (ninguna orden real a XTB ni a ningún broker)** | §7 de este archivo · [auditoría de aislamiento XTB](./engineering/auditoria-aislamiento-ejecucion-xtb-2026-10-14.md) · `apps/web/src/features/auto/auto-reality.ts` |
+| **Cartera AUTO completamente autónoma y evaluación histórica integral (Fase 0, diseño)** | §7.6 de este archivo · [ADR-057](./adr/057-cartera-auto-autonoma.md) · [diseño Fase 0](./engineering/diseno-cartera-auto-fase-0-2026-12-15.md) |
 | **Auditoría profundizada AUTO (H1 identidad de estrategia · blindaje SIM · DÍA-D · bucle diario)** | [auditoría profundizada AUTO](./engineering/auditoria-profundizada-auto-h1-sim-dia-d-2026-10-11.md)                                                     |
 | **Plan/ejecución `v2.88.107-beta` (H1 identidad EXACTA de la estrategia ejecutada = `presetKey`)** | [plan + pivote](./engineering/plan-v2-88-107-h1-identidad-estrategia-2026-10-11.md) · [evidencia](./engineering/evidence/v2.88.107/README.md) |
 | **Remediación `v2.88.108-beta` (H1: no se fabrica identidad en discovery + durabilidad real del sello en PG)** | [evidencia](./engineering/evidence/v2.88.108/README.md) |
@@ -324,6 +326,11 @@ El modelo es `InstrumentDailyAnalysisV1` / `buildInstrumentDailyAnalysis`
 `OperativaAnalisisDiario` (`apps/web/src/features/trading/operativa-analisis-diario.tsx`).
 Ver [arquitectura del análisis diario](./engineering/analisis-diario-operativa-mercado-2026-11-10.md).
 
+La ficha de análisis técnico ([ADR-058](./adr/058-ficha-analisis-tecnico.md)) se añade a esa
+banda. Publica dirección, porcentajes por familia, umbral, objetivos, R:R y estado.
+Una tasa alta de OBJETIVO ALCANZADO no es operativa ganadora. No sustituye el Dictamen
+ni el plan operativo, y no es una orden.
+
 ---
 
 ## 7. Premisa — Alcance monetario: la operativa es SIEMPRE simulada (2026-10-19)
@@ -383,6 +390,168 @@ evidencia PAPER acorde al §5.2. Hasta entonces, **cualquier texto de UI o de do
 | Simulador DÍA-D (Sim Walk) | Motor day-by-day point-in-time sobre política guardada; S1 Modo A (`run_mode_a`, libro virtual, fill D+1, `hindsight`); no escribe operativa | [ADR-056](./adr/056-dia-d-sim-walk.md) · `2.11.216` |
 | Walker | Calendario T0→D0,D1,… read-only; **no** escribe BD; **no** encola workers; hueco ≠ 0 | Monitor AUTO `mode=walk` · `/api/auto/dia-d-walk*` |
 | FeedbackMode | `off` / `advisory` / `governed`; el walker es **advisory** (medición), no escritor | ADR-054 · ADR-055 |
+
+### 7.6 Extensión 2026-12-15 — Cartera AUTO completamente autónoma y evaluación histórica integral (Fase 0, pendiente de aprobación)
+
+> Propuesta de diseño Fase 0 sobre la referencia sellada `v2.88.247-beta`
+> (`04796120dc9148faea3963c9b0f295ce0d3a6d8b`). **No implementada**; no cambia
+> código, configuración, datos, ramas ni tags. **No** relaja §7.1–§7.5.
+> Detalle: [ADR-057](./adr/057-cartera-auto-autonoma.md) ·
+> [diseño Fase 0](./engineering/diseno-cartera-auto-fase-0-2026-12-15.md).
+
+1. **AUTO virtual gestiona el ciclo completo.** AUTO decide compras, ventas,
+   posiciones, caja y rebalanceo dentro del simulador y ejecuta contra el libro
+   virtual (`DINERO VIRTUAL`). Workers AUTO, Sim Walk y `PAPER_D_EXECUTE`
+   siguen **OFF por defecto**; kill-switch y barreras SIM se conservan. Nada de
+   esto autoriza dinero real ni XTB.
+2. **Capital de referencia explícito y magnitudes separadas.** Cada cartera
+   tiene `C_ref` (capital inicial virtual configurable, bloqueado al armar
+   política/run), `D_t` (capital desplegable), caja, exposición bruta, riesgo
+   comprometido y equity, que no son intercambiables. El riesgo por operación y
+   el presupuesto global de riesgo se calculan **siempre sobre `C_ref`**. La
+   reinversión es opt-in y híbrida: solo beneficios **realizados netos de
+   costes** pueden incrementar `D_t`, con histéresis y tope (propuesta: 25 % de
+   umbral, 5 pp de histéresis y 50 % de `C_ref` de incremento máximo). El umbral
+   es de **activación del desbloqueo del beneficio realizado acumulado**: al
+   cruzarlo se desbloquea todo `R_t` acumulado, no solo el exceso (con
+   `C_ref=100.000 €` y `R_t=26.000 €`, `D_t=126.000 €` si el equity lo permite).
+   `profitReinvestEnabled=false` por defecto conserva la política histórica de
+   capital fijo; activar la reinversión y sus parámetros exige aprobación
+   expresa. Si se pierde el umbral se congela nueva exposición, sin forzar
+   ventas.
+3. **Distribución y diversificación gestionadas en conjunto.** La cartera usa
+   posiciones objetivo (`targetPositions` es un objetivo, nunca obligación),
+   peso objetivo, peso máximo por valor, exposición máxima sectorial y control
+   de correlación positiva con ventana PIT, mínimo de observaciones y control de
+   concentración por grupos correlacionados formados por componentes conexas
+   transitivas (una conexión indirecta A-B-C integra A y C en el mismo grupo
+   aunque su correlación directa no alcance `0.60`; el tope agregado se aplica
+   al grupo completo y el veto par a par por `> 0.80` es un control separado).
+   Un asignador determinista versionado (`Asignador v1`) reparte el presupuesto
+   entre todas las oportunidades elegibles con orden canónico independiente del
+   orden de entrada (sustituye el consumo FIFO), puede comprar menos y
+   **mantener caja**, y no compra por rellenar huecos. Los scores de estrategias
+   distintas no se comparan ni se traducen en euros sin normalización PIT común:
+   la prioridad numérica solo ordena si todas las candidatas elegibles
+   comparten el mismo contrato de normalización pre-registrado y congelado
+   (`normalizationId`/`normalizationVersion`/`specHash`; la igualdad de rango no
+   basta), con clave `(-prioridad, strategyKey, strategyVersion, instrumentId,
+   signalId)`; si al menos una candidata carece de ese contrato, la prioridad se
+   excluye de todo el orden, también dentro de una misma estrategia, y se usa la
+   clave estable sin prioridad registrando `priority_not_normalized` y
+   `orderMode`. Duplicados y eliminaciones se resuelven por la misma clave
+   (gana la menor; cae la mayor). Un tamaño resultante inferior a la compra
+   mínima se veta; nunca se sube artificialmente para alcanzarla. Las ventas
+   previstas para la apertura de
+   D+1 no financian compras de esa apertura hasta que el fill de venta esté
+   confirmado y la caja esté disponible.
+4. **Ventas de protección y ventas discrecionales separadas, con gate común.**
+   Las salidas de protección/cierre obligatorio (stop, trailing, invalidación,
+   cierre forzado, kill/lifecycle) tienen prioridad absoluta, cierran la
+   posición completa y **nunca** quedan bloqueadas por `sellNotionalMin`,
+   `sellNotionalMax`, banda de rebalanceo o umbral de rotación. Las ventas
+   discrecionales/de rebalanceo sí están sujetas a rango económico, histéresis
+   y coste. Todas las ventas atraviesan un gate común de política (cierre de
+   G1); una salida obligatoria bloqueada se registra como incidente, no se
+   convierte silenciosamente en HOLD.
+5. **Aprendizaje en tres circuitos separados y promoción gobernada.** Se
+   distinguen aprendizaje operativo, estratégico y de cartera; comparten
+   evidencias, pero no modifican simultáneamente las reglas que se están
+   evaluando ni los `LabThresholds` globales. El ciclo es registrar resultados
+   → construir candidatas en LAB → evaluar en DÍA-D PIT → comparar con la
+   activa → validar con muestras independientes → proponer promoción/rotación
+   gobernada → conservar versión y trazabilidad. `activationAllowed` permanece
+   falso. El nombre histórico de la señal se renombra conceptualmente a
+   `dia_d_oos_supported` (OOS/replay), que **no** es `PAPER_CONFIRMED`; la
+   rotación de mandatos debe ser durable y auditada.
+6. **DÍA-D integral de 4–5 años, continuo y sin lookahead.** El recorrido largo
+   usa un único `C_ref`, un único libro virtual y un único historial de
+   posiciones, caja, reservas, `R_t`/`D_t` y feedback; la división interna en
+   bloques es de ejecución/reanudación con checkpoint durable e idempotente y no
+   de simulaciones anuales independientes. El `inputHash` incluye política,
+   capital, modo, T0/T1, calendario y mercado, zona horaria, costes, seed,
+   versiones de código/esquema/dependencias y de modelos de indicadores, hashes
+   de barras históricas, manifiesto de acciones corporativas y versiones de
+   fuentes; el snapshot de datos se conserva inmutable por hash para que
+   correcciones retrospectivas del proveedor no alteren la reproducción original.
+   Debe reconstruir universo y sector point-in-time (`Universe(D)`,
+   `sector_at(D)`) sin usar el universo actual como si siempre hubiera existido;
+   el gate de Fase 3 exige identificadores estables, fechas verificables de
+   alta/baja, cambios de ticker/absorciones/deslistados, sector histórico,
+   splits/dividendos y procedencia/cobertura de fuentes; si faltan, declara
+   `universePitGap`/`sectorPitGap` y el resultado queda `parcial` o
+   `no_certificable`. El benchmark declara `benchmarkBasis` (retorno total con
+   dividendos o, si solo hay precios, `price_return` no comparable). Modo A =
+   `hindsight`; Modo B = `walk-forward` con pool top-K fijado en T0 y
+   `trial_score_cpcv_v1`, que **no** es LAB optimize completo (sin grid
+   search/PBO CSCV) y cuya limitación de cobertura (solo reselección entre
+   candidatas conocidas en T0) debe verse en UI e informe.
+7. **Cada jornada reconstruible y explicable.** La UI debe mostrar con un único
+   cursor temporal: lo que sabía la APP al cierre de D, lo que decidió AUTO
+   (compras, ventas, vetos, capital, riesgo y justificación), lo que hizo el
+   mercado y lo que ocurrió en el libro (fills, posiciones, caja, costes,
+   P&L y comparación histórica). El journal incluye compras, ventas, vetos y
+   oportunidades descartadas; el simulador debe parsear y mostrar también
+   `exitReasonCodes`, `fills`, `approvedSells` y las claves correctas de
+   comparación.
+8. **Comparación con capas separadas.** Se comparan por separado simulación,
+   mercado real, libro histórico AUTO y evidencia PAPER. El Walker DÍA-D
+   (ADR-055) sigue siendo observacional/read-only; el Sim Walk (ADR-056) es el
+   motor que ejecuta día a día y no escribe operativa real.
+9. **Qué significa «estrategia o cartera ganadora».** Solo se declara con
+   evidencia independiente suficiente, consistencia entre épocas/muestras y
+   comparación con alternativas; no basta un retorno positivo en cuatro años.
+   La cartera tiene veredicto propio (robusta, en observación, no validada,
+   refutada, pendiente de PAPER), distinto del veredicto de cada estrategia. Los
+   criterios numéricos del veredicto de cartera (rentabilidad neta frente a
+   benchmark de retorno total, drawdown porcentual pico-a-valle, expectancy,
+   profit factor, operaciones cerradas computables, épocas cerradas no
+   solapadas, consistencia entre periodos/regímenes, OOS y precedencia cerrada
+   de degradación/refutación) se detallan como propuesta en el diseño §10.4,
+   junto con sus definiciones operativas: la independencia estadística es una
+   propiedad de diseño verificable más un control conservador de dependencia
+   residual (`rho+`, `n_eff >= 12`), no una inferencia automática por contar
+   operaciones o épocas; la unidad primaria de inferencia es la época cerrada no
+   solapada pre-anclada (como máximo una observación agregada por época,
+   bootstrap por bloques de época); `>= 30` operaciones cerradas computables son
+   mínimo de actividad, no réplicas independientes; el denominador del 60 % de
+   consistencia son las épocas cerradas planificadas (las `sin_muestra` cuentan
+   como no consistentes); drawdown porcentual pico-a-valle y precedencia de
+   `refutada` sobre `en_observacion`; quedan pendientes de aprobación y no se
+   habilita promoción gobernada sin ese contrato.
+10. **Tres hechos distintos.** Que AUTO proponga una operación, que la
+    simulación la ejecute y que una estrategia demuestre resultados son hechos
+    separados. Ningún resultado de replay autoriza dinero real ni equivale a
+    confirmación PAPER; AUTO virtual, PAPER, DÍA-D, OOS y cualquier integración
+    XTB se mantienen separados.
+11. **Alcance y fases.** Este apartado fija el diseño de Fase 0; la
+    implementación (política completa y asignador, gestión autónoma, DÍA-D
+    histórico, UI/informe y aprendizaje gobernado) solo se abre tras aprobar el
+    diseño y en fases cerradas. La versión `v2.88.247-beta` permanece sellada.
+
+### 7.7 Extensión 2026-12-19 — Viaje DÍA-D por valor (estudio largo)
+
+> Ratificada con el propietario. **No** relaja §7.1–§7.6. Detalle:
+> [premisa del estudio](./engineering/viaje-en-el-tiempo-dia-d-premisa-estudio-2026-12-19.md).
+
+1. **Propósito.** El viaje por valor reconstruye cómo habría operado la APP
+   (embudo, TOP-3, Lab, mandato #1, compras/ventas, FA) desde D hasta hoy, en
+   dinero virtual, y realimenta la operativa.
+2. **Calidad primero.** Sin identidad, venue, barras certificadas y `adj_close`
+   declarado, el estudio largo no se lanza.
+3. **Dos experimentos.** Contrafactual (reglas de hoy hacia atrás) y
+   walk-forward (embudo ≤ D). Nunca un solo equity mezclado.
+4. **Horizonte.** Lo limita el mercado certificado, no la fecha del primer
+   `research_trials`. Pedir 5 años y obtener ~36 sesiones por recorte de ledger
+   no es este estudio.
+5. **Un libro, opera #1.** #2 y #3 son sucesión. Re-embudo semanal o por
+   degradación. FA distress veta compra.
+6. **Realimentación.** Tras run certificable, cambios virtuales automáticos con
+   diario detallado. Run parcial no escribe. No es PAPER ni dinero real.
+7. **LAB Verificar D→hoy** sigue siendo otro instrumento (#1 congelada, sin
+   re-Lab en C).
+8. **Cartera AUTO 4–5 años** (§7.6) va **después** del estudio por valor y
+   solo con universo certificado.
 
 ---
 

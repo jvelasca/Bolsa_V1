@@ -1,0 +1,82 @@
+COMMAND: pnpm --filter @bolsa/web exec vitest run src/features/auto src/features/auto-monitor src/features/auto-sim-walk
+ENV_EXTRA: {"DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+
+ RUN  v3.2.6 C:/Users/josea/Documents/Informatica/Typescript/Bolsa_V1/apps/web
+
+ ✓ src/features/auto-monitor/use-dia-d-value-replay.test.tsx (7 tests) 367ms
+ ✓ src/features/auto-monitor/dia-d-auto-run.test.tsx (6 tests) 283ms
+ ✓ src/features/auto-monitor/dia-d-as-run-panel.test.tsx (7 tests) 352ms
+ ✓ src/features/auto-monitor/dia-d-auto-feedback-panel.test.tsx (6 tests) 298ms
+ ✓ src/features/auto-monitor/dia-d-auto-panel.test.tsx (10 tests) 397ms
+ ✓ src/features/auto-sim-walk/sim-walk-panel.test.tsx (10 tests) 518ms
+ ✓ src/features/auto-sim-walk/value-dia-d-simulator.test.tsx (17 tests) 553ms
+ ✓ src/features/auto/auto-no-trade-panel.integration.test.tsx (14 tests) 377ms
+ ✓ src/features/auto/auto-riesgo-page.test.tsx (9 tests) 217ms
+ ✓ src/features/auto/auto-no-trade-panel.test.tsx (5 tests) 169ms
+ ✓ src/features/auto/auto-hold-declarations-panel.test.tsx (14 tests) 297ms
+ ✓ src/features/auto/auto-analisis-page.test.tsx (3 tests) 152ms
+ ✓ src/features/auto/auto-actividad-page.test.tsx (4 tests) 88ms
+ ✓ src/features/auto/auto-pages.test.tsx (16 tests) 289ms
+ ✓ src/features/auto-monitor/strategy-verification-panel.test.tsx (3 tests) 51ms
+ ✓ src/features/auto/auto-sistema-page.test.tsx (9 tests) 130ms
+ ✓ src/features/auto-monitor/auto-operation-strategy-card.test.tsx (17 tests) 221ms
+ ✓ src/features/auto/auto-home-page.test.tsx (20 tests) 437ms
+ ✓ src/features/auto-monitor/auto-monitor.test.tsx (12 tests) 778ms
+   ✓ AutoMonitorPage > compone header, notas y timeline  511ms
+ ✓ src/features/auto-monitor/auto-monitor-page.test.tsx (9 tests) 341ms
+ ✓ src/features/auto-monitor/paper-evidence-panel.test.tsx (4 tests) 60ms
+ ✓ src/features/auto-sim-walk/sim-walk-promote.test.tsx (1 test) 76ms
+ ✓ src/features/auto-monitor/estudio-audit-panel.test.tsx (2 tests) 107ms
+ ✓ src/features/auto-monitor/auto-monitor-header.test.tsx (2 tests) 38ms
+ ✓ src/features/auto/auto-hold-declarations.test.ts (35 tests) 26ms
+ ✓ src/features/auto-monitor/auto-operation-story-panel.test.tsx (33 tests) 1638ms
+ ✓ src/features/auto-monitor/auto-reservation-panel.test.tsx (2 tests) 51ms
+ ✓ src/features/auto-monitor/dia-d-auto-panel-absence.test.tsx (2 tests) 41ms
+ ✓ src/features/auto-monitor/dia-d-evidence-aggregate-panel.test.tsx (2 tests) 34ms
+ ✓ src/features/auto/auto-reality-strip.test.tsx (5 tests) 112ms
+ ✓ src/features/auto/auto-cartera-page.test.tsx (1 test) 58ms
+ ✓ src/features/auto/auto-top3-panel.test.tsx (3 tests) 34ms
+ ✓ src/features/auto-monitor/dia-d-auto-toolbar.test.tsx (4 tests) 145ms
+ ✓ src/features/auto/auto-operar-verify-action.test.tsx (4 tests) 45ms
+ ✓ src/features/auto/auto-nav.test.ts (8 tests) 5ms
+ ✓ src/features/auto-monitor/window-verdict.test.ts (5 tests) 10ms
+ ✓ src/features/auto-sim-walk/sim-walk-model.test.ts (8 tests) 5ms
+ ✓ src/features/auto-monitor/estudio-daily-notes.test.ts (11 tests) 4ms
+ ✓ src/features/auto/auto-operation-sheet.test.ts (6 tests) 16ms
+ ✓ src/features/auto-monitor/dia-d-evidence-aggregate.test.ts (15 tests) 6ms
+ ✓ src/features/auto/auto-account-figures.test.ts (6 tests) 15ms
+ ✓ src/features/auto-monitor/paper-confirmation-contract.test.ts (9 tests) 5ms
+ ✓ src/features/auto/auto-home-summary.test.ts (25 tests) 6ms
+ ✓ src/features/auto/auto-operation-strategy.test.ts (38 tests) 7ms
+ ✓ src/features/auto/auto-strategy-dia-d-explanation.test.ts (32 tests) 7ms
+ ✓ src/features/auto/auto-operation-card.test.ts (7 tests) 4ms
+ ✓ src/features/auto/auto-top3-opportunities.test.ts (8 tests) 4ms
+ ✓ src/features/auto/auto-basic-home.test.ts (14 tests) 5ms
+ ✓ src/features/auto/auto-no-trade-explanation.test.ts (18 tests) 5ms
+ ✓ src/features/auto/auto-operation-identity.test.ts (5 tests) 3ms
+ ✓ src/features/auto/auto-story-plain-labels.test.ts (7 tests) 4ms
+ ✓ src/features/auto/auto-first-level-vocabulary.test.ts (8 tests) 4ms
+ ✓ src/features/auto/auto-activity-feed.test.ts (6 tests) 3ms
+ ✓ src/features/auto/auto-reality.test.ts (6 tests) 4ms
+ ✓ src/features/auto/auto-operation-ladder.test.ts (11 tests) 4ms
+ ✓ src/features/auto/auto-risk-summary.test.ts (9 tests) 3ms
+ ✓ src/features/auto/auto-copy.test.ts (6 tests) 3ms
+ ✓ src/features/auto-monitor/paper-evidence-from-dto.test.ts (4 tests) 3ms
+ ✓ src/features/auto-monitor/estudio-daily-ops-panel.test.tsx (40 tests) 4690ms
+   ✓ EstudioDailyOpsPanel > no duplica el prefijo de versión en la estrategia EJECUTADA (v1 y 1)  376ms
+ ✓ src/features/auto/auto-human-state.test.ts (7 tests) 3ms
+ ✓ src/features/auto-sim-walk/sim-walk-honesty.test.ts (2 tests) 4ms
+ ✓ src/features/auto-monitor/dia-d-cycle-verification-link.test.ts (3 tests) 2ms
+ ✓ src/features/auto/auto-why.test.ts (4 tests) 2ms
+ ✓ src/features/auto-monitor/estudio-audit-view.test.ts (6 tests) 2ms
+ ✓ src/features/auto-monitor/dia-d-cycle-verification-status.test.ts (4 tests) 2ms
+ ✓ src/features/auto-monitor/dia-d-auto-feedback-heatmap.test.ts (3 tests) 2ms
+ ✓ src/features/auto/auto-plain-reconciliation.test.ts (6 tests) 2ms
+
+ Test Files  67 passed (67)
+      Tests  645 passed (645)
+   Start at  12:14:04
+   Duration  8.40s (transform 4.54s, setup 7.01s, collect 34.80s, tests 13.63s, environment 41.03s, prepare 7.52s)
+
+
+EXIT=0

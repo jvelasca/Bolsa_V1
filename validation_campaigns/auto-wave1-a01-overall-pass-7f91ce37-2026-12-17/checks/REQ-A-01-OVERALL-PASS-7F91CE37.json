@@ -1,0 +1,280 @@
+{
+  "schemaVersion": "auto-wave1-a01-overall-pass-registration-check-v1",
+  "campaignId": "auto-wave1-a01-overall-pass-7f91ce37-2026-12-17",
+  "findingId": "A-01-OVERALL-PASS",
+  "requirementId": "A-01",
+  "requirement": "Identidad canónica consistente en todas las capas AUTO; casing, colisiones y ambigüedad fail-closed; cobertura evidencia a binding, productor durable atómico y backfill idempotente 081; modo --db con las 14 capas reales (incluida bindings durable) y fallo cerrado ante capas no medidas o evidencias sin binding.",
+  "closureCriterion": "Registrar la evidencia local reproducible sobre el commit publicado 7f91ce37 con worktree limpio, PostgreSQL aislado, artefactos CLI hasheados y suite A-01 sin omisiones. Este documento NO cierra A-01 ni aplica adjudicación en la matriz maestra.",
+  "shaAudited": {
+    "subject": "commit-de-codigo-publicado",
+    "commitSha": "7f91ce37061f4d1d2a63792403cf918419e27002",
+    "shortSha": "7f91ce37",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "previousCommit": "9189b09fa2134e4b2ad164097c44b6b016588212",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "cleanEvidenceWorktree": true,
+    "worktree": "C:\\Users\\josea\\AppData\\Local\\Temp\\bolsa-a01-clean-7f91ce37 (detached HEAD en 7f91ce37; eliminado tras la evidencia)",
+    "evidenceExecution": "CLI y pruebas ejecutadas desde worktree detached limpio en 7f91ce37061f4d1d2a63792403cf918419e27002; salidas y logs generados fuera del worktree para preservar dirty=false.",
+    "diffStat": "32 files changed, 449 insertions(+), 35 deletions(-)",
+    "packageVersion": "2.11.249-beta",
+    "mainSha": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+    "pr132Branch": "feat/dia-d-por-valor-simulador-funcional",
+    "pr132Head": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094",
+    "diffFiles": [
+      "CHANGELOG.md",
+      "apps/api-python/scripts/v2_100_operational_certification_evidence.py",
+      "apps/api-python/scripts/v2_102_dia_d_as_run.py",
+      "apps/api-python/scripts/v2_103_reenvio_settlements_politica.py",
+      "apps/api-python/scripts/v2_219_dia_d_sim_walk_s21.py",
+      "apps/api-python/scripts/v2_87_replay_oos_durable_cycle.py",
+      "apps/api-python/scripts/v2_89_dia_d_auto_replay.py",
+      "apps/api-python/scripts/v2_90_dia_d_feedback.py",
+      "apps/api-python/scripts/v2_91_dia_d_longitudinal.py",
+      "apps/api-python/scripts/v2_92_dia_d_attribution.py",
+      "apps/api-python/scripts/v2_93_dia_d_multi.py",
+      "apps/api-python/scripts/v2_94_dia_d_multi_band.py",
+      "apps/api-python/scripts/v2_95_dia_d_multi_bootstrap.py",
+      "apps/api-python/scripts/v2_96_dia_d_loss_origin.py",
+      "apps/api-python/scripts/v2_97_dia_d_thesis_exit.py",
+      "apps/api-python/scripts/v2_98_paper_window_certification.py",
+      "apps/api-python/scripts/v2_99_auto_estudio_chain_evidence.py",
+      "apps/api-python/tests/test_account_evidence_policy_pg.py",
+      "apps/api-python/tests/test_auto_identity_audit_pg.py",
+      "apps/api-python/tests/test_auto_p7_lease_claim_pg.py",
+      "apps/api-python/tests/test_auto_v57_auto16_applied_cost_pg.py",
+      "apps/api-python/tests/test_auto_v88_27_durable_facts_idempotent_pg.py",
+      "apps/api-python/tests/test_dia_d_cycle_verification_pg.py",
+      "apps/api-python/tests/test_discovery_evidence_snapshot_pg.py",
+      "apps/api-python/tests/test_signal_alerts_v111_pg.py",
+      "docs/CURRENT_SYSTEM.md",
+      "package.json",
+      "packages/py/application/src/bolsa_application/auto_identity_audit.py",
+      "packages/py/application/tests/test_auto_identity_audit.py",
+      "packages/py/infrastructure/alembic/versions/081_a01_bindings_backfill.py",
+      "packages/py/infrastructure/src/bolsa_infrastructure/database/repositories/research_evidence_repository.py",
+      "packages/py/infrastructure/tests/test_alembic_global_head_and_revision_id_length.py"
+    ]
+  },
+  "checkStatus": "PASS_REPRODUCIBLE_LOCAL_OVERALL_PASS_SIN_CIERRE",
+  "technicalStatus": "PASS",
+  "independentVerdict": {
+    "subject": "7f91ce37061f4d1d2a63792403cf918419e27002",
+    "verdict": "PASS técnico sobre código y CI; no equivale al cierre formal de A-01",
+    "parent": "9189b09fa2134e4b2ad164097c44b6b016588212",
+    "scope": "Revisión independiente en modo solo lectura del commit publicado: cobertura evidencia a binding, productor real atómico, migración 081 y CI remoto. No modificó GitHub, ficheros, campañas, matriz ni PR.",
+    "a01Status": "NO CERRADO",
+    "residualNonBlockingTests": [
+      "Test que provoque deliberadamente el fallo de inserción del binding y compruebe que la evidencia tampoco queda persistida.",
+      "Test de downgrade que compruebe expresamente que se eliminan los bindings del backfill 081 y se conservan los creados por el productor normal."
+    ]
+  },
+  "verdict": "PASS técnico local sobre 7f91ce37: la auditoría --db emite overall=PASS en dos pasadas idénticas sobre bolsa_v1_audit_a01 con las 14 capas medidas (bindings=2), dirty=false y code.sha=7f91ce37. A-01 global permanece NO CERRADO y no se modifica la gobernanza.",
+  "closureApplied": false,
+  "a01Status": "NO CERRADO; matriz 0/65 sin modificar; Gate 0 BLOCKED",
+  "governance": {
+    "matrix": "0/65 sin modificar",
+    "a01Closed": false,
+    "gate0": "BLOCKED",
+    "pr132": "no aprobada; apunta a feat/dia-d-por-valor-simulador-funcional (HEAD 41532bd1), sin cambios",
+    "routeB": "no autorizada",
+    "autoPaper": "no autorizado",
+    "workers": "OFF",
+    "realMoney": "no autorizado",
+    "masterAuditModified": false,
+    "closureDraftModified": false,
+    "historicalCampaignsModified": false
+  },
+  "implementation": {
+    "evidenceBindingCoverage": "packages/py/application/src/bolsa_application/auto_identity_audit.py: construye el conjunto de evidenceId de bindings, recorre todas las evidencias del snapshot y emite identity_evidence_unbound:<label> cuando falta vínculo; AUTO-ID-03 pasa a FAIL; mantiene la comprobación cruzada de instrumentId.",
+    "producer": "packages/py/infrastructure/src/bolsa_infrastructure/database/repositories/research_evidence_repository.py::insert_evidence inserta evidencia y binding en la misma AsyncSession, con flush tras cada inserción y sin commit independiente.",
+    "producerCallers": "emit_evidence_for_trial() y emit_evidence_for_dia_d_session() usan el repositorio; la ruta de persistencia DÍA-D confirma la sesión después de ejecutar el caso de uso.",
+    "migration": "packages/py/infrastructure/alembic/versions/081_a01_bindings_backfill.py",
+    "alembicHead": "081_a01_bindings_backfill",
+    "downRevision": "080_auto_evidence_bindings",
+    "backfill": "Obtiene instrument_id y created_at directamente de research_evidence; usa ON CONFLICT (instrument_id, evidence_id) DO NOTHING para evitar duplicados; el downgrade elimina únicamente las filas con source='a01_backfill_081'.",
+    "revisionIdLength": "El identificador 081_a01_bindings_backfill respeta el límite de alembic_version.version_num.",
+    "schema": {
+      "table": "auto_evidence_bindings",
+      "uniqueConstraints": [
+        "(instrument_id, evidence_id)"
+      ]
+    }
+  },
+  "evidence": {
+    "database": "bolsa_v1_audit_a01",
+    "databaseIsolation": "AUTO_AUDIT_PG_DATABASE_URL=postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01; DATABASE_URL=postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01 solo en pytest; proceso CLI sin DATABASE_URL; nunca se usó bolsa_v1.",
+    "alembicHeadObserved": "081_a01_bindings_backfill",
+    "seedToken": "evid7f91ce37",
+    "seedProfiles": 2,
+    "seedSymbolCollision": {
+      "symbol": "BBVA",
+      "instrumentIds": [
+        "a01-evid7f91ce37-inst-es",
+        "a01-evid7f91ce37-inst-mx"
+      ]
+    },
+    "layersMeasured": [
+      "ohlcv",
+      "sectorObservations",
+      "trials",
+      "proposals",
+      "candidates",
+      "versions",
+      "journal",
+      "reservations",
+      "pendingOrders",
+      "exits",
+      "transactions",
+      "fills",
+      "evidences",
+      "bindings"
+    ],
+    "layerCounts": {
+      "ohlcv": 2,
+      "sectorObservations": 2,
+      "trials": 2,
+      "proposals": 2,
+      "candidates": 2,
+      "versions": 2,
+      "journal": 2,
+      "reservations": 2,
+      "pendingOrders": 2,
+      "exits": 2,
+      "transactions": 2,
+      "fills": 2,
+      "evidences": 2,
+      "bindings": 2
+    },
+    "iterations": 2,
+    "run1": {
+      "exitCode": 0,
+      "overall": "PASS",
+      "notMeasured": [],
+      "issues": [],
+      "evidenceHash": "sha256:edd3b8ea7a3b2e66eabd71dc76798f01c26f56c78aee51656934c999e053af00",
+      "generatedAtUtc": "2026-12-17T14:32:08.302012+00:00",
+      "artifact": "artifacts/auto_identity_audit.db.json",
+      "log": "logs/A01_auto_identity_audit_db_cli.log"
+    },
+    "run2": {
+      "exitCode": 0,
+      "overall": "PASS",
+      "notMeasured": [],
+      "issues": [],
+      "evidenceHash": "sha256:edd3b8ea7a3b2e66eabd71dc76798f01c26f56c78aee51656934c999e053af00",
+      "generatedAtUtc": "2026-12-17T14:32:09.300947+00:00",
+      "artifact": "artifacts/auto_identity_audit.db.run2.json",
+      "log": "logs/A01_auto_identity_audit_db_cli_run2.log"
+    },
+    "identicalReport": true,
+    "identicalEvidenceHash": true,
+    "reportComparison": "Report idéntico entre run1 y run2 salvo generatedAtUtc; mismo evidenceHash.",
+    "checks": {
+      "AUTO-ID-01": "PASS",
+      "AUTO-ID-02": "PASS",
+      "AUTO-ID-03": "PASS"
+    },
+    "code": {
+      "sha": "7f91ce37061f4d1d2a63792403cf918419e27002",
+      "dirty": false,
+      "packageVersion": "0.1.0"
+    },
+    "seedSummary": "artifacts/a01_seed_summary.json",
+    "cleanupSummary": "artifacts/a01_cleanup_summary.json",
+    "verificationLog": "logs/A01_evidence_verification.log",
+    "cleanupVerified": "Tras la evidencia, cleanup_full_identity_chain eliminó todas las filas del token evid7f91ce37: token=0 y total=0 en las 15 tablas contadas (instruments y las 14 capas).",
+    "preCleanLog": "logs/A01_db_preclean.log",
+    "preCleanNote": "Antes de la siembra se eliminaron únicamente filas sintéticas huérfanas de auto_exit_orders (instrument_id inst-idch-* / inst-idchp-*) en bolsa_v1_audit_a01: 4 preexistentes y 4 dejadas por la suite A-01 de 5 ficheros. No se tocó bolsa_v1 ni datos no sintéticos."
+  },
+  "tests": {
+    "A01_db_snapshot": {
+      "result": "49 passed",
+      "exitCode": 0,
+      "skipped": 0,
+      "log": "logs/A01_db_snapshot.log"
+    },
+    "A01_pg_isolated": {
+      "result": "7 passed",
+      "exitCode": 0,
+      "skipped": 0,
+      "log": "logs/A01_pg_isolated.log"
+    },
+    "A01_application_identity": {
+      "result": "19 passed",
+      "exitCode": 0,
+      "skipped": 0,
+      "log": "logs/A01_application_identity.log"
+    },
+    "A01_full_suite": {
+      "result": "79 passed",
+      "exitCode": 0,
+      "skipped": 0,
+      "files": 5,
+      "log": "logs/A01_full_suite.log"
+    },
+    "schema_contract_and_alembic_head": {
+      "result": "8 passed",
+      "exitCode": 0,
+      "log": "logs/A01_schema_contract.log"
+    },
+    "schema_drift_gate_pg": {
+      "result": "3 passed",
+      "exitCode": 0,
+      "log": "logs/A01_schema_drift_gate.log"
+    },
+    "ruff": {
+      "result": "All checks passed!",
+      "exitCode": 0,
+      "log": "logs/ruff.log"
+    },
+    "import_linter": {
+      "result": "Contracts: 4 kept, 0 broken",
+      "exitCode": 0,
+      "log": "logs/import_linter.log"
+    },
+    "mypy_local": {
+      "result": "NOT_RUN",
+      "exitCode": 1,
+      "log": "logs/mypy.log",
+      "detail": "Error local de entorno Windows: DLL load failed while importing mypy (directiva de Control de aplicaciones). Contrastado con el job remoto quality de Python CI sobre 7f91ce37, en success según la auditoría independiente."
+    }
+  },
+  "ciRemote": {
+    "reportedBy": "Auditoría independiente comunicada el 2026-12-17 (consultada en GitHub; no re-ejecutada en esta campaña local).",
+    "workflows": [
+      {
+        "workflow": "Python CI",
+        "runId": "50053395520",
+        "status": "SUCCESS",
+        "details": "quality (Ruff, Import-linter, Mypy, Pytest), a01-audit-pg, auto-v2-durable-pg, lifecycle-pg, grammar-discovery-pg y paper-forward-pg correctos."
+      },
+      {
+        "workflow": "Frontend CI",
+        "runId": "50053395511",
+        "status": "SUCCESS",
+        "details": "Typecheck, lint, contratos, tests y build correctos."
+      },
+      {
+        "workflow": "Fase 2 scientific",
+        "runId": "50053395505",
+        "status": "SUCCESS",
+        "details": "fase2-battery correcto."
+      },
+      {
+        "workflow": "Optimize lab",
+        "runId": "50053395828",
+        "status": "SUCCESS",
+        "details": "Batería y contrato DTO correctos."
+      }
+    ]
+  },
+  "limits": [
+    "Evidencia local sobre PostgreSQL aislado bolsa_v1_audit_a01 con datos sintéticos y controlados (token evid7f91ce37); overall=PASS acredita la identidad canónica AUTO sobre esa cadena, no el cierre formal de A-01 ni la validez sobre datos históricos reales.",
+    "El CI remoto figura como observado por la auditoría independiente sobre 7f91ce37; no se re-ejecutó CI remoto desde esta campaña local.",
+    "Mypy local NOT_RUN por bloqueo de directiva de Control de aplicaciones en Windows; se contrasta con el job remoto quality en success.",
+    "No se incorporan en este acto los dos tests de endurecimiento (atomicidad de fallo de binding y downgrade 081) señalados como no bloqueantes por la auditoría.",
+    "El pre-clean de logs/A01_db_preclean.log eliminó solo filas sintéticas huérfanas de auto_exit_orders en bolsa_v1_audit_a01 antes de la siembra; no se modificó bolsa_v1.",
+    "La campaña no modifica código, matriz maestra, gobernanza, PR #132, main ni campañas históricas."
+  ]
+}

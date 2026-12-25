@@ -1,0 +1,46 @@
+﻿T01_unit	0	3	uv run --no-sync pytest packages/py/analytics/tests/test_data_freshness.py packages/py/application/tests/test_dia_d_sector_pit_import.py packages/py/application/tests/test_dia_d_sector_pit_dataset_analysis.py packages/py/application/tests/test_refresh_fundamentals_sector_capture.py packages/py/application/tests/test_dia_d_sim_pit_preflight.py packages/py/application/tests/test_dia_d_sim_audit.py packages/py/infrastructure/tests/test_instrument_sector_observation_repository.py apps/api-python/tests/test_dia_d_sector_pit_import_script.py apps/api-python/tests/test_dia_d_sector_pit_dataset_watch_script.py apps/api-python/tests/test_dia_d_sector_pit_gate0_analyze_script.py apps/api-python/tests/test_dia_d_sim_gate0_scripts.py -q
+T01_sector_pit_pg	0	4	uv run --no-sync pytest apps/api-python/tests/test_sector_pit_pg.py -q
+T02_unit	0	1	uv run --no-sync pytest packages/py/infrastructure/tests/test_instrument_identity_repository.py -q
+T02_battery_pg	0	5	uv run --no-sync pytest apps/api-python/tests/test_auto_identity_chain_battery_pg.py -q
+T02_pnl_residual_pg	0	3	uv run --no-sync pytest apps/api-python/tests/test_auto_identity_chain_pnl_residual_pg.py -q
+T04_selection	0	1	uv run --no-sync pytest packages/py/application/tests/test_portfolio_auto_v2_fases_1_2.py packages/py/analytics/tests/test_signal_evaluate.py packages/py/application/tests/test_dia_d_sim_walk.py packages/py/application/tests/test_dia_d_sim_lab_pool.py packages/py/application/tests/test_dia_d_sim_lab_score.py packages/py/application/tests/test_dia_d_sim_mode_b_s51.py -q
+T05_capital_unit	0	2	uv run --no-sync pytest packages/py/application/tests/test_portfolio_auto_v2_fases_1_2.py packages/py/application/tests/test_portfolio_reservation.py apps/api-python/tests/test_auto_m5_reservation_commit_fail_closed.py -q
+T05_feedback_concurrency_pg	0	2	uv run --no-sync pytest apps/api-python/tests/test_portfolio_auto_feedback_concurrency_pg.py -q
+T05_reservation_pg	0	4	uv run --no-sync pytest apps/api-python/tests/test_portfolio_reservation_pg.py -q
+T06_correlation	0	1	uv run --no-sync pytest packages/py/application/tests/test_portfolio_auto_v2_fases_1_2.py -q
+T07_buys	0	3	uv run --no-sync pytest apps/api-python/tests/test_auto_simulation_worker.py apps/api-python/tests/test_auto_v2_worker_integration.py apps/api-python/tests/test_auto_engine_full_day_zero_human_intervention.py apps/api-python/tests/test_auto_env_flags_fail_closed.py apps/api-python/tests/test_auto_m6_m9_fail_closed.py -q
+T08_sales_unit	0	3	uv run --no-sync pytest apps/api-python/tests/test_auto_exit_permission_s6.py apps/api-python/tests/test_auto_v44_exit_governance.py apps/api-python/tests/test_auto_v44_exit_crash_matrix.py apps/api-python/tests/test_auto_v2_worker_integration.py packages/py/application/tests/test_portfolio_auto_v2_fases_1_2.py -q
+T08_exit_identity_pg	0	4	uv run --no-sync pytest apps/api-python/tests/test_auto_v44_exit_identity_pg.py -q
+T09_execution_unit	0	11	uv run --no-sync pytest packages/py/application/tests/test_auto_daily_journal.py packages/py/application/tests/test_paper_evidence_reconciliation.py apps/api-python/tests/test_auto_v2_golden_day_evidence.py apps/api-python/tests/test_auto_v2_partial_fills.py packages/py/application/tests/test_applied_fills.py packages/py/application/tests/test_fill_pending_order.py -q
+T09_golden_day_pg	0	20	uv run --no-sync pytest apps/api-python/tests/test_golden_day_v2_process_pg.py -q
+T09_fill_cycle_seal_pg	0	2	uv run --no-sync pytest apps/api-python/tests/test_auto_fill_cycle_seal_pg.py -q
+T10_persistence_unit	0	2	uv run --no-sync pytest apps/api-python/tests/test_auto_m8_durable_stores.py apps/api-python/tests/test_auto_v2_durable_cycle.py apps/api-python/tests/test_auto_v2_closed_bars_and_bar_idempotency.py -q
+T10_durable_pg	0	4	uv run --no-sync pytest apps/api-python/tests/test_auto_v2_durable_pg.py -q
+T11_concurrency_unit	0	2	uv run --no-sync pytest apps/api-python/tests/test_auto_v46_concurrent.py apps/api-python/tests/test_auto_p7_lease_claim.py -q
+T11_lease_claim_pg	1	2	uv run --no-sync pytest apps/api-python/tests/test_auto_p7_lease_claim_pg.py -q
+T11_feedback_concurrency_pg	0	2	uv run --no-sync pytest apps/api-python/tests/test_portfolio_auto_feedback_concurrency_pg.py -q
+T12_recovery_unit	0	3	uv run --no-sync pytest apps/api-python/tests/test_auto_v46_crash_recovery.py apps/api-python/tests/test_auto_v46_hardkill_recovery.py apps/api-python/tests/test_auto_v44_exit_crash_matrix.py packages/py/application/tests/test_dex2_crash_restart_cross_pid.py packages/py/application/tests/test_confirm_crash_restart.py -q
+T12_hardkill_pg	0	3	uv run --no-sync pytest apps/api-python/tests/test_auto_v46_hardkill_recovery_pg.py -q
+T12_crash_injection_pg	0	2	uv run --no-sync pytest apps/api-python/tests/test_auto_v46_crash_injection_pg.py -q
+T12_multiprocess_pg	0	35	uv run --no-sync pytest apps/api-python/tests/test_auto_v46_multiprocess_pg.py -q
+T13_paper_unit	0	1	uv run --no-sync pytest packages/py/application/tests/test_paper_window_certification.py -q
+T13_paper_pg	0	2	uv run --no-sync pytest apps/api-python/tests/test_paper_window_certification_pg.py -q
+T14_strategies	0	7	uv run --no-sync pytest packages/py/application/tests/test_dia_d_sim_walk.py packages/py/application/tests/test_dia_d_sim_lab_pool.py packages/py/application/tests/test_dia_d_sim_lab_score.py packages/py/application/tests/test_dia_d_sim_mode_b_s51.py packages/py/application/tests/test_dia_d_as_run_eval.py packages/py/application/tests/test_strategy_shadow_phase.py packages/py/application/tests/test_paper_forward_phase.py packages/py/application/tests/test_strategy_verification_cadence.py apps/api-python/tests/test_dia_d_sim_run_worker.py apps/api-python/tests/test_dia_d_sim_value_run.py -q
+T15_ai	0	3	uv run --no-sync pytest packages/py/ai/tests/test_adaptation_schema.py packages/py/ai/tests/test_audit_sink.py packages/py/ai/tests/test_proxy_heuristic.py packages/py/ai/tests/test_golden_and_ollama.py apps/api-python/tests/test_ai_adaptation_routes.py -q
+T15_ai_authoring	0	4	uv run --no-sync pytest apps/api-python/tests/test_ai_authoring.py -q
+T16_security_unit	0	4	uv run --no-sync pytest apps/api-python/tests/test_risk_control_auth.py apps/api-python/tests/test_account_evidence_policy.py apps/api-python/tests/test_auto_env_flags_fail_closed.py apps/api-python/tests/test_auto_m6_m9_fail_closed.py -q
+T16_auth_db	0	12	uv run --no-sync pytest apps/api-python/tests/test_auth.py apps/api-python/tests/test_lifecycle_auth.py -q
+T16_accounts_closed_pg	0	7	uv run --no-sync pytest apps/api-python/tests/test_accounts_closed_guard_pg.py -q
+T16_account_evidence_pg	1	2	uv run --no-sync pytest apps/api-python/tests/test_account_evidence_policy_pg.py -q
+T17_web_unit	1	45	pnpm --filter @bolsa/web test
+T17_web_auto_focused	0	9	pnpm --filter @bolsa/web exec vitest run src/features/auto src/features/auto-monitor src/features/auto-sim-walk
+T17_playwright_mock	1	6	pnpm --filter @bolsa/web exec playwright test e2e/gp-e2e-v28865-auto-axe-mock.spec.ts e2e/gp-e2e-ui5-0-axe-touched-routes-mock.spec.ts e2e/gp-e2e-value-dia-d-sim-mock.spec.ts e2e/gp-e2e-s5-auto-dia-d-bridge-mock.spec.ts
+T18_daily_chain_full_e2e_pg	1	4	uv run --no-sync pytest apps/api-python/tests/test_auto_daily_chain_full_real_e2e_pg.py -q
+T18_scheduler_zero_human_pg	0	33	uv run --no-sync pytest apps/api-python/tests/test_a9_scheduler_process_pg_zero_human.py -q
+T18_engine_full_day_zero_human	0	2	uv run --no-sync pytest apps/api-python/tests/test_auto_engine_full_day_zero_human_intervention.py -q
+T18_daily_chain_full_e2e_pg_freshdb	0	14	uv run --no-sync pytest apps/api-python/tests/test_auto_daily_chain_full_real_e2e_pg.py -q
+T11_lease_claim_pg_freshdb	1	4	uv run --no-sync pytest apps/api-python/tests/test_auto_p7_lease_claim_pg.py -q
+T16_account_evidence_pg_freshdb	1	2	uv run --no-sync pytest apps/api-python/tests/test_account_evidence_policy_pg.py -q
+T01_script_pit_preflight	2	1	uv run --no-sync python apps/api-python/scripts/dia_d_sim_pit_preflight.py --t0 2026-11-02 --estudio --out validation_campaigns/auto-rev-2026-12-16-001/artifacts/scripts/preflight-estudio-t0-2026-11-02.json
+T01_script_pit_integrity	2	1	uv run --no-sync python apps/api-python/scripts/sim_walk_pit_integrity_audit.py --t0 2026-11-02 --estudio --out validation_campaigns/auto-rev-2026-12-16-001/artifacts/scripts/pit-integrity-estudio.json
+T02_script_identity_audit	2	1	uv run --no-sync python apps/api-python/scripts/sim_walk_identity_audit.py --t0 2026-11-02 --estudio --out validation_campaigns/auto-rev-2026-12-16-001/artifacts/scripts/identity-estudio.json

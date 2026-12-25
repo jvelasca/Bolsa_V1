@@ -2,11 +2,125 @@
  * Banda ANÁLISIS DIARIO del panel DECISIÓN — render de las cuatro lecturas.
  */
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InstrumentDailyAnalysisV1 } from "@bolsa/shared";
 import { OperativaAnalisisDiario } from "@/features/trading/operativa-analisis-diario";
+
+vi.mock("@/lib/api", () => ({
+  ApiError: class ApiError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+      super(message);
+      this.status = status;
+    }
+  },
+  api: {
+    getTechnicalAnalysis: vi.fn(async () => ({
+      data: {
+        id: "ta-1",
+        status: "neutral",
+        publication: {
+          measured: true,
+          direction: "neutral",
+          mediasMovilesPct: 50,
+          indicadoresTecnicosPct: 48,
+          gaps: [],
+          maVotes: [
+            { key: "sma_7", label: "MM7", value: 10.2, vote: "bearish", gap: null },
+          ],
+          indicatorVotes: [
+            { key: "rsi_14", label: "RSI (14)", value: 48, vote: "neutral", gap: null },
+          ],
+        },
+        news: { gap: "Sin noticias todavía.", items: [] },
+        improvement: null,
+        scorecard: {
+          closedOperable: 0,
+          targetHit: 0,
+          thresholdHeld: 0,
+          thresholdPierced: 0,
+          invalidated: 0,
+          inconclusive: 0,
+          hitRate: null,
+          referenceExpectancyR: null,
+          inconclusiveAdverse: {
+            n: 1,
+            assumedR: -1,
+            meanR: -1,
+            aggregateR: -1,
+            cardIds: ["inc-1"],
+            label:
+              "Supuesto adverso ADR-058 §10 (-1R); fuera de la expectancy principal.",
+          },
+          note: "OBJETIVO ALCANZADO mide veracidad técnica, no rentabilidad.",
+        },
+        scorecardSegmented: {
+          scorecardVersion: "scorecard_v1",
+          n: 1,
+          closedOperable: 1,
+          overlappingClosedOperable: 0,
+          nonOverlappingEpisodes: 1,
+          episodeHitRate: 1,
+          mixedEngineVersions: false,
+          overlap: {
+            closedOperable: 1,
+            overlappingClosedOperable: 0,
+            nonOverlappingEpisodes: 1,
+            episodeHitRate: 1,
+            independentObservations: true,
+            rule: "Las ventanas de 20 velas se solapan.",
+          },
+          byEngineVersion: {
+            analysis_engine_v2: {
+              key: "analysis_engine_v2",
+              n: 1,
+              closedOperable: 1,
+              hitRate: 1,
+              nonOverlappingEpisodes: 1,
+              mixedEngineVersions: false,
+            },
+          },
+          byProfile: {
+            "analysis_engine_v2|analysis_pack_v2|60/40": {
+              key: "analysis_engine_v2|analysis_pack_v2|60/40",
+              profileId: "analysis_engine_v2|analysis_pack_v2|60/40",
+              n: 1,
+              closedOperable: 1,
+              hitRate: 1,
+              nonOverlappingEpisodes: 1,
+              mixedEngineVersions: false,
+            },
+          },
+          byMonth: {
+            "analysis_engine_v2::2026-12": {
+              key: "analysis_engine_v2::2026-12",
+              month: "2026-12",
+              n: 1,
+              closedOperable: 1,
+              hitRate: 1,
+              nonOverlappingEpisodes: 1,
+              mixedEngineVersions: false,
+            },
+            "analysis_engine_v2::sin_fecha": {
+              key: "analysis_engine_v2::sin_fecha",
+              month: "sin_fecha",
+              n: 0,
+              closedOperable: 0,
+              hitRate: null,
+              nonOverlappingEpisodes: 0,
+              mixedEngineVersions: false,
+            },
+          },
+        },
+      },
+    })),
+    ackTechnicalAnalysisImprovement: vi.fn(),
+    vetoTechnicalAnalysisImprovement: vi.fn(),
+  },
+}));
 
 afterEach(() => cleanup());
 
@@ -73,7 +187,11 @@ function renderBand(props: {
   onRefreshStudy?: () => void;
   refreshPending?: boolean;
 }) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
+    <QueryClientProvider client={client}>
     <MemoryRouter>
       <OperativaAnalisisDiario
         analysis={props.analysis}
@@ -83,12 +201,13 @@ function renderBand(props: {
         onRefreshStudy={props.onRefreshStudy}
         refreshPending={props.refreshPending}
       />
-    </MemoryRouter>,
+    </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
 describe("OperativaAnalisisDiario", () => {
-  it("muestra tendencia, seguimiento, entrada y vigencia", () => {
+  it("muestra tendencia, seguimiento, entrada y vigencia", async () => {
     renderBand({ analysis: analysis() });
     const root = screen.getByTestId("operativa-analisis-diario");
     expect(root.getAttribute("data-estudio")).toBe("true");
@@ -120,6 +239,26 @@ describe("OperativaAnalisisDiario", () => {
       "Vigente",
     );
     expect(screen.queryByTestId("operativa-analisis-salida")).toBeNull();
+    expect(await screen.findByTestId("technical-analysis-card")).toHaveTextContent(
+      "Ficha de análisis",
+    );
+    expect(screen.getByTestId("technical-analysis-scorecard").textContent).toContain(
+      "no rentabilidad",
+    );
+    expect(screen.getByTestId("technical-analysis-scorecard").textContent).toContain("N 0");
+    const segmented = screen.getByTestId("technical-analysis-scorecard-segmented");
+    expect(segmented.textContent).toContain("Desglose versionado");
+    expect(segmented.textContent).toContain("analysis_engine_v2|analysis_pack_v2|60/40");
+    expect(segmented.textContent).toContain("100.0 % · N 1");
+    expect(segmented.textContent).toContain("Sin fichas cerradas todavía");
+    expect(segmented.textContent).not.toContain(": 0.0 %");
+    const adverse = screen.getByTestId("technical-analysis-inconclusive-adverse");
+    expect(adverse.textContent).toContain("N 1");
+    expect(adverse.textContent).toContain("-1,00 R");
+    expect(adverse.textContent).toContain("expectancy principal");
+    expect(
+      screen.getByTestId("technical-analysis-overlap-warning").textContent,
+    ).toContain("Ventanas de 20 velas");
   });
 
   it("sin parte diario declara el hueco y ofrece actualizar", () => {

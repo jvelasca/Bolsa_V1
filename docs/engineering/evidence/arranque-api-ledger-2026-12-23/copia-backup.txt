@@ -1,0 +1,22 @@
+Copia previa al arranque de API — 2026-12-23
+
+No se usó scripts/db-dump.mjs.
+
+Comando:
+docker exec bolsa-postgres pg_dump -U bolsa -d bolsa_v1 -f /tmp/bolsa_v1-20261223-203133-152.sql
+gzip en el contenedor
+docker cp al host
+
+Inicio dump: 2026-12-23T20:31:33+01:00
+Fin dump: 2026-12-23T20:32:18+01:00
+gzip bytes: 275454618
+Archivo: db-backups/arranque-api-ledger-2026-12-23/bolsa_v1-20261223-203133-152.sql.gz
+SHA-256: 1d65e2b4343159c6244d8deccb9033c08cc1d318657aa4b2c3fe976036ffb992
+Sidecar: bolsa_v1-20261223-203133-152.sql.gz.sha256
+
+Estado al dump: Alembic 085_analysis_outcome_feed, 197 instrumentos, 10 fichas, ledger 0.
+
+Marcadores del SQL descomprimido:
+- contiene analysis_outcome_feed
+- contiene 085_analysis_outcome_feed
+- COPY de analysis_outcome_feed sin filas

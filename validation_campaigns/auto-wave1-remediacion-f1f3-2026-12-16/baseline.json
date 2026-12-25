@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "auto-wave1-remediation-f1f3-baseline-v1",
+  "campaignId": "auto-wave1-remediacion-f1f3-2026-12-16",
+  "generatedAtUtc": "2026-12-16T19:19:18Z",
+  "nature": "linea base limpia para la auditoria independiente F1-F3 (A-02, A-07, A-09) con A-01 INCONCLUSIVE hasta disponer de PostgreSQL aislado; no modifica campanas previas, matriz maestra, Gate 0, PR #132, workers ni autorizaciones",
+  "subject": {
+    "head": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T20:18:52+01:00",
+    "commitSubject": "fix(auto): preparar auditoria F1-F3 y cerrar remediacion Ola 1",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidencePath": "validation_campaigns/",
+    "dirtyDiffNote": "Todos los cambios de codigo, contratos, pruebas, fixtures, configuracion y documentacion de la remediacion Ola 1 mas F1-F3 estan confirmados en el HEAD indicado. validation_campaigns/ contiene exclusivamente evidencia no rastreada y queda excluido del arbol de codigo auditado, igual que en campanas previas."
+  },
+  "attribution": {
+    "main": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+    "previousRemediationBaseline": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "local": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "pr132": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094",
+    "rule": "Los resultados se atribuyen al HEAD local limpio indicado; no se atribuyen a main, a la campana previa ni a PR #132."
+  },
+  "historicalCampaignIntegrity": {
+    "auto-wave1-2026-12-16": {
+      "hashesChecked": 37,
+      "status": "OK",
+      "modified": false
+    },
+    "auto-wave1-remediacion-2026-12-16": {
+      "hashesChecked": 19,
+      "status": "OK",
+      "modified": false
+    },
+    "note": "Todas las campanas previas verifican sin discrepancias; no se ha modificado ningun fichero de ellas."
+  },
+  "environment": {
+    "os": "win32 10.0.26300",
+    "database": "fixtures hermeticos; PostgreSQL aislado NO declarado en esta ejecucion (AUTO_AUDIT_PG_DATABASE_URL/AUDIT_PG_DATABASE_URL ausentes) -> NOT_RUN; no se reutiliza bolsa_v1",
+    "venue": "virtual",
+    "workersAutoPaper": "OFF",
+    "moneyReal": "NO AUTORIZADO"
+  },
+  "stateConserved": {
+    "gate0PitHistorical": "BLOCKED",
+    "routeA": "APROBADA",
+    "routeB": "NO AUTORIZADA",
+    "pr132": "NO APROBADA",
+    "autoPaperActivation": "NO AUTORIZADA",
+    "workers": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "requirementsClosedAtStart": "0/65",
+    "requirementsClosedAppliedByCampaign": 0,
+    "autoPaperAuthorized": false
+  },
+  "fixturePolicy": {
+    "fixtureClass": "SYNTHETIC_TECHNICAL",
+    "isHistorical": false,
+    "validatesPitHistory": false,
+    "validatesEconomicResults": false,
+    "note": "Fixtures tecnicos y sinteticos; no validan historia PIT real ni resultados economicos."
+  }
+}

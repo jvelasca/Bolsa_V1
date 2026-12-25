@@ -1,0 +1,6 @@
+COMMAND: uv run --no-sync pytest apps/api-python/tests/test_account_evidence_policy_pg.py -q
+ENV_EXTRA: {"ACCOUNT_EVIDENCE_POLICY_PG_REQUIRED":"1","DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+.......                                                                  [100%]
+7 passed in 1.86s
+
+EXIT=0

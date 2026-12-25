@@ -1,0 +1,199 @@
+{
+  "evidenceHash": "sha256:20943f0e2e121178b28b10c5172f2768decf0315c8c60fab90a1d3c86043815f",
+  "generatedAtUtc": "2026-12-16T16:49:35.553750+00:00",
+  "report": {
+    "audit": "auto_lookahead",
+    "auditContract": "dia-d-sim-audit-v1",
+    "checks": [
+      {
+        "evidence": {
+          "asOf": "2026-02-20T23:59:59+01:00",
+          "futureRows": [],
+          "instrumentId": "inst-bbva-es",
+          "invalidRows": []
+        },
+        "expected": "sin barras futuras/inválidas respecto a asOf del fixture",
+        "id": "AUTO-LA-BARS-inst-bbva-es-FUTURE",
+        "observed": "sin barras futuras",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "asOf": "2026-02-20T23:59:59+01:00",
+          "bars": 35,
+          "cutoffIndex": 30,
+          "cutoffTimestamp": "2026-02-13T17:30:00+01:00",
+          "futureMutationInvariant": true,
+          "futureRows": [],
+          "invalidRows": [],
+          "issues": [],
+          "truncationInvariant": true
+        },
+        "expected": "truncar o mutar barras futuras no altera indicadores hasta el corte",
+        "id": "AUTO-LA-BARS-inst-bbva-es-MUTATION",
+        "observed": "prefijo invariante",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "asOf": "2026-02-20T23:59:59+01:00",
+          "futureRows": [],
+          "instrumentId": "inst-bbva-mx",
+          "invalidRows": []
+        },
+        "expected": "sin barras futuras/inválidas respecto a asOf del fixture",
+        "id": "AUTO-LA-BARS-inst-bbva-mx-FUTURE",
+        "observed": "sin barras futuras",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "asOf": "2026-02-20T23:59:59+01:00",
+          "bars": 35,
+          "cutoffIndex": 30,
+          "cutoffTimestamp": "2026-02-13T17:30:00+01:00",
+          "futureMutationInvariant": true,
+          "futureRows": [],
+          "invalidRows": [],
+          "issues": [],
+          "truncationInvariant": true
+        },
+        "expected": "truncar o mutar barras futuras no altera indicadores hasta el corte",
+        "id": "AUTO-LA-BARS-inst-bbva-mx-MUTATION",
+        "observed": "prefijo invariante",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "asOf": "2026-02-20T23:59:59+01:00",
+          "futureRows": [],
+          "instrumentId": "inst-san-es",
+          "invalidRows": []
+        },
+        "expected": "sin barras futuras/inválidas respecto a asOf del fixture",
+        "id": "AUTO-LA-BARS-inst-san-es-FUTURE",
+        "observed": "sin barras futuras",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "asOf": "2026-02-20T23:59:59+01:00",
+          "bars": 35,
+          "cutoffIndex": 30,
+          "cutoffTimestamp": "2026-02-13T17:30:00+01:00",
+          "futureMutationInvariant": true,
+          "futureRows": [],
+          "invalidRows": [],
+          "issues": [],
+          "truncationInvariant": true
+        },
+        "expected": "truncar o mutar barras futuras no altera indicadores hasta el corte",
+        "id": "AUTO-LA-BARS-inst-san-es-MUTATION",
+        "observed": "prefijo invariante",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "cutoff": "2026-02-20",
+          "daysInvariant": true,
+          "digest": "sha256:f74923f9ba30ab80110d8a31b36d4b0a3e6517c9d28b8bfb42f506cfd1d521f4",
+          "expectedLastDailyBar": "2026-02-20",
+          "futureHolidayMutated": "2026-03-31",
+          "lastInvariant": true,
+          "mutatedDigest": "sha256:40a38862bf3e2d746fd6892894f519548a026936f06b742c758893b03e8e1946",
+          "sessionsUntilCutoff": 36,
+          "venue": "BME",
+          "version": "bme-synthetic-2026.1"
+        },
+        "expected": "mutar el futuro del calendario (festivo posterior) no cambia sesiones hasta corte",
+        "id": "AUTO-LA-CAL-MUTATION",
+        "observed": "sessions<=cutoff=36 expectedLast=2026-02-20",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "cutoffIndex": 30,
+          "cutoffTimestamp": "2026-02-13T17:30:00+01:00",
+          "futureAppendInvariant": true,
+          "futureMutationInvariant": true,
+          "futureRows": [],
+          "invalidRows": [],
+          "seriesLength": 35,
+          "specs": [
+            "sma:{'period': 5}",
+            "ema:{'period': 5}",
+            "rsi:{'period': 14}",
+            "macd:{'fastPeriod': 12, 'slowPeriod': 26}"
+          ],
+          "truncationInvariant": true
+        },
+        "expected": "indicadores causales: truncar/append/mutar futuro no cambia el prefijo",
+        "id": "AUTO-LA-INDICATORS-MUTATION",
+        "observed": "points=4 invariantes",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "cutoff": "2026-02-20",
+          "fixtureFutureDates": [],
+          "mutationInvariant": true,
+          "selected": {
+            "inst-bbva-es": "FINANCIALS",
+            "inst-bbva-mx": "FINANCIALS",
+            "inst-san-es": "FINANCIALS"
+          }
+        },
+        "expected": "selección sectorial PIT <= corte invariante ante mutación futura",
+        "id": "AUTO-LA-SECTOR-CAUSALITY",
+        "observed": "selección PIT invariante",
+        "reason": null,
+        "status": "PASS"
+      }
+    ],
+    "code": {
+      "dirty": true,
+      "packageVersion": "0.1.0",
+      "sha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2"
+    },
+    "frozen": {
+      "bindingContextDigest": null,
+      "mode": null,
+      "policyIdentity": null,
+      "strategyIdentity": null
+    },
+    "inputs": {
+      "accountId": null,
+      "asOf": "2026-02-20T23:59:59+01:00",
+      "cutoffDay": "2026-02-20",
+      "fixtureClass": "SYNTHETIC_TECHNICAL",
+      "fixtureVersion": "auto-wave1-fixtures-v1",
+      "inputHash": "sha256:ba9cb1a5a23d1edeb4b96d854d4b057c9f3a4c2c774549fe7076871344a84b3e",
+      "mode": "fixture",
+      "schemaVersion": null,
+      "t0": null,
+      "t1": null,
+      "universe": []
+    },
+    "issues": [],
+    "notMeasured": [],
+    "overall": "PASS",
+    "pit": {
+      "barsSource": null,
+      "currency": null,
+      "gaps": [],
+      "liquidity": {},
+      "sectorSources": []
+    },
+    "runId": null,
+    "schemaVersion": "auto-audit-v1"
+  },
+  "schemaVersion": "auto-audit-v1-envelope"
+}

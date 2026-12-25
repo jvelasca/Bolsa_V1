@@ -1,0 +1,20 @@
+Fichas vivas — contraste del dictamen de inventario actualizado — 2026-12-23
+Captura: 2026-12-23T20:22:48.5797376+01:00
+Orden: id
+
+            id             |       instrument_id       | timeframe | as_of_bar_date |   engine_version   |   status    |          created_at           |          updated_at           |             pub_md5              |             out_md5              |             news_md5
+---------------------------+---------------------------+-----------+----------------+--------------------+-------------+-------------------------------+-------------------------------+----------------------------------+----------------------------------+----------------------------------
+ 153cc71c7d0140c8a265dc113 | cmvqgdwcw0001xn4gctx3pvn0 | 1d        | 2026-12-22     | analysis_engine_v1 | in_progress | 2026-12-23 12:35:01.911899+00 | 2026-12-23 13:07:53.694744+00 | 6c902eccc309d8c171650e408f7c2f29 | b3be774bd48206c06be233dee2c00a67 | 9b3738e53ac65149e1e60e182e64f006
+ 22d796e838dd4abe86f2bb271 | cmvqgdwcw0001xn4gctx3pvn0 | 1d        | 2026-12-22     | analysis_engine_v2 | in_progress | 2026-12-23 13:05:20.728964+00 | 2026-12-23 13:07:53.696667+00 | eb02c3ee64460f61f03b125e78dff264 | b3be774bd48206c06be233dee2c00a67 | 3e674a79e1db66d2df2625a5206d43dd
+ 28abe2ecb1074648885d34a52 | cmvqgdwcp0000xn4gvuf7pqvl | 1d        | 2026-12-22     | analysis_engine_v2 | neutral     | 2026-12-23 13:06:06.120226+00 | 2026-12-23 13:06:06.120229+00 | 597023dbb034ab44e99212e85093e495 | 37a6259cc0c1dae299a7866489dff0bd | 3e674a79e1db66d2df2625a5206d43dd
+ 38db8ff7c56a49dbb85c13ca6 | cmvqgdwcw0001xn4gctx3pvn0 | 1wk       | 2026-12-20     | analysis_engine_v1 | unmeasured  | 2026-12-23 12:36:56.061733+00 | 2026-12-23 12:37:16.120983+00 | 46b49fe0d05e9acc3879ce467382aa4d | 37a6259cc0c1dae299a7866489dff0bd | 9b3738e53ac65149e1e60e182e64f006
+ 46487fadc2bc492cbb6642ff8 | cmvqgdwcw0001xn4gctx3pvn0 | 1d        | 2026-12-22     | analysis_engine_v1 | in_progress | 2026-12-23 12:35:44.006722+00 | 2026-12-23 13:07:53.695589+00 | 6c902eccc309d8c171650e408f7c2f29 | b3be774bd48206c06be233dee2c00a67 | 9b3738e53ac65149e1e60e182e64f006
+ 8173fcdbfd534632b9802d53d | cmvqgdwcw0001xn4gctx3pvn0 | 1wk       | 2026-12-23     | analysis_engine_v1 | unmeasured  | 2026-12-23 12:36:44.036712+00 | 2026-12-23 12:36:44.037985+00 | 46b49fe0d05e9acc3879ce467382aa4d | 37a6259cc0c1dae299a7866489dff0bd | 9b3738e53ac65149e1e60e182e64f006
+ 94cc6cc7a13549769b9e9d069 | cmvqgdwcp0000xn4gvuf7pqvl | 1d        | 2026-12-22     | analysis_engine_v1 | neutral     | 2026-12-23 12:29:45.169187+00 | 2026-12-23 12:30:26.396134+00 | 37185fc50f3607c44d74576339778249 | 37a6259cc0c1dae299a7866489dff0bd | 9b3738e53ac65149e1e60e182e64f006
+ 971fdd59c34d41b49d277088f | ecbffcabd10844e5a874c9a2d | 1d        | 2026-12-22     | analysis_engine_v1 | in_progress | 2026-12-23 12:29:20.349026+00 | 2026-12-23 12:35:17.604012+00 | 8e4adfa0f3b62fa10adf90526cd9bbde | b3be774bd48206c06be233dee2c00a67 | 613c2a343b3de3c6e37d758b1cf51cc7
+ ac7813838e2e4723affb7bfbf | cmvqgdwcw0001xn4gctx3pvn0 | 1d        | 2026-12-22     | analysis_engine_v2 | in_progress | 2026-12-23 13:06:55.738315+00 | 2026-12-23 13:07:53.699468+00 | eb02c3ee64460f61f03b125e78dff264 | b3be774bd48206c06be233dee2c00a67 | 3e674a79e1db66d2df2625a5206d43dd
+ ce02c11426eb421b8a3469d11 | cmvqgdwcw0001xn4gctx3pvn0 | 1d        | 2026-12-22     | analysis_engine_v1 | in_progress | 2026-12-23 12:31:42.031176+00 | 2026-12-23 13:07:53.693824+00 | 6c902eccc309d8c171650e408f7c2f29 | b3be774bd48206c06be233dee2c00a67 | 9b3738e53ac65149e1e60e182e64f006
+(10 rows)
+
+Estados: in_progress 6 · neutral 2 · unmeasured 2
+Ledger analysis_outcome_feed: 0 filas

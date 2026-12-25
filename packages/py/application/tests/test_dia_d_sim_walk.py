@@ -371,7 +371,8 @@ def test_run_mode_a_parity_with_plan_v2_tick() -> None:
         bars_by_symbol=bars,
         signal_provider=provider,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert art.honesty_label == "hindsight"
     assert len(art.daily_curve) == 2
 
@@ -437,13 +438,15 @@ def test_no_lookahead_future_bar_does_not_change_decision() -> None:
         bars_by_symbol={"SIM": past},
         signal_provider=provider,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     dirty = run_mode_a(
         inputs,
         bars_by_symbol={"SIM": polluted},
         signal_provider=provider,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert clean.daily_curve[0]["approvedBuys"] == dirty.daily_curve[0]["approvedBuys"]
     assert clean.daily_curve[0]["decisions"] == dirty.daily_curve[0]["decisions"]
     assert clean.daily_curve[0]["vetoReasonCodes"] == dirty.daily_curve[0]["vetoReasonCodes"]
@@ -474,7 +477,8 @@ def test_fill_at_open_d1_not_close_d() -> None:
         bars_by_symbol=bars,
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     day0, day1 = art.daily_curve[0], art.daily_curve[1]
     # Decisión en D0; sin fill aún → cash intacto, posición vacía.
     assert day0["approvedBuys"] == ["SIM"]
@@ -527,7 +531,8 @@ async def test_run_mode_a_isolation_active_policy_unchanged() -> None:
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         account_id="acc-1",
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     after = (await active.load("acc-1")).to_dict()
     assert after == before
 
@@ -551,11 +556,13 @@ def test_run_mode_a_deterministic_curve_and_hash() -> None:
     )
     provider = _FixtureSignalProvider(symbols=("SIM",))
     a = run_mode_a(
-        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
-    )
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND",
+            allow_legacy_calendar=True,
+)
     b = run_mode_a(
-        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
-    )
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND",
+            allow_legacy_calendar=True,
+)
     assert a.input_hash == b.input_hash == input_hash(inputs)
     assert a.daily_curve == b.daily_curve
     assert a.metrics is not None and b.metrics is not None
@@ -578,7 +585,8 @@ def test_run_mode_a_rejects_mode_b() -> None:
             bars_by_symbol={"SIM": [_bar("2026-06-01"), _bar("2026-06-02")]},
             signal_provider=_FixtureSignalProvider(),
             regime="BULL_TREND",
-        )
+                    allow_legacy_calendar=True,
+)
 
 
 def test_schema_version_is_v6() -> None:
@@ -602,7 +610,8 @@ def test_artifact_honesty_portfolio_feedback_null() -> None:
         },
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert art.schema_version == "dia-d-sim-walk-v6"
     assert art.portfolio_feedback is None
     assert art.honesty_label == "hindsight"
@@ -647,7 +656,8 @@ def test_run_mode_a_should_abort_stops_between_days() -> None:
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
         should_abort=_abort,
-    )
+            allow_legacy_calendar=True,
+)
     assert art.aborted is True
     assert art.used_trading_days is not None
     assert art.used_trading_days < 5
@@ -711,7 +721,8 @@ def test_run_mode_a_cupo_veto_after_buy_fill_same_utc_day() -> None:
         signal_provider=_SeqProvider(),
         regime="BULL_TREND",
         build_snapshot=_snap_with_sectors,
-    )
+            allow_legacy_calendar=True,
+)
     day0, day1 = art.daily_curve[0], art.daily_curve[1]
     assert day0["approvedBuys"] == ["AAA"]
     assert day1["fills"] and day1["fills"][0]["status"] == "filled"
@@ -745,7 +756,8 @@ def test_run_mode_a_without_cupos_no_unmeasured() -> None:
         bars_by_symbol=bars,
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     for row in art.daily_curve:
         assert PORTFOLIO_BUY_BUDGET_UNMEASURED not in row["vetoReasonCodes"]
     assert art.daily_curve[0]["approvedBuys"] == ["SIM"]
@@ -796,7 +808,8 @@ def test_run_mode_a_sell_on_stop_cross_and_hold_without() -> None:
         bars_by_symbol=stop_bars,
         signal_provider=_BuyOnce(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     d2, d3 = stop_art.daily_curve[2], stop_art.daily_curve[3]
     cash_before_sell = stop_art.daily_curve[2]["cash"]
     qty_before = stop_art.daily_curve[2]["positions"]["SIM"]
@@ -833,7 +846,8 @@ def test_run_mode_a_sell_on_stop_cross_and_hold_without() -> None:
         bars_by_symbol=hold_bars,
         signal_provider=_BuyOnce(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     for row in hold_art.daily_curve[2:]:
         assert row["approvedSells"] == []
         assert not any(f.get("side") == "SELL" for f in row["fills"])
@@ -859,9 +873,10 @@ def test_run_mode_a_pit_regime_differs_from_forced_bull() -> None:
     )
     provider = _FixtureSignalProvider(symbols=("SIM",))
     forced = run_mode_a(
-        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND"
-    )
-    pit = run_mode_a(inputs, bars_by_symbol=bars, signal_provider=provider)
+        inputs, bars_by_symbol=bars, signal_provider=provider, regime="BULL_TREND",
+            allow_legacy_calendar=True,
+)
+    pit = run_mode_a(inputs, bars_by_symbol=bars, signal_provider=provider, allow_legacy_calendar=True)
     assert forced.daily_curve[0]["regime"] == "BULL_TREND"
     assert forced.daily_curve[0]["approvedBuys"] == ["SIM"]
     assert pit.daily_curve[0]["regime"] != "BULL_TREND"
@@ -930,7 +945,8 @@ def test_run_mode_a_fill_skipped_insufficient_cash() -> None:
         signal_provider=_SilentProvider(),
         regime="BULL_TREND",
         plan_tick=_oversized_plan,
-    )
+            allow_legacy_calendar=True,
+)
     day1 = art.daily_curve[1]
     assert day1["fills"]
     assert day1["fills"][0]["status"] == "skipped_insufficient_cash"
@@ -956,7 +972,8 @@ def test_run_mode_a_truncates_when_max_trading_days_smaller() -> None:
         bars_by_symbol=bars,
         signal_provider=_FixtureSignalProvider(symbols=("SIM",)),
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert art.truncated is True
     assert art.requested_trading_days == 7
     assert art.used_trading_days == 3
@@ -1001,3 +1018,364 @@ def test_accumulate_score_failures_dedupes_and_caps() -> None:
     assert len(dest) == 1
     assert counters["truncated"] == 2
     assert SCORE_FAILURES_MAX >= 1
+
+
+class _BuyOnFirstDay(_FixtureSignalProvider):
+    def __init__(self, *, day: str = "2026-06-01", **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self._day = day
+
+    def signals_for_day(
+        self,
+        day: str,
+        *,
+        bars_by_symbol: dict[str, list[Any]],
+        universe: tuple[str, ...],
+        next_day: str | None,
+    ) -> list[V2Signal]:
+        if day != self._day:
+            return []
+        return super().signals_for_day(
+            day,
+            bars_by_symbol=bars_by_symbol,
+            universe=universe,
+            next_day=next_day,
+        )
+
+
+def _target_bars() -> dict[str, list[dict[str, Any]]]:
+    """Trayectoria con T1 (≈103) y T2 (≈106) y cierre siempre por encima de targets."""
+    return {
+        "SIM": [
+            _bar("2026-06-01", close=100.0, open_=99.0, low=98.5, high=100.5),
+            _bar("2026-06-02", close=100.0, open_=100.0, low=99.5, high=100.5),
+            _bar("2026-06-03", close=104.0, open_=100.0, low=99.5, high=104.5),
+            _bar("2026-06-04", close=104.2, open_=104.0, low=103.5, high=104.8),
+            _bar("2026-06-05", close=107.0, open_=104.5, low=104.0, high=107.5),
+            _bar("2026-06-06", close=106.5, open_=107.0, low=105.5, high=107.2),
+            _bar("2026-06-07", close=108.0, open_=106.8, low=106.0, high=108.2),
+            _bar("2026-06-08", close=108.5, open_=108.0, low=107.5, high=108.8),
+        ]
+    }
+
+
+def test_run_mode_a_targets_execute_once_moderate_policy() -> None:
+    """T1 (30%) y T2 (30% del resto) se ejecutan UNA vez; sin ventas repetidas."""
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-08",
+        universe=("SIM",),
+        code_version="targets-once-moderate",
+        slippage_bps=0.0,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=_target_bars(),
+        signal_provider=_BuyOnFirstDay(symbols=("SIM",)),
+        regime="BULL_TREND",
+        tunables=V2Tunables(top_n=5, min_edge=0.1, exit_template="moderate"),
+        allow_legacy_calendar=True,
+    )
+    curve = art.daily_curve
+    initial_qty = curve[1]["positions"]["SIM"]
+    assert initial_qty > 0
+
+    assert curve[2]["approvedSells"] == ["SIM"]
+    assert "target_1" in curve[2]["exitReasonCodes"]
+    sell_t1 = next(f for f in curve[3]["fills"] if f["side"] == "SELL")
+    assert sell_t1["exitReasonCodes"][0] == "target_1"
+    assert sell_t1["quantity"] == pytest.approx(initial_qty * 0.30, abs=1e-3)
+    assert curve[3]["positions"]["SIM"] == pytest.approx(initial_qty * 0.70, abs=1e-3)
+    assert curve[3]["approvedSells"] == []
+
+    assert curve[4]["approvedSells"] == ["SIM"]
+    assert "target_2" in curve[4]["exitReasonCodes"]
+    sell_t2 = next(f for f in curve[5]["fills"] if f["side"] == "SELL")
+    assert sell_t2["exitReasonCodes"][0] == "target_2"
+    remaining_after_t1 = curve[3]["positions"]["SIM"]
+    assert sell_t2["quantity"] == pytest.approx(remaining_after_t1 * 0.30, abs=1e-3)
+    assert curve[5]["positions"]["SIM"] == pytest.approx(initial_qty * 0.49, abs=1e-3)
+
+    for row in curve[6:]:
+        assert row["approvedSells"] == []
+        assert not any(f.get("side") == "SELL" for f in row["fills"])
+        assert "target_1" not in row["exitReasonCodes"]
+        assert "target_2" not in row["exitReasonCodes"]
+    assert "SIM" in curve[-1]["positions"]
+
+
+def test_run_mode_a_holds_full_book_while_thesis_valid() -> None:
+    """En el viaje DÍA-D, T1/T2 no recortan si la tesis sigue válida."""
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-08",
+        universe=("SIM",),
+        code_version="hold-while-thesis-valid",
+        slippage_bps=0.0,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=_target_bars(),
+        signal_provider=_BuyOnFirstDay(symbols=("SIM",)),
+        regime="BULL_TREND",
+        tunables=V2Tunables(top_n=5, min_edge=0.1, exit_template="moderate"),
+        allow_legacy_calendar=True,
+        hold_while_thesis_valid=True,
+    )
+    curve = art.daily_curve
+    initial_qty = curve[1]["positions"]["SIM"]
+    assert initial_qty > 0
+    for row in curve[2:]:
+        assert "target_1" not in row["exitReasonCodes"]
+        assert "target_2" not in row["exitReasonCodes"]
+        assert not any(f.get("side") == "SELL" for f in row["fills"])
+        assert row["positions"]["SIM"] == pytest.approx(initial_qty, abs=1e-3)
+    assert any("T1/T2" in note for note in art.notes)
+
+
+def test_run_mode_a_targets_close_full_conservative_without_dust() -> None:
+    """Conservative: T1 50%, T2 100% del resto ⇒ cierre completo sin polvo."""
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-08",
+        universe=("SIM",),
+        code_version="targets-once-conservative",
+        slippage_bps=0.0,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=_target_bars(),
+        signal_provider=_BuyOnFirstDay(symbols=("SIM",)),
+        regime="BULL_TREND",
+        tunables=V2Tunables(top_n=5, min_edge=0.1, exit_template="conservative"),
+        allow_legacy_calendar=True,
+    )
+    curve = art.daily_curve
+    initial_qty = curve[1]["positions"]["SIM"]
+    assert curve[2]["approvedSells"] == ["SIM"]
+    sell_t1 = next(f for f in curve[3]["fills"] if f["side"] == "SELL")
+    assert sell_t1["exitReasonCodes"][0] == "target_1"
+    assert sell_t1["quantity"] == pytest.approx(initial_qty * 0.50, abs=1e-3)
+    assert curve[3]["positions"]["SIM"] == pytest.approx(initial_qty * 0.50, abs=1e-3)
+
+    assert curve[4]["approvedSells"] == ["SIM"]
+    sell_t2 = next(f for f in curve[5]["fills"] if f["side"] == "SELL")
+    assert sell_t2["exitReasonCodes"][0] == "target_2"
+    assert sell_t2["quantity"] == pytest.approx(curve[3]["positions"]["SIM"], abs=1e-3)
+    assert "SIM" not in curve[5]["positions"]
+    for row in curve[6:]:
+        assert "SIM" not in row["positions"]
+        assert row["approvedSells"] == []
+        assert not any(f.get("side") == "SELL" for f in row["fills"])
+
+
+def test_run_mode_a_stop_after_partial_target_still_closes_rest() -> None:
+    """Tras T1 parcial, el stop estructural sigue cerrando el resto sin residuo."""
+    bars = {
+        "SIM": [
+            _bar("2026-06-01", close=100.0, open_=99.0, low=98.5, high=100.5),
+            _bar("2026-06-02", close=100.0, open_=100.0, low=99.5, high=100.5),
+            _bar("2026-06-03", close=104.0, open_=100.0, low=99.5, high=104.5),
+            _bar("2026-06-04", close=96.0, open_=104.0, low=95.0, high=104.8),
+            _bar("2026-06-05", close=97.0, open_=96.0, low=96.0, high=98.0),
+        ]
+    }
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-05",
+        universe=("SIM",),
+        code_version="stop-after-t1",
+        slippage_bps=0.0,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_BuyOnFirstDay(symbols=("SIM",)),
+        regime="BULL_TREND",
+        tunables=V2Tunables(top_n=5, min_edge=0.1, exit_template="moderate"),
+        allow_legacy_calendar=True,
+    )
+    curve = art.daily_curve
+    initial_qty = curve[1]["positions"]["SIM"]
+    fill_t1 = next(f for f in curve[3]["fills"] if f["side"] == "SELL")
+    assert fill_t1["exitReasonCodes"][0] == "target_1"
+    remaining = curve[3]["positions"]["SIM"]
+    assert remaining == pytest.approx(initial_qty * 0.70, abs=1e-3)
+
+    assert curve[3]["approvedSells"] == ["SIM"]
+    assert "structural_stop" in curve[3]["exitReasonCodes"]
+    fill_stop = next(f for f in curve[4]["fills"] if f["side"] == "SELL")
+    assert fill_stop["exitReasonCodes"][0] == "structural_stop"
+    assert fill_stop["quantity"] == pytest.approx(remaining, abs=1e-3)
+    assert "SIM" not in curve[4]["positions"]
+    assert curve[-1]["positions"] == {}
+
+
+def test_run_mode_a_strategy_exit_fires_thesis_invalidation() -> None:
+    """La regla de salida de la estrategia que abrió la posición cierra con thesis_invalidation."""
+    executable = {
+        "id": "preset:sma_crossover_exit",
+        "version": 1,
+        "presetKey": "sma_crossover",
+        "indicatorSpecs": [
+            {"definitionId": "sma", "parameters": {"period": 2}},
+            {"definitionId": "sma", "parameters": {"period": 4}},
+        ],
+        "entries": {
+            "operator": "all",
+            "rules": [
+                {
+                    "type": "indicator_cross",
+                    "leftSpec": {"definitionId": "sma", "parameters": {"period": 2}},
+                    "rightSpec": {"definitionId": "sma", "parameters": {"period": 4}},
+                    "direction": "bullish",
+                    "signalKind": "entry_long",
+                }
+            ],
+        },
+        "exits": {
+            "operator": "all",
+            "rules": [
+                {
+                    "type": "indicator_cross",
+                    "leftSpec": {"definitionId": "sma", "parameters": {"period": 2}},
+                    "rightSpec": {"definitionId": "sma", "parameters": {"period": 4}},
+                    "direction": "bearish",
+                    "signalKind": "exit",
+                }
+            ],
+        },
+    }
+
+    class _StrategyExitProvider(_BuyOnFirstDay):
+        def executable_for_symbol(self, symbol: str) -> dict[str, Any] | None:
+            return executable if symbol == "SIM" else None
+
+    closes = [10.0, 10.02, 10.04, 10.06, 10.08, 10.06, 10.02, 9.98, 9.95]
+    bars = {
+        "SIM": [
+            _bar(
+                f"2026-06-{i:02d}",
+                close=px,
+                open_=px,
+                low=px - 0.02,
+                high=px + 0.02,
+            )
+            for i, px in enumerate(closes, start=1)
+        ]
+    }
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-09",
+        universe=("SIM",),
+        code_version="strategy-exit-thesis-invalidation",
+        slippage_bps=0.0,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_StrategyExitProvider(symbols=("SIM",)),
+        regime="BULL_TREND",
+        tunables=V2Tunables(top_n=5, min_edge=0.1, exit_template="moderate"),
+        allow_legacy_calendar=True,
+    )
+    curve = art.daily_curve
+    assert curve[1]["positions"]["SIM"] > 0
+    # Cruce bajista SMA2/SMA4 en 2026-06-07 ⇒ venta aprobada ese día, fill D+1.
+    assert "SIM" not in curve[2]["approvedSells"]
+    assert "SIM" in curve[6]["approvedSells"]
+    assert "thesis_invalidation" in curve[6]["exitReasonCodes"]
+    sell = next(f for f in curve[7]["fills"] if f["side"] == "SELL")
+    assert "thesis_invalidation" in sell["exitReasonCodes"]
+    assert "SIM" not in curve[7]["positions"]
+
+
+def test_run_mode_a_dust_residual_is_liquidated_and_removed() -> None:
+    """Residuo ≤ tolerancia se liquida y se elimina del libro y del estado."""
+    emitted = {"once": False}
+
+    def _tiny_plan(**_kwargs: Any) -> Any:
+        class _Plan:
+            def __init__(self, decisions: list[Any]) -> None:
+                self.decisions = decisions
+                self.journal_entries: list[Any] = []
+
+        if emitted["once"]:
+            return _Plan([])
+        emitted["once"] = True
+        trade_plan = SimpleNamespace(
+            quantity=0.0002,
+            entry=100.0,
+            to_dict=lambda: {
+                "decisionId": "dec-dust-1",
+                "tradePlanId": "tp-dust-1",
+                "quantity": 0.0002,
+                "entry": 100.0,
+                "structuralStop": 97.0,
+                "target1": 103.0,
+                "target2": 106.0,
+                "direction": "long",
+                "instrumentId": "SIM",
+                "status": "TRIGGERED",
+            },
+        )
+        decision = SimpleNamespace(
+            approved=True,
+            instrument_id="SIM",
+            reason_codes=(),
+            trade_plan=trade_plan,
+            allocation={"quantity": 0.0002},
+        )
+        return _Plan([decision])
+
+    class _SilentProvider:
+        def signals_for_day(self, day: str, **_kwargs: Any) -> list[V2Signal]:
+            return []
+
+    bars = {
+        "SIM": [
+            _bar("2026-06-01", close=100.0, open_=99.0, low=98.5, high=100.5),
+            _bar("2026-06-02", close=100.0, open_=100.0, low=99.5, high=100.5),
+            _bar("2026-06-03", close=104.0, open_=100.0, low=99.5, high=104.5),
+            _bar("2026-06-04", close=104.0, open_=104.0, low=103.5, high=104.5),
+            _bar("2026-06-05", close=106.5, open_=104.5, low=104.0, high=107.0),
+        ]
+    }
+    inputs = make_sim_run_inputs(
+        policy=_policy_payload(enabled=True),
+        mode="A",
+        t0="2026-06-01",
+        t1="2026-06-05",
+        universe=("SIM",),
+        code_version="dust-cleanup",
+        initial_capital=1_000.0,
+        slippage_bps=0.0,
+    )
+    art = run_mode_a(
+        inputs,
+        bars_by_symbol=bars,
+        signal_provider=_SilentProvider(),
+        regime="BULL_TREND",
+        tunables=V2Tunables(top_n=5, min_edge=0.1, exit_template="conservative"),
+        plan_tick=_tiny_plan,
+        allow_legacy_calendar=True,
+    )
+    curve = art.daily_curve
+    assert curve[2]["approvedSells"] == ["SIM"]
+    sell = next(f for f in curve[3]["fills"] if f["side"] == "SELL")
+    assert sell["exitReasonCodes"] == ["target_1"]
+    assert "SIM" not in curve[3]["positions"]
+    assert curve[-1]["positions"] == {}
+    for row in curve[4:]:
+        assert row["approvedSells"] == []
+        assert not any(f.get("side") == "SELL" for f in row["fills"])

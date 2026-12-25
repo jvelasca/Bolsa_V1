@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "dia-d-sim-pit-preflight-v1",
+  "ok": false,
+  "t0": "2026-11-02",
+  "gaps": [
+    "estudio_list_empty"
+  ],
+  "instruments": [],
+  "universeMode": "estudio",
+  "universeSource": "lista:estudio"
+}

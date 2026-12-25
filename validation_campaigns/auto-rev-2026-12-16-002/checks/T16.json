@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "dia-d-sim-audit-v1",
+  "campaignId": "auto-rev-2026-12-16-002",
+  "profile": "synthetic",
+  "code": {
+    "subject": "arbol-local",
+    "sha": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "packageVersion": "2.11.247-beta",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:166aa8cabb452f286119e457234ccb68559bf20763257aa832e60f32f293095a"
+  },
+  "executedAtUtc": "2026-12-16T11:07:27Z",
+  "responsible": "revisión automatizada sobre protocolo",
+  "verifier": "pendiente de verificación independiente",
+  "activationAuthorized": false,
+  "checkId": "T16",
+  "group": "Seguridad",
+  "requirementIds": ["G-01", "G-02", "G-05", "G-08"],
+  "status": "PASS",
+  "subchecks": [
+    {
+      "observed": "76 passed",
+      "status": "PASS",
+      "name": "T16_security_unit",
+      "exitCode": 0,
+      "log": "logs/T16_security_unit.log"
+    },
+    {
+      "observed": "26 passed",
+      "status": "PASS",
+      "name": "T16_auth_db",
+      "exitCode": 0,
+      "log": "logs/T16_auth_db.log"
+    },
+    {
+      "observed": "6 passed",
+      "status": "PASS",
+      "name": "T16_accounts_closed_pg",
+      "exitCode": 0,
+      "log": "logs/T16_accounts_closed_pg.log"
+    },
+    {
+      "observed": "7 passed; guarda de head actualizada a 078_sector_obs_provenance y test_head_and_schema_are_the_ones_the_store_needs PASS",
+      "status": "PASS",
+      "name": "T16_account_evidence_pg",
+      "exitCode": 0,
+      "log": "logs/T16_account_evidence_pg.log"
+    },
+    {
+      "observed": "7 passed en BD aislada nueva bolsa_v1_auto_rev_20261216_002_verify; confirma corrección de guarda de head 078",
+      "status": "PASS",
+      "name": "T16_account_evidence_pg_freshdb",
+      "exitCode": 0,
+      "log": "logs/T16_account_evidence_pg_freshdb.log"
+    }
+  ],
+  "notMeasured": ["auto_side_effects_audit.py", "Kill-switch E2E con worker real"],
+  "limitations": ["Pruebas de seguridad/evidencia PASS tras corrección de guarda; no cubre auditoría integral de efectos secundarios ni kill-switch E2E"]
+}

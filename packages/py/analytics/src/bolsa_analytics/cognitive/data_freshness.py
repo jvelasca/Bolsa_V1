@@ -26,7 +26,12 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-FreshnessStatus = Literal["fresh", "stale", "unknown"]
+from bolsa_analytics.cognitive.data_quality_contract import (
+    DATA_QUALITY_POLICY_VERSION,
+    QualityPolicy,
+)
+
+FreshnessStatus = Literal["fresh", "stale", "unknown", "not_measured"]
 
 FRESHNESS_FRESH: FreshnessStatus = "fresh"
 FRESHNESS_STALE: FreshnessStatus = "stale"
@@ -36,30 +41,8 @@ FRESHNESS_UNKNOWN: FreshnessStatus = "unknown"
 FRESHNESS_DIMENSIONS: tuple[str, ...] = ("market_data", "atr", "quote", "volume")
 
 
-@dataclass(frozen=True, slots=True)
-class FreshnessPolicy:
-    """Umbral de edad (segundos) por dimensión. ``None`` ⇒ la dimensión no ata.
-
-    Un umbral ``None`` NO es "libre": es "no se mide esta dimensión aquí". La dimensión
-    sigue apareciendo como ``unknown`` si no hay dato; lo que no hace es declarar stale
-    algo que nadie pidió medir.
-    """
-
-    max_market_data_age_s: float | None = 300.0
-    max_atr_age_s: float | None = 3600.0
-    max_quote_age_s: float | None = 60.0
-    max_volume_age_s: float | None = 3600.0
-
-    def __post_init__(self) -> None:
-        for field_name in (
-            "max_market_data_age_s",
-            "max_atr_age_s",
-            "max_quote_age_s",
-            "max_volume_age_s",
-        ):
-            value = getattr(self, field_name)
-            if value is not None and value < 0:
-                raise ValueError(f"{field_name} must be >= 0 or None")
+#: Política canónica ÚNICA (A-09): alias compatible del contrato de calidad.
+FreshnessPolicy = QualityPolicy
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,9 +105,12 @@ class FreshnessAssessment:
     def to_dict(self) -> dict[str, Any]:
         return {
             "asOf": self.as_of,
+            "policyVersion": DATA_QUALITY_POLICY_VERSION,
             "dimensions": [reading.to_dict() for reading in self.dimensions],
             "marketDataStale": self.market_data_stale,
             "blocksNewEntry": self.blocks_new_entry,
+            "blocksProtectiveExit": False,
+            "allowsProtectiveExit": True,
             "dataFreshness": self.data_freshness,
         }
 
@@ -162,6 +148,10 @@ def dimension_freshness(
     """Estado de una dimensión desde su último instante y el umbral declarado."""
     instant = _epoch(last_at)
     if instant is None:
+        # ``not_measured`` (dimensión sin umbral) se distingue de ``unknown``
+        # (dato ausente/no interpretable) y de ``stale`` (dato viejo medido).
+        if last_at is None and max_age_seconds is None:
+            return DimensionFreshness(dimension, None, None, "not_measured")
         return DimensionFreshness(dimension, None, None, FRESHNESS_UNKNOWN)
     age = max(0.0, float(now) - instant)
     if max_age_seconds is not None and age > float(max_age_seconds):

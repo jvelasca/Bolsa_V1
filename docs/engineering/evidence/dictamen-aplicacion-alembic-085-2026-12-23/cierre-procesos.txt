@@ -1,0 +1,31 @@
+Inventario de procesos — dictamen de aplicación Alembic 085 — 2026-12-23
+Captura: 2026-12-23T19:56:00.8512969+01:00
+
+Consumidores de bolsa_v1 buscados: run_dev.py, launch.pyw, xtb-bridge-mock, scheduler_worker, queue_poll_worker, arq_worker, window-forward-runner.mjs, v2_76_forward, window-forward-task.cmd
+Coincidencias: 0
+Ningún consumidor de bolsa_v1 en marcha.
+
+netstat 8000/3002/5173/5432:
+TCP    0.0.0.0:5432           0.0.0.0:0              LISTENING       20844
+TCP    127.0.0.1:5173         0.0.0.0:0              LISTENING       11180
+TCP    127.0.0.1:5173         127.0.0.1:54486        ESTABLISHED     11180
+TCP    127.0.0.1:5173         127.0.0.1:59392        ESTABLISHED     11180
+TCP    127.0.0.1:54486        127.0.0.1:5173         ESTABLISHED     17868
+TCP    127.0.0.1:59392        127.0.0.1:5173         ESTABLISHED     17868
+TCP    [::]:5432              [::]:0                 LISTENING       20844
+TCP    [::1]:5432             [::]:0                 LISTENING       25376
+
+Tarea BolsaV1_WindowForward: Ready
+Postgres: bolsa-postgres Up 7 hours (healthy) 0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+Procesos vite: 2
+PID 16200 cmd.exe C:\windows\system32\cmd.exe /d /s /c vite
+PID 11180 node.exe node   "C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\web\node_modules\.bin\\..\vite\bin\vite.js"
+
+8000 LISTENING: False
+3002 LISTENING: False
+5173 LISTENING: True
+5432 LISTENING: True
+
+Vite en 5173 no abre sesión PostgreSQL. En el incidente de las 19:40, con la API de nuevo en :8000, la UI llamó GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis?timeframe=1d.
+
+Revalidación 2026-12-23T19:56:49+01:00: consumidores de bolsa_v1 siguen en 0. El proceso 17868, ya conectado a Vite 5173, tenía SYN_SENT hacia 127.0.0.1:8000 y [::1]:8000. :8000 no escuchaba. Esa UI volvería a hablar con la API en cuanto :8000 reapareciera.

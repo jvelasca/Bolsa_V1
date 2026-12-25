@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "IBE",
+  "instrumentId": "cmvqgdwcy0002xn4g3vl2x0zy",
+  "generatedAt": "2026-12-21T13:17:28Z",
+  "sources": [
+    {
+      "ticker": "IBE",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5QK37QC7NWOJ8D7WVQ45",
+      "entityName": "IBERDROLA SA",
+      "jsonUrl": "https://filings.xbrl.org/5QK37QC7NWOJ8D7WVQ45/2021-12-31/ESEF/ES/0/5QK37QC7NWOJ8D7WVQ45-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/IBE-2021-12-31.json",
+      "bytes": 445407,
+      "sha256": "688703febde83edaa27e7ae5012d6be648e2e8ea6c2a4a66a5694b47e78705a8",
+      "retrievedAt": "2026-12-21T13:05:35Z"
+    },
+    {
+      "ticker": "IBE",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5QK37QC7NWOJ8D7WVQ45",
+      "entityName": "IBERDROLA SA",
+      "jsonUrl": "https://filings.xbrl.org/5QK37QC7NWOJ8D7WVQ45/2021-12-31/ESEF/ES/0/5QK37QC7NWOJ8D7WVQ45-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/IBE-2021-12-31.json",
+      "bytes": 445407,
+      "sha256": "688703febde83edaa27e7ae5012d6be648e2e8ea6c2a4a66a5694b47e78705a8",
+      "retrievedAt": "2026-12-21T13:05:35Z"
+    },
+    {
+      "ticker": "IBE",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5QK37QC7NWOJ8D7WVQ45",
+      "entityName": "IBERDROLA SA",
+      "jsonUrl": "https://filings.xbrl.org/5QK37QC7NWOJ8D7WVQ45/2022-12-31/ESEF/ES/0/5QK37QC7NWOJ8D7WVQ45-20221231-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 13:07:54.391366",
+      "cachedPath": "data/pit-cache/esef-filings/IBE-2022-12-31.json",
+      "bytes": 27527534,
+      "sha256": "a146636577f734d224206cb58bbb21a80908e6f45eca60a1434810553a0b2a58",
+      "retrievedAt": "2026-12-21T13:05:29Z"
+    },
+    {
+      "ticker": "IBE",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5QK37QC7NWOJ8D7WVQ45",
+      "entityName": "IBERDROLA SA",
+      "jsonUrl": "https://filings.xbrl.org/5QK37QC7NWOJ8D7WVQ45/2023-12-31/ESEF/ES/0/5QK37QC7NWOJ8D7WVQ45-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:06:37.915336",
+      "cachedPath": "data/pit-cache/esef-filings/IBE-2023-12-31.json",
+      "bytes": 36455293,
+      "sha256": "66cada67d25f4513e2b602e0a5b39072dff9d5e245f5d171c6aa596cebc7598d",
+      "retrievedAt": "2026-12-21T13:05:41Z"
+    },
+    {
+      "ticker": "IBE",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5QK37QC7NWOJ8D7WVQ45",
+      "entityName": "IBERDROLA SA",
+      "jsonUrl": "https://filings.xbrl.org/5QK37QC7NWOJ8D7WVQ45/2024-12-31/ESEF/ES/0/5QK37QC7NWOJ8D7WVQ45-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:09:48.032373",
+      "cachedPath": "data/pit-cache/esef-filings/IBE-2024-12-31.json",
+      "bytes": 42112235,
+      "sha256": "1501dc81c0b991a831d4eed377aca34e93ebb7ef0e6a166cf8968a6e143e48c8",
+      "retrievedAt": "2026-12-21T13:07:19Z"
+    },
+    {
+      "ticker": "IBE",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "5QK37QC7NWOJ8D7WVQ45",
+      "entityName": "IBERDROLA SA",
+      "jsonUrl": "https://filings.xbrl.org/5QK37QC7NWOJ8D7WVQ45/2025-12-31/ESEF/ES/0/5QK37QC7NWOJ8D7WVQ45-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:46:16.154610",
+      "cachedPath": "data/pit-cache/esef-filings/IBE-2025-12-31.json",
+      "bytes": 20867083,
+      "sha256": "d03b977b5cf44ff92c784bb4f4469b2842e92bb6764dd04e5d1837853a3a3900",
+      "retrievedAt": "2026-12-21T13:07:12Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18803",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-48010615",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615"
+    },
+    {
+      "registry": "19237",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-25",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-48010615",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615"
+    },
+    {
+      "registry": "19646",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-28",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-48010615",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615"
+    },
+    {
+      "registry": "20050",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-23",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-48010615",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615"
+    },
+    {
+      "registry": "20515",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-28",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-48010615",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615"
+    },
+    {
+      "registry": "20934",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-27",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-48010615",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-48010615"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

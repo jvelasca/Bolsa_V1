@@ -8,6 +8,7 @@ import type { DecisionJournalStudyViewV1 } from "@bolsa/shared";
 import { buildDecisionExplainView } from "@bolsa/shared";
 import { DecisionExplainPanel } from "@/features/trading/decision-explain-panel";
 import { stubNarrowViewport, stubWideViewport } from "@/lib/test-viewport";
+import { vectorContract } from "@/test/data-quality-vectors";
 
 afterEach(() => cleanup());
 
@@ -173,6 +174,137 @@ describe("DecisionExplainPanel V2.47 — móvil", () => {
     ]) {
       expect(screen.getByTestId(section)).toBeTruthy();
     }
+  });
+
+  it("A-02/A-09: pinta el contrato de calidad y no convierte ausencias en cero", () => {
+    const quality = vectorContract(
+      "all-states-zero-null-empty-unknown-not-evaluated-unavailable-stale",
+    );
+    const view = buildDecisionExplainView({
+      study: triggeredStudy(),
+      gateStatus: "open",
+      source: "daily_scan",
+      dataQuality: quality,
+    });
+    render(<DecisionExplainPanel view={view} />);
+    expect(
+      screen.getByTestId("decision-explain-section-data-quality"),
+    ).toBeTruthy();
+    expect(
+      screen.getByTestId("decision-explain-data-quality-zero").parentElement!
+        .textContent,
+    ).toContain("0");
+    const nullRow = screen.getByTestId("decision-explain-data-quality-null")
+      .parentElement!.textContent!;
+    expect(nullRow).toContain("Nulo (sin valor)");
+    expect(nullRow).not.toContain("0");
+    const staleRow = screen.getByTestId("decision-explain-data-quality-stale")
+      .parentElement!.textContent!;
+    expect(staleRow).toContain("12.5");
+  });
+
+  it("A-02/A-09: sin contrato declara ausencia con el contrato fail-closed y no muestra 0", () => {
+    const view = buildDecisionExplainView({
+      study: triggeredStudy(),
+      gateStatus: "open",
+      source: "daily_scan",
+    });
+    render(<DecisionExplainPanel view={view} />);
+    expect(
+      screen.queryByTestId("decision-explain-data-quality-status"),
+    ).toBeNull();
+    const summary = screen.getByTestId(
+      "decision-explain-data-quality-summary",
+    ).textContent!;
+    expect(summary).toContain("bloquea apertura");
+    expect(summary).not.toContain("0");
+    const absent = screen.getByTestId(
+      "decision-explain-data-quality-marketData",
+    ).parentElement!.textContent!;
+    expect(absent).toContain("Desconocido");
+    expect(absent).not.toContain("0");
+  });
+
+  it("A-02/A-09: un contrato manipulado se rechaza y no publica sus valores", () => {
+    const tampered = JSON.parse(
+      JSON.stringify(
+        vectorContract(
+          "all-states-zero-null-empty-unknown-not-evaluated-unavailable-stale",
+        ),
+      ),
+    );
+    tampered.fields.zero.value = 999;
+    const view = buildDecisionExplainView({
+      study: triggeredStudy(),
+      dataQuality: tampered,
+    });
+    render(<DecisionExplainPanel view={view} />);
+    expect(
+      screen.getByTestId("decision-explain-data-quality-status").textContent,
+    ).toBe("Contrato de calidad inválido");
+    const panel = screen.getByTestId("decision-explain-section-data-quality");
+    expect(panel.textContent).not.toContain("999");
+  });
+
+  it("A-09: el dataQuality de un DTO de opinión válido llega al panel", () => {
+    const quality = vectorContract(
+      "all-states-zero-null-empty-unknown-not-evaluated-unavailable-stale",
+    );
+    const opinionDto = { dataQuality: quality };
+    const view = buildDecisionExplainView({
+      study: triggeredStudy(),
+      gateStatus: "open",
+      source: "on_demand",
+    });
+    render(
+      <DecisionExplainPanel view={view} dataQuality={opinionDto.dataQuality} />,
+    );
+    expect(
+      screen.getByTestId("decision-explain-data-quality-zero").parentElement!
+        .textContent,
+    ).toContain("0");
+  });
+
+  it("A-09: DTO de opinión sin dataQuality declara ausencia fail-closed", () => {
+    const opinionDto: { dataQuality?: unknown } = { dataQuality: null };
+    const view = buildDecisionExplainView({
+      study: triggeredStudy(),
+      gateStatus: "open",
+      source: "on_demand",
+    });
+    render(
+      <DecisionExplainPanel view={view} dataQuality={opinionDto.dataQuality} />,
+    );
+    expect(
+      screen.getByTestId("decision-explain-data-quality-marketData")
+        .parentElement!.textContent,
+    ).toContain("Desconocido");
+  });
+
+  it("A-09: DTO de opinión con dataQuality manipulado se rechaza", () => {
+    const tampered = JSON.parse(
+      JSON.stringify(
+        vectorContract(
+          "all-states-zero-null-empty-unknown-not-evaluated-unavailable-stale",
+        ),
+      ),
+    );
+    tampered.fields.zero.value = 999;
+    const opinionDto = { dataQuality: tampered };
+    const view = buildDecisionExplainView({
+      study: triggeredStudy(),
+      gateStatus: "open",
+      source: "on_demand",
+    });
+    render(
+      <DecisionExplainPanel view={view} dataQuality={opinionDto.dataQuality} />,
+    );
+    expect(
+      screen.getByTestId("decision-explain-data-quality-status").textContent,
+    ).toBe("Contrato de calidad inválido");
+    expect(
+      screen.getByTestId("decision-explain-section-data-quality").textContent,
+    ).not.toContain("999");
   });
 
   it("en escritorio conserva fila a dos extremos y ancho declarado", () => {

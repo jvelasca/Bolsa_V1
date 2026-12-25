@@ -1,0 +1,409 @@
+{
+  "auditAsOf": "2026-12-23T13:23:19.246542+00:00",
+  "originalEvidence": {
+    "path": "docs/engineering/evidence/ficha-analisis-v2-2026-12-23/replay-bbva-san.json",
+    "sha256Before": "5acd7650ac3a473bac6a16bb7e114bbf63e2503a1f79cafc8cb2d46b397e0786",
+    "generatedAt": "2026-12-23T13:04:08.692772+00:00",
+    "hasPerCardList": false,
+    "hasBarsFingerprint": false,
+    "hasThresholds": false,
+    "sha256After": "5acd7650ac3a473bac6a16bb7e114bbf63e2503a1f79cafc8cb2d46b397e0786",
+    "unchanged": true
+  },
+  "symbols": {
+    "BBVA.MC": {
+      "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+      "symbol": "BBVA",
+      "historyBars": 1612,
+      "replayBars": 500,
+      "hourlyBars": 0,
+      "firstReplayBar": "2025-01-09",
+      "lastReplayBar": "2026-12-22",
+      "seriesFingerprint500": "27ec74197cf551c91d67122bd3fb6ea5e2ec402139437c3492ee7214792d31d8",
+      "lookaheadProbe": {
+        "publishIndex": 200,
+        "fingerprintBefore": "890e31d7d0f111c75717c463ad68c852280be081c1a1131bb88f39505a362939",
+        "fingerprintAfterFutureMutation": "890e31d7d0f111c75717c463ad68c852280be081c1a1131bb88f39505a362939",
+        "publicationUnchanged": true
+      },
+      "rerun": {
+        "bars": 500,
+        "hourlyBars": 0,
+        "publishedOperable": 254,
+        "closeTargetCards": 235,
+        "meanRewardRiskR": 0.1769,
+        "scorecard": {
+          "closedOperable": 248,
+          "inProgress": 0,
+          "targetHit": 225,
+          "thresholdHeld": 0,
+          "thresholdPierced": 1,
+          "invalidated": 23,
+          "inconclusive": 5,
+          "hitRate": 0.9073,
+          "nonConclusive": {
+            "inconclusive": 5,
+            "neutral": 105,
+            "no_invalidation": 0,
+            "no_target": 62,
+            "threshold_pierced": 1
+          },
+          "referenceExpectancyR": 0.0433,
+          "note": "OBJETIVO ALCANZADO mide veracidad técnica, no rentabilidad."
+        },
+        "lastCard": {
+          "asOf": "2026-12-22",
+          "close": 21.49,
+          "direction": "bearish",
+          "status": "in_progress",
+          "mediasMovilesPct": 40.0,
+          "indicadoresTecnicosPct": 20.0
+        }
+      },
+      "contrast": {
+        "match": true,
+        "fieldDiffs": {},
+        "scorecardDiffs": {},
+        "lastCardDiffs": {}
+      },
+      "stats": {
+        "publishedCards": 421,
+        "publicationStatus": {
+          "in_progress": 254,
+          "no_target": 62,
+          "neutral": 105
+        },
+        "terminalStatus": {
+          "target_hit": 225,
+          "no_target": 62,
+          "invalidated": 23,
+          "neutral": 105,
+          "threshold_pierced": 1,
+          "inconclusive": 5
+        },
+        "closedOperable": 248,
+        "overlappingClosedOperable": 247,
+        "nonOverlappingEpisodes": 21,
+        "episodeHitRate": 0.7619,
+        "naiveWilson95": {
+          "low": 0.8647,
+          "high": 0.9374,
+          "note": "Asume independencia; no es válido si las ventanas se solapan."
+        },
+        "episodeWilson95": {
+          "low": 0.5491,
+          "high": 0.8937,
+          "note": "Asume independencia; no es válido si las ventanas se solapan."
+        },
+        "byDirection": {
+          "bullish": {
+            "closedOperable": 135,
+            "targetHit": 131,
+            "hitRate": 0.9704
+          },
+          "bearish": {
+            "closedOperable": 113,
+            "targetHit": 94,
+            "hitRate": 0.8319
+          }
+        },
+        "expectancyClosedOperable": 0.0433,
+        "inconclusiveCount": 5,
+        "inconclusiveExpectancyEach": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        "expectancyIfIncludeInconclusiveAdverse": 0.0227,
+        "piercedCount": 1,
+        "piercedExpectancyMean": -0.8612
+      },
+      "lookback400vs500": {
+        "liveLimit": 400,
+        "replayWindow": 500,
+        "direction400": "bearish",
+        "direction500": "bearish",
+        "status400": "in_progress",
+        "status500": "in_progress",
+        "medias400": 40.0,
+        "medias500": 40.0,
+        "indicadores400": 20.0,
+        "indicadores500": 20.0,
+        "match": true
+      }
+    },
+    "SAN.MC": {
+      "instrumentId": "cmvqgdwcp0000xn4gvuf7pqvl",
+      "symbol": "SAN",
+      "historyBars": 1504,
+      "replayBars": 500,
+      "hourlyBars": 0,
+      "firstReplayBar": "2025-01-09",
+      "lastReplayBar": "2026-12-22",
+      "seriesFingerprint500": "105c146d93ce7a1f1cd104ab975a1a8044d399d8a2fc9da2aeb3a1abb70094b3",
+      "lookaheadProbe": {
+        "publishIndex": 200,
+        "fingerprintBefore": "cbe9bb8c7ceea30eb66524719c0d4e81b2b977444abdf513e4c1a4863f93c071",
+        "fingerprintAfterFutureMutation": "cbe9bb8c7ceea30eb66524719c0d4e81b2b977444abdf513e4c1a4863f93c071",
+        "publicationUnchanged": true
+      },
+      "rerun": {
+        "bars": 500,
+        "hourlyBars": 0,
+        "publishedOperable": 251,
+        "closeTargetCards": 226,
+        "meanRewardRiskR": 0.1957,
+        "scorecard": {
+          "closedOperable": 247,
+          "inProgress": 1,
+          "targetHit": 212,
+          "thresholdHeld": 2,
+          "thresholdPierced": 1,
+          "invalidated": 33,
+          "inconclusive": 2,
+          "hitRate": 0.8583,
+          "nonConclusive": {
+            "inconclusive": 2,
+            "neutral": 106,
+            "no_invalidation": 0,
+            "no_target": 64,
+            "threshold_pierced": 1
+          },
+          "referenceExpectancyR": -0.0229,
+          "note": "OBJETIVO ALCANZADO mide veracidad técnica, no rentabilidad."
+        },
+        "lastCard": {
+          "asOf": "2026-12-22",
+          "close": 10.54,
+          "direction": "neutral",
+          "status": "neutral",
+          "mediasMovilesPct": 60.0,
+          "indicadoresTecnicosPct": 40.0
+        }
+      },
+      "contrast": {
+        "match": true,
+        "fieldDiffs": {},
+        "scorecardDiffs": {},
+        "lastCardDiffs": {}
+      },
+      "stats": {
+        "publishedCards": 421,
+        "publicationStatus": {
+          "neutral": 106,
+          "no_target": 64,
+          "in_progress": 251
+        },
+        "terminalStatus": {
+          "neutral": 106,
+          "no_target": 64,
+          "target_hit": 212,
+          "invalidated": 33,
+          "in_progress": 1,
+          "threshold_pierced": 1,
+          "inconclusive": 2,
+          "threshold_held": 2
+        },
+        "closedOperable": 247,
+        "overlappingClosedOperable": 246,
+        "nonOverlappingEpisodes": 21,
+        "episodeHitRate": 0.9524,
+        "naiveWilson95": {
+          "low": 0.8093,
+          "high": 0.8963,
+          "note": "Asume independencia; no es válido si las ventanas se solapan."
+        },
+        "episodeWilson95": {
+          "low": 0.7733,
+          "high": 0.9915,
+          "note": "Asume independencia; no es válido si las ventanas se solapan."
+        },
+        "byDirection": {
+          "bullish": {
+            "closedOperable": 136,
+            "targetHit": 124,
+            "hitRate": 0.9118
+          },
+          "bearish": {
+            "closedOperable": 111,
+            "targetHit": 88,
+            "hitRate": 0.7928
+          }
+        },
+        "expectancyClosedOperable": -0.0229,
+        "inconclusiveCount": 2,
+        "inconclusiveExpectancyEach": [
+          -1.0,
+          -1.0
+        ],
+        "expectancyIfIncludeInconclusiveAdverse": -0.0307,
+        "piercedCount": 1,
+        "piercedExpectancyMean": -0.9279
+      },
+      "lookback400vs500": {
+        "liveLimit": 400,
+        "replayWindow": 500,
+        "direction400": "neutral",
+        "direction500": "neutral",
+        "status400": "neutral",
+        "status500": "neutral",
+        "medias400": 60.0,
+        "medias500": 60.0,
+        "indicadores400": 40.0,
+        "indicadores500": 40.0,
+        "match": true
+      }
+    }
+  },
+  "database": {
+    "profile": {
+      "present": false,
+      "defaults": {
+        "bullishMinPct": 60.0,
+        "bearishMaxPct": 40.0
+      }
+    },
+    "persistedCards": {
+      "tablePresent": true,
+      "counts": [
+        {
+          "engineVersion": "analysis_engine_v1",
+          "status": "in_progress",
+          "n": 4
+        },
+        {
+          "engineVersion": "analysis_engine_v1",
+          "status": "neutral",
+          "n": 1
+        },
+        {
+          "engineVersion": "analysis_engine_v1",
+          "status": "unmeasured",
+          "n": 2
+        },
+        {
+          "engineVersion": "analysis_engine_v2",
+          "status": "in_progress",
+          "n": 2
+        },
+        {
+          "engineVersion": "analysis_engine_v2",
+          "status": "neutral",
+          "n": 1
+        }
+      ],
+      "latest": [
+        {
+          "id": "ac7813838e2e4723affb7bfbf",
+          "rowEngineVersion": "analysis_engine_v2",
+          "rowStatus": "in_progress",
+          "publicationEngineVersion": "analysis_engine_v2",
+          "publicationStatus": "in_progress",
+          "publicationHasInvalidation": true
+        },
+        {
+          "id": "28abe2ecb1074648885d34a52",
+          "rowEngineVersion": "analysis_engine_v2",
+          "rowStatus": "neutral",
+          "publicationEngineVersion": "analysis_engine_v2",
+          "publicationStatus": "neutral",
+          "publicationHasInvalidation": true
+        },
+        {
+          "id": "22d796e838dd4abe86f2bb271",
+          "rowEngineVersion": "analysis_engine_v2",
+          "rowStatus": "in_progress",
+          "publicationEngineVersion": "analysis_engine_v2",
+          "publicationStatus": "in_progress",
+          "publicationHasInvalidation": true
+        },
+        {
+          "id": "38db8ff7c56a49dbb85c13ca6",
+          "rowEngineVersion": "analysis_engine_v1",
+          "rowStatus": "unmeasured",
+          "publicationEngineVersion": "analysis_engine_v1",
+          "publicationStatus": null,
+          "publicationHasInvalidation": false
+        },
+        {
+          "id": "8173fcdbfd534632b9802d53d",
+          "rowEngineVersion": "analysis_engine_v1",
+          "rowStatus": "unmeasured",
+          "publicationEngineVersion": "analysis_engine_v1",
+          "publicationStatus": null,
+          "publicationHasInvalidation": false
+        },
+        {
+          "id": "46487fadc2bc492cbb6642ff8",
+          "rowEngineVersion": "analysis_engine_v1",
+          "rowStatus": "in_progress",
+          "publicationEngineVersion": "analysis_engine_v1",
+          "publicationStatus": "in_progress",
+          "publicationHasInvalidation": true
+        },
+        {
+          "id": "153cc71c7d0140c8a265dc113",
+          "rowEngineVersion": "analysis_engine_v1",
+          "rowStatus": "in_progress",
+          "publicationEngineVersion": "analysis_engine_v1",
+          "publicationStatus": "in_progress",
+          "publicationHasInvalidation": true
+        },
+        {
+          "id": "ce02c11426eb421b8a3469d11",
+          "rowEngineVersion": "analysis_engine_v1",
+          "rowStatus": "in_progress",
+          "publicationEngineVersion": "analysis_engine_v1",
+          "publicationStatus": "in_progress",
+          "publicationHasInvalidation": true
+        }
+      ]
+    },
+    "proposals": {
+      "tablePresent": true,
+      "counts": []
+    }
+  },
+  "improvement": {
+    "rerun": {
+      "status": "rejected_by_gate",
+      "sample": "out_of_sample",
+      "oosPublishFrom": 350,
+      "baseline": {
+        "closedCards": 78,
+        "targetHit": 72,
+        "thresholdHeld": 0,
+        "invalidated": 6,
+        "hitRate": 0.9231,
+        "referenceExpectancyR": 0.061
+      },
+      "candidate": {
+        "closedCards": 78,
+        "targetHit": 72,
+        "thresholdHeld": 0,
+        "invalidated": 6,
+        "hitRate": 0.9231,
+        "referenceExpectancyR": 0.061
+      },
+      "candidateThresholds": {
+        "bullishMinPct": 55.0,
+        "bearishMaxPct": 45.0
+      },
+      "reasons": [
+        "El candidato no mejora la veracidad ni la expectancy de referencia.",
+        "El walk-forward no sostiene la mejora en dos tramos.",
+        "La robustez exige al menos dos valores con muestra suficiente.",
+        "La mejora no se sostiene en otro valor."
+      ],
+      "integratesAutomatically": false,
+      "promotableToGlobal": false,
+      "instrumentCount": 2,
+      "walkForward": true
+    },
+    "originalStatus": "rejected_by_gate",
+    "statusMatch": true,
+    "integratesAutomatically": false
+  }
+}

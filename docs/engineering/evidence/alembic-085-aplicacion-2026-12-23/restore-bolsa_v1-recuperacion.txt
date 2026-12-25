@@ -1,0 +1,21 @@
+Recuperación de bolsa_v1 tras aborto — 2026-12-23
+
+Motivo: 085 aplicado por bootstrap de API reaparecida; 5 fichas con updated_at distinto; ledger con 5 filas.
+
+Copia usada:
+db-backups/alembic-085-aplicacion-2026-12-23/bolsa_v1-20261223-194033-908.sql.gz
+SHA-256 c3ac15178a50479cd37cd7f6d73883d1613a67051562808e1a0363ae1a9aaeee
+Restauración scratch previa: PASS (084, 197, 10, sin ledger)
+
+Comando:
+node scripts/db-restore.mjs --file db-backups/alembic-085-aplicacion-2026-12-23/bolsa_v1-20261223-194033-908.sql.gz --yes --no-alembic --target-db bolsa_v1
+
+Inicio: 2026-12-23T19:45:49+01:00
+Fin: 2026-12-23T19:48:48+01:00
+Exit: 0
+
+Estado tras restore:
+ current_database | alembic                 | instruments | cards | feed
+ bolsa_v1         | 084_tech_analysis_cards | 197         | 10    | f
+
+API y launcher seguían detenidos. No se ejecutó Alembic en el restore (--no-alembic).

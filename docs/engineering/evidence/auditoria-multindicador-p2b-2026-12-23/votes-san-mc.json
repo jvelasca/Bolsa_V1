@@ -1,0 +1,310 @@
+{
+  "symbol": "SAN.MC",
+  "asOf": "2026-12-22T00:00:00+00:00",
+  "close": 10.54,
+  "engineVersion": "analysis_engine_v2",
+  "indicatorPack": "analysis_pack_v2",
+  "direction": "neutral",
+  "mediasMovilesPct": 60.0,
+  "indicadoresTecnicosPct": 40.0,
+  "maVotes": [
+    {
+      "key": "sma_7",
+      "family": "ma",
+      "group": "ma_7",
+      "label": "MM7",
+      "value": 10.2554,
+      "vote": "bullish",
+      "gap": null
+    },
+    {
+      "key": "ema_7",
+      "family": "ma",
+      "group": "ma_7",
+      "label": "MMexp7",
+      "value": 10.3672,
+      "vote": "bullish",
+      "gap": null
+    },
+    {
+      "key": "sma_20",
+      "family": "ma",
+      "group": "ma_20",
+      "label": "MM20",
+      "value": 10.5174,
+      "vote": "bullish",
+      "gap": null
+    },
+    {
+      "key": "ema_20",
+      "family": "ma",
+      "group": "ma_20",
+      "label": "MMexp20",
+      "value": 10.4924,
+      "vote": "bullish",
+      "gap": null
+    },
+    {
+      "key": "sma_50",
+      "family": "ma",
+      "group": "ma_50",
+      "label": "MM50",
+      "value": 10.8336,
+      "vote": "bearish",
+      "gap": null
+    },
+    {
+      "key": "ema_50",
+      "family": "ma",
+      "group": "ma_50",
+      "label": "MMexp50",
+      "value": 10.8765,
+      "vote": "bearish",
+      "gap": null
+    },
+    {
+      "key": "sma_100",
+      "family": "ma",
+      "group": "ma_100",
+      "label": "MM100",
+      "value": 11.71,
+      "vote": "bearish",
+      "gap": null
+    },
+    {
+      "key": "ema_100",
+      "family": "ma",
+      "group": "ma_100",
+      "label": "MMexp100",
+      "value": 11.2105,
+      "vote": "bearish",
+      "gap": null
+    },
+    {
+      "key": "dema_21",
+      "family": "ma",
+      "group": "ma_smooth",
+      "label": "DEMA (21)",
+      "value": 10.2647,
+      "vote": "bullish",
+      "gap": null
+    },
+    {
+      "key": "tema_21",
+      "family": "ma",
+      "group": "ma_smooth",
+      "label": "TEMA (21)",
+      "value": 10.3059,
+      "vote": "bullish",
+      "gap": null
+    }
+  ],
+  "indicatorVotes": [
+    {
+      "key": "rsi_14",
+      "family": "indicator",
+      "group": "momentum",
+      "label": "RSI (14)",
+      "value": 49.0409,
+      "vote": "neutral",
+      "gap": null
+    },
+    {
+      "key": "macd",
+      "family": "indicator",
+      "group": "trend",
+      "label": "MACD (12,26,9)",
+      "value": -0.1618,
+      "vote": "bullish",
+      "gap": null
+    },
+    {
+      "key": "dm",
+      "family": "indicator",
+      "group": "trend",
+      "label": "Directional Movement",
+      "value": 21.7548,
+      "vote": "bearish",
+      "gap": null
+    },
+    {
+      "key": "aroon_14",
+      "family": "indicator",
+      "group": "trend",
+      "label": "AROON (14)",
+      "value": 7.1429,
+      "vote": "bearish",
+      "gap": null
+    },
+    {
+      "key": "psar",
+      "family": "indicator",
+      "group": "dynamic_trend",
+      "label": "Parabolic SAR (0,02-0,2)",
+      "value": 10.8605,
+      "vote": "bearish",
+      "gap": null
+    },
+    {
+      "key": "elder_13",
+      "family": "indicator",
+      "group": "structure",
+      "label": "Elder Ray (13)",
+      "value": 0.2681,
+      "vote": "bullish",
+      "gap": null
+    },
+    {
+      "key": "supertrend",
+      "family": "indicator",
+      "group": "dynamic_trend",
+      "label": "Super Trend (3,10)",
+      "value": 10.8537,
+      "vote": "bearish",
+      "gap": null
+    },
+    {
+      "key": "vortex_21",
+      "family": "indicator",
+      "group": "trend",
+      "label": "VORTEX (21)",
+      "value": 0.9283,
+      "vote": "bullish",
+      "gap": null
+    },
+    {
+      "key": "stoch",
+      "family": "indicator",
+      "group": "momentum",
+      "label": "Stochastique (14,3,5)",
+      "value": 44.2413,
+      "vote": "neutral",
+      "gap": null
+    },
+    {
+      "key": "willr_14",
+      "family": "indicator",
+      "group": "momentum",
+      "label": "Williams %R (14)",
+      "value": -42.0601,
+      "vote": "neutral",
+      "gap": null
+    },
+    {
+      "key": "cmo_20",
+      "family": "indicator",
+      "group": "momentum",
+      "label": "Chande Momentum Oscillator (20)",
+      "value": 2.9149,
+      "vote": "bullish",
+      "gap": null
+    },
+    {
+      "key": "repulse",
+      "family": "indicator",
+      "group": "structure",
+      "label": "Repulse (5,40,3)",
+      "value": 21.035,
+      "vote": "bullish",
+      "gap": null
+    },
+    {
+      "key": "roc_n_roll",
+      "family": "indicator",
+      "group": "cycles",
+      "label": "ROCnROLL",
+      "value": -0.6785,
+      "vote": "neutral",
+      "gap": null
+    },
+    {
+      "key": "trix",
+      "family": "indicator",
+      "group": "trend",
+      "label": "TRIX (15,9)",
+      "value": -0.2252,
+      "vote": "bearish",
+      "gap": null
+    },
+    {
+      "key": "coppock",
+      "family": "indicator",
+      "group": "cycles",
+      "label": "Courbe Coppock",
+      "value": -7.7296,
+      "vote": "bearish",
+      "gap": null
+    }
+  ],
+  "priceMaRatios": [
+    {
+      "key": "price_sma_7",
+      "label": "Precio / MM7",
+      "value": 1.0277
+    },
+    {
+      "key": "price_ema_7",
+      "label": "Precio / MMexp7",
+      "value": 1.0167
+    },
+    {
+      "key": "price_sma_20",
+      "label": "Precio / MM20",
+      "value": 1.0021
+    },
+    {
+      "key": "price_ema_20",
+      "label": "Precio / MMexp20",
+      "value": 1.0045
+    },
+    {
+      "key": "price_sma_50",
+      "label": "Precio / MM50",
+      "value": 0.9729
+    },
+    {
+      "key": "price_ema_50",
+      "label": "Precio / MMexp50",
+      "value": 0.9691
+    },
+    {
+      "key": "price_sma_100",
+      "label": "Precio / MM100",
+      "value": 0.9001
+    },
+    {
+      "key": "price_ema_100",
+      "label": "Precio / MMexp100",
+      "value": 0.9402
+    }
+  ],
+  "invalidation": null,
+  "target1": null,
+  "target2": null,
+  "zigzagConfirmed": [
+    {
+      "timestamp": "2026-05-05T00:00:00+00:00",
+      "price": 9.88
+    },
+    {
+      "timestamp": "2026-08-13T00:00:00+00:00",
+      "price": 13.12
+    },
+    {
+      "timestamp": "2026-10-30T00:00:00+00:00",
+      "price": 10.08
+    },
+    {
+      "timestamp": "2026-11-11T00:00:00+00:00",
+      "price": 11.416
+    },
+    {
+      "timestamp": "2026-11-25T00:00:00+00:00",
+      "price": 10.024
+    },
+    {
+      "timestamp": "2026-11-30T00:00:00+00:00",
+      "price": 11.228
+    }
+  ]
+}

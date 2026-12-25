@@ -1,0 +1,8 @@
+identity_from_env:
+{   "parsedOk": true,   "host": "localhost",   "database": "bolsa_v1",   "localAssertOk": true,   "localReason": null,   "identity": "localhost/bolsa_v1" }
+
+docker_port:
+5432/tcp -> 0.0.0.0:5432 5432/tcp -> [::]:5432
+
+container:
+/bolsa-postgres running postgres:16-alpine

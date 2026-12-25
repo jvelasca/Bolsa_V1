@@ -1,10 +1,17 @@
 # Core stack. Ollama opcional: docker-compose.ollama.yml
 # DEV ONLY — no reutilizar bolsa/bolsa_dev en cloud.
+#
+# La API Python corre fuera de Compose. Para la simulación DÍA-D por valor
+# (/auto/simular-valor) activa en tu .env local:
+#   DIA_D_SIM_RUN_WORKER_ENABLED=true
+# (ver .env.example). Sin ese flag los runs quedan «En cola».
+# Este flag SOLO habilita el worker de simulación DÍA-D por valor: no activa los
+# workers AUTO/PAPER ni autoriza ejecución real (activationAllowed=false).
 services:
   postgres:
     image: postgres:16-alpine
     container_name: bolsa-postgres
-    restart: unless-stopped
+    restart: "no"
     ports:
       - '5432:5432'
     environment:

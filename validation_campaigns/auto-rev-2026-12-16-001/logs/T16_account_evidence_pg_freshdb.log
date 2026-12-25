@@ -1,0 +1,25 @@
+﻿COMMAND: uv run --no-sync pytest apps/api-python/tests/test_account_evidence_policy_pg.py -q
+ENV_EXTRA: {"ACCOUNT_EVIDENCE_POLICY_PG_REQUIRED":"1"}
+F......                                                                  [100%]
+================================== FAILURES ===================================
+______________ test_head_and_schema_are_the_ones_the_store_needs ______________
+
+policy_pg_factory = async_sessionmaker(class_='AsyncSession', bind=<sqlalchemy.ext.asyncio.engine.AsyncEngine object at 0x00000239E11CD590>, autoflush=True, expire_on_commit=False)
+
+    @pytest.mark.asyncio
+    async def test_head_and_schema_are_the_ones_the_store_needs(
+        policy_pg_factory: async_sessionmaker[AsyncSession],
+    ) -> None:
+        from bolsa_infrastructure.database.migrations import alembic_head
+    
+>       assert alembic_head() == _HEAD
+E       AssertionError: assert '078_sector_obs_provenance' == '074_dia_d_sim_runs'
+E         
+E         - 074_dia_d_sim_runs
+E         + 078_sector_obs_provenance
+
+apps\api-python\tests\test_account_evidence_policy_pg.py:130: AssertionError
+=========================== short test summary info ===========================
+FAILED apps\api-python\tests\test_account_evidence_policy_pg.py::test_head_and_schema_are_the_ones_the_store_needs
+1 failed, 6 passed in 1.87s
+EXIT=1

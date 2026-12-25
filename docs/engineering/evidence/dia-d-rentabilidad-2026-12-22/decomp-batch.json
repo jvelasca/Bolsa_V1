@@ -1,0 +1,2518 @@
+[
+  {
+    "id": "2ba5d040f0e94948bd7067ee0",
+    "symbol": "ACS",
+    "status": "completed",
+    "t0": "2021-12-18",
+    "t1": "2026-12-18",
+    "fallback": null,
+    "policy": {
+      "buyNotionalMax": 100000.0,
+      "maxPositionPct": 95.0,
+      "maxRiskPerTradePct": 10.0,
+      "maxOpenPositions": 1
+    },
+    "days": 1279,
+    "investedDays": 21,
+    "cashDays": 1258,
+    "investedPct": 1.6419,
+    "maxExposureCurve": 0.966774,
+    "avgExposure": 0.015565,
+    "avgCashWeight": 0.984435,
+    "netReturnPct": 0.891778,
+    "buyHoldReturnPct": 299.067533,
+    "excessVsBuyHoldPct": -298.175755,
+    "priceBasis": "close",
+    "priceBasisNote": "El walk marca a close; adj_close se exige en el gate de calidad y los splits/dividendos quedan declarados, no reescritos en fills.",
+    "fills": 8,
+    "buys": 4,
+    "sells": 4,
+    "sellPartialsObserved": 0,
+    "sellClosedObserved": 4,
+    "buyNotionalMin": 94045.5534,
+    "buyNotionalMaxObserved": 96504.5637,
+    "buyNotionalMean": 95253.3782,
+    "buyVsCapPct": 95.2534,
+    "buyVsCapitalPct": 95.2534,
+    "exitHistogram": {
+      "thesis_invalidation": 3,
+      "target_1": 2,
+      "structural_stop": 1
+    },
+    "vetoHistogram": {
+      "regime_invalid": 4,
+      "concentration_exceeded": 3
+    },
+    "closedRoundTrips": 4,
+    "verdict": "REFUTED",
+    "reason": "lags_buy_and_hold",
+    "studyExperiment": "walk_forward",
+    "strategyIdentity": {
+      "asOf": "2021-12-20",
+      "mode": "B",
+      "top3": [
+        {
+          "rank": 1,
+          "score": 19400456583331.062,
+          "cpcvScore": -1.937630609430856,
+          "presetKey": "cci_oversold",
+          "executable": {
+            "id": "preset:cci_oversold",
+            "kind": "indicator_signals",
+            "name": "CCI sobreventa",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "indicator_compare",
+                  "leftSpec": {
+                    "parameters": {
+                      "period": 20
+                    },
+                    "definitionId": "cci"
+                  },
+                  "operator": "gt",
+                  "rightValue": 0,
+                  "signalKind": "exit"
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "indicator_compare",
+                  "leftSpec": {
+                    "parameters": {
+                      "period": 20
+                    },
+                    "definitionId": "cci"
+                  },
+                  "operator": "lt",
+                  "rightValue": -100,
+                  "signalKind": "entry_long"
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "ACS"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "presetKey": "cci_oversold",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "period": 20
+                },
+                "definitionId": "cci"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 19.400417,
+          "strategyVersion": "1",
+          "timeInMarketPct": 39.583333,
+          "strategyDefinitionId": "preset:cci_oversold"
+        },
+        {
+          "rank": 2,
+          "score": 17109279638886.17,
+          "cpcvScore": -2.8292306094308555,
+          "presetKey": "adx_di_trend",
+          "executable": {
+            "id": "preset:adx_di_trend",
+            "kind": "indicator_signals",
+            "name": "ADX + DI tendencia",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "indicator_cross",
+                  "leftSpec": {
+                    "parameters": {
+                      "line": "plus_di",
+                      "period": 14
+                    },
+                    "definitionId": "adx"
+                  },
+                  "direction": "bearish",
+                  "rightSpec": {
+                    "parameters": {
+                      "line": "minus_di",
+                      "period": 14
+                    },
+                    "definitionId": "adx"
+                  },
+                  "signalKind": "exit"
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "indicator_cross",
+                  "leftSpec": {
+                    "parameters": {
+                      "line": "plus_di",
+                      "period": 14
+                    },
+                    "definitionId": "adx"
+                  },
+                  "direction": "bullish",
+                  "rightSpec": {
+                    "parameters": {
+                      "line": "minus_di",
+                      "period": 14
+                    },
+                    "definitionId": "adx"
+                  },
+                  "signalKind": "entry_long"
+                },
+                {
+                  "type": "indicator_compare",
+                  "leftSpec": {
+                    "parameters": {
+                      "line": "main",
+                      "period": 14
+                    },
+                    "definitionId": "adx"
+                  },
+                  "operator": "gt",
+                  "rightValue": 25,
+                  "signalKind": "entry_long"
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "ACS"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "presetKey": "adx_di_trend",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "line": "main",
+                  "period": 14
+                },
+                "definitionId": "adx"
+              },
+              {
+                "parameters": {
+                  "line": "plus_di",
+                  "period": 14
+                },
+                "definitionId": "adx"
+              },
+              {
+                "parameters": {
+                  "line": "minus_di",
+                  "period": 14
+                },
+                "definitionId": "adx"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 17.109272,
+          "strategyVersion": "1",
+          "timeInMarketPct": 7.638889,
+          "strategyDefinitionId": "preset:adx_di_trend"
+        },
+        {
+          "rank": 3,
+          "score": 12970143083330.904,
+          "cpcvScore": -2.0959306094308556,
+          "presetKey": "bollinger_upper_breakout",
+          "executable": {
+            "id": "preset:bollinger_upper_breakout",
+            "kind": "indicator_signals",
+            "name": "Ruptura banda Bollinger superior",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "price_vs_indicator",
+                  "operator": "lt",
+                  "signalKind": "exit",
+                  "indicatorSpec": {
+                    "parameters": {
+                      "line": "upper",
+                      "period": 20,
+                      "stdDev": 2
+                    },
+                    "definitionId": "bb"
+                  }
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "price_vs_indicator",
+                  "operator": "gt",
+                  "signalKind": "entry_long",
+                  "indicatorSpec": {
+                    "parameters": {
+                      "line": "upper",
+                      "period": 20,
+                      "stdDev": 2
+                    },
+                    "definitionId": "bb"
+                  }
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "ACS"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "presetKey": "bollinger_upper_breakout",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "line": "upper",
+                  "period": 20,
+                  "stdDev": 2
+                },
+                "definitionId": "bb"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 12.970141,
+          "strategyVersion": "1",
+          "timeInMarketPct": 2.083333,
+          "strategyDefinitionId": "preset:bollinger_upper_breakout"
+        }
+      ],
+      "source": "study_funnel_pit",
+      "symbol": "ACS",
+      "presetKey": "cci_oversold",
+      "selection": "headless_funnel_as_of_d",
+      "catalogHash": "457031a6ee0981bfa1576058ff33e16ccc34061212dd35c5434fb1d19c64b548",
+      "catalogVersion": "1+headless_pit_v1",
+      "pitCatalogBasis": "current_catalog_evaluated_historically",
+      "strategyVersion": "1",
+      "strategyDefinitionId": "preset:cci_oversold"
+    },
+    "funnelTop": [
+      {
+        "rank": 1,
+        "score": 39948342246915.12,
+        "cpcvScore": 88.11356939056915,
+        "presetKey": "price_above_sma200",
+        "executable": {
+          "id": "preset:price_above_sma200",
+          "kind": "indicator_signals",
+          "name": "Precio sobre SMA 200",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "lt",
+                "signalKind": "exit",
+                "indicatorSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "gt",
+                "signalKind": "entry_long",
+                "indicatorSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "ACS"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "price_above_sma200",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "period": 200
+              },
+              "definitionId": "sma"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": 39.948267,
+        "strategyVersion": "1",
+        "timeInMarketPct": 75.246827,
+        "strategyDefinitionId": "preset:price_above_sma200"
+      },
+      {
+        "rank": 2,
+        "score": -79495381713601.39,
+        "cpcvScore": 79.60476939056915,
+        "presetKey": "vwap_reclaim",
+        "executable": {
+          "id": "preset:vwap_reclaim",
+          "kind": "indicator_signals",
+          "name": "Recuperación VWAP",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "lt",
+                "signalKind": "exit",
+                "indicatorSpec": {
+                  "parameters": {},
+                  "definitionId": "vwap"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "gt",
+                "signalKind": "entry_long",
+                "indicatorSpec": {
+                  "parameters": {},
+                  "definitionId": "vwap"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "ACS"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "vwap_reclaim",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {},
+              "definitionId": "vwap"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": -79.495465,
+        "strategyVersion": "1",
+        "timeInMarketPct": 83.286319,
+        "strategyDefinitionId": "preset:vwap_reclaim"
+      },
+      {
+        "rank": 3,
+        "score": -104628830902627.58,
+        "cpcvScore": 52.41476939056914,
+        "presetKey": "ma_stack_bullish",
+        "executable": {
+          "id": "preset:ma_stack_bullish",
+          "kind": "indicator_signals",
+          "name": "Apilamiento alcista MA",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_vs_indicator",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 20
+                  },
+                  "definitionId": "sma"
+                },
+                "operator": "lt",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "exit"
+              },
+              {
+                "type": "price_vs_indicator",
+                "operator": "lt",
+                "signalKind": "exit",
+                "indicatorSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                }
+              }
+            ],
+            "operator": "any"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_vs_indicator",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 20
+                  },
+                  "definitionId": "sma"
+                },
+                "operator": "gt",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "entry_long"
+              },
+              {
+                "type": "price_vs_indicator",
+                "operator": "gt",
+                "signalKind": "entry_long",
+                "indicatorSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "ACS"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "ma_stack_bullish",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "period": 20
+              },
+              "definitionId": "sma"
+            },
+            {
+              "parameters": {
+                "period": 50
+              },
+              "definitionId": "sma"
+            },
+            {
+              "parameters": {
+                "period": 200
+              },
+              "definitionId": "sma"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": -104.62889,
+        "strategyVersion": "1",
+        "timeInMarketPct": 59.09732,
+        "strategyDefinitionId": "preset:ma_stack_bullish"
+      }
+    ],
+    "signalEvalStats": {
+      "lastDay": "2026-12-18",
+      "byReason": {},
+      "edgeBasis": "constant_binding",
+      "emittedBuys": 11,
+      "failedSymbols": [],
+      "lastDayByReason": {},
+      "symbolsConsidered": 1279
+    },
+    "qualityAdjCloseRatio": 1.0
+  },
+  {
+    "id": "0c3d699fd46f4d29a9433de99",
+    "symbol": "BBVA",
+    "status": "completed",
+    "t0": "2021-12-21",
+    "t1": "2026-12-21",
+    "fallback": null,
+    "policy": {
+      "buyNotionalMax": 100000.0,
+      "maxPositionPct": 95.0,
+      "maxRiskPerTradePct": 10.0,
+      "maxOpenPositions": 1
+    },
+    "days": 1279,
+    "investedDays": 56,
+    "cashDays": 1223,
+    "investedPct": 4.3784,
+    "maxExposureCurve": 0.945497,
+    "avgExposure": 0.039231,
+    "avgCashWeight": 0.960769,
+    "netReturnPct": 1.415491,
+    "buyHoldReturnPct": 320.584769,
+    "excessVsBuyHoldPct": -319.169278,
+    "priceBasis": "close",
+    "priceBasisNote": "El walk marca a close; adj_close se exige en el gate de calidad y los splits/dividendos quedan declarados, no reescritos en fills.",
+    "fills": 24,
+    "buys": 12,
+    "sells": 12,
+    "sellPartialsObserved": 0,
+    "sellClosedObserved": 12,
+    "buyNotionalMin": 92604.898,
+    "buyNotionalMaxObserved": 101607.437,
+    "buyNotionalMean": 97158.583,
+    "buyVsCapPct": 97.1586,
+    "buyVsCapitalPct": 97.1586,
+    "exitHistogram": {
+      "structural_stop": 6,
+      "target_1": 5,
+      "thesis_invalidation": 6,
+      "target_2": 1
+    },
+    "vetoHistogram": {
+      "regime_invalid": 7
+    },
+    "closedRoundTrips": 12,
+    "verdict": "REFUTED",
+    "reason": "lags_buy_and_hold",
+    "studyExperiment": "walk_forward",
+    "strategyIdentity": {
+      "asOf": "2021-12-21",
+      "mode": "B",
+      "top3": [
+        {
+          "rank": 1,
+          "score": 14044146070418.555,
+          "cpcvScore": -4.444730609430856,
+          "presetKey": "stoch_oversold",
+          "executable": {
+            "id": "preset:stoch_oversold",
+            "kind": "indicator_signals",
+            "name": "Estocástico sobreventa",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "indicator_compare",
+                  "leftSpec": {
+                    "parameters": {
+                      "kPeriod": 14
+                    },
+                    "definitionId": "stoch"
+                  },
+                  "operator": "gt",
+                  "rightValue": 80,
+                  "signalKind": "exit"
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "indicator_compare",
+                  "leftSpec": {
+                    "parameters": {
+                      "kPeriod": 14
+                    },
+                    "definitionId": "stoch"
+                  },
+                  "operator": "lt",
+                  "rightValue": 20,
+                  "signalKind": "entry_long"
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "BBVA"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "presetKey": "stoch_oversold",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "kPeriod": 14
+                },
+                "definitionId": "stoch"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 14.044101,
+          "strategyVersion": "1",
+          "timeInMarketPct": 45.070423,
+          "strategyDefinitionId": "preset:stoch_oversold"
+        },
+        {
+          "rank": 2,
+          "score": 1570535816898.904,
+          "cpcvScore": -2.0959306094308556,
+          "presetKey": "bollinger_upper_breakout",
+          "executable": {
+            "id": "preset:bollinger_upper_breakout",
+            "kind": "indicator_signals",
+            "name": "Ruptura banda Bollinger superior",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "price_vs_indicator",
+                  "operator": "lt",
+                  "signalKind": "exit",
+                  "indicatorSpec": {
+                    "parameters": {
+                      "line": "upper",
+                      "period": 20,
+                      "stdDev": 2
+                    },
+                    "definitionId": "bb"
+                  }
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "price_vs_indicator",
+                  "operator": "gt",
+                  "signalKind": "entry_long",
+                  "indicatorSpec": {
+                    "parameters": {
+                      "line": "upper",
+                      "period": 20,
+                      "stdDev": 2
+                    },
+                    "definitionId": "bb"
+                  }
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "BBVA"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "presetKey": "bollinger_upper_breakout",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "line": "upper",
+                  "period": 20,
+                  "stdDev": 2
+                },
+                "definitionId": "bb"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 1.570533,
+          "strategyVersion": "1",
+          "timeInMarketPct": 2.816901,
+          "strategyDefinitionId": "preset:bollinger_upper_breakout"
+        },
+        {
+          "rank": 3,
+          "score": -1957111464794.818,
+          "cpcvScore": -5.818144609430855,
+          "presetKey": "ichimoku_tk_cross",
+          "executable": {
+            "id": "preset:ichimoku_tk_cross",
+            "kind": "indicator_signals",
+            "name": "Ichimoku Tenkan/Kijun",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "indicator_cross",
+                  "leftSpec": {
+                    "parameters": {
+                      "line": "tenkan",
+                      "kijunPeriod": 26,
+                      "displacement": 26,
+                      "tenkanPeriod": 9,
+                      "senkouBPeriod": 52
+                    },
+                    "definitionId": "ich"
+                  },
+                  "direction": "bearish",
+                  "rightSpec": {
+                    "parameters": {
+                      "line": "kijun",
+                      "kijunPeriod": 26,
+                      "displacement": 26,
+                      "tenkanPeriod": 9,
+                      "senkouBPeriod": 52
+                    },
+                    "definitionId": "ich"
+                  },
+                  "signalKind": "exit"
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "indicator_cross",
+                  "leftSpec": {
+                    "parameters": {
+                      "line": "tenkan",
+                      "kijunPeriod": 26,
+                      "displacement": 26,
+                      "tenkanPeriod": 9,
+                      "senkouBPeriod": 52
+                    },
+                    "definitionId": "ich"
+                  },
+                  "direction": "bullish",
+                  "rightSpec": {
+                    "parameters": {
+                      "line": "kijun",
+                      "kijunPeriod": 26,
+                      "displacement": 26,
+                      "tenkanPeriod": 9,
+                      "senkouBPeriod": 52
+                    },
+                    "definitionId": "ich"
+                  },
+                  "signalKind": "entry_long"
+                },
+                {
+                  "type": "price_vs_indicator",
+                  "operator": "gt",
+                  "signalKind": "entry_long",
+                  "indicatorSpec": {
+                    "parameters": {
+                      "line": "spanA",
+                      "kijunPeriod": 26,
+                      "displacement": 26,
+                      "tenkanPeriod": 9,
+                      "senkouBPeriod": 52
+                    },
+                    "definitionId": "ich"
+                  }
+                },
+                {
+                  "type": "price_vs_indicator",
+                  "operator": "gt",
+                  "signalKind": "entry_long",
+                  "indicatorSpec": {
+                    "parameters": {
+                      "line": "spanB",
+                      "kijunPeriod": 26,
+                      "displacement": 26,
+                      "tenkanPeriod": 9,
+                      "senkouBPeriod": 52
+                    },
+                    "definitionId": "ich"
+                  }
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "BBVA"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "presetKey": "ichimoku_tk_cross",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "line": "tenkan",
+                  "kijunPeriod": 26,
+                  "displacement": 26,
+                  "tenkanPeriod": 9,
+                  "senkouBPeriod": 52
+                },
+                "definitionId": "ich"
+              },
+              {
+                "parameters": {
+                  "line": "kijun",
+                  "kijunPeriod": 26,
+                  "displacement": 26,
+                  "tenkanPeriod": 9,
+                  "senkouBPeriod": 52
+                },
+                "definitionId": "ich"
+              },
+              {
+                "parameters": {
+                  "line": "spanA",
+                  "kijunPeriod": 26,
+                  "displacement": 26,
+                  "tenkanPeriod": 9,
+                  "senkouBPeriod": 52
+                },
+                "definitionId": "ich"
+              },
+              {
+                "parameters": {
+                  "line": "spanB",
+                  "kijunPeriod": 26,
+                  "displacement": 26,
+                  "tenkanPeriod": 9,
+                  "senkouBPeriod": 52
+                },
+                "definitionId": "ich"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": -1.957134,
+          "strategyVersion": "1",
+          "timeInMarketPct": 22.535211,
+          "strategyDefinitionId": "preset:ichimoku_tk_cross"
+        }
+      ],
+      "source": "study_funnel_pit",
+      "symbol": "BBVA",
+      "presetKey": "stoch_oversold",
+      "selection": "headless_funnel_as_of_d",
+      "catalogHash": "457031a6ee0981bfa1576058ff33e16ccc34061212dd35c5434fb1d19c64b548",
+      "catalogVersion": "1+headless_pit_v1",
+      "pitCatalogBasis": "current_catalog_evaluated_historically",
+      "strategyVersion": "1",
+      "strategyDefinitionId": "preset:stoch_oversold"
+    },
+    "funnelTop": [
+      {
+        "rank": 1,
+        "score": -59577382394315.64,
+        "cpcvScore": 50.361769390569144,
+        "presetKey": "golden_cross",
+        "executable": {
+          "id": "preset:golden_cross",
+          "kind": "indicator_signals",
+          "name": "Golden cross SMA 50/200",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "direction": "bearish",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "exit"
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "direction": "bullish",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "entry_long"
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "BBVA"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "golden_cross",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "period": 50
+              },
+              "definitionId": "sma"
+            },
+            {
+              "parameters": {
+                "period": 200
+              },
+              "definitionId": "sma"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": -59.57745,
+        "strategyVersion": "1",
+        "timeInMarketPct": 67.605634,
+        "strategyDefinitionId": "preset:golden_cross"
+      },
+      {
+        "rank": 2,
+        "score": -85313615478782.58,
+        "cpcvScore": 90.41886939056916,
+        "presetKey": "vwap_reclaim",
+        "executable": {
+          "id": "preset:vwap_reclaim",
+          "kind": "indicator_signals",
+          "name": "Recuperación VWAP",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "lt",
+                "signalKind": "exit",
+                "indicatorSpec": {
+                  "parameters": {},
+                  "definitionId": "vwap"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "gt",
+                "signalKind": "entry_long",
+                "indicatorSpec": {
+                  "parameters": {},
+                  "definitionId": "vwap"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "BBVA"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "vwap_reclaim",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {},
+              "definitionId": "vwap"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": -85.313699,
+        "strategyVersion": "1",
+        "timeInMarketPct": 83.521127,
+        "strategyDefinitionId": "preset:vwap_reclaim"
+      },
+      {
+        "rank": 3,
+        "score": -173366870563257.1,
+        "cpcvScore": 122.90236939056915,
+        "presetKey": "ma_stack_bullish",
+        "executable": {
+          "id": "preset:ma_stack_bullish",
+          "kind": "indicator_signals",
+          "name": "Apilamiento alcista MA",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_vs_indicator",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 20
+                  },
+                  "definitionId": "sma"
+                },
+                "operator": "lt",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "exit"
+              },
+              {
+                "type": "price_vs_indicator",
+                "operator": "lt",
+                "signalKind": "exit",
+                "indicatorSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                }
+              }
+            ],
+            "operator": "any"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_vs_indicator",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 20
+                  },
+                  "definitionId": "sma"
+                },
+                "operator": "gt",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "entry_long"
+              },
+              {
+                "type": "price_vs_indicator",
+                "operator": "gt",
+                "signalKind": "entry_long",
+                "indicatorSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "BBVA"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "ma_stack_bullish",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "period": 20
+              },
+              "definitionId": "sma"
+            },
+            {
+              "parameters": {
+                "period": 50
+              },
+              "definitionId": "sma"
+            },
+            {
+              "parameters": {
+                "period": 200
+              },
+              "definitionId": "sma"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": -173.36692,
+        "strategyVersion": "1",
+        "timeInMarketPct": 49.43662,
+        "strategyDefinitionId": "preset:ma_stack_bullish"
+      }
+    ],
+    "signalEvalStats": {
+      "lastDay": "2026-12-21",
+      "byReason": {},
+      "edgeBasis": "constant_binding",
+      "emittedBuys": 21,
+      "failedSymbols": [],
+      "lastDayByReason": {},
+      "symbolsConsidered": 1279
+    },
+    "qualityAdjCloseRatio": 1.0
+  },
+  {
+    "id": "8a622cf065bb4a83a7d7eeb90",
+    "symbol": "SAN",
+    "status": "completed",
+    "t0": "2021-12-22",
+    "t1": "2026-12-22",
+    "fallback": null,
+    "policy": {
+      "buyNotionalMax": 100000.0,
+      "maxPositionPct": 95.0,
+      "maxRiskPerTradePct": 10.0,
+      "maxOpenPositions": 1
+    },
+    "days": 1279,
+    "investedDays": 0,
+    "cashDays": 1279,
+    "investedPct": 0.0,
+    "maxExposureCurve": 0.0,
+    "avgExposure": 0.0,
+    "avgCashWeight": 1.0,
+    "netReturnPct": 0.0,
+    "buyHoldReturnPct": 276.487302,
+    "excessVsBuyHoldPct": -276.487302,
+    "priceBasis": "close",
+    "priceBasisNote": "El walk marca a close; adj_close se exige en el gate de calidad y los splits/dividendos quedan declarados, no reescritos en fills.",
+    "fills": 0,
+    "buys": 0,
+    "sells": 0,
+    "sellPartialsObserved": 0,
+    "sellClosedObserved": 0,
+    "buyNotionalMin": null,
+    "buyNotionalMaxObserved": null,
+    "buyNotionalMean": null,
+    "buyVsCapPct": null,
+    "buyVsCapitalPct": null,
+    "exitHistogram": {},
+    "vetoHistogram": {
+      "concentration_exceeded": 1,
+      "regime_invalid": 1
+    },
+    "closedRoundTrips": 0,
+    "verdict": "INCONCLUSIVE",
+    "reason": "insufficient_closed_round_trips",
+    "studyExperiment": "walk_forward",
+    "strategyIdentity": {
+      "asOf": "2021-12-22",
+      "mode": "B",
+      "top3": [
+        {
+          "rank": 1,
+          "score": 20772431014085.996,
+          "cpcvScore": 0.9957469278329725,
+          "presetKey": "macd_signal_cross",
+          "executable": {
+            "id": "preset:macd_signal_cross:lab",
+            "kind": "indicator_signals",
+            "name": "Cruce MACD / señal",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "indicator_cross",
+                  "leftSpec": {
+                    "parameters": {
+                      "line": "main",
+                      "fastPeriod": 12,
+                      "slowPeriod": 26,
+                      "signalPeriod": 9
+                    },
+                    "definitionId": "macd"
+                  },
+                  "direction": "bearish",
+                  "rightSpec": {
+                    "parameters": {
+                      "line": "signal",
+                      "fastPeriod": 12,
+                      "slowPeriod": 26,
+                      "signalPeriod": 9
+                    },
+                    "definitionId": "macd"
+                  },
+                  "signalKind": "exit"
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "indicator_cross",
+                  "leftSpec": {
+                    "parameters": {
+                      "line": "main",
+                      "fastPeriod": 12,
+                      "slowPeriod": 26,
+                      "signalPeriod": 9
+                    },
+                    "definitionId": "macd"
+                  },
+                  "direction": "bullish",
+                  "rightSpec": {
+                    "parameters": {
+                      "line": "signal",
+                      "fastPeriod": 12,
+                      "slowPeriod": 26,
+                      "signalPeriod": 9
+                    },
+                    "definitionId": "macd"
+                  },
+                  "signalKind": "entry_long"
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "SAN"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "labParams": {
+              "fast": 12,
+              "slow": 26,
+              "signal": 9
+            },
+            "presetKey": "macd_signal_cross",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "line": "main",
+                  "fastPeriod": 12,
+                  "slowPeriod": 26,
+                  "signalPeriod": 9
+                },
+                "definitionId": "macd"
+              },
+              {
+                "parameters": {
+                  "line": "signal",
+                  "fastPeriod": 12,
+                  "slowPeriod": 26,
+                  "signalPeriod": 9
+                },
+                "definitionId": "macd"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 20.772412,
+          "strategyVersion": "1",
+          "timeInMarketPct": 19.014085,
+          "strategyDefinitionId": "preset:macd_signal_cross:lab"
+        },
+        {
+          "rank": 2,
+          "score": 18325017408448.902,
+          "cpcvScore": -2.0959306094308556,
+          "presetKey": "bollinger_upper_breakout",
+          "executable": {
+            "id": "preset:bollinger_upper_breakout",
+            "kind": "indicator_signals",
+            "name": "Ruptura banda Bollinger superior",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "price_vs_indicator",
+                  "operator": "lt",
+                  "signalKind": "exit",
+                  "indicatorSpec": {
+                    "parameters": {
+                      "line": "upper",
+                      "period": 20,
+                      "stdDev": 2
+                    },
+                    "definitionId": "bb"
+                  }
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "price_vs_indicator",
+                  "operator": "gt",
+                  "signalKind": "entry_long",
+                  "indicatorSpec": {
+                    "parameters": {
+                      "line": "upper",
+                      "period": 20,
+                      "stdDev": 2
+                    },
+                    "definitionId": "bb"
+                  }
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "SAN"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "presetKey": "bollinger_upper_breakout",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "line": "upper",
+                  "period": 20,
+                  "stdDev": 2
+                },
+                "definitionId": "bb"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 18.325016,
+          "strategyVersion": "1",
+          "timeInMarketPct": 1.408451,
+          "strategyDefinitionId": "preset:bollinger_upper_breakout"
+        },
+        {
+          "rank": 3,
+          "score": 15291891690136.746,
+          "cpcvScore": -4.254130609430856,
+          "presetKey": "rsi_oversold_bounce",
+          "executable": {
+            "id": "preset:rsi_oversold_bounce",
+            "kind": "indicator_signals",
+            "name": "RSI sobreventa (<30)",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "indicator_compare",
+                  "leftSpec": {
+                    "parameters": {
+                      "period": 14
+                    },
+                    "definitionId": "rsi"
+                  },
+                  "operator": "gt",
+                  "rightValue": 55,
+                  "signalKind": "exit"
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "indicator_compare",
+                  "leftSpec": {
+                    "parameters": {
+                      "period": 14
+                    },
+                    "definitionId": "rsi"
+                  },
+                  "operator": "lt",
+                  "rightValue": 30,
+                  "signalKind": "entry_long"
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "SAN"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "presetKey": "rsi_oversold_bounce",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "period": 14
+                },
+                "definitionId": "rsi"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 15.29186,
+          "strategyVersion": "1",
+          "timeInMarketPct": 31.690141,
+          "strategyDefinitionId": "preset:rsi_oversold_bounce"
+        }
+      ],
+      "source": "study_funnel_pit",
+      "symbol": "SAN",
+      "presetKey": "macd_signal_cross",
+      "selection": "headless_funnel_as_of_d",
+      "catalogHash": "457031a6ee0981bfa1576058ff33e16ccc34061212dd35c5434fb1d19c64b548",
+      "catalogVersion": "1+headless_pit_v1",
+      "pitCatalogBasis": "current_catalog_evaluated_historically",
+      "strategyVersion": "1",
+      "strategyDefinitionId": "preset:macd_signal_cross:lab"
+    },
+    "funnelTop": [
+      {
+        "rank": 1,
+        "score": 40412151163545.36,
+        "cpcvScore": 50.361769390569144,
+        "presetKey": "golden_cross",
+        "executable": {
+          "id": "preset:golden_cross",
+          "kind": "indicator_signals",
+          "name": "Golden cross SMA 50/200",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "direction": "bearish",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "exit"
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "direction": "bullish",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "entry_long"
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "SAN"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "golden_cross",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "period": 50
+              },
+              "definitionId": "sma"
+            },
+            {
+              "parameters": {
+                "period": 200
+              },
+              "definitionId": "sma"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": 40.412079,
+        "strategyVersion": "1",
+        "timeInMarketPct": 72.163495,
+        "strategyDefinitionId": "preset:golden_cross"
+      },
+      {
+        "rank": 2,
+        "score": -24862170132365.098,
+        "cpcvScore": 122.90236939056915,
+        "presetKey": "ma_stack_bullish",
+        "executable": {
+          "id": "preset:ma_stack_bullish",
+          "kind": "indicator_signals",
+          "name": "Apilamiento alcista MA",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_vs_indicator",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 20
+                  },
+                  "definitionId": "sma"
+                },
+                "operator": "lt",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "exit"
+              },
+              {
+                "type": "price_vs_indicator",
+                "operator": "lt",
+                "signalKind": "exit",
+                "indicatorSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                }
+              }
+            ],
+            "operator": "any"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_vs_indicator",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 20
+                  },
+                  "definitionId": "sma"
+                },
+                "operator": "gt",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "entry_long"
+              },
+              {
+                "type": "price_vs_indicator",
+                "operator": "gt",
+                "signalKind": "entry_long",
+                "indicatorSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "SAN"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "ma_stack_bullish",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "period": 20
+              },
+              "definitionId": "sma"
+            },
+            {
+              "parameters": {
+                "period": 50
+              },
+              "definitionId": "sma"
+            },
+            {
+              "parameters": {
+                "period": 200
+              },
+              "definitionId": "sma"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": -24.862222,
+        "strategyVersion": "1",
+        "timeInMarketPct": 51.867512,
+        "strategyDefinitionId": "preset:ma_stack_bullish"
+      },
+      {
+        "rank": 3,
+        "score": -46212449467139.58,
+        "cpcvScore": 90.41886939056916,
+        "presetKey": "vwap_reclaim",
+        "executable": {
+          "id": "preset:vwap_reclaim",
+          "kind": "indicator_signals",
+          "name": "Recuperación VWAP",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "lt",
+                "signalKind": "exit",
+                "indicatorSpec": {
+                  "parameters": {},
+                  "definitionId": "vwap"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "gt",
+                "signalKind": "entry_long",
+                "indicatorSpec": {
+                  "parameters": {},
+                  "definitionId": "vwap"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "SAN"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "vwap_reclaim",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {},
+              "definitionId": "vwap"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": -46.212526,
+        "strategyVersion": "1",
+        "timeInMarketPct": 76.53277,
+        "strategyDefinitionId": "preset:vwap_reclaim"
+      }
+    ],
+    "signalEvalStats": {
+      "lastDay": "2026-12-22",
+      "byReason": {},
+      "edgeBasis": "constant_binding",
+      "emittedBuys": 2,
+      "failedSymbols": [],
+      "lastDayByReason": {},
+      "symbolsConsidered": 1279
+    },
+    "qualityAdjCloseRatio": 1.0
+  },
+  {
+    "id": "f1e2ea099f084defb10e44302",
+    "symbol": "ITX",
+    "status": "completed",
+    "t0": "2021-12-21",
+    "t1": "2026-12-21",
+    "fallback": null,
+    "policy": {
+      "buyNotionalMax": 100000.0,
+      "maxPositionPct": 95.0,
+      "maxRiskPerTradePct": 10.0,
+      "maxOpenPositions": 1
+    },
+    "days": 1279,
+    "investedDays": 269,
+    "cashDays": 1010,
+    "investedPct": 21.0321,
+    "maxExposureCurve": 0.965589,
+    "avgExposure": 0.186178,
+    "avgCashWeight": 0.813822,
+    "netReturnPct": 16.3458,
+    "buyHoldReturnPct": 111.785839,
+    "excessVsBuyHoldPct": -95.440039,
+    "priceBasis": "close",
+    "priceBasisNote": "El walk marca a close; adj_close se exige en el gate de calidad y los splits/dividendos quedan declarados, no reescritos en fills.",
+    "fills": 10,
+    "buys": 5,
+    "sells": 5,
+    "sellPartialsObserved": 0,
+    "sellClosedObserved": 5,
+    "buyNotionalMin": 93692.1166,
+    "buyNotionalMaxObserved": 95886.2089,
+    "buyNotionalMean": 94862.8688,
+    "buyVsCapPct": 94.8629,
+    "buyVsCapitalPct": 94.8629,
+    "exitHistogram": {
+      "structural_stop": 1,
+      "thesis_invalidation": 5,
+      "target_2": 2
+    },
+    "vetoHistogram": {
+      "regime_invalid": 4,
+      "concentration_exceeded": 2
+    },
+    "closedRoundTrips": 5,
+    "verdict": "REFUTED",
+    "reason": "lags_buy_and_hold",
+    "studyExperiment": "walk_forward",
+    "strategyIdentity": {
+      "asOf": "2021-12-21",
+      "mode": "B",
+      "top3": [
+        {
+          "rank": 1,
+          "score": 25199658394368.863,
+          "cpcvScore": 2.862740521891475,
+          "presetKey": "rsi_mean_reversion",
+          "executable": {
+            "id": "preset:rsi_mean_reversion:lab",
+            "kind": "indicator_signals",
+            "name": "RSI reversión a la media",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "indicator_compare",
+                  "leftSpec": {
+                    "parameters": {
+                      "period": 14
+                    },
+                    "definitionId": "rsi"
+                  },
+                  "operator": "gt",
+                  "rightValue": 70,
+                  "signalKind": "exit"
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "indicator_compare",
+                  "leftSpec": {
+                    "parameters": {
+                      "period": 14
+                    },
+                    "definitionId": "rsi"
+                  },
+                  "operator": "lt",
+                  "rightValue": 30,
+                  "signalKind": "entry_long"
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "ITX"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "labParams": {
+              "period": 7,
+              "oversold": 30.0,
+              "overbought": 70.0
+            },
+            "presetKey": "rsi_mean_reversion",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "period": 14
+                },
+                "definitionId": "rsi"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 25.199626,
+          "strategyVersion": "1",
+          "timeInMarketPct": 32.394366,
+          "strategyDefinitionId": "preset:rsi_mean_reversion:lab"
+        },
+        {
+          "rank": 2,
+          "score": 19609859549296.355,
+          "cpcvScore": 0.35434692783297256,
+          "presetKey": "macd_signal_cross",
+          "executable": {
+            "id": "preset:macd_signal_cross:lab",
+            "kind": "indicator_signals",
+            "name": "Cruce MACD / señal",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "indicator_cross",
+                  "leftSpec": {
+                    "parameters": {
+                      "line": "main",
+                      "fastPeriod": 12,
+                      "slowPeriod": 26,
+                      "signalPeriod": 9
+                    },
+                    "definitionId": "macd"
+                  },
+                  "direction": "bearish",
+                  "rightSpec": {
+                    "parameters": {
+                      "line": "signal",
+                      "fastPeriod": 12,
+                      "slowPeriod": 26,
+                      "signalPeriod": 9
+                    },
+                    "definitionId": "macd"
+                  },
+                  "signalKind": "exit"
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "indicator_cross",
+                  "leftSpec": {
+                    "parameters": {
+                      "line": "main",
+                      "fastPeriod": 12,
+                      "slowPeriod": 26,
+                      "signalPeriod": 9
+                    },
+                    "definitionId": "macd"
+                  },
+                  "direction": "bullish",
+                  "rightSpec": {
+                    "parameters": {
+                      "line": "signal",
+                      "fastPeriod": 12,
+                      "slowPeriod": 26,
+                      "signalPeriod": 9
+                    },
+                    "definitionId": "macd"
+                  },
+                  "signalKind": "entry_long"
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "ITX"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "labParams": {
+              "fast": 12,
+              "slow": 26,
+              "signal": 9
+            },
+            "presetKey": "macd_signal_cross",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "line": "main",
+                  "fastPeriod": 12,
+                  "slowPeriod": 26,
+                  "signalPeriod": 9
+                },
+                "definitionId": "macd"
+              },
+              {
+                "parameters": {
+                  "line": "signal",
+                  "fastPeriod": 12,
+                  "slowPeriod": 26,
+                  "signalPeriod": 9
+                },
+                "definitionId": "macd"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 19.609818,
+          "strategyVersion": "1",
+          "timeInMarketPct": 41.549296,
+          "strategyDefinitionId": "preset:macd_signal_cross:lab"
+        },
+        {
+          "rank": 3,
+          "score": 14591601929574.904,
+          "cpcvScore": -2.0959306094308556,
+          "presetKey": "bollinger_upper_breakout",
+          "executable": {
+            "id": "preset:bollinger_upper_breakout",
+            "kind": "indicator_signals",
+            "name": "Ruptura banda Bollinger superior",
+            "risk": {},
+            "exits": {
+              "rules": [
+                {
+                  "type": "price_vs_indicator",
+                  "operator": "lt",
+                  "signalKind": "exit",
+                  "indicatorSpec": {
+                    "parameters": {
+                      "line": "upper",
+                      "period": 20,
+                      "stdDev": 2
+                    },
+                    "definitionId": "bb"
+                  }
+                }
+              ],
+              "operator": "all"
+            },
+            "origin": "preset",
+            "sizing": {
+              "mode": "fixed_cash",
+              "value": 1
+            },
+            "entries": {
+              "rules": [
+                {
+                  "type": "price_vs_indicator",
+                  "operator": "gt",
+                  "signalKind": "entry_long",
+                  "indicatorSpec": {
+                    "parameters": {
+                      "line": "upper",
+                      "period": 20,
+                      "stdDev": 2
+                    },
+                    "definitionId": "bb"
+                  }
+                }
+              ],
+              "operator": "all"
+            },
+            "version": 1,
+            "universe": {
+              "instrumentIds": [
+                "ITX"
+              ]
+            },
+            "execution": {
+              "fillModel": "bar_close",
+              "slippageBps": 0,
+              "commissionBps": 0
+            },
+            "presetKey": "bollinger_upper_breakout",
+            "timeframe": "1d",
+            "indicatorSpecs": [
+              {
+                "parameters": {
+                  "line": "upper",
+                  "period": 20,
+                  "stdDev": 2
+                },
+                "definitionId": "bb"
+              }
+            ],
+            "dataSnapshotPolicy": "latest"
+          },
+          "excessReturnPct": 14.591597,
+          "strategyVersion": "1",
+          "timeInMarketPct": 4.929577,
+          "strategyDefinitionId": "preset:bollinger_upper_breakout"
+        }
+      ],
+      "source": "study_funnel_pit",
+      "symbol": "ITX",
+      "presetKey": "rsi_mean_reversion",
+      "selection": "headless_funnel_as_of_d",
+      "catalogHash": "457031a6ee0981bfa1576058ff33e16ccc34061212dd35c5434fb1d19c64b548",
+      "catalogVersion": "1+headless_pit_v1",
+      "pitCatalogBasis": "current_catalog_evaluated_historically",
+      "strategyVersion": "1",
+      "strategyDefinitionId": "preset:rsi_mean_reversion:lab"
+    },
+    "funnelTop": [
+      {
+        "rank": 1,
+        "score": 28727596239583.105,
+        "cpcvScore": 146.10706939056914,
+        "presetKey": "price_above_sma200",
+        "executable": {
+          "id": "preset:price_above_sma200",
+          "kind": "indicator_signals",
+          "name": "Precio sobre SMA 200",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "lt",
+                "signalKind": "exit",
+                "indicatorSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "gt",
+                "signalKind": "entry_long",
+                "indicatorSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "ITX"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "price_above_sma200",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "period": 200
+              },
+              "definitionId": "sma"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": 28.727533,
+        "strategyVersion": "1",
+        "timeInMarketPct": 63.239437,
+        "strategyDefinitionId": "preset:price_above_sma200"
+      },
+      {
+        "rank": 2,
+        "score": 20370912774738.418,
+        "cpcvScore": 90.41886939056916,
+        "presetKey": "vwap_reclaim",
+        "executable": {
+          "id": "preset:vwap_reclaim",
+          "kind": "indicator_signals",
+          "name": "Recuperación VWAP",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "lt",
+                "signalKind": "exit",
+                "indicatorSpec": {
+                  "parameters": {},
+                  "definitionId": "vwap"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "gt",
+                "signalKind": "entry_long",
+                "indicatorSpec": {
+                  "parameters": {},
+                  "definitionId": "vwap"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "ITX"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "vwap_reclaim",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {},
+              "definitionId": "vwap"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": 20.370837,
+        "strategyVersion": "1",
+        "timeInMarketPct": 75.774648,
+        "strategyDefinitionId": "preset:vwap_reclaim"
+      },
+      {
+        "rank": 3,
+        "score": -41218682887252.695,
+        "cpcvScore": 71.30296939056915,
+        "presetKey": "macd_zero_line",
+        "executable": {
+          "id": "preset:macd_zero_line",
+          "kind": "indicator_signals",
+          "name": "MACD cruza línea cero",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_compare",
+                "leftSpec": {
+                  "parameters": {
+                    "line": "main",
+                    "fastPeriod": 12,
+                    "slowPeriod": 26,
+                    "signalPeriod": 9
+                  },
+                  "definitionId": "macd"
+                },
+                "operator": "lt",
+                "rightValue": 0,
+                "signalKind": "exit"
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_compare",
+                "leftSpec": {
+                  "parameters": {
+                    "line": "main",
+                    "fastPeriod": 12,
+                    "slowPeriod": 26,
+                    "signalPeriod": 9
+                  },
+                  "definitionId": "macd"
+                },
+                "operator": "gt",
+                "rightValue": 0,
+                "signalKind": "entry_long"
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "ITX"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "macd_zero_line",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "line": "main",
+                "fastPeriod": 12,
+                "slowPeriod": 26,
+                "signalPeriod": 9
+              },
+              "definitionId": "macd"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "excessReturnPct": -41.218745,
+        "strategyVersion": "1",
+        "timeInMarketPct": 62.112676,
+        "strategyDefinitionId": "preset:macd_zero_line"
+      }
+    ],
+    "signalEvalStats": {
+      "lastDay": "2026-12-21",
+      "byReason": {},
+      "edgeBasis": "constant_binding",
+      "emittedBuys": 11,
+      "failedSymbols": [],
+      "lastDayByReason": {},
+      "symbolsConsidered": 1279
+    },
+    "qualityAdjCloseRatio": 1.0
+  }
+]

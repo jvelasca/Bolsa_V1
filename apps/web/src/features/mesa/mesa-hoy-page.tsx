@@ -234,7 +234,10 @@ export function MesaHoyPage() {
     ],
   );
 
-  const positions = portfolio?.positions ?? [];
+  const positions = useMemo(
+    () => portfolio?.positions ?? [],
+    [portfolio?.positions],
+  );
   /**
    * P1-06 — una cartera caída no es una cartera vacía: ni «sin posiciones» ni
    * «no hay stop que confirmar». Un `portfolio` presente con `positions` vacías
@@ -467,6 +470,7 @@ export function MesaHoyPage() {
       entriesBlocked,
       vetoed,
       mesaLastBarDate,
+      mesaFreshnessInstrumentId,
       boardQuery.isError,
       incidentsFailed,
       portfolioQuery.isError,

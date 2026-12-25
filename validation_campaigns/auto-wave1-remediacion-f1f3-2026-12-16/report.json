@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "auto-wave1-remediation-f1f3-campaign-report-v1",
+  "campaignId": "auto-wave1-remediacion-f1f3-2026-12-16",
+  "wave": "Preparacion para auditoria independiente F1-F3 — A-02, A-07 y A-09; A-01 INCONCLUSIVE",
+  "previousCampaignsReadOnly": [
+    "validation_campaigns/auto-wave1-2026-12-16",
+    "validation_campaigns/auto-wave1-remediacion-2026-12-16"
+  ],
+  "previousCampaignIntegrity": "auto-wave1-2026-12-16 37/37 hashes OK; auto-wave1-remediacion-2026-12-16 19/19 hashes OK; ninguna modificada",
+  "createdAtUtc": "2026-12-16T19:19:18Z",
+  "generatedAtUtc": "2026-12-16T19:19:18Z",
+  "baselineFile": "baseline.json",
+  "campaignStatus": "BLOCKED",
+  "technicalStatus": "INCONCLUSIVE",
+  "exitCode": 2,
+  "aggregationReason": "A-02, A-07 y A-09 tienen evidencia tecnica hermética en PASS sobre un HEAD limpio y son candidatos tecnicos pendientes de la nueva auditoria independiente, SIN cierre aplicado. A-01 permanece INCONCLUSIVE: sus pruebas hermeticas PASS (48 passed, 2 skipped) pero la suite PostgreSQL aislada quedo NOT_RUN (2 skipped) porque AUTO_AUDIT_PG_DATABASE_URL/AUDIT_PG_DATABASE_URL no se declaro; no se convierte NOT_RUN en PASS ni se reutiliza bolsa_v1. La campana permanece BLOCKED por Gate 0 PIT historico BLOCKED y la matriz maestra sigue 0/65.",
+  "code": {
+    "subject": "arbol-local",
+    "sha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "shortSha": "5639383f",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T20:18:52+01:00",
+    "commitSubject": "fix(auto): preparar auditoria F1-F3 y cerrar remediacion Ola 1",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidenceExcluded": "validation_campaigns/",
+    "fixedShas": {
+      "main": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+      "previousLocalBaseline": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+      "local": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+      "pr132": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094"
+    }
+  },
+  "environment": {
+    "os": "win32 10.0.26300",
+    "database": "fixtures hermeticos; PostgreSQL aislado NO declarado -> NOT_RUN; no se usa .env ni bolsa_v1",
+    "venue": "virtual",
+    "workersAutoPaper": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "productionDatabaseWrites": "ninguna; auditorias read-only, pruebas hermeticas y sin migraciones aplicadas sobre BD operativa"
+  },
+  "fixturePolicy": {
+    "fixtureClass": "SYNTHETIC_TECHNICAL",
+    "isHistorical": false,
+    "validatesPitHistory": false,
+    "validatesEconomicResults": false,
+    "vectorsPath": "tests/fixtures/data-quality/vectors.json",
+    "note": "Ningun resultado se presenta como validacion historica, PIT real ni economica."
+  },
+  "summary": {
+    "requirementsRemediated": 3,
+    "requirementsReviewed": 4,
+    "technicalPass": 3,
+    "technicalPassPendingIndependentAudit": ["A-02", "A-07", "A-09"],
+    "technicalInconclusive": ["A-01"],
+    "requirementsClosedAppliedToMaster": 0,
+    "historicalMatrixClosed": "0/65",
+    "candidatesForClosurePendingIndependentVerifier": ["A-02", "A-07", "A-09"],
+    "notClosed": ["A-01", "A-02", "A-07", "A-09"],
+    "notClosedReason": {
+      "A-01": "Suites hermeticas PASS; PostgreSQL aislado NOT_RUN (2 skipped) por ausencia de AUTO_AUDIT_PG_DATABASE_URL/AUDIT_PG_DATABASE_URL. No se reutiliza bolsa_v1.",
+      "A-02": "Evidencia tecnica PASS (F1) pendiente de nueva auditoria independiente; no se aplica cierre en la matriz maestra.",
+      "A-07": "Evidencia tecnica PASS (F2) pendiente de nueva auditoria independiente; no se aplica cierre en la matriz maestra.",
+      "A-09": "Evidencia tecnica PASS (F3) pendiente de nueva auditoria independiente; no se aplica cierre en la matriz maestra."
+    },
+    "pytestInvocationSummaries": {
+      "A01_unit_identity_hermetic": "48 passed, 2 skipped",
+      "A01_pg_identity_isolated": "NOT_RUN (2 skipped)",
+      "A02_A09_previous_quality_suite": "264 passed",
+      "F1_router_adversarial": "72 passed",
+      "F3_opinion_contract": "47 passed",
+      "A07_F2_calendar": "198 passed (superset de los 154 previos)"
+    },
+    "vitestInvocationSummaries": {
+      "F3_web_targeted": "87 passed (6 files, --maxWorkers=6)",
+      "A09_web_full": "3096 passed (414 files, --maxWorkers=6)",
+      "A09_shared_full": "1041 passed | 1 todo (108 files, --maxWorkers=6)"
+    },
+    "typecheckSummaries": {
+      "shared": "exit 0",
+      "web": "exit 0"
+    },
+    "contractCheck": "contract:check OK — openapi.json y schema.d.ts regenerados coinciden",
+    "auditCliSummaries": {
+      "auto_identity_audit": "overall=PASS, checks=3, issues=[], evidenceHash=sha256:47642317c8ba2853cdd81a41b86f3848675ba210dc8b39a7a0f886e117b4b318; report/evidenceHash idempotentes en 2 ejecuciones",
+      "auto_data_integrity_audit": "overall=PASS, checks=17, issues=[], evidenceHash=sha256:fd31e56a9e76a5f50d179a006f03093ab6e652b3bf74f5efb577be6cbc4e9225; report/evidenceHash idempotentes en 2 ejecuciones"
+    }
+  },
+  "requirementResults": [
+    {
+      "requirementId": "A-01",
+      "checkFile": "checks/REQ-A-01.json",
+      "checkStatus": "INCONCLUSIVE",
+      "technicalStatus": "INCONCLUSIVE",
+      "proposedVerdict": "NO CERRADO",
+      "verdict": "PENDIENTE_PG_AISLADO_Y_VERIFICADOR_INDEPENDIENTE",
+      "summary": "Hermetico PASS (48 passed, 2 skipped); PostgreSQL aislado NOT_RUN (2 skipped) por base aislada no declarada. Se conserva rechazo de bolsa_v1 y no se sustituye por SQLite."
+    },
+    {
+      "requirementId": "A-02",
+      "checkFile": "checks/REQ-A-02.json",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS",
+      "proposedVerdict": "CERRADO",
+      "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+      "summary": "F1: contrato obligatorio en RiskDecision/check_opening/opening_permission y todas las rutas de execution_router (riskEngine, gate_evaluated, sesiones accepted/vetoed/idempotent_skip, dry-run). Pruebas adversariales 72 PASS; suite previa A-02/A-09 264 PASS; auditoria de integridad PASS e idempotente. SIN cierre aplicado."
+    },
+    {
+      "requirementId": "A-07",
+      "checkFile": "checks/REQ-A-07.json",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS",
+      "proposedVerdict": "CERRADO",
+      "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+      "summary": "F2: run_mode_a/run_mode_b con allow_legacy_calendar=False por defecto, fallo cerrado sin manifiesto y opt-in legacy explicito; calendario versionado y replay intactos. Suite A-07/F2 198 PASS (superset de 154). SIN cierre aplicado."
+    },
+    {
+      "requirementId": "A-09",
+      "checkFile": "checks/REQ-A-09.json",
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS",
+      "proposedVerdict": "CERRADO",
+      "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+      "summary": "F3: migracion 079, modelo/repositorio/servicio fail-closed, DTO API no nulo, OpenAPI/schema regenerados y propagacion opinion.dataQuality al cockpit/DecisionExplainPanel con rechazo de manipulados. 47 Python F3, 87 web dirigidos, 3096 web, 1041 shared, typechecks y contract:check PASS. SIN cierre aplicado."
+    }
+  ],
+  "governance": {
+    "masterMatrix": "0/65",
+    "gate0PitHistorical": "BLOCKED",
+    "pr132": "NO APROBADA",
+    "routeA": "APROBADA",
+    "routeB": "NO AUTORIZADA",
+    "autoPaperActivation": "NO AUTORIZADA",
+    "workers": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "closureApplied": false,
+    "previousCampaignsUntouched": true,
+    "planFileUntouched": true
+  }
+}

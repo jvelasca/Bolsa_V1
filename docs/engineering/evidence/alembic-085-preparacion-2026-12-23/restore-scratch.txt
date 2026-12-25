@@ -1,0 +1,11 @@
+=== bolsa_v1 (trabajo; no debe cambiar) ===
+ current_database |         alembic         | instruments_n | cards_n | feed
+------------------+-------------------------+---------------+---------+------
+ bolsa_v1         | 084_tech_analysis_cards |           197 |      10 |
+(1 row)
+
+=== bolsa_v1_085_prep (scratch restaurada, --no-alembic) ===
+ current_database  |         alembic         | instruments_n | cards_n | feed
+-------------------+-------------------------+---------------+---------+------
+ bolsa_v1_085_prep | 084_tech_analysis_cards |           197 |      10 |
+(1 row)

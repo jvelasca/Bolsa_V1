@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "TEF",
+  "instrumentId": "cmvqgdwd20004xn4gfbf2ulo8",
+  "generatedAt": "2026-12-21T13:17:33Z",
+  "sources": [
+    {
+      "ticker": "TEF",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300EEJH4FEPDBBR25",
+      "entityName": "TELEFONICA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300EEJH4FEPDBBR25/2021-12-31/ESEF/ES/0/549300EEJH4FEPDBBR25-20211231-en.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/TEF-2021-12-31.json",
+      "bytes": 427449,
+      "sha256": "f919e22a409cc1fe0ecd107dcae57dddfb9adf3fa251288dde28270ba7dbc671",
+      "retrievedAt": "2026-12-21T13:12:32Z"
+    },
+    {
+      "ticker": "TEF",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300EEJH4FEPDBBR25",
+      "entityName": "TELEFONICA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300EEJH4FEPDBBR25/2021-12-31/ESEF/ES/0/549300EEJH4FEPDBBR25-20211231-en.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/TEF-2021-12-31.json",
+      "bytes": 427449,
+      "sha256": "f919e22a409cc1fe0ecd107dcae57dddfb9adf3fa251288dde28270ba7dbc671",
+      "retrievedAt": "2026-12-21T13:12:32Z"
+    },
+    {
+      "ticker": "TEF",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300EEJH4FEPDBBR25",
+      "entityName": "TELEFONICA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300EEJH4FEPDBBR25/2022-12-31/ESEF/ES/0/549300EEJH4FEPDBBR25-20221231-en.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:23:07.249421",
+      "cachedPath": "data/pit-cache/esef-filings/TEF-2022-12-31.json",
+      "bytes": 27109575,
+      "sha256": "49ebcbcd8e6d3662fbd9f7155c434f36a92c7871c54f9fe586523d885c7d2454",
+      "retrievedAt": "2026-12-21T13:12:36Z"
+    },
+    {
+      "ticker": "TEF",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300EEJH4FEPDBBR25",
+      "entityName": "TELEFONICA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300EEJH4FEPDBBR25/2023-12-31/ESEF/ES/0/549300EEJH4FEPDBBR25-20231231-en.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:02:34.911845",
+      "cachedPath": "data/pit-cache/esef-filings/TEF-2023-12-31.json",
+      "bytes": 21671647,
+      "sha256": "0c2ddc57e0e28068c6b0aa350c24fb62f7a115a8c1b1fd6a4b030a2d227e3f04",
+      "retrievedAt": "2026-12-21T13:13:42Z"
+    },
+    {
+      "ticker": "TEF",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300EEJH4FEPDBBR25",
+      "entityName": "TELEFONICA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300EEJH4FEPDBBR25/2024-12-31/ESEF/ES/0/549300EEJH4FEPDBBR25-20241231-en.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:24:15.673664",
+      "cachedPath": "data/pit-cache/esef-filings/TEF-2024-12-31.json",
+      "bytes": 22727872,
+      "sha256": "7e47c675f2cc134e7ca784fa8e11f548154a7036fcbf1f0e7302a6c51a021849",
+      "retrievedAt": "2026-12-21T13:12:33Z"
+    },
+    {
+      "ticker": "TEF",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300EEJH4FEPDBBR25",
+      "entityName": "TELEFONICA SA",
+      "jsonUrl": "https://filings.xbrl.org/549300EEJH4FEPDBBR25/2025-12-31/ESEF/ES/0/549300EEJH4FEPDBBR25-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:52:09.774353",
+      "cachedPath": "data/pit-cache/esef-filings/TEF-2025-12-31.json",
+      "bytes": 14468249,
+      "sha256": "281048fc0e33087b2176ae6e6c7af6f2a42c1d32d40203633bf64d9b8a5266b7",
+      "retrievedAt": "2026-12-21T13:13:42Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18760",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-25",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A28015865",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28015865"
+    },
+    {
+      "registry": "19236",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-25",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A28015865",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28015865"
+    },
+    {
+      "registry": "19638",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-23",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A28015865",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28015865"
+    },
+    {
+      "registry": "20052",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-23",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A28015865",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28015865"
+    },
+    {
+      "registry": "20484",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-28",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A28015865",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28015865"
+    },
+    {
+      "registry": "20868",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-24",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A28015865",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28015865"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

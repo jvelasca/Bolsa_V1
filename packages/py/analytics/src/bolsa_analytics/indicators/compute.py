@@ -896,6 +896,277 @@ def compute_ichimoku(
     return tenkan, kijun, span_a, span_b, chikou
 
 
+def _sma_optional(values: list[float | None], period: int) -> list[float | None]:
+    """SMA sobre una serie que puede empezar con huecos. Un hueco en la ventana anula el punto."""
+    result: list[float | None] = [None] * len(values)
+    if invalid_period(period):
+        return result
+    for index in range(len(values)):
+        if index + 1 < period:
+            continue
+        window = values[index - period + 1 : index + 1]
+        if any(value is None for value in window):
+            continue
+        result[index] = sum(window) / period  # type: ignore[arg-type]
+    return result
+
+
+def _ema_optional(values: list[float | None], period: int) -> list[float | None]:
+    """EMA que arranca tras ``period`` valores consecutivos medidos."""
+    result: list[float | None] = [None] * len(values)
+    if invalid_period(period):
+        return result
+    smoothing = 2 / (period + 1)
+    ema: float | None = None
+    seed: list[float] = []
+    for index, value in enumerate(values):
+        if value is None:
+            ema = None
+            seed = []
+            continue
+        if ema is None:
+            seed.append(value)
+            if len(seed) < period:
+                continue
+            ema = sum(seed) / period
+            result[index] = ema
+            continue
+        ema = value * smoothing + ema * (1 - smoothing)
+        result[index] = ema
+    return result
+
+
+def compute_dema(closes: list[float], period: int) -> list[float | None]:
+    """DEMA = 2·EMA − EMA(EMA)."""
+    ema1 = compute_ema(closes, period)
+    ema2 = _ema_optional(ema1, period)
+    result: list[float | None] = []
+    for first, second in zip(ema1, ema2, strict=False):
+        if first is None or second is None:
+            result.append(None)
+        else:
+            result.append(2 * first - second)
+    return result
+
+
+def compute_tema(closes: list[float], period: int) -> list[float | None]:
+    """TEMA = 3·EMA − 3·EMA(EMA) + EMA(EMA(EMA))."""
+    ema1 = compute_ema(closes, period)
+    ema2 = _ema_optional(ema1, period)
+    ema3 = _ema_optional(ema2, period)
+    result: list[float | None] = []
+    for first, second, third in zip(ema1, ema2, ema3, strict=False):
+        if first is None or second is None or third is None:
+            result.append(None)
+        else:
+            result.append(3 * first - 3 * second + third)
+    return result
+
+
+def compute_stochastic(
+    bars: list[OhlcvBar],
+    k_period: int,
+    smooth_k: int,
+    d_period: int,
+) -> tuple[list[float | None], list[float | None]]:
+    """Estocástico lento: %K suavizado y %D. Por defecto de ficha: 14, 3, 5."""
+    raw_k = compute_stoch_k(bars, k_period)
+    slow_k = _sma_optional(raw_k, smooth_k)
+    slow_d = _sma_optional(slow_k, d_period)
+    return slow_k, slow_d
+
+
+def compute_vortex(
+    bars: list[OhlcvBar],
+    period: int,
+) -> tuple[list[float | None], list[float | None]]:
+    """Vortex VI+ y VI−."""
+    n = len(bars)
+    plus: list[float | None] = [None] * n
+    minus: list[float | None] = [None] * n
+    if invalid_period(period) or n == 0:
+        return plus, minus
+    vm_plus = [0.0] * n
+    vm_minus = [0.0] * n
+    tr = [0.0] * n
+    for index in range(1, n):
+        bar = bars[index]
+        prev = bars[index - 1]
+        vm_plus[index] = abs(bar.high - prev.low)
+        vm_minus[index] = abs(bar.low - prev.high)
+        tr[index] = max(bar.high - bar.low, abs(bar.high - prev.close), abs(bar.low - prev.close))
+    for index in range(n):
+        if index < period:
+            continue
+        tr_sum = sum(tr[index - period + 1 : index + 1])
+        if tr_sum == 0:
+            continue
+        plus[index] = sum(vm_plus[index - period + 1 : index + 1]) / tr_sum
+        minus[index] = sum(vm_minus[index - period + 1 : index + 1]) / tr_sum
+    return plus, minus
+
+
+def compute_cmo(closes: list[float], period: int) -> list[float | None]:
+    """Chande Momentum Oscillator."""
+    result: list[float | None] = [None] * len(closes)
+    if invalid_period(period):
+        return result
+    for index in range(period, len(closes)):
+        gains = 0.0
+        losses = 0.0
+        for cursor in range(index - period + 1, index + 1):
+            delta = closes[cursor] - closes[cursor - 1]
+            if delta > 0:
+                gains += delta
+            elif delta < 0:
+                losses -= delta
+        denom = gains + losses
+        result[index] = 0.0 if denom == 0 else 100.0 * (gains - losses) / denom
+    return result
+
+
+def compute_trix(
+    closes: list[float],
+    period: int,
+    signal_period: int,
+) -> tuple[list[float | None], list[float | None]]:
+    """TRIX: ROC de 1 barra de la triple EMA, y su EMA de señal."""
+    ema1 = compute_ema(closes, period)
+    ema2 = _ema_optional(ema1, period)
+    ema3 = _ema_optional(ema2, period)
+    trix: list[float | None] = [None] * len(closes)
+    for index in range(1, len(closes)):
+        current = ema3[index]
+        previous = ema3[index - 1]
+        if current is None or previous is None or previous == 0:
+            continue
+        trix[index] = 100.0 * (current - previous) / previous
+    signal = _ema_optional(trix, signal_period)
+    return trix, signal
+
+
+def compute_coppock(closes: list[float]) -> list[float | None]:
+    """Curva Coppock: WMA 10 de ROC 14 + ROC 11."""
+    roc14 = compute_roc(closes, 14)
+    roc11 = compute_roc(closes, 11)
+    summed: list[float | None] = []
+    for left, right in zip(roc14, roc11, strict=False):
+        if left is None or right is None:
+            summed.append(None)
+        else:
+            summed.append(left + right)
+    period = 10
+    result: list[float | None] = [None] * len(closes)
+    denominator = period * (period + 1) / 2
+    for index in range(len(closes)):
+        window = summed[index - period + 1 : index + 1]
+        if index + 1 < period or any(value is None for value in window):
+            continue
+        weighted = 0.0
+        for offset, value in enumerate(window, start=1):
+            weighted += offset * float(value)  # type: ignore[arg-type]
+        result[index] = weighted / denominator
+    return result
+
+
+def compute_repulse(
+    bars: list[OhlcvBar],
+    period: int = 5,
+    slow_period: int = 40,
+    smooth: int = 3,
+) -> tuple[list[float | None], list[float | None]]:
+    """Repulse: presión (cierre−mínimo) frente a (máximo−cierre), suavizada.
+
+    Devuelve la curva rápida y su media lenta. Fórmula declarada en ADR-058:
+    100 · (EMA(C−L) − EMA(H−C)) / (EMA(C−L) + EMA(H−C)), luego EMA ``smooth``.
+    """
+    n = len(bars)
+    empty: list[float | None] = [None] * n
+    if invalid_period(period) or invalid_period(slow_period) or invalid_period(smooth):
+        return empty, list(empty)
+    bull = compute_ema([bar.close - bar.low for bar in bars], period)
+    bear = compute_ema([bar.high - bar.close for bar in bars], period)
+    raw: list[float | None] = []
+    for up, down in zip(bull, bear, strict=False):
+        if up is None or down is None:
+            raw.append(None)
+            continue
+        denom = up + down
+        raw.append(0.0 if denom == 0 else 100.0 * (up - down) / denom)
+    fast = _ema_optional(raw, smooth)
+    slow = _ema_optional(fast, slow_period)
+    return fast, slow
+
+
+def compute_roc_n_roll(
+    closes: list[float],
+    period: int = 10,
+    signal_period: int = 10,
+) -> tuple[list[float | None], list[float | None]]:
+    """ROCnROLL: ROC y EMA de ese ROC. Periodos por defecto declarados: 10 y 10."""
+    roc = compute_roc(closes, period)
+    return roc, _ema_optional(roc, signal_period)
+
+
+def compute_zigzag(bars: list[OhlcvBar], reversal_pct: float = 10.0) -> list[float | None]:
+    """ZigZag de estructura. Solo pivotes ya confirmados; el tramo abierto no se publica.
+
+    ``reversal_pct`` es el retroceso porcentual que confirma el pivote. No es un voto:
+    el último tramo repinta hasta que el retroceso se completa.
+    """
+    n = len(bars)
+    result: list[float | None] = [None] * n
+    if n == 0 or not is_positive_finite(reversal_pct):
+        return result
+    threshold = float(reversal_pct) / 100.0
+    candidate_index = 0
+    candidate_price = bars[0].close
+    direction = 0  # 1 busca máximo, −1 busca mínimo
+    confirmed: list[tuple[int, float]] = []
+    for index in range(1, n):
+        high = bars[index].high
+        low = bars[index].low
+        if direction >= 0 and high >= candidate_price:
+            candidate_index = index
+            candidate_price = high
+            direction = 1
+        elif direction <= 0 and low <= candidate_price:
+            candidate_index = index
+            candidate_price = low
+            direction = -1
+        if direction == 1 and candidate_price > 0 and (candidate_price - low) / candidate_price >= threshold:
+            confirmed.append((candidate_index, candidate_price))
+            direction = -1
+            candidate_index = index
+            candidate_price = low
+        elif direction == -1 and candidate_price > 0 and (high - candidate_price) / candidate_price >= threshold:
+            confirmed.append((candidate_index, candidate_price))
+            direction = 1
+            candidate_index = index
+            candidate_price = high
+    for pivot_index, price in confirmed:
+        result[pivot_index] = price
+    return result
+
+
+def compute_macd_full(
+    closes: list[float],
+    fast: int = 12,
+    slow: int = 26,
+    signal_period: int = 9,
+) -> tuple[list[float | None], list[float | None], list[float | None]]:
+    """MACD, señal y histograma."""
+    line = compute_macd_line(closes, fast, slow)
+    signal = _ema_optional(line, signal_period)
+    hist: list[float | None] = []
+    for macd, sig in zip(line, signal, strict=False):
+        if macd is None or sig is None:
+            hist.append(None)
+        else:
+            hist.append(macd - sig)
+    return line, signal, hist
+
+
 def compute_spec(bars: list[OhlcvBar], spec: IndicatorSpecInput) -> ComputedSpecResult:
     """Calcula serie/indicador ``spec``."""
     definition_id = spec.definition_id
@@ -1171,6 +1442,85 @@ def compute_spec(bars: list[OhlcvBar], spec: IndicatorSpecInput) -> ComputedSpec
                 [dict(spec) for spec in gate_specs],
             )
             lines.append(ComputedLine(key="gate", points=_series_from_values(bars, gate_values)))
+    elif definition_id == "dema":
+        period = _param_num(parameters, "period", 21)
+        if period is not None:
+            values = compute_dema(closes, int(period))
+            lines.append(ComputedLine(key="main", points=_series_from_values(bars, values)))
+    elif definition_id == "tema":
+        period = _param_num(parameters, "period", 21)
+        if period is not None:
+            values = compute_tema(closes, int(period))
+            lines.append(ComputedLine(key="main", points=_series_from_values(bars, values)))
+    elif definition_id == "stoch_kd":
+        k_period = _param_num(parameters, "kPeriod", 14)
+        smooth_k = _param_num(parameters, "smoothK", 3)
+        d_period = _param_num(parameters, "dPeriod", 5)
+        if None not in (k_period, smooth_k, d_period):
+            slow_k, slow_d = compute_stochastic(bars, int(k_period), int(smooth_k), int(d_period))
+            lines.extend(
+                [
+                    ComputedLine(key="k", points=_series_from_values(bars, slow_k)),
+                    ComputedLine(key="d", points=_series_from_values(bars, slow_d)),
+                ],
+            )
+    elif definition_id == "vortex":
+        period = _param_num(parameters, "period", 21)
+        if period is not None:
+            plus, minus = compute_vortex(bars, int(period))
+            lines.extend(
+                [
+                    ComputedLine(key="plus", points=_series_from_values(bars, plus)),
+                    ComputedLine(key="minus", points=_series_from_values(bars, minus)),
+                ],
+            )
+    elif definition_id == "cmo":
+        period = _param_num(parameters, "period", 20)
+        if period is not None:
+            values = compute_cmo(closes, int(period))
+            lines.append(ComputedLine(key="main", points=_series_from_values(bars, values)))
+    elif definition_id == "trix":
+        period = _param_num(parameters, "period", 15)
+        signal_period = _param_num(parameters, "signalPeriod", 9)
+        if period is not None and signal_period is not None:
+            trix, signal = compute_trix(closes, int(period), int(signal_period))
+            lines.extend(
+                [
+                    ComputedLine(key="main", points=_series_from_values(bars, trix)),
+                    ComputedLine(key="signal", points=_series_from_values(bars, signal)),
+                ],
+            )
+    elif definition_id == "coppock":
+        values = compute_coppock(closes)
+        lines.append(ComputedLine(key="main", points=_series_from_values(bars, values)))
+    elif definition_id == "repulse":
+        period = _param_num(parameters, "period", 5)
+        slow_period = _param_num(parameters, "slowPeriod", 40)
+        smooth = _param_num(parameters, "smooth", 3)
+        if None not in (period, slow_period, smooth):
+            fast, slow = compute_repulse(bars, int(period), int(slow_period), int(smooth))
+            lines.extend(
+                [
+                    ComputedLine(key="main", points=_series_from_values(bars, fast)),
+                    ComputedLine(key="slow", points=_series_from_values(bars, slow)),
+                ],
+            )
+    elif definition_id == "roc_n_roll":
+        period = _param_num(parameters, "period", 10)
+        signal_period = _param_num(parameters, "signalPeriod", 10)
+        if period is not None and signal_period is not None:
+            roc, signal = compute_roc_n_roll(closes, int(period), int(signal_period))
+            lines.extend(
+                [
+                    ComputedLine(key="main", points=_series_from_values(bars, roc)),
+                    ComputedLine(key="signal", points=_series_from_values(bars, signal)),
+                ],
+            )
+    elif definition_id == "zigzag":
+        reversal = _param_num(parameters, "reversalPct", 10)
+        if reversal is not None:
+            values = compute_zigzag(bars, float(reversal))
+            lines.append(ComputedLine(key="main", points=_series_from_values(bars, values)))
     else:
         raise ValueError(f"Unsupported indicator definitionId: {definition_id}")
 

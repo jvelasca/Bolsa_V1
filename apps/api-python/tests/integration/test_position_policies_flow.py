@@ -124,7 +124,7 @@ async def test_evaluate_exits_without_policy_reports_no_policy() -> None:
             await client.post(
                 "/api/portfolio/trade",
                 headers={"X-Account-Id": account_id},
-                json={"instrumentId": instrument_id, "type": "buy", "quantity": 1, "price": 10, "idempotencyKey": "trade-sine-1-abcdefghi"},
+                json={"instrumentId": instrument_id, "type": "buy", "quantity": 10, "price": 10, "idempotencyKey": "trade-sine-1-abcdefghi"},
             )
 
             evaluate = await client.post(

@@ -1,0 +1,4 @@
+python -m pytest packages/py/analytics/tests/test_analysis_learning_feed_v1.py packages/py/application/tests/test_technical_analysis_learning_feed.py packages/py/analytics/tests/test_analysis_card_v1.py packages/py/analytics/tests/test_analysis_pack_v2_golden.py packages/py/infrastructure/tests/test_alembic_global_head_and_revision_id_length.py -q
+
+..................................................................       [100%]
+66 passed in 4.31s

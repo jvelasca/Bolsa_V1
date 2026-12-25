@@ -355,7 +355,8 @@ def test_run_mode_b_lab_rebind_across_weeks() -> None:
         build_snapshot=_snap,
         regime="BULL_TREND",
         closed_loop_feedback=False,
-    )
+            allow_legacy_calendar=True,
+)
     assert artifact.honesty_label == "walk-forward"
     assert any(
         "LAB PIT scores" in n and ("trial_score_cpcv_v1" in n or "≠ full LAB CPCV" in n)
@@ -368,6 +369,57 @@ def test_run_mode_b_lab_rebind_across_weeks() -> None:
     assert digest in "".join(artifact.notes)
     assert any(item.endswith(":w1") for item in provider.seen_def_ids)
     assert any(item.endswith(":w2") for item in provider.seen_def_ids)
+
+
+def test_apply_weekly_lab_rebind_preserves_pit_context_metadata() -> None:
+    reselector = ScoreOnPitBarsReselector()
+    binding = FrozenExecutableBinding(
+        executable={
+            "id": "funnel-sma",
+            "version": 1,
+            "presetKey": "fixture",
+        },
+        strategy_definition_id="funnel-sma",
+        strategy_version="1",
+        strategy_preset_key="fixture",
+        sector="technology",
+        liquidity_notional=1_000_000.0,
+        sector_as_of="2025-12-31",
+        sector_source="instrument_sector_observations",
+        liquidity_as_of="2025-12-31",
+        liquidity_basis="ohlcv_adv20_close_times_volume",
+        liquidity_sessions=20,
+        currency="USD",
+        liquidity_currency="USD",
+    )
+    candidates = (
+        SimLabCandidate(symbol="SIM", binding=binding, score=0.8),
+    )
+    provider = RebindingExecutableSimSignalProvider(
+        bindings={"SIM": _binding(def_id="seed")}
+    )
+    week, rebound = apply_weekly_lab_rebind(
+        provider,
+        reselector,
+        candidates,
+        day="2026-01-05",
+        last_week_key=None,
+        bars_by_symbol={"SIM": [_bar("2026-01-05", close=100.0)]},
+        universe=("SIM",),
+    )
+    assert week == "2026-W02"
+    assert rebound is True
+    selected = provider.bindings["SIM"]
+    assert selected.strategy_definition_id == "funnel-sma"
+    assert selected.sector == "technology"
+    assert selected.liquidity_notional == 1_000_000.0
+    assert selected.sector_as_of == "2025-12-31"
+    assert selected.sector_source == "instrument_sector_observations"
+    assert selected.liquidity_as_of == "2025-12-31"
+    assert selected.liquidity_basis == "ohlcv_adv20_close_times_volume"
+    assert selected.liquidity_sessions == 20
+    assert selected.currency == "USD"
+    assert selected.liquidity_currency == "USD"
 
 
 def test_run_mode_b_lab_determinism() -> None:
@@ -399,7 +451,8 @@ def test_run_mode_b_lab_determinism() -> None:
             build_snapshot=_snap,
             regime="BULL_TREND",
             closed_loop_feedback=False,
-        )
+                    allow_legacy_calendar=True,
+)
 
     a1 = _run()
     a2 = _run()
@@ -435,7 +488,8 @@ def test_run_mode_b_closed_loop_feedback_after_losing_round_trip() -> None:
         build_snapshot=_snap,
         regime="BULL_TREND",
         closed_loop_feedback=True,
-    )
+            allow_legacy_calendar=True,
+)
     off = run_mode_b(
         inputs,
         bars_by_symbol=stop_bars,
@@ -445,7 +499,8 @@ def test_run_mode_b_closed_loop_feedback_after_losing_round_trip() -> None:
         build_snapshot=_snap,
         regime="BULL_TREND",
         closed_loop_feedback=False,
-    )
+            allow_legacy_calendar=True,
+)
     assert any(
         row.get("approvedSells") == ["SIM"] for row in on.daily_curve
     ), "necesita SELL por stop para cerrar el round-trip"
@@ -706,7 +761,8 @@ def test_run_mode_a_unchanged_null_feedback() -> None:
         signal_provider=_AProvider(),
         build_snapshot=_snap,
         regime="BULL_TREND",
-    )
+            allow_legacy_calendar=True,
+)
     assert artifact.honesty_label == "hindsight"
     assert artifact.portfolio_feedback is None
     assert artifact.feedback_actions is None

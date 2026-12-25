@@ -1,0 +1,13 @@
+Verificación independiente de huellas SHA-256 — README históricos
+Manifiesto de referencia: docs/engineering/evidence/v2.88.253/inventario-pre-sello.sha256.txt
+Algoritmo: SHA-256
+
+MATCH docs/engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/README.md
+MATCH docs/engineering/evidence/revision-premisas-ficha-adr058-2026-12-23/README.md
+MATCH docs/engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/README.md
+MATCH docs/engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/README.md
+MATCH docs/engineering/evidence/dictamen-aprendizaje-ficha-adr058-2026-12-23/README.md
+MATCH docs/engineering/evidence/auditoria-multindicador-p2b-2026-12-23/README.md
+MATCH docs/engineering/evidence/auditoria-ficha-v2-2026-12-23/README.md
+
+differences=0

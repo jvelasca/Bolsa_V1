@@ -10,6 +10,7 @@ import asyncio
 import os
 import uuid
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any, cast
 
@@ -665,6 +666,71 @@ def _compose_edge_source(session: Any) -> Any:
         return None if report is None else report.edge_score
 
     return EdgeReportSource(reader=_read)
+
+
+def _compose_fa_gate_source(session: Any) -> Any:
+    """FA as-of D para vetar compras AUTO. Sin pack ≤ D: missing (no se compra)."""
+
+    async def _read(
+        symbols: Sequence[str], as_of: str
+    ) -> Mapping[str, Mapping[str, Any]]:
+        from sqlalchemy import or_, select
+
+        from bolsa_application.dia_d_study_fa import evaluate_fa_as_of
+        from bolsa_infrastructure.database.models.tables import InstrumentRow, OhlcvBarRow
+
+        out: dict[str, Mapping[str, Any]] = {}
+        day = str(as_of or "")[:10]
+        for raw in symbols:
+            key = str(raw or "").strip()
+            if not key:
+                continue
+            row = (
+                await session.execute(
+                    select(InstrumentRow).where(
+                        or_(
+                            InstrumentRow.id == key,
+                            InstrumentRow.symbol == key,
+                            InstrumentRow.yahoo_symbol == key,
+                        )
+                    )
+                )
+            ).scalars().first()
+            snapshot = (
+                row.profile_snapshot
+                if row is not None and isinstance(row.profile_snapshot, dict)
+                else None
+            )
+            close_price = None
+            if row is not None and day:
+                bar = (
+                    await session.execute(
+                        select(OhlcvBarRow.close)
+                        .where(
+                            OhlcvBarRow.instrument_id == row.id,
+                            OhlcvBarRow.timeframe == "1d",
+                            OhlcvBarRow.timestamp
+                            <= datetime.fromisoformat(f"{day}T23:59:59+00:00"),
+                        )
+                        .order_by(OhlcvBarRow.timestamp.desc())
+                        .limit(1)
+                    )
+                ).scalar_one_or_none()
+                if bar is not None:
+                    close_price = float(bar)
+            decision = evaluate_fa_as_of(
+                instrument_id=str(row.id) if row is not None else key,
+                ticker=str(row.symbol) if row is not None else key,
+                as_of=day,
+                profile_snapshot=snapshot,
+                close_price=close_price,
+            )
+            payload = decision.as_dict()
+            out[key] = payload
+            out[key.upper()] = payload
+        return out
+
+    return _read
 
 
 def _compose_evidence_source(session: Any) -> Any:
@@ -1502,8 +1568,12 @@ class AutoSimRuntime:
             from bolsa_application.portfolio_auto_policy import (  # noqa: PLC0415
                 PostgresPortfolioAutoPolicyStore,
             )
+            from bolsa_application.portfolio_autonomy_state import (  # noqa: PLC0415
+                PostgresPortfolioAutonomyStore,
+            )
 
             portfolio_auto_policy_store = PostgresPortfolioAutoPolicyStore(session)
+            portfolio_autonomy_store = PostgresPortfolioAutonomyStore(session)
             # Handoff durable ESTUDIO → AUTO (migración 058): el lector de propuestas
             # pendientes y el sumidero de desenlaces, sobre la MISMA sesión del tick. El
             # productor adopta la identidad del parte y la sella en el ciclo; sin esto la
@@ -1624,7 +1694,9 @@ class AutoSimRuntime:
                 # identidad del plan/ciclo; el desenlace se sella con el ``cycle_id``.
                 daily_proposal_source=_daily_proposal_source,
                 daily_proposal_sink=_daily_proposal_sink,
+                fa_gate_source=_compose_fa_gate_source(session),
                 portfolio_auto_policy_store=portfolio_auto_policy_store,
+                portfolio_autonomy_store=portfolio_autonomy_store,
                 atr_source=self._atr_source
                 or _compose_atr_source(
                     session,

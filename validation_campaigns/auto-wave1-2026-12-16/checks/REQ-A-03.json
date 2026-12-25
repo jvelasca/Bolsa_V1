@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "auto-wave1-requirement-check-v1",
+  "campaignId": "auto-wave1-2026-12-16",
+  "requirementId": "A-03",
+  "requirement": "OHLCV íntegro: duplicados, ausentes, futuras y corruptas.",
+  "closureCriterion": "Auditoría unificada detecta/rechaza duplicados, ausentes, futuras y corruptas con motivo por fila y exit distinto de 0; suites de barras/no-lookahead/indicadores PASS; sin interpolación; validación sobre datos reales condicionada por Gate 0 (G0-PIT-06/07/09).",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T17:49:24+01:00",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:b5789ee78ef3883263bf6e2400feb29ad83020eeff7a00eec638403960879716",
+    "dirtyDiffNote": "Solo quedan los 11 ficheros rastreados modificados y 4 documentos no rastreados declarados en baseline.json; no se recalcula el dirtyDiffHash histórico.",
+    "packageVersion": "0.1.0 (metadato del artefacto CLI); línea base de producto v2.88.247-beta"
+  },
+  "attribution": {
+    "subject": "arbol-local",
+    "notAttributedTo": ["main 04796120dc9148faea3963c9b0f295ce0d3a6d8b", "PR #132 41532bd1d48a99bd4ac3d5a82ebadc8826f12094"],
+    "implementationCommits": [
+      "bcb2f0f102a9861c73b210c5ca11a30a1b01cdba",
+      "08925d4b561902fa7e52eb30a9aeecf5143eebf2"
+    ],
+    "sharedFixtureCommit": "6e24bd5c194b7a923e3da7ab3763f24753c3c815",
+    "accreditingFiles": [
+      "packages/py/market/src/bolsa_market/ohlcv_integrity.py",
+      "packages/py/market/tests/test_ohlcv_integrity.py",
+      "packages/py/application/src/bolsa_application/dia_d_sim_runs.py",
+      "packages/py/application/tests/test_dia_d_sim_runs.py",
+      "apps/api-python/scripts/auto_data_integrity_audit.py",
+      "tests/fixtures/auto-wave1/ohlcv_clean.json"
+    ]
+  },
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest packages/py/market/tests/test_ohlcv_integrity.py apps/api-python/tests/test_auto_v2_closed_bars_and_bar_idempotency.py apps/api-python/tests/test_auto_v2_audit_regressions.py apps/api-python/tests/test_auto_v2_finite_inputs.py -q",
+        "environment": "Hermético; fixture sintético OHLCV limpio y calendario sintético",
+        "observed": "85 passed",
+        "exitCode": 0,
+        "log": "logs/A03_ohlcv_integrity.log",
+        "logSha256": "sha256:d3f7e3e0a4be3fcf7da10754314e31dff41d1f4320596f940ba41081e0517647"
+      },
+      {
+        "command": "uv run pytest packages/py/analytics/tests/test_indicators.py packages/py/analytics/tests/test_indicator_compute.py packages/py/analytics/tests/test_indicators_s9_validation.py packages/py/analytics/tests/test_no_lookahead.py packages/py/analytics/tests/test_feature_registry_golden.py packages/py/analytics/tests/test_macd_signal_warmup.py -q",
+        "environment": "Hermético; golden sintéticos versionados",
+        "observed": "149 passed",
+        "exitCode": 0,
+        "log": "logs/T03_indicators.log",
+        "logSha256": "sha256:3b3505a988e395e6186da54b40b5b1d7df7655bdeb06243940f6e576997e3a4b"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_data_integrity_audit.py --out validation_campaigns/auto-wave1-2026-12-16/artifacts/auto_data_integrity_audit.fixture.json",
+        "environment": "Modo fixture hermético; fixtureClass=SYNTHETIC_TECHNICAL; read-only",
+        "observed": "overall=PASS, checks=17; AUTO-DI-OHLCV-inst-bbva-es/mx y inst-san-es con rows=35 accepted=35 rejected=0 issues=0; evidenceHash=sha256:fd03f411db06eea69b4d733603d2168fbcbf40fa902622b22d6ebd6517d437ce",
+        "exitCode": 0,
+        "log": "logs/A10_auto_data_integrity_audit.log",
+        "logSha256": "sha256:a0f8f25ee7850dfd298b8e5f5058a6fdb673c5b480f66c10291d881b6dddacdd"
+      }
+    ],
+    "idempotency": {
+      "observed": "Dos ejecuciones consecutivas producen el mismo evidenceHash sha256:fd03f411db06eea69b4d733603d2168fbcbf40fa902622b22d6ebd6517d437ce y exit 0",
+      "summary": "logs/A10_idempotency_summary.log"
+    }
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "Duplicado exacto de barra y duplicado de sesión diaria con distinto timestamp: ambos rechazados con motivo (no última gana)",
+      "Barra futura respecto al corte as_of rechazada por el validador; en la frontera de liquidez PIT se excluye antes de validar para no contaminar el ADV",
+      "Valores corruptos/no finitos, precios no positivos, volumen negativo y geometría OHLC incoherente rechazados con código por fila",
+      "Timestamp sin zona o as_of sin zona rechazados; sesión válida ausente y fuera de cobertura de calendario fallan cerrados",
+      "Interpolación explícita prohibida: flag interpolated rechazado y guarda reject_interpolation lanza error",
+      "Auditoría CLI detecta OHLCV corrupto en fixture mutado con exit 2 y motivos por fila",
+      "Invariancia de liquidez ante barra futura añadida (G0-PIT-07) preservada sin ocultar duplicados visibles"
+    ],
+    "tests": [
+      "packages/py/market/tests/test_ohlcv_integrity.py::test_duplicate_exact_bar_rejected",
+      "packages/py/market/tests/test_ohlcv_integrity.py::test_duplicate_session_with_different_time_rejected",
+      "packages/py/market/tests/test_ohlcv_integrity.py::test_future_bar_rejected",
+      "packages/py/market/tests/test_ohlcv_integrity.py::test_corrupt_values_rejected",
+      "packages/py/market/tests/test_ohlcv_integrity.py::test_incoherent_ohlc_geometry_rejected",
+      "packages/py/market/tests/test_ohlcv_integrity.py::test_timestamp_without_timezone_rejected",
+      "packages/py/market/tests/test_ohlcv_integrity.py::test_missing_valid_session_reported_but_holiday_allowed",
+      "packages/py/market/tests/test_ohlcv_integrity.py::test_interpolated_flag_rejected",
+      "packages/py/market/tests/test_ohlcv_integrity.py::test_reject_interpolation_guard_fails_closed",
+      "packages/py/application/tests/test_dia_d_sim_runs.py::test_compute_ohlcv_liquidity_rejects_duplicates_and_corrupt_rows",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_data_integrity_detects_corrupt_ohlcv_and_quality_tamper"
+    ],
+    "command": "uv run pytest packages/py/market/tests/test_ohlcv_integrity.py packages/py/application/tests/test_dia_d_sim_runs.py apps/api-python/tests/test_auto_wave1_audit_clis.py -q",
+    "expected": "Rechazo fail-closed con motivo estable y exit 2 en CLI mutada",
+    "observed": "Todos los casos adversariales en PASS; la CLI mutada devuelve overall=FAIL y exit 2",
+    "exitCode": 0,
+    "log": "logs/A03_ohlcv_integrity.log, logs/A10_cli_tests.log"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/auto_data_integrity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:b1a073d5b488f2b331c10dae528b98298b874ffd03bea0b3ee813c5e54ac687b",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A03_ohlcv_integrity.log",
+      "type": "pytest-log",
+      "sha256": "sha256:d3f7e3e0a4be3fcf7da10754314e31dff41d1f4320596f940ba41081e0517647",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/T03_indicators.log",
+      "type": "pytest-log",
+      "sha256": "sha256:3b3505a988e395e6186da54b40b5b1d7df7655bdeb06243940f6e576997e3a4b",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    }
+  ],
+  "checkStatus": "INCONCLUSIVE",
+  "technicalStatus": "PASS",
+  "statusReason": "PASS técnico sintético; validación sobre datos reales NO EJECUTADA/BLOQUEADA por Gate 0 PIT histórico BLOCKED (G0-PIT-06/07/09 sin export real).",
+  "dependency": {
+    "requirements": ["A-07", "A-10"],
+    "gate0": "BLOCKED — Gate 0 PIT histórico no superado; validación real de OHLCV PIT no acreditada",
+    "state": "Dependencia de calendario A-07 implementada con fixture sintético; validación real pendiente"
+  },
+  "responsible": "Equipo técnico Ola 1 — mercado/OHLCV y frontera de liquidez",
+  "verifier": "pendiente de verificación independiente",
+  "verificationDateUtc": "2026-12-16T16:55:00Z",
+  "proposedVerdict": "NO CERRADO",
+  "verdict": "NO CERRADO",
+  "closureApplied": false,
+  "limitations": [
+    "Fixtures sintéticos etiquetados SYNTHETIC_TECHNICAL; no validan OHLCV histórico real ni PIT real",
+    "El defecto de exclusión de barras futuras en compute_ohlcv_liquidity_context se corrigió en el commit 08925d4b y se reejecutó toda la evidencia",
+    "No se eleva a CERRADO mientras la validación real siga condicionada por Gate 0"
+  ],
+  "activationDecision": "NO AUTORIZADA / no aplica; sin cambios de política ni ejecución real"
+}

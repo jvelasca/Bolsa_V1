@@ -1,0 +1,405 @@
+{
+  "alembicVersion": "086_analysis_profile_versions",
+  "capturedAt": "2026-12-25T19:24:24.382826+00:00",
+  "cards": [
+    {
+      "as_of_bar_date": "2026-12-20",
+      "created_at": "2026-12-23T12:36:56.061733+00:00",
+      "engine_version": "analysis_engine_v1",
+      "id": "38db8ff7c56a49dbb85c13ca6",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "status": "unmeasured",
+      "timeframe": "1wk",
+      "updated_at": "2026-12-23T12:37:16.120983+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "created_at": "2026-12-23T12:35:01.911899+00:00",
+      "engine_version": "analysis_engine_v1",
+      "id": "153cc71c7d0140c8a265dc113",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:54.503176+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "created_at": "2026-12-23T13:05:20.728964+00:00",
+      "engine_version": "analysis_engine_v2",
+      "id": "22d796e838dd4abe86f2bb271",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:54.509499+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "created_at": "2026-12-23T13:06:06.120226+00:00",
+      "engine_version": "analysis_engine_v2",
+      "id": "28abe2ecb1074648885d34a52",
+      "instrument_id": "cmvqgdwcp0000xn4gvuf7pqvl",
+      "status": "neutral",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T13:06:06.120229+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "created_at": "2026-12-23T12:35:44.006722+00:00",
+      "engine_version": "analysis_engine_v1",
+      "id": "46487fadc2bc492cbb6642ff8",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:54.508476+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "created_at": "2026-12-23T12:29:45.169187+00:00",
+      "engine_version": "analysis_engine_v1",
+      "id": "94cc6cc7a13549769b9e9d069",
+      "instrument_id": "cmvqgdwcp0000xn4gvuf7pqvl",
+      "status": "neutral",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T12:30:26.396134+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "created_at": "2026-12-23T12:29:20.349026+00:00",
+      "engine_version": "analysis_engine_v1",
+      "id": "971fdd59c34d41b49d277088f",
+      "instrument_id": "ecbffcabd10844e5a874c9a2d",
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:54.676927+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "created_at": "2026-12-23T13:06:55.738315+00:00",
+      "engine_version": "analysis_engine_v2",
+      "id": "ac7813838e2e4723affb7bfbf",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:54.510008+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "created_at": "2026-12-23T12:31:42.031176+00:00",
+      "engine_version": "analysis_engine_v1",
+      "id": "ce02c11426eb421b8a3469d11",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:54.503176+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-23",
+      "created_at": "2026-12-23T12:36:44.036712+00:00",
+      "engine_version": "analysis_engine_v1",
+      "id": "8173fcdbfd534632b9802d53d",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "status": "unmeasured",
+      "timeframe": "1wk",
+      "updated_at": "2026-12-23T12:36:44.037985+00:00"
+    }
+  ],
+  "counts": {
+    "cards": 10,
+    "cardsByStatus": {
+      "in_progress": 6,
+      "neutral": 2,
+      "unmeasured": 2
+    },
+    "feedByStatus": {
+      "in_progress": 6,
+      "neutral": 2,
+      "unmeasured": 2
+    },
+    "feedRows": 10,
+    "instruments": 197,
+    "profileActiveRows": 1,
+    "profileVersions": 1,
+    "proposals": 0
+  },
+  "diagnosisAsOf": "2026-12-25",
+  "diagnosisSummary": {
+    "artifactHash": "568ece5f633072d90325d96ccce6de43c2ad97fac36d4a4d3d228939140a51fd",
+    "byInstrument": {
+      "cmvqgdwcp0000xn4gvuf7pqvl": {
+        "n": 2,
+        "overlap": {
+          "closedOperable": 0,
+          "episodeCardIds": [],
+          "episodeHitRate": null,
+          "independentObservations": true,
+          "nonOverlappingEpisodes": 0,
+          "overlappingClosedOperable": 0,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        },
+        "technical": {
+          "cardIds": [],
+          "closedOperable": 0,
+          "hitRate": null,
+          "invalidated": 0,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje.",
+          "targetHit": 0,
+          "thresholdHeld": 0
+        }
+      },
+      "cmvqgdwcw0001xn4gctx3pvn0": {
+        "n": 7,
+        "overlap": {
+          "closedOperable": 0,
+          "episodeCardIds": [],
+          "episodeHitRate": null,
+          "independentObservations": true,
+          "nonOverlappingEpisodes": 0,
+          "overlappingClosedOperable": 0,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        },
+        "technical": {
+          "cardIds": [],
+          "closedOperable": 0,
+          "hitRate": null,
+          "invalidated": 0,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje.",
+          "targetHit": 0,
+          "thresholdHeld": 0
+        }
+      },
+      "ecbffcabd10844e5a874c9a2d": {
+        "n": 1,
+        "overlap": {
+          "closedOperable": 0,
+          "episodeCardIds": [],
+          "episodeHitRate": null,
+          "independentObservations": true,
+          "nonOverlappingEpisodes": 0,
+          "overlappingClosedOperable": 0,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        },
+        "technical": {
+          "cardIds": [],
+          "closedOperable": 0,
+          "hitRate": null,
+          "invalidated": 0,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje.",
+          "targetHit": 0,
+          "thresholdHeld": 0
+        }
+      }
+    },
+    "coverage": {
+      "in_progress": 6,
+      "inconclusive": 0,
+      "invalidated": 0,
+      "neutral": 2,
+      "no_invalidation": 0,
+      "no_target": 0,
+      "target_hit": 0,
+      "threshold_held": 0,
+      "threshold_pierced": 0,
+      "unmeasured": 2
+    },
+    "diagnosisAsOf": "2026-12-25",
+    "diagnosisVersion": "diagnosis_v1",
+    "excludedFutureCards": 0,
+    "feedVersion": "learning_feed_v1",
+    "isolation": {
+      "activationAllowed": false,
+      "modifiesPublication": false,
+      "modifiesThresholds": false,
+      "promotesImprovement": false
+    },
+    "n": 10,
+    "overlap": {
+      "closedOperable": 0,
+      "episodeCardIds": [],
+      "episodeHitRate": null,
+      "independentObservations": true,
+      "nonOverlappingEpisodes": 0,
+      "overlappingClosedOperable": 0,
+      "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+    },
+    "roles": {
+      "non_conclusive": 2,
+      "open": 6,
+      "technical_hit": 0,
+      "technical_hold": 0,
+      "technical_miss": 0,
+      "unmeasured": 2
+    },
+    "technical": {
+      "cardIds": [],
+      "closedOperable": 0,
+      "hitRate": null,
+      "invalidated": 0,
+      "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje.",
+      "targetHit": 0,
+      "thresholdHeld": 0
+    }
+  },
+  "feedRows": [
+    {
+      "as_of_bar_date": "2026-12-20",
+      "card_id": "38db8ff7c56a49dbb85c13ca6",
+      "engine_version": "analysis_engine_v1",
+      "fed_at": "2026-12-23T19:33:43.477080+00:00",
+      "id": "5b35e8019b824ba08eef46df2",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "resolved_bar_date": null,
+      "status": "unmeasured",
+      "timeframe": "1wk",
+      "updated_at": "2026-12-23T19:33:43.477080+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "card_id": "153cc71c7d0140c8a265dc113",
+      "engine_version": "analysis_engine_v1",
+      "fed_at": "2026-12-23T19:33:43.361743+00:00",
+      "id": "b6d11667b8764e51a9cd804db",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "resolved_bar_date": null,
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:43.361743+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "card_id": "22d796e838dd4abe86f2bb271",
+      "engine_version": "analysis_engine_v2",
+      "fed_at": "2026-12-23T19:33:43.353018+00:00",
+      "id": "455d8c0bea15452b875b8d7c3",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "resolved_bar_date": null,
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:43.353018+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "card_id": "28abe2ecb1074648885d34a52",
+      "engine_version": "analysis_engine_v2",
+      "fed_at": "2026-12-23T19:33:43.530173+00:00",
+      "id": "1dc4674749744fa8a830ca0ed",
+      "instrument_id": "cmvqgdwcp0000xn4gvuf7pqvl",
+      "resolved_bar_date": "2026-12-22",
+      "status": "neutral",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:43.530173+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "card_id": "46487fadc2bc492cbb6642ff8",
+      "engine_version": "analysis_engine_v1",
+      "fed_at": "2026-12-23T19:33:43.353018+00:00",
+      "id": "305c9130a82e473183d18f46f",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "resolved_bar_date": null,
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:43.353018+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "card_id": "94cc6cc7a13549769b9e9d069",
+      "engine_version": "analysis_engine_v1",
+      "fed_at": "2026-12-23T19:33:43.534309+00:00",
+      "id": "5fe947789ef943d388016a84a",
+      "instrument_id": "cmvqgdwcp0000xn4gvuf7pqvl",
+      "resolved_bar_date": "2026-12-22",
+      "status": "neutral",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:43.534309+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "card_id": "971fdd59c34d41b49d277088f",
+      "engine_version": "analysis_engine_v1",
+      "fed_at": "2026-12-23T19:33:43.554643+00:00",
+      "id": "542e05420c2c4487aa7b3630b",
+      "instrument_id": "ecbffcabd10844e5a874c9a2d",
+      "resolved_bar_date": null,
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:43.554643+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "card_id": "ac7813838e2e4723affb7bfbf",
+      "engine_version": "analysis_engine_v2",
+      "fed_at": "2026-12-23T19:33:43.346772+00:00",
+      "id": "d6ee3e4677194755937b92f28",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "resolved_bar_date": null,
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:43.346772+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-22",
+      "card_id": "ce02c11426eb421b8a3469d11",
+      "engine_version": "analysis_engine_v1",
+      "fed_at": "2026-12-23T19:33:43.364600+00:00",
+      "id": "ea7ccc2addc14f29a9588fc89",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "resolved_bar_date": null,
+      "status": "in_progress",
+      "timeframe": "1d",
+      "updated_at": "2026-12-23T19:33:43.364600+00:00"
+    },
+    {
+      "as_of_bar_date": "2026-12-23",
+      "card_id": "8173fcdbfd534632b9802d53d",
+      "engine_version": "analysis_engine_v1",
+      "fed_at": "2026-12-23T19:33:43.483372+00:00",
+      "id": "d8e8861b191a4c689b695c284",
+      "instrument_id": "cmvqgdwcw0001xn4gctx3pvn0",
+      "resolved_bar_date": null,
+      "status": "unmeasured",
+      "timeframe": "1wk",
+      "updated_at": "2026-12-23T19:33:43.483372+00:00"
+    }
+  ],
+  "gate": {
+    "closedOperable": 0,
+    "closedOperableThreshold": 20,
+    "conditionMet": false,
+    "instrumentsWithClosedOperable": []
+  },
+  "profileActive": [
+    {
+      "active_version_id": "profile_version_f58841408e364c46ad29d7bc26920070",
+      "bearish_max_pct": 40.0,
+      "bullish_min_pct": 60.0,
+      "id": "active",
+      "previous": null,
+      "updated_at": "2026-12-24T08:07:39.413994+00:00"
+    }
+  ],
+  "profileVersions": [
+    {
+      "activation_reason": "base_seed",
+      "bearish_max_pct": 40.0,
+      "bullish_min_pct": 60.0,
+      "created_at": "2026-12-24T08:07:39.413994+00:00",
+      "engine_version": "analysis_engine_v2",
+      "id": "profile_version_f58841408e364c46ad29d7bc26920070",
+      "indicator_pack": "analysis_pack_v2",
+      "parameter_hash": "152428db7859b8726570e174cacd897efbe77fc60f24d5e72ea80c735d480ed4",
+      "parent_version_id": null,
+      "source_proposal_id": null,
+      "version": 1
+    }
+  ],
+  "proposals": [],
+  "readOnly": true,
+  "tables": {
+    "analysis_engine_profile": true,
+    "analysis_engine_profile_versions": true,
+    "analysis_improvement_proposals": true,
+    "analysis_outcome_feed": true,
+    "instrument_technical_analyses": true,
+    "instruments": true
+  }
+}

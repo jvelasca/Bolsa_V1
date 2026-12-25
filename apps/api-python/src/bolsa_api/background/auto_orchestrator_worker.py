@@ -1004,6 +1004,7 @@ async def _instruments_for_cycle(
     orchestrator: Any,
     *,
     allowlist: tuple[str, ...],
+    symbol_lookup: Any | None = None,
 ) -> tuple[str, ...]:
     """Instrumentos a orquestar: ESTUDIO canónico, con CSV como allowlist opcional.
 
@@ -1049,9 +1050,14 @@ async def _instruments_for_cycle(
     if not ids:
         return ()
     if allowlist:
-        # El CSV actúa como filtro/allowlist cuando está configurado.
-        filtered = tuple(i for i in ids if i in set(allowlist))
-        return filtered
+        # El CSV actúa como filtro/allowlist (IDs o símbolos/yahoo del catálogo).
+        from bolsa_api.background.estudio_watch import (  # noqa: PLC0415
+            filter_estudio_ids_by_allowlist,
+        )
+
+        return await filter_estudio_ids_by_allowlist(
+            ids, allowlist, symbol_lookup=symbol_lookup
+        )
     return ids
 
 
@@ -1436,12 +1442,21 @@ async def auto_orchestrator_loop(
     """
     period = interval_seconds if interval_seconds is not None else _interval_seconds()
     allowlist = instrument_watch()
+    symbol_lookup = None
+    if session_factory is not None and allowlist:
+        from bolsa_api.background.estudio_watch import (  # noqa: PLC0415
+            make_session_symbol_lookup,
+        )
+
+        symbol_lookup = make_session_symbol_lookup(session_factory)
     # V2.32.1 (auditoría P2-02): AUTO promociona SOLO por evidencia. El override del
     # operador (`AUTO_ORCHESTRATOR_SHADOW_VALIDATED`) deja de cablearse en el camino
     # autónomo: no existe ruta NO EVIDENCE → OVERRIDE → PROMOTION. El override queda
     # reservado a herramientas manuales/admin (fuera del bucle AUTO).
     while True:
-        watch = await _instruments_for_cycle(orchestrator, allowlist=allowlist)
+        watch = await _instruments_for_cycle(
+            orchestrator, allowlist=allowlist, symbol_lookup=symbol_lookup
+        )
         if not watch:
             logger.warning(
                 "auto_orchestrator activo pero sin instrumentos — el universo ESTUDIO "

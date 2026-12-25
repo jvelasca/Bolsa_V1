@@ -95,7 +95,9 @@ class NeverCalledDetail:
 
 
 def _expected() -> date:
-    return expected_last_daily_bar(exchange="NASDAQ", country="US")
+    return expected_last_daily_bar(
+        exchange="NASDAQ", country="US", allow_legacy=True
+    )
 
 
 def _recent_bars(*, gap_days: int | None = None) -> list[OhlcvBar]:
@@ -120,6 +122,7 @@ def _use_case(
         FakeOhlcvRepository(bars),  # type: ignore[arg-type]
         NeverCalledDetail(),  # type: ignore[arg-type]
         None,
+        allow_legacy_calendar=True,
     )
 
 

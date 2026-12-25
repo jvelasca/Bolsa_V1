@@ -83,9 +83,13 @@ export function diaDValueDay(input: {
   const cycles = input.chainValue?.cycles ?? [];
   const withDay = cycles
     .map((cycle) => cycle.entryDay ?? null)
-    .filter((entry): entry is string => Boolean(entry && entry.trim()));
+    .map((entry) => (entry ?? "").trim())
+    .filter((entry): entry is string => Boolean(entry));
   if (withDay.length > 0) {
-    return { day: withDay[withDay.length - 1] as string, source: "cycle" };
+    const latest = withDay.reduce((max, current) =>
+      current > max ? current : max,
+    );
+    return { day: latest, source: "cycle" };
   }
   const bar = (input.barDate ?? "").trim();
   if (bar) return { day: bar, source: "bar" };

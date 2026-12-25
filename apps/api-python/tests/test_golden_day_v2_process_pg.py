@@ -11,7 +11,8 @@ FASE 1 — apertura real (≥3 señales, `fills > orders`):
 
 * El proceso abre una posición V2 por cada instrumento del watch (3 instrumentos, 3
   sectores distintos), con el camino REAL de fuentes: sector + ADV/fundamentos del
-  catálogo y ``EdgeReport`` persistido (sin dato el motor veta; aquí hay dato).
+  catálogo, ``statementPack`` PIT as-of y ``EdgeReport`` persistido (sin dato el motor
+  veta; aquí hay dato). El gate ``fa_pit_missing`` sigue fail-closed.
 * ``fills > orders``: la cola SIM parte la orden en tranchas (``fill_chunks``), así que
   el espejo durable ``sim_fill_finance_context`` tiene MÁS filas que ``venue_order_id``
   distintos — la prueba de que el día no finge un fill de una sola pieza.
@@ -224,6 +225,10 @@ async def _seed_instrument(
     y sin ADV/frescura por ``liquidity_unknown``. Sembrarlos es lo que certifica el
     camino real de producción.
 
+    El ``statementPack`` PIT es el mismo contrato que A9: sin pack as-of el BUY se
+    veta por ``fa_pit_missing``. Sembrarlo no relaja el gate; un pack ausente o
+    legacy sigue vetando.
+
     El id es DETERMINISTA (día reproducible) y la barrida que lo elige es PURA (sin BD):
     no depende de que el instrumento exista. El barrido de residuos del conftest
     (``purge_all_residuals``, ``inst-%``) lo borra al terminar la sesión de pytest —
@@ -231,11 +236,26 @@ async def _seed_instrument(
     idempotencia aquí es un no-op en la práctica y no un contrato de persistencia.
     """
     from bolsa_infrastructure.database.models.tables import InstrumentRow
+    from tests.support.fa_pit import healthy_statement_pack
 
+    now = datetime.now(UTC)
+    pack = healthy_statement_pack()
+    pack["sector"] = sector
+    snapshot = {
+        "fundamentals": {"advUsd": 50_000_000.0, "fetchedAt": now.isoformat()},
+        "statementPack": pack,
+    }
     async with factory() as session:
-        if await session.get(InstrumentRow, instrument_id) is not None:
+        existing = await session.get(InstrumentRow, instrument_id)
+        if existing is not None:
+            current = dict(existing.profile_snapshot or {})
+            if not isinstance(current.get("statementPack"), dict):
+                current.update(snapshot)
+                existing.profile_snapshot = current
+                existing.sector = existing.sector or sector
+                existing.updated_at = now
+                await session.commit()
             return
-        now = datetime.now(UTC)
         session.add(
             InstrumentRow(
                 id=instrument_id,
@@ -249,9 +269,7 @@ async def _seed_instrument(
                 type="stock",
                 is_active=True,
                 sector=sector,
-                profile_snapshot={
-                    "fundamentals": {"advUsd": 50_000_000.0, "fetchedAt": now.isoformat()}
-                },
+                profile_snapshot=snapshot,
                 created_at=now,
                 updated_at=now,
             )

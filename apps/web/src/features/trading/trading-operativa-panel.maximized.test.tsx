@@ -473,6 +473,22 @@ describe("TradingOperativaPanel — superficies dock y estrecha", () => {
     ).toBe(true);
   });
 
+  it("maximized y narrow exponen el acceso directo Simular DÍA-D del valor", () => {
+    for (const surface of ["maximized", "narrow"] as const) {
+      renderPanel(surface);
+      const link = screen.getByTestId("decision-dia-d-sim-link");
+      expect(link.getAttribute("href")).toBe(
+        "/auto/simular-valor?symbol=BBVA&instrumentId=inst-1&from=mercado",
+      );
+      expect(link.textContent).toContain("Simular DÍA-D");
+      expect(screen.getByTestId("decision-dia-d-feedback")).toBeTruthy();
+      expect(
+        screen.getByTestId("decision-dia-d-feedback-virtual-lock").textContent,
+      ).toContain("activationAllowed=false");
+      cleanup();
+    }
+  });
+
   it("dock reparte el contenido en cinco grupos y mueve el dictamen a Recomendación", () => {
     renderPanel("dock");
 

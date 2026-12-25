@@ -1,0 +1,156 @@
+{
+  "instrumentId": "cmvqgdwdm000fxn4gl7ewxazu",
+  "source": "cnmv_ifa_esef_audited_accounts",
+  "sourceReference": "ESEF XBRL-JSON filings.xbrl.org (CELLNEX TELECOM SA) + registros oficiales 18778, 19231, 19693, 20109, 20460, 20917 - Cuentas Anuales Consolidadas auditadas CLNX 2020-12-31..2025-12-31 (availableAt = fecha oficial de publicacion; fuentes: cnmv_ifa_official_publication)",
+  "sourceVersion": "ESEF-XBRL-JSON+CNMV-IFA-official-publications-2026-12-21",
+  "retrievedAt": "2026-12-21T13:01:13Z",
+  "pack": {
+    "schemaVersion": "fa_statement_pack_v2",
+    "capturedAt": "2026-12-21T13:01:13Z",
+    "sector": null,
+    "balanceSheetHistory": [
+      {
+        "endDate": "2020-12-31",
+        "availableAt": "2021-02-26",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalAssets": 24103728000.0,
+        "totalStockholderEquity": 8015915000.0,
+        "ordinarySharesNumber": 386928571.0
+      },
+      {
+        "endDate": "2021-12-31",
+        "availableAt": "2022-02-25",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalAssets": 41797347000.0,
+        "totalStockholderEquity": 14208097000.0,
+        "ordinarySharesNumber": 605801724.0
+      },
+      {
+        "endDate": "2022-12-31",
+        "availableAt": "2023-02-28",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalAssets": 44257749000.0,
+        "totalStockholderEquity": 14221105000.0,
+        "ordinarySharesNumber": 706475375.0
+      },
+      {
+        "endDate": "2023-12-31",
+        "availableAt": "2024-02-29",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalAssets": 44365244000.0,
+        "totalStockholderEquity": 13936758000.0,
+        "ordinarySharesNumber": 706475375.0
+      },
+      {
+        "endDate": "2024-12-31",
+        "availableAt": "2025-02-26",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalAssets": 43668415000.0,
+        "totalStockholderEquity": 14157978000.0,
+        "ordinarySharesNumber": 706475375.0
+      },
+      {
+        "endDate": "2025-12-31",
+        "availableAt": "2026-02-27",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalAssets": 42063557000.0,
+        "totalStockholderEquity": 12116349000.0,
+        "ordinarySharesNumber": 706475375.0
+      }
+    ],
+    "incomeStatementHistory": [
+      {
+        "endDate": "2020-12-31",
+        "availableAt": "2021-02-26",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalRevenue": 1604772000.0,
+        "netIncome": -135425000.0,
+        "operatingIncome": 158384000.0
+      },
+      {
+        "endDate": "2021-12-31",
+        "availableAt": "2022-02-25",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalRevenue": 2532799000.0,
+        "netIncome": -351365000.0,
+        "operatingIncome": 56937000.0
+      },
+      {
+        "endDate": "2022-12-31",
+        "availableAt": "2023-02-28",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalRevenue": 3495180000.0,
+        "netIncome": -297058000.0,
+        "operatingIncome": 230316000.0
+      },
+      {
+        "endDate": "2023-12-31",
+        "availableAt": "2024-02-29",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalRevenue": 4049223000.0,
+        "netIncome": -297220000.0,
+        "operatingIncome": 374072000.0
+      },
+      {
+        "endDate": "2024-12-31",
+        "availableAt": "2025-02-26",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalRevenue": 4353201000.0,
+        "netIncome": -28043000.0,
+        "operatingIncome": 196817000.0
+      },
+      {
+        "endDate": "2025-12-31",
+        "availableAt": "2026-02-27",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalRevenue": 4418346000.0,
+        "netIncome": -360776000.0,
+        "operatingIncome": 476052000.0
+      }
+    ],
+    "cashflowStatementHistory": [
+      {
+        "endDate": "2020-12-31",
+        "availableAt": "2021-02-26",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalCashFromOperatingActivities": 790280000.0,
+        "capitalExpenditures": -759648000.0
+      },
+      {
+        "endDate": "2021-12-31",
+        "availableAt": "2022-02-25",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalCashFromOperatingActivities": 1141168000.0,
+        "capitalExpenditures": -1521429000.0
+      },
+      {
+        "endDate": "2022-12-31",
+        "availableAt": "2023-02-28",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalCashFromOperatingActivities": 1829142000.0,
+        "capitalExpenditures": -2568516000.0
+      },
+      {
+        "endDate": "2023-12-31",
+        "availableAt": "2024-02-29",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalCashFromOperatingActivities": 2067775000.0,
+        "capitalExpenditures": -2193778000.0
+      },
+      {
+        "endDate": "2024-12-31",
+        "availableAt": "2025-02-26",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalCashFromOperatingActivities": 2306573000.0,
+        "capitalExpenditures": -2030336000.0
+      },
+      {
+        "endDate": "2025-12-31",
+        "availableAt": "2026-02-27",
+        "availableAtSource": "cnmv_ifa_official_publication",
+        "totalCashFromOperatingActivities": 2286046000.0,
+        "capitalExpenditures": -1760224000.0
+      }
+    ]
+  }
+}

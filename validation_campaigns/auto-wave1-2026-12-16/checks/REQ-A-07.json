@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "auto-wave1-requirement-check-v1",
+  "campaignId": "auto-wave1-2026-12-16",
+  "requirementId": "A-07",
+  "requirement": "Calendario de sesiones y festivos por mercado con manifiesto versionado, procedencia y digest; integrado en inputHash/replay y fail-closed fuera de cobertura.",
+  "closureCriterion": "Pruebas de festivos, cambios de horario, cierres parciales y rango fuera de cobertura; versión/hash del calendario en inputHash verificable en replay; no se inventan sesiones; fecha fuera de cobertura o mercado desconocido falla cerrado.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T17:49:24+01:00",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:b5789ee78ef3883263bf6e2400feb29ad83020eeff7a00eec638403960879716",
+    "dirtyDiffNote": "Solo quedan los 11 ficheros rastreados modificados y 4 documentos no rastreados declarados en baseline.json; no se recalcula el dirtyDiffHash histórico.",
+    "packageVersion": "0.1.0 (metadato del artefacto CLI); línea base de producto v2.88.247-beta"
+  },
+  "attribution": {
+    "subject": "arbol-local",
+    "notAttributedTo": ["main 04796120dc9148faea3963c9b0f295ce0d3a6d8b", "PR #132 41532bd1d48a99bd4ac3d5a82ebadc8826f12094"],
+    "implementationCommits": ["bcb2f0f102a9861c73b210c5ca11a30a1b01cdba"],
+    "sharedFixtureCommit": "6e24bd5c194b7a923e3da7ab3763f24753c3c815",
+    "accreditingFiles": [
+      "packages/py/market/src/bolsa_market/market_calendar.py",
+      "packages/py/market/tests/test_market_calendar_manifest.py",
+      "packages/py/market/src/bolsa_market/list_freshness.py",
+      "packages/py/application/src/bolsa_application/dia_d_sim_walk.py",
+      "packages/py/application/src/bolsa_application/dia_d_sim_runs.py",
+      "packages/py/application/tests/test_dia_d_sim_calendar_manifest.py",
+      "packages/py/application/tests/test_dia_d_sim_runs.py",
+      "tests/fixtures/auto-wave1/calendar.json"
+    ]
+  },
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest packages/py/market/tests/test_market_calendar.py packages/py/market/tests/test_market_calendar_manifest.py packages/py/application/tests/test_dia_d_sim_calendar_manifest.py packages/py/application/tests/test_dia_d_sim_walk.py packages/py/application/tests/test_dia_d_sim_runs.py packages/py/application/tests/test_dia_d_sim_audit.py -q",
+        "environment": "Hermético; manifiesto sintético etiquetado BME bme-synthetic-2026.1",
+        "observed": "111 passed",
+        "exitCode": 0,
+        "log": "logs/A07_calendar.log",
+        "logSha256": "sha256:7be5f0489127e51048c499dd09b7c0e5eb675b2aa8248eb711f7a1a24d960a30"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_data_integrity_audit.py --out validation_campaigns/auto-wave1-2026-12-16/artifacts/auto_data_integrity_audit.fixture.json",
+        "environment": "Modo fixture hermético; fixtureClass=SYNTHETIC_TECHNICAL; read-only",
+        "observed": "overall=PASS, checks=17; AUTO-DI-CAL PASS con venue=BME, version=bme-synthetic-2026.1, digest=sha256:f74923f9ba30ab80110d8a31b36d4b0a3e6517c9d28b8bfb42f506cfd1d521f4; inputs.inputHash incluye calendarVersion/calendarDigest; evidenceHash=sha256:fd03f411db06eea69b4d733603d2168fbcbf40fa902622b22d6ebd6517d437ce",
+        "exitCode": 0,
+        "log": "logs/A10_auto_data_integrity_audit.log",
+        "logSha256": "sha256:a0f8f25ee7850dfd298b8e5f5058a6fdb673c5b480f66c10291d881b6dddacdd"
+      }
+    ],
+    "idempotency": {
+      "observed": "Dos ejecuciones consecutivas producen el mismo evidenceHash sha256:fd03f411db06eea69b4d733603d2168fbcbf40fa902622b22d6ebd6517d437ce y exit 0",
+      "summary": "logs/A10_idempotency_summary.log"
+    }
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "Festivo dentro de semana (p. ej. día laborable) no es sesión",
+      "Cierre parcial cambia límites de sesión y estado resuelto",
+      "Cambio de horario/DST respetado por zona IANA",
+      "Fecha fuera de cobertura y mercado sin manifiesto fallan cerrados",
+      "Digest de calendario manipulado se rechaza; fuente/procedencia obligatorias",
+      "Replay con el mismo manifiesto mantiene inputHash; cambiar manifiesto cambia el hash",
+      "Una sesión válida sin barra no se convierte en día inventado; el calendario es la autoridad y el motor falla cerrado",
+      "Fixture no puede autodeclararse histórico (fixtureClass distinto rechazado)"
+    ],
+    "tests": [
+      "packages/py/market/tests/test_market_calendar_manifest.py::test_manifest_tampered_digest_rejected",
+      "packages/py/market/tests/test_market_calendar_manifest.py::test_manifest_requires_source_and_provenance",
+      "packages/py/market/tests/test_market_calendar_manifest.py::test_unknown_timezone_fails_closed",
+      "packages/py/market/tests/test_market_calendar_manifest.py::test_weekday_holiday_is_not_session",
+      "packages/py/market/tests/test_market_calendar_manifest.py::test_partial_close_changes_session_bounds_and_state",
+      "packages/py/market/tests/test_market_calendar_manifest.py::test_dst_transition_respected",
+      "packages/py/market/tests/test_market_calendar_manifest.py::test_out_of_coverage_fails_closed",
+      "packages/py/market/tests/test_market_calendar_manifest.py::test_input_descriptor_changes_with_manifest",
+      "packages/py/market/tests/test_market_calendar_manifest.py::test_fixture_class_cannot_be_historical",
+      "packages/py/application/tests/test_dia_d_sim_calendar_manifest.py::test_trading_calendar_uses_manifest_and_excludes_holiday",
+      "packages/py/application/tests/test_dia_d_sim_calendar_manifest.py::test_replay_same_manifest_hash_and_changed_manifest_changes_hash",
+      "packages/py/application/tests/test_dia_d_sim_calendar_manifest.py::test_out_of_coverage_replay_fails_closed"
+    ],
+    "command": "uv run pytest packages/py/market/tests/test_market_calendar.py packages/py/market/tests/test_market_calendar_manifest.py packages/py/application/tests/test_dia_d_sim_calendar_manifest.py -q",
+    "expected": "Detección/rechazo fail-closed y hash de replay estable/sensible al manifiesto",
+    "observed": "Todos los casos adversariales en PASS dentro de los 111 tests del bloque de calendario",
+    "exitCode": 0,
+    "log": "logs/A07_calendar.log"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/auto_data_integrity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:b1a073d5b488f2b331c10dae528b98298b874ffd03bea0b3ee813c5e54ac687b",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A07_calendar.log",
+      "type": "pytest-log",
+      "sha256": "sha256:7be5f0489127e51048c499dd09b7c0e5eb675b2aa8248eb711f7a1a24d960a30",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A10_auto_data_integrity_audit.log",
+      "type": "cli-log",
+      "sha256": "sha256:a0f8f25ee7850dfd298b8e5f5058a6fdb673c5b480f66c10291d881b6dddacdd",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    }
+  ],
+  "checkStatus": "PASS",
+  "technicalStatus": "PASS",
+  "dependency": {
+    "requirements": ["A-03", "A-10"],
+    "gate0": "BLOCKED (el manifiesto sintético de fixture no depende de Gate 0; un manifiesto de producción exigirá fuente real y procedencia verificable)",
+    "state": "Dependencias técnicas satisfechas; el calendario sintético no se presenta como calendario real de mercado"
+  },
+  "responsible": "Equipo técnico Ola 1 — mercado/calendario y motor DÍA-D",
+  "verifier": "pendiente de verificación independiente",
+  "verificationDateUtc": "2026-12-16T16:55:00Z",
+  "proposedVerdict": "CERRADO",
+  "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+  "closureApplied": false,
+  "limitations": [
+    "El manifiesto de fixture es sintético (bme-synthetic-2026.1); producción requerirá fuente real y fechas verificables sin invención",
+    "El cierre definitivo en la matriz requiere verificación independiente según protocolo §6.7; no se altera la matriz maestra 0/65"
+  ],
+  "activationDecision": "NO AUTORIZADA / no aplica; sin cambios de política ni activación de workers"
+}

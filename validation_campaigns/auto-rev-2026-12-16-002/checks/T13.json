@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "dia-d-sim-audit-v1",
+  "campaignId": "auto-rev-2026-12-16-002",
+  "profile": "synthetic",
+  "code": {
+    "subject": "arbol-local",
+    "sha": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "packageVersion": "2.11.247-beta",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:166aa8cabb452f286119e457234ccb68559bf20763257aa832e60f32f293095a"
+  },
+  "executedAtUtc": "2026-12-16T11:07:27Z",
+  "responsible": "revisión automatizada sobre protocolo",
+  "verifier": "pendiente de verificación independiente",
+  "activationAuthorized": false,
+  "checkId": "T13",
+  "group": "PAPER",
+  "requirementIds": ["D-04", "G-03"],
+  "status": "INCONCLUSIVE",
+  "subchecks": [
+    {
+      "observed": "10 passed",
+      "status": "PASS",
+      "name": "T13_paper_unit",
+      "exitCode": 0,
+      "log": "logs/T13_paper_unit.log"
+    },
+    {
+      "observed": "1 passed sobre BD aislada sin material PAPER real",
+      "status": "PASS",
+      "name": "T13_paper_pg",
+      "exitCode": 0,
+      "log": "logs/T13_paper_pg.log"
+    },
+    {
+      "observed": "Sin campaña PAPER real certificada; AUTO/PAPER sin activación; scripts v2_98/v2_100 no ejecutados",
+      "status": "NOT_RUN",
+      "name": "T13_campaign_real",
+      "exitCode": null,
+      "log": null
+    }
+  ],
+  "notMeasured": ["Campaña PAPER >=4 días, >=2 regímenes, >=32 ciclos", "UNKNOWN != 0 sobre evidencia real"],
+  "limitations": ["Certificador probado en vacío/aislado; no sustituye campaña real"]
+}

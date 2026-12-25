@@ -1,0 +1,127 @@
+Ejercicio 2020-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2021-03-26
+registro CNMV: {'registry': '18822', 'fiscalClose': '2020-12-31', 'publicationDate': '2021-03-26', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A-17728593', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593'}
+
+totalAssets [Total activo] = 2805963000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 1421306000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 192129070.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2022-12-31
+totalRevenue [Ingresos totales] = 1525708000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 96388000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 184063000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 292064000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -41315000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+  nota: cifra comparativa extraida del informe oficial 2021-12-31
+
+Ejercicio 2021-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-04-28
+registro CNMV: {'registry': '19282', 'fiscalClose': '2021-12-31', 'publicationDate': '2022-04-28', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-17728593', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593'}
+
+totalAssets [Total activo] = 3505332000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 1614084000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 192129070.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2022-12-31
+totalRevenue [Ingresos totales] = 2233684000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 252363000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 381663000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 342584000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -71422000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2022-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-03-31
+registro CNMV: {'registry': '19709', 'fiscalClose': '2022-12-31', 'publicationDate': '2023-03-31', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-17728593', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593'}
+
+totalAssets [Total activo] = 3772945000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 1669850000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 192129070.0
+  formula/concepto: esef_notes_share_count (score=12): serva indisponible por capital amortizado por importe igual al valor nominal de las acciones amortizadas. Asimismo, se acordó solicitar la exclusión de negociación de las acciones que se amortizaron Capital suscrito Al 31 de diciembre de 20
+totalRevenue [Ingresos totales] = 2449325000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 159931000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 304312000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 120276000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -78369000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+  nota: cifra comparativa extraida del informe oficial 2023-12-31
+
+Ejercicio 2023-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-03-21
+registro CNMV: {'registry': '20124', 'fiscalClose': '2023-12-31', 'publicationDate': '2024-03-21', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-17728593', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593'}
+
+totalAssets [Total activo] = 3507439000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 1567557000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 192129070.0
+  formula/concepto: esef_notes_share_count (score=15): serva indisponible por capital amortizado por importe igual al valor nominal de las acciones amortizadas. Asimismo, se acordó solicitar la exclusión de negociación de las acciones que se amortizaron Capital suscrito Al 31 de diciembre de 20
+totalRevenue [Ingresos totales] = 2105629000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 113827000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 236056000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 428930000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -64130000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2024-12-31 (informe 2024-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-03-27
+registro CNMV: {'registry': '20530', 'fiscalClose': '2024-12-31', 'publicationDate': '2025-03-27', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-17728593', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593'}
+
+totalAssets [Total activo] = 3637079000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 1647183000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 192129070.0
+  formula/concepto: esef_notes_share_count (score=15):  El capital social está formado por 192.129.070 acciones ordinarias de valor nominal 1 euro , totalmente suscritas y desembolsadas. Capital suscrito Al 31 de diciembre de 2024 el capital social de Fluidra, S.A, está representado por 192.129
+totalRevenue [Ingresos totales] = 2160542000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 138068000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 259718000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 310602000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -73108000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2025-12-31 (informe 2025-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2026-03-26
+registro CNMV: {'registry': '20947', 'fiscalClose': '2025-12-31', 'publicationDate': '2026-03-26', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-17728593', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-17728593'}
+
+totalAssets [Total activo] = 3414404000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 1591782000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 192129070.0
+  formula/concepto: esef_notes_share_count (score=15):  El capital social está formado por 192.129.070 acciones ordinarias de valor nominal 1 euro , totalmente suscritas y desembolsadas. CAPITAL SUSCRITO Al 31 de diciembre de 2025 el capital social de Fluidra, S.A, está representado por 192.129
+totalRevenue [Ingresos totales] = 2248203000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 176026000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 309274000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 342601000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -71099000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)

@@ -68,7 +68,7 @@ async def test_portfolio_trade_buy_allows_when_opening_seeded() -> None:
                 json={
                     "instrumentId": instrument_id,
                     "type": "buy",
-                    "quantity": 1,
+                    "quantity": 10,
                     "price": 10,
                     "idempotencyKey": "i1-allow-abcdefghij",
                 },

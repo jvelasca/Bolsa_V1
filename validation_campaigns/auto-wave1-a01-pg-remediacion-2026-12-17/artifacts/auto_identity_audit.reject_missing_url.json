@@ -1,0 +1,55 @@
+{
+  "evidenceHash": "sha256:df621033b7201aa93221c24f77df84658fa642259774d07e944f33ee9a497045",
+  "generatedAtUtc": "2026-12-17T07:31:32.453688+00:00",
+  "report": {
+    "audit": "auto_identity",
+    "auditContract": "dia-d-sim-audit-v1",
+    "checks": [
+      {
+        "evidence": {
+          "error": "identity_source_unavailable:AuditDatabaseError:audit_pg_database_url_missing"
+        },
+        "expected": "fuente de identidad legible y etiquetada",
+        "id": "AUTO-ID-SOURCE",
+        "observed": "identity_source_unavailable:AuditDatabaseError:audit_pg_database_url_missing",
+        "reason": null,
+        "status": "FAIL"
+      }
+    ],
+    "code": {
+      "dirty": false,
+      "packageVersion": "0.1.0",
+      "sha": "b163a4c245a014e1010c90bc704f972ffdde67f6"
+    },
+    "frozen": {
+      "bindingContextDigest": null,
+      "mode": null,
+      "policyIdentity": null,
+      "strategyIdentity": null
+    },
+    "inputs": {
+      "accountId": null,
+      "inputHash": null,
+      "mode": "db_readonly",
+      "schemaVersion": null,
+      "t0": null,
+      "t1": null,
+      "universe": []
+    },
+    "issues": [
+      "identity_source_unavailable:AuditDatabaseError:audit_pg_database_url_missing"
+    ],
+    "notMeasured": [],
+    "overall": "FAIL",
+    "pit": {
+      "barsSource": null,
+      "currency": null,
+      "gaps": [],
+      "liquidity": {},
+      "sectorSources": []
+    },
+    "runId": null,
+    "schemaVersion": "auto-audit-v1"
+  },
+  "schemaVersion": "auto-audit-v1-envelope"
+}

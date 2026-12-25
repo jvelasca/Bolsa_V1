@@ -7,18 +7,25 @@ import { useMemo, useState } from "react";
 import {
   formatMetricValue,
   honestyLabelOrDefault,
+  metricNumber,
   parseSimWalkResult,
   SIM_WALK_GAP,
+  SIM_WALK_METRIC_KEYS,
   type DiaDSimRunDto,
 } from "@/features/auto-sim-walk/sim-walk-model";
 
-const COMPARE_KEYS = [
-  "totalReturn",
-  "maxDrawdown",
-  "sharpeRatio",
-  "returnBasis",
-  "curveBasis",
-] as const;
+const COMPARE_METRIC_ROWS = [
+  { label: "netReturnPct (retorno neto %)", kind: "netReturn" },
+  { label: "maxDrawdownPct (%)", kind: "maxDrawdown" },
+  { label: "sharpeRatio", kind: "sharpe" },
+  { label: "buyHoldReturnPct (%)", kind: "buyHold" },
+  { label: "excessVsBuyHoldPct (%)", kind: "excessVsBuyHold" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  kind: keyof typeof SIM_WALK_METRIC_KEYS;
+}>;
+
+const COMPARE_BASIS_KEYS = ["returnBasis", "curveBasis"] as const;
 
 function modeLabel(run: DiaDSimRunDto): string {
   const raw = run.payload?.mode;
@@ -111,7 +118,22 @@ export function SimWalkCompare({ runs }: { runs: DiaDSimRunDto[] }) {
               <td>{honestyLabelOrDefault(leftResult.honestyLabel)}</td>
               <td>{honestyLabelOrDefault(rightResult.honestyLabel)}</td>
             </tr>
-            {COMPARE_KEYS.map((key) => (
+            {COMPARE_METRIC_ROWS.map((row) => (
+              <tr key={row.kind}>
+                <td className="py-1">{row.label}</td>
+                <td>
+                  {formatMetricValue(
+                    metricNumber(leftResult.metrics, row.kind) ?? SIM_WALK_GAP,
+                  )}
+                </td>
+                <td>
+                  {formatMetricValue(
+                    metricNumber(rightResult.metrics, row.kind) ?? SIM_WALK_GAP,
+                  )}
+                </td>
+              </tr>
+            ))}
+            {COMPARE_BASIS_KEYS.map((key) => (
               <tr key={key}>
                 <td className="py-1">{key}</td>
                 <td>

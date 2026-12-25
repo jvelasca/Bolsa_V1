@@ -1,0 +1,60 @@
+Rastro de terminales de Vite — contraste del dictamen de arranque API y ledger — 2026-12-23
+Captura de metadatos: 2026-12-23T20:43+01:00
+Fuente: terminales del workspace. Este ciclo no detuvo ni relanzó Vite ni la API.
+No se atribuye una persona. Se registra el comando, la hora y el resultado.
+
+## Vite original
+
+Terminal 946574
+command: pnpm --filter @bolsa/web dev
+title: Start Vite web dev server on 5173
+started_at: 2026-12-23T13:05:13.821Z
+ended_at: 2026-12-23T19:33:18.700Z
+exit_code: 4294967295
+status: failed
+
+Esa hora de fin coincide con la parada documentada en el arranque: 20:33:18+01:00.
+
+## Reaparición concurrente
+
+Terminal 946575
+command: pnpm --filter @bolsa/web dev
+title: Restart Vite web server on port 5173
+started_at: 2026-12-23T19:33:35.984Z
+status: running
+Vite ready: Local: http://127.0.0.1:5173/
+
+Ese arranque no es el relanzamiento autorizado del ciclo. El ciclo autorizado arrancó la API a las 20:33:24+01:00 y tenía previsto relanzar Vite al final, después de las GET controladas.
+Las GET controladas empezaron a las 20:33:43+01:00, con Vite ya en 5173.
+
+## Relanzamiento autorizado
+
+Terminal 215404
+title: Relaunch Vite web dev server on 5173
+started_at: 2026-12-23T19:34:03.849Z
+VITE_START=2026-12-23T20:34:04.2493506+01:00
+ended_at: 2026-12-23T19:34:04.979Z
+exit_code: 1
+Error: Port 5173 is already in use
+
+## API del ciclo autorizado
+
+Terminal 215403
+title: Start API only with XTB autostart disabled
+started_at: 2026-12-23T19:33:24.255Z
+API_START=2026-12-23T20:33:24.6436929+01:00
+XTB_BRIDGE_AUTOSTART=0
+status: running
+
+GET technical-analysis en ese log al contraste: 15
+  8 GET de ficha
+  4 GET de outcomes
+  3 GET de diagnosis
+Todas pertenecen al ciclo controlado de BBVA, SAN y AAPL.
+No hay GET de ficha posterior al cierre del arranque.
+
+## Lectura
+
+Vite se detuvo a las 20:33:18. Otra sesión del workspace lo relanzó a las 20:33:35. El relanzamiento autorizado a las 20:34:04 encontró el puerto ocupado.
+Con Vite y API en marcha, la UI siguió llamando a rutas ajenas al ciclo. Esas rutas no cambiaron el recuento de fichas ni el ledger en el cierre documentado ni en el corte vivo de este contraste.
+La supervisión de procesos del arranque no quedó aislada. La integridad de datos y el resultado funcional se revalidan por separado.

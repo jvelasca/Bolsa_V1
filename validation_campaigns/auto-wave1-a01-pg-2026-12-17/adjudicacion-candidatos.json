@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "auto-wave1-adjudicacion-candidatos-v1",
+  "campaignId": "auto-wave1-a01-pg-2026-12-17",
+  "generatedAtUtc": "2026-12-16T23:17:00Z",
+  "nature": "Registro de los dictamenes independientes PASS de A-02, A-07 y A-09 como candidatos a cierre segun el protocolo de revision y aceptacion AUTO (seccion 4), SIN aplicar cambios a la matriz maestra.",
+  "subject": {
+    "commitSha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "shortSha": "5639383f",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidenceExcluded": "validation_campaigns/"
+  },
+  "independentAudit": {
+    "path": "docs/engineering/auditoria-independiente-remediacion-f1f3-ola1-2026-12-16.md",
+    "sha256": "sha256:9fe25d93ad299233ff77bd2e54e2fa17ed8d88a5055eaf1d9b3736c56e8c4489",
+    "verifier": "verificador independiente (auditoria de solo lectura con reejecucion aislada)",
+    "dateUtc": "2026-12-16",
+    "scope": "F1/A-02, F2/A-07, F3/A-09 sobre 5639383f; A-01 INCONCLUSIVE por PostgreSQL aislado no disponible",
+    "traceabilityNote": "H-T1: los artefactos CLI de las campanas auto-wave1-remediacion* contienen report.code.sha=08925d4b (pre-commit, dirty=true) y no son reproduccion exacta de 5639383f; la reejecucion independiente sobre 5639383f es la evidencia autoritativa. Esta distincion debe conservarse en cualquier certificacion futura."
+  },
+  "governance": {
+    "masterMatrix": "0/65",
+    "closureApplied": false,
+    "gate0PitHistorical": "BLOCKED",
+    "pr132": "NO APROBADA",
+    "routeA": "APROBADA",
+    "routeB": "NO AUTORIZADA",
+    "autoPaperActivation": "NO AUTORIZADA",
+    "workers": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "note": "Los tres PASS acreditan las rutas verificadas en 5639383f, no la certificacion global de AUTO ni la autorizacion de activacion."
+  },
+  "candidates": [
+    {
+      "requirementId": "A-02",
+      "requirement": "Contrato comun de calidad de datos adjunto a cada decision (distinguir 0, null, vacio, desconocido, no evaluado y no disponible).",
+      "closureCriterion": "Contrato obligatorio y validado en RiskDecision, check_opening, opening_permission y todas las rutas de execution_router; pruebas positivas y adversarias; auditoria de integridad CLI reproducible y read-only.",
+      "shaAudited": {
+        "commitSha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+        "branch": "feat/dia-d-por-valor-simulador",
+        "dirty": false,
+        "trackedTreeClean": true
+      },
+      "attribution": "Arbol local limpio 5639383f; no atribuible a main ni a PR #132.",
+      "independentVerdict": {
+        "status": "PASS",
+        "label": "PASS tecnico independiente, candidato a cierre",
+        "sourceSection": "3.1 F1 / A-02",
+        "reproducibleReexecution": "Reejecucion independiente en HEAD: 72 passed (F1) y 264 passed (suite previa A-02/A-09); CLI auto_data_integrity_audit modo fixture overall=PASS, 17 checks, issues=[], idempotente; --write/--migrate exit 2 con audit_read_only_violation.",
+        "adversarial": "Cubierta en el informe independiente: contratos ausentes/mal formados/manipulados rechazados por validador canonico; rutas allow/deny fail-closed; validacion previa a persistencia."
+      },
+      "evidencePersisted": [
+        {
+          "path": "docs/engineering/auditoria-independiente-remediacion-f1f3-ola1-2026-12-16.md",
+          "sha256": "sha256:9fe25d93ad299233ff77bd2e54e2fa17ed8d88a5055eaf1d9b3736c56e8c4489",
+          "role": "dictamen independiente autoritativo sobre 5639383f"
+        },
+        {
+          "path": "validation_campaigns/auto-wave1-remediacion-f1f3-2026-12-16/checks/REQ-A-02.json",
+          "sha256": "sha256:992ffe20cbc326ea708df652431d6b54cab9bb475ae03d2226308699261d32c0",
+          "role": "evidencia tecnica de campana previa (no modificada); su trazabilidad CLI queda sujeta a H-T1"
+        }
+      ],
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS independiente",
+      "verdict": "CANDIDATO A CIERRE (PASS independiente)",
+      "closureApplied": false,
+      "matrixState": "0/65 sin cambios",
+      "dependencies": "Gate 0 PIT historico BLOCKED no se altera; el cierre de A-02 no autoriza activacion ni certifica AUTO global.",
+      "responsible": "Responsable tecnico del modulo de riesgo/ejecucion y custodia de evidencia.",
+      "verificationDateUtc": "2026-12-16",
+      "observations": [
+        "H-F1-01 (baja, endurecimiento): copia superficial del contrato en RiskDecision; mutacion externa posterior detectable y rechazada al validar; sin ruta de produccion alcanzable. Recomendacion: deepcopy defensivo.",
+        "H-F1-02 (baja, endurecimiento): atajo del validador DTO para instancias DataQualityContractDto preconstruidas; no alcanzable por HTTP/BD reales. Recomendacion: revalidar siempre.",
+        "H-F1-03 (baja/informativa): _persist_gate_memory guarda policyGate sin riskEngine anidado; el contrato si queda en lineage.riskEngine y gate_evaluated. Recomendacion: homogeneizar forma o documentar."
+      ],
+      "activationDecision": "NO AUTORIZADA (no aplica autorizacion por este registro)"
+    },
+    {
+      "requirementId": "A-07",
+      "requirement": "Calendario de mercado versionado y fallo cerrado sin manifiesto.",
+      "closureCriterion": "run_mode_a/run_mode_b con allow_legacy_calendar=False por defecto; fallo cerrado sin manifiesto versionado valido; ningun camino legacy abierto en produccion; suite A-07/F2 PASS.",
+      "shaAudited": {
+        "commitSha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+        "branch": "feat/dia-d-por-valor-simulador",
+        "dirty": false,
+        "trackedTreeClean": true
+      },
+      "attribution": "Arbol local limpio 5639383f; no atribuible a main ni a PR #132.",
+      "independentVerdict": {
+        "status": "PASS",
+        "label": "PASS tecnico independiente, candidato a cierre",
+        "sourceSection": "3.2 F2 / A-07",
+        "reproducibleReexecution": "Reejecucion independiente en HEAD: suite A-07/F2 198 passed (superset de 154 previos).",
+        "adversarial": "Sin manifiesto versionado valido, run_mode_a/run_mode_b, _collect_trading_days y utilidades asociadas fallan cerrado con CalendarError('calendar_manifest_required')."
+      },
+      "evidencePersisted": [
+        {
+          "path": "docs/engineering/auditoria-independiente-remediacion-f1f3-ola1-2026-12-16.md",
+          "sha256": "sha256:9fe25d93ad299233ff77bd2e54e2fa17ed8d88a5055eaf1d9b3736c56e8c4489",
+          "role": "dictamen independiente autoritativo sobre 5639383f"
+        },
+        {
+          "path": "validation_campaigns/auto-wave1-remediacion-f1f3-2026-12-16/checks/REQ-A-07.json",
+          "sha256": "sha256:ec50abf578b2f51d4acba3aa06a1ccb455c5c053b9b4025f2693ecceef3c8a53",
+          "role": "evidencia tecnica de campana previa (no modificada); su trazabilidad CLI queda sujeta a H-T1"
+        }
+      ],
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS independiente",
+      "verdict": "CANDIDATO A CIERRE (PASS independiente)",
+      "closureApplied": false,
+      "matrixState": "0/65 sin cambios",
+      "dependencies": "Gate 0 PIT historico BLOCKED no se altera; la ausencia de manifiestos reales en config/market-calendars/ implica fallo cerrado en produccion hasta su provision, comportamiento requerido por A-07.",
+      "responsible": "Responsable tecnico del modulo de calendario de mercado y custodia de evidencia.",
+      "verificationDateUtc": "2026-12-16",
+      "observations": [
+        "H-F2-01 (informativa, excepcion acotada): el unico allow_legacy_calendar=True no-test esta en dia_d_sim_causality_audit.py, arnes acotado de auditoria de causalidad usado por scripts/sim_walk_causality_audit.py; no es punto de entrada de produccion, simulador, worker ni API."
+      ],
+      "activationDecision": "NO AUTORIZADA (no aplica autorizacion por este registro)"
+    },
+    {
+      "requirementId": "A-09",
+      "requirement": "Pipeline de opinion diaria, persistencia, DTO, contrato y cockpit con dataQuality fail-closed.",
+      "closureCriterion": "Migracion 079_opinion_data_quality, modelo/repositorio/servicio fail-closed, DTO API no nulo con contrato validado, OpenAPI/schema regenerados, propagacion UI fail-closed y suites PASS.",
+      "shaAudited": {
+        "commitSha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+        "branch": "feat/dia-d-por-valor-simulador",
+        "dirty": false,
+        "trackedTreeClean": true
+      },
+      "attribution": "Arbol local limpio 5639383f; no atribuible a main ni a PR #132.",
+      "independentVerdict": {
+        "status": "PASS",
+        "label": "PASS tecnico independiente, candidato a cierre",
+        "sourceSection": "3.3 F3 / A-09",
+        "reproducibleReexecution": "Reejecucion independiente en HEAD: F3 Python 47 passed; web dirigido 87 passed; web completo 3096 passed; shared 1041 passed | 1 todo; typechecks shared y web exit 0; regeneracion temporal OpenAPI/schema.d.ts identica a la versionada (266 paths, 581 schemas).",
+        "adversarial": "Filas historicas con data_quality NULL publican ausencia explicita decision_quality_missing; contratos manipulados se rechazan/degradan fail-closed; pruebas de contrato y UI cubren contrato ausente, valido y manipulado."
+      },
+      "evidencePersisted": [
+        {
+          "path": "docs/engineering/auditoria-independiente-remediacion-f1f3-ola1-2026-12-16.md",
+          "sha256": "sha256:9fe25d93ad299233ff77bd2e54e2fa17ed8d88a5055eaf1d9b3736c56e8c4489",
+          "role": "dictamen independiente autoritativo sobre 5639383f"
+        },
+        {
+          "path": "validation_campaigns/auto-wave1-remediacion-f1f3-2026-12-16/checks/REQ-A-09.json",
+          "sha256": "sha256:b47774073085acb57e9ffa63a1ef21e68133e5f0ed9f6ddeaaa9fc370003194f",
+          "role": "evidencia tecnica de campana previa (no modificada); su trazabilidad CLI queda sujeta a H-T1"
+        }
+      ],
+      "checkStatus": "PASS",
+      "technicalStatus": "PASS independiente",
+      "verdict": "CANDIDATO A CIERRE (PASS independiente)",
+      "closureApplied": false,
+      "matrixState": "0/65 sin cambios",
+      "dependencies": "Gate 0 PIT historico BLOCKED no se altera; la migracion 079 se verifico por inspeccion y suite de integracion existente, no se aplico sobre base operativa.",
+      "responsible": "Responsable tecnico del pipeline de opinion diaria/API/UI y custodia de evidencia.",
+      "verificationDateUtc": "2026-12-16",
+      "observations": [
+        "H-F1-02 aplica tambien al borde API: atajo del validador para DataQualityContractDto preconstruidas, no alcanzable desde peticiones reales.",
+        "El tipo compartido admite dataQuality?: ... | null por robustez defensiva mientras el API siempre publica objeto valido (ausente o medido); la UI maneja ambos casos fail-closed."
+      ],
+      "activationDecision": "NO AUTORIZADA (no aplica autorizacion por este registro)"
+    }
+  ],
+  "pendingRequirements": [
+    {
+      "requirementId": "A-01",
+      "status": "NO CERRADO / FAIL EN SUITE POSTGRESQL AISLADA",
+      "reason": "No existe dictamen independiente y la ejecucion local de la suite PostgreSQL aislada sobre bolsa_v1_audit_a01 no supera PASS (2 failed en suite completa; 1 failed en suite PG aislada). Ver checks/REQ-A-01.json.",
+      "closureApplied": false
+    }
+  ],
+  "nextSteps": [
+    "Corregir los defectos detectados en el arnes/pruebas de A-01 (aislamiento de DATABASE_URL y llamada sincrona a la CLI dentro de test async) y re-ejecutar la suite PostgreSQL aislada hasta PASS.",
+    "Obtener dictamen independiente de A-01 sobre la nueva evidencia.",
+    "Solo entonces realizar la adjudicacion formal conjunta de A-02, A-07, A-09 y A-01 en la matriz maestra."
+  ]
+}

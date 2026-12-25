@@ -1,0 +1,991 @@
+﻿{
+    "schemaVersion":  "dia-d-evidence-manifest-v1",
+    "campaignId":  "auto-rev-2026-12-16-001",
+    "generatedAtUtc":  "2026-12-16T08:44:35Z",
+    "algorithm":  "SHA-256",
+    "responsible":  "revisión automatizada sobre protocolo",
+    "verifier":  "pendiente de verificación independiente",
+    "immutability":  "Evidencia histórica de campaña no modificada tras su generación",
+    "fileCount":  79,
+    "files":  [
+                  {
+                      "path":  "artifacts/scripts/identity-estudio.json",
+                      "sha256":  "da598a7ed905d988f1dcb3ebc48b3304b11f24f2d9f03040d8915cadb3657593",
+                      "bytes":  1364,
+                      "kind":  "artifact",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "artifacts/scripts/pit-integrity-estudio.json",
+                      "sha256":  "d2c1224c7c9adc09baec371b683223393cc1421a1fe7dcd0a56a1af3f022cc2f",
+                      "bytes":  5158,
+                      "kind":  "artifact",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "artifacts/scripts/preflight-estudio-t0-2026-11-02.json",
+                      "sha256":  "14868d17486552663e50be009cbd1777266a3f4be378c1c426dbcd6de9419d5f",
+                      "bytes":  229,
+                      "kind":  "artifact",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "campaign-manifest.json",
+                      "sha256":  "e370428cf0de984709ddcb1a36b21b6098ba1ef7fc59b3562f104d236958d3e8",
+                      "bytes":  2393,
+                      "kind":  "report",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "checks/GATE0-PIT-SOURCE-SEARCH.json",
+                      "sha256":  "d6b64daff3c86935e7f8de7717d01b2e70759487db55dc412ca2cb68619d370c",
+                      "bytes":  2814,
+                      "kind":  "check",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "checks/REQUIREMENTS-ADJUDICATION.json",
+                      "sha256":  "9605745bf57e144b4c2b97f63c71ed93ca251b926c61dd4da57c591f105eb55e",
+                      "bytes":  43430,
+                      "kind":  "check",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T01.json",
+                      "sha256":  "ebd74ec0ce7af6ac8cbcd9357ee041af8ce230736b60a8a25524d3bcdc31ec61",
+                      "bytes":  3452,
+                      "kind":  "check",
+                      "checkId":  "T01",
+                      "requirementIds":  [
+                                             "A-01",
+                                             "A-02",
+                                             "A-03",
+                                             "A-04",
+                                             "A-05",
+                                             "A-06",
+                                             "A-07",
+                                             "A-08",
+                                             "A-09",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T02.json",
+                      "sha256":  "6127abed0065722cfc48b1238f79f2bc2202ceb0b32b0e4748c64fc2487d514b",
+                      "bytes":  2579,
+                      "kind":  "check",
+                      "checkId":  "T02",
+                      "requirementIds":  [
+                                             "A-01",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T03.json",
+                      "sha256":  "cdb365872df1b8e15c0788b54823f42dca7c1af48460987b0600af7b8b9a393c",
+                      "bytes":  1578,
+                      "kind":  "check",
+                      "checkId":  "T03",
+                      "requirementIds":  [
+                                             "A-03",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T04.json",
+                      "sha256":  "f97392f500d4a45623a0a5eb06c6f1c9403d27760deba5e233ee61c0c3946e19",
+                      "bytes":  1492,
+                      "kind":  "check",
+                      "checkId":  "T04",
+                      "requirementIds":  [
+                                             "B-02",
+                                             "D-02"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T05.json",
+                      "sha256":  "9871a83acb3448a29597fec4b1a4b1540b29c73b47a6ecbaacba083898be1a2f",
+                      "bytes":  2203,
+                      "kind":  "check",
+                      "checkId":  "T05",
+                      "requirementIds":  [
+                                             "B-01",
+                                             "B-02",
+                                             "B-07"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T06.json",
+                      "sha256":  "a427b65df934c3c31b39758c678ba4ccf567c776ac0c7b54de1814ffa11cdcaf",
+                      "bytes":  1486,
+                      "kind":  "check",
+                      "checkId":  "T06",
+                      "requirementIds":  [
+                                             "B-03"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T07.json",
+                      "sha256":  "d28fd33db5de52aad5a0f48d03afb90d66ad45d235f4609fe68810e9d8d62015",
+                      "bytes":  1477,
+                      "kind":  "check",
+                      "checkId":  "T07",
+                      "requirementIds":  [
+                                             "B-02",
+                                             "B-05",
+                                             "C-02"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T08.json",
+                      "sha256":  "f0ae2a9945429e092f89be3eec55815493281e17bc901415aebc01fdbc03d071",
+                      "bytes":  1865,
+                      "kind":  "check",
+                      "checkId":  "T08",
+                      "requirementIds":  [
+                                             "B-04",
+                                             "B-05",
+                                             "B-06",
+                                             "C-06"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T09.json",
+                      "sha256":  "1538b20aa6287fa96a341c58a9ba8ca43dd2116297e428e19928994e8fc0f684",
+                      "bytes":  2105,
+                      "kind":  "check",
+                      "checkId":  "T09",
+                      "requirementIds":  [
+                                             "B-07",
+                                             "C-02"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T10.json",
+                      "sha256":  "0263bc794b58ffc3d8fda5b28fbafcfff042a454cec80dc9513b7dc3fcc2a2fb",
+                      "bytes":  1801,
+                      "kind":  "check",
+                      "checkId":  "T10",
+                      "requirementIds":  [
+                                             "C-01",
+                                             "C-03"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T11.json",
+                      "sha256":  "18be6624fef355f7f737b7e0229515ad43723dc18770559a817491f6dab8502d",
+                      "bytes":  2729,
+                      "kind":  "check",
+                      "checkId":  "T11",
+                      "requirementIds":  [
+                                             "C-03",
+                                             "C-04"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T12.json",
+                      "sha256":  "c8f1f35f9aa83d9d0369568c175acd8871bcc16ca23bc58ebb4aa885350c47eb",
+                      "bytes":  2567,
+                      "kind":  "check",
+                      "checkId":  "T12",
+                      "requirementIds":  [
+                                             "C-03",
+                                             "C-05",
+                                             "B-08"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T13.json",
+                      "sha256":  "cf6ffb5cff49b89f44419734b640d971ce5482568d7e8449ee183b201e78bf3f",
+                      "bytes":  2315,
+                      "kind":  "check",
+                      "checkId":  "T13",
+                      "requirementIds":  [
+                                             "D-04",
+                                             "G-03"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T14.json",
+                      "sha256":  "26db53aaad8d53d7c5023be04b6435186f9cd96846f9d52c7ba696edbc667afc",
+                      "bytes":  2037,
+                      "kind":  "check",
+                      "checkId":  "T14",
+                      "requirementIds":  [
+                                             "D-02",
+                                             "D-05",
+                                             "F-01",
+                                             "F-03"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T15.json",
+                      "sha256":  "2b65928af7e0e191abc39b7f3ea59e4854663fd5c80b7f734ca9162fd49a33d9",
+                      "bytes":  2173,
+                      "kind":  "check",
+                      "checkId":  "T15",
+                      "requirementIds":  [
+                                             "E-01",
+                                             "E-02",
+                                             "E-03",
+                                             "E-04",
+                                             "E-05",
+                                             "E-06",
+                                             "E-07",
+                                             "E-08"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T16.json",
+                      "sha256":  "09956f646fbd6abbe4f97aa41902348177c59aba8ffe590f6e15add19693b56d",
+                      "bytes":  3087,
+                      "kind":  "check",
+                      "checkId":  "T16",
+                      "requirementIds":  [
+                                             "G-01",
+                                             "G-02",
+                                             "G-05",
+                                             "G-08"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T17.json",
+                      "sha256":  "618b15aa798bd7fbda8f144de7579a4bf2d38b108973b5874fb3c272b4b9f242",
+                      "bytes":  2703,
+                      "kind":  "check",
+                      "checkId":  "T17",
+                      "requirementIds":  [
+                                             "H-01",
+                                             "H-02",
+                                             "H-03",
+                                             "H-04",
+                                             "H-05",
+                                             "H-06",
+                                             "H-07",
+                                             "H-08",
+                                             "H-09"
+                                         ]
+                  },
+                  {
+                      "path":  "checks/T18.json",
+                      "sha256":  "fdd04c8538c25f10614f33edee9dd4e7e8059adc4588d3737f217d10db7b52d1",
+                      "bytes":  3081,
+                      "kind":  "check",
+                      "checkId":  "T18",
+                      "requirementIds":  [
+                                             "D-02",
+                                             "H-09"
+                                         ]
+                  },
+                  {
+                      "path":  "dictamen.md",
+                      "sha256":  "87d630429a29d22651de5203bc3a327ded05ea517fcf8ece93a33d4c5101d72e",
+                      "bytes":  7559,
+                      "kind":  "report",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "logs/dirty-diff-hash.log",
+                      "sha256":  "0719dc6c17f4cccb834d4ee52fa46917c7b2b559e6fd597f96cd5bcc5a5ebd04",
+                      "bytes":  262,
+                      "kind":  "log",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "logs/env-prepare.log",
+                      "sha256":  "3424e70d72c6457240974afddb805d63bbfddb8eda85384cd2bddbb46ac59e21",
+                      "bytes":  226,
+                      "kind":  "log",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "logs/run-results.tsv",
+                      "sha256":  "47e08466e4ca2cacf78391714c53ef9a23ed46d062257b0864747f472799b06e",
+                      "bytes":  8628,
+                      "kind":  "log",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "logs/scripts-docs-inventory.log",
+                      "sha256":  "317a0267f687e1ede1803c2e002e07f650e1339880b162336ef6e15a506f05cb",
+                      "bytes":  78,
+                      "kind":  "log",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "logs/subject-fix.log",
+                      "sha256":  "3133dd9175edeaeef3c1512460a05bb1ffd0d06b1d09759b5c8db750502ad922",
+                      "bytes":  2806,
+                      "kind":  "log",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T01_script_pit_integrity.log",
+                      "sha256":  "a199126e47a8d833d799ae537e7913088a3f11baf99a8c5b8a059489e8f975cf",
+                      "bytes":  5381,
+                      "kind":  "log",
+                      "checkId":  "T01",
+                      "requirementIds":  [
+                                             "A-01",
+                                             "A-02",
+                                             "A-03",
+                                             "A-04",
+                                             "A-05",
+                                             "A-06",
+                                             "A-07",
+                                             "A-08",
+                                             "A-09",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T01_script_pit_preflight.log",
+                      "sha256":  "949c148764c25e24d402ddabc641ef58d10c7d9f78a2b57c80226123fa726466",
+                      "bytes":  457,
+                      "kind":  "log",
+                      "checkId":  "T01",
+                      "requirementIds":  [
+                                             "A-01",
+                                             "A-02",
+                                             "A-03",
+                                             "A-04",
+                                             "A-05",
+                                             "A-06",
+                                             "A-07",
+                                             "A-08",
+                                             "A-09",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T01_sector_pit_pg.log",
+                      "sha256":  "89463ed930b0c7d9af8a8566969c575b68beca33257bd3ede91908e7a747bf0e",
+                      "bytes":  334,
+                      "kind":  "log",
+                      "checkId":  "T01",
+                      "requirementIds":  [
+                                             "A-01",
+                                             "A-02",
+                                             "A-03",
+                                             "A-04",
+                                             "A-05",
+                                             "A-06",
+                                             "A-07",
+                                             "A-08",
+                                             "A-09",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T01_unit.log",
+                      "sha256":  "33629fe659fdb1837c9ca18615bb83278a0df5c5987cf35b934099c04e07020f",
+                      "bytes":  1136,
+                      "kind":  "log",
+                      "checkId":  "T01",
+                      "requirementIds":  [
+                                             "A-01",
+                                             "A-02",
+                                             "A-03",
+                                             "A-04",
+                                             "A-05",
+                                             "A-06",
+                                             "A-07",
+                                             "A-08",
+                                             "A-09",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T02_battery_pg.log",
+                      "sha256":  "eb616d40b59fb1a3e669ff990c2daa1b75ec40a411bb615e8c773cad8b7210c5",
+                      "bytes":  360,
+                      "kind":  "log",
+                      "checkId":  "T02",
+                      "requirementIds":  [
+                                             "A-01",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T02_pnl_residual_pg.log",
+                      "sha256":  "7e338ab48a1577c8f50c84d39c928be46590e22fe346a0cf4adcdffa1c2b4c6f",
+                      "bytes":  328,
+                      "kind":  "log",
+                      "checkId":  "T02",
+                      "requirementIds":  [
+                                             "A-01",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T02_script_identity_audit.log",
+                      "sha256":  "a697d054f0f2e1281ed91a7217247658ad8dba126fcfafe618bfcfe574b99fdb",
+                      "bytes":  1577,
+                      "kind":  "log",
+                      "checkId":  "T02",
+                      "requirementIds":  [
+                                             "A-01",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T02_unit.log",
+                      "sha256":  "b7609f33f5db7a3c3e518206aa5e25495ad55e458c6a0fe89fbb5af6f216e88d",
+                      "bytes":  334,
+                      "kind":  "log",
+                      "checkId":  "T02",
+                      "requirementIds":  [
+                                             "A-01",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T03_indicators.log",
+                      "sha256":  "48f86d7e54f26c3be04d2fba2037f3b73167ba9692458e4b96e89b5390db85ee",
+                      "bytes":  902,
+                      "kind":  "log",
+                      "checkId":  "T03",
+                      "requirementIds":  [
+                                             "A-03",
+                                             "A-10"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T04_selection.log",
+                      "sha256":  "d3d44aed2f293ecffb3cdeb347a7a2c6e370040991d9c682b0e1f4a083cf8d7d",
+                      "bytes":  771,
+                      "kind":  "log",
+                      "checkId":  "T04",
+                      "requirementIds":  [
+                                             "B-02",
+                                             "D-02"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T05_capital_unit.log",
+                      "sha256":  "e07ef6d290dcf5c6fdc4ceb1422010872431235405c2d231140a00a48a104ca2",
+                      "bytes":  459,
+                      "kind":  "log",
+                      "checkId":  "T05",
+                      "requirementIds":  [
+                                             "B-01",
+                                             "B-02",
+                                             "B-07"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T05_feedback_concurrency_pg.log",
+                      "sha256":  "caf73669d677fd9d9bb28f62e25303d7d576873cece16b4fd610107200c3c158",
+                      "bytes":  353,
+                      "kind":  "log",
+                      "checkId":  "T05",
+                      "requirementIds":  [
+                                             "B-01",
+                                             "B-02",
+                                             "B-07"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T05_reservation_pg.log",
+                      "sha256":  "bd7cd0069353c21f4e3f908bfb0d9298fa9d69ba10060e71ac9dbec7609a5578",
+                      "bytes":  339,
+                      "kind":  "log",
+                      "checkId":  "T05",
+                      "requirementIds":  [
+                                             "B-01",
+                                             "B-02",
+                                             "B-07"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T06_correlation.log",
+                      "sha256":  "e659b0a1827f461940e4b593c93ef4c123a6f710f7fbd5b9763b0c944ae7cf07",
+                      "bytes":  330,
+                      "kind":  "log",
+                      "checkId":  "T06",
+                      "requirementIds":  [
+                                             "B-03"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T07_buys.log",
+                      "sha256":  "fef616829b8690ef74bb229b72aa5ca21d891b876682f8e205e863d1b92ee2d2",
+                      "bytes":  723,
+                      "kind":  "log",
+                      "checkId":  "T07",
+                      "requirementIds":  [
+                                             "B-02",
+                                             "B-05",
+                                             "C-02"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T08_exit_identity_pg.log",
+                      "sha256":  "31d848afbdf211c70dfe4a4e23179cd2d7d1b3e5d366080389aa234f46fed10d",
+                      "bytes":  352,
+                      "kind":  "log",
+                      "checkId":  "T08",
+                      "requirementIds":  [
+                                             "B-04",
+                                             "B-05",
+                                             "B-06",
+                                             "C-06"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T08_sales_unit.log",
+                      "sha256":  "07efe0869da925f998107edadaf2d725f93146686285d890f57856164986a473",
+                      "bytes":  715,
+                      "kind":  "log",
+                      "checkId":  "T08",
+                      "requirementIds":  [
+                                             "B-04",
+                                             "B-05",
+                                             "B-06",
+                                             "C-06"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T09_execution_unit.log",
+                      "sha256":  "4dab2aaa13cf2bbf6776325179e3d337e1ba633d0b72e8baaccc2f27de25c863",
+                      "bytes":  770,
+                      "kind":  "log",
+                      "checkId":  "T09",
+                      "requirementIds":  [
+                                             "B-07",
+                                             "C-02"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T09_fill_cycle_seal_pg.log",
+                      "sha256":  "e242efaeb06e8c359662e478627e7f159b4ce23590264db99c30f544eed8d265",
+                      "bytes":  354,
+                      "kind":  "log",
+                      "checkId":  "T09",
+                      "requirementIds":  [
+                                             "B-07",
+                                             "C-02"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T09_golden_day_pg.log",
+                      "sha256":  "22615a77c34f5c6fa97a1bd3d134c71249abead7513c2453aec2e4f40fb6d301",
+                      "bytes":  355,
+                      "kind":  "log",
+                      "checkId":  "T09",
+                      "requirementIds":  [
+                                             "B-07",
+                                             "C-02"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T10_durable_pg.log",
+                      "sha256":  "8bb7773526a9da0e30499f4cb2a8b7b5d678397340fdb064deb9ee91ca035ee6",
+                      "bytes":  344,
+                      "kind":  "log",
+                      "checkId":  "T10",
+                      "requirementIds":  [
+                                             "C-01",
+                                             "C-03"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T10_persistence_unit.log",
+                      "sha256":  "3c4be4e45f366a62fedfbdea878d1f3b82ef5efdd2a9d83808560d8564787bb3",
+                      "bytes":  439,
+                      "kind":  "log",
+                      "checkId":  "T10",
+                      "requirementIds":  [
+                                             "C-01",
+                                             "C-03"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T11_concurrency_unit.log",
+                      "sha256":  "50c2eaaa3ae154e0c8fb96c62864605f47568ead980f22e622433ade69179863",
+                      "bytes":  364,
+                      "kind":  "log",
+                      "checkId":  "T11",
+                      "requirementIds":  [
+                                             "C-03",
+                                             "C-04"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T11_feedback_concurrency_pg.log",
+                      "sha256":  "38fafffcd5835cf14b8bbbd5c85ce94b16a45b524c382d4d18698baa2c9ab429",
+                      "bytes":  353,
+                      "kind":  "log",
+                      "checkId":  "T11",
+                      "requirementIds":  [
+                                             "C-03",
+                                             "C-04"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T11_lease_claim_pg.log",
+                      "sha256":  "c3d32a68024b5d301cb0987aae7931d540f2267ce4cb59cad624370d8018a89f",
+                      "bytes":  4420,
+                      "kind":  "log",
+                      "checkId":  "T11",
+                      "requirementIds":  [
+                                             "C-03",
+                                             "C-04"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T11_lease_claim_pg_freshdb.log",
+                      "sha256":  "8623a6d801c6005e3faa0770a12708adb857b57acbe47bb64351d4204405250e",
+                      "bytes":  2284,
+                      "kind":  "log",
+                      "checkId":  "T11",
+                      "requirementIds":  [
+                                             "C-03",
+                                             "C-04"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T12_crash_injection_pg.log",
+                      "sha256":  "59a70a2763246ada941ac6f514d100e5ea2c4ac8cb4e1ce88498c386bad61d7c",
+                      "bytes":  415,
+                      "kind":  "log",
+                      "checkId":  "T12",
+                      "requirementIds":  [
+                                             "C-03",
+                                             "C-05",
+                                             "B-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T12_hardkill_pg.log",
+                      "sha256":  "a1b196047aaa6ea35930705445ad127fd13c8c374901e0660d1bf1d40dc0de81",
+                      "bytes":  353,
+                      "kind":  "log",
+                      "checkId":  "T12",
+                      "requirementIds":  [
+                                             "C-03",
+                                             "C-05",
+                                             "B-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T12_multiprocess_pg.log",
+                      "sha256":  "76c432f817237191ad6e122efcb832f79831646fdfcd542ca779352c026f2458",
+                      "bytes":  414,
+                      "kind":  "log",
+                      "checkId":  "T12",
+                      "requirementIds":  [
+                                             "C-03",
+                                             "C-05",
+                                             "B-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T12_recovery_unit.log",
+                      "sha256":  "ee807546f03142db1edc38b1a2d064ff554b571249c7e46d9d1773cda298e3f5",
+                      "bytes":  559,
+                      "kind":  "log",
+                      "checkId":  "T12",
+                      "requirementIds":  [
+                                             "C-03",
+                                             "C-05",
+                                             "B-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T13_paper_pg.log",
+                      "sha256":  "6f2b4e20903a977db130f5cc30586db607fa9aeb951196217c62c3417ab985cc",
+                      "bytes":  357,
+                      "kind":  "log",
+                      "checkId":  "T13",
+                      "requirementIds":  [
+                                             "D-04",
+                                             "G-03"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T13_paper_unit.log",
+                      "sha256":  "86328100fe2b1cdc5cad67c71b9b823a7dd29cf9bcabf9a5baba074142bf1029",
+                      "bytes":  329,
+                      "kind":  "log",
+                      "checkId":  "T13",
+                      "requirementIds":  [
+                                             "D-04",
+                                             "G-03"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T14_strategies.log",
+                      "sha256":  "d5388e370ff4c1f570775b3b3c26b3993d3083e738137c11cd2dc7b02eaea2ce",
+                      "bytes":  1160,
+                      "kind":  "log",
+                      "checkId":  "T14",
+                      "requirementIds":  [
+                                             "D-02",
+                                             "D-05",
+                                             "F-01",
+                                             "F-03"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T15_ai.log",
+                      "sha256":  "e0e48dd93265798a1fcdc4ba760cb1f81ad40b07bb47d54637040e93e6696997",
+                      "bytes":  516,
+                      "kind":  "log",
+                      "checkId":  "T15",
+                      "requirementIds":  [
+                                             "E-01",
+                                             "E-02",
+                                             "E-03",
+                                             "E-04",
+                                             "E-05",
+                                             "E-06",
+                                             "E-07",
+                                             "E-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T15_ai_authoring.log",
+                      "sha256":  "9b6e13a3b51faae415a67aa9be4757443a04e7eb79dc430ebec4028c97dd9c7a",
+                      "bytes":  400,
+                      "kind":  "log",
+                      "checkId":  "T15",
+                      "requirementIds":  [
+                                             "E-01",
+                                             "E-02",
+                                             "E-03",
+                                             "E-04",
+                                             "E-05",
+                                             "E-06",
+                                             "E-07",
+                                             "E-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T15_ai_rs.log",
+                      "sha256":  "9813eba2f2865e2191c70722b61c30d93b211db9876e8488ffac4bea46e44aa3",
+                      "bytes":  581,
+                      "kind":  "log",
+                      "checkId":  "T15",
+                      "requirementIds":  [
+                                             "E-01",
+                                             "E-02",
+                                             "E-03",
+                                             "E-04",
+                                             "E-05",
+                                             "E-06",
+                                             "E-07",
+                                             "E-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T16_account_evidence_pg.log",
+                      "sha256":  "eb9471d90ca8007995fb31d07643283cbb37bd886dfcd15b8e65c0aced03ac18",
+                      "bytes":  2546,
+                      "kind":  "log",
+                      "checkId":  "T16",
+                      "requirementIds":  [
+                                             "G-01",
+                                             "G-02",
+                                             "G-05",
+                                             "G-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T16_account_evidence_pg_freshdb.log",
+                      "sha256":  "3757a8758a19051689d180c7c99416152a9a94f78eb0d43f9bf26422cb1f3206",
+                      "bytes":  1353,
+                      "kind":  "log",
+                      "checkId":  "T16",
+                      "requirementIds":  [
+                                             "G-01",
+                                             "G-02",
+                                             "G-05",
+                                             "G-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T16_accounts_closed_pg.log",
+                      "sha256":  "6b2dcf0a2724b85cfb23139ffef1c2ac222fc1073c77b7b2b566aa64d0e0f537",
+                      "bytes":  338,
+                      "kind":  "log",
+                      "checkId":  "T16",
+                      "requirementIds":  [
+                                             "G-01",
+                                             "G-02",
+                                             "G-05",
+                                             "G-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T16_auth_db.log",
+                      "sha256":  "1657c029d8270eecf70b30d7179da1dd27dcade098013826d66d37cdf2a42e02",
+                      "bytes":  5865,
+                      "kind":  "log",
+                      "checkId":  "T16",
+                      "requirementIds":  [
+                                             "G-01",
+                                             "G-02",
+                                             "G-05",
+                                             "G-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T16_security_unit.log",
+                      "sha256":  "c4f9a0220eb4243890cebb914edf7e949041c6d7c2b2d963c163bf2cc2737d81",
+                      "bytes":  2960,
+                      "kind":  "log",
+                      "checkId":  "T16",
+                      "requirementIds":  [
+                                             "G-01",
+                                             "G-02",
+                                             "G-05",
+                                             "G-08"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T17_playwright_mock.log",
+                      "sha256":  "4fffb46b9164d03e6fe2250d7244cb3035c15490b7f7d503352e1b4627bf8214",
+                      "bytes":  99670,
+                      "kind":  "log",
+                      "checkId":  "T17",
+                      "requirementIds":  [
+                                             "H-01",
+                                             "H-02",
+                                             "H-03",
+                                             "H-04",
+                                             "H-05",
+                                             "H-06",
+                                             "H-07",
+                                             "H-08",
+                                             "H-09"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T17_web_auto_focused.log",
+                      "sha256":  "ebe378003bd315a3f1091f8dfbd8951f2453a68fafa33c678a97ad32232e162a",
+                      "bytes":  5473,
+                      "kind":  "log",
+                      "checkId":  "T17",
+                      "requirementIds":  [
+                                             "H-01",
+                                             "H-02",
+                                             "H-03",
+                                             "H-04",
+                                             "H-05",
+                                             "H-06",
+                                             "H-07",
+                                             "H-08",
+                                             "H-09"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T17_web_unit.log",
+                      "sha256":  "259ddef284460253e44fd1e1e97f13c49372dbc5aee07886c7914e24644578ab",
+                      "bytes":  104663,
+                      "kind":  "log",
+                      "checkId":  "T17",
+                      "requirementIds":  [
+                                             "H-01",
+                                             "H-02",
+                                             "H-03",
+                                             "H-04",
+                                             "H-05",
+                                             "H-06",
+                                             "H-07",
+                                             "H-08",
+                                             "H-09"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T18_daily_chain_full_e2e_pg.log",
+                      "sha256":  "c37cb182dfa62a94e79f0e1fe78d5e0957a7b98597a1d74b52d98cc564188c3b",
+                      "bytes":  7504,
+                      "kind":  "log",
+                      "checkId":  "T18",
+                      "requirementIds":  [
+                                             "D-02",
+                                             "H-09"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T18_daily_chain_full_e2e_pg_freshdb.log",
+                      "sha256":  "10074b5e460179224c137006e168b13556555ba9c6fcbc71c4d3d7bc15c8507b",
+                      "bytes":  281,
+                      "kind":  "log",
+                      "checkId":  "T18",
+                      "requirementIds":  [
+                                             "D-02",
+                                             "H-09"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T18_engine_full_day_zero_human.log",
+                      "sha256":  "0e7f4508bbec7d9da109d82117fb55bacd66394130593c361028b9cf870ce742",
+                      "bytes":  237,
+                      "kind":  "log",
+                      "checkId":  "T18",
+                      "requirementIds":  [
+                                             "D-02",
+                                             "H-09"
+                                         ]
+                  },
+                  {
+                      "path":  "logs/T18_scheduler_zero_human_pg.log",
+                      "sha256":  "b7e2314d8d2c6da0c251d12b500dbf5b9b069c655042eeb63395ddddae0d21ce",
+                      "bytes":  268,
+                      "kind":  "log",
+                      "checkId":  "T18",
+                      "requirementIds":  [
+                                             "D-02",
+                                             "H-09"
+                                         ]
+                  },
+                  {
+                      "path":  "report.json",
+                      "sha256":  "1d3016f3690170dd837845195cfb95de62ed18ba7a1f4a6ad885d24eb36773d0",
+                      "bytes":  10485,
+                      "kind":  "report",
+                      "checkId":  null,
+                      "requirementIds":  [
+
+                                         ]
+                  }
+              ]
+}

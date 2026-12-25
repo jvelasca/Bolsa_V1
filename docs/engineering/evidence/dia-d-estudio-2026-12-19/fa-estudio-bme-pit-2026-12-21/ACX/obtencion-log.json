@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "ACX",
+  "instrumentId": "cmvqgdwdy000mxn4gmmkmi60x",
+  "generatedAt": "2026-12-21T13:17:22Z",
+  "sources": [
+    {
+      "ticker": "ACX",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005582721",
+      "entityName": "ACERINOX SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005582721/2021-12-31/ESEF/ES/0/acerinox-2021-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ACX-2021-12-31.json",
+      "bytes": 122597,
+      "sha256": "50655343682d8dc9b789a7024695fb0ea68f27903984d14326366dda419560f1",
+      "retrievedAt": "2026-12-21T12:56:53Z"
+    },
+    {
+      "ticker": "ACX",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005582721",
+      "entityName": "ACERINOX SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005582721/2021-12-31/ESEF/ES/0/acerinox-2021-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ACX-2021-12-31.json",
+      "bytes": 122597,
+      "sha256": "50655343682d8dc9b789a7024695fb0ea68f27903984d14326366dda419560f1",
+      "retrievedAt": "2026-12-21T12:56:53Z"
+    },
+    {
+      "ticker": "ACX",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005582721",
+      "entityName": "ACERINOX SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005582721/2022-12-31/ESEF/ES/0/95980020140005582721-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:24:30.221532",
+      "cachedPath": "data/pit-cache/esef-filings/ACX-2022-12-31.json",
+      "bytes": 7084179,
+      "sha256": "28a21176248feb85833d7383194575c999e466a98a6c5a6f27e5fc6773c79ba3",
+      "retrievedAt": "2026-12-21T12:56:52Z"
+    },
+    {
+      "ticker": "ACX",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005582721",
+      "entityName": "ACERINOX SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005582721/2023-12-31/ESEF/ES/0/95980020140005582721-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:04:00.571445",
+      "cachedPath": "data/pit-cache/esef-filings/ACX-2023-12-31.json",
+      "bytes": 15570876,
+      "sha256": "6bf47118e2e77197afa1b06cbace16b01f910756ac9d61002c150d1ebf3a0bc1",
+      "retrievedAt": "2026-12-21T12:56:54Z"
+    },
+    {
+      "ticker": "ACX",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005582721",
+      "entityName": "ACERINOX SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005582721/2024-12-31/ESEF/ES/0/95980020140005582721-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:20:34.008006",
+      "cachedPath": "data/pit-cache/esef-filings/ACX-2024-12-31.json",
+      "bytes": 12777387,
+      "sha256": "a444fed0a94e31a00d233f1256979a353c44e69f26ed35b7b86215047eb77f0b",
+      "retrievedAt": "2026-12-21T12:56:53Z"
+    },
+    {
+      "ticker": "ACX",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005582721",
+      "entityName": "ACERINOX SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005582721/2025-12-31/ESEF/ES/0/95980020140005582721-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:47:28.902635",
+      "cachedPath": "data/pit-cache/esef-filings/ACX-2025-12-31.json",
+      "bytes": 7243939,
+      "sha256": "9a97d1277c0370ac722a07d894649bb1d54cbaacdc00955cd24cd76df5f7ad1b",
+      "retrievedAt": "2026-12-21T12:56:53Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18807",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-28250777",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28250777"
+    },
+    {
+      "registry": "19243",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-04-05",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28250777",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28250777"
+    },
+    {
+      "registry": "19708",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-03-30",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28250777",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28250777"
+    },
+    {
+      "registry": "20108",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-29",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28250777",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28250777"
+    },
+    {
+      "registry": "20497",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-28",
+      "auditor": "PRICEWATERHOUSECOOPERS",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28250777",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28250777"
+    },
+    {
+      "registry": "20916",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-26",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28250777",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28250777"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

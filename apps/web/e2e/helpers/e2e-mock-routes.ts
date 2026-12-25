@@ -671,6 +671,54 @@ function autoEstudioChainMock(asOf: string) {
   };
 }
 
+const DIA_D_MOCK_STEPS = [
+  "SIGNAL",
+  "TOP_N",
+  "RISK",
+  "RESERVATION",
+  "ORDER",
+  "FILL",
+  "PROTECTION",
+  "SETTLEMENT",
+  "CYCLE_CLOSED",
+] as const;
+
+/** Evidencia determinista de los 9 pasos: la última etapa queda como hueco medido. */
+function diaDMockSteps() {
+  return DIA_D_MOCK_STEPS.map((step) =>
+    step === "CYCLE_CLOSED"
+      ? {
+          step,
+          declared: 1,
+          executed: null,
+          verdict: "NOT_MEASURED",
+          measurement: "UNKNOWN",
+        }
+      : {
+          step,
+          declared: 1,
+          executed: 1,
+          verdict: "MATCH",
+          measurement: "COMPLETE",
+        },
+  );
+}
+
+function diaDSessionResolution(day: string) {
+  const adjusted = day === "2025-01-01";
+  const sessionDay = adjusted ? "2024-12-31" : day;
+  return {
+    sessionDay,
+    requestedDay: day,
+    dayResolution: {
+      requestedDay: day,
+      sessionDay,
+      adjusted,
+      reason: adjusted ? "prior_session" : "exact",
+    },
+  };
+}
+
 /** DÍA-D propio del valor (`GET /api/auto/dia-d-replay/{day}/value/{symbol}`). */
 function autoDiaDReplayValueMock(day: string, symbol: string) {
   const normalized = symbol.trim().toUpperCase();
@@ -691,6 +739,7 @@ function autoDiaDReplayValueMock(day: string, symbol: string) {
       notes: ["artifact_not_found"],
     };
   }
+  const session = diaDSessionResolution(day);
   return {
     available: true,
     readOnly: true,
@@ -700,24 +749,43 @@ function autoDiaDReplayValueMock(day: string, symbol: string) {
     schemaVersion: "dia-d-auto-v2",
     summary: {
       verdict: "PARTIAL",
-      match: 1,
+      match: 8,
       divergent: 0,
-      notMeasured: 0,
-      steps: 1,
+      notMeasured: 1,
+      steps: 9,
     },
-    steps: [
-      {
-        step: "signal",
-        declared: "buy",
-        executed: "buy",
-        verdict: "MATCH",
-        measurement: "COMPLETE",
-      },
+    steps: diaDMockSteps(),
+    oos: {
+      closedCount: 1,
+      openCount: 0,
+      realizedRTotal: 0.5,
+      unmeasuredCount: 0,
+      realized: [],
+      open: [],
+    },
+    meta: {
+      account: E2E_ACCOUNT_ID,
+      watch: [normalized],
+      day,
+      requestedDay: session.requestedDay,
+      sessionDay: session.sessionDay,
+      dayResolution: session.dayResolution,
+    },
+    limits: [
+      "Sandbox read-only: no ejecuta órdenes reales.",
+      "Verificación acotada al watch del valor (solo hechos durables del símbolo).",
+      ...(session.sessionDay !== day
+        ? [
+            `Sesión resuelta: D solicitado ${day} → sesión ${session.sessionDay}.`,
+          ]
+        : []),
     ],
-    oos: null,
-    meta: { account: E2E_ACCOUNT_ID, watch: [normalized] },
-    limits: [],
-    executedDetail: {},
+    executedDetail: {
+      scope: { kind: "watch", instrumentIds: [normalized] },
+      cycleId: "e2e-cycle-1",
+      planId: "plan-e2e-1",
+      signalId: "signal-e2e-1",
+    },
     notes: [],
   };
 }
@@ -758,30 +826,47 @@ function autoOpsJobMock(input: {
   };
 }
 
-/** Artefacto DÍA-D mínimo y determinista para el recorrido manual del mock. */
+/** Artefacto DÍA-D determinista con evidencia completa para el recorrido manual del mock. */
 function autoDiaDReplayArtifactMock(day: string) {
+  const session = diaDSessionResolution(day);
   return {
     available: true,
     readOnly: true,
     day,
-    summary: { verdict: "PARTIAL", match: 1, divergent: 0, notMeasured: 0 },
-    steps: [
-      {
-        step: "signal",
-        declared: "buy",
-        executed: "buy",
-        verdict: "MATCH",
-        measurement: "COMPLETE",
-      },
-    ],
-    oos: null,
+    summary: {
+      verdict: "PARTIAL",
+      match: 8,
+      divergent: 0,
+      notMeasured: 1,
+      steps: 9,
+    },
+    steps: diaDMockSteps(),
+    oos: {
+      closedCount: 1,
+      openCount: 0,
+      realizedRTotal: 0.5,
+      unmeasuredCount: 0,
+      realized: [],
+      open: [],
+    },
     meta: {
       account: E2E_ACCOUNT_ID,
       versionA: "e2e",
-      replayStart: day,
-      replayEnd: day,
+      replayStart: session.sessionDay,
+      replayEnd: session.sessionDay,
+      day,
+      requestedDay: session.requestedDay,
+      sessionDay: session.sessionDay,
+      dayResolution: session.dayResolution,
     },
-    limits: [],
+    limits: [
+      "Sandbox read-only: no ejecuta órdenes reales.",
+      ...(session.sessionDay !== day
+        ? [
+            `Sesión resuelta: D solicitado ${day} → sesión ${session.sessionDay}.`,
+          ]
+        : []),
+    ],
     notes: [],
   };
 }
@@ -961,6 +1046,76 @@ function liveVirtualSupervisedF3Bundle() {
         },
       },
     ],
+  };
+}
+
+/**
+ * Ficha de análisis técnico (`GET /api/instruments/:id/technical-analysis`).
+ *
+ * El contrato real devuelve `{ data: { ..., publication: { ... } } }`; nunca
+ * `{ data: [] }`. Sin esta rama el fallback genérico rompe `TechnicalAnalysisCard`
+ * y tumba los escenarios mock de Mercado/DECISIÓN. Se devuelve el estado
+ * `unmeasured` con sus `gaps` reales, sin inventar dirección ni señal.
+ */
+function technicalAnalysisMock(url: string): Record<string, unknown> {
+  let instrumentId = E2E_INSTRUMENT_ID;
+  let timeframe = "1d";
+  try {
+    const parsed = new URL(url);
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    instrumentId = decodeURIComponent(segments[2] ?? E2E_INSTRUMENT_ID);
+    timeframe = parsed.searchParams.get("timeframe") ?? "1d";
+  } catch {
+    // URL no parseable: se conserva el instrumento por defecto del mock.
+  }
+  return {
+    data: {
+      id: "ta-e2e",
+      instrumentId,
+      timeframe,
+      asOfBarDate: "2026-08-30",
+      engineVersion: "analysis_engine_v1",
+      status: "unmeasured",
+      publication: {
+        gaps: ["Sin análisis todavía: faltan barras cerradas."],
+        status: null,
+        measured: false,
+        windowBars: 20,
+        statusLabel: null,
+        engineVersion: "analysis_engine_v1",
+      },
+      outcome: null,
+      news: {
+        gap: "Sin noticias todavía.",
+        items: [],
+        method: null,
+        stance: null,
+        summary: null,
+        measured: false,
+      },
+      improvement: null,
+      scorecard: {
+        closedOperable: 0,
+        inProgress: 0,
+        targetHit: 0,
+        thresholdHeld: 0,
+        thresholdPierced: 0,
+        invalidated: 0,
+        inconclusive: 0,
+        hitRate: null,
+        nonConclusive: {
+          inconclusive: 0,
+          neutral: 0,
+          no_invalidation: 0,
+          no_target: 0,
+          threshold_pierced: 0,
+        },
+        referenceExpectancyR: null,
+        note: "OBJETIVO ALCANZADO mide veracidad técnica, no rentabilidad.",
+      },
+      scorecardSegmented: null,
+      activeThresholds: { bullishMinPct: 60.0, bearishMaxPct: 40.0 },
+    },
   };
 }
 
@@ -1760,6 +1915,12 @@ export function routeBody(
     };
   }
   if (
+    method === "GET" &&
+    /\/api\/instruments\/[^/]+\/technical-analysis$/.test(path)
+  ) {
+    return technicalAnalysisMock(route.request().url());
+  }
+  if (
     (mercado || multi || hoyStale) &&
     path.includes("/instrument-daily-opinions")
   ) {
@@ -1797,5 +1958,93 @@ export function routeBody(
     return { data: null };
   }
 
+  if (path === "/api/dia-d-sim/worker-status" && method === "GET") {
+    return {
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: true,
+      schedulerAlive: true,
+      workerRunning: true,
+      canProcess: true,
+      reason: "ok",
+      message: "Worker DIA-D mock listo para el escenario E2E.",
+      schedulerHeartbeatAt: "2026-09-29T00:00:00.000Z",
+      activationAllowed: false,
+    };
+  }
+
+  if (path === "/api/dia-d-sim/pit-preflight" && method === "GET") {
+    return e2ePitPreflightBody(route.request().url());
+  }
+
   return { data: [] };
+}
+
+function e2ePitInstrument(symbol: string, instrumentId: string) {
+  return {
+    key: symbol,
+    instrumentId,
+    symbol,
+    exchange: "BME",
+    currency: "EUR",
+    sector: "industrials",
+    sectorAsOf: "2021-11-11",
+    faSchemaVersion: "fa_statement_pack_v2",
+    faPitStatus: "ok",
+    faPitReady: true,
+    faFirstAvailableAt: "2021-02-23",
+    warmupDate: "2021-08-26",
+    liquidityDate: "2021-08-26",
+    earliestCertifiableDate: "2021-11-11",
+    earliestCertifiableDateGaps: [],
+    barsAvailable: 120,
+    validSessions: 120,
+    liquidityNotional: 1_000_000,
+    gaps: [],
+    blockingGaps: [],
+    warnings: [],
+    messages: [],
+    warningMessages: [],
+  };
+}
+
+function e2ePitPreflightBody(url: string): Record<string, unknown> {
+  const parsed = new URL(url);
+  const t0 = parsed.searchParams.get("t0") ?? "2024-01-02";
+  const universe = parsed.searchParams.get("universe");
+  const symbol = (parsed.searchParams.get("symbol") ?? "AAPL").toUpperCase();
+  const instrumentId =
+    parsed.searchParams.get("instrumentId") ??
+    (symbol === "ACS"
+      ? "inst-acs-e2e"
+      : symbol === "GAP"
+        ? "inst-gap-e2e"
+        : "inst-aapl-e2e");
+  const instruments =
+    universe === "estudio"
+      ? [
+          e2ePitInstrument("AAPL", "inst-aapl-e2e"),
+          e2ePitInstrument("ACS", "inst-acs-e2e"),
+          e2ePitInstrument("GAP", "inst-gap-e2e"),
+        ]
+      : [e2ePitInstrument(symbol, instrumentId)];
+  return {
+    schemaVersion: "dia-d-sim-pit-preflight-v1",
+    ok: true,
+    t0,
+    gaps: [],
+    blockingGaps: [],
+    warnings: [],
+    gapMessages: [],
+    summary: {
+      total: instruments.length,
+      ready: instruments.length,
+      blocked: 0,
+    },
+    instruments,
+    universeMode: universe === "estudio" ? "estudio" : "value",
+    universeSource:
+      universe === "estudio" ? "universe:estudio" : "argument:symbol",
+    allowSectorAsOfFallback:
+      parsed.searchParams.get("allowSectorAsOfFallback") === "true",
+  };
 }

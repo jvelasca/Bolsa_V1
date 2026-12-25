@@ -6,7 +6,7 @@
  * - Nunca llama confirmOrderIntent / ExecuteTrade; «Firmar» abre el drawer U3.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LineStyle,
   type IPriceLine,
@@ -50,10 +50,13 @@ export function ChartF3OrderProjectionLayer({
   const seriesRef = useRef<AnySeries>(series);
   seriesRef.current = series;
 
-  const projection: F3OrderProjectionView | null =
-    chartReady && series && instrumentId
-      ? resolveF3OrderProjectionForInstrument(items, instrumentId, activeId)
-      : null;
+  const projection: F3OrderProjectionView | null = useMemo(
+    () =>
+      chartReady && series && instrumentId
+        ? resolveF3OrderProjectionForInstrument(items, instrumentId, activeId)
+        : null,
+    [chartReady, series, instrumentId, items, activeId],
+  );
 
   const [cueTop, setCueTop] = useState<number | null>(null);
 
@@ -99,15 +102,7 @@ export function ChartF3OrderProjectionLayer({
 
     const y = currentSeries.priceToCoordinate(projection.price);
     setCueTop(y != null ? Number(y) : null);
-  }, [
-    chartReady,
-    projection?.queueItemId,
-    projection?.price,
-    projection?.label,
-    projection?.color,
-    series,
-    instrumentId,
-  ]);
+  }, [chartReady, projection, series]);
 
   if (!projection || cueTop == null || !Number.isFinite(cueTop)) {
     return null;

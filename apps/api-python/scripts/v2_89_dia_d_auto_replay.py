@@ -40,6 +40,7 @@ import os
 import pathlib
 import sys
 import time
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -135,12 +136,18 @@ async def _read_executed_facts(
     account_id: str,
     day: str,
     close_window_end: datetime | None = None,
+    instrument_ids: Sequence[str] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Lee (read-only) los hechos durables de ``D`` y los proyecta a la cadena AUTO.
 
     Devuelve ``(executed, detail)``. Cada magnitud no observable queda ``None`` (hueco
     declarado), nunca un ``0``. El rango temporal es ``[D 00:00 UTC, D+1 00:00 UTC)`` para
     ser determinista con independencia del huso de la sesión.
+
+    ``instrument_ids`` acota TODAS las fuentes al watch del replay: en la verificación DÍA-D
+    de un valor, el lado ejecutado no puede contar hechos durables de otros valores
+    (la comparación sería contra el universo, no contra el valor). Sin ``instrument_ids``
+    el alcance es la cuenta completa (modo día completo).
 
     ``CYCLE_CLOSED`` usa la MISMA identidad que el lado declarado (hallazgo D34-01): un
     **D-cycle** nace con su fill de APERTURA (``buy``) en ``D`` y se busca su CIERRE
@@ -158,66 +165,81 @@ async def _read_executed_facts(
         SimFillFinanceContextRow,
     )
 
+    scope_ids = sorted({str(item).strip() for item in (instrument_ids or []) if str(item).strip()})
     start = datetime.fromisoformat(f"{day}T00:00:00+00:00")
     end = start + timedelta(days=1)
     close_end = close_window_end if close_window_end is not None and close_window_end > end else end
 
-    detail: dict[str, Any] = {"day": day, "windowStart": start.isoformat(), "windowEnd": end.isoformat()}
+    detail: dict[str, Any] = {
+        "day": day,
+        "windowStart": start.isoformat(),
+        "windowEnd": end.isoformat(),
+        "scope": {
+            "kind": "watch" if scope_ids else "account",
+            "instrumentIds": scope_ids,
+        },
+    }
     executed: dict[str, Any] = {}
 
     async with factory() as session:
-        reservations = await _count(
-            session,
-            select(PortfolioReservationRow.reservation_id).where(
-                PortfolioReservationRow.account_id == account_id,
-                PortfolioReservationRow.created_at >= start,
-                PortfolioReservationRow.created_at < end,
-            ),
+        reservation_stmt = select(PortfolioReservationRow.reservation_id).where(
+            PortfolioReservationRow.account_id == account_id,
+            PortfolioReservationRow.created_at >= start,
+            PortfolioReservationRow.created_at < end,
         )
-        journal_entries = await _count(
-            session,
-            select(DecisionJournalEntryRow.id).where(
+        journal_count_stmt = select(DecisionJournalEntryRow.id).where(
+            DecisionJournalEntryRow.account_id == account_id,
+            DecisionJournalEntryRow.created_at >= start,
+            DecisionJournalEntryRow.created_at < end,
+        )
+        cycle_stmt = (
+            select(
+                SimFillFinanceContextRow.cycle_id,
+                SimFillFinanceContextRow.side,
+                SimFillFinanceContextRow.created_at,
+            )
+            .where(
+                SimFillFinanceContextRow.account_id == account_id,
+                SimFillFinanceContextRow.created_at < close_end,
+            )
+            .order_by(SimFillFinanceContextRow.created_at.asc())
+        )
+        exit_stmt = select(
+            AutoExitOrderRow.cycle_id,
+            AutoExitOrderRow.created_at,
+        ).where(
+            AutoExitOrderRow.account_id == account_id,
+            AutoExitOrderRow.created_at < close_end,
+        )
+        journal_rows_stmt = (
+            select(DecisionJournalEntryRow.payload)
+            .where(
                 DecisionJournalEntryRow.account_id == account_id,
                 DecisionJournalEntryRow.created_at >= start,
                 DecisionJournalEntryRow.created_at < end,
-            ),
+            )
+            .order_by(DecisionJournalEntryRow.created_at.asc(), DecisionJournalEntryRow.id.asc())
         )
-        cycle_rows = (
-            await session.execute(
-                select(
-                    SimFillFinanceContextRow.cycle_id,
-                    SimFillFinanceContextRow.side,
-                    SimFillFinanceContextRow.created_at,
-                )
-                .where(
-                    SimFillFinanceContextRow.account_id == account_id,
-                    SimFillFinanceContextRow.created_at < close_end,
-                )
-                .order_by(SimFillFinanceContextRow.created_at.asc())
+        if scope_ids:
+            reservation_stmt = reservation_stmt.where(
+                PortfolioReservationRow.instrument_id.in_(scope_ids)
             )
-        ).all()
-        exit_rows = (
-            await session.execute(
-                select(
-                    AutoExitOrderRow.cycle_id,
-                    AutoExitOrderRow.created_at,
-                ).where(
-                    AutoExitOrderRow.account_id == account_id,
-                    AutoExitOrderRow.created_at < close_end,
-                )
+            journal_count_stmt = journal_count_stmt.where(
+                DecisionJournalEntryRow.instrument_id.in_(scope_ids)
             )
-        ).all()
-        journal_rows = (
-            await session.execute(
-                select(DecisionJournalEntryRow.payload)
-                .where(
-                    DecisionJournalEntryRow.account_id == account_id,
-                    DecisionJournalEntryRow.created_at >= start,
-                    DecisionJournalEntryRow.created_at < end,
-                )
-                .order_by(DecisionJournalEntryRow.created_at.asc(), DecisionJournalEntryRow.id.asc())
+            cycle_stmt = cycle_stmt.where(
+                SimFillFinanceContextRow.instrument_id.in_(scope_ids)
             )
-        ).scalars().all()
+            exit_stmt = exit_stmt.where(AutoExitOrderRow.instrument_id.in_(scope_ids))
+            journal_rows_stmt = journal_rows_stmt.where(
+                DecisionJournalEntryRow.instrument_id.in_(scope_ids)
+            )
+
+        reservations = await _count(session, reservation_stmt)
+        journal_entries = await _count(session, journal_count_stmt)
+        cycle_rows = (await session.execute(cycle_stmt)).all()
+        exit_rows = (await session.execute(exit_stmt)).all()
+        journal_rows = (await session.execute(journal_rows_stmt)).scalars().all()
 
     # Identidad ÚNICA (D34-01): el D-cycle nace con su APERTURA (buy) en D; su cierre es un
     # sell POSTERIOR a la apertura, hasta el horizonte OOS del replay. Un ciclo abierto en
@@ -305,7 +327,9 @@ async def _read_executed_facts(
     # del lado EJECUTADO: ahora TIENEN fuente durable (journal de decisión, foto TOP3 y
     # reservas con riesgo), así que se cuentan como el lado DECLARADO (que también son
     # cuentas). Una fuente ilegible deja el paso en ``None`` (hueco declarado), nunca un cero.
-    chain_counts = await day_durable_chain_counts(session, account_id, day)
+    chain_counts = await day_durable_chain_counts(
+        session, account_id, day, instrument_ids=scope_ids or None
+    )
     for step_id in ("SIGNAL", "TOP_N", "RISK", "ORDER", "SETTLEMENT"):
         value = chain_counts.get(step_id)
         if value is not None:
@@ -439,6 +463,7 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
         DEFAULT_LIMITS,
         build_dia_d_auto_artifact,
         normalize_day,
+        resolve_dia_d_session,
     )
     from bolsa_application.replay_oos import census_operable_days
     from bolsa_application.universe_point_in_time import universe_ids
@@ -510,9 +535,17 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
         if not days:
             raise RuntimeError("no hay barras D1 para simular")
 
-        if day not in days:
-            raise RuntimeError(f"el día {day} no está en el calendario de barras ({days[0]}..{days[-1]})")
-        d_index = days.index(day)
+        # Un día solicitado sin barra D1 (festivo, fin de semana, posterior a la última
+        # barra) se resuelve de forma TRANSPARENTE a la última sesión con barra anterior.
+        # La resolución queda declarada en `meta` y en los límites del artefacto.
+        resolution = resolve_dia_d_session(day, days)
+        session_day = resolution.get("sessionDay")
+        if not session_day:
+            raise RuntimeError(
+                f"no hay sesión con barra D1 para el día {day}: "
+                f"{resolution.get('reason')} (calendario de barras {days[0]}..{days[-1]})"
+            )
+        d_index = days.index(str(session_day))
 
         start_index = max(1, d_index - max(1, int(args.history_days)))
         end_index = min(len(days), d_index + 1 + max(0, int(args.horizon_days)))
@@ -543,11 +576,12 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
             ),
         )
 
-        day_row = next((row for row in replay.get("perDay", []) if row.get("day") == day), None)
+        session_day = str(session_day)
+        day_row = next((row for row in replay.get("perDay", []) if row.get("day") == session_day), None)
         if day_row is None:
-            raise RuntimeError(f"el replay no alcanzó el día {day}")
+            raise RuntimeError(f"el replay no alcanzó el día {session_day}")
         score = replay.get("score") or {}
-        oos = _oos_for_day(score, day)
+        oos = _oos_for_day(score, session_day)
 
         replay_end = normalize_day(replay.get("endDay"))
         close_window_end = (
@@ -556,11 +590,17 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
             else None
         )
         progress.emit("reading_facts", message="hechos durables de D")
+        # Hechos durables acotados al watch del replay (en modo valor: SOLO ese valor).
+        # Se incluyen ids canónicos y sellos de texto (p. ej. ticker si un productor guardó
+        # el símbolo como instrument_id) para no perder hechos por forma de identidad.
+        _tokens = [str(item).strip() for item in (*watch_ids, *watch) if str(item).strip()]
+        scope_ids = sorted({value for item in _tokens for value in (item, item.upper()) if value})
         executed, executed_detail = await _read_executed_facts(
             factory,
             account_id=str(args.account_id),
-            day=day,
+            day=session_day,
             close_window_end=close_window_end,
+            instrument_ids=scope_ids or None,
         )
         declared = _declared_steps(day_row)
         declared["CYCLE_CLOSED"] = _cycle_closed_step(oos)
@@ -571,6 +611,15 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
             "cuentan desde hechos durables (journal de decisión, foto TOP3 y reservas con "
             "riesgo); una fuente ilegible deja el paso en None (hueco declarado), nunca 0."
         )
+        limits.append(
+            "El lado EJECUTADO se acota al watch del replay (meta.watchInstrumentIds); en la "
+            "verificación de un valor no cuenta hechos durables de otros valores de la cuenta."
+        )
+        if resolution.get("adjusted"):
+            limits.append(
+                f"El día solicitado {day} no es una sesión con barra D1: el replay se ejecutó "
+                f"sobre la sesión anterior {session_day} (motivo: {resolution.get('reason')})."
+            )
         if watch_source == "pit":
             limits.append(
                 "Universe(D) point-in-time: availability_from/until son REALES (barras D1); "
@@ -592,13 +641,18 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
             },
             executed_detail=executed_detail,
             meta={
-                "bump": "2.11.247-beta",
+                "bump": "2.11.254-beta",
                 "phase": "V2.89 DIA-D AUTO SANDBOX",
                 "nature": "INVESTIGACION",
                 # El artefacto DECLARA su propio día (no se hereda del request): el lector
                 # puede contrastar día pedido vs día servido sin inferirlo del nombre del
                 # fichero ni de la fecha de modificación.
                 "day": day,
+                # Sesión realmente ejercitada (puede ser anterior a `day` si el solicitado
+                # no tiene barra D1). La resolución se declara, nunca se silencia.
+                "requestedDay": day,
+                "sessionDay": session_day,
+                "dayResolution": dict(resolution),
                 "account": str(args.account_id),
                 "versionA": str(args.version_a),
                 # Watch EFECTIVO del replay (etiquetas pedidas) + ids de instrumento que
@@ -627,8 +681,28 @@ async def _run(args: argparse.Namespace) -> dict[str, Any]:
         await engine.dispose()
 
 
+def _run_sync(coro: Any) -> Any:
+    """Ejecuta la corrutina con bucle compatible con psycopg async sin warnings.
+
+    En Windows el bucle por defecto (Proactor) no sirve para psycopg async; antes se
+    instalaba ``WindowsSelectorEventLoopPolicy`` globalmente, que está deprecado en Python
+    3.12+. ``asyncio.Runner(loop_factory=SelectorEventLoop)`` usa el mismo bucle sin tocar
+    la política global y sin emitir ``DeprecationWarning`` en stderr.
+    """
+    if sys.platform == "win32" and hasattr(asyncio, "Runner"):
+        with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+            return runner.run(coro)
+    return asyncio.run(coro)
+
+
 def _print_text(artifact: dict[str, Any]) -> None:
     print(f"DÍA-D AUTO · SANDBOX READ-ONLY · {artifact['day']}")
+    meta = artifact.get("meta") or {}
+    session_day = meta.get("sessionDay")
+    if session_day and session_day != artifact["day"]:
+        print(
+            f"día solicitado {artifact['day']} sin barra D1 · sesión ejercitada {session_day}"
+        )
     print("=" * 64)
     summary = artifact["summary"]
     print(f"veredicto global          {summary['verdict']}")
@@ -684,12 +758,9 @@ def main(argv: list[str] | None = None) -> int:
         print("# uso incorrecto: --history-days >= 1 y --horizon-days >= 0", file=sys.stderr)
         return 1
 
-    if sys.platform == "win32":  # pragma: no cover — psycopg async no soporta ProactorEventLoop.
-        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s %(message)s")
     try:
-        artifact = asyncio.run(_run(args))
+        artifact = _run_sync(_run(args))
     except Exception as error:  # noqa: BLE001 — sin PG/mercado no hay evidencia: se DECLARA.
         print(
             f"# BLOQUEADO: no se pudo ejercitar el DÍA-D AUTO ({type(error).__name__}: {error})",

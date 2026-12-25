@@ -1,0 +1,35 @@
+{
+  "fixtureClass": "SYNTHETIC_TECHNICAL",
+  "fixtureVersion": "auto-wave1-fixtures-v1",
+  "instruments": [
+    {
+      "currency": "EUR",
+      "exchange": "BME",
+      "instrumentId": "inst-bbva-es",
+      "isin": "SYNTHBBVAES001",
+      "name": "BBVA Synthetic Spain",
+      "ticker": "BBVA"
+    },
+    {
+      "currency": "MXN",
+      "exchange": "BMV",
+      "instrumentId": "inst-bbva-mx",
+      "isin": "SYNTHBBVAMX002",
+      "name": "BBVA Synthetic Mexico",
+      "ticker": "BBVA"
+    },
+    {
+      "currency": "EUR",
+      "exchange": "BME",
+      "instrumentId": "inst-san-es",
+      "isin": "SYNTHSANES003",
+      "name": "SAN Synthetic",
+      "ticker": "SAN"
+    }
+  ],
+  "isHistorical": false,
+  "seed": 20261216,
+  "validatesEconomicResults": false,
+  "validatesPitHistory": false,
+  "version": "auto-wave1-fixtures-v1"
+}

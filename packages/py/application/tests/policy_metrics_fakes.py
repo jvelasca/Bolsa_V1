@@ -13,6 +13,8 @@ tests de ``ExecuteTrade`` y sus satélites).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date, timedelta
+from types import SimpleNamespace
 from typing import Any
 
 DEFAULT_MARKET_CAP_USD = 3e12
@@ -41,6 +43,20 @@ class MeasuredInstrumentsMixin:
         if self.market_cap_usd is None:
             return None
         return {"marketCap": self.market_cap_usd}
+
+    async def get_adv20_pit(self, instrument_id: str, *, as_of: str) -> Any:
+        """A-05: doble PIT explícito del puerto (no usa el ADV de catálogo)."""
+        cutoff = date.fromisoformat(str(as_of)[:10])
+        previous = (cutoff - timedelta(days=1)).isoformat()
+        return SimpleNamespace(
+            instrument_id=instrument_id,
+            adv_usd=self.adv_usd,
+            currency="USD",
+            sessions=20,
+            as_of=previous,
+            basis="ohlcv_adv20_pit",
+            source="test_pit_fake",
+        )
 
 
 class MeasuredInstruments(MeasuredInstrumentsMixin):

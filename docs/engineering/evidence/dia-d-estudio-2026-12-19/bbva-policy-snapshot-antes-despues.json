@@ -1,0 +1,1297 @@
+{
+  "schemaVersion": "dia-d-estudio-policy-snapshot-v1",
+  "generatedAt": "2026-12-21T17:32:50Z",
+  "ticker": "BBVA",
+  "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+  "before": {
+    "capturedAt": "2026-12-21T17:31:52Z",
+    "activePolicy": {
+      "statusCode": 200,
+      "ok": true,
+      "body": {
+        "accountId": "default-account-seed",
+        "enabled": false,
+        "referenceCapital": 100000.0,
+        "profitReinvestEnabled": false,
+        "profitReinvestThresholdPct": 25.0,
+        "profitReinvestHysteresisPct": 5.0,
+        "profitReinvestMaxIncrementPct": 50.0,
+        "maxRiskPerTradePct": 1.0,
+        "maxPositionPct": 20.0,
+        "riskBudgetPct": 6.0,
+        "buyNotionalMin": 100.0,
+        "buyNotionalMax": 5000.0,
+        "sellNotionalMin": 50.0,
+        "sellNotionalMax": null,
+        "portfolioGrossMax": null,
+        "cashReserveMin": 0.0,
+        "buyNotionalDayMax": null,
+        "buyNotionalWeekMax": null,
+        "maxOpenPositions": 10,
+        "targetPositions": 6,
+        "maxSectorExposurePct": 40.0,
+        "maxSingleNamePct": 20.0,
+        "minNamesTarget": 3,
+        "maxPairwiseCorrelation": 0.8,
+        "correlationLookbackDays": 60,
+        "correlationMinObservations": 40,
+        "correlationClusterThreshold": 0.6,
+        "maxCorrelationClusterExposurePct": 40.0,
+        "rebalanceBandPct": 5.0,
+        "minRebalanceNotional": 50.0,
+        "rotationMinEdgeBps": 20.0,
+        "maxRotationsPerDay": 2,
+        "autoAdoptTopRank": 1,
+        "autoRotateOnDegrade": true,
+        "requireLabValidated": true,
+        "feedbackMode": "governed",
+        "armedAt": null,
+        "updatedAt": null,
+        "actor": null,
+        "version": 1,
+        "isDefault": true
+      },
+      "error": null
+    },
+    "savedPolicies": {
+      "statusCode": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": "616eea02-b111-4aa1-91a0-994cd0c69e64",
+          "accountId": "default-account-seed",
+          "name": "Estudio SAN DÍA-D (dinero virtual)",
+          "payload": {
+            "enabled": true,
+            "feedbackMode": "governed",
+            "riskBudgetPct": 6.0,
+            "buyNotionalMax": 5000.0,
+            "buyNotionalMin": 100.0,
+            "cashReserveMin": 0.0,
+            "maxPositionPct": 20.0,
+            "minNamesTarget": 3,
+            "sellNotionalMin": 50.0,
+            "autoAdoptTopRank": 1,
+            "maxOpenPositions": 10,
+            "maxSingleNamePct": 20.0,
+            "buyNotionalDayMax": null,
+            "portfolioGrossMax": null,
+            "buyNotionalWeekMax": null,
+            "maxRiskPerTradePct": 1.0,
+            "autoRotateOnDegrade": true,
+            "requireLabValidated": true,
+            "maxSectorExposurePct": 40.0
+          },
+          "createdAt": "2026-12-21T11:25:24.899913+00:00",
+          "updatedAt": "2026-12-21T11:25:24.899913+00:00",
+          "actor": "estudio-san-dia-d",
+          "notes": "Política virtual con enabled=true para reproducir el viaje DÍA-D de SAN. No arma AUTO/PAPER ni modifica la política activa."
+        }
+      ],
+      "error": null
+    },
+    "strategyTop": {
+      "statusCode": 200,
+      "ok": true,
+      "body": {
+        "data": {
+          "artifactType": "ART-INSTRUMENT-TOP",
+          "schemaVersion": "1.0.0",
+          "id": "ist_4948f89e366c465fbff7dda5d6fc2312",
+          "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+          "symbol": "BBVA",
+          "timeframe": "1d",
+          "periodLabel": null,
+          "status": "active",
+          "version": 18,
+          "evidenceLevel": "in_sample_only",
+          "slots": [
+            {
+              "rank": 1,
+              "label": "#1",
+              "runId": "dia_d_study:fcdf7e0d9964441496027d81d",
+              "score": 146.10706939056914,
+              "presetKey": "price_above_sma200",
+              "strategyDefinitionId": "preset:price_above_sma200"
+            },
+            {
+              "rank": 2,
+              "label": "#2",
+              "runId": "dia_d_study:fcdf7e0d9964441496027d81d",
+              "score": 122.90236939056915,
+              "presetKey": "ma_stack_bullish",
+              "strategyDefinitionId": "preset:ma_stack_bullish"
+            },
+            {
+              "rank": 3,
+              "label": "#3",
+              "runId": "dia_d_study:fcdf7e0d9964441496027d81d",
+              "score": 90.26156939056915,
+              "presetKey": "vwap_reclaim",
+              "strategyDefinitionId": "preset:vwap_reclaim"
+            }
+          ],
+          "coachHeadline": "Realimentado por viaje DÍA-D a444e86474f5469ca613f74a5",
+          "coachFacts": null,
+          "createdAt": "2026-10-30T13:34:57.897059+00:00",
+          "updatedAt": "2026-12-21T17:23:03.659043+00:00"
+        }
+      },
+      "error": null,
+      "source": "db_fallback"
+    },
+    "valueFeedbackLatest": {
+      "statusCode": 200,
+      "ok": true,
+      "body": {
+        "data": {
+          "runId": "f986246c47d2428e81cd05bbe",
+          "symbol": "BBVA",
+          "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+          "diaD": "2021-12-21",
+          "today": "2026-12-21",
+          "studyExperiment": "walk_forward",
+          "createdAt": "2026-12-21T17:29:24.796035+00:00",
+          "finishedAt": "2026-12-21T17:29:40.995729+00:00",
+          "valueVerdict": {
+            "reason": "lags_buy_and_hold",
+            "signal": "dia_d_refuted",
+            "source": "server",
+            "verdict": "REFUTED",
+            "netReturnPct": 22.535769,
+            "proposedActions": [
+              {
+                "kind": "dia_d_refuted",
+                "label": "Refutar estrategia del valor",
+                "detail": "Registra que la estrategia NO funcionó desde el DÍA-D."
+              },
+              {
+                "kind": "relab_enqueued",
+                "label": "Encolar re-lab (reoptimizar parámetros)",
+                "detail": "Pide al laboratorio recalcular los mejores parámetros del valor con datos hasta hoy."
+              }
+            ],
+            "strategyVersion": "1",
+            "closedRoundTrips": 19,
+            "excessVsBuyHoldPct": -298.049,
+            "minClosedRoundTrips": 2,
+            "strategyDefinitionId": "preset:bollinger_lower_bounce"
+          },
+          "feedbackApplied": true,
+          "feedbackJournalRecorded": true,
+          "feedbackSkipReason": null,
+          "feedbackJournal": [
+            {
+              "id": "ddj_35210b4d3e019fcad038d796",
+              "why": "Replicación de la realimentación DÍA-D sobre la estrategia del valor (reducción de peso).",
+              "when": "2026-12-21T17:29:40Z",
+              "after": {
+                "symbol": "BBVA",
+                "weightDelta": -0.15,
+                "weightMultiplier": 0.25
+              },
+              "runId": "f986246c47d2428e81cd05bbe",
+              "action": "reweight_down",
+              "before": {
+                "status": "active",
+                "presetKey": "price_above_sma200",
+                "strategyDefinitionId": "preset:price_above_sma200"
+              },
+              "reason": "dia_d_refuted",
+              "status": "applied",
+              "symbol": "BBVA",
+              "evidence": {
+                "verdict": "REFUTED",
+                "netReturnPct": 22.535769,
+                "usedTradingDays": 1279,
+                "closedRoundTrips": 19,
+                "excessVsBuyHoldPct": -298.049
+              },
+              "accountId": "default-account-seed",
+              "experiment": "walk_forward",
+              "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0"
+            },
+            {
+              "id": "ddj_cd87a155e6ba9a44c65cf3da",
+              "why": "Refutación DÍA-D: se congelan compras virtuales del valor hasta re-Lab.",
+              "when": "2026-12-21T17:29:40Z",
+              "after": {
+                "symbol": "BBVA",
+                "buysFrozen": true
+              },
+              "runId": "f986246c47d2428e81cd05bbe",
+              "action": "freeze_buys",
+              "before": {
+                "status": "active",
+                "presetKey": "price_above_sma200",
+                "strategyDefinitionId": "preset:price_above_sma200"
+              },
+              "reason": "dia_d_refuted",
+              "status": "applied",
+              "symbol": "BBVA",
+              "evidence": {
+                "verdict": "REFUTED",
+                "netReturnPct": 22.535769,
+                "usedTradingDays": 1279,
+                "closedRoundTrips": 19,
+                "excessVsBuyHoldPct": -298.049
+              },
+              "accountId": "default-account-seed",
+              "experiment": "walk_forward",
+              "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0"
+            },
+            {
+              "id": "ddj_7db95657f7e97ab21ee9a181",
+              "why": "El viaje DÍA-D refutó la operativa (neto o exceso vs B&H negativo con muestra suficiente). Se pide re-Lab del valor.",
+              "when": "2026-12-21T17:29:40Z",
+              "after": {
+                "symbol": "BBVA",
+                "pendingRelab": true
+              },
+              "runId": "f986246c47d2428e81cd05bbe",
+              "action": "enqueue_relab",
+              "before": {
+                "status": "active",
+                "presetKey": "price_above_sma200",
+                "strategyDefinitionId": "preset:price_above_sma200"
+              },
+              "reason": "dia_d_refuted",
+              "status": "applied",
+              "symbol": "BBVA",
+              "evidence": {
+                "verdict": "REFUTED",
+                "netReturnPct": 22.535769,
+                "usedTradingDays": 1279,
+                "closedRoundTrips": 19,
+                "excessVsBuyHoldPct": -298.049
+              },
+              "accountId": "default-account-seed",
+              "experiment": "walk_forward",
+              "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0"
+            },
+            {
+              "id": "ddj_01596151dd523a08212be0cb",
+              "why": "No hay posición abierta de BBVA en la cuenta; la realimentación solo deja niveles de referencia para nuevas entradas.",
+              "when": "2026-12-21T17:29:40Z",
+              "after": {
+                "action": "NO_OPEN_POSITION",
+                "ladder": [],
+                "levels": {
+                  "entry": null,
+                  "target1": null,
+                  "target2": null,
+                  "stopBasis": null,
+                  "trailWidth": "medium",
+                  "currentStop": null,
+                  "proposedStop": null,
+                  "target1Basis": null,
+                  "target2Basis": null,
+                  "trailDistanceR": 1.0,
+                  "invalidationRule": "Salida de la bollinger_lower_bounce: venta total cuando su regla de salida (exits) emita señal; el stop/T1/T2/trailing actúan como suelo garantista.",
+                  "invalidationPrice": null
+                },
+                "faState": {
+                  "gaps": [],
+                  "status": "OK",
+                  "vetoDays": 0,
+                  "lastDayVetoes": []
+                },
+                "strategy": {
+                  "source": "study_funnel_pit",
+                  "presetKey": "bollinger_lower_bounce",
+                  "strategyVersion": "1",
+                  "strategyDefinitionId": "preset:bollinger_lower_bounce"
+                },
+                "disclaimer": "Recomendación virtual journalizada: no modifica posiciones ni emite órdenes reales; no enciende AUTO/PAPER.",
+                "virtualOnly": true,
+                "openPosition": {
+                  "status": null,
+                  "hasPlan": false,
+                  "missing": [],
+                  "target1": null,
+                  "target2": null,
+                  "warning": null,
+                  "quantity": null,
+                  "direction": "long",
+                  "markPrice": 16.655001,
+                  "entryPrice": null,
+                  "currentStop": null,
+                  "tradePlanId": null,
+                  "protectionState": "NO_OPEN_POSITION"
+                },
+                "createsOrders": false,
+                "mutatesPosition": false,
+                "protectionState": "NO_OPEN_POSITION"
+              },
+              "runId": "f986246c47d2428e81cd05bbe",
+              "action": "open_position_advice",
+              "before": {
+                "status": "active",
+                "presetKey": "price_above_sma200",
+                "strategyDefinitionId": "preset:price_above_sma200"
+              },
+              "reason": "open_position_no_open_position",
+              "status": "proposed",
+              "symbol": "BBVA",
+              "evidence": {
+                "verdict": "REFUTED",
+                "netReturnPct": 22.535769,
+                "usedTradingDays": 1279,
+                "closedRoundTrips": 19,
+                "excessVsBuyHoldPct": -298.049
+              },
+              "accountId": "default-account-seed",
+              "experiment": "walk_forward",
+              "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0"
+            }
+          ],
+          "dictamenReview": {
+            "reason": "dia_d_study_feedback",
+            "invalidatedAsOf": "2026-12-21"
+          },
+          "requestedWindow": {
+            "t0": "2021-12-21",
+            "t1": "2026-12-21"
+          },
+          "effectiveWindow": {
+            "t0": "2021-12-21",
+            "t1": "2026-12-21",
+            "sessions": 1279
+          },
+          "openPositionRecommendation": {
+            "asOf": "2025-10-17",
+            "action": "NO_OPEN_POSITION",
+            "ladder": [],
+            "levels": {
+              "entry": null,
+              "target1": null,
+              "target2": null,
+              "stopBasis": null,
+              "trailWidth": "medium",
+              "currentStop": null,
+              "proposedStop": null,
+              "target1Basis": null,
+              "target2Basis": null,
+              "trailDistanceR": 1.0,
+              "invalidationRule": "Salida de la bollinger_lower_bounce: venta total cuando su regla de salida (exits) emita señal; el stop/T1/T2/trailing actúan como suelo garantista.",
+              "invalidationPrice": null
+            },
+            "reason": "No hay posición abierta de BBVA en la cuenta; la realimentación solo deja niveles de referencia para nuevas entradas.",
+            "symbol": "BBVA",
+            "faState": {
+              "gaps": [],
+              "status": "OK",
+              "vetoDays": 0,
+              "lastDayVetoes": []
+            },
+            "verdict": "REFUTED",
+            "strategy": {
+              "source": "study_funnel_pit",
+              "presetKey": "bollinger_lower_bounce",
+              "strategyVersion": "1",
+              "strategyDefinitionId": "preset:bollinger_lower_bounce"
+            },
+            "disclaimer": "Recomendación virtual journalizada: no modifica posiciones ni emite órdenes reales; no enciende AUTO/PAPER.",
+            "virtualOnly": true,
+            "openPosition": {
+              "status": null,
+              "hasPlan": false,
+              "missing": [],
+              "target1": null,
+              "target2": null,
+              "warning": null,
+              "quantity": null,
+              "direction": "long",
+              "markPrice": 16.655001,
+              "entryPrice": null,
+              "currentStop": null,
+              "tradePlanId": null,
+              "protectionState": "NO_OPEN_POSITION"
+            },
+            "createsOrders": false,
+            "mutatesPosition": false
+          },
+          "activationAllowed": false
+        },
+        "notes": []
+      },
+      "error": null
+    },
+    "digests": {
+      "activePolicy": "870b5619e4e39b5cbd6be0144815db9d92f6ba29de3b36f80367d52d121c79bd",
+      "savedPolicies": "7b5066452daa40f0cea8afe979d3cc4060eaba031538ff68256346d04665b3c3"
+    }
+  },
+  "after": {
+    "capturedAt": "2026-12-21T17:32:50Z",
+    "activePolicy": {
+      "statusCode": 200,
+      "ok": true,
+      "body": {
+        "accountId": "default-account-seed",
+        "enabled": false,
+        "referenceCapital": 100000.0,
+        "profitReinvestEnabled": false,
+        "profitReinvestThresholdPct": 25.0,
+        "profitReinvestHysteresisPct": 5.0,
+        "profitReinvestMaxIncrementPct": 50.0,
+        "maxRiskPerTradePct": 1.0,
+        "maxPositionPct": 20.0,
+        "riskBudgetPct": 6.0,
+        "buyNotionalMin": 100.0,
+        "buyNotionalMax": 5000.0,
+        "sellNotionalMin": 50.0,
+        "sellNotionalMax": null,
+        "portfolioGrossMax": null,
+        "cashReserveMin": 0.0,
+        "buyNotionalDayMax": null,
+        "buyNotionalWeekMax": null,
+        "maxOpenPositions": 10,
+        "targetPositions": 6,
+        "maxSectorExposurePct": 40.0,
+        "maxSingleNamePct": 20.0,
+        "minNamesTarget": 3,
+        "maxPairwiseCorrelation": 0.8,
+        "correlationLookbackDays": 60,
+        "correlationMinObservations": 40,
+        "correlationClusterThreshold": 0.6,
+        "maxCorrelationClusterExposurePct": 40.0,
+        "rebalanceBandPct": 5.0,
+        "minRebalanceNotional": 50.0,
+        "rotationMinEdgeBps": 20.0,
+        "maxRotationsPerDay": 2,
+        "autoAdoptTopRank": 1,
+        "autoRotateOnDegrade": true,
+        "requireLabValidated": true,
+        "feedbackMode": "governed",
+        "armedAt": null,
+        "updatedAt": null,
+        "actor": null,
+        "version": 1,
+        "isDefault": true
+      },
+      "error": null
+    },
+    "savedPolicies": {
+      "statusCode": 200,
+      "ok": true,
+      "body": [
+        {
+          "id": "616eea02-b111-4aa1-91a0-994cd0c69e64",
+          "accountId": "default-account-seed",
+          "name": "Estudio SAN DÍA-D (dinero virtual)",
+          "payload": {
+            "enabled": true,
+            "feedbackMode": "governed",
+            "riskBudgetPct": 6.0,
+            "buyNotionalMax": 5000.0,
+            "buyNotionalMin": 100.0,
+            "cashReserveMin": 0.0,
+            "maxPositionPct": 20.0,
+            "minNamesTarget": 3,
+            "sellNotionalMin": 50.0,
+            "autoAdoptTopRank": 1,
+            "maxOpenPositions": 10,
+            "maxSingleNamePct": 20.0,
+            "buyNotionalDayMax": null,
+            "portfolioGrossMax": null,
+            "buyNotionalWeekMax": null,
+            "maxRiskPerTradePct": 1.0,
+            "autoRotateOnDegrade": true,
+            "requireLabValidated": true,
+            "maxSectorExposurePct": 40.0
+          },
+          "createdAt": "2026-12-21T11:25:24.899913+00:00",
+          "updatedAt": "2026-12-21T11:25:24.899913+00:00",
+          "actor": "estudio-san-dia-d",
+          "notes": "Política virtual con enabled=true para reproducir el viaje DÍA-D de SAN. No arma AUTO/PAPER ni modifica la política activa."
+        }
+      ],
+      "error": null
+    },
+    "strategyTop": {
+      "statusCode": 200,
+      "ok": true,
+      "body": {
+        "data": {
+          "artifactType": "ART-INSTRUMENT-TOP",
+          "schemaVersion": "1.0.0",
+          "id": "ist_4948f89e366c465fbff7dda5d6fc2312",
+          "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+          "symbol": "BBVA",
+          "timeframe": "1d",
+          "periodLabel": null,
+          "status": "active",
+          "version": 18,
+          "evidenceLevel": "in_sample_only",
+          "slots": [
+            {
+              "rank": 1,
+              "label": "#1",
+              "runId": "dia_d_study:fcdf7e0d9964441496027d81d",
+              "score": 146.10706939056914,
+              "presetKey": "price_above_sma200",
+              "strategyDefinitionId": "preset:price_above_sma200"
+            },
+            {
+              "rank": 2,
+              "label": "#2",
+              "runId": "dia_d_study:fcdf7e0d9964441496027d81d",
+              "score": 122.90236939056915,
+              "presetKey": "ma_stack_bullish",
+              "strategyDefinitionId": "preset:ma_stack_bullish"
+            },
+            {
+              "rank": 3,
+              "label": "#3",
+              "runId": "dia_d_study:fcdf7e0d9964441496027d81d",
+              "score": 90.26156939056915,
+              "presetKey": "vwap_reclaim",
+              "strategyDefinitionId": "preset:vwap_reclaim"
+            }
+          ],
+          "coachHeadline": "Realimentado por viaje DÍA-D a444e86474f5469ca613f74a5",
+          "coachFacts": null,
+          "createdAt": "2026-10-30T13:34:57.897059+00:00",
+          "updatedAt": "2026-12-21T17:23:03.659043+00:00"
+        }
+      },
+      "error": null,
+      "source": "db_fallback"
+    },
+    "valueFeedbackLatest": {
+      "statusCode": 200,
+      "ok": true,
+      "body": {
+        "data": {
+          "runId": "952f4c76be0343c086f1bb67c",
+          "symbol": "BBVA",
+          "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+          "diaD": "2021-12-21",
+          "today": "2026-12-21",
+          "studyExperiment": "walk_forward",
+          "createdAt": "2026-12-21T17:32:34.849921+00:00",
+          "finishedAt": "2026-12-21T17:32:49.807682+00:00",
+          "valueVerdict": {
+            "reason": "lags_buy_and_hold",
+            "signal": "dia_d_refuted",
+            "source": "server",
+            "verdict": "REFUTED",
+            "netReturnPct": 22.535769,
+            "proposedActions": [
+              {
+                "kind": "dia_d_refuted",
+                "label": "Refutar estrategia del valor",
+                "detail": "Registra que la estrategia NO funcionó desde el DÍA-D."
+              },
+              {
+                "kind": "relab_enqueued",
+                "label": "Encolar re-lab (reoptimizar parámetros)",
+                "detail": "Pide al laboratorio recalcular los mejores parámetros del valor con datos hasta hoy."
+              }
+            ],
+            "strategyVersion": "1",
+            "closedRoundTrips": 19,
+            "excessVsBuyHoldPct": -298.049,
+            "minClosedRoundTrips": 2,
+            "strategyDefinitionId": "preset:bollinger_lower_bounce"
+          },
+          "feedbackApplied": true,
+          "feedbackJournalRecorded": true,
+          "feedbackSkipReason": null,
+          "feedbackJournal": [
+            {
+              "id": "ddj_51bde706a63392a577a5b182",
+              "why": "Replicación de la realimentación DÍA-D sobre la estrategia del valor (reducción de peso).",
+              "when": "2026-12-21T17:32:49Z",
+              "after": {
+                "symbol": "BBVA",
+                "weightDelta": -0.15,
+                "weightMultiplier": 0.25
+              },
+              "runId": "952f4c76be0343c086f1bb67c",
+              "action": "reweight_down",
+              "before": {
+                "status": "active",
+                "presetKey": "price_above_sma200",
+                "strategyDefinitionId": "preset:price_above_sma200"
+              },
+              "reason": "dia_d_refuted",
+              "status": "applied",
+              "symbol": "BBVA",
+              "evidence": {
+                "verdict": "REFUTED",
+                "netReturnPct": 22.535769,
+                "usedTradingDays": 1279,
+                "closedRoundTrips": 19,
+                "excessVsBuyHoldPct": -298.049
+              },
+              "accountId": "default-account-seed",
+              "experiment": "walk_forward",
+              "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0"
+            },
+            {
+              "id": "ddj_b37671a31fde004750e4c08a",
+              "why": "Refutación DÍA-D: se congelan compras virtuales del valor hasta re-Lab.",
+              "when": "2026-12-21T17:32:49Z",
+              "after": {
+                "symbol": "BBVA",
+                "buysFrozen": true
+              },
+              "runId": "952f4c76be0343c086f1bb67c",
+              "action": "freeze_buys",
+              "before": {
+                "status": "active",
+                "presetKey": "price_above_sma200",
+                "strategyDefinitionId": "preset:price_above_sma200"
+              },
+              "reason": "dia_d_refuted",
+              "status": "applied",
+              "symbol": "BBVA",
+              "evidence": {
+                "verdict": "REFUTED",
+                "netReturnPct": 22.535769,
+                "usedTradingDays": 1279,
+                "closedRoundTrips": 19,
+                "excessVsBuyHoldPct": -298.049
+              },
+              "accountId": "default-account-seed",
+              "experiment": "walk_forward",
+              "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0"
+            },
+            {
+              "id": "ddj_d754ae20060a0856a66de8fa",
+              "why": "El viaje DÍA-D refutó la operativa (neto o exceso vs B&H negativo con muestra suficiente). Se pide re-Lab del valor.",
+              "when": "2026-12-21T17:32:49Z",
+              "after": {
+                "symbol": "BBVA",
+                "pendingRelab": true
+              },
+              "runId": "952f4c76be0343c086f1bb67c",
+              "action": "enqueue_relab",
+              "before": {
+                "status": "active",
+                "presetKey": "price_above_sma200",
+                "strategyDefinitionId": "preset:price_above_sma200"
+              },
+              "reason": "dia_d_refuted",
+              "status": "applied",
+              "symbol": "BBVA",
+              "evidence": {
+                "verdict": "REFUTED",
+                "netReturnPct": 22.535769,
+                "usedTradingDays": 1279,
+                "closedRoundTrips": 19,
+                "excessVsBuyHoldPct": -298.049
+              },
+              "accountId": "default-account-seed",
+              "experiment": "walk_forward",
+              "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0"
+            },
+            {
+              "id": "ddj_1146f526ae6992c290346835",
+              "why": "No hay posición abierta de BBVA en la cuenta; la realimentación solo deja niveles de referencia para nuevas entradas.",
+              "when": "2026-12-21T17:32:49Z",
+              "after": {
+                "action": "NO_OPEN_POSITION",
+                "ladder": [],
+                "levels": {
+                  "entry": null,
+                  "target1": null,
+                  "target2": null,
+                  "stopBasis": null,
+                  "trailWidth": "medium",
+                  "currentStop": null,
+                  "proposedStop": null,
+                  "target1Basis": null,
+                  "target2Basis": null,
+                  "trailDistanceR": 1.0,
+                  "invalidationRule": "Salida de la bollinger_lower_bounce: venta total cuando su regla de salida (exits) emita señal; el stop/T1/T2/trailing actúan como suelo garantista.",
+                  "invalidationPrice": null
+                },
+                "faState": {
+                  "gaps": [],
+                  "status": "OK",
+                  "vetoDays": 0,
+                  "lastDayVetoes": []
+                },
+                "strategy": {
+                  "source": "study_funnel_pit",
+                  "presetKey": "bollinger_lower_bounce",
+                  "strategyVersion": "1",
+                  "strategyDefinitionId": "preset:bollinger_lower_bounce"
+                },
+                "disclaimer": "Recomendación virtual journalizada: no modifica posiciones ni emite órdenes reales; no enciende AUTO/PAPER.",
+                "virtualOnly": true,
+                "openPosition": {
+                  "status": null,
+                  "hasPlan": false,
+                  "missing": [],
+                  "target1": null,
+                  "target2": null,
+                  "warning": null,
+                  "quantity": null,
+                  "direction": "long",
+                  "markPrice": 16.655001,
+                  "entryPrice": null,
+                  "currentStop": null,
+                  "tradePlanId": null,
+                  "protectionState": "NO_OPEN_POSITION"
+                },
+                "createsOrders": false,
+                "mutatesPosition": false,
+                "protectionState": "NO_OPEN_POSITION"
+              },
+              "runId": "952f4c76be0343c086f1bb67c",
+              "action": "open_position_advice",
+              "before": {
+                "status": "active",
+                "presetKey": "price_above_sma200",
+                "strategyDefinitionId": "preset:price_above_sma200"
+              },
+              "reason": "open_position_no_open_position",
+              "status": "proposed",
+              "symbol": "BBVA",
+              "evidence": {
+                "verdict": "REFUTED",
+                "netReturnPct": 22.535769,
+                "usedTradingDays": 1279,
+                "closedRoundTrips": 19,
+                "excessVsBuyHoldPct": -298.049
+              },
+              "accountId": "default-account-seed",
+              "experiment": "walk_forward",
+              "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0"
+            }
+          ],
+          "dictamenReview": {
+            "reason": "dia_d_study_feedback",
+            "invalidatedAsOf": "2026-12-21"
+          },
+          "requestedWindow": {
+            "t0": "2021-12-21",
+            "t1": "2026-12-21"
+          },
+          "effectiveWindow": {
+            "t0": "2021-12-21",
+            "t1": "2026-12-21",
+            "sessions": 1279
+          },
+          "openPositionRecommendation": {
+            "asOf": "2025-10-17",
+            "action": "NO_OPEN_POSITION",
+            "ladder": [],
+            "levels": {
+              "entry": null,
+              "target1": null,
+              "target2": null,
+              "stopBasis": null,
+              "trailWidth": "medium",
+              "currentStop": null,
+              "proposedStop": null,
+              "target1Basis": null,
+              "target2Basis": null,
+              "trailDistanceR": 1.0,
+              "invalidationRule": "Salida de la bollinger_lower_bounce: venta total cuando su regla de salida (exits) emita señal; el stop/T1/T2/trailing actúan como suelo garantista.",
+              "invalidationPrice": null
+            },
+            "reason": "No hay posición abierta de BBVA en la cuenta; la realimentación solo deja niveles de referencia para nuevas entradas.",
+            "symbol": "BBVA",
+            "faState": {
+              "gaps": [],
+              "status": "OK",
+              "vetoDays": 0,
+              "lastDayVetoes": []
+            },
+            "verdict": "REFUTED",
+            "strategy": {
+              "source": "study_funnel_pit",
+              "presetKey": "bollinger_lower_bounce",
+              "strategyVersion": "1",
+              "strategyDefinitionId": "preset:bollinger_lower_bounce"
+            },
+            "disclaimer": "Recomendación virtual journalizada: no modifica posiciones ni emite órdenes reales; no enciende AUTO/PAPER.",
+            "virtualOnly": true,
+            "openPosition": {
+              "status": null,
+              "hasPlan": false,
+              "missing": [],
+              "target1": null,
+              "target2": null,
+              "warning": null,
+              "quantity": null,
+              "direction": "long",
+              "markPrice": 16.655001,
+              "entryPrice": null,
+              "currentStop": null,
+              "tradePlanId": null,
+              "protectionState": "NO_OPEN_POSITION"
+            },
+            "createsOrders": false,
+            "mutatesPosition": false
+          },
+          "activationAllowed": false
+        },
+        "notes": []
+      },
+      "error": null
+    },
+    "digests": {
+      "activePolicy": "870b5619e4e39b5cbd6be0144815db9d92f6ba29de3b36f80367d52d121c79bd",
+      "savedPolicies": "7b5066452daa40f0cea8afe979d3cc4060eaba031538ff68256346d04665b3c3"
+    }
+  },
+  "policyCheck": {
+    "activePolicyUnchanged": true,
+    "savedPoliciesUnchanged": true,
+    "ok": true
+  },
+  "matrix": [
+    {
+      "mode": "A",
+      "policyProfile": "estudio_20",
+      "out": "C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\docs\\engineering\\evidence\\dia-d-estudio-2026-12-19\\bbva-sim-A-estudio_20.json",
+      "runId": "83213f484666475ab1b3fedd2",
+      "verification": {
+        "ok": true,
+        "failures": []
+      },
+      "summary": {
+        "status": "completed",
+        "error": null,
+        "feedbackApplied": true,
+        "feedbackJournalRecorded": true,
+        "studyExperiment": "counterfactual",
+        "verdict": null,
+        "resultKeys": [
+          "aborted",
+          "barsSource",
+          "bindingContext",
+          "bindingContextDigest",
+          "contrast",
+          "dailyCurve",
+          "decisionContrast",
+          "declaredGaps",
+          "dictamenReview",
+          "effectiveWindow",
+          "faVetoDays",
+          "feedbackApplied",
+          "feedbackJournal",
+          "feedbackJournalRecorded",
+          "honestyLabel",
+          "inputHash",
+          "inputProvenance",
+          "inputs",
+          "metrics",
+          "notes",
+          "openPositionRecommendation",
+          "policyIdentity",
+          "portfolioFeedback",
+          "priceBasis",
+          "priceBasisNote",
+          "qualityGate",
+          "requestedTradingDays",
+          "requestedWindow",
+          "schemaVersion",
+          "signalEvalStats",
+          "strategyIdentity",
+          "studyCheckpoints",
+          "studyExperiment",
+          "truncated",
+          "usedTradingDays",
+          "valueSymbol",
+          "valueVerdict",
+          "windowFallback"
+        ],
+        "policyEnabled": true,
+        "policyFrozen": true,
+        "buyNotionalMax": 20000.0,
+        "maxPositionPct": 20.0,
+        "fills": 20,
+        "buys": 7,
+        "sells": 13,
+        "closedRoundTrips": 13,
+        "sessions": 1279,
+        "truncated": false,
+        "declaredGaps": [],
+        "effectiveWindow": {
+          "t0": "2021-12-21",
+          "t1": "2026-12-21",
+          "sessions": 1279
+        },
+        "netReturnPct": 1.244108,
+        "buyHoldReturnPct": 320.584769,
+        "excessVsBuyHoldPct": -319.340661,
+        "maxDrawdownPct": 1.050767,
+        "turnover": 2.337099,
+        "avgExposure": 0.005301,
+        "valueVerdict": {
+          "reason": "lags_buy_and_hold",
+          "signal": "dia_d_refuted",
+          "source": "server",
+          "verdict": "REFUTED",
+          "netReturnPct": 1.244108,
+          "proposedActions": [
+            {
+              "kind": "dia_d_refuted",
+              "label": "Refutar estrategia del valor",
+              "detail": "Registra que la estrategia NO funcionó desde el DÍA-D."
+            },
+            {
+              "kind": "relab_enqueued",
+              "label": "Encolar re-lab (reoptimizar parámetros)",
+              "detail": "Pide al laboratorio recalcular los mejores parámetros del valor con datos hasta hoy."
+            }
+          ],
+          "strategyVersion": "1",
+          "closedRoundTrips": 13,
+          "excessVsBuyHoldPct": -319.340661,
+          "minClosedRoundTrips": 2,
+          "strategyDefinitionId": "preset:price_above_sma200"
+        }
+      }
+    },
+    {
+      "mode": "A",
+      "policyProfile": "estudio_concentrado",
+      "out": "C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\docs\\engineering\\evidence\\dia-d-estudio-2026-12-19\\bbva-sim-A-estudio_concentrado.json",
+      "runId": "9cd553ffdce14ccf8d56a3e53",
+      "verification": {
+        "ok": true,
+        "failures": []
+      },
+      "summary": {
+        "status": "completed",
+        "error": null,
+        "feedbackApplied": true,
+        "feedbackJournalRecorded": true,
+        "studyExperiment": "counterfactual",
+        "verdict": null,
+        "resultKeys": [
+          "aborted",
+          "barsSource",
+          "bindingContext",
+          "bindingContextDigest",
+          "contrast",
+          "dailyCurve",
+          "decisionContrast",
+          "declaredGaps",
+          "dictamenReview",
+          "effectiveWindow",
+          "faVetoDays",
+          "feedbackApplied",
+          "feedbackJournal",
+          "feedbackJournalRecorded",
+          "honestyLabel",
+          "inputHash",
+          "inputProvenance",
+          "inputs",
+          "metrics",
+          "notes",
+          "openPositionRecommendation",
+          "policyIdentity",
+          "portfolioFeedback",
+          "priceBasis",
+          "priceBasisNote",
+          "qualityGate",
+          "requestedTradingDays",
+          "requestedWindow",
+          "schemaVersion",
+          "signalEvalStats",
+          "strategyIdentity",
+          "studyCheckpoints",
+          "studyExperiment",
+          "truncated",
+          "usedTradingDays",
+          "valueSymbol",
+          "valueVerdict",
+          "windowFallback"
+        ],
+        "policyEnabled": true,
+        "policyFrozen": true,
+        "buyNotionalMax": 100000.0,
+        "maxPositionPct": 95.0,
+        "fills": 20,
+        "buys": 7,
+        "sells": 13,
+        "closedRoundTrips": 17,
+        "sessions": 1279,
+        "truncated": false,
+        "declaredGaps": [],
+        "effectiveWindow": {
+          "t0": "2021-12-21",
+          "t1": "2026-12-21",
+          "sessions": 1279
+        },
+        "netReturnPct": 6.834771,
+        "buyHoldReturnPct": 320.584769,
+        "excessVsBuyHoldPct": -313.749998,
+        "maxDrawdownPct": 5.834504,
+        "turnover": 12.911777,
+        "avgExposure": 0.029279,
+        "valueVerdict": {
+          "reason": "lags_buy_and_hold",
+          "signal": "dia_d_refuted",
+          "source": "server",
+          "verdict": "REFUTED",
+          "netReturnPct": 6.834771,
+          "proposedActions": [
+            {
+              "kind": "dia_d_refuted",
+              "label": "Refutar estrategia del valor",
+              "detail": "Registra que la estrategia NO funcionó desde el DÍA-D."
+            },
+            {
+              "kind": "relab_enqueued",
+              "label": "Encolar re-lab (reoptimizar parámetros)",
+              "detail": "Pide al laboratorio recalcular los mejores parámetros del valor con datos hasta hoy."
+            }
+          ],
+          "strategyVersion": "1",
+          "closedRoundTrips": 17,
+          "excessVsBuyHoldPct": -313.749998,
+          "minClosedRoundTrips": 2,
+          "strategyDefinitionId": "preset:price_above_sma200"
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "policyProfile": "estudio_20",
+      "out": "C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\docs\\engineering\\evidence\\dia-d-estudio-2026-12-19\\bbva-sim-B-estudio_20.json",
+      "runId": "d4a4e028dd4a4f98970f0f6e2",
+      "verification": {
+        "ok": true,
+        "failures": []
+      },
+      "summary": {
+        "status": "completed",
+        "error": null,
+        "feedbackApplied": true,
+        "feedbackJournalRecorded": true,
+        "studyExperiment": "walk_forward",
+        "verdict": null,
+        "resultKeys": [
+          "aborted",
+          "barsSource",
+          "bindingContext",
+          "bindingContextDigest",
+          "catalogHash",
+          "catalogVersion",
+          "contrast",
+          "dailyCurve",
+          "decisionContrast",
+          "declaredGaps",
+          "dictamenReview",
+          "effectiveWindow",
+          "faVetoDays",
+          "feedbackActions",
+          "feedbackApplied",
+          "feedbackJournal",
+          "feedbackJournalRecorded",
+          "honestyLabel",
+          "inputHash",
+          "inputProvenance",
+          "inputs",
+          "labPoolMaxPerSymbol",
+          "labPoolSource",
+          "labPoolTopK",
+          "metrics",
+          "notes",
+          "openPositionRecommendation",
+          "pitCatalogBasis",
+          "policyIdentity",
+          "portfolioFeedback",
+          "priceBasis",
+          "priceBasisNote",
+          "qualityGate",
+          "requestedTradingDays",
+          "requestedWindow",
+          "rotationEvents",
+          "schemaVersion",
+          "signalEvalStats",
+          "strategyIdentity",
+          "studyCheckpoints",
+          "studyExperiment",
+          "studyFunnel",
+          "studyFunnelHistory",
+          "truncated",
+          "usedTradingDays",
+          "valueSymbol",
+          "valueVerdict",
+          "windowFallback"
+        ],
+        "policyEnabled": true,
+        "policyFrozen": true,
+        "buyNotionalMax": 20000.0,
+        "maxPositionPct": 20.0,
+        "fills": 33,
+        "buys": 14,
+        "sells": 19,
+        "closedRoundTrips": 19,
+        "sessions": 1279,
+        "truncated": false,
+        "declaredGaps": [],
+        "effectiveWindow": {
+          "t0": "2021-12-21",
+          "t1": "2026-12-21",
+          "sessions": 1279
+        },
+        "netReturnPct": 4.253728,
+        "buyHoldReturnPct": 320.584769,
+        "excessVsBuyHoldPct": -316.331041,
+        "maxDrawdownPct": 2.241078,
+        "turnover": 5.171774,
+        "avgExposure": 0.010757,
+        "valueVerdict": {
+          "reason": "lags_buy_and_hold",
+          "signal": "dia_d_refuted",
+          "source": "server",
+          "verdict": "REFUTED",
+          "netReturnPct": 4.253728,
+          "proposedActions": [
+            {
+              "kind": "dia_d_refuted",
+              "label": "Refutar estrategia del valor",
+              "detail": "Registra que la estrategia NO funcionó desde el DÍA-D."
+            },
+            {
+              "kind": "relab_enqueued",
+              "label": "Encolar re-lab (reoptimizar parámetros)",
+              "detail": "Pide al laboratorio recalcular los mejores parámetros del valor con datos hasta hoy."
+            }
+          ],
+          "strategyVersion": "1",
+          "closedRoundTrips": 19,
+          "excessVsBuyHoldPct": -316.331041,
+          "minClosedRoundTrips": 2,
+          "strategyDefinitionId": "preset:bollinger_lower_bounce"
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "policyProfile": "estudio_concentrado",
+      "out": "C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\docs\\engineering\\evidence\\dia-d-estudio-2026-12-19\\bbva-sim-B-estudio_concentrado.json",
+      "runId": "952f4c76be0343c086f1bb67c",
+      "verification": {
+        "ok": true,
+        "failures": []
+      },
+      "summary": {
+        "status": "completed",
+        "error": null,
+        "feedbackApplied": true,
+        "feedbackJournalRecorded": true,
+        "studyExperiment": "walk_forward",
+        "verdict": null,
+        "resultKeys": [
+          "aborted",
+          "barsSource",
+          "bindingContext",
+          "bindingContextDigest",
+          "catalogHash",
+          "catalogVersion",
+          "contrast",
+          "dailyCurve",
+          "decisionContrast",
+          "declaredGaps",
+          "dictamenReview",
+          "effectiveWindow",
+          "faVetoDays",
+          "feedbackActions",
+          "feedbackApplied",
+          "feedbackJournal",
+          "feedbackJournalRecorded",
+          "honestyLabel",
+          "inputHash",
+          "inputProvenance",
+          "inputs",
+          "labPoolMaxPerSymbol",
+          "labPoolSource",
+          "labPoolTopK",
+          "metrics",
+          "notes",
+          "openPositionRecommendation",
+          "pitCatalogBasis",
+          "policyIdentity",
+          "portfolioFeedback",
+          "priceBasis",
+          "priceBasisNote",
+          "qualityGate",
+          "requestedTradingDays",
+          "requestedWindow",
+          "rotationEvents",
+          "schemaVersion",
+          "signalEvalStats",
+          "strategyIdentity",
+          "studyCheckpoints",
+          "studyExperiment",
+          "studyFunnel",
+          "studyFunnelHistory",
+          "truncated",
+          "usedTradingDays",
+          "valueSymbol",
+          "valueVerdict",
+          "windowFallback"
+        ],
+        "policyEnabled": true,
+        "policyFrozen": true,
+        "buyNotionalMax": 100000.0,
+        "maxPositionPct": 95.0,
+        "fills": 33,
+        "buys": 14,
+        "sells": 19,
+        "closedRoundTrips": 19,
+        "sessions": 1279,
+        "truncated": false,
+        "declaredGaps": [],
+        "effectiveWindow": {
+          "t0": "2021-12-21",
+          "t1": "2026-12-21",
+          "sessions": 1279
+        },
+        "netReturnPct": 22.535769,
+        "buyHoldReturnPct": 320.584769,
+        "excessVsBuyHoldPct": -298.049,
+        "maxDrawdownPct": 9.909182,
+        "turnover": 25.16587,
+        "avgExposure": 0.05318,
+        "valueVerdict": {
+          "reason": "lags_buy_and_hold",
+          "signal": "dia_d_refuted",
+          "source": "server",
+          "verdict": "REFUTED",
+          "netReturnPct": 22.535769,
+          "proposedActions": [
+            {
+              "kind": "dia_d_refuted",
+              "label": "Refutar estrategia del valor",
+              "detail": "Registra que la estrategia NO funcionó desde el DÍA-D."
+            },
+            {
+              "kind": "relab_enqueued",
+              "label": "Encolar re-lab (reoptimizar parámetros)",
+              "detail": "Pide al laboratorio recalcular los mejores parámetros del valor con datos hasta hoy."
+            }
+          ],
+          "strategyVersion": "1",
+          "closedRoundTrips": 19,
+          "excessVsBuyHoldPct": -298.049,
+          "minClosedRoundTrips": 2,
+          "strategyDefinitionId": "preset:bollinger_lower_bounce"
+        }
+      }
+    }
+  ],
+  "failures": [],
+  "verification": {
+    "ok": true,
+    "policyCheck": {
+      "activePolicyUnchanged": true,
+      "savedPoliciesUnchanged": true,
+      "ok": true
+    },
+    "failures": []
+  }
+}

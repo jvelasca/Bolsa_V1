@@ -1,0 +1,126 @@
+Ejercicio 2020-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2021-02-12
+registro CNMV: {'registry': '18734', 'fiscalClose': '2020-12-31', 'publicationDate': '2021-02-12', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A48265169', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169'}
+
+totalAssets [Total activo] = 733797000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 44549000000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 6484848485.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2022-12-31
+totalRevenue [Ingresos totales] = 20166000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 1305000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 39349000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -1123000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+  nota: cifra comparativa extraida del informe oficial 2021-12-31
+
+Ejercicio 2021-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-02-15
+registro CNMV: {'registry': '19190', 'fiscalClose': '2021-12-31', 'publicationDate': '2022-02-15', 'auditor': 'KPMG AUDITORES,S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A48265169', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169'}
+
+totalAssets [Total activo] = 662885000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 43907000000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 6484848485.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2022-12-31
+totalRevenue [Ingresos totales] = 21066000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 4653000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = -1242000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -946000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2022-12-31 (informe 2022-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-02-14
+registro CNMV: {'registry': '19620', 'fiscalClose': '2022-12-31', 'publicationDate': '2023-02-14', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A48265169', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169'}
+
+totalAssets [Total activo] = 713140000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 46991000000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 6484848485.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 24890000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 6420000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 23718000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -2442000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2023-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-02-09
+registro CNMV: {'registry': '20040', 'fiscalClose': '2023-12-31', 'publicationDate': '2024-02-09', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A48265169', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169'}
+
+totalAssets [Total activo] = 775558000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 51701000000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 6667886580.0
+  formula/concepto: esef_notes_share_count (score=13): re are the same. || Capital As of December 31, 2023 and 2022 BBVA’s share capital amounted to € 2,860,590,786.20 and € 2,954,757,116.36 divided into 5,837,940,380 and 6,030,116,564 shares, respectively; while as of December 31, 2021 BBVA’s 
+totalRevenue [Ingresos totales] = 29542000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 8019000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = -721000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -1819000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2024-12-31 (informe 2024-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-02-14
+registro CNMV: {'registry': '20448', 'fiscalClose': '2024-12-31', 'publicationDate': '2025-02-14', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A48265169', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169'}
+
+totalAssets [Total activo] = 772402000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 55655000000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 6030116564.0
+  formula/concepto: esef_notes_share_count (score=13): re are the same. || Capital As of December 31, 2024 and 2023 BBVA’s share capital amounted to € 2,824,009,877.85 and € 2,860,590,786.20 divided into 5,763,285,465 and 5,837,940,380 shares, respectively; while as of December 31, 2022 BBVA’s 
+totalRevenue [Ingresos totales] = 35481000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 10054000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = -18190000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -2011000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2025-12-31 (informe 2025-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2026-02-13
+registro CNMV: {'registry': '20854', 'fiscalClose': '2025-12-31', 'publicationDate': '2026-02-13', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A48265169', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A48265169'}
+
+totalAssets [Total activo] = 859576000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 57357000000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 5837940380.0
+  formula/concepto: esef_notes_share_count (score=7):  diciembre de 2025 y 2024 , el capital social de BBVA ascendía a 2.797.394.663,00 y 2.824.009.877,85 euros respectivamente, formalizados en 5.708.968.700 y 5.763.285.465 acciones, respectivamente. A 31 de diciembre de 2023 , el capital soci
+totalRevenue [Ingresos totales] = 36931000000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 10511000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 14968000000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -1806000000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)

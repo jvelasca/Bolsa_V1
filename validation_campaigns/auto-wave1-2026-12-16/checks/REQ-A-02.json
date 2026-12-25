@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "auto-wave1-requirement-check-v1",
+  "campaignId": "auto-wave1-2026-12-16",
+  "requirementId": "A-02",
+  "requirement": "Contrato común de calidad de datos adjunto a cada decisión; distinguir 0, null, vacío, desconocido, no evaluado y no disponible.",
+  "closureCriterion": "Cada decisión incluye contrato versionado con disponibilidad, faltantes, obsolescencia y versión; pruebas distinguen 0/null/desconocido; auto_data_integrity_audit.py PASS con fixtures adversos.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T17:49:24+01:00",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:b5789ee78ef3883263bf6e2400feb29ad83020eeff7a00eec638403960879716",
+    "dirtyDiffNote": "Solo quedan los 11 ficheros rastreados modificados y 4 documentos no rastreados declarados en baseline.json; no se recalcula el dirtyDiffHash histórico.",
+    "packageVersion": "0.1.0 (metadato del artefacto CLI); línea base de producto v2.88.247-beta"
+  },
+  "attribution": {
+    "subject": "arbol-local",
+    "notAttributedTo": ["main 04796120dc9148faea3963c9b0f295ce0d3a6d8b", "PR #132 41532bd1d48a99bd4ac3d5a82ebadc8826f12094"],
+    "implementationCommits": ["e98f4c0e8c62ebce78f3bf02783735417b6003b0"],
+    "sharedFixtureCommit": "6e24bd5c194b7a923e3da7ab3763f24753c3c815",
+    "accreditingFiles": [
+      "packages/py/analytics/src/bolsa_analytics/cognitive/data_quality_contract.py",
+      "packages/py/analytics/tests/test_data_quality_contract.py",
+      "packages/py/analytics/src/bolsa_analytics/cognitive/data_freshness.py",
+      "packages/py/analytics/src/bolsa_analytics/cognitive/auto_portfolio_snapshot.py",
+      "packages/py/application/src/bolsa_application/auto_v2_entry.py",
+      "packages/py/application/src/bolsa_application/auto_investment_system.py",
+      "packages/py/application/src/bolsa_application/auto_operational_monitor.py",
+      "packages/py/application/src/bolsa_application/operational_context.py",
+      "packages/py/application/src/bolsa_application/portfolio_decision_engine.py",
+      "packages/py/application/src/bolsa_application/risk_engine.py",
+      "apps/api-python/src/bolsa_api/api/v1/routes/auto_operational_monitor.py",
+      "tests/fixtures/auto-wave1/quality_cases.json"
+    ]
+  },
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest packages/py/analytics/tests/test_data_freshness.py packages/py/analytics/tests/test_data_quality_contract.py packages/py/application/tests/test_auto_v2_entry.py packages/py/application/tests/test_auto_investment_system.py packages/py/application/tests/test_opening_permission.py apps/api-python/tests/test_decision_journal_api.py apps/api-python/tests/test_auto_v51_auto10_cycle_journal_seam.py -q",
+        "environment": "Hermético; fixture sintético tests/fixtures/auto-wave1/quality_cases.json; sin migración de esquema",
+        "observed": "135 passed",
+        "exitCode": 0,
+        "log": "logs/A02_A09_data_quality.log",
+        "logSha256": "sha256:302abefa4e38490175a51c84d94d397ef23661051fa5d1846a7e820073953071"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_data_integrity_audit.py --out validation_campaigns/auto-wave1-2026-12-16/artifacts/auto_data_integrity_audit.fixture.json",
+        "environment": "Modo fixture hermético; fixtureClass=SYNTHETIC_TECHNICAL; read-only",
+        "observed": "overall=PASS, checks=17; los 8 casos AUTO-DQ-* (zero_available, null_value, empty_value, unknown_value, not_evaluated, unavailable, fresh_available, stale_available) conformes; evidenceHash=sha256:fd03f411db06eea69b4d733603d2168fbcbf40fa902622b22d6ebd6517d437ce",
+        "exitCode": 0,
+        "log": "logs/A10_auto_data_integrity_audit.log",
+        "logSha256": "sha256:a0f8f25ee7850dfd298b8e5f5058a6fdb673c5b480f66c10291d881b6dddacdd"
+      }
+    ],
+    "idempotency": {
+      "observed": "Dos ejecuciones consecutivas producen el mismo evidenceHash sha256:fd03f411db06eea69b4d733603d2168fbcbf40fa902622b22d6ebd6517d437ce y exit 0",
+      "summary": "logs/A10_idempotency_summary.log"
+    }
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "0 es valor available con value=0 y nunca se confunde con ausencia",
+      "Los seis estados explícitos son distintos y no se normalizan ni rellenan",
+      "NaN e Infinity rechazados; ausente/vacío no puede declararse available",
+      "Contrato ausente/vacío falla cerrado; hash cambia con la política",
+      "Contrato manipulado en fixture (rawValue=0 con availability=null) detectado por la CLI con exit 2",
+      "Campo de calidad omitido o inválido en payload de decisión/journal falla cerrado"
+    ],
+    "tests": [
+      "packages/py/analytics/tests/test_data_quality_contract.py::test_zero_is_available_value_and_never_confused_with_absence",
+      "packages/py/analytics/tests/test_data_quality_contract.py::test_six_explicit_value_states_are_distinct",
+      "packages/py/analytics/tests/test_data_quality_contract.py::test_non_finite_values_rejected",
+      "packages/py/analytics/tests/test_data_quality_contract.py::test_absent_or_empty_cannot_be_declared_available",
+      "packages/py/analytics/tests/test_data_quality_contract.py::test_empty_contract_is_fail_closed_and_hash_changes_with_policy",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_data_integrity_detects_corrupt_ohlcv_and_quality_tamper"
+    ],
+    "command": "uv run pytest packages/py/analytics/tests/test_data_quality_contract.py apps/api-python/tests/test_auto_wave1_audit_clis.py -q",
+    "expected": "Distinción literal de estados, rechazo de estados inválidos/no finitos y detección fail-closed con exit 2",
+    "observed": "Todos los casos adversariales en PASS; la CLI mutada devuelve overall=FAIL y exit 2",
+    "exitCode": 0,
+    "log": "logs/A02_A09_data_quality.log, logs/A10_cli_tests.log"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/auto_data_integrity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:b1a073d5b488f2b331c10dae528b98298b874ffd03bea0b3ee813c5e54ac687b",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A02_A09_data_quality.log",
+      "type": "pytest-log",
+      "sha256": "sha256:302abefa4e38490175a51c84d94d397ef23661051fa5d1846a7e820073953071",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A10_auto_data_integrity_audit.log",
+      "type": "cli-log",
+      "sha256": "sha256:a0f8f25ee7850dfd298b8e5f5058a6fdb673c5b480f66c10291d881b6dddacdd",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    }
+  ],
+  "checkStatus": "PASS",
+  "technicalStatus": "PASS",
+  "dependency": {
+    "requirements": ["A-09", "A-10"],
+    "gate0": "BLOCKED (no afecta al criterio técnico con fixtures; no se declara validación histórica real)",
+    "state": "Contrato común y política compartida implementados en el mismo commit; A-09 candidato a cierre"
+  },
+  "responsible": "Equipo técnico Ola 1 — analítica cognitiva y pipeline de decisión",
+  "verifier": "pendiente de verificación independiente",
+  "verificationDateUtc": "2026-12-16T16:55:00Z",
+  "proposedVerdict": "CERRADO",
+  "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+  "closureApplied": false,
+  "limitations": [
+    "Fixtures sintéticos etiquetados SYNTHETIC_TECHNICAL; no validan historia PIT real ni resultados económicos",
+    "La integración de API/journal se verificó con pruebas herméticas, sin migración de esquema",
+    "El cierre definitivo en la matriz requiere verificación independiente según protocolo §6.7"
+  ],
+  "activationDecision": "NO AUTORIZADA / no aplica; sin cambios de política activa, límites ni dinero real"
+}

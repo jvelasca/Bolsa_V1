@@ -202,3 +202,118 @@ class SyncInstrumentDailyBars:
             return
         if isin:
             await self._instruments.update_isin(instrument_id, isin)
+
+
+class BackfillInstrumentDailyBars:
+    """Completa barras OHLCV diarias de un rango exacto sin refrescar fundamentales.
+
+    Reutiliza la ingesta/sanity/consolidación de ``SyncInstrumentDailyBars`` pero
+    no toca metadatos ni fundamentales: es el backfill bajo demanda para ventanas
+    largas de simulación DÍA-D. Nunca lanza excepciones de proveedor: devuelve un
+    ``SyncResult`` con estado ``failed``/``partial`` para que el llamador pueda
+    continuar con el máximo histórico disponible y declararlo.
+    """
+
+    def __init__(
+        self,
+        instrument_repository: InstrumentRepository,
+        ohlcv_repository: OhlcvRepository,
+        yahoo: YahooMarketDataProvider | None = None,
+    ) -> None:
+        self._instruments = instrument_repository
+        self._ohlcv = ohlcv_repository
+        self._yahoo = yahoo or YahooMarketDataProvider()
+
+    async def execute(
+        self,
+        instrument_id: str,
+        *,
+        from_date: date,
+        to_date: date,
+    ) -> SyncResult | None:
+        instrument = await self._instruments.get_by_id(instrument_id)
+        if instrument is None:
+            return None
+        if not str(getattr(instrument, "yahoo_symbol", "") or "").strip():
+            return SyncResult(
+                bars_added=0,
+                status="failed",
+                error="yahoo_symbol_missing",
+            )
+        if from_date > to_date:
+            return SyncResult(
+                bars_added=0,
+                status="failed",
+                error="backfill_range_invalid",
+            )
+        try:
+            raw_bars = await self._yahoo.fetch_daily_bars(
+                instrument.yahoo_symbol, from_date, to_date
+            )
+            if not raw_bars:
+                return SyncResult(
+                    bars_added=0,
+                    status="partial",
+                    error="No bars returned from Yahoo",
+                )
+            validated = [
+                OhlcvBarIngest.model_validate(bar.model_dump()) for bar in raw_bars
+            ]
+            sanity = run_sanity_checks(validated)
+            if not sanity.valid:
+                return SyncResult(
+                    bars_added=0,
+                    status="failed",
+                    error="Sanity check: " + "; ".join(sanity.errors),
+                )
+            domain_bars = [
+                OhlcvBar(
+                    timestamp=bar.timestamp.isoformat(),
+                    open=float(bar.open),
+                    high=float(bar.high),
+                    low=float(bar.low),
+                    close=float(bar.close),
+                    volume=bar.volume,
+                    adj_close=(
+                        float(bar.adj_close) if bar.adj_close is not None else None
+                    ),
+                    source="yahoo",
+                )
+                for bar in validated
+            ]
+            bars_to_write = domain_bars
+            inserted = len(domain_bars)
+            updated = 0
+            skipped = 0
+            notes: tuple[str, ...] = ()
+            if isinstance(self._ohlcv, SqlAlchemyOhlcvRepository):
+                existing = await self._ohlcv.get_daily_bars_by_dates(
+                    instrument_id,
+                    [bar.timestamp for bar in domain_bars],
+                )
+                plan = plan_daily_consolidation(existing, domain_bars)
+                bars_to_write = list(plan.to_write)
+                inserted = plan.inserted
+                updated = plan.updated
+                skipped = plan.skipped
+                notes = plan.skip_reasons
+            bars_added = await self._ohlcv.upsert_daily_bars(
+                instrument_id, bars_to_write
+            )
+            sync_status: Literal["success", "partial", "failed"] = "success"
+            if skipped > 0 and bars_added == 0:
+                sync_status = "partial"
+            return SyncResult(
+                bars_added=bars_added,
+                status=sync_status,
+                bars_inserted=inserted,
+                bars_updated=updated,
+                bars_skipped=skipped,
+                consolidation_notes=notes,
+            )
+        except Exception as exc:
+            return SyncResult(
+                bars_added=0,
+                status="failed",
+                error=normalize_yahoo_error(exc),
+            )

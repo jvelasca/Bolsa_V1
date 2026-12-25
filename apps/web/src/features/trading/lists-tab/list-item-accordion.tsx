@@ -2,6 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { InstrumentWithMetaDto } from "@bolsa/shared";
 
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+
+import {
+  valueDiaDSimHref,
+  type ValueDiaDSimOrigin,
+} from "@/features/auto/auto-nav";
 
 import { ChevronDown, ChevronRight, Info, ListPlus, Plus } from "lucide-react";
 
@@ -65,6 +71,8 @@ interface ListItemAccordionProps {
     metaKey: boolean;
     shiftKey: boolean;
   }) => void;
+  /** Origen del enlace «Simular D→hoy» del detalle expandido. */
+  simFrom?: ValueDiaDSimOrigin;
 }
 
 export function ListItemAccordion({
@@ -76,6 +84,7 @@ export function ListItemAccordion({
   processSubtitle = false,
   selected = false,
   onToggleSelect,
+  simFrom = "lista",
 }: ListItemAccordionProps) {
   const membershipRef = useRef<HTMLButtonElement>(null);
   const [membershipOpen, setMembershipOpen] = useState(false);
@@ -431,6 +440,12 @@ export function ListItemAccordion({
           closeFlash={dayCloseFlash}
           entriesBlocked={entriesBlocked}
           onOrder={() => openOrderDialog(item)}
+          simHref={valueDiaDSimHref({
+            symbol: item.symbol,
+            instrumentId: item.id,
+            from: simFrom,
+          })}
+          symbol={item.symbol}
         />
       )}
     </div>
@@ -449,7 +464,11 @@ function ListItemExpandedDetail({
   closeFlash,
   entriesBlocked,
   onOrder,
+  simHref,
+  symbol,
 }: {
+  simHref: string;
+  symbol: string;
   itemId: string;
   dayOpen: number | null;
   dayClose: number | null;
@@ -585,7 +604,15 @@ function ListItemExpandedDetail({
         </div>
       </div>
 
-      <div className="flex justify-end gap-0.5">
+      <div className="flex items-center justify-end gap-1">
+        <Link
+          to={simHref}
+          className="mr-auto rounded border border-red-600/50 bg-red-600/5 px-1.5 py-0.5 text-[10px] font-semibold text-red-700 hover:bg-red-600/15 dark:text-red-300"
+          data-testid={`list-item-value-sim-${symbol}`}
+          title="Viaja a un día D pasado y evalúa el catálogo actual con datos ≤ D día a día hasta hoy (dinero virtual)"
+        >
+          Simular D→hoy
+        </Link>
         <IconButton
           icon={Plus}
           title={

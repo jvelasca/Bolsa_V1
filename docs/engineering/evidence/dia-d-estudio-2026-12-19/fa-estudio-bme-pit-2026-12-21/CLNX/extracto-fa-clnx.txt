@@ -1,0 +1,126 @@
+Ejercicio 2020-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2021-02-26
+registro CNMV: {'registry': '18778', 'fiscalClose': '2020-12-31', 'publicationDate': '2021-02-26', 'auditor': 'DELOITTE AUDITORES, S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A64907306', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306'}
+
+totalAssets [Total activo] = 24103728000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 8015915000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 386928571.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 1604772000.0
+  formula/concepto: ifrs-full:RevenueAndOperatingIncome
+netIncome [Resultado neto atribuible] = -135425000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 158384000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 790280000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -759648000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)
+  nota: cifra comparativa extraida del informe oficial 2021-12-31
+
+Ejercicio 2021-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-02-25
+registro CNMV: {'registry': '19231', 'fiscalClose': '2021-12-31', 'publicationDate': '2022-02-25', 'auditor': 'DELOITTE AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A64907306', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306'}
+
+totalAssets [Total activo] = 41797347000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 14208097000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 605801724.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 2532799000.0
+  formula/concepto: ifrs-full:RevenueAndOperatingIncome
+netIncome [Resultado neto atribuible] = -351365000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 56937000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1141168000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -1521429000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)
+
+Ejercicio 2022-12-31 (informe 2022-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-02-28
+registro CNMV: {'registry': '19693', 'fiscalClose': '2022-12-31', 'publicationDate': '2023-02-28', 'auditor': 'DELOITTE AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A64907306', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306'}
+
+totalAssets [Total activo] = 44257749000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 14221105000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 706475375.0
+  formula/concepto: esef_notes_share_count (score=15): ima de emisión) de 49,8121 por cada nueva acción. Las acciones han sido admitidas a cotización en la Bolsa española, con fecha efectiva de negociación a partir del 11 de noviembre de 2022. Por tanto, el capital social de Cellnex a 31 de dic
+totalRevenue [Ingresos totales] = 3495180000.0
+  formula/concepto: ifrs-full:RevenueAndOperatingIncome
+netIncome [Resultado neto atribuible] = -297058000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 230316000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1829142000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -2568516000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)
+
+Ejercicio 2023-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-02-29
+registro CNMV: {'registry': '20109', 'fiscalClose': '2023-12-31', 'publicationDate': '2024-02-29', 'auditor': 'DELOITTE AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A64907306', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306'}
+
+totalAssets [Total activo] = 44365244000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 13936758000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 706475375.0
+  formula/concepto: esef_notes_share_count (score=15): abilizadas usando el método de la participación (93) 95 Otros (17.918) (13.831) Resultado neto atribuido a la Sociedad Dominante (297.220) (297.058) || Capital social Al 31 de diciembre de 2023 y 2022 , el capital social de Cellnex Telecom,
+totalRevenue [Ingresos totales] = 4049223000.0
+  formula/concepto: ifrs-full:RevenueAndOperatingIncome
+netIncome [Resultado neto atribuible] = -297220000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 374072000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 2067775000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -2193778000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)
+
+Ejercicio 2024-12-31 (informe 2024-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-02-26
+registro CNMV: {'registry': '20460', 'fiscalClose': '2024-12-31', 'publicationDate': '2025-02-26', 'auditor': 'DELOITTE AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A64907306', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306'}
+
+totalAssets [Total activo] = 43668415000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 14157978000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 706475375.0
+  formula/concepto: esef_notes_share_count (score=15): 877) (26.995) (59.858) En actividades de financiación (40.333) 359.276 (47.636) (25.900) 72.342 Flujos de efectivo 26.286 (10.371) 1.486 426 (1.951) || Capital social Al 31 de diciembre de 2024 y 2023 , el capital social de Cellnex Telecom,
+totalRevenue [Ingresos totales] = 4353201000.0
+  formula/concepto: ifrs-full:RevenueAndOperatingIncome
+netIncome [Resultado neto atribuible] = -28043000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 196817000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 2306573000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -2030336000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)
+
+Ejercicio 2025-12-31 (informe 2025-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2026-02-27
+registro CNMV: {'registry': '20917', 'fiscalClose': '2025-12-31', 'publicationDate': '2026-02-27', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A64907306', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A64907306'}
+
+totalAssets [Total activo] = 42063557000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 12116349000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 706475375.0
+  formula/concepto: esef_notes_share_count (score=15): ntado por 682.410.971 acciones ordinarias nominativas acumulativas e indivisibles de 0,25 euros de valor nominal cada una, respectivamente, totalmente suscritas y desembolsadas. Al 31 de diciembre de 2024 , el capital social de Cellnex Tele
+totalRevenue [Ingresos totales] = 4418346000.0
+  formula/concepto: ifrs-full:RevenueAndOperatingIncome
+netIncome [Resultado neto atribuible] = -360776000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 476052000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 2286046000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -1760224000.0
+  formula/concepto: -abs(ifrs-full:PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets)

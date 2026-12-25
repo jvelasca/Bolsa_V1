@@ -35,6 +35,7 @@ def _load_builtin_prompts() -> dict[str, PromptTemplate]:
         "prompt_core_r_review_evidence_v1.json",
         "prompt_filing_summary_v1.json",
         "prompt_filing_ask_v1.json",
+        "prompt_news_channel_v1.json",
     ):
         path = pkg.joinpath(name)
         if not path.is_file():

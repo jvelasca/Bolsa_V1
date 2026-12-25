@@ -1,0 +1,108 @@
+=== PAGE 94 ===
+14. Cash and cash equivalents
+“Cash and cash equivalents” includes the Group’s cash and short-term bank deposits with an initial maturity 
+of three months or less, and other short-term, highly liquid investments (maturing within less than three 
+months) that are readily convertible to known amounts of cash and that are subject to an insignificant risk of 
+changes in value. At 31 December 2021, this heading included EUR 4,902 million corresponding to the 
+proceeds from the sale of most of the Industrial business (see Note 03.09.02).
+The carrying amount of these assets amounting to EUR 484,221 thousand at 31 December 2022 (EUR 
+312,392 thousand at 31 December 2021) reflects their fair value and there are no restrictions as to their use.
+15. Equity
+15.01. Share capital
+As at 31 December 2022, the share capital of the Parent Company amounted to EUR 142,082 thousand 
+and was represented by 284,164,594 fully subscribed and paid shares with a par value of EUR 0.5 each, all 
+with the same voting and dividend rights. As at 31 December 2021, the share capital of the Parent Company 
+amounted to EUR 152,332 thousand and was represented by 304,664,594 fully subscribed and paid shares 
+with a par value of EUR 0.5 each, all with the same voting and dividend rights.
+On 3 January 2022, ACS, Actividades de Construcción y Servicios, S.A. resolved to carry out the second 
+capital increase with a charge to reserves approved by the shareholders at the Annual General Meeting held 
+on 7 May 2021, and also resolved to carry out the second capital reduction of ACS, Actividades de 
+Construcción y Servicios, S.A. for the same amount as the increase in share capital as a result of the 
+second capital increase through the retirement of the necessary treasury shares. The definitive number of 
+shares, subject to the capital increase, was 3,047,466 shares for a nominal amount of EUR 1,523,733.00, 
+which were retired simultaneously for the same amount, and with an allocation to reserves for the same 
+amount as the nominal value of the retired shares, i.e., EUR 1,523,733.00, as provided for in section 335.c) 
+of the Corporate Enterprises Act.
+On 24 January 2022, in accordance with the resolution passed at the Annual General Meeting held on 7 
+May 2021, the Board of Directors of ACS, Actividades de Construcción y Servicios, S.A. agreed to reduce 
+share capital, with a charge to profit or unrestricted reserves, through the retirement of the Company’s 
+treasury shares for a nominal amount of EUR 5 million through the retirement of 10 million ACS treasury 
+shares, making the corresponding provision with a charge to reserves as indicated in section 335.e) of the 
+Corporate Enterprises Act.
+On 12 May 2022, in accordance with the resolution passed at the Annual General Meeting held on 6 May 
+2022, the Board of Directors of ACS, Actividades de Construcción y Servicios, S.A. agreed to reduce share 
+capital, with a charge to profit or unrestricted reserves, through the retirement of the Company’s treasury 
+shares for a nominal amount of EUR 3 million through the retirement of 6 million ACS treasury shares, 
+making the corresponding provision with a charge to reserves as indicated in section 335.e) of the 
+Corporate Enterprises Act.
+On 21 November 2022, in accordance with the resolution passed at the Annual General Meeting held on 6 
+May 2022, the Board of Directors of ACS, Actividades de Construcción y Servicios, S.A. agreed to reduce 
+share capital, with a charge to profit or unrestricted reserves, through the retirement of the Company’s 
+treasury shares for a nominal amount of EUR 2.25 million through the retirement of 4.5 million ACS treasury 
+shares, making the corresponding provision with a charge to reserves as indicated in section 335.e) of the 
+Corporate Enterprises Act.
+On 11 November 2021, the Board of Directors of ACS, Actividades de Construcción y Servicios, S.A. agreed 
+to reduce capital by EUR 3 million of the nominal value through the retirement of 6 million shares of the 
+Company’s treasury stock, subject to authorisation by the shareholders at the Annual General Meeting of 7 
+May 2021.
+      —————————————————————————————————————   Consolidated Annual Accounts ACS Group - 2022                   
+83
+         Free translation from the original in Spanish. In the event of discrepancy, the Spanish-language version prevails.
+
+=== PAGE 98 ===
+Reserve for actuarial gains and losses
+This item includes the effects on pension plans due to actuarial impacts such as changes in the technical 
+interest rate, mortality tables, etc.
+15.04. Treasury shares
+The changes in “Treasury shares” in 2022 and 2021 were as follows:
+2022 2021
+Number of 
+shares
+Thousands of 
+Euros
+Number of 
+shares
+Thousands of 
+Euros
+At beginning of the reporting period 28,876,676 691,916 25,604,641 636,011
+Purchases 29,708,164 709,781 20,169,758 472,252
+Depreciation and sales (32,680,186) (779,527) (16,897,723) (416,347)
+At end of the reporting period 25,904,654 622,170 28,876,676 691,916
+In 2022, the Parent Company retired a total of 20,500,000 shares in accordance with the resolutions passed 
+by the shareholders at the General Meeting, reducing the share capital by a nominal amount of EUR 
+10,250,000 through the retirement of 20.5 million ACS treasury shares, making the corresponding provision 
+with a charge to reserves as indicated in section 335.e) of the Corporate Enterprises Act (see Note 15.01).
+On 3 January 2022, ACS, Actividades de Construcción y Servicios, S.A. resolved to carry out the second 
+capital increase with a charge to reserves approved by the shareholders at the Annual General Meeting held 
+on 7 May 2021, and also resolved to carry out the second capital reduction of ACS, Actividades de 
+Construcción y Servicios, S.A. for the same amount as the increase in share capital as a result of the 
+second capital increase through the retirement of the necessary treasury shares. The definitive number of 
+shares, subject to the capital increase, was 3,047,466 shares for a nominal amount of EUR 1,523,733.00, 
+which were retired simultaneously for the same amount, and with an allocation to reserves for the same 
+amount as the nominal value of the retired shares, i.e., EUR 1,523,733.00, as provided for in section 335.c) 
+of the Corporate Enterprises Act.
+On 20 June 2022, ACS, Actividades de Construcción y Servicios, S.A. resolved to carry out the first capital 
+increase with a charge to reserves approved at the Annual General Meeting held on 6 May 2022, so that 
+once the process was concluded in July 2022, the definitive number of ordinary shares, with a par value of 
+EUR 0.5 each, to be issued was 9,132,720 shares, and the nominal amount of the related capital increase 
+was EUR 4,566,360. On that same date, ACS, Actividades de Construcción y Servicios, S.A. reduced share 
+capital by EUR 4,566,360 through the retirement of 9,132,720 treasury shares and allocated the same 
+amount to reserves as the nominal value of the retired shares, i.e., EUR 4,566,360, as provided for in 
+section 335.c) of the Corporate Enterprises Act (see Note 15.01).
+On 9 January 2023, ACS, Actividades de Construcción y Servicios, S.A. resolved to carry out the second 
+capital increase with a charge to reserves approved by the shareholders at the Annual General Meeting held 
+on 6 May 2022, and also resolved to carry out the second capital reduction of ACS, Actividades de 
+Construcción y Servicios, S.A. for the same amount as the increase in share capital as a result of the 
+second capital increase (see Note 15.01) through the retirement of the necessary treasury shares. The 
+purpose of the capital increase is to implement a flexible formula for shareholder remuneration (“optional 
+dividend”), so that shareholders may choose to continue to receive cash remuneration or to receive new 
+shares in the Company.
+On 11 January 2021, ACS, Actividades de Construcción y Servicios, S.A. resolved to carry out the second 
+capital increase with a charge to the share premium approved by the shareholders at the Annual General 
+Meeting held on 8 May 2020, and also resolved to carry out the second capital reduction of ACS, 
+Actividades de Construcción y Servicios, S.A. for the same amount as the increase in share capital as a 
+result of the second capital increase through the retirement of the necessary treasury shares. The definitive 
+number of shares, subject to the capital increase, was 2,568,165 shares for a nominal amount of EUR 
+      —————————————————————————————————————   Consolidated Annual Accounts ACS Group - 2022                   
+87
+         Free translation from the original in Spanish. In the event of discrepancy, the Spanish-language version prevails.

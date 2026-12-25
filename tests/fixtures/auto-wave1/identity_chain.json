@@ -1,0 +1,175 @@
+{
+  "bindings": [
+    {
+      "bindingId": "bind-1",
+      "evidenceId": "ev-1",
+      "instrumentId": "inst-bbva-es"
+    }
+  ],
+  "candidates": [
+    {
+      "candidateId": "cand-1",
+      "instrumentId": "inst-san-es"
+    }
+  ],
+  "evidences": [
+    {
+      "evidenceId": "ev-1",
+      "instrumentId": "inst-bbva-es",
+      "trialId": "trial-1"
+    }
+  ],
+  "exits": [
+    {
+      "exitId": "exit-1",
+      "instrumentId": "inst-bbva-es",
+      "reservationId": "res-1"
+    }
+  ],
+  "fills": [
+    {
+      "cycleId": "cycle-1",
+      "fillId": "fill-1",
+      "instrumentId": "inst-bbva-es"
+    }
+  ],
+  "fixtureClass": "SYNTHETIC_TECHNICAL",
+  "fixtureVersion": "auto-wave1-fixtures-v1",
+  "instruments": [
+    {
+      "currency": "EUR",
+      "exchange": "BME",
+      "instrumentId": "inst-bbva-es",
+      "isin": "SYNTHBBVAES001",
+      "name": "BBVA Synthetic Spain",
+      "ticker": "BBVA"
+    },
+    {
+      "currency": "MXN",
+      "exchange": "BMV",
+      "instrumentId": "inst-bbva-mx",
+      "isin": "SYNTHBBVAMX002",
+      "name": "BBVA Synthetic Mexico",
+      "ticker": "BBVA"
+    },
+    {
+      "currency": "EUR",
+      "exchange": "BME",
+      "instrumentId": "inst-san-es",
+      "isin": "SYNTHSANES003",
+      "name": "SAN Synthetic",
+      "ticker": "SAN"
+    }
+  ],
+  "isHistorical": false,
+  "journal": [
+    {
+      "action": "HOLD",
+      "decisionId": "dec-1",
+      "instrumentId": "inst-bbva-es"
+    },
+    {
+      "action": "HOLD",
+      "decisionId": "dec-2",
+      "instrumentId": "inst-bbva-mx"
+    }
+  ],
+  "layerStatus": {
+    "bindings": "measured",
+    "candidates": "measured",
+    "evidences": "measured",
+    "exits": "measured",
+    "fills": "measured",
+    "journal": "measured",
+    "ohlcv": "measured",
+    "pendingOrders": "measured",
+    "proposals": "measured",
+    "reservations": "measured",
+    "sectorObservations": "measured",
+    "transactions": "measured",
+    "trials": "measured",
+    "versions": "measured"
+  },
+  "ohlcv": [
+    {
+      "instrumentId": "inst-bbva-es",
+      "symbol": "BBVA",
+      "timestamp": "2026-01-02T17:30:00+01:00"
+    },
+    {
+      "instrumentId": "inst-bbva-mx",
+      "symbol": "BBVA",
+      "timestamp": "2026-01-02T15:00:00-06:00"
+    },
+    {
+      "instrumentId": "inst-san-es",
+      "symbol": "SAN",
+      "timestamp": "2026-01-02T17:30:00+01:00"
+    }
+  ],
+  "pendingOrders": [
+    {
+      "instrumentId": "inst-bbva-es",
+      "pendingOrderId": "pend-1"
+    }
+  ],
+  "proposals": [
+    {
+      "decisionId": "dec-estudio-1",
+      "instrumentId": "inst-san-es",
+      "proposalId": "prop-1"
+    }
+  ],
+  "reservations": [
+    {
+      "exitOrderId": "exit-1",
+      "instrumentId": "inst-bbva-es",
+      "reservationId": "res-1"
+    }
+  ],
+  "sectorObservations": [
+    {
+      "asOf": "2026-01-02",
+      "instrumentId": "inst-bbva-es",
+      "sector": "FINANCIALS"
+    },
+    {
+      "asOf": "2026-01-02",
+      "instrumentId": "inst-bbva-mx",
+      "sector": "FINANCIALS"
+    },
+    {
+      "asOf": "2026-01-02",
+      "instrumentId": "inst-san-es",
+      "sector": "FINANCIALS"
+    }
+  ],
+  "seed": 20261216,
+  "transactions": [
+    {
+      "instrumentId": "inst-bbva-es",
+      "transactionId": "txn-1"
+    },
+    {
+      "instrumentId": "inst-bbva-mx",
+      "transactionId": "txn-2"
+    }
+  ],
+  "trials": [
+    {
+      "hypothesisId": "hyp-1",
+      "instrumentId": "inst-bbva-es",
+      "trialId": "trial-1"
+    }
+  ],
+  "validatesEconomicResults": false,
+  "validatesPitHistory": false,
+  "version": "auto-wave1-fixtures-v1",
+  "versions": [
+    {
+      "candidateId": "cand-1",
+      "instrumentId": "inst-san-es",
+      "versionId": "ver-1"
+    }
+  ]
+}

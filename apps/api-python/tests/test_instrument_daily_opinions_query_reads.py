@@ -20,6 +20,9 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
+from bolsa_analytics.cognitive.data_quality_contract import (
+    validate_data_quality_contract,
+)
 from bolsa_api.api.dependencies import get_daily_opinion_service, get_db_session
 from bolsa_api.api.v1.routes import instrument_daily_opinions as route
 from bolsa_application.daily_opinion_service import DailyOpinionService
@@ -82,6 +85,7 @@ class _FakeOpinions:
             created_at=NOW,
             updated_at=NOW,
             position_open=payload.get("position_open"),
+            data_quality=payload.get("data_quality"),
         )
 
 
@@ -200,6 +204,12 @@ async def test_query_reads_portfolio_once_per_request(
     ]
     # Una petición con tres ids ⇒ UNA lectura de cartera, no tres.
     assert positions.calls == [ACCOUNT]
+    for row in payload["data"]:
+        assert row["dataQuality"] is not None
+        validated = validate_data_quality_contract(row["dataQuality"])
+        assert validated["provenance"]["source"] == "daily_opinion_service"
+        assert validated["fields"]["eod_bar"]["valueState"] == "available"
+        assert validated["fields"]["position_open"]["value"] == "closed"
 
 
 @pytest.mark.asyncio
@@ -228,6 +238,28 @@ async def test_query_ignores_client_hints_and_measures_position(
     # El hint True del cliente NO se usa: la cartera medida dice «sin posición» ⇒ buy.
     assert row["stance"] == "buy"
     assert "position_unmeasured" not in row["reasons"]
+
+
+@pytest.mark.asyncio
+async def test_get_daily_opinion_returns_validated_data_quality(
+    monkeypatch: pytest.MonkeyPatch, client: AsyncClient
+) -> None:
+    positions = _FakePositions()
+    service = _service(positions)
+    monkeypatch.setattr(route, "get_daily_opinion_service", lambda _session: service)
+    monkeypatch.setattr(route, "require_owned_account_if_present", _allow_account)
+
+    response = await client.get(
+        "/api/instruments/inst-1/daily-opinion",
+        params={"asOfBarDate": AS_OF.isoformat(), "accountId": ACCOUNT},
+    )
+
+    assert response.status_code == 200
+    row = response.json()["data"][0]
+    assert row["dataQuality"] is not None
+    validated = validate_data_quality_contract(row["dataQuality"])
+    assert validated["fields"]["io_score"]["value"] == 85.0
+    assert validated["provenance"]["source"] == "daily_opinion_service"
 
 
 def test_dependency_wires_the_positions_port() -> None:

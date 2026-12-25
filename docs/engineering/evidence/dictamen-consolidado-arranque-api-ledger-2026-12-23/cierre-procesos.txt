@@ -1,0 +1,112 @@
+﻿Cierre de procesos — consolidación del contraste de arranque API y ledger — 2026-12-23
+Captura: 2026-12-23T20:47:31.1697536+01:00
+
+GET /api/health status=ok
+schema_revision=085_analysis_outcome_feed
+auto_runtime.worker_enabled=False
+paperDExecuteEnv=False
+xtb=configured XTB_BRIDGE_URL set
+worker_arq=degraded No Arq worker heartbeat (worker down or never started)
+worker_scheduler=degraded scheduler sin latido reciente
+worker_queue=degraded queue sin latido reciente
+dia_d_sim_worker.activationAllowed=False canProcess=False
+GET Vite / status=200
+
+8000 LISTENING: True
+3002 LISTENING: False
+5173 LISTENING: True
+5432 LISTENING: True
+
+netstat 8000/3002/5173/5432:
+  TCP    0.0.0.0:5432           0.0.0.0:0              LISTENING       20844
+  TCP    0.0.0.0:8000           0.0.0.0:0              LISTENING       27948
+  TCP    127.0.0.1:5173         0.0.0.0:0              LISTENING       10800
+  TCP    127.0.0.1:5173         127.0.0.1:50276        ESTABLISHED     10800
+  TCP    127.0.0.1:5173         127.0.0.1:51677        ESTABLISHED     10800
+  TCP    127.0.0.1:5173         127.0.0.1:65361        ESTABLISHED     10800
+  TCP    127.0.0.1:8000         127.0.0.1:50262        ESTABLISHED     27948
+  TCP    127.0.0.1:8000         127.0.0.1:50269        ESTABLISHED     27948
+  TCP    127.0.0.1:8000         127.0.0.1:50671        ESTABLISHED     27948
+  TCP    127.0.0.1:8000         127.0.0.1:52486        ESTABLISHED     27948
+  TCP    127.0.0.1:8000         127.0.0.1:52675        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:52730        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:54064        FIN_WAIT_2      27948
+  TCP    127.0.0.1:8000         127.0.0.1:54189        ESTABLISHED     27948
+  TCP    127.0.0.1:8000         127.0.0.1:55024        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:56345        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:56966        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:57018        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:58045        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:58432        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:59689        ESTABLISHED     27948
+  TCP    127.0.0.1:8000         127.0.0.1:59840        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:60782        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:64215        TIME_WAIT       0
+  TCP    127.0.0.1:8000         127.0.0.1:64581        TIME_WAIT       0
+  TCP    127.0.0.1:50262        127.0.0.1:8000         ESTABLISHED     17868
+  TCP    127.0.0.1:50269        127.0.0.1:8000         ESTABLISHED     5676
+  TCP    127.0.0.1:50276        127.0.0.1:5173         ESTABLISHED     5676
+  TCP    127.0.0.1:50671        127.0.0.1:8000         ESTABLISHED     17868
+  TCP    127.0.0.1:51393        127.0.0.1:8000         TIME_WAIT       0
+  TCP    127.0.0.1:51677        127.0.0.1:5173         ESTABLISHED     17868
+  TCP    127.0.0.1:52486        127.0.0.1:8000         ESTABLISHED     17868
+  TCP    127.0.0.1:54064        127.0.0.1:8000         CLOSE_WAIT      17868
+  TCP    127.0.0.1:54189        127.0.0.1:8000         ESTABLISHED     17868
+  TCP    127.0.0.1:59689        127.0.0.1:8000         ESTABLISHED     17868
+  TCP    127.0.0.1:65258        127.0.0.1:8000         TIME_WAIT       0
+  TCP    127.0.0.1:65361        127.0.0.1:5173         ESTABLISHED     17868
+  TCP    [::]:5432              [::]:0                 LISTENING       20844
+  TCP    [::1]:5432             [::]:0                 LISTENING       25376
+  TCP    [::1]:5432             [::1]:49673            ESTABLISHED     25376
+  TCP    [::1]:5432             [::1]:60946            ESTABLISHED     25376
+  TCP    [::1]:5432             [::1]:62058            ESTABLISHED     25376
+  TCP    [::1]:5432             [::1]:63681            ESTABLISHED     25376
+  TCP    [::1]:5432             [::1]:63685            ESTABLISHED     25376
+  TCP    [::1]:49673            [::1]:5432             ESTABLISHED     27948
+  TCP    [::1]:60946            [::1]:5432             ESTABLISHED     27948
+  TCP    [::1]:62058            [::1]:5432             ESTABLISHED     27948
+  TCP    [::1]:63681            [::1]:5432             ESTABLISHED     27948
+  TCP    [::1]:63685            [::1]:5432             ESTABLISHED     27948
+
+
+Consumidores buscados: run_dev.py, launch.pyw, xtb-bridge-mock, scheduler_worker, queue_poll_worker, arq_worker, window-forward-runner.mjs, v2_76_forward, vite
+PID=6220 NAME=python.exe CMD="C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\.venv\Scripts\python.exe" apps\api-python\run_dev.py
+PID=27948 NAME=python.exe CMD="C:\Users\josea\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\python.exe" apps\api-python\run_dev.py
+PID=12348 NAME=cmd.exe CMD=C:\windows\system32\cmd.exe /d /s /c vite
+PID=10800 NAME=node.exe CMD=node   "C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\web\node_modules\.bin\\..\vite\bin\vite.js" 
+
+Launcher, workers, runner forward y mock XTB: ausentes en esta captura, salvo coincidencias listadas arriba.
+API en marcha. Vite en marcha. Este ciclo no detuvo ni relanzó procesos.
+Este ciclo no llamó a GET de ficha, outcomes ni diagnosis.
+
+
+Carpeta: \
+Nombre de host:                                        ASUSPORTATIL
+Nombre de tarea:                                       \BolsaV1_WindowForward
+Hora próxima ejecución:                                24/12/2026 18:30:00
+Estado:                                                Listo
+Modo de inicio de sesión:                              Solo interactivo
+Último tiempo de ejecución:                            23/12/2026 18:30:01
+Último resultado:                                      267014
+Autor:                                                 N/A
+Tarea que se ejecutará:                                C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\operability_runs\window-runs\window-forward-task.cmd 
+Iniciar en:                                            N/A
+Comentario:                                            Bolsa V1 · cadencia de la ventana PAPER (freeze + preflight + run-day). StartWhenAvailable=true: si el equipo estaba dormido, la corrida se recupera al despertar.
+Estado de tarea programada:                            Habilitado
+Tiempo de inactividad:                                 Deshabilitado
+Administración de energía:                             
+Ejecutar como usuario:                                 josea
+Eliminar tarea si no se vuelve a programar:            Deshabilitado
+Eliminar tarea si ejecuta durante X horas y X minutos: 72:00:00
+Programación:                                          Datos de programación no disponibles en este formato.
+Tipo de programación:                                  Diariamente
+Hora de inicio:                                        18:30:00
+Fecha de inicio:                                       09/11/2026
+Fecha final:                                           N/A
+Días:                                                  Cada 1 día(s)
+Meses:                                                 N/A
+Repetir: cada:                                         Deshabilitado
+Repetir: hasta: hora:                                  Deshabilitado
+Repetir: hasta: duración:                              Deshabilitado
+Repetir: detener si aún se ejecuta:                    Deshabilitado
+

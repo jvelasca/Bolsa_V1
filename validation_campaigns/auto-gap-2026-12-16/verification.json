@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "auto-gap-verification-v1",
+  "campaignId": "auto-gap-2026-12-16",
+  "verifiedAtUtc": "2026-12-16T13:35:42Z",
+  "requirementsTotal": 65,
+  "requirementsUniqueIds": 65,
+  "idsMatchAdjudication002": true,
+  "stateMatchesAdjudication002All": true,
+  "closedRequirementsAdjudication002": 0,
+  "groupTotals": {
+    "1": 0,
+    "2": 18,
+    "3": 42,
+    "4": 5
+  },
+  "groupTotalsSum": 65,
+  "group1Zero": true,
+  "blockTotals": {
+    "A": 10,
+    "B": 10,
+    "C": 6,
+    "D": 7,
+    "E": 8,
+    "F": 5,
+    "G": 8,
+    "H": 11
+  },
+  "waveTotals": {
+    "1": 7,
+    "2": 9,
+    "3": 12,
+    "4": 9,
+    "5": 11,
+    "6": 17
+  },
+  "gate0HardCount": 18,
+  "recheckIntegrityAfterGeneration": {
+    "universeMatch": true,
+    "pilotMatch": true,
+    "gate0ManifestMatch": true,
+    "campaign001AllMatch": true,
+    "campaign002AllMatch": true
+  },
+  "sourceDocumentsSha256": {
+    "docs/engineering/auditoria-maestra-auto-2026-12-16.md": "5657cb51fef492f6dae87e1c428a477fea1659964b0b063895d26c8aa6e686fc",
+    "docs/engineering/protocolo-revision-aceptacion-auto-2026-12-16.md": "a6a2f034bb8533b2e0608d42ab0df2047bf6d41f5be89bc7c9ea417dcc1e3a18",
+    "docs/engineering/plan-certificacion-fuente-sectorial-historica-2026-12-16.md": "c5c4c3ca175216bceeb6e334b93860e2b415a555cf9f2df310fa0baa0326416a",
+    "validation_campaigns/auto-rev-2026-12-16-002/checks/REQUIREMENTS-ADJUDICATION.json": "c4502095394170864b384445dd7a75743f7d1d2648e88f1f310ee69ca3eac983",
+    "validation_campaigns/auto-rev-2026-12-16-002/report.json": "ee112f983ad7ba5beffa507f3f10587dc09238381f89654e630bba0981de97f2",
+    "validation_campaigns/auto-rev-2026-12-16-002/dictamen.md": "cb0be958616631b9cdab41d2088c32f4fcf396368699d35c246dae0899531f29"
+  },
+  "generatedFiles": {
+    "baseline.json": "ba3adbfed59a148d498da96534780751e0045fe2958e1a64189cb3ebde22352c",
+    "checks/REQUIREMENTS-BREACH-CLASSIFICATION.json": "5e44b01e95153d7448b4f0469a9203bdf5b948f05537468266c4a75a4242b1f0",
+    "docs/engineering/auditoria-brecha-auto-2026-12-16.md": "2cd4a25dde5049dbc6ade3f4dd3dee1fba7b2b0317fce86da047808cf839c00b"
+  },
+  "activationAuthorized": false,
+  "codeChanges": []
+}

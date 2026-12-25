@@ -1,0 +1,48 @@
+Estructura del ledger — consolidación del cierre Alembic 085 — 2026-12-23
+Captura: 2026-12-23T20:06:03.5294558+01:00
+
+=== alembic ===
+        version_num        
+---------------------------
+ 085_analysis_outcome_feed
+(1 row)
+
+=== columns ===
+    column_name    |        data_type         | is_nullable | column_default 
+-------------------+--------------------------+-------------+----------------
+ id                | character varying        | NO          | 
+ card_id           | character varying        | NO          | 
+ instrument_id     | character varying        | NO          | 
+ timeframe         | character varying        | NO          | 
+ as_of_bar_date    | date                     | NO          | 
+ engine_version    | character varying        | NO          | 
+ status            | character varying        | NO          | 
+ identity_key      | character varying        | NO          | 
+ resolved_bar_date | date                     | YES         | 
+ snapshot          | jsonb                    | NO          | 
+ fed_at            | timestamp with time zone | NO          | now()
+ updated_at        | timestamp with time zone | NO          | now()
+(12 rows)
+
+=== constraints ===
+                 conname                  | contype |                                         def                                          
+------------------------------------------+---------+--------------------------------------------------------------------------------------
+ analysis_outcome_feed_card_id_fkey       | f       | FOREIGN KEY (card_id) REFERENCES instrument_technical_analyses(id) ON DELETE CASCADE
+ analysis_outcome_feed_card_id_key        | u       | UNIQUE (card_id)
+ analysis_outcome_feed_instrument_id_fkey | f       | FOREIGN KEY (instrument_id) REFERENCES instruments(id) ON DELETE CASCADE
+ analysis_outcome_feed_pkey               | p       | PRIMARY KEY (id)
+(4 rows)
+
+=== indexes ===
+                  indexname                   |                                                                     indexdef                                                                     
+----------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------
+ analysis_outcome_feed_card_id_key            | CREATE UNIQUE INDEX analysis_outcome_feed_card_id_key ON public.analysis_outcome_feed USING btree (card_id)
+ analysis_outcome_feed_instrument_tf_asof_idx | CREATE INDEX analysis_outcome_feed_instrument_tf_asof_idx ON public.analysis_outcome_feed USING btree (instrument_id, timeframe, as_of_bar_date)
+ analysis_outcome_feed_pkey                   | CREATE UNIQUE INDEX analysis_outcome_feed_pkey ON public.analysis_outcome_feed USING btree (id)
+(3 rows)
+
+=== counts ===
+ instruments | cards | feed 
+-------------+-------+------
+         197 |    10 |    0
+(1 row)

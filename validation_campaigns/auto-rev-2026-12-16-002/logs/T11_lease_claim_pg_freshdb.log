@@ -1,0 +1,6 @@
+COMMAND: uv run --no-sync pytest apps/api-python/tests/test_auto_p7_lease_claim_pg.py -q
+ENV_EXTRA: {"AUTO_P7_LEASE_PG_REQUIRED":"1","DB_NAME":"bolsa_v1_auto_rev_20261216_002_verify"}
+....                                                                     [100%]
+4 passed in 3.80s
+
+EXIT=0

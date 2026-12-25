@@ -209,8 +209,69 @@ test.describe("GP-E2E-V290 — operativa diaria AUTO por valor (mock)", () => {
     // El artefacto anterior sigue visible y etiquetado.
     await expect(page.getByTestId("dia-d-auto-steps")).toBeVisible();
     await expect(page.getByTestId("dia-d-auto-summary")).toContainText(
-      "match 1",
+      "match 8",
     );
+  });
+
+  test("DÍA-D con día no hábil (2025-01-01) declara la sesión resuelta y muestra evidencia completa", async ({
+    page,
+  }) => {
+    await page.goto("/auto-monitor?mode=dia-d&day=2025-01-01");
+
+    const resolution = page.getByTestId("dia-d-auto-session-resolution");
+    await expect(resolution).toBeVisible();
+    await expect(resolution).toHaveAttribute(
+      "data-requested-day",
+      "2025-01-01",
+    );
+    await expect(resolution).toHaveAttribute("data-session-day", "2024-12-31");
+    await expect(resolution).toContainText("D solicitado 2025-01-01");
+    await expect(resolution).toContainText("sesión anterior 2024-12-31");
+    await expect(resolution).toContainText("prior_session");
+
+    await expect(page.locator('[data-testid="dia-d-auto-step"]')).toHaveCount(
+      9,
+    );
+    await expect(page.getByTestId("dia-d-auto-oos")).toContainText(
+      "cerrados 1",
+    );
+    await expect(page.getByTestId("dia-d-auto-limits")).toContainText(
+      "Sesión resuelta",
+    );
+  });
+
+  test("un fallo del job muestra la causa compacta y no borra el artefacto anterior", async ({
+    page,
+  }) => {
+    await page.route("**/api/auto/ops-jobs/e2e-dia-d-job", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...jobDto({
+            id: DIA_D_JOB_ID,
+            kind: "dia_d_replay",
+            day: "2025-01-01",
+            status: "failed",
+          }),
+          finishedAt: "2025-01-01T20:00:05+00:00",
+          error:
+            "C:\\...\\Lib\\asyncio\\events.py:86: DeprecationWarning: asyncio.set_event_loop_policy\n  self._loop = events.get_event_loop()\n# BLOQUEADO: no se pudo ejercitar el DÍA-D AUTO (RuntimeError: el día 2025-01-01 no está en el calendario de barras)",
+        }),
+      });
+    });
+
+    await page.goto("/auto-monitor?mode=dia-d");
+    await expect(page.getByTestId("dia-d-auto-steps")).toBeVisible();
+
+    await page.getByTestId("dia-d-auto-run").click();
+    const error = page.getByTestId("dia-d-auto-job-error");
+    await expect(error).toBeVisible();
+    await expect(error).toContainText("# BLOQUEADO");
+    await expect(error).not.toContainText("DeprecationWarning");
+    await expect(page.getByTestId("dia-d-auto-stale-artifact")).toBeVisible();
+    // El artefacto anterior sigue visible: un fallo no lo sustituye.
+    await expect(page.getByTestId("dia-d-auto-steps")).toBeVisible();
   });
 
   test("un fallo de la API no se pinta como «sin datos»", async ({ page }) => {

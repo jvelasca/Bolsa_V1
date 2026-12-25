@@ -1,0 +1,126 @@
+Ejercicio 2020-12-31 (informe 2020-12-31, fuente cnmv_audita_pdf_fy2020_extract)
+availableAt (cnmv_ifa_official_publication): 2021-02-26
+registro CNMV: {'registry': '18798', 'fiscalClose': '2020-12-31', 'publicationDate': '2021-02-26', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A-28013811', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811'}
+
+totalAssets [Total activo] = 14391657000.0
+  formula/concepto: Cuenta de resultados: resultado atribuible a la dominante
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 557307000.0
+  formula/concepto: Balance consolidado: patrimonio atribuible a la dominante
+ordinarySharesNumber [Número de acciones ordinarias] = 653467691.0
+  formula/concepto: carry_nearest_audited_weighted_average_shares:2021-12-31
+totalRevenue [Ingresos totales] = 4547878000.0
+  formula/concepto: Cuenta de Resultados: 'Cifra de negocios' 4.547.878 miles EUR
+netIncome [Resultado neto atribuible] = 35697000.0
+  formula/concepto: Cuenta de resultados: resultado atribuible a la dominante
+operatingIncome [Resultado de explotación] = 467126000.0
+  formula/concepto: Cuenta de resultados: resultado atribuible a la dominante
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 545230000.0
+  formula/concepto: Cuenta de resultados: resultado atribuible a la dominante
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -135013000.0
+  formula/concepto: -(Inmovilizado material, intangible, proyecto concesional e inversiones inmobiliarias 135.013) miles EUR
+
+Ejercicio 2021-12-31 (informe 2022-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-02-25
+registro CNMV: {'registry': '19232', 'fiscalClose': '2021-12-31', 'publicationDate': '2022-02-25', 'auditor': 'ERNST & YOUNG, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-28013811', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811'}
+
+totalAssets [Total activo] = 14977459000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 409373000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 653467691.0
+  formula/concepto: esef_notes_share_count (score=13): cciones. Los nuevos títulos comenzaron a cotizar, en las Bolsas españolas, el 8 de febrero de 2023.Capital Social y prima de emisiónAl cierre de los ejercicios 2022 y 2021 el capital social de la Sociedad asciende a 653.468 miles de euros y
+totalRevenue [Ingresos totales] = 4675366000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = -189182000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 730688000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 629036000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -201059000.0
+  formula/concepto: -abs(sacyr:InmovilizadoInversionMaterialIntangibleProyectoConcesionalEInversionesInmobiliarias)
+  nota: cifra comparativa extraida del informe oficial 2022-12-31
+
+Ejercicio 2022-12-31 (informe 2022-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-02-24
+registro CNMV: {'registry': '19645', 'fiscalClose': '2022-12-31', 'publicationDate': '2023-02-24', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-28013811', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811'}
+
+totalAssets [Total activo] = 17555434000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 535662000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 653467691.0
+  formula/concepto: esef_notes_share_count (score=13): cciones. Los nuevos títulos comenzaron a cotizar, en las Bolsas españolas, el 8 de febrero de 2023.Capital Social y prima de emisiónAl cierre de los ejercicios 2022 y 2021 el capital social de la Sociedad asciende a 653.468 miles de euros y
+totalRevenue [Ingresos totales] = 5851724000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 110516000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 1302652000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 737747000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -602344000.0
+  formula/concepto: -abs(sacyr:InmovilizadoInversionMaterialIntangibleProyectoConcesionalEInversionesInmobiliarias)
+
+Ejercicio 2023-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-02-29
+registro CNMV: {'registry': '20104', 'fiscalClose': '2023-12-31', 'publicationDate': '2024-02-29', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-28013811', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811'}
+
+totalAssets [Total activo] = 17308647000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 795759000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 683083887.0
+  formula/concepto: esef_notes_share_count (score=13): e 2022 , obteniendo un efectivo bruto de 0,115 euros, un 20% superior al ejercicio anterior 19.2. Capital Social y prima de emisión Al cierre de los ejercicios 2023 y 2022 el capital social de la Sociedad asciende a 683.084 miles de euros y
+totalRevenue [Ingresos totales] = 4609428000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 153222000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 1250536000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 847586000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -223275000.0
+  formula/concepto: -abs(sacyr:InmovilizadoInversionMaterialIntangibleProyectoConcesionalEInversionesInmobiliarias)
+
+Ejercicio 2024-12-31 (informe 2024-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-02-28
+registro CNMV: {'registry': '20514', 'fiscalClose': '2024-12-31', 'publicationDate': '2025-02-28', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-28013811', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811'}
+
+totalAssets [Total activo] = 17968421000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 1006793000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 779906655.0
+  formula/concepto: esef_notes_share_count (score=13):  títulos. Las nuevas acciones comenzaron a cotizar el 4 de octubre de 2024 en las Bolsas españolas. 19.2. Capital Social y prima de emisión Al cierre de los ejercicios 2024 y 2023 el capital social de la Sociedad asciende a 779.907 miles de
+totalRevenue [Ingresos totales] = 4571004000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 113373000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 1225259000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1293882000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -332546000.0
+  formula/concepto: -abs(sacyr:InmovilizadoInversionMaterialIntangibleProyectoConcesionalEInversionesInmobiliarias)
+
+Ejercicio 2025-12-31 (informe 2025-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2026-02-27
+registro CNMV: {'registry': '20932', 'fiscalClose': '2025-12-31', 'publicationDate': '2026-02-27', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A-28013811', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28013811'}
+
+totalAssets [Total activo] = 17571110000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 1040326000.0
+  formula/concepto: ifrs-full:EquityAttributableToOwnersOfParent
+ordinarySharesNumber [Número de acciones ordinarias] = 796857798.0
+  formula/concepto: esef_notes_share_count (score=13): idad fija de 0,045 euros a cada una de las acciones con derecho a participar en dicho pago efectivo. 19 2 Capital Social y prima de emisión Al cierre de los ejercicios 2025 y 2024 el capital social de la Sociedad asciende a 796.858 miles de
+totalRevenue [Ingresos totales] = 4659539000.0
+  formula/concepto: ifrs-full:Revenue
+netIncome [Resultado neto atribuible] = 85787000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = 1088501000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1358605000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -255053000.0
+  formula/concepto: -abs(sacyr:InmovilizadoInversionMaterialIntangibleProyectoConcesionalEInversionesInmobiliarias)

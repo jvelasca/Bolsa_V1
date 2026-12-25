@@ -93,6 +93,16 @@ describe("AutoAnalisisPage — tabs ARIA", () => {
         .getAttribute("aria-selected"),
     ).toBe("true");
 
+    // ArrowLeft desde la última pestaña ⇒ Estrategias (orden real de las pestañas).
+    fireEvent.keyDown(screen.getByTestId("auto-analisis-tab-investigacion"), {
+      key: "ArrowLeft",
+    });
+    expect(
+      screen
+        .getByTestId("auto-analisis-tab-estrategias")
+        .getAttribute("aria-selected"),
+    ).toBe("true");
+
     // Home ⇒ primera pestaña (DÍA-D).
     fireEvent.keyDown(screen.getByTestId("auto-analisis-tab-investigacion"), {
       key: "Home",
@@ -113,6 +123,16 @@ describe("AutoAnalisisPage — tabs ARIA", () => {
     ).toBe("true");
     expect(screen.getByRole("tabpanel").getAttribute("id")).toBe(
       "auto-analisis-panel-investigacion",
+    );
+  });
+
+  it("oculta la pestaña Estudios y hace fallback del deep-link ?tab=estudios", () => {
+    renderPage("/auto/analisis?tab=estudios");
+    expect(screen.queryByTestId("auto-analisis-tab-estudios")).toBeNull();
+    const active = screen.getByTestId("auto-analisis-tab-dia-d");
+    expect(active.getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tabpanel").getAttribute("id")).toBe(
+      "auto-analisis-panel-dia-d",
     );
   });
 });

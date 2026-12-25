@@ -33,8 +33,18 @@ export function cssViewportForZoom(
 
 export async function openAutoDesk(page: Page) {
   const desk = page.getByTestId("auto-desk-panel");
-  const count = await desk.count();
-  if (count === 0) return null;
+  if ((await desk.count()) === 0) {
+    // En el dock de /trading las secciones salvo «Recomendación» arrancan
+    // colapsadas y no montan hijos. AUTO vive dentro de «Evidencia».
+    const section = page.getByTestId("operativa-section-evidencia");
+    if ((await section.count()) > 0) {
+      const toggle = section.locator("button").first();
+      if ((await toggle.getAttribute("aria-expanded")) === "false") {
+        await toggle.click();
+      }
+    }
+  }
+  await expect(desk).toBeVisible({ timeout: 10_000 });
   const summary = desk.getByTestId("auto-desk-summary");
   const open = await desk.evaluate((el) => (el as HTMLDetailsElement).open);
   if (!open) await summary.click();

@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "auto-gap-baseline-v1",
+  "campaignId": "auto-gap-2026-12-16",
+  "generatedAtUtc": "2026-12-16T13:35:42Z",
+  "nature": "auditoria de brecha read-only; no ejecuta pruebas, no modifica codigo, datos, configuracion ni campanas historicas",
+  "subject": {
+    "head": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "dirty": true,
+    "trackedModifiedFiles": [
+      "apps/api-python/tests/test_account_evidence_policy_pg.py",
+      "apps/api-python/tests/test_auto_p7_lease_claim_pg.py",
+      "apps/api-python/tests/test_auto_v57_auto16_applied_cost_pg.py",
+      "apps/api-python/tests/test_auto_v88_27_durable_facts_idempotent_pg.py",
+      "apps/api-python/tests/test_dia_d_cycle_verification_pg.py",
+      "apps/api-python/tests/test_discovery_evidence_snapshot_pg.py",
+      "apps/api-python/tests/test_signal_alerts_v111_pg.py",
+      "apps/web/e2e/gp-e2e-value-dia-d-sim-mock.spec.ts",
+      "apps/web/src/features/auto-sim-walk/value-dia-d-simulator.test.tsx",
+      "apps/web/src/features/auto-sim-walk/value-dia-d-simulator.tsx",
+      "apps/web/src/features/trading/operations-panel.tsx"
+    ],
+    "untrackedDeclaredFilesBeforeAudit": [
+      "docs/engineering/auditoria-maestra-auto-2026-12-16.md",
+      "docs/engineering/plan-certificacion-fuente-sectorial-historica-2026-12-16.md",
+      "docs/engineering/protocolo-revision-aceptacion-auto-2026-12-16.md"
+    ],
+    "excludedFromDirtyHash": [
+      "validation_campaigns/",
+      "caches",
+      "artefactos generados"
+    ],
+    "dirtyDiffHashCurrent": "sha256:f9a8de5f3276d23488801d0607a5571496e06589f429bcf79221c55e266fa2d7",
+    "dirtyDiffHashMethod": "SHA-256 de la concatenacion ordenada (separador \\n, UTF-8, sin salto final) de lineas '<ruta>:<sha256-del-contenido>' de cada fichero rastreado modificado y no rastreado declarado, excluyendo validation_campaigns/, caches y artefactos generados; capturado antes de crear la carpeta de esta auditoria",
+    "dirtyDiffHashCapturedAtStartOfAudit": true
+  },
+  "attribution": {
+    "main": "04796120dc9148faea3963c9b0f295ce0d3a6d8b",
+    "local": "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+    "pr132": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094",
+    "rule": "Los resultados se atribuyen al arbol local; no se atribuyen a main ni a la PR #132. main solo acredita la linea de producto v2.88.247-beta; PR #132 sigue NO APROBADA y solo cubre sus 18 ficheros frente a main."
+  },
+  "campaign002HashReproduction": {
+    "expected": "166aa8cabb452f286119e457234ccb68559bf20763257aa832e60f32f293095a",
+    "reproducedFromRecordedPayload": "166aa8cabb452f286119e457234ccb68559bf20763257aa832e60f32f293095a",
+    "match": true,
+    "recordedDirtyDiffHash": "sha256:166aa8cabb452f286119e457234ccb68559bf20763257aa832e60f32f293095a",
+    "note": "El hash 002 se reproduce exactamente desde el payload registrado en logs/dirty-diff-hash.log; la diferencia con el hash actual se debe a que la auditoria maestra se amplio despues con la seccion 12 y a la incorporacion del plan sectorial."
+  },
+  "historicalIntegrity": {
+    "gate0SourceAcquisition": {
+      "universe": {
+        "path": "operability_runs/gate0-source-acquisition-2026-12-16/universe.json",
+        "expectedSha256": "c4690607d65c59e33c473f42ebeda9dba3f9e9b47053d09935001670aa5c856c",
+        "actualSha256": "c4690607d65c59e33c473f42ebeda9dba3f9e9b47053d09935001670aa5c856c",
+        "match": true
+      },
+      "pilot": {
+        "path": "operability_runs/gate0-source-acquisition-2026-12-16/pilot.json",
+        "expectedSha256": "c4c25bba69ef82c9be4de4604389e756a1cc7257e57f76b4ee683b054d22d73f",
+        "actualSha256": "c4c25bba69ef82c9be4de4604389e756a1cc7257e57f76b4ee683b054d22d73f",
+        "match": true
+      }
+    },
+    "gate0AuditPreflightPass1": {
+      "path": "operability_runs/gate0-audit-2026-12-15/preflight-estudio-pass1.json",
+      "expectedSha256": "c35051e4e9466a04f8481da4609928b501c792698b4527b3dee12dc9d66554d1",
+      "actualSha256": "c35051e4e9466a04f8481da4609928b501c792698b4527b3dee12dc9d66554d1",
+      "match": true
+    },
+    "gate0AuditManifestArtifacts": [
+      {
+        "path": "operability_runs/gate0-audit-2026-12-15/preflight-estudio-pass1.json",
+        "expectedSha256": "c35051e4e9466a04f8481da4609928b501c792698b4527b3dee12dc9d66554d1",
+        "actualSha256": "c35051e4e9466a04f8481da4609928b501c792698b4527b3dee12dc9d66554d1",
+        "match": true
+      },
+      {
+        "path": "operability_runs/gate0-audit-2026-12-15/preflight-estudio-pass2.json",
+        "expectedSha256": "c35051e4e9466a04f8481da4609928b501c792698b4527b3dee12dc9d66554d1",
+        "actualSha256": "c35051e4e9466a04f8481da4609928b501c792698b4527b3dee12dc9d66554d1",
+        "match": true
+      },
+      {
+        "path": "operability_runs/gate0-audit-2026-12-15/pit-integrity-estudio-pass1.json",
+        "expectedSha256": "5758c3ccfa13a5594c964faff7ef691fe87c14029ec2d44a8528af7979e9976b",
+        "actualSha256": "5758c3ccfa13a5594c964faff7ef691fe87c14029ec2d44a8528af7979e9976b",
+        "match": true
+      },
+      {
+        "path": "operability_runs/gate0-audit-2026-12-15/pit-integrity-estudio-pass2.json",
+        "expectedSha256": "5758c3ccfa13a5594c964faff7ef691fe87c14029ec2d44a8528af7979e9976b",
+        "actualSha256": "5758c3ccfa13a5594c964faff7ef691fe87c14029ec2d44a8528af7979e9976b",
+        "match": true
+      },
+      {
+        "path": "operability_runs/gate0-audit-2026-12-15/identity-estudio-pass1.json",
+        "expectedSha256": "2e0427701327211959b283caea5c1e5ae1360255a2372999c54a0da7e488a29b",
+        "actualSha256": "2e0427701327211959b283caea5c1e5ae1360255a2372999c54a0da7e488a29b",
+        "match": true
+      },
+      {
+        "path": "operability_runs/gate0-audit-2026-12-15/identity-estudio-pass2.json",
+        "expectedSha256": "2e0427701327211959b283caea5c1e5ae1360255a2372999c54a0da7e488a29b",
+        "actualSha256": "2e0427701327211959b283caea5c1e5ae1360255a2372999c54a0da7e488a29b",
+        "match": true
+      },
+      {
+        "path": "operability_runs/gate0-audit-2026-12-15/causality-db-estudio-pass1.json",
+        "expectedSha256": "791ad5041cc6eb9d7d0add04005e7c3699228aae8bde0008680850011905b543",
+        "actualSha256": "791ad5041cc6eb9d7d0add04005e7c3699228aae8bde0008680850011905b543",
+        "match": true
+      },
+      {
+        "path": "operability_runs/gate0-audit-2026-12-15/causality-db-estudio-pass2.json",
+        "expectedSha256": "791ad5041cc6eb9d7d0add04005e7c3699228aae8bde0008680850011905b543",
+        "actualSha256": "791ad5041cc6eb9d7d0add04005e7c3699228aae8bde0008680850011905b543",
+        "match": true
+      }
+    ],
+    "gate0AuditManifestAllMatch": true,
+    "campaign001": {
+      "campaignDir": "validation_campaigns/auto-rev-2026-12-16-001",
+      "entriesInHashesSha256": 80,
+      "badEntries": [],
+      "allMatch": true,
+      "manifestFileCount": 79,
+      "manifestFilesListed": 79
+    },
+    "campaign002": {
+      "campaignDir": "validation_campaigns/auto-rev-2026-12-16-002",
+      "entriesInHashesSha256": 81,
+      "badEntries": [],
+      "allMatch": true,
+      "manifestFileCount": 80,
+      "manifestFilesListed": 80
+    }
+  },
+  "bbvaObservation": {
+    "tickerCollisionGroup": "BBVA",
+    "resolution": "kept_separate_keyed_by_instrumentId_and_yahooSymbol",
+    "coverageRule": "cada instrumentId de LISTA ESTUDIO sigue siendo requisito de cobertura; no se fusionan por ticker",
+    "members": [
+      {
+        "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+        "symbol": "BBVA",
+        "yahooSymbol": "BBVA.MC",
+        "dbExchange": "BME",
+        "derivedVenue": "BME",
+        "mappingBlockedPendingIdentityConfirmation": false
+      },
+      {
+        "instrumentId": "fe401049c989432dbae2ec3bd",
+        "symbol": "BBVA",
+        "yahooSymbol": "BBVA",
+        "dbExchange": "NYQ",
+        "derivedVenue": "UNKNOWN_OR_US_LISTING",
+        "mappingBlockedPendingIdentityConfirmation": true
+      }
+    ],
+    "equivalenceAssumedBetweenMembers": false,
+    "documentaryNote": "BBVA (NYQ, fe401049c989432dbae2ec3bd) permanece bloqueado pendiente de confirmacion externa de identidad; BBVA.MC (cmvqgdwcw0001xn4gctx3pvn0) no tiene ese bloqueo. No se presupone equivalencia entre ambos."
+  },
+  "sourceDocumentsSha256": {
+    "docs/engineering/auditoria-maestra-auto-2026-12-16.md": "5657cb51fef492f6dae87e1c428a477fea1659964b0b063895d26c8aa6e686fc",
+    "docs/engineering/protocolo-revision-aceptacion-auto-2026-12-16.md": "a6a2f034bb8533b2e0608d42ab0df2047bf6d41f5be89bc7c9ea417dcc1e3a18",
+    "docs/engineering/plan-certificacion-fuente-sectorial-historica-2026-12-16.md": "c5c4c3ca175216bceeb6e334b93860e2b415a555cf9f2df310fa0baa0326416a",
+    "validation_campaigns/auto-rev-2026-12-16-002/checks/REQUIREMENTS-ADJUDICATION.json": "c4502095394170864b384445dd7a75743f7d1d2648e88f1f310ee69ca3eac983",
+    "validation_campaigns/auto-rev-2026-12-16-002/report.json": "ee112f983ad7ba5beffa507f3f10587dc09238381f89654e630bba0981de97f2",
+    "validation_campaigns/auto-rev-2026-12-16-002/dictamen.md": "cb0be958616631b9cdab41d2088c32f4fcf396368699d35c246dae0899531f29"
+  },
+  "stateConserved": {
+    "autoAutonomous": "No aceptado",
+    "gate0PitHistorical": "BLOCKED",
+    "routeA": "APROBADA (recepcion real verificable <= 2026-11-02; sin retrofechar retrieved_at)",
+    "routeB": "NO AUTORIZADA",
+    "campaign001": "FAIL historico (sin cambios)",
+    "campaign002": "BLOCKED (sin cambios)",
+    "requirementsClosed": "0/65",
+    "autoScriptsProposed": "0/21",
+    "autoDocumentsProposed": "0/16",
+    "pr132": "NO APROBADA",
+    "autoPaperActivation": "NO AUTORIZADA",
+    "workers": "OFF",
+    "moneyReal": "NO AUTORIZADO",
+    "codeChangesFromThisAudit": "Ninguno"
+  }
+}

@@ -84,6 +84,7 @@ class SqlAlchemyInstrumentStrategyTopRepository:
         evidence_level: str = "in_sample_only",
         coach_headline: str | None = None,
         coach_facts: dict[str, Any] | None = None,
+        commit: bool = True,
     ) -> InstrumentStrategyTopRecord:
         """Upsert atómico por ``(instrument_id, timeframe)``.
 
@@ -131,7 +132,8 @@ class SqlAlchemyInstrumentStrategyTopRepository:
             },
         ).returning(InstrumentStrategyTopRow)
         row = (await self._session.execute(stmt)).scalar_one()
-        await self._session.commit()
+        if commit:
+            await self._session.commit()
         return _map(row)
 
     async def list_for_instruments(

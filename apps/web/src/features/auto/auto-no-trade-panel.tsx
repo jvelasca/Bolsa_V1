@@ -27,6 +27,11 @@ import {
   type AutoNoTradeStatus,
 } from "@/features/auto/auto-no-trade-labels";
 import {
+  buildMissingDataQualityContract,
+  presentQualityField,
+  qualityContractSummary,
+} from "@/features/auto/data-quality-contract";
+import {
   buildAutoNoTradeExplanation,
   type AutoNoTradeAutoDeskFacts,
   type AutoNoTradeCycleFacts,
@@ -53,6 +58,46 @@ function todayIso(date = new Date()): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+type QualityCycleLike = {
+  result?: { closedAt?: string | null } | null;
+  steps?: readonly { at?: string | null }[] | null;
+  decision?: { dataQuality?: unknown } | null;
+};
+
+function cycleTouchesDay(cycle: QualityCycleLike, day: string): boolean {
+  const stamps: Array<string | null | undefined> = [
+    cycle.result?.closedAt,
+    ...(cycle.steps ?? []).map((step) => step.at ?? null),
+  ];
+  return stamps.some(
+    (stamp) => typeof stamp === "string" && stamp.startsWith(day),
+  );
+}
+
+/**
+ * A-02/A-09 — extrae el contrato de la decisión durable que respalda la
+ * explicación del día. Si no hay decisión/contrato, construye el contrato
+ * fail-closed explícito (nunca deja la UI en «Sin contrato de calidad»).
+ * Un contrato presente pero manipulado se pasa tal cual para que la validación
+ * TS lo rechace como `invalid_contract` (no se silencia).
+ */
+export function resolveAutoNoTradeDataQuality(
+  cycles: readonly QualityCycleLike[] | null | undefined,
+  day: string | null,
+): unknown {
+  const relevant = (cycles ?? []).filter(
+    (cycle) => day === null || cycleTouchesDay(cycle, day),
+  );
+  for (const cycle of relevant) {
+    const quality = cycle.decision?.dataQuality;
+    if (quality !== undefined && quality !== null) return quality;
+  }
+  return buildMissingDataQualityContract({
+    source: "auto_no_trade_panel",
+    reason: "decision_quality_missing",
+  });
 }
 
 function EvidenceList({ row }: { row: AutoNoTradeRowV1 }) {
@@ -132,13 +177,67 @@ function LayerSection({ layer }: { layer: AutoNoTradeLayerV1 }) {
   );
 }
 
+function QualitySummaryBlock({ dataQuality }: { dataQuality: unknown }) {
+  const resolvedQuality =
+    dataQuality === undefined || dataQuality === null
+      ? buildMissingDataQualityContract({
+          source: "auto_no_trade_panel",
+          reason: "decision_quality_missing",
+        })
+      : dataQuality;
+  const summary = qualityContractSummary(resolvedQuality);
+  const fieldNames =
+    resolvedQuality &&
+    typeof resolvedQuality === "object" &&
+    "fields" in resolvedQuality &&
+    resolvedQuality.fields &&
+    typeof resolvedQuality.fields === "object"
+      ? Object.keys(resolvedQuality.fields as Record<string, unknown>)
+      : [];
+  return (
+    <div
+      className="space-y-1 rounded-md border border-border/60 px-3 py-2"
+      data-testid="auto-no-trade-data-quality"
+      data-quality-state={summary.state}
+    >
+      <p className={cn("font-medium", AUTO_USER_TEXT)}>Calidad de datos</p>
+      <p
+        className="text-xs text-muted-foreground"
+        data-testid="auto-no-trade-data-quality-summary"
+      >
+        {summary.text ?? summary.label}
+      </p>
+      {fieldNames.length > 0 ? (
+        <ul className="space-y-0.5">
+          {fieldNames.map((name) => {
+            const presented = presentQualityField(resolvedQuality, name);
+            return (
+              <li
+                key={name}
+                className="text-xs text-muted-foreground"
+                data-testid={`auto-no-trade-data-quality-field-${name}`}
+                data-quality-state={presented.state}
+              >
+                {name}: {presented.text ?? presented.label}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 export function AutoNoTradeExplanationView({
   explanation,
   signalSlot,
+  dataQuality,
 }: {
   explanation: AutoNoTradeExplanationV1;
   /** B-5 / O-6 — declaraciones de HOLD con su procedencia (primera capa de la explicación). */
   signalSlot?: ReactNode;
+  /** A-02/A-09 — contrato de calidad de la decisión explicada (si falta, se declara). */
+  dataQuality?: unknown;
 }) {
   return (
     <section
@@ -165,6 +264,7 @@ export function AutoNoTradeExplanationView({
         </p>
       </div>
       {signalSlot}
+      <QualitySummaryBlock dataQuality={dataQuality} />
       {explanation.layers.map((layer) => (
         <LayerSection key={layer.id} layer={layer} />
       ))}
@@ -244,9 +344,14 @@ export function AutoNoTradePanel({ day }: { day?: string } = {}) {
     },
   });
 
+  // A-09 — el contrato de la decisión durable del día viaja hasta el panel; si
+  // no existe, se declara ausencia con el contrato fail-closed explícito.
+  const dataQuality = resolveAutoNoTradeDataQuality(view?.cycles, explainedDay);
+
   return (
     <AutoNoTradeExplanationView
       explanation={explanation}
+      dataQuality={dataQuality}
       signalSlot={
         <AutoHoldDeclarationsPanel
           holds={view?.signalHolds}

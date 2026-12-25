@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "MAP",
+  "instrumentId": "cmvqgdwdh000cxn4gk9agkrlo",
+  "generatedAt": "2026-12-21T13:17:29Z",
+  "sources": [
+    {
+      "ticker": "MAP",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005693107",
+      "entityName": "MAPFRE S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005693107/2021-12-31/ESEF/ES/0/95980020140005693107-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/MAP-2021-12-31.json",
+      "bytes": 469208,
+      "sha256": "48710bc777c921552e9930f12126a3883e4d74e2a719c6b4264f68d1163ad5a8",
+      "retrievedAt": "2026-12-21T13:07:26Z"
+    },
+    {
+      "ticker": "MAP",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005693107",
+      "entityName": "MAPFRE S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005693107/2021-12-31/ESEF/ES/0/95980020140005693107-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/MAP-2021-12-31.json",
+      "bytes": 469208,
+      "sha256": "48710bc777c921552e9930f12126a3883e4d74e2a719c6b4264f68d1163ad5a8",
+      "retrievedAt": "2026-12-21T13:07:26Z"
+    },
+    {
+      "ticker": "MAP",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005693107",
+      "entityName": "MAPFRE S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005693107/2022-12-31/ESEF/ES/0/95980020140005693107-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-02-15 17:20:46.204867",
+      "cachedPath": "data/pit-cache/esef-filings/MAP-2022-12-31.json",
+      "bytes": 30595899,
+      "sha256": "90c686186027f0c4c186ae662a0ac6ce171a6b78ca14f5651f0a02e5eb1284fb",
+      "retrievedAt": "2026-12-21T12:56:25Z"
+    },
+    {
+      "ticker": "MAP",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005693107",
+      "entityName": "MAPFRE S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005693107/2023-12-31/ESEF/ES/0/95980020140005693107-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:02:43.062311",
+      "cachedPath": "data/pit-cache/esef-filings/MAP-2023-12-31.json",
+      "bytes": 30229539,
+      "sha256": "a0d1f1188417d9d68a94fbebc3faa4faa0770459eb73e69ebd7f0c2e10ba82ec",
+      "retrievedAt": "2026-12-21T13:07:32Z"
+    },
+    {
+      "ticker": "MAP",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005693107",
+      "entityName": "MAPFRE S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005693107/2024-12-31/ESEF/ES/0/95980020140005693107-20241231-0-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:21:07.506338",
+      "cachedPath": "data/pit-cache/esef-filings/MAP-2024-12-31.json",
+      "bytes": 30820566,
+      "sha256": "070e6a72a82e737ba03fb66dccb399547daf7ab3e1aa9e02b819c046bdff82ad",
+      "retrievedAt": "2026-12-21T13:07:46Z"
+    },
+    {
+      "ticker": "MAP",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005693107",
+      "entityName": "MAPFRE S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005693107/2025-12-31/ESEF/ES/0/95980020140005693107-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:53:43.109695",
+      "cachedPath": "data/pit-cache/esef-filings/MAP-2025-12-31.json",
+      "bytes": 21022490,
+      "sha256": "6a5642196f8154e59f1b4189b2138b88572a3fde5c7847066d6937c7b12895f2",
+      "retrievedAt": "2026-12-21T13:11:22Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18733",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-11",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A08055741",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08055741"
+    },
+    {
+      "registry": "19189",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-10",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08055741",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08055741"
+    },
+    {
+      "registry": "19619",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-09",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08055741",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08055741"
+    },
+    {
+      "registry": "20041",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-14",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08055741",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08055741"
+    },
+    {
+      "registry": "20445",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-12",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08055741",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08055741"
+    },
+    {
+      "registry": "20853",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-12",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08055741",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08055741"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

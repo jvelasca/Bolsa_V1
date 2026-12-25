@@ -220,7 +220,10 @@ export function DiaDWalkPanel() {
   const daysQuery = useAutoDiaDWalkDays(t0);
   const stepQuery = useAutoDiaDWalkStep(t0, cursor);
 
-  const days = daysQuery.data?.days ?? [];
+  const days = useMemo(
+    () => daysQuery.data?.days ?? [],
+    [daysQuery.data?.days],
+  );
   const step = stepQuery.data;
 
   const suggestionDays = useMemo(() => {

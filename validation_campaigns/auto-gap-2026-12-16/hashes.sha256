@@ -1,0 +1,4 @@
+ba3adbfed59a148d498da96534780751e0045fe2958e1a64189cb3ebde22352c  validation_campaigns/auto-gap-2026-12-16/baseline.json
+5e44b01e95153d7448b4f0469a9203bdf5b948f05537468266c4a75a4242b1f0  validation_campaigns/auto-gap-2026-12-16/checks/REQUIREMENTS-BREACH-CLASSIFICATION.json
+2cd4a25dde5049dbc6ade3f4dd3dee1fba7b2b0317fce86da047808cf839c00b  docs/engineering/auditoria-brecha-auto-2026-12-16.md
+d90be995b029980c9d4e5b92a787083746166a9431512b2f1acf3ad0647035c8  validation_campaigns/auto-gap-2026-12-16/verification.json

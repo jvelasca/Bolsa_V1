@@ -62,8 +62,11 @@ export function AutoAnalisisPage() {
     }
   };
 
-  const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    const index = TAB_IDS.indexOf(tab);
+  const onTabKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    current: AnalisisTabId,
+  ) => {
+    const index = TAB_IDS.indexOf(current);
     let nextIndex: number | null = null;
     if (event.key === "ArrowRight") {
       nextIndex = (index + 1) % TAB_IDS.length;
@@ -103,7 +106,7 @@ export function AutoAnalisisPage() {
             tabIndex={tab === item.id ? 0 : -1}
             data-testid={`auto-analisis-tab-${item.id}`}
             onClick={() => setTab(item.id)}
-            onKeyDown={onTabKeyDown}
+            onKeyDown={(event) => onTabKeyDown(event, item.id)}
             className={cn(
               "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground",
               tab === item.id && "bg-accent text-primary",

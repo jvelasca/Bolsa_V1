@@ -1,0 +1,5 @@
+﻿COMMAND: uv run --no-sync pytest apps/api-python/tests/test_a9_scheduler_process_pg_zero_human.py -q
+ENV_EXTRA: {"AUTO_SCHEDULER_PROCESS_PG_REQUIRED":"1"}
+..                                                                       [100%]
+2 passed in 32.30s
+EXIT=0

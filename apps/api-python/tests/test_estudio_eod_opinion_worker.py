@@ -1,8 +1,9 @@
-"""``estudio_eod_opinion_worker`` — encola el job diario una vez por día (sin tick vacío).
+"""``estudio_eod_opinion_worker`` — encola el job diario una vez por día y cuenta activa.
 
-Hermético: repositorios en memoria y sesión falsa. Cubre: sin cuenta activa no se
-encola, un job del día ya ``queued|running|completed`` no se duplica, y un día con
-fallos reintenta solo hasta ``_MAX_ATTEMPTS_PER_DAY``.
+Hermético: repositorios en memoria y sesión falsa. Cubre: sin cuentas activas no se
+encola, un job del día ya ``queued|running|completed`` no se duplica por cuenta, y un
+día con fallos reintenta solo hasta ``_MAX_ATTEMPTS_PER_DAY``. Además comprueba que el
+job se encola para **cada** cuenta activa del owner (no solo la cuenta por defecto).
 """
 
 from __future__ import annotations
@@ -41,14 +42,19 @@ class _FakeSessions:
         return None
 
 
+class _FakeAccount:
+    def __init__(self, account_id: str) -> None:
+        self.id = account_id
+
+
 class _FakeAccountRepo:
-    account_id: str | None = "acc-1"
+    account_ids: list[str] = ["acc-1"]
 
     def __init__(self, _session: Any = None) -> None:
         pass
 
-    async def resolve_default_account_for_owner(self, **_kwargs: Any) -> str | None:
-        return type(self).account_id
+    async def list_active_accounts(self, **_kwargs: Any) -> list[_FakeAccount]:
+        return [_FakeAccount(account_id) for account_id in type(self).account_ids]
 
 
 class _FakeJobRepo:
@@ -99,13 +105,20 @@ class _FakeJobRepo:
             payload=dict(payload or {}),
         )
         self.jobs.append(job)
-        type(self).enqueued.append({"id": job.id, "day": day, "payload": job.payload})
+        type(self).enqueued.append(
+            {
+                "id": job.id,
+                "day": day,
+                "account_id": account_id,
+                "payload": job.payload,
+            }
+        )
         return EnqueueOutcome(job=job, created=True)
 
 
 @pytest.fixture(autouse=True)
 def _reset(monkeypatch: pytest.MonkeyPatch) -> None:
-    _FakeAccountRepo.account_id = "acc-1"
+    _FakeAccountRepo.account_ids = ["acc-1"]
     _FakeJobRepo.jobs = []
     _FakeJobRepo.enqueued = []
     _FakeJobRepo._seq = 0
@@ -115,9 +128,9 @@ def _reset(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.asyncio
 async def test_without_an_active_account_nothing_is_enqueued() -> None:
-    _FakeAccountRepo.account_id = None
+    _FakeAccountRepo.account_ids = []
 
-    assert await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW) is None
+    assert await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW) == []
     assert _FakeJobRepo.enqueued == []
 
 
@@ -126,10 +139,31 @@ async def test_the_daily_job_is_enqueued_once() -> None:
     first = await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW)
     second = await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW)
 
-    assert first == "job-1"
-    assert second is None
+    assert first == ["job-1"]
+    assert second == []
     assert len(_FakeJobRepo.enqueued) == 1
     assert _FakeJobRepo.enqueued[0]["payload"]["enqueuedBy"] == "scheduler"
+
+
+@pytest.mark.asyncio
+async def test_the_daily_job_is_enqueued_for_every_active_account() -> None:
+    _FakeAccountRepo.account_ids = ["acc-1", "acc-2", "acc-3"]
+
+    first = await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW)
+    second = await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW)
+
+    assert first == ["job-1", "job-2", "job-3"]
+    assert second == []
+    assert [entry["account_id"] for entry in _FakeJobRepo.enqueued] == [
+        "acc-1",
+        "acc-2",
+        "acc-3",
+    ]
+    assert [entry["payload"]["accountId"] for entry in _FakeJobRepo.enqueued] == [
+        "acc-1",
+        "acc-2",
+        "acc-3",
+    ]
 
 
 @pytest.mark.asyncio
@@ -144,7 +178,7 @@ async def test_a_completed_job_of_the_day_is_not_duplicated() -> None:
         )
     )
 
-    assert await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW) is None
+    assert await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW) == []
 
 
 @pytest.mark.asyncio
@@ -160,7 +194,7 @@ async def test_failures_are_retried_only_up_to_the_cap() -> None:
             )
         )
 
-    assert await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW) is None
+    assert await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW) == []
     assert _FakeJobRepo.enqueued == []
 
 
@@ -176,4 +210,4 @@ async def test_a_failed_day_below_the_cap_is_retried() -> None:
         )
     )
 
-    assert await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW) == "job-1"
+    assert await worker.enqueue_daily_estudio_job(_FakeSessions, now=_NOW) == ["job-1"]

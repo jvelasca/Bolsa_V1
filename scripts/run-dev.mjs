@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, unlinkSync } from 'node:fs';
 import os from 'node:os';
 import { ensureLogDirs, logError, logInfo, pruneStampedLogs, ROOT, writeAgentLog } from './lib/logger.mjs';
 import { ensurePortFree, freePort } from './lib/ports.mjs';
@@ -10,6 +10,7 @@ import { waitForApi } from './lib/wait-api.mjs';
 import { StartupTimeline, readLatestStartupReport } from './lib/startup-timeline.mjs';
 import { loadEnvFile } from './lib/load-env.mjs';
 import { apiExitFacts, apiExitReason, describeApiExit, lastLines } from './lib/api-exit.mjs';
+import { waitForProcessHeartbeats, workersAlive } from './lib/process-heartbeat.mjs';
 
 // Cargar `.env` raíz para toda la cadena (API Python, Vite, XTB…). Las
 // variables ya exportadas en el entorno del shell tienen prioridad.
@@ -49,6 +50,11 @@ const XTB_BRIDGE_AUTOSTART = process.env.XTB_BRIDGE_AUTOSTART !== '0';
 const SCAN_QUEUE_BACKEND = (process.env.SCAN_QUEUE_BACKEND ?? 'postgres').toLowerCase();
 
 ensureLogDirs();
+writeAgentLog('dev', {
+  status: 'starting',
+  pid: process.pid,
+  stop_protocol: 1,
+});
 
 // F-SEG-2: rotación por retención — conservar solo las sesiones `dev` más
 // recientes. Sin esta poda `logs/dev/dev-*.log` acumula ~155,8 MB (uno por cada
@@ -207,7 +213,8 @@ function tee(stream, label, logFn) {
  * Termina un proceso bajando TODO su árbol de procesos.
  * - Windows: `taskkill /PID <pid> /T /F` (mata hijos). `kill('SIGTERM')` no
  *   propaga a descendientes cuando se usa `shell:true` (pnpm.cmd).
- * - Unix: SIGTERM con fallback a SIGKILL tras un margen.
+ * - Unix: SIGTERM, espera breve y SIGKILL si sigue vivo.
+ * - Windows: taskkill /T /F (cierre forzado del árbol).
  */
 function terminateProcessTree(child) {
   if (!child || child.exitCode !== null) return;
@@ -216,9 +223,20 @@ function terminateProcessTree(child) {
   try {
     if (process.platform === 'win32') {
       spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' });
-    } else {
+      return;
+    }
+    try {
+      child.kill('SIGTERM');
+    } catch {
+      // ignore
+    }
+    const deadline = Date.now() + 4000;
+    while (Date.now() < deadline && child.exitCode === null) {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    }
+    if (child.exitCode === null) {
       try {
-        child.kill('SIGTERM');
+        child.kill('SIGKILL');
       } catch {
         // ignore
       }
@@ -338,9 +356,7 @@ function startWebChild() {
       consecutiveQuickRestarts = 0;
       logInfo('dev', `Web lista -> http://localhost:${WEB_PORT}`);
       timeline.mark('web_ready');
-      timeline.finish('ready');
-      writeAgentLog('startup', readLatestStartupReport() ?? { status: 'ready' });
-      writeAgentLog('dev', { status: 'ready', webPort: WEB_PORT, apiPort: API_PORT });
+      tryMarkStackReady();
     }
     log(`[stdout] ${text}`);
   });
@@ -449,6 +465,57 @@ if (queuePollChild) {
   tee(queuePollChild.stderr, 'stderr', log);
 }
 
+let stackReadyMarked = false;
+const queueChild = arqChild ?? queuePollChild;
+
+function tryMarkStackReady() {
+  if (stackReadyMarked || !webReadyMarked) return;
+  const workers = workersAlive();
+  if (!workers.ok) return;
+  stackReadyMarked = true;
+  timeline.finish('ready');
+  writeAgentLog('startup', readLatestStartupReport() ?? { status: 'ready' });
+  writeAgentLog('dev', {
+    status: 'ready',
+    pid: process.pid,
+    stop_protocol: 1,
+    webPort: WEB_PORT,
+    apiPort: API_PORT,
+    schedulerAlive: workers.schedulerAlive,
+    queueAlive: workers.queueAlive,
+  });
+}
+
+const workersReady = await waitForProcessHeartbeats({
+  maxWaitMs: 60_000,
+  log: (msg) => logInfo('dev', msg),
+});
+if (!workersReady.ok) {
+  logError(
+    'dev',
+    `Los workers no declararon latido a tiempo (scheduler=${workersReady.schedulerAlive} cola=${workersReady.queueAlive}).`,
+  );
+  timeline.finish('failed', { phase: 'workers_heartbeat' });
+  for (const child of children) terminateProcessTree(child);
+  process.exit(1);
+}
+tryMarkStackReady();
+
+const workersWatch = setInterval(() => {
+  if (shuttingDown) return;
+  if (!stackReadyMarked) {
+    tryMarkStackReady();
+    return;
+  }
+  const workers = workersAlive();
+  if (!workers.ok) {
+    shutdown(1, 'workers-heartbeat-stale', {
+      message: `Latido de workers perdido (scheduler=${workers.schedulerAlive} cola=${workers.queueAlive}).`,
+    });
+  }
+}, 5000);
+workersWatch.unref?.();
+
 function shutdown(code = 0, reason = null, meta = {}) {
   if (shuttingDown) return;
   shuttingDown = true;
@@ -458,9 +525,25 @@ function shutdown(code = 0, reason = null, meta = {}) {
   // Una caída de la API es un error; el cierre pedido (Ctrl+C / consola) no.
   if (reason?.startsWith('api-exit:')) logError('dev', line, payload);
   else logInfo('dev', line, payload);
+  clearInterval(workersWatch);
   for (const child of children) terminateProcessTree(child);
   writeAgentLog('dev', { status: 'stopped', ...payload });
   process.exit(code);
+}
+
+schedulerChild.on('close', (code, signal) => {
+  if (shuttingDown) return;
+  shutdown(code ?? 1, 'scheduler-exit', {
+    message: `El scheduler_worker salió (code=${code} signal=${signal}).`,
+  });
+});
+if (queueChild) {
+  queueChild.on('close', (code, signal) => {
+    if (shuttingDown) return;
+    shutdown(code ?? 1, 'queue-exit', {
+      message: `El worker de cola salió (code=${code} signal=${signal}).`,
+    });
+  });
 }
 
 // `close` (y no `exit`) para que el último stderr de uvicorn llegue a consola y
@@ -483,6 +566,59 @@ apiChild.on('close', (code, signal) => {
 });
 // El manejo de exit/reinicio de Vite vive dentro de `startWebChild()` (evita duplicar
 // lógica sobre un `webChild` que puede reasignarse en cada reinicio).
+
+const STOP_REQUEST_FILE = join(ROOT, 'logs', 'agent', 'launcher-stop.request');
+const OWNED_FILE = join(ROOT, 'logs', 'agent', 'launcher-owned.json');
+
+function normalizeRootText(value) {
+  return String(value || '')
+    .replace(/\\/g, '/')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+function readJsonFile(path) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function expectedStopSessionId() {
+  const fromEnv = String(process.env.BOLSA_LAUNCHER_SESSION_ID || '').trim();
+  if (fromEnv) return fromEnv;
+  const owned = readJsonFile(OWNED_FILE);
+  if (owned && Number(owned.pid) === process.pid) {
+    return String(owned.session_id || '').trim();
+  }
+  return '';
+}
+
+function stopRequestMatchesThisSession(data) {
+  if (!data || typeof data !== 'object') return false;
+  if (Number(data.pid) !== process.pid) return false;
+  if (normalizeRootText(data.repo_root) !== normalizeRootText(ROOT)) return false;
+  const expectedSession = expectedStopSessionId();
+  const requestedSession = String(data.session_id || '').trim();
+  if (!expectedSession || !requestedSession || requestedSession !== expectedSession) {
+    return false;
+  }
+  return true;
+}
+
+const stopWatch = setInterval(() => {
+  if (!existsSync(STOP_REQUEST_FILE)) return;
+  const data = readJsonFile(STOP_REQUEST_FILE);
+  if (!stopRequestMatchesThisSession(data)) return;
+  try {
+    unlinkSync(STOP_REQUEST_FILE);
+  } catch {
+    // El lanzador también limpia el fichero al terminar.
+  }
+  shutdown(0, 'launcher-stop');
+}, 400);
+stopWatch.unref?.();
 
 process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "dia-d-fa-pit-evidence-acquisition-acs-v1",
+  "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+  "source": "CNMV IFA (registro publico) + cuentas anuales consolidadas auditadas publicadas por ACS",
+  "cnmvListUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28004885",
+  "packageBuiltAtUtc": "2026-12-20T13:41:13Z",
+  "reports": [
+    {
+      "fiscalYear": 2020,
+      "registry": "18826",
+      "cnmvNreg": "2021040384",
+      "officialPublicationDate": "2021-04-05",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/acs-(shared)/pdfs/ficheros_editor/file/03_accionistas_inversores/06_junta_general_accionistas/2021/4_cuentas-consolidado-2020.pdf",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/AUDITA/2020/18826.pdf",
+      "downloadedFile": "cuentas-consolidadas-2020.pdf",
+      "bytes": 12793666,
+      "sha256": "2322779d6f52129374b6f7792694cdba2bdcdcc2cc97f4cc2c69669382c1f780",
+      "downloadedAtUtc": "2026-12-20T13:26:11Z",
+      "httpHeaderCheck": {
+        "method": "HEAD (curl.exe -sSIL -A Mozilla/5.0)",
+        "contentType": "application/pdf",
+        "contentLengthMatchesLocal": 12793666,
+        "note": "Last-Modified del CDN es 2026 (migracion web); el ancla PIT es la fecha oficial de publicacion de la CNMV."
+      }
+    },
+    {
+      "fiscalYear": 2021,
+      "registry": "19280",
+      "cnmvNreg": "2022040373",
+      "officialPublicationDate": "2022-03-31",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/acs-(shared)/pdfs/ficheros_editor/file/03_accionistas_inversores/06_junta_general_accionistas/2022/4-cuentas-consolidadas.pdf",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/webservices/verdocumento/ver?e=gjEGnSCmSaolV7v13M3RIkvGON43wHHcXbrRTjRnO%2bCze5HLI2BThe6mgBjw3Gx%2f",
+      "downloadedFile": "cuentas-consolidadas-2021.pdf",
+      "bytes": 36391113,
+      "sha256": "c4f273e367ce7044f6a332521f5d91649119296b8db5a52f5399f188f2f87d3f",
+      "downloadedAtUtc": "2026-12-20T13:26:14Z",
+      "httpHeaderCheck": {
+        "method": "HEAD (curl.exe -sSIL -A Mozilla/5.0)",
+        "contentType": "application/pdf",
+        "contentLengthMatchesLocal": 36391113,
+        "note": "Last-Modified del CDN es 2026 (migracion web); el ancla PIT es la fecha oficial de publicacion de la CNMV."
+      }
+    },
+    {
+      "fiscalYear": 2022,
+      "registry": "19704",
+      "cnmvNreg": "2023041692",
+      "officialPublicationDate": "2023-03-29",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/acs-(shared)/pdfs/ficheros_editor/file/03_accionistas_inversores/06_junta_general_accionistas/2023/4-cuentas-consolidadas_eng.pdf",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/webservices/verdocumento/ver?e=zBJM87NVaBY7%2bhDrssk8nkvGON43wHHcXbrRTjRnO%2bCze5HLI2BThe6mgBjw3Gx%2f",
+      "downloadedFile": "cuentas-consolidadas-2022.pdf",
+      "bytes": 17920013,
+      "sha256": "b06c02d356837783cf9cbb6f997d98dbe74fc70bb61a0a81170a89492ac90d17",
+      "downloadedAtUtc": "2026-12-20T13:26:15Z",
+      "httpHeaderCheck": {
+        "method": "HEAD (curl.exe -sSIL -A Mozilla/5.0)",
+        "contentType": "application/pdf",
+        "contentLengthMatchesLocal": 17920013,
+        "note": "Last-Modified del CDN es 2026 (migracion web); el ancla PIT es la fecha oficial de publicacion de la CNMV."
+      }
+    },
+    {
+      "fiscalYear": 2023,
+      "registry": "20133",
+      "cnmvNreg": "2024045739",
+      "officialPublicationDate": "2024-04-04",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/acs-(shared)/pdfs/ficheros_editor/file/03_accionistas_inversores/06_junta_general_accionistas/2024/4-cuentas-consolidadas.pdf",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/webservices/verdocumento/ver?e=%2fmQlOo%2f%2fMy8ZO6qnZF8pUUvGON43wHHcXbrRTjRnO%2bCze5HLI2BThe6mgBjw3Gx%2f",
+      "downloadedFile": "cuentas-consolidadas-2023.pdf",
+      "bytes": 43017910,
+      "sha256": "5057479f98722ae16e338d9b897f0a82ac6bd56750d3a680b479fe962e22102a",
+      "downloadedAtUtc": "2026-12-20T13:26:17Z",
+      "httpHeaderCheck": {
+        "method": "HEAD (curl.exe -sSIL -A Mozilla/5.0)",
+        "contentType": "application/pdf",
+        "contentLengthMatchesLocal": 43017910,
+        "note": "Last-Modified del CDN es 2026 (migracion web); el ancla PIT es la fecha oficial de publicacion de la CNMV."
+      }
+    },
+    {
+      "fiscalYear": 2024,
+      "registry": "20537",
+      "cnmvNreg": "2025045472",
+      "officialPublicationDate": "2025-04-02",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/acs-(shared)/pdfs/ficheros_editor/file/03_accionistas_inversores/06_junta_general_accionistas/2025/04--cuentas-consolidadas.pdf",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/webservices/verdocumento/ver?e=tnge8ka%2frT77V16SBFN0lkvGON43wHHcXbrRTjRnO%2bCze5HLI2BThe6mgBjw3Gx%2f",
+      "downloadedFile": "cuentas-consolidadas-2024.pdf",
+      "bytes": 7922893,
+      "sha256": "648a3cd9a858f96357a297a266c843d4122716bf9fd7c36568f85fda62877073",
+      "downloadedAtUtc": "2026-12-20T13:26:18Z",
+      "httpHeaderCheck": {
+        "method": "HEAD (curl.exe -sSIL -A Mozilla/5.0)",
+        "contentType": "application/pdf",
+        "contentLengthMatchesLocal": 7922893,
+        "note": "Last-Modified del CDN es 2026 (migracion web); el ancla PIT es la fecha oficial de publicacion de la CNMV."
+      }
+    },
+    {
+      "fiscalYear": 2025,
+      "registry": "20952",
+      "cnmvNreg": "2026045496",
+      "officialPublicationDate": "2026-03-31",
+      "sourceUrl": "https://edge.sitecorecloud.io/cimicgroupleb2c-acs8077-prod0c04-cac2/media/project/acs/corp/acs-corp/shareholders-and-investors/documents/2026/04-cuentas-consolidadas_es.pdf",
+      "cnmvRegistryDocumentUrl": "https://www.cnmv.es/webservices/verdocumento/ver?e=YF%2b9vAgQDDbWP9zgJ36c9UvGON43wHHcXbrRTjRnO%2bCze5HLI2BThe6mgBjw3Gx%2f",
+      "downloadedFile": "cuentas-consolidadas-2025.pdf",
+      "bytes": 17211489,
+      "sha256": "d1f8ac1d479d725c8936dddbc8f689a7e84ba22e53544d5713540f553a300df5",
+      "downloadedAtUtc": "2026-12-20T13:26:19Z",
+      "httpHeaderCheck": {
+        "method": "HEAD (curl.exe -sSIL -A Mozilla/5.0)",
+        "contentType": "application/pdf",
+        "contentLengthMatchesLocal": 17211489,
+        "note": "Last-Modified del CDN es 2026 (migracion web); el ancla PIT es la fecha oficial de publicacion de la CNMV."
+      }
+    }
+  ],
+  "mapping": {
+    "symbol": "ACS",
+    "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+    "isinReference": "ES0167050915"
+  }
+}

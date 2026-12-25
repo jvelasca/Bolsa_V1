@@ -1,0 +1,900 @@
+{
+  "id": "b60745ff943343cfb0e1f5751",
+  "symbol": "SAN",
+  "status": "completed",
+  "t0": "2021-12-22",
+  "t1": "2026-12-22",
+  "fallback": true,
+  "policy": {
+    "buyNotionalMax": 20000.0,
+    "maxPositionPct": 20.0,
+    "maxRiskPerTradePct": 2.0,
+    "maxOpenPositions": 10
+  },
+  "days": 1279,
+  "investedDays": 41,
+  "cashDays": 1238,
+  "investedPct": 3.2056,
+  "maxExposureCurve": 0.193156,
+  "avgExposure": 0.004426,
+  "avgCashWeight": 0.995574,
+  "netReturnPct": 1.383242,
+  "buyHoldReturnPct": 276.487302,
+  "excessVsBuyHoldPct": -275.10406,
+  "priceBasis": "close",
+  "priceBasisNote": "El walk marca a close; adj_close se exige en el gate de calidad y los splits/dividendos quedan declarados, no reescritos en fills.",
+  "fills": 19,
+  "buys": 6,
+  "sells": 13,
+  "sellPartialsObserved": 7,
+  "sellClosedObserved": 6,
+  "buyNotionalMin": 16435.4217,
+  "buyNotionalMaxObserved": 19476.5393,
+  "buyNotionalMean": 17532.5164,
+  "buyVsCapPct": 87.6626,
+  "buyVsCapitalPct": 17.5325,
+  "exitHistogram": {
+    "target_2": 2,
+    "target_1": 5,
+    "structural_stop": 4,
+    "trail": 6,
+    "thesis_invalidation": 2
+  },
+  "vetoHistogram": {
+    "regime_invalid": 1
+  },
+  "closedRoundTrips": 13,
+  "verdict": "REFUTED",
+  "reason": "lags_buy_and_hold",
+  "studyExperiment": "walk_forward",
+  "strategyIdentity": {
+    "asOf": "2021-12-22",
+    "mode": "B",
+    "top3": [
+      {
+        "rank": 1,
+        "score": 3.6506813905691446,
+        "presetKey": "death_cross",
+        "executable": {
+          "id": "preset:death_cross",
+          "kind": "indicator_signals",
+          "name": "Death cross SMA 50/200",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "direction": "bullish",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "exit"
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "period": 50
+                  },
+                  "definitionId": "sma"
+                },
+                "direction": "bearish",
+                "rightSpec": {
+                  "parameters": {
+                    "period": 200
+                  },
+                  "definitionId": "sma"
+                },
+                "signalKind": "entry_long"
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "SAN"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "death_cross",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "period": 50
+              },
+              "definitionId": "sma"
+            },
+            {
+              "parameters": {
+                "period": 200
+              },
+              "definitionId": "sma"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "strategyVersion": "1",
+        "strategyDefinitionId": "preset:death_cross"
+      },
+      {
+        "rank": 2,
+        "score": -0.49213060943085574,
+        "presetKey": "bollinger_upper_breakout",
+        "executable": {
+          "id": "preset:bollinger_upper_breakout",
+          "kind": "indicator_signals",
+          "name": "Ruptura banda Bollinger superior",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "lt",
+                "signalKind": "exit",
+                "indicatorSpec": {
+                  "parameters": {
+                    "line": "upper",
+                    "period": 20,
+                    "stdDev": 2
+                  },
+                  "definitionId": "bb"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "price_vs_indicator",
+                "operator": "gt",
+                "signalKind": "entry_long",
+                "indicatorSpec": {
+                  "parameters": {
+                    "line": "upper",
+                    "period": 20,
+                    "stdDev": 2
+                  },
+                  "definitionId": "bb"
+                }
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "SAN"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "presetKey": "bollinger_upper_breakout",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "line": "upper",
+                "period": 20,
+                "stdDev": 2
+              },
+              "definitionId": "bb"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "strategyVersion": "1",
+        "strategyDefinitionId": "preset:bollinger_upper_breakout"
+      },
+      {
+        "rank": 3,
+        "score": 0.9957469278329725,
+        "presetKey": "macd_signal_cross",
+        "executable": {
+          "id": "preset:macd_signal_cross:lab",
+          "kind": "indicator_signals",
+          "name": "Cruce MACD / señal",
+          "risk": {},
+          "exits": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "line": "main",
+                    "fastPeriod": 12,
+                    "slowPeriod": 26,
+                    "signalPeriod": 9
+                  },
+                  "definitionId": "macd"
+                },
+                "direction": "bearish",
+                "rightSpec": {
+                  "parameters": {
+                    "line": "signal",
+                    "fastPeriod": 12,
+                    "slowPeriod": 26,
+                    "signalPeriod": 9
+                  },
+                  "definitionId": "macd"
+                },
+                "signalKind": "exit"
+              }
+            ],
+            "operator": "all"
+          },
+          "origin": "preset",
+          "sizing": {
+            "mode": "fixed_cash",
+            "value": 1
+          },
+          "entries": {
+            "rules": [
+              {
+                "type": "indicator_cross",
+                "leftSpec": {
+                  "parameters": {
+                    "line": "main",
+                    "fastPeriod": 12,
+                    "slowPeriod": 26,
+                    "signalPeriod": 9
+                  },
+                  "definitionId": "macd"
+                },
+                "direction": "bullish",
+                "rightSpec": {
+                  "parameters": {
+                    "line": "signal",
+                    "fastPeriod": 12,
+                    "slowPeriod": 26,
+                    "signalPeriod": 9
+                  },
+                  "definitionId": "macd"
+                },
+                "signalKind": "entry_long"
+              }
+            ],
+            "operator": "all"
+          },
+          "version": 1,
+          "universe": {
+            "instrumentIds": [
+              "SAN"
+            ]
+          },
+          "execution": {
+            "fillModel": "bar_close",
+            "slippageBps": 0,
+            "commissionBps": 0
+          },
+          "labParams": {
+            "fast": 12,
+            "slow": 26,
+            "signal": 9
+          },
+          "presetKey": "macd_signal_cross",
+          "timeframe": "1d",
+          "indicatorSpecs": [
+            {
+              "parameters": {
+                "line": "main",
+                "fastPeriod": 12,
+                "slowPeriod": 26,
+                "signalPeriod": 9
+              },
+              "definitionId": "macd"
+            },
+            {
+              "parameters": {
+                "line": "signal",
+                "fastPeriod": 12,
+                "slowPeriod": 26,
+                "signalPeriod": 9
+              },
+              "definitionId": "macd"
+            }
+          ],
+          "dataSnapshotPolicy": "latest"
+        },
+        "strategyVersion": "1",
+        "strategyDefinitionId": "preset:macd_signal_cross:lab"
+      }
+    ],
+    "source": "study_funnel_pit",
+    "symbol": "SAN",
+    "presetKey": "death_cross",
+    "selection": "headless_funnel_as_of_d",
+    "catalogHash": "44e87bc14315c95896bc69e280f540b9f0504f3f13129a6e0742a1194937c03f",
+    "catalogVersion": "1+headless_pit_v1",
+    "pitCatalogBasis": "current_catalog_evaluated_historically",
+    "strategyVersion": "1",
+    "strategyDefinitionId": "preset:death_cross"
+  },
+  "funnelTop": [
+    {
+      "rank": 1,
+      "score": 110.21426939056914,
+      "presetKey": "stoch_oversold",
+      "executable": {
+        "id": "preset:stoch_oversold",
+        "kind": "indicator_signals",
+        "name": "Estocástico sobreventa",
+        "risk": {},
+        "exits": {
+          "rules": [
+            {
+              "type": "indicator_compare",
+              "leftSpec": {
+                "parameters": {
+                  "kPeriod": 14
+                },
+                "definitionId": "stoch"
+              },
+              "operator": "gt",
+              "rightValue": 80,
+              "signalKind": "exit"
+            }
+          ],
+          "operator": "all"
+        },
+        "origin": "preset",
+        "sizing": {
+          "mode": "fixed_cash",
+          "value": 1
+        },
+        "entries": {
+          "rules": [
+            {
+              "type": "indicator_compare",
+              "leftSpec": {
+                "parameters": {
+                  "kPeriod": 14
+                },
+                "definitionId": "stoch"
+              },
+              "operator": "lt",
+              "rightValue": 20,
+              "signalKind": "entry_long"
+            }
+          ],
+          "operator": "all"
+        },
+        "version": 1,
+        "universe": {
+          "instrumentIds": [
+            "SAN"
+          ]
+        },
+        "execution": {
+          "fillModel": "bar_close",
+          "slippageBps": 0,
+          "commissionBps": 0
+        },
+        "presetKey": "stoch_oversold",
+        "timeframe": "1d",
+        "indicatorSpecs": [
+          {
+            "parameters": {
+              "kPeriod": 14
+            },
+            "definitionId": "stoch"
+          }
+        ],
+        "dataSnapshotPolicy": "latest"
+      },
+      "strategyVersion": "1",
+      "strategyDefinitionId": "preset:stoch_oversold"
+    },
+    {
+      "rank": 2,
+      "score": 77.56256939056915,
+      "presetKey": "price_above_sma200",
+      "executable": {
+        "id": "preset:price_above_sma200",
+        "kind": "indicator_signals",
+        "name": "Precio sobre SMA 200",
+        "risk": {},
+        "exits": {
+          "rules": [
+            {
+              "type": "price_vs_indicator",
+              "operator": "lt",
+              "signalKind": "exit",
+              "indicatorSpec": {
+                "parameters": {
+                  "period": 200
+                },
+                "definitionId": "sma"
+              }
+            }
+          ],
+          "operator": "all"
+        },
+        "origin": "preset",
+        "sizing": {
+          "mode": "fixed_cash",
+          "value": 1
+        },
+        "entries": {
+          "rules": [
+            {
+              "type": "price_vs_indicator",
+              "operator": "gt",
+              "signalKind": "entry_long",
+              "indicatorSpec": {
+                "parameters": {
+                  "period": 200
+                },
+                "definitionId": "sma"
+              }
+            }
+          ],
+          "operator": "all"
+        },
+        "version": 1,
+        "universe": {
+          "instrumentIds": [
+            "SAN"
+          ]
+        },
+        "execution": {
+          "fillModel": "bar_close",
+          "slippageBps": 0,
+          "commissionBps": 0
+        },
+        "presetKey": "price_above_sma200",
+        "timeframe": "1d",
+        "indicatorSpecs": [
+          {
+            "parameters": {
+              "period": 200
+            },
+            "definitionId": "sma"
+          }
+        ],
+        "dataSnapshotPolicy": "latest"
+      },
+      "strategyVersion": "1",
+      "strategyDefinitionId": "preset:price_above_sma200"
+    },
+    {
+      "rank": 3,
+      "score": 64.16106939056915,
+      "presetKey": "ma_stack_bullish",
+      "executable": {
+        "id": "preset:ma_stack_bullish",
+        "kind": "indicator_signals",
+        "name": "Apilamiento alcista MA",
+        "risk": {},
+        "exits": {
+          "rules": [
+            {
+              "type": "indicator_vs_indicator",
+              "leftSpec": {
+                "parameters": {
+                  "period": 20
+                },
+                "definitionId": "sma"
+              },
+              "operator": "lt",
+              "rightSpec": {
+                "parameters": {
+                  "period": 50
+                },
+                "definitionId": "sma"
+              },
+              "signalKind": "exit"
+            },
+            {
+              "type": "price_vs_indicator",
+              "operator": "lt",
+              "signalKind": "exit",
+              "indicatorSpec": {
+                "parameters": {
+                  "period": 200
+                },
+                "definitionId": "sma"
+              }
+            }
+          ],
+          "operator": "any"
+        },
+        "origin": "preset",
+        "sizing": {
+          "mode": "fixed_cash",
+          "value": 1
+        },
+        "entries": {
+          "rules": [
+            {
+              "type": "indicator_vs_indicator",
+              "leftSpec": {
+                "parameters": {
+                  "period": 20
+                },
+                "definitionId": "sma"
+              },
+              "operator": "gt",
+              "rightSpec": {
+                "parameters": {
+                  "period": 50
+                },
+                "definitionId": "sma"
+              },
+              "signalKind": "entry_long"
+            },
+            {
+              "type": "price_vs_indicator",
+              "operator": "gt",
+              "signalKind": "entry_long",
+              "indicatorSpec": {
+                "parameters": {
+                  "period": 200
+                },
+                "definitionId": "sma"
+              }
+            }
+          ],
+          "operator": "all"
+        },
+        "version": 1,
+        "universe": {
+          "instrumentIds": [
+            "SAN"
+          ]
+        },
+        "execution": {
+          "fillModel": "bar_close",
+          "slippageBps": 0,
+          "commissionBps": 0
+        },
+        "presetKey": "ma_stack_bullish",
+        "timeframe": "1d",
+        "indicatorSpecs": [
+          {
+            "parameters": {
+              "period": 20
+            },
+            "definitionId": "sma"
+          },
+          {
+            "parameters": {
+              "period": 50
+            },
+            "definitionId": "sma"
+          },
+          {
+            "parameters": {
+              "period": 200
+            },
+            "definitionId": "sma"
+          }
+        ],
+        "dataSnapshotPolicy": "latest"
+      },
+      "strategyVersion": "1",
+      "strategyDefinitionId": "preset:ma_stack_bullish"
+    }
+  ],
+  "signalEvalStats": {
+    "lastDay": "2026-12-22",
+    "byReason": {
+      "warmup_insufficient: sma period=200 requiere más de 143 barras (ventana: 143 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 144 barras (ventana: 144 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 145 barras (ventana: 145 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 146 barras (ventana: 146 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 147 barras (ventana: 147 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 148 barras (ventana: 148 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 149 barras (ventana: 149 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 150 barras (ventana: 150 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 151 barras (ventana: 151 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 152 barras (ventana: 152 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 153 barras (ventana: 153 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 154 barras (ventana: 154 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 155 barras (ventana: 155 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 156 barras (ventana: 156 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 157 barras (ventana: 157 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 158 barras (ventana: 158 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 159 barras (ventana: 159 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 160 barras (ventana: 160 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 161 barras (ventana: 161 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 162 barras (ventana: 162 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 163 barras (ventana: 163 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 169 barras (ventana: 169 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 170 barras (ventana: 170 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 171 barras (ventana: 171 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 172 barras (ventana: 172 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 173 barras (ventana: 173 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 174 barras (ventana: 174 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 175 barras (ventana: 175 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 176 barras (ventana: 176 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 177 barras (ventana: 177 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 178 barras (ventana: 178 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 179 barras (ventana: 179 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 180 barras (ventana: 180 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 181 barras (ventana: 181 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 182 barras (ventana: 182 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 183 barras (ventana: 183 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 184 barras (ventana: 184 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 185 barras (ventana: 185 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 186 barras (ventana: 186 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 187 barras (ventana: 187 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 188 barras (ventana: 188 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 189 barras (ventana: 189 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 190 barras (ventana: 190 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 191 barras (ventana: 191 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 192 barras (ventana: 192 barras)": 1,
+      "warmup_insufficient: sma period=200 requiere más de 193 barras (ventana: 193 barras)": 1
+    },
+    "edgeBasis": "constant_binding",
+    "emittedBuys": 9,
+    "failedSymbols": [
+      {
+        "day": "2021-12-22",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 143 barras (ventana: 143 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2021-12-23",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 144 barras (ventana: 144 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2021-12-27",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 145 barras (ventana: 145 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2021-12-28",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 146 barras (ventana: 146 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2021-12-29",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 147 barras (ventana: 147 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2021-12-30",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 148 barras (ventana: 148 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-03",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 149 barras (ventana: 149 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-04",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 150 barras (ventana: 150 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-05",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 151 barras (ventana: 151 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-06",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 152 barras (ventana: 152 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-07",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 153 barras (ventana: 153 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-10",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 154 barras (ventana: 154 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-11",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 155 barras (ventana: 155 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-12",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 156 barras (ventana: 156 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-13",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 157 barras (ventana: 157 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-14",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 158 barras (ventana: 158 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-17",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 159 barras (ventana: 159 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-18",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 160 barras (ventana: 160 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-19",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 161 barras (ventana: 161 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-20",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 162 barras (ventana: 162 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-21",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 163 barras (ventana: 163 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-01-31",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 169 barras (ventana: 169 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-01",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 170 barras (ventana: 170 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-02",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 171 barras (ventana: 171 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-03",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 172 barras (ventana: 172 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-04",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 173 barras (ventana: 173 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-07",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 174 barras (ventana: 174 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-08",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 175 barras (ventana: 175 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-09",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 176 barras (ventana: 176 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-10",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 177 barras (ventana: 177 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-11",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 178 barras (ventana: 178 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-14",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 179 barras (ventana: 179 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-15",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 180 barras (ventana: 180 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-16",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 181 barras (ventana: 181 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-17",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 182 barras (ventana: 182 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-18",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 183 barras (ventana: 183 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-21",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 184 barras (ventana: 184 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-22",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 185 barras (ventana: 185 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-23",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 186 barras (ventana: 186 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-24",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 187 barras (ventana: 187 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-25",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 188 barras (ventana: 188 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-02-28",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 189 barras (ventana: 189 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-03-01",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 190 barras (ventana: 190 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-03-02",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 191 barras (ventana: 191 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-03-03",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 192 barras (ventana: 192 barras)",
+        "symbol": "SAN"
+      },
+      {
+        "day": "2022-03-04",
+        "reason": "warmup_insufficient: sma period=200 requiere más de 193 barras (ventana: 193 barras)",
+        "symbol": "SAN"
+      }
+    ],
+    "lastDayByReason": {},
+    "symbolsConsidered": 1279
+  },
+  "qualityAdjCloseRatio": 1.0
+}

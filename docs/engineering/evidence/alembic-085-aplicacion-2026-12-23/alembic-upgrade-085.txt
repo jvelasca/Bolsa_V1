@@ -1,0 +1,27 @@
+Aplicación controlada — alembic upgrade 085_analysis_outcome_feed — 2026-12-23
+
+Directorio: packages/py/infrastructure
+DATABASE_URL=postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1
+PYTHONIOENCODING=utf-8
+
+Precondiciones inmediatas:
+- ningún run_dev / launcher / forward / v2_76
+- alembic_version = 084_tech_analysis_cards
+- analysis_outcome_feed ausente
+
+Comando:
+uv run --no-sync alembic upgrade 085_analysis_outcome_feed
+
+Inicio: 2026-12-23T19:49:01+01:00
+Fin: 2026-12-23T19:49:02+01:00
+Exit: 0
+
+Salida:
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 084_tech_analysis_cards -> 085_analysis_outcome_feed, 085 — ledger de alimentación de desenlaces ADR-059.1.
+
+alembic current: 085_analysis_outcome_feed (head)
+alembic_version en bolsa_v1: 085_analysis_outcome_feed
+
+No se usó upgrade head, ensure_migrated, database_bootstrap, pnpm db:ensure ni arranque de API.

@@ -1,0 +1,39 @@
+Freeze de consumidores — Alembic 085 aplicación — 2026-12-23
+
+Inicio: 2026-12-23 19:39:29 +01:00
+Cierre del primer freeze: 2026-12-23 ~19:39:40 +01:00
+
+Procesos detenidos, con autorización expresa:
+
+Launcher
+- PID 6236 pythonw.exe apps/launcher/launch.pyw (padre explorer 9676), arranque 13:07:17
+- PID 16172 pythonw.exe apps/launcher/launch.pyw (hijo de 6236)
+
+API
+- PID 23368 python.exe apps/api-python/run_dev.py, arranque 14:04:48
+- PID 27464 python.exe apps/api-python/run_dev.py, escuchaba 0.0.0.0:8000
+- PID 20768 node.exe scripts/xtb-bridge-mock.mjs, escuchaba :3002
+
+Runner forward
+- Tarea programada BolsaV1_WindowForward estaba Running desde 18:30:01; se detuvo con Stop-ScheduledTask. Quedó Ready. No se desinstaló.
+- PID 27444 cmd.exe window-forward-task.cmd
+- PID 25284 node.exe scripts/window-forward-runner.mjs run-day
+- PID 20468 uv.exe ... v2_76_forward_market_material.py
+- PID 27976 python.exe v2_76_forward_market_material.py
+- PID 26660 python.exe v2_76_forward_market_material.py
+
+No estaban en marcha: scheduler_worker, queue_poll_worker, arq_worker.
+
+No se detuvo:
+- contenedor bolsa-postgres (Up, healthy, 5432)
+- Vite en 5173 (no abre sesión PostgreSQL)
+
+Tras el freeze:
+- ningún proceso run_dev / launcher / forward / v2_76
+- puertos 8000 y 3002 libres
+- pg_stat_activity de bolsa_v1: 0 sesiones
+- alembic_version: 084_tech_analysis_cards
+
+BolsaV1_WindowWatch (20:20) no usa base de datos; no se deshabilitó.
+
+Incidente posterior: a las 19:40:36 otra sesión de Cursor ejecutó `python apps/api-python/run_dev.py` (terminal «Restart API and XTB mock for local UI»). Eso rompió el freeze. Detalle en aborto-api-reaparecida.txt.

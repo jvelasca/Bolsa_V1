@@ -1,0 +1,59 @@
+{
+  "cases": [
+    {
+      "availability": "available",
+      "freshness": "fresh",
+      "id": "zero_available",
+      "rawValue": 0
+    },
+    {
+      "availability": "null",
+      "freshness": "not_measured",
+      "id": "null_value",
+      "rawValue": null
+    },
+    {
+      "availability": "empty",
+      "freshness": "not_measured",
+      "id": "empty_value",
+      "rawValue": ""
+    },
+    {
+      "availability": "unknown",
+      "freshness": "unknown",
+      "id": "unknown_value",
+      "rawValue": null
+    },
+    {
+      "availability": "not_evaluated",
+      "freshness": "not_measured",
+      "id": "not_evaluated",
+      "rawValue": null
+    },
+    {
+      "availability": "unavailable",
+      "freshness": "unknown",
+      "id": "unavailable",
+      "rawValue": null
+    },
+    {
+      "availability": "available",
+      "freshness": "stale",
+      "id": "stale_available",
+      "rawValue": 12.5
+    },
+    {
+      "availability": "available",
+      "freshness": "fresh",
+      "id": "fresh_available",
+      "rawValue": 12.5
+    }
+  ],
+  "fixtureClass": "SYNTHETIC_TECHNICAL",
+  "fixtureVersion": "auto-wave1-fixtures-v1",
+  "isHistorical": false,
+  "seed": 20261216,
+  "validatesEconomicResults": false,
+  "validatesPitHistory": false,
+  "version": "auto-wave1-fixtures-v1"
+}

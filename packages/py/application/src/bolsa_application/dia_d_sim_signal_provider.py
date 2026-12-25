@@ -15,7 +15,10 @@ Los motivos se acumulan en ``eval_stats`` (artefacto ``signal_eval_stats``).
 ``edge`` es del binding (``edge_basis=constant_binding``); no mide ranking.
 
 HOLDs y exits no alimentan el tick de entradas (las salidas las gestiona el
-PositionManager del bucle). Ver ADR-056.
+PositionManager del bucle). La regla de salida de la estrategia que ABRIÓ la
+posición se evalúa con ``evaluate_strategy_exit`` sobre las mismas barras PIT y
+se cablea como ``thesis_invalid`` en el PositionManager; stop/T1/T2/trailing
+siguen siendo el suelo garantista. Ver ADR-056.
 """
 
 from __future__ import annotations
@@ -43,6 +46,7 @@ __all__ = [
     "RebindingExecutableSimSignalProvider",
     "SignalEvalStats",
     "apply_weekly_rebind_stub",
+    "evaluate_strategy_exit",
     "iso_week_key",
     "rebind_schedule_digest",
     "select_rebind_entry",
@@ -110,6 +114,16 @@ class FrozenExecutableBinding:
     strategy_preset_key: str | None = None
     sector: str | None = None
     liquidity_notional: float | None = None
+    sector_as_of: str | None = None
+    sector_source: str | None = None
+    liquidity_as_of: str | None = None
+    liquidity_basis: str | None = None
+    liquidity_sessions: int | None = None
+    currency: str | None = None
+    liquidity_currency: str | None = None
+    sector_reference: str | None = None
+    sector_source_version: str | None = None
+    sector_retrieved_at: str | None = None
     edge: float = 0.5
 
 
@@ -225,6 +239,13 @@ class FrozenExecutableSimSignalProvider:
             eval_stats=self.eval_stats,
         )
 
+    def executable_for_symbol(self, symbol: str) -> dict[str, Any] | None:
+        """Snapshot del executable vigente para ``symbol`` (para congelar la salida)."""
+        binding = _binding_for_symbol(self.bindings, symbol)
+        if binding is None:
+            return None
+        return dict(binding.executable)
+
     def snapshot_eval_stats(self) -> dict[str, Any]:
         """Foto del acumulador para el artefacto de run."""
         return self.eval_stats.snapshot()
@@ -264,8 +285,25 @@ class RebindingExecutableSimSignalProvider:
             eval_stats=self.eval_stats,
         )
 
+    def executable_for_symbol(self, symbol: str) -> dict[str, Any] | None:
+        """Snapshot del executable vigente para ``symbol`` (para congelar la salida)."""
+        binding = _binding_for_symbol(self.bindings, symbol)
+        if binding is None:
+            return None
+        return dict(binding.executable)
+
     def snapshot_eval_stats(self) -> dict[str, Any]:
         return self.eval_stats.snapshot()
+
+
+def _binding_for_symbol(
+    bindings: Mapping[str, FrozenExecutableBinding],
+    symbol: str,
+) -> FrozenExecutableBinding | None:
+    sym = str(symbol or "").strip()
+    if not sym:
+        return None
+    return bindings.get(sym) or bindings.get(sym.upper())
 
 
 def _signals_for_day_from_bindings(
@@ -417,3 +455,80 @@ def _evaluate_entry_kind(
     if "entry_long" in kinds:
         return "entry_long", None
     return None, None
+
+
+def evaluate_strategy_exit(
+    executable: Mapping[str, Any],
+    bars: Sequence[Any],
+    symbol: str,
+) -> bool:
+    """¿La regla de SALIDA de la estrategia se cumple en la última barra PIT?
+
+    Mismo criterio que el decisor ACTIVE (``evaluate_strategy_last_bar`` con
+    posición abierta + regla de salida de nivel sobre el OHLCV real). Fail-closed:
+    sin barras, warmup insuficiente o error ⇒ ``False`` (no inventa una venta).
+    """
+    if not executable or not bars:
+        return False
+    try:
+        from bolsa_analytics.signals.preset_evaluability import evaluability_reason
+        from bolsa_analytics.signals.preset_rules import (
+            enrich_definition_with_preset_rules,
+        )
+        from bolsa_analytics.signals.rules_engine import evaluate_rules_bar
+        from bolsa_analytics.signals.strategy import (
+            StrategyBarInput,
+            evaluate_strategy_last_bar,
+        )
+    except ImportError:  # pragma: no cover — entorno incompleto
+        return False
+
+    bar_inputs: list[Any] = []
+    for bar in bars:
+        close = bar_close(bar)
+        if close is None:
+            continue
+        ts = (
+            bar.get("timestamp")
+            if isinstance(bar, Mapping)
+            else getattr(bar, "timestamp", "")
+        )
+        bar_inputs.append(
+            StrategyBarInput(timestamp=str(ts or ""), close=float(close))
+        )
+    if not bar_inputs:
+        return False
+
+    try:
+        definition = dict(executable)
+        indicator_context = build_signal_indicator_context(bars, definition)
+        warmup_reason = evaluability_reason(
+            definition,
+            indicator_context or {},
+            bar_count=len(bar_inputs),
+        )
+        if warmup_reason is not None:
+            return False
+        events = evaluate_strategy_last_bar(
+            definition,
+            bar_inputs,
+            instrument_id=symbol,
+            mode="gated",
+            indicator_context=indicator_context or None,
+            assume_long=True,
+        )
+        if any(getattr(event, "kind", None) == "exit" for event in events):
+            return True
+        closes = [float(bar.close) for bar in bar_inputs]
+        resolved = enrich_definition_with_preset_rules(definition)
+        kind = evaluate_rules_bar(
+            resolved,
+            index=len(closes) - 1,
+            context=indicator_context or {},
+            closes=closes,
+            side="exits",
+        )
+        return kind == "exit"
+    except Exception:  # noqa: BLE001 — fail-closed: sin venta inventada
+        logger.debug("sim strategy exit eval failed symbol=%s", symbol, exc_info=True)
+        return False

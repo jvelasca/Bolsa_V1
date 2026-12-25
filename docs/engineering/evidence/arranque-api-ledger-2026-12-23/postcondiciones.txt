@@ -1,0 +1,23 @@
+Postcondiciones — arranque API y ledger — 2026-12-23
+Captura: 2026-12-23T20:34:28.4927323+01:00
+
+Alembic: 085_analysis_outcome_feed
+Fichas: 10
+Ledger: 10
+Propuestas: 0
+Estados: in_progress 6 · neutral 2 · unmeasured 2
+pub_md5 de las 10 fichas: coincide con el baseline
+Identidad de las 10 fichas: conservada
+updated_at cambió en las 6 fichas in_progress por el seguimiento
+outcome_md5: sin cambio respecto al baseline
+Repetición de GET: ledger idempotente (mismas 10 huellas)
+Outcomes: BBVA 1d n=5 · BBVA 1wk n=2 · SAN 1d n=2 · AAPL 1d n=1
+Diagnosis 059.1: isolation.modifiesPublication=false, modifiesThresholds=false, promotesImprovement=false, activationAllowed=false
+
+Puertos: 8000 API, 5173 Vite, 5432 Postgres, 3002 libre
+XTB mock: ausente
+Launcher, workers y runner forward: ausentes
+AUTO worker_enabled: false
+PAPER_D_EXECUTE: false
+
+Vite se detuvo a las 20:33:18. Reapareció a las 20:33:35 con `pnpm --filter @bolsa/web dev`, antes de las GET controladas de las 20:33:43. El relanzamiento de este ciclo a las 20:34:04 encontró 5173 ocupado. Estado final: Vite en 5173, API en 8000, XTB parado. Las GET de ficha registradas en el log de la API corresponden a BBVA, SAN y AAPL. No hay fichas de otros instrumentos.

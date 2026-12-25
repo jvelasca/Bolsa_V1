@@ -1,4 +1,11 @@
-import { AlertTriangle, Check, Minus, RefreshCw, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  CircleHelp,
+  Minus,
+  RefreshCw,
+  X,
+} from "lucide-react";
 import type {
   InstrumentWithMetaDto,
   ListDataFreshnessStatus,
@@ -7,7 +14,13 @@ import { absentDataLabel } from "@/components/absent-data";
 import { formatDate, formatDateTimeWith, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-type SyncVisualState = "current" | "stale" | "empty" | "error" | "partial";
+type SyncVisualState =
+  | "current"
+  | "stale"
+  | "empty"
+  | "error"
+  | "unknown"
+  | "partial";
 
 function resolveFreshness(
   item: InstrumentWithMetaDto,
@@ -60,7 +73,9 @@ function buildTooltip(
           ? "Sin velas diarias en BD"
           : state === "error"
             ? "Error de sincronización"
-            : "Sincronización parcial",
+            : state === "unknown"
+              ? "Frescura no determinada — sin calendario de mercado"
+              : "Sincronización parcial",
     `Última vela: ${formatShortDate(item.meta.lastBarDate)}`,
     `Esperada: ${formatShortDate(item.meta.expectedLastBarDate)}`,
     `Barras 1D: ${formatNumber(item.meta.barCount)}`,
@@ -148,6 +163,21 @@ export function ListSyncStatusCell({
           className="h-3.5 w-3.5 text-muted-foreground/60"
           strokeWidth={2.5}
           aria-label="Sin datos"
+        />
+      </span>
+    );
+  }
+
+  if (state === "unknown") {
+    return (
+      <span
+        className={cn("inline-flex justify-center", className)}
+        title={title}
+      >
+        <CircleHelp
+          className="h-3.5 w-3.5 text-muted-foreground"
+          strokeWidth={2.5}
+          aria-label="Frescura no determinada"
         />
       </span>
     );

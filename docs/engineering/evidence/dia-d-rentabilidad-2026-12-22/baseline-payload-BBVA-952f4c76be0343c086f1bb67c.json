@@ -1,0 +1,40 @@
+﻿{
+    "t0":  "2021-12-21",
+    "t1":  "2026-12-21",
+    "mode":  "B",
+    "seed":  0,
+    "policy":  {
+                   "enabled":  true,
+                   "feedbackMode":  "governed",
+                   "riskBudgetPct":  10.0,
+                   "buyNotionalMax":  100000.0,
+                   "buyNotionalMin":  100.0,
+                   "cashReserveMin":  0.0,
+                   "maxPositionPct":  95.0,
+                   "minNamesTarget":  1,
+                   "sellNotionalMin":  50.0,
+                   "targetPositions":  1,
+                   "autoAdoptTopRank":  1,
+                   "maxOpenPositions":  1,
+                   "maxSingleNamePct":  95.0,
+                   "buyNotionalDayMax":  null,
+                   "portfolioGrossMax":  null,
+                   "buyNotionalWeekMax":  null,
+                   "maxRiskPerTradePct":  10.0,
+                   "autoRotateOnDegrade":  true,
+                   "requireLabValidated":  true,
+                   "maxSectorExposurePct":  95.0,
+                   "maxCorrelationClusterExposurePct":  95.0
+               },
+    "preset":  "sma_crossover",
+    "universe":  [
+                     "BBVA"
+                 ],
+    "labPoolTopK":  5,
+    "slippageBps":  5.0,
+    "valueSymbol":  "BBVA",
+    "initialCapital":  100000.0,
+    "maxTradingDays":  1600,
+    "computeContrast":  false,
+    "valueInstrumentId":  "cmvqgdwcw0001xn4gctx3pvn0"
+}

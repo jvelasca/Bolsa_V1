@@ -1,0 +1,30 @@
+{
+  "coverageEnd": "2026-03-31",
+  "coverageStart": "2026-01-01",
+  "fixtureClass": "SYNTHETIC_TECHNICAL",
+  "fixtureVersion": "auto-wave1-fixtures-v1",
+  "holidays": ["2026-01-19"],
+  "isHistorical": false,
+  "partialCloses": [
+    {
+      "closeTime": "14:00",
+      "date": "2026-01-30",
+      "reason": "SYNTHETIC_PARTIAL_CLOSE"
+    }
+  ],
+  "provenance": {
+    "note": "Calendario sintético; no usar como calendario de producción",
+    "origin": "generated"
+  },
+  "regularCloseTime": "17:30",
+  "regularOpenTime": "09:00",
+  "regularPostCloseTime": "17:35",
+  "seed": 20261216,
+  "source": "synthetic-fixture-generator",
+  "sourceVersion": "auto-wave1-fixtures-v1",
+  "timezone": "Europe/Madrid",
+  "validatesEconomicResults": false,
+  "validatesPitHistory": false,
+  "venue": "BME",
+  "version": "bme-synthetic-2026.1"
+}

@@ -1,0 +1,14 @@
+Destino al cierre — Alembic 085 aplicación — 2026-12-23
+
+Consulta por socket dentro del contenedor (inet_server_port vacío: no es TCP):
+ database | db_user | server_port | version
+ bolsa_v1 | bolsa   |             | PostgreSQL 16.14 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+
+Consulta TCP desde el host a localhost:5432:
+ current_database=bolsa_v1
+ current_user=bolsa
+ inet_server_port=5432
+ alembic_version=085_analysis_outcome_feed
+ analysis_outcome_feed filas=0
+
+Contenedor: bolsa-postgres Up healthy, 0.0.0.0:5432 y [::]:5432

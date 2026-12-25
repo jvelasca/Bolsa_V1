@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "auto-wave1-remediation-requirement-check-v1",
+  "campaignId": "auto-wave1-remediacion-2026-12-16",
+  "requirementId": "A-07",
+  "requirement": "Calendario de sesiones y festivos por mercado con manifiesto versionado, procedencia y digest; integrado en produccion, inputHash/replay y fail-closed fuera de cobertura o sin manifiesto.",
+  "closureCriterion": "Cargador de manifiestos con verificacion de digest y resolucion por venue; propagacion a repositorios/servicios/dependencias/DIA-D; produccion falla cerrada sin manifiesto, venue desconocido o fecha fuera de cobertura; sesion valida sin barra falla cerrada; replay cambia inputHash con manifiesto.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T17:49:24+01:00",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:d014337b633d7f8875baed142249abd03440c086d538de18d7c17affdb6739a0",
+    "dirtyDiffNote": "Campana nueva sobre arbol local con los cambios de remediacion sin commitear; no se toca auto-wave1-2026-12-16."
+  },
+  "checkStatus": "PASS",
+  "technicalStatus": "PASS",
+  "proposedVerdict": "CERRADO",
+  "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+  "summary": "Manifiestos versionados con verificacion de digest, catalogo de configuracion y propagacion a resolucion de frescura, contexto operacional, scans, dependencias API y DIA-D. El fallback legacy quedo explicito para tests/compatibilidad; sin manifiesto en produccion falla cerrado. Sesion valida sin barra falla con calendar_session_bar_missing; replay con manifiesto distinto cambia inputHash. 154 pruebas PASS y auditoria de integridad PASS.",
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest packages/py/market/tests/test_market_calendar.py packages/py/market/tests/test_market_calendar_manifest.py packages/py/application/tests/test_dia_d_sim_calendar_manifest.py packages/py/application/tests/test_dia_d_sim_walk.py packages/py/application/tests/test_dia_d_sim_runs.py packages/py/application/tests/test_dia_d_sim_audit.py packages/py/application/tests/test_get_instrument_data_status.py packages/py/application/tests/test_operational_context.py apps/api-python/tests/test_dia_d_sim_value_run.py apps/api-python/tests/test_dia_d_sim_gate0_scripts.py -q",
+        "environment": "Hermetico; manifiesto sintetico etiquetado BME bme-synthetic-2026.1; config/market-calendars sin manifiestos de produccion inventados",
+        "observed": "154 passed",
+        "exitCode": 0,
+        "log": "logs/A07_calendar.log",
+        "logSha256": "sha256:bb3e103242082ddb82616b7066e52920981c25f0ed7d5fc9423dab5ca7b004e7"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_data_integrity_audit.py --out validation_campaigns/auto-wave1-remediacion-2026-12-16/artifacts/auto_data_integrity_audit.fixture.json",
+        "environment": "Modo fixture hermetico SYNTHETIC_TECHNICAL; read-only",
+        "observed": "overall=PASS, checks=17, AUTO-DI-CAL PASS (venue=BME, version=bme-synthetic-2026.1, digest=sha256:f74923f9ba30ab80110d8a31b36d4b0a3e6517c9d28b8bfb42f506cfd1d521f4)",
+        "exitCode": 0,
+        "log": "logs/A02_auto_data_integrity_audit.log",
+        "logSha256": "sha256:653dba15b5ba322702f8678bd13a19834dbb1669837a418e011cb13e73f484d4"
+      }
+    ]
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "Manifiesto manipulado con digest incorrecto se rechaza; fuente/procedencia obligatorias",
+      "Festivo en dia laborable no es sesion; cierre parcial y DST respetados",
+      "Fecha fuera de cobertura, venue desconocido o ausencia de manifiesto en produccion fallan cerrado",
+      "Sesion valida del manifiesto sin barra falla con calendar_session_bar_missing y no registra el dia ni inventa marks",
+      "Replay con el mismo manifiesto conserva inputHash; cambiar manifiesto cambia inputHash"
+    ],
+    "tests": [
+      "packages/py/market/tests/test_market_calendar_manifest.py",
+      "packages/py/application/tests/test_dia_d_sim_calendar_manifest.py",
+      "packages/py/application/tests/test_dia_d_sim_walk.py",
+      "packages/py/application/tests/test_dia_d_sim_runs.py"
+    ],
+    "observed": "PASS dentro de 154 passed",
+    "exitCode": 0,
+    "log": "logs/A07_calendar.log"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/auto_data_integrity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:c1485a434d2755a0312a91e3c1bd73059d041899fda50da69146bbb9678a053c"
+    },
+    {
+      "path": "logs/A07_calendar.log",
+      "type": "pytest-log",
+      "sha256": "sha256:bb3e103242082ddb82616b7066e52920981c25f0ed7d5fc9423dab5ca7b004e7"
+    },
+    {
+      "path": "logs/A02_auto_data_integrity_audit.log",
+      "type": "cli-log",
+      "sha256": "sha256:653dba15b5ba322702f8678bd13a19834dbb1669837a418e011cb13e73f484d4"
+    }
+  ]
+}

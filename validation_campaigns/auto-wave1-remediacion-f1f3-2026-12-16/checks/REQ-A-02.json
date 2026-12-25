@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "auto-wave1-remediation-f1f3-requirement-check-v1",
+  "campaignId": "auto-wave1-remediacion-f1f3-2026-12-16",
+  "requirementId": "A-02",
+  "requirement": "Contrato de calidad versionado obligatorio en todas las rutas de decision; validacion de integridad y coherencia derivada en Python/API; distinguir 0/null/vacio/unknown/not_evaluated/unavailable/stale.",
+  "closureCriterion": "RiskDecision, check_opening, opening_decision y todas las rutas de execution_router adjuntan contrato versionado validado o error fail-closed valido (riskEngine, gate_evaluated, sesiones accepted/vetoed/idempotent_skip, eventos dry-run); validacion recomputa derivados y hash; pruebas adversariales PASS. El cierre formal queda a la espera de la nueva auditoria independiente.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "5639383fe8cea2b54e6354d9b4df5df2c6a9facc",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T20:18:52+01:00",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "untrackedEvidenceExcluded": "validation_campaigns/"
+  },
+  "checkStatus": "PASS",
+  "technicalStatus": "PASS",
+  "proposedVerdict": "CERRADO",
+  "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+  "summary": "F1 cierra todas las rutas: RiskDecision exige data_quality no nulo/validado y to_dict nunca emite dataQuality null; check_opening adjunta contrato en todos los returns; opening_permission construye el contrato medido y conserva DENY fail-closed; execution_router usa _router_deny/_router_quality_contract en deny, veto, gate_evaluated, riskEngine, sesiones accepted/vetoed/idempotent_skip, dry-run y _persist_risk_session valida antes de persistir. Pruebas adversariales PASS (72 en F1_router_adversarial.log); suite previa A-02/A-09 PASS (264); auditoria de integridad PASS e idempotente.",
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest packages/py/application/tests/test_f1_risk_and_router_data_quality.py packages/py/application/tests/test_execution_router.py packages/py/application/tests/test_execution_router_memory.py packages/py/application/tests/test_execution_router_reduce.py packages/py/application/tests/test_risk_engine.py packages/py/application/tests/test_risk_engine_portfolio_fit.py packages/py/application/tests/test_opening_permission.py -q",
+        "environment": "Hermetico; contrato de calidad y rutas de decision; sin red ni BD real",
+        "observed": "72 passed",
+        "exitCode": 0,
+        "log": "logs/F1_router_adversarial.log",
+        "logSha256": "sha256:0a999f312f565df71b514731f671b12eb0459606ea72dd2549a9079ab9eff65d"
+      },
+      {
+        "command": "uv run pytest packages/py/analytics/tests/test_data_quality_contract.py packages/py/analytics/tests/test_data_quality_contract_vectors.py packages/py/analytics/tests/test_data_freshness.py packages/py/application/tests/test_auto_v2_entry.py packages/py/application/tests/test_opening_permission.py packages/py/application/tests/test_auto_operational_monitor.py apps/api-python/tests/test_auto_operational_monitor_dto.py apps/api-python/tests/test_decision_journal_api.py apps/api-python/tests/test_auto_v51_auto10_cycle_journal_seam.py packages/py/application/tests/test_dia_d_sim_lab_pool.py packages/py/application/tests/test_paper_desk_caos.py -q",
+        "environment": "Re-ejecucion de la suite hermética previa A-02/A-09; vectores compartidos Python/TS; sin regresiones",
+        "observed": "264 passed",
+        "exitCode": 0,
+        "log": "logs/A02_A09_data_quality.log",
+        "logSha256": "sha256:73a68bcf6b2b3ad24fba8ec6d0dd16bd39491ddec03351d0aa3532fd0607516c"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_data_integrity_audit.py --out validation_campaigns/auto-wave1-remediacion-f1f3-2026-12-16/artifacts/auto_data_integrity_audit.fixture.json",
+        "environment": "Modo fixture hermetico SYNTHETIC_TECHNICAL; read-only; ejecucion duplicada para idempotencia",
+        "observed": "overall=PASS, checks=17, 8 casos AUTO-DQ-* conformes, issues=[], evidenceHash=sha256:fd31e56a9e76a5f50d179a006f03093ab6e652b3bf74f5efb577be6cbc4e9225; report y evidenceHash identicos en 2 ejecuciones (solo cambia generatedAtUtc)",
+        "exitCode": 0,
+        "log": "logs/A02_auto_data_integrity_audit.log",
+        "logSha256": "sha256:b63666b6a1e32291326c220ef84a3f6601f8bead83dedf147d91e72e7ca70164",
+        "idempotencyLog": "logs/A02_auto_data_integrity_audit.idempotency.log",
+        "idempotencyLogSha256": "sha256:9152eb662c816ec4f7fa75f22fed0521268857803487250760d216fcfb332d18"
+      }
+    ]
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "RiskDecision rechaza data_quality ausente o manipulado; to_dict nunca serializa dataQuality null",
+      "check_opening conserva el contrato medido en allow/deny y falla cerrado si el contrato aportado es invalido",
+      "execution_router adjunta dataQuality validado con hash canonico en gate_evaluated, riskEngine, veto, idempotent_skip, accepted fill y dry-run aunque el gate cognitivo este desactivado",
+      "_persist_risk_session valida el contrato antes de persistir y no silencia errores de validacion",
+      "Contrato manipulado con hash recalculado se rechaza si severidad, blocking, allowsProtectiveExit, summary, fieldCount o policy no cuadran"
+    ],
+    "tests": [
+      "packages/py/application/tests/test_f1_risk_and_router_data_quality.py",
+      "packages/py/application/tests/test_execution_router.py",
+      "packages/py/application/tests/test_execution_router_memory.py",
+      "packages/py/application/tests/test_execution_router_reduce.py",
+      "packages/py/application/tests/test_risk_engine.py",
+      "packages/py/application/tests/test_opening_permission.py",
+      "packages/py/analytics/tests/test_data_quality_contract_vectors.py"
+    ],
+    "observed": "PASS dentro de 72 passed (F1) y 264 passed (suite previa A-02/A-09)",
+    "exitCode": 0,
+    "log": "logs/F1_router_adversarial.log, logs/A02_A09_data_quality.log"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/auto_data_integrity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:aa3391c22add06f8ee7c480a3a5221562f13c44993f2712e72b2807f6ab7587f"
+    },
+    {
+      "path": "logs/F1_router_adversarial.log",
+      "type": "pytest-log",
+      "sha256": "sha256:0a999f312f565df71b514731f671b12eb0459606ea72dd2549a9079ab9eff65d"
+    },
+    {
+      "path": "logs/A02_A09_data_quality.log",
+      "type": "pytest-log",
+      "sha256": "sha256:73a68bcf6b2b3ad24fba8ec6d0dd16bd39491ddec03351d0aa3532fd0607516c"
+    },
+    {
+      "path": "logs/A02_auto_data_integrity_audit.log",
+      "type": "cli-log",
+      "sha256": "sha256:b63666b6a1e32291326c220ef84a3f6601f8bead83dedf147d91e72e7ca70164"
+    },
+    {
+      "path": "logs/A02_auto_data_integrity_audit.idempotency.log",
+      "type": "idempotency-log",
+      "sha256": "sha256:9152eb662c816ec4f7fa75f22fed0521268857803487250760d216fcfb332d18"
+    }
+  ]
+}

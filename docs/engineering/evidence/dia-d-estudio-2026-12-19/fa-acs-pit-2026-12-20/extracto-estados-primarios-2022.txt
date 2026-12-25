@@ -1,0 +1,193 @@
+=== PAGE 16 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. AND SUBSIDIARIES
+CONSOLIDATED STATEMENT OF FINANCIAL POSITION AT 31 DECEMBER 2022
+ASSETS Note
+Thousands of Euros
+31/12/2022 31/12/2021
+NON-CURRENT ASSETS 12,420,992 11,010,031
+Intangible assets 04 3,283,899 3,279,412
+Goodwill 2,716,197 2,672,253
+Other intangible assets 567,702 607,159
+Tangible assets - property, plant and equipment 05 1,572,180 1,464,868
+Non-current assets in projects 06 281,746 72,853
+Investment property 07 68,561 41,003
+Investments accounted for using the equity method 09 4,828,089 4,524,229
+Non-current financial assets 10 1,434,655 765,707
+Long term deposits 10 405 987
+Derivative financial instruments 22 112,190 11,577
+Deferred tax assets 26.05 839,267 849,395
+CURRENT ASSETS 25,159,308 24,654,314
+Inventories 11 828,968 742,092
+Trade and other receivables 12 8,564,653 8,380,356
+Trade receivables for sales and services 10 7,383,175 6,686,487
+Other receivable 10 1,006,282 1,400,815
+Current tax assets 26 175,196 293,054
+Other current financial assets 10 1,180,617 1,280,079
+Derivative financial instruments 22 252,839 200,875
+Other current assets 13 226,771 202,839
+Cash and cash equivalents 10 y 14 9,419,987 11,253,419
+Non-current assets held for sale and discontinued operations 03.09 4,685,473 2,594,654
+TOTAL ASSETS 37,580,300 35,664,345
+The accompanying notes 01 to 38 and Appendices I to III are an integral part of the consolidated statement of financial position at 31 December 
+2022.
+      ————————————————————————————————————— Consolidated Annual Accounts ACS Group - 2022                   
+5
+         Free translation from the original in Spanish. In the event of discrepancy, the Spanish-language version prevails.
+
+=== PAGE 17 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. AND SUBSIDIARIES
+CONSOLIDATED STATEMENT OF FINANCIAL POSITION AT 31 DECEMBER 2022
+EQUITY AND LIABILITIES Note
+Thousands of Euros
+31/12/2022 31/12/2021
+EQUITY 15 6,375,877 7,028,203
+SHAREHOLDERS' EQUITY 5,166,439 6,505,222
+Share capital 142,082 152,332
+Share premium 366,379 366,379
+Reserves 4,625,358 3,633,014
+(Treasury shares and equity interests) (622,170) (691,916)
+Profit for the period of the parent 668,227 3,045,413
+(Interim dividend) (13,437) —
+ADJUSTMENTS FOR CHANGES IN VALUE 380,957 (170,918)
+Financial assets with changes in other comprehensive income (60,016) (6,847)
+Hedging instruments 343,293 (73,150)
+Translation differences 97,680 (90,921)
+EQUITY ATTRIBUTED TO THE PARENT 5,547,396 6,334,304
+NON-CONTROLLING INTERESTS 828,481 693,899
+NON-CURRENT LIABILITIES 11,484,229 11,444,846
+Grants 16 2,039 2,099
+Non-current provisions 20 1,549,091 1,835,267
+Non-current financial liabilities 8,878,681 8,717,354
+Bank borrowings, debt instruments and other marketable securities 17 8,565,069 8,570,163
+Project finance with limited recourse 18 205,476 51,069
+Other financial liabilities 19 108,136 96,122
+Long term lease liabilities 05 550,746 401,430
+Derivative financial instruments 22 23,569 33,050
+Deferred tax liabilities 26.05 294,346 227,112
+Other non-current liabilities 185,757 228,534
+CURRENT LIABILITIES 19,720,194 17,191,296
+Current provisions 20 926,631 996,564
+Current financial liabilities 1,498,323 1,808,491
+Bank borrowings, debt instruments and other marketable securities 17 1,445,417 1,751,296
+Project finance with limited recourse 18 33,666 18,472
+Other financial liabilities 19 19,240 38,723
+Short term lease liabilities 05 155,055 150,765
+Derivative financial instruments 22 131,537 172,791
+Trade and other payables 23 13,192,884 11,738,435
+Suppliers 7,126,000 5,940,236
+Other payables 5,898,483 5,637,192
+Current tax liabilities 26 168,401 161,007
+Other current liabilities 24 336,288 266,700
+Liabilities relating to non-current assets held for sale and discontinued operations 03.09 3,479,476 2,057,550
+TOTAL EQUITY AND LIABILITIES 37,580,300 35,664,345
+The accompanying notes 01 to 38 and Appendices I to III are an integral part of the consolidated statement of financial position at 31 December 
+2022.
+      ————————————————————————————————————— Consolidated Annual Accounts ACS Group - 2022                   
+6
+         Free translation from the original in Spanish. In the event of discrepancy, the Spanish-language version prevails.
+
+=== PAGE 18 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. AND SUBSIDIARIES
+CONSOLIDATED INCOME STATEMENT
+FOR THE YEAR ENDED 31 DECEMBER 2022
+Note
+Thousands of Euros
+2022 2021
+REVENUE 27 33,615,234 27,836,658
+Changes in inventories of finished goods and work in progress 10,242 19,437
+Capitalised expenses of in-house work on assets 27 250 556
+Procurements 28.01 (23,375,215) (19,019,818)
+Other operating income 27 170,138 105,529
+Personnel expenses 28.02 (7,249,882) (6,239,286)
+Other operating expenses (2,272,551) (1,680,762)
+Depreciation and amortisation 04,05,06 y 07 (620,750) (479,446)
+Allocation of grants relating to non-financial assets and others 16 299 299
+Impairment and gains or losses on the disposal of non-current assets 29 692,646 (199,642)
+Other results 29 (277,597) (246,790)
+Ordinary results of companies accounted for using the equity method 09 380,918 272,745
+Financial income 178,369 102,555
+Financial costs 28.05 (484,152) (362,517)
+Changes in the fair value of financial instruments 22 y 28.04 219,220 (91,821)
+Exchange differences 9,583 24,858
+Impairment and gains or losses on the disposal of financial instruments 29 7,345 14,267
+Non-ordinary results of companies accounted for using the equity method 09 4,554 680
+PROFIT BEFORE TAX 1,008,651 57,502
+Income tax 26.03 (201,200) (789,372)
+PROFIT FOR THE PERIOD FROM CONTINUING OPERATIONS 807,451 (731,870)
+Profit after tax from discontinued operations  03.09 65,333 3,958,104
+PROFIT FOR THE PERIOD 872,784 3,226,234
+(Profit) / loss attributed to non-controlling interests 15.07 (204,557) (169,481)
+(Profit) / loss from discontinued operations attributable to non-controlling interests 15.07 — (11,340)
+PROFIT ATTRIBUTABLE TO THE PARENT 668,227 3,045,413
+EARNINGS PER SHARE Note
+Euros per share
+2022 2021
+Basic earnings per share 31 2.50 10.74
+Diluted earnings per share 31 2.50 10.74
+Basic earnings per share from discontinued operations 31 0.24 13.91
+Basic earnings per share from continuing operations 31 2.26 (3.18)
+Diluted earnings per share from discontinued operations 31 0.24 13.91
+Diluted earnings per share from continuing operations 31 2.26 (3.18)
+The accompanying notes 01 to 38 and Appendices I to III are an integral part of the consolidated income statement for the year ended 31 December 
+2022.
+      ————————————————————————————————————— Consolidated Annual Accounts ACS Group - 2022                   
+7
+         Free translation from the original in Spanish. In the event of discrepancy, the Spanish-language version prevails.
+
+=== PAGE 21 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. AND SUBSIDIARIES
+CONSOLIDATED STATEMENT OF CASH FLOWS FOR THE YEAR ENDED 31 DECEMBER 2022
+Note
+Thousands of Euros
+2022 2021
+A) CASH FLOWS FROM OPERATING ACTIVITIES 1,743,338 203,141
+1 Profit before tax  1,008,651 57,502
+2 Adjustments for:  376,951 1,425,478
+ Depreciation and amortisation 620,750 479,446
+ Other adjustments to profit (net) 03.23 (243,799) 946,032
+3 Changes in working capital  44,135 (1,303,175)
+4 Other cash flows from operating activities:  313,601 23,336
+ Interest paid 17, 18 y 19 (470,524) (386,596)
+ Dividends received  640,225 466,765
+ Interest received  03.23 169,947 108,976
+Income tax (paid) / received 26 (26,047) (165,809)
+B) CASH FLOWS FROM / (USED IN) INVESTING ACTIVITIES 04, 05, 06 y 07 (198,099) 3,397,643
+1 Investment paid: (772,986) (690,715)
+ Group companies, associates and business units  (452,476) (202,327)
+ Property, plant and equipment, intangible assets, projects and property investments (285,175) (386,207)
+ Other financial assets  (35,278) (102,181)
+ Other assets  (57) —
+2 Divestment:  03, 04, 05, 06, 07 y 09 574,887 4,088,358
+ Group companies, associates and business units  484,327 3,753,996
+ Property, plant and equipment, intangible assets, projects and investment property  76,062 48,149
+ Other financial assets  14,498 282,134
+ Other assets  — 4,079
+C) CASH FLOWS FROM / (USED IN)  FINANCING ACTIVITIES (3,537,774) (770,952)
+1 Equity instrument proceeds / (and payment):  02.02.f  y 15 (2,233,472) (484,692)
+ Issue 60,932 —
+ Acquisition  (2,294,674) (493,055)
+ Disposal  270 8,363
+2 Liability instrument proceeds / (and payment):  17, 18 y 19 (376,983) 272,034
+ Issue  3,703,193 4,634,213
+ Refund and repayment  (4,080,176) (4,362,179)
+3 Dividends paid and remuneration relating to other equity instruments: 15.01 (351,747) (396,012)
+4 Other cash flows from financing activities: (575,572) (162,282)
+ Payment of operating lease principal (201,955) (232,214)
+ Other financing activity proceeds and payables 03.23 (373,617) 69,932
+D) EFFECT OF CHANGES IN EXCHANGE RATES 159,103 342,779
+E) NET INCREASE / (DECREASE) IN CASH AND CASH EQUIVALENTS (1,833,432) 3,172,611
+F) CASH AND CASH EQUIVALENTS AT BEGINNING OF THE PERIOD 11,253,419 8,080,808
+G) CASH AND CASH EQUIVALENTS AT END OF THE PERIOD 9,419,987 11,253,419
+1. CASH FLOWS FROM OPERATING ACTIVITIES — (370,532)
+2. CASH FLOWS FROM INVESTING ACTIVITIES — (149,403)
+3. CASH FLOWS FROM FINANCING ACTIVITIES — 718,252
+NET CASH FLOWS FROM DISCONTINUED OPERATIONS — 198,317
+CASH AND CASH EQUIVALENTS AT END OF THE PERIOD
+ Cash and banks  6,078,133 10,432,399
+ Other financial assets  3,341,854 821,020
+TOTAL CASH AND CASH EQUIVALENTS AT END OF THE PERIOD 9,419,987 11,253,419
+The accompanying notes 01 to 38 and Appendices I to III are an integral part of the consolidated statement of cash flows for the year ended 31 
+December 2022.
+      ————————————————————————————————————— Consolidated Annual Accounts ACS Group - 2022                   
+10
+         Free translation from the original in Spanish. In the event of discrepancy, the Spanish-language version prevails.

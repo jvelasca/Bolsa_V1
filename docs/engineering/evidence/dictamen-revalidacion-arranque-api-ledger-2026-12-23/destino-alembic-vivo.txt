@@ -1,0 +1,28 @@
+Destino y revisión Alembic — revalidación adicional del cierre de arranque API y ledger — 2026-12-23
+Captura: 2026-12-23T22:54:04.0726764+01:00
+
+Consulta dentro del contenedor bolsa-postgres (socket local). SHOW port = 5432.
+ port 
+------
+ 5432
+(1 row)
+
+    db    | current_user |          alembic          | instruments | cards | feed | proposals 
+----------+--------------+---------------------------+-------------+-------+------+-----------
+ bolsa_v1 | bolsa        | 085_analysis_outcome_feed |         197 |    10 |   10 |         0
+(1 row)
+
+  pid   | usename | application_name | client_addr | state 
+--------+---------+------------------+-------------+-------
+ 102589 | bolsa   |                  | 172.18.0.1  | idle
+ 102648 | bolsa   |                  | 172.18.0.1  | idle
+ 102650 | bolsa   |                  | 172.18.0.1  | idle
+ 114984 | bolsa   |                  | 172.18.0.1  | idle
+ 115029 | bolsa   |                  | 172.18.0.1  | idle
+(5 rows)
+
+inet_server_port no se consultó como columna: en este corte se usa SHOW port.
+
+Contenedor: bolsa-postgres Up 10 hours (healthy) 0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+
+Las sesiones idle corresponden al pool de la API en marcha. Esta captura no usa GET de ficha.

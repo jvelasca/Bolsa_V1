@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "ITX",
+  "instrumentId": "cmvqgdwd00003xn4gkb75hwsa",
+  "generatedAt": "2026-12-21T13:17:29Z",
+  "sources": [
+    {
+      "ticker": "ITX",
+      "targetEnd": "2021-01-31",
+      "reportPeriod": "2022-01-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300TTCXZOGZM2EY83",
+      "entityName": "INDUSTRIA DE DISEÑO TEXTIL, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/549300TTCXZOGZM2EY83/2022-01-31/ESEF/ES/0/549300TTCXZOGZM2EY83-2022-01-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ITX-2022-01-31.json",
+      "bytes": 173553,
+      "sha256": "5b1fd8c00ea864cf4a82af96d6e06bdb8bc2ce998516ac9f247b889f020b2bfd",
+      "retrievedAt": "2026-12-21T13:07:20Z"
+    },
+    {
+      "ticker": "ITX",
+      "targetEnd": "2022-01-31",
+      "reportPeriod": "2022-01-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300TTCXZOGZM2EY83",
+      "entityName": "INDUSTRIA DE DISEÑO TEXTIL, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/549300TTCXZOGZM2EY83/2022-01-31/ESEF/ES/0/549300TTCXZOGZM2EY83-2022-01-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ITX-2022-01-31.json",
+      "bytes": 173553,
+      "sha256": "5b1fd8c00ea864cf4a82af96d6e06bdb8bc2ce998516ac9f247b889f020b2bfd",
+      "retrievedAt": "2026-12-21T13:07:20Z"
+    },
+    {
+      "ticker": "ITX",
+      "targetEnd": "2023-01-31",
+      "reportPeriod": "2023-01-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300TTCXZOGZM2EY83",
+      "entityName": "INDUSTRIA DE DISEÑO TEXTIL, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/549300TTCXZOGZM2EY83/2023-01-31/ESEF/ES/0/549300TTCXZOGZM2EY83-20230131-en.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 13:06:33.211538",
+      "cachedPath": "data/pit-cache/esef-filings/ITX-2023-01-31.json",
+      "bytes": 5756899,
+      "sha256": "36884f270ee4a8949dd4912f1e70a0d25e30dfa71762469e7126d1711b2d2575",
+      "retrievedAt": "2026-12-21T13:07:32Z"
+    },
+    {
+      "ticker": "ITX",
+      "targetEnd": "2024-01-31",
+      "reportPeriod": "2024-01-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300TTCXZOGZM2EY83",
+      "entityName": "INDUSTRIA DE DISEÑO TEXTIL, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/549300TTCXZOGZM2EY83/2024-01-31/ESEF/ES/0/549300TTCXZOGZM2EY83-20240131-en.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:05:16.152355",
+      "cachedPath": "data/pit-cache/esef-filings/ITX-2024-01-31.json",
+      "bytes": 6603948,
+      "sha256": "6778cace673cbc975baef490eb560cf942d6aca393d863db007296097346e5e5",
+      "retrievedAt": "2026-12-21T13:07:20Z"
+    },
+    {
+      "ticker": "ITX",
+      "targetEnd": "2025-01-31",
+      "reportPeriod": "2025-01-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300TTCXZOGZM2EY83",
+      "entityName": "INDUSTRIA DE DISEÑO TEXTIL, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/549300TTCXZOGZM2EY83/2025-01-31/ESEF/ES/0/549300TTCXZOGZM2EY83-20250131-0-en.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:21:16.620021",
+      "cachedPath": "data/pit-cache/esef-filings/ITX-2025-01-31.json",
+      "bytes": 6606667,
+      "sha256": "d9b77ac4a9347b8c62d4bc8e81c0c6efd8f9e1961aac79877274d14d3c901981",
+      "retrievedAt": "2026-12-21T13:07:19Z"
+    },
+    {
+      "ticker": "ITX",
+      "targetEnd": "2026-01-31",
+      "reportPeriod": "2026-01-31",
+      "kind": "esef_xbrl_json",
+      "lei": "549300TTCXZOGZM2EY83",
+      "entityName": "INDUSTRIA DE DISEÑO TEXTIL, S.A.",
+      "jsonUrl": "https://filings.xbrl.org/549300TTCXZOGZM2EY83/2026-01-31/ESEF/ES/0/549300TTCXZOGZM2EY83-2026-01-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:45:31.304710",
+      "cachedPath": "data/pit-cache/esef-filings/ITX-2026-01-31.json",
+      "bytes": 3926378,
+      "sha256": "00e10cbac83a2994d791838f6d93dd601f55df6c37021f3286338d4b1ab00f5e",
+      "retrievedAt": "2026-12-21T13:07:26Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18819",
+      "fiscalClose": "2021-01-31",
+      "publicationDate": "2021-03-18",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-15075062",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-15075062"
+    },
+    {
+      "registry": "19272",
+      "fiscalClose": "2022-01-31",
+      "publicationDate": "2022-03-16",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-15075062",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-15075062"
+    },
+    {
+      "registry": "19700",
+      "fiscalClose": "2023-01-31",
+      "publicationDate": "2023-03-15",
+      "auditor": "ERNST & YOUNG",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-15075062",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-15075062"
+    },
+    {
+      "registry": "20121",
+      "fiscalClose": "2024-01-31",
+      "publicationDate": "2024-03-13",
+      "auditor": "ERNST & YOUNG",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-15075062",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-15075062"
+    },
+    {
+      "registry": "20525",
+      "fiscalClose": "2025-01-31",
+      "publicationDate": "2025-03-12",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-15075062",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-15075062"
+    },
+    {
+      "registry": "20941",
+      "fiscalClose": "2026-01-31",
+      "publicationDate": "2026-03-11",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-15075062",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-15075062"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

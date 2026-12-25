@@ -1,0 +1,38 @@
+﻿{
+    "t0":  "2021-12-21",
+    "t1":  "2026-12-21",
+    "mode":  "B",
+    "seed":  0,
+    "policy":  {
+                   "enabled":  true,
+                   "feedbackMode":  "governed",
+                   "riskBudgetPct":  6.0,
+                   "buyNotionalMax":  5000.0,
+                   "buyNotionalMin":  100.0,
+                   "cashReserveMin":  0.0,
+                   "maxPositionPct":  20.0,
+                   "minNamesTarget":  3,
+                   "sellNotionalMin":  50.0,
+                   "autoAdoptTopRank":  1,
+                   "maxOpenPositions":  10,
+                   "maxSingleNamePct":  20.0,
+                   "buyNotionalDayMax":  null,
+                   "portfolioGrossMax":  null,
+                   "buyNotionalWeekMax":  null,
+                   "maxRiskPerTradePct":  1.0,
+                   "autoRotateOnDegrade":  true,
+                   "requireLabValidated":  true,
+                   "maxSectorExposurePct":  40.0
+               },
+    "preset":  "sma_crossover",
+    "universe":  [
+                     "ITX"
+                 ],
+    "labPoolTopK":  5,
+    "slippageBps":  5.0,
+    "valueSymbol":  "ITX",
+    "initialCapital":  100000.0,
+    "maxTradingDays":  1600,
+    "computeContrast":  false,
+    "valueInstrumentId":  "cmvqgdwd00003xn4gkb75hwsa"
+}

@@ -1,0 +1,195 @@
+=== PAGE 17 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE SITUACIÓN FINANCIERA CONSOLIDADO A 31 DE DICIEMBRE DE 2020
+ACTIVO Nota
+Miles de Euros
+31/12/2020 31/12/2019 01/01/2019
+( * ) ( * )
+ACTIVO NO CORRIENTE 13.018.795 14.544.433 14.820.301
+Inmovilizado intangible 04 3.659.179 4.183.359 4.898.265
+    Fondo de comercio 2.863.053 3.237.450 3.934.887
+    Otro inmovilizado intangible 796.126 945.909 963.378
+Inmovilizado material 05 1.764.077 2.679.487 2.480.533
+Inmovilizaciones en proyectos 06 406.151 169.210 189.406
+Inversiones inmobiliarias 07 42.298 41.595 74.674
+Inversiones contabilizadas aplicando el método de la participación 09 4.479.551 4.411.440 4.721.050
+Activos financieros no corrientes 10 760.556 945.316 881.251
+Imposiciones a largo plazo 10 283 283 230
+Instrumentos financieros derivados no corrientes 22 17.847 7.401 63.495
+Activos por impuesto diferido 26.05 1.888.853 2.106.342 1.511.397
+ACTIVO CORRIENTE 24.314.925 25.150.779 22.304.098
+Existencias 11 715.241 916.316 872.039
+Deudores comerciales y otras cuentas a cobrar 12 10.498.289 12.396.603 11.656.144
+    Clientes por ventas y prestaciones de servicios 10 8.500.244 10.489.423 9.614.961
+    Otros deudores 10 1.762.431 1.757.375 1.710.048
+    Activos por impuesto corriente 26 235.614 149.805 331.135
+Otros activos financieros corrientes 10 1.354.982 1.339.029 1.463.855
+Instrumentos financieros derivados corrientes 22 251.316 11.259 53.190
+Otros activos corrientes 13 233.154 245.617 210.206
+Efectivo y otros activos líquidos equivalentes 10 y 14 8.080.808 8.130.984 7.014.755
+Activos no corrientes mantenidos para la venta y operaciones interrumpidas 03.09 3.181.135 2.110.971 1.033.909
+TOTAL ACTIVO 37.333.720 39.695.212 37.124.399
+( * ) Datos reexpresados.
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de situación financiera consolidado a 31 de diciembre de 2020.
+      —————————————————————————————————————  Cuentas Anuales Consolidadas Grupo ACS - 2020                   
+5
+
+=== PAGE 18 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE SITUACIÓN FINANCIERA CONSOLIDADO A 31 DE DICIEMBRE DE 2020
+PATRIMONIO NETO Y PASIVO Nota
+Miles de Euros
+31/12/2020 31/12/2019 01/01/2019
+( * ) ( * )
+PATRIMONIO NETO 15 4.275.907 5.505.968 5.872.728
+FONDOS PROPIOS 4.197.251 4.777.463 4.646.578
+Capital 155.332 157.332 157.332
+Prima de emisión 495.226 897.294 897.294
+Reservas 3.608.699 3.163.352 3.813.457
+(Acciones y participaciones en patrimonio propias) (636.011) (402.542) (221.505)
+Resultado del ejercicio atribuido a la entidad dominante 574.005 962.027 —
+AJUSTES POR CAMBIOS DE VALOR (668.772) (356.377) (297.834)
+Activos financieros con cambios en otro resultado global (27.547) (20.789) (33.424)
+Operaciones de cobertura (159.383) (166.833) (58.767)
+Diferencias de conversión (481.842) (168.755) (205.643)
+PATRIMONIO NETO ATRIBUIDO A LA SOCIEDAD DOMINANTE 3.528.479 4.421.086 4.348.744
+PARTICIPACIONES NO DOMINANTES 747.428 1.084.882 1.523.984
+PASIVO NO CORRIENTE 10.605.990 9.533.296 9.550.282
+Subvenciones 16 3.485 2.697 3.227
+Provisiones no corrientes 20 1.276.375 1.380.215 1.710.519
+Pasivos financieros no corrientes 8.370.036 6.839.189 6.561.439
+    Deudas con entidades de crédito, obligaciones y otros valores negociables 17 8.179.726 6.556.062 6.325.269
+    Financiación de proyectos y deuda con recurso limitado 18 73.318 122.496 100.678
+    Otros pasivos financieros 19 116.992 160.631 135.492
+Pasivos por arrendamiento no corriente 05 472.836 686.944 694.873
+Instrumentos financieros derivados no corrientes 22 49.791 72.239 45.051
+Pasivos por impuesto diferido 26.05 320.488 383.121 380.456
+Otros pasivos no corrientes 112.979 168.891 154.717
+PASIVO CORRIENTE 22.451.823 24.655.948 21.701.389
+Provisiones corrientes 20 921.378 1.326.333 1.092.902
+Pasivos financieros corrientes 2.885.808 3.650.511 2.482.565
+    Deudas con entidades de crédito, obligaciones y otros valores negociables 17 2.781.175 3.469.936 2.399.580
+    Financiación de proyectos y deuda con recurso limitado 18 16.123 18.502 16.078
+    Otros pasivos financieros  19 88.510 162.073 66.907
+Pasivos por arrendamiento corriente 05 192.173 321.251 306.673
+Instrumentos financieros derivados corrientes 22 155.460 28.381 81.967
+Acreedores comerciales y otras cuentas a pagar 23 15.824.034 17.586.450 16.742.406
+    Proveedores 8.619.276 10.503.990 9.971.886
+    Otros acreedores 6.983.515 6.910.528 6.653.124
+    Pasivos por impuesto corriente 26 221.243 171.932 117.396
+Otros pasivos corrientes 24 226.888 555.968 458.279
+Pasivos vinculados con activos no corrientes mantenidos para la venta y 
+operaciones interrumpidas  03.09 2.246.082 1.187.054 536.597
+TOTAL PATRIMONIO NETO Y PASIVO 37.333.720 39.695.212 37.124.399
+( * ) Datos reexpresados.
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de situación financiera consolidado a 31 de diciembre de 2020.
+      —————————————————————————————————————  Cuentas Anuales Consolidadas Grupo ACS - 2020                   
+6
+
+=== PAGE 19 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE RESULTADOS CONSOLIDADO CORRESPONDIENTE AL
+EJERCICIO ANUAL TERMINADO EL 31 DE DICIEMBRE DE 2020
+Nota
+Miles de Euros
+2020 2019
+( * )
+IMPORTE NETO DE LA CIFRA DE NEGOCIOS 27 34.937.356 39.048.873
+Variación de existencias de productos terminados y en curso de fabricación (346) 15.718
+Trabajos realizados por la empresa para su activo 27 5.896 4.212
+Aprovisionamientos 28.01 (23.615.898) (25.752.669)
+Otros ingresos de explotación 27 377.976 323.184
+Gastos de personal 28.02 (8.126.212) (8.394.427)
+Otros gastos de explotación (2.479.520) (2.698.874)
+Dotación amortización del inmovilizado 04,05,06 y 07 (968.315) (969.714)
+Imputación de subvenciones de inmovilizado no financiero y otras 16 545 909
+Deterioro y resultado por enajenaciones del inmovilizado 29 1.091.886 296.085
+Otros resultados  (10.864) (80.589)
+Resultado de entidades integrantes de la actividad ordinaria por el método de participación 09 196.902 553.310
+Ingresos financieros 150.736 187.638
+Gastos financieros 28.05 (422.515) (497.202)
+Variación de valor razonable en instrumentos financieros 22 y 28.04 77.635 30.075
+Diferencias de cambio (51.194) 4.197
+Deterioro y resultado por enajenaciones de instrumentos financieros 29 108.622 3.627
+Resultado de entidades no integrantes de la actividad ordinaria por el método de participación 09 10.712 4.555
+RESULTADO ANTES DE IMPUESTOS 1.283.402 2.078.908
+Impuesto sobre beneficios 26.03 (387.352) (408.592)
+RESULTADO DEL EJERCICIO DE ACTIVIDADES CONTINUADAS 896.050 1.670.316
+Resultado después de impuestos de las actividades interrumpidas  03.09 32.440 (880.727)
+RESULTADO DEL EJERCICIO 928.490 789.589
+Resultado atribuido a participaciones no dominantes 15.07 (322.045) (466.862)
+Resultado atribuido a participaciones no dominantes de actividades interrumpidas 15.07 (32.440) 639.300
+RESULTADO SOCIEDAD DOMINANTE 574.005 962.027
+BENEFICIO POR ACCIÓN Nota
+Euros por acción
+2020 2019
+Beneficio / (Pérdida) básico por acción 31 1,95 3,13
+Beneficio / (Pérdida) diluido por acción 31 1,95 3,13
+Beneficio / (Pérdida) básico por acción de actividades interrumpidas 31 — (0,79)
+Beneficio / (Pérdida) básico por acción de actividades continuadas 31 1,95 3,91
+Beneficio / (Pérdida) diluido por acción de actividades interrumpidas 31 — (0,79)
+Beneficio / (Pérdida) diluido por acción de actividades continuadas 31 1,95 3,91
+( * ) Datos reexpresados.
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de resultados consolidado correspondiente al ejercicio anual terminado el 
+31 de diciembre de 2020.
+      —————————————————————————————————————  Cuentas Anuales Consolidadas Grupo ACS - 2020                   
+7
+
+=== PAGE 22 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE FLUJOS DE EFECTIVO CONSOLIDADO
+EN EL EJERCICIO ANUAL TERMINADO EL 31 DE DICIEMBRE DE 2020
+Nota
+Miles de Euros
+2020 2019
+( * )
+A)  FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE EXPLOTACIÓN 1.141.688 1.893.923
+1  Resultado antes de impuestos  1.283.402 2.078.908
+2  Ajustes del resultado:  476.358 280.630
+ Amortización del inmovilizado  968.315 969.714
+ Otros ajustes del resultado (netos) 03.23 (491.957) (689.084)
+3  Cambios en el capital corriente  (704.399) (560.392)
+4  Otros flujos de efectivo de las actividades de explotación:  86.327 94.777
+ Pagos de intereses  17, 18 y 19 (424.990) (498.598)
+ Cobros de dividendos  739.532 632.917
+ Cobros de intereses  03.23 133.527 168.624
+ Cobros / (pagos) por impuesto sobre beneficios  26 (361.742) (208.166)
+B)  FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE INVERSIÓN 04, 05, 06 y 07 292.311 (1.466.637)
+1  Pagos por inversiones:  (1.704.176) (1.897.091)
+ Empresas del grupo, asociadas y unidades de negocio  (486.643) (226.745)
+ Inmovilizado material, intangible, proyectos e inversiones inmobiliarias  (876.461) (1.164.786)
+ Otros activos financieros  (341.543) (502.457)
+ Otros activos  471 (3.103)
+2  Cobros por desinversiones:  03, 04, 05, 06, 07 y 09 1.996.487 430.454
+ Empresas del grupo, asociadas y unidades de negocio  1.571.201 220.934
+ Inmovilizado material, intangible, proyectos e inversiones inmobiliarias  59.867 84.474
+ Otros activos financieros  362.671 114.493
+ Otros activos  2.748 10.553
+C)  FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE FINANCIACIÓN (1.059.358) 566.852
+1  Cobros / (pagos) por instrumentos de patrimonio:  02.02.f y 15 (1.173.323) (593.040)
+ Adquisición  (1.193.042) (610.441)
+ Enajenación  19.719 17.401
+2  Cobros / (pagos) por instrumentos de pasivo financiero:  17, 18 y 19 1.904.473 2.071.770
+ Emisión de instrumentos de pasivo financiero 7.785.734 6.434.556
+ Devolución y amortización  (5.881.261) (4.362.786)
+3  Pagos por dividendos y remuneraciones de otros instrumentos de patrimonio  15.01 (490.115) (485.607)
+4  Otros flujos de efectivo de actividades de financiación: (1.300.393) (426.271)
+ Pagos procedentes de pasivos por arrendamiento (379.716) (386.553)
+ Otros cobros / (pagos) de actividades de financiación  03.23 (920.677) (39.718)
+D)  EFECTO DE LAS VARIACIONES DE LOS TIPOS DE CAMBIO  (424.817) 122.091
+E)  AUMENTO / (DISMINUCIÓN) NETO DE EFECTIVO Y EQUIVALENTES (50.176) 1.116.229
+F)  EFECTIVO Y EQUIVALENTES AL INICIO DEL PERIODO  8.130.984 7.014.755
+G)  EFECTIVO Y EQUIVALENTES AL FINAL DEL PERIODO 8.080.808 8.130.984
+1. FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE EXPLOTACIÓN (31.765) (484.787)
+2. FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE INVERSIÓN (1.200) (142.557)
+3. FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE FINANCIACIÓN (4.947) 619.231
+FLUJOS DE EFECTIVO NETOS DE LAS OPERACIONES INTERRUMPIDAS (37.912) (8.113)
+COMPONENTES DEL EFECTIVO Y EQUIVALENTES AL FINAL DEL PERIODO
+ Caja y bancos  6.779.266 6.329.374
+ Otros activos financieros  1.301.542 1.801.610
+ TOTAL EFECTIVO Y EQUIVALENTES AL FINAL DEL PERIODO  8.080.808 8.130.984
+( * ) Datos reexpresados.
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de flujos de efectivo consolidado en el ejercicio anual 
+terminado el 31 de diciembre de 2020.
+      —————————————————————————————————————  Cuentas Anuales Consolidadas Grupo ACS - 2020                   
+10

@@ -1,0 +1,19 @@
+{
+  "description": "Paquete sintético Ola 1 AUTO (identidad, OHLCV, calidad, liquidez, calendario, indicadores)",
+  "files": {
+    "calendar": "calendar.json",
+    "identityChain": "identity_chain.json",
+    "indicatorCases": "indicators_cases.json",
+    "instruments": "instruments.json",
+    "liquidityCases": "liquidity_cases.json",
+    "ohlcvClean": "ohlcv_clean.json",
+    "qualityCases": "quality_cases.json"
+  },
+  "fixtureClass": "SYNTHETIC_TECHNICAL",
+  "fixtureVersion": "auto-wave1-fixtures-v1",
+  "isHistorical": false,
+  "seed": 20261216,
+  "validatesEconomicResults": false,
+  "validatesPitHistory": false,
+  "version": "auto-wave1-fixtures-v1"
+}

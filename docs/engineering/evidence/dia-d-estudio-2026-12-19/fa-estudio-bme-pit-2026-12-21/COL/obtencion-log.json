@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "COL",
+  "instrumentId": "cmvqgdwdu000kxn4gck9sv2qw",
+  "generatedAt": "2026-12-21T13:17:25Z",
+  "sources": [
+    {
+      "ticker": "COL",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007414",
+      "entityName": "COLONIAL SFL SOCIMI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007414/2021-12-31/ESEF/ES/0/95980020140005007414-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/COL-2021-12-31.json",
+      "bytes": 107927,
+      "sha256": "44a0b9a9c8a4cf2dc9b0177860382d9ed3c6f8e67cab718db0f2d2e3910c3d9f",
+      "retrievedAt": "2026-12-21T13:01:07Z"
+    },
+    {
+      "ticker": "COL",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007414",
+      "entityName": "COLONIAL SFL SOCIMI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007414/2021-12-31/ESEF/ES/0/95980020140005007414-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/COL-2021-12-31.json",
+      "bytes": 107927,
+      "sha256": "44a0b9a9c8a4cf2dc9b0177860382d9ed3c6f8e67cab718db0f2d2e3910c3d9f",
+      "retrievedAt": "2026-12-21T13:01:07Z"
+    },
+    {
+      "ticker": "COL",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007414",
+      "entityName": "COLONIAL SFL SOCIMI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007414/2022-12-31/ESEF/ES/0/95980020140005007414-2022-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:25:08.262936",
+      "cachedPath": "data/pit-cache/esef-filings/COL-2022-12-31.json",
+      "bytes": 2332493,
+      "sha256": "3c0800047306f05f2ccbae9128ca64f6a105ca9923b693e110596f9bb627d8d8",
+      "retrievedAt": "2026-12-21T13:01:19Z"
+    },
+    {
+      "ticker": "COL",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007414",
+      "entityName": "COLONIAL SFL SOCIMI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007414/2023-12-31/ESEF/ES/0/95980020140005007414-2023-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:06:08.835387",
+      "cachedPath": "data/pit-cache/esef-filings/COL-2023-12-31.json",
+      "bytes": 3016993,
+      "sha256": "ac92506136f9ef8cd40220b398ac2ff17955133df0cbba237ffebdf134c446ff",
+      "retrievedAt": "2026-12-21T13:01:06Z"
+    },
+    {
+      "ticker": "COL",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007414",
+      "entityName": "COLONIAL SFL SOCIMI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007414/2024-12-31/ESEF/ES/0/95980020140005007414-2024-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:20:19.059663",
+      "cachedPath": "data/pit-cache/esef-filings/COL-2024-12-31.json",
+      "bytes": 7107834,
+      "sha256": "1808582450e16c5532bb859fa98329d9b29d3acfe695d4450f4f2a899a4acca8",
+      "retrievedAt": "2026-12-21T13:01:13Z"
+    },
+    {
+      "ticker": "COL",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007414",
+      "entityName": "COLONIAL SFL SOCIMI SA",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007414/2025-12-31/ESEF/ES/0/95980020140005007414-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:47:44.919392",
+      "cachedPath": "data/pit-cache/esef-filings/COL-2025-12-31.json",
+      "bytes": 5083119,
+      "sha256": "7830b8b3ee0e9c6f04d74fe136e9afaa999df6149be3cc7e015480b67acad421",
+      "retrievedAt": "2026-12-21T13:01:06Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18791",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-28027399",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28027399"
+    },
+    {
+      "registry": "19265",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-03-09",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28027399",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28027399"
+    },
+    {
+      "registry": "19688",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-28",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28027399",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28027399"
+    },
+    {
+      "registry": "20114",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-29",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28027399",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28027399"
+    },
+    {
+      "registry": "20490",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-27",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28027399",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28027399"
+    },
+    {
+      "registry": "20911",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-26",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-28027399",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-28027399"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

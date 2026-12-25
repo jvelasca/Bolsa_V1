@@ -1,0 +1,203 @@
+{
+  "schemaVersion": "auto-wave1-requirement-check-v1",
+  "campaignId": "auto-wave1-2026-12-16",
+  "requirementId": "A-10",
+  "requirement": "T01–T03 y scripts auto_data_integrity_audit.py, auto_identity_audit.py, auto_lookahead_audit.py y auto_indicator_audit.py read-only, deterministas, JSON con hash/versión, exit 0 solo para PASS y fallo cerrado; mutaciones futuras y fixtures corruptos detectados.",
+  "closureCriterion": "Los 4 scripts existen, son read-only por defecto y emiten JSON determinista con hash/versión; exit 0 solo si overall=PASS; T01–T03 PASS y mutación futura/fixtures corruptos detectados; no se declara CERRADO si T01/T02 conservan INCONCLUSIVE por validación real dependiente de Gate 0.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T17:49:24+01:00",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:b5789ee78ef3883263bf6e2400feb29ad83020eeff7a00eec638403960879716",
+    "dirtyDiffNote": "Solo quedan los 11 ficheros rastreados modificados y 4 documentos no rastreados declarados en baseline.json; no se recalcula el dirtyDiffHash histórico.",
+    "packageVersion": "0.1.0 (metadato del artefacto CLI); línea base de producto v2.88.247-beta"
+  },
+  "attribution": {
+    "subject": "arbol-local",
+    "notAttributedTo": ["main 04796120dc9148faea3963c9b0f295ce0d3a6d8b", "PR #132 41532bd1d48a99bd4ac3d5a82ebadc8826f12094"],
+    "implementationCommits": [
+      "528d4173049631b31c0f932209fcd59f7562d5a1",
+      "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+      "118b074a6b4211ca828afb0799ac3eed0fdf9ea0",
+      "228921376fc66acc959d6ddbb6bf2824d3c7e8d5",
+      "e98f4c0e8c62ebce78f3bf02783735417b6003b0",
+      "bcb2f0f102a9861c73b210c5ca11a30a1b01cdba"
+    ],
+    "sharedFixtureCommit": "6e24bd5c194b7a923e3da7ab3763f24753c3c815",
+    "accreditingFiles": [
+      "apps/api-python/scripts/_auto_audit_common.py",
+      "apps/api-python/scripts/auto_data_integrity_audit.py",
+      "apps/api-python/scripts/auto_identity_audit.py",
+      "apps/api-python/scripts/auto_lookahead_audit.py",
+      "apps/api-python/scripts/auto_indicator_audit.py",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py",
+      "tests/fixtures/auto-wave1/manifest.json"
+    ]
+  },
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest apps/api-python/tests/test_auto_wave1_audit_clis.py -q",
+        "environment": "Hermético; fixtures sintéticos etiquetados; ejecución por subprocess con exit code e idempotencia",
+        "observed": "27 passed",
+        "exitCode": 0,
+        "log": "logs/A10_cli_tests.log",
+        "logSha256": "sha256:fefea277fe0e08d39d784fa392ccacd01326f75786f0ac8ce735694dfea94911"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_data_integrity_audit.py --out validation_campaigns/auto-wave1-2026-12-16/artifacts/auto_data_integrity_audit.fixture.json",
+        "environment": "Modo fixture hermético; read-only; sin migraciones",
+        "observed": "overall=PASS, checks=17, evidenceHash=sha256:fd03f411db06eea69b4d733603d2168fbcbf40fa902622b22d6ebd6517d437ce",
+        "exitCode": 0,
+        "log": "logs/A10_auto_data_integrity_audit.log",
+        "logSha256": "sha256:a0f8f25ee7850dfd298b8e5f5058a6fdb673c5b480f66c10291d881b6dddacdd"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_identity_audit.py --out validation_campaigns/auto-wave1-2026-12-16/artifacts/auto_identity_audit.fixture.json",
+        "environment": "Modo fixture hermético; read-only; sin migraciones",
+        "observed": "overall=PASS, checks=3, evidenceHash=sha256:6b6552fce02be8818802f7dfa840ece5e3ec65b6e5964a2de89fe0c8e4658f82",
+        "exitCode": 0,
+        "log": "logs/A10_auto_identity_audit.log",
+        "logSha256": "sha256:e3af90c56aa5821cb9800db0987294e7ffa0c0a7f109edb67c775bbb141e6335"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_lookahead_audit.py --out validation_campaigns/auto-wave1-2026-12-16/artifacts/auto_lookahead_audit.fixture.json",
+        "environment": "Modo fixture hermético; read-only; sin migraciones",
+        "observed": "overall=PASS, checks=9, evidenceHash=sha256:20943f0e2e121178b28b10c5172f2768decf0315c8c60fab90a1d3c86043815f",
+        "exitCode": 0,
+        "log": "logs/A10_auto_lookahead_audit.log",
+        "logSha256": "sha256:04eefc584772676e52d78989a42dc2f37658ee3a4dfa426e4dfdc5a1c5afc0e9"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_indicator_audit.py --out validation_campaigns/auto-wave1-2026-12-16/artifacts/auto_indicator_audit.fixture.json",
+        "environment": "Modo fixture hermético; golden sintético versionado; read-only",
+        "observed": "overall=PASS, checks=7, goldenCases=34, evidenceHash=sha256:d10bd80ea7c4ca18010e18b16ce65d5e8d5122cf76092ec74ddf74b9fa96bf74",
+        "exitCode": 0,
+        "log": "logs/A10_auto_indicator_audit.log",
+        "logSha256": "sha256:c35b43f0f52795f6b1f58d9ee1a92d1981f3e48207afb25973a0b7b8c6d030be"
+      },
+      {
+        "command": "uv run pytest packages/py/analytics/tests/test_data_freshness.py packages/py/application/tests/test_dia_d_sector_pit_import.py packages/py/application/tests/test_dia_d_sector_pit_dataset_analysis.py packages/py/application/tests/test_refresh_fundamentals_sector_capture.py packages/py/application/tests/test_dia_d_sim_pit_preflight.py packages/py/application/tests/test_dia_d_sim_audit.py packages/py/infrastructure/tests/test_instrument_sector_observation_repository.py apps/api-python/tests/test_dia_d_sector_pit_import_script.py apps/api-python/tests/test_dia_d_sector_pit_dataset_watch_script.py apps/api-python/tests/test_dia_d_sector_pit_gate0_analyze_script.py apps/api-python/tests/test_dia_d_sim_gate0_scripts.py -q ; $env:SECTOR_PIT_PG_REQUIRED='1'; uv run pytest apps/api-python/tests/test_sector_pit_pg.py -q",
+        "environment": "T01 herméticos + PostgreSQL aislado con SECTOR_PIT_PG_REQUIRED=1; sin export PIT histórico real",
+        "observed": "T01 unit 142 passed; T01 PG 6 passed; T01 histórico real permanece INCONCLUSIVE/BLOCKED por Gate 0",
+        "exitCode": 0,
+        "log": "logs/T01_data_baseline.log, logs/T01_sector_pit_pg.log"
+      },
+      {
+        "command": "uv run pytest packages/py/application/tests/test_auto_identity_audit.py packages/py/infrastructure/tests/test_instrument_identity_repository.py -q ; $env:AUTO_IDENTITY_CHAIN_PG_REQUIRED='1'; uv run pytest apps/api-python/tests/test_auto_identity_audit_pg.py apps/api-python/tests/test_auto_identity_chain_battery_pg.py apps/api-python/tests/test_auto_identity_chain_pnl_residual_pg.py apps/api-python/tests/test_auto_v44_exit_identity_pg.py -q",
+        "environment": "T02 herméticos + PostgreSQL aislado con AUTO_IDENTITY_CHAIN_PG_REQUIRED=1",
+        "observed": "T02 unit 14 passed; T02 PG 9 passed; cobertura histórica real de Gate 0 no reclamada",
+        "exitCode": 0,
+        "log": "logs/A01_unit_identity.log, logs/A01_pg_identity.log"
+      },
+      {
+        "command": "uv run pytest packages/py/analytics/tests/test_indicators.py packages/py/analytics/tests/test_indicator_compute.py packages/py/analytics/tests/test_indicators_s9_validation.py packages/py/analytics/tests/test_no_lookahead.py packages/py/analytics/tests/test_feature_registry_golden.py packages/py/analytics/tests/test_macd_signal_warmup.py -q",
+        "environment": "T03 hermético; golden sintéticos versionados",
+        "observed": "149 passed; T03 técnico PASS",
+        "exitCode": 0,
+        "log": "logs/T03_indicators.log"
+      }
+    ],
+    "idempotency": {
+      "observed": "Las cuatro CLI se ejecutaron dos veces consecutivas con el mismo evidenceHash y exit 0: data_integrity sha256:fd03f411..., identity sha256:6b6552fc..., lookahead sha256:20943f0e..., indicator sha256:d10bd80e...",
+      "summary": "logs/A10_idempotency_summary.log",
+      "summarySha256": "sha256:a47cc1cfc18b11dbdeb47b79203cf8ee3625485ced3fc9644907f8fbecc926ab"
+    }
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "Fixture ausente o malformado -> exit 2, fail-closed",
+      "Intento de --write o --migrate en auditoría -> rechazo audit_read_only_violation",
+      "Informe sin checks se agrega a NOT_RUN y check skipped no cuenta como PASS",
+      "Mutación futura de barras, observaciones sectoriales, festivos de calendario e indicadores detectada por auto_lookahead_audit con FAIL/exit 2",
+      "Corrupción OHLCV y manipulación del contrato de calidad detectadas por auto_data_integrity_audit con exit 2",
+      "Identidad ambigua y referencias huérfanas detectadas por auto_identity_audit con exit 2",
+      "Manipulación de serie y mutación de frontera futura detectadas por auto_indicator_audit con exit 2",
+      "Salida --out coincide con stdout; ausencia de checks vacíos en PASS",
+      "auto_lookahead_audit cubre truncación, futura barra, mutación futura de barras/sector/calendario/indicadores; auto_indicator_audit cubre warmup exacto, no None->0, truncamiento, append y mutación futura"
+    ],
+    "tests": [
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_missing_fixture_fails_closed_exit_two",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_malformed_fixture_fails_closed_exit_two",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_write_or_migrate_is_rejected",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_report_contract_rejects_empty_and_skipped_as_pass",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_data_integrity_detects_corrupt_ohlcv_and_quality_tamper",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_identity_audit_detects_ambiguous_and_orphan_references",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_lookahead_audit_detects_future_mutations",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_indicator_audit_detects_manipulated_series",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_indicator_audit_detects_future_boundary_mutation",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_audit_output_file_matches_stdout"
+    ],
+    "command": "uv run pytest apps/api-python/tests/test_auto_wave1_audit_clis.py -q",
+    "expected": "Detección de mutaciones/corrupción y fallo cerrado con exit 2; rechazo de escritura/migración; no PASS con checks vacíos o skipped",
+    "observed": "27 passed; todos los casos adversariales producen FAIL/exit 2 o rechazo explícito; ejecución normal exit 0 solo PASS",
+    "exitCode": 0,
+    "log": "logs/A10_cli_tests.log"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/auto_data_integrity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:b1a073d5b488f2b331c10dae528b98298b874ffd03bea0b3ee813c5e54ac687b",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:5f891fb80872f2c76eb0b34935785eb4158517f6eda01a2d4b34139a18680dbb",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "artifacts/auto_lookahead_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:6796130e741278e7b926c644556316b3369676c55d443e2e353f009d326c8d7e",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "artifacts/auto_indicator_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:f3de7505eb3470ee248d72a93415bfa93eb3c656d5dd83ace9c33e81cb4c1a50",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A10_cli_tests.log",
+      "type": "pytest-log",
+      "sha256": "sha256:fefea277fe0e08d39d784fa392ccacd01326f75786f0ac8ce735694dfea94911",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A10_idempotency_summary.log",
+      "type": "idempotency-log",
+      "sha256": "sha256:a47cc1cfc18b11dbdeb47b79203cf8ee3625485ced3fc9644907f8fbecc926ab",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    }
+  ],
+  "checkStatus": "INCONCLUSIVE",
+  "technicalStatus": "PASS",
+  "statusReason": "Los 4 CLI son read-only, deterministas, idempotentes y detectan todas las mutaciones adversariales con exit 2; T03 técnico PASS. T01/T02 conservan INCONCLUSIVE por la validación histórica real dependiente de Gate 0 PIT BLOCKED, por lo que A-10 no se declara CERRADO.",
+  "dependency": {
+    "requirements": ["A-01", "A-02", "A-03", "A-05", "A-07", "A-09"],
+    "gate0": "BLOCKED — validación histórica PIT real no acreditada; T01/T02 reales INCONCLUSIVE",
+    "state": "Implementación CLI y suites técnicas completas; bloqueo de cierre por Gate 0"
+  },
+  "responsible": "Equipo técnico Ola 1 — auditorías CLI y reproducibilidad",
+  "verifier": "pendiente de verificación independiente",
+  "verificationDateUtc": "2026-12-16T16:55:00Z",
+  "proposedVerdict": "NO CERRADO",
+  "verdict": "NO CERRADO",
+  "closureApplied": false,
+  "limitations": [
+    "Los artefactos CLI se generan sobre fixtures sintéticos etiquetados o BD aislada en modo read-only; no validan historia PIT real",
+    "T01/T02 históricos siguen INCONCLUSIVE por ausencia de export PIT real y Gate 0 BLOCKED",
+    "El cierre definitivo en la matriz requiere verificación independiente y, si aplica, Gate 0 superado"
+  ],
+  "activationDecision": "NO AUTORIZADA / no aplica; sin migraciones, escrituras ni cambios de política"
+}

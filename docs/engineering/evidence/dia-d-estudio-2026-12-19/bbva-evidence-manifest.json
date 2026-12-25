@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "dia-d-evidence-manifest-v1",
+  "packageId": "dia-d-estudio-bbva-2026-12-21",
+  "generatedAtUtc": "2026-12-21T18:13:16Z",
+  "algorithm": "SHA-256",
+  "hashBasis": "Canonical content bytes: LF for text files (as stored in Git/GitHub), raw bytes for binary PNG. On Windows CRLF checkouts normalize CRLF->LF for text before hashing.",
+  "scope": "Paquete de evidencia cruda del estudio DIA-D BBVA (matriz A/B x perfiles, snapshot de politica, smoke legado, capturas UI y validacion).",
+  "ticker": "BBVA",
+  "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+  "window": {
+    "t0": "2021-12-21",
+    "t1": "2026-12-21",
+    "sessions": 1279
+  },
+  "fileCount": 10,
+  "policyDigests": {
+    "activePolicy": "870b5619e4e39b5cbd6be0144815db9d92f6ba29de3b36f80367d52d121c79bd",
+    "savedPolicies": "7b5066452daa40f0cea8afe979d3cc4060eaba031538ff68256346d04665b3c3"
+  },
+  "policyCheck": true,
+  "verdict": {
+    "internalMatrix": "PASS provisional",
+    "comparative": "REFUTED",
+    "reason": "lags_buy_and_hold",
+    "promotionAllowed": false,
+    "activationAllowed": false
+  },
+  "matrix": [
+    {
+      "mode": "A",
+      "policyProfile": "estudio_20",
+      "runId": "83213f484666475ab1b3fedd2",
+      "file": "bbva-sim-A-estudio_20.json",
+      "fills": 20,
+      "buys": 7,
+      "sells": 13,
+      "closedRoundTrips": 13,
+      "netReturnPct": 1.244108,
+      "buyHoldReturnPct": 320.584769,
+      "excessVsBuyHoldPct": -319.340661,
+      "objectivePct": null,
+      "objectiveMet": null
+    },
+    {
+      "mode": "A",
+      "policyProfile": "estudio_concentrado",
+      "runId": "9cd553ffdce14ccf8d56a3e53",
+      "file": "bbva-sim-A-estudio_concentrado.json",
+      "fills": 20,
+      "buys": 7,
+      "sells": 13,
+      "closedRoundTrips": 17,
+      "netReturnPct": 6.834771,
+      "buyHoldReturnPct": 320.584769,
+      "excessVsBuyHoldPct": -313.749998,
+      "objectivePct": 20.0,
+      "objectiveMet": false
+    },
+    {
+      "mode": "B",
+      "policyProfile": "estudio_20",
+      "runId": "d4a4e028dd4a4f98970f0f6e2",
+      "file": "bbva-sim-B-estudio_20.json",
+      "fills": 33,
+      "buys": 14,
+      "sells": 19,
+      "closedRoundTrips": 19,
+      "netReturnPct": 4.253728,
+      "buyHoldReturnPct": 320.584769,
+      "excessVsBuyHoldPct": -316.331041,
+      "objectivePct": null,
+      "objectiveMet": null
+    },
+    {
+      "mode": "B",
+      "policyProfile": "estudio_concentrado",
+      "runId": "952f4c76be0343c086f1bb67c",
+      "file": "bbva-sim-B-estudio_concentrado.json",
+      "fills": 33,
+      "buys": 14,
+      "sells": 19,
+      "closedRoundTrips": 19,
+      "netReturnPct": 22.535769,
+      "buyHoldReturnPct": 320.584769,
+      "excessVsBuyHoldPct": -298.049,
+      "objectivePct": 15.0,
+      "objectiveMet": true
+    }
+  ],
+  "files": [
+    {
+      "path": "bbva-sim-A-estudio_20.json",
+      "sha256": "7f0a24d7afad4ddd7dc283529d4dd4597c31e1b99f668969c6d8874197937e99",
+      "bytes": 657337,
+      "kind": "artifact",
+      "role": "matrix-case",
+      "mode": "A",
+      "policyProfile": "estudio_20",
+      "runId": "83213f484666475ab1b3fedd2"
+    },
+    {
+      "path": "bbva-sim-A-estudio_concentrado.json",
+      "sha256": "0159938bdab3484220021b64be2959d438eef8d85c1cdead0f05148c055c5138",
+      "bytes": 659136,
+      "kind": "artifact",
+      "role": "matrix-case",
+      "mode": "A",
+      "policyProfile": "estudio_concentrado",
+      "runId": "9cd553ffdce14ccf8d56a3e53"
+    },
+    {
+      "path": "bbva-sim-B-estudio_20.json",
+      "sha256": "b7250cea131054436140f7b0bfc79746ac64efc78376c0405b5b087435136005",
+      "bytes": 3981765,
+      "kind": "artifact",
+      "role": "matrix-case",
+      "mode": "B",
+      "policyProfile": "estudio_20",
+      "runId": "d4a4e028dd4a4f98970f0f6e2"
+    },
+    {
+      "path": "bbva-sim-B-estudio_concentrado.json",
+      "sha256": "76abff79d8b7aa624d6efd15bc0e853feba4bde70289d60df7258890f7ef725f",
+      "bytes": 3982132,
+      "kind": "artifact",
+      "role": "matrix-case",
+      "mode": "B",
+      "policyProfile": "estudio_concentrado",
+      "runId": "952f4c76be0343c086f1bb67c"
+    },
+    {
+      "path": "bbva-policy-snapshot-antes-despues.json",
+      "sha256": "6ca6d777582fe883fcdeb09858bb8134ec714ffcf098992e212e74fb0bd5edbc",
+      "bytes": 45577,
+      "kind": "policy-snapshot",
+      "role": "policy-isolation"
+    },
+    {
+      "path": "smoke-estudio-BBVA-2026-12-21.json",
+      "sha256": "70cafe5de90e28edbe388b209e9cd6cb7875e3018aae3b97a828ee81377fe6e9",
+      "bytes": 3987841,
+      "kind": "artifact",
+      "role": "legacy-smoke-reference",
+      "runId": "fcdf7e0d9964441496027d81d"
+    },
+    {
+      "path": "bbva-ui-aviso-politica-deshabilitada-2026-12-21.png",
+      "sha256": "4238ce4aecde8392ae14f8f69f7c5ec8fd2d3c77824b94f68dc3817ec430313b",
+      "bytes": 249606,
+      "kind": "image",
+      "role": "ui-evidence"
+    },
+    {
+      "path": "bbva-ui-sim-A-estudio-concentrado-2026-12-21.png",
+      "sha256": "81fd90395204f568a9b65fce9d7f0f6a8ea42f43ba5db67355559ec9077ac457",
+      "bytes": 196412,
+      "kind": "image",
+      "role": "ui-evidence"
+    },
+    {
+      "path": "bbva-ui-sim-B-estudio-concentrado-2026-12-21.png",
+      "sha256": "868fa86ec8cc4f6f0a4f41c4561d94dae67c77f5a4536b6f86e50281268826cb",
+      "bytes": 190216,
+      "kind": "image",
+      "role": "ui-evidence"
+    },
+    {
+      "path": "bbva-validacion-dia-d-2026-12-21.md",
+      "sha256": "6a600f764b35518a60075057db21af6c690c392ce897399b84268d1830cd2d20",
+      "bytes": 18420,
+      "kind": "report",
+      "role": "validation-report"
+    }
+  ]
+}

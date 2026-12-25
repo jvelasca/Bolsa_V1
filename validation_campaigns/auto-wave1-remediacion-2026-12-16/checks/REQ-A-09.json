@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "auto-wave1-remediation-requirement-check-v1",
+  "campaignId": "auto-wave1-remediacion-2026-12-16",
+  "requirementId": "A-09",
+  "requirement": "Propagacion real del contrato de calidad decision/journal -> DTO API/OpenAPI -> tipos compartidos -> UI; paridad Python/TS de hash canonico y rechazo de contratos manipulados; sin relleno a 0.",
+  "closureCriterion": "dataQuality tipado en DTO y shared types, OpenAPI/schema regenerados, paneles de produccion reciben contrato real o ausencia fail-closed, validador TS recomputa derivados/hash, vectores comunes Python/TS PASS y pruebas de integracion UI PASS.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T17:49:24+01:00",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:d014337b633d7f8875baed142249abd03440c086d538de18d7c17affdb6739a0",
+    "dirtyDiffNote": "Campana nueva sobre arbol local con los cambios de remediacion sin commitear; no se toca auto-wave1-2026-12-16."
+  },
+  "checkStatus": "PASS",
+  "technicalStatus": "PASS",
+  "proposedVerdict": "CERRADO",
+  "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+  "summary": "DTO API y tipos compartidos incluyen dataQuality tipado; OpenAPI y schema.d.ts regenerados con sync-contract.mjs. Validador TS recomputa coherencia derivada y SHA-256 canonico alineado con Python mediante vectores compartidos. AutoNoTradePanel y DecisionExplainPanel muestran 0 real, null/ausencia con salida propia, ausencia fail-closed si falta contrato y rechazo de contrato manipulado. 51 pruebas Vitest dirigidas, 414 ficheros/3090 tests web completos, 108 ficheros/1041 tests shared y typecheck web PASS.",
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "pnpm --filter @bolsa/web exec vitest run src/features/auto/data-quality-contract.test.ts src/features/auto/data-quality-pipeline.integration.test.tsx src/features/auto/auto-no-trade-panel.test.tsx src/features/trading/decision-explain-panel.test.tsx src/features/auto-sim-walk/value-dia-d-simulator.test.tsx",
+        "environment": "Vitest jsdom; vectores compartidos tests/fixtures/data-quality/vectors.json; sin red",
+        "observed": "51 passed en 5 ficheros",
+        "exitCode": 0,
+        "log": "logs/A09_web_vitest.log",
+        "logSha256": "sha256:e8e1599812bd4f39ba33c2f76c814d5c855121f07c141e7079924472d004d7f9"
+      },
+      {
+        "command": "pnpm --filter @bolsa/web test -- --run",
+        "environment": "Vitest jsdom completo del workspace web",
+        "observed": "414 ficheros passed, 3090 tests passed",
+        "exitCode": 0,
+        "log": "logs/A09_web_full_vitest.log",
+        "logSha256": "sha256:b6ded52025cf6b685ef0c26db48e7d278b78aa61d3a431090abc91b65cb3eaf8"
+      },
+      {
+        "command": "pnpm --filter @bolsa/shared test -- --run",
+        "environment": "Vitest completo de tipos/logica compartida; snapshot decision-explain-view actualizado con dataQuality:null",
+        "observed": "108 ficheros passed, 1041 tests passed | 1 todo",
+        "exitCode": 0,
+        "log": "logs/A09_shared_vitest.log",
+        "logSha256": "sha256:0874842cd4228ced4842462dd1fe054923a67814b108ba46fae3d677967adf67"
+      },
+      {
+        "command": "pnpm --filter @bolsa/web typecheck",
+        "environment": "tsc -b --noEmit tras regenerar schema.d.ts",
+        "observed": "exit 0 sin errores",
+        "exitCode": 0,
+        "log": "logs/A09_web_typecheck.log",
+        "logSha256": "sha256:e41113fe37d1a074b6856697e6f8f03617cc4a932ca5ea88930457c9ae120dce"
+      }
+    ]
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "Contrato valido con 0, null, vacio, unknown, not_evaluated, unavailable, stale y Unicode valida en Python y TS con hash canonico identico",
+      "Contrato manipulado (valor, severidad, bloqueo, contadores, resumen, politica o hash) se rechaza en TS y Python",
+      "Ausencia de contrato en decision se representa con contrato fail-closed en UI (no Sin contrato permanente ni relleno 0)",
+      "Contrato manipulado que llega por DTO real se rechaza en AutoNoTradePanel y DecisionExplainPanel sin publicar valor falso",
+      "El contrato real recorre journal -> DTO -> buildDecisionExplainView -> paneles de produccion"
+    ],
+    "tests": [
+      "apps/web/src/features/auto/data-quality-contract.test.ts",
+      "apps/web/src/features/auto/data-quality-pipeline.integration.test.tsx",
+      "apps/web/src/features/auto/auto-no-trade-panel.test.tsx",
+      "apps/web/src/features/trading/decision-explain-panel.test.tsx",
+      "packages/py/analytics/tests/test_data_quality_contract_vectors.py"
+    ],
+    "observed": "PASS dentro de 51 tests dirigidos y 264 tests Python A-02/A-09",
+    "exitCode": 0,
+    "log": "logs/A09_web_vitest.log, logs/A02_A09_data_quality.log"
+  },
+  "evidence": [
+    {
+      "path": "logs/A09_web_vitest.log",
+      "type": "vitest-log",
+      "sha256": "sha256:e8e1599812bd4f39ba33c2f76c814d5c855121f07c141e7079924472d004d7f9"
+    },
+    {
+      "path": "logs/A09_web_full_vitest.log",
+      "type": "vitest-log",
+      "sha256": "sha256:b6ded52025cf6b685ef0c26db48e7d278b78aa61d3a431090abc91b65cb3eaf8"
+    },
+    {
+      "path": "logs/A09_shared_vitest.log",
+      "type": "vitest-log",
+      "sha256": "sha256:0874842cd4228ced4842462dd1fe054923a67814b108ba46fae3d677967adf67"
+    },
+    {
+      "path": "logs/A09_web_typecheck.log",
+      "type": "typecheck-log",
+      "sha256": "sha256:e41113fe37d1a074b6856697e6f8f03617cc4a932ca5ea88930457c9ae120dce"
+    }
+  ]
+}

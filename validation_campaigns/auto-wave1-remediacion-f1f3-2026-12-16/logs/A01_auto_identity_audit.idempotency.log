@@ -1,0 +1,5 @@
+﻿runs=2
+report_equal= True
+evidenceHash_equal= True
+evidenceHash= sha256:47642317c8ba2853cdd81a41b86f3848675ba210dc8b39a7a0f886e117b4b318
+only_diff_key=generatedAtUtc

@@ -1,0 +1,184 @@
+=== PAGE 16 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE SITUACIÓN FINANCIERA CONSOLIDADO A 31 DE DICIEMBRE DE 2025
+ACTIVO Nota
+Miles de Euros
+31/12/2025 31/12/2024
+ACTIVO NO CORRIENTE 15.789.061 15.075.836
+Inmovilizado intangible 04 5.896.249 5.592.972
+    Fondo de comercio 5.053.032 4.754.177
+    Otro inmovilizado intangible 843.217 838.795
+Inmovilizado material 05 2.278.375 2.794.458
+Inmovilizaciones en proyectos 06 213.721 301.004
+Inversiones inmobiliarias 07 49.884 64.466
+Inversiones contabilizadas aplicando el método de la participación 09 4.171.876 3.914.160
+Activos financieros no corrientes 10 1.800.837 936.551
+Imposiciones a largo plazo 10 1.375 1.353
+Instrumentos financieros derivados no corrientes 22 79.015 72.677
+Activos por impuesto diferido 26.05 1.296.130 1.398.195
+Otros activos no corrientes 1.599 —
+ACTIVO CORRIENTE 29.400.152 26.949.446
+Existencias 11 873.842 1.023.572
+Deudores comerciales y otras cuentas a cobrar 12 12.154.594 11.389.744
+    Clientes por ventas y prestaciones de servicios 10 10.178.714 9.505.323
+    Otros deudores 10 1.740.623 1.430.071
+    Activos por impuesto corriente 12 235.257 454.350
+Otros activos financieros corrientes 10 2.218.665 1.081.401
+Instrumentos financieros derivados corrientes 22 14.447 11.720
+Otros activos corrientes 13 470.872 342.705
+Efectivo y otros activos líquidos equivalentes 10 y 14 12.099.886 11.413.659
+Activos no corrientes mantenidos para la venta y operaciones interrumpidas 03.09 1.567.846 1.686.645
+TOTAL ACTIVO 45.189.213 42.025.282
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de situación financiera consolidado a 31 de diciembre de 2025.
+      ----------------------------------------------------------------------------------------------------------------------------------------- Cuentas Anuales Consolidadas Grupo ACS - 2025                   
+5
+
+=== PAGE 17 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE SITUACIÓN FINANCIERA CONSOLIDADO A 31 DE DICIEMBRE DE 2025
+PATRIMONIO NETO Y PASIVO Nota
+Miles de Euros
+31/12/2025 31/12/2024
+PATRIMONIO NETO 15 5.176.039 5.114.930
+FONDOS PROPIOS 4.790.692 4.406.028
+Capital 135.832 135.832
+Prima de emisión 366.379 366.379
+Reservas 3.739.179 3.634.104
+(Acciones y participaciones en patrimonio propias) (401.038) (557.867)
+Resultado del ejercicio atribuido a la entidad dominante 950.340 827.580
+(Dividendo a cuenta) — —
+AJUSTES POR CAMBIOS DE VALOR 24.624 308.185
+Activos financieros con cambios en otro resultado global (70.696) 5.031
+Operaciones de cobertura 121.529 111.802
+Diferencias de conversión (26.209) 191.352
+PATRIMONIO NETO ATRIBUIDO A LA SOCIEDAD DOMINANTE 4.815.316 4.714.213
+PARTICIPACIONES NO DOMINANTES 360.723 400.717
+PASIVO NO CORRIENTE 14.694.322 13.794.475
+Subvenciones 16 1.585 1.824
+Provisiones no corrientes 20 1.878.833 1.690.644
+Pasivos financieros no corrientes 17 11.404.767 10.399.806
+    Deudas con entidades de crédito, obligaciones y otros valores negociables 17.01 y 17.02 11.239.637 10.163.758
+    Financiación de proyectos y deuda con recurso limitado 18 128.783 144.180
+    Otros pasivos financieros 19 36.347 91.868
+Pasivos por arrendamiento no corriente 05 629.496 781.802
+Instrumentos financieros derivados no corrientes 22 30.146 38.414
+Pasivos por impuesto diferido 26.05 511.763 461.410
+Otros pasivos no corrientes 237.732 420.575
+PASIVO CORRIENTE 25.318.852 23.115.877
+Provisiones corrientes 20 1.389.941 1.289.638
+Pasivos financieros corrientes 17 3.119.904 2.798.505
+    Deudas con entidades de crédito, obligaciones y otros valores negociables 17.01 y 17.02 2.488.200 2.598.263
+    Financiación de proyectos y deuda con recurso limitado 18 83.056 127.950
+    Otros pasivos financieros  19 548.648 72.292
+Pasivos por arrendamiento corriente 05 298.126 356.876
+Instrumentos financieros derivados corrientes 22 11.061 29.361
+Acreedores comerciales y otras cuentas a pagar 23 17.295.192 15.960.812
+    Proveedores 9.745.965 9.386.724
+    Otros acreedores 7.228.358 6.362.441
+    Pasivos por impuesto corriente 320.869 211.647
+Otros pasivos corrientes 24 1.893.687 1.284.435
+Pasivos vinculados con activos no corrientes mantenidos para la venta y operaciones 
+interrumpidas  03.09 1.310.941 1.396.250
+TOTAL PATRIMONIO NETO Y PASIVO 45.189.213 42.025.282
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de situación financiera consolidado a 31 de diciembre de 2025.
+      ----------------------------------------------------------------------------------------------------------------------------------------- Cuentas Anuales Consolidadas Grupo ACS - 2025                   
+6
+
+=== PAGE 18 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE RESULTADOS CONSOLIDADO CORRESPONDIENTE AL
+EJERCICIO ANUAL TERMINADO EL 31 DE DICIEMBRE DE 2025
+Nota
+Miles de Euros
+2025 2024
+IMPORTE NETO DE LA CIFRA DE NEGOCIOS 27 49.847.681 41.633.120
+Variación de existencias de productos terminados y en curso de fabricación 113.676 2.056
+Trabajos realizados por la empresa para su activo 27 9.499 2.739
+Aprovisionamientos 28.01 (34.364.347) (28.289.284)
+Otros ingresos de explotación 27 253.350 291.657
+Gastos de personal 28.02 (10.015.804) (9.284.613)
+Otros gastos de explotación (3.426.296) (2.665.056)
+Dotación amortización del inmovilizado 04,05,06 y 07 (969.658) (866.203)
+Imputación de subvenciones de inmovilizado no financiero y otras 16 238 267
+Deterioro y resultado por enajenaciones del inmovilizado 29 570.346 515.605
+Otros resultados  29 (30.688) 31.123
+Resultado de entidades integrantes de la actividad ordinaria por el método de participación 09 225.068 71.922
+Ingresos financieros 325.778 435.214
+Gastos financieros 28.05 (888.075) (843.316)
+Variación de valor razonable en instrumentos financieros 22 y 28.04 (6.751) (28.728)
+Diferencias de cambio 9.184 (28.094)
+Deterioro y resultado por enajenaciones de instrumentos financieros 2.030 11.069
+Resultado de entidades no integrantes de la actividad ordinaria por el método de participación 09 6.496 3.862
+RESULTADO ANTES DE IMPUESTOS 1.661.727 993.340
+Impuesto sobre beneficios 26.03 (452.867) 86.479
+RESULTADO DEL EJERCICIO DE ACTIVIDADES CONTINUADAS 1.208.860 1.079.819
+Resultado después de impuestos de las actividades interrumpidas  03.09 — —
+RESULTADO DEL EJERCICIO 1.208.860 1.079.819
+Resultado atribuido a participaciones no dominantes 15.07 (258.520) (252.239)
+Resultado atribuido a participaciones no dominantes de actividades interrumpidas 15.07 — —
+RESULTADO SOCIEDAD DOMINANTE 950.340 827.580
+BENEFICIO POR ACCIÓN Nota
+Euros por acción
+2025 2024
+Beneficio / (Pérdida) básico por acción 31 3,69 3,23
+Beneficio / (Pérdida) diluido por acción 31 3,69 3,23
+Beneficio / (Pérdida) básico por acción de actividades interrumpidas 31 — —
+Beneficio / (Pérdida) básico por acción de actividades continuadas 31 3,69 3,23
+Beneficio / (Pérdida) diluido por acción de actividades interrumpidas 31 — —
+Beneficio / (Pérdida) diluido por acción de actividades continuadas 31 3,69 3,23
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de resultados consolidado correspondiente al ejercicio anual 
+terminado el 31 de diciembre de 2025.
+      ----------------------------------------------------------------------------------------------------------------------------------------- Cuentas Anuales Consolidadas Grupo ACS - 2025                   
+7
+
+=== PAGE 21 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE FLUJOS DE EFECTIVO CONSOLIDADO
+EN EL EJERCICIO ANUAL TERMINADO EL 31 DE DICIEMBRE DE 2025
+Nota
+Miles de Euros
+2025 2024
+A)  FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE EXPLOTACIÓN 3.046.761 2.792.874
+1  Resultado antes de impuestos  1.661.727 993.340
+2  Ajustes del resultado:  1.138.051 1.261.284
+ Amortización del inmovilizado  969.658 866.203
+ Otros ajustes del resultado (netos) 03.23 168.393 395.081
+3  Cambios en el capital corriente  524.140 596.059
+4  Otros flujos de efectivo de las actividades de explotación:  (277.157) (57.809)
+ Pagos de intereses  17, 18 y 19 (901.716) (830.966)
+ Cobros de dividendos  394.787 741.731
+ Cobros de intereses  03.23 330.875 364.204
+ Cobros / (pagos) por impuesto sobre beneficios  26 (101.103) (332.778)
+B)  FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE INVERSIÓN 04, 05, 06 y 07 (1.645.642) (1.248.584)
+1  Pagos por inversiones:  (2.149.386) (1.920.177)
+ Empresas del grupo, asociadas y unidades de negocio  (953.508) (1.223.724)
+ Inmovilizado material, intangible, proyectos e inversiones inmobiliarias  (743.758) (660.851)
+ Otros activos financieros  (452.120) (35.602)
+ Otros activos  — —
+2  Cobros por desinversiones:  03, 04, 05, 06, 07 y 09 503.744 671.593
+ Empresas del grupo, asociadas y unidades de negocio  321.727 15.530
+ Inmovilizado material, intangible, proyectos e inversiones inmobiliarias  107.407 107.139
+ Otros activos financieros  74.610 548.924
+C)  FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE FINANCIACIÓN 47.582 496.661
+1  Cobros / (pagos) por instrumentos de patrimonio:  02.02.f  y 15 (52.070) (623.592)
+ Adquisición  (66.265) (625.349)
+ Enajenación  14.195 1.757
+2  Cobros / (pagos) por instrumentos de pasivo/activo financiero:  17, 18 y 19 934.328 1.162.646
+ Emisión de instrumentos de pasivo/activo financiero 5.985.655 5.512.897
+ Devolución y amortización  (5.051.327) (4.350.251)
+3  Pagos por dividendos y remuneraciones de otros instrumentos de patrimonio  15.01 (420.553) (368.128)
+4  Otros flujos de efectivo de actividades de financiación: (414.123) 325.735
+ Pagos procedentes de pasivos por arrendamiento (384.301) (300.915)
+ Otros cobros / (pagos) de actividades de financiación  03.23 (29.822) 626.650
+D)  EFECTO DE LAS VARIACIONES DE LOS TIPOS DE CAMBIO  (762.474) 285.419
+E)  AUMENTO / (DISMINUCIÓN) NETO DE EFECTIVO Y EQUIVALENTES 686.227 2.326.370
+F)  EFECTIVO Y EQUIVALENTES AL INICIO DEL EJERCICIO 11.413.659 9.087.289
+G)  EFECTIVO Y EQUIVALENTES AL FINAL DEL EJERCICIO 12.099.886 11.413.659
+COMPONENTES DEL EFECTIVO Y EQUIVALENTES AL FINAL DEL EJERCICIO
+ Caja y bancos  11.864.021 10.510.948
+ Otros activos financieros  235.865 902.711
+ TOTAL EFECTIVO Y EQUIVALENTES AL FINAL DEL EJERCICIO 12.099.886 11.413.659
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de flujos de efectivo consolidado en el ejercicio anual 
+terminado el 31 de diciembre de 2025.
+      ----------------------------------------------------------------------------------------------------------------------------------------- Cuentas Anuales Consolidadas Grupo ACS - 2025                   
+10

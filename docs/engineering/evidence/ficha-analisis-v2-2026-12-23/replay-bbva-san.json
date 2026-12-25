@@ -1,0 +1,114 @@
+{
+  "engineVersion": "analysis_engine_v2",
+  "generatedAt": "2026-12-23T13:04:08.692772+00:00",
+  "note": "OBJETIVO ALCANZADO mide veracidad técnica, no rentabilidad ni operativa ganadora.",
+  "symbols": {
+    "BBVA.MC": {
+      "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+      "symbol": "BBVA",
+      "bars": 500,
+      "hourlyBars": 0,
+      "publishedOperable": 254,
+      "closeTargetCards": 235,
+      "meanRewardRiskR": 0.1769,
+      "scorecard": {
+        "closedOperable": 248,
+        "inProgress": 0,
+        "targetHit": 225,
+        "thresholdHeld": 0,
+        "thresholdPierced": 1,
+        "invalidated": 23,
+        "inconclusive": 5,
+        "hitRate": 0.9073,
+        "nonConclusive": {
+          "inconclusive": 5,
+          "neutral": 105,
+          "no_invalidation": 0,
+          "no_target": 62,
+          "threshold_pierced": 1
+        },
+        "referenceExpectancyR": 0.0433,
+        "note": "OBJETIVO ALCANZADO mide veracidad técnica, no rentabilidad."
+      },
+      "lastCard": {
+        "asOf": "2026-12-22",
+        "close": 21.49,
+        "direction": "bearish",
+        "status": "in_progress",
+        "mediasMovilesPct": 40.0,
+        "indicadoresTecnicosPct": 20.0
+      }
+    },
+    "SAN.MC": {
+      "instrumentId": "cmvqgdwcp0000xn4gvuf7pqvl",
+      "symbol": "SAN",
+      "bars": 500,
+      "hourlyBars": 0,
+      "publishedOperable": 251,
+      "closeTargetCards": 226,
+      "meanRewardRiskR": 0.1957,
+      "scorecard": {
+        "closedOperable": 247,
+        "inProgress": 1,
+        "targetHit": 212,
+        "thresholdHeld": 2,
+        "thresholdPierced": 1,
+        "invalidated": 33,
+        "inconclusive": 2,
+        "hitRate": 0.8583,
+        "nonConclusive": {
+          "inconclusive": 2,
+          "neutral": 106,
+          "no_invalidation": 0,
+          "no_target": 64,
+          "threshold_pierced": 1
+        },
+        "referenceExpectancyR": -0.0229,
+        "note": "OBJETIVO ALCANZADO mide veracidad técnica, no rentabilidad."
+      },
+      "lastCard": {
+        "asOf": "2026-12-22",
+        "close": 10.54,
+        "direction": "neutral",
+        "status": "neutral",
+        "mediasMovilesPct": 60.0,
+        "indicadoresTecnicosPct": 40.0
+      }
+    }
+  },
+  "improvement": {
+    "status": "rejected_by_gate",
+    "sample": "out_of_sample",
+    "oosPublishFrom": 350,
+    "baseline": {
+      "closedCards": 78,
+      "targetHit": 72,
+      "thresholdHeld": 0,
+      "invalidated": 6,
+      "hitRate": 0.9231,
+      "referenceExpectancyR": 0.061
+    },
+    "candidate": {
+      "closedCards": 78,
+      "targetHit": 72,
+      "thresholdHeld": 0,
+      "invalidated": 6,
+      "hitRate": 0.9231,
+      "referenceExpectancyR": 0.061
+    },
+    "candidateThresholds": {
+      "bullishMinPct": 55.0,
+      "bearishMaxPct": 45.0
+    },
+    "reasons": [
+      "El candidato no mejora la veracidad ni la expectancy de referencia.",
+      "El walk-forward no sostiene la mejora en dos tramos.",
+      "La robustez exige al menos dos valores con muestra suficiente.",
+      "La mejora no se sostiene en otro valor."
+    ],
+    "integratesAutomatically": false,
+    "promotableToGlobal": false,
+    "instrumentCount": 2,
+    "walkForward": true
+  }
+}

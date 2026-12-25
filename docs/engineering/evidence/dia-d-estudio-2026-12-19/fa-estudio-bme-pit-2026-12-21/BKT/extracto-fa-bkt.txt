@@ -1,0 +1,126 @@
+Ejercicio 2020-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2021-02-25
+registro CNMV: {'registry': '18763', 'fiscalClose': '2020-12-31', 'publicationDate': '2021-02-25', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Limpia / Limpia', 'isConsolidated': True, 'nif': 'A28157360', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360'}
+
+totalAssets [Total activo] = 96252093000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 4964157000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 906065714.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 1709040000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 317123000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 8538308000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -86684000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+  nota: cifra comparativa extraida del informe oficial 2021-12-31
+
+Ejercicio 2021-12-31 (informe 2021-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2022-02-22
+registro CNMV: {'registry': '19199', 'fiscalClose': '2021-12-31', 'publicationDate': '2022-02-22', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A28157360', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360'}
+
+totalAssets [Total activo] = 107584108000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 4852160000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 894703356.0
+  formula/concepto: derived_net_income_attr_over_basic_eps_weighted_average
+totalRevenue [Ingresos totales] = 1855327000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 1333108000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 7050834000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -67323000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2022-12-31 (informe 2022-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2023-02-22
+registro CNMV: {'registry': '19630', 'fiscalClose': '2022-12-31', 'publicationDate': '2023-02-22', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A28157360', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360'}
+
+totalAssets [Total activo] = 107507032000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 4904972000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 898866154.0
+  formula/concepto: esef_notes_share_count (score=12): 1. Fondos propios El detalle de composición y movimientos de los fondos propios del Grupo en los ejercicios 2022 y 2021 se incluye en el Estado Total de Cambios en el Patrimonio Neto Consolidado. a) Capital Al 31 de diciembre de 2022 y 2021
+totalRevenue [Ingresos totales] = 2084302000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 560203000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = -8034976000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -72250000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2023-12-31 (informe 2023-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2024-02-21
+registro CNMV: {'registry': '20046', 'fiscalClose': '2023-12-31', 'publicationDate': '2024-02-21', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A28157360', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360'}
+
+totalAssets [Total activo] = 113011642000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 5322940000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 898866154.0
+  formula/concepto: esef_notes_share_count (score=12): o. Fondos propios El detalle de composición y movimientos de los fondos propios del Grupo en los ejercicios 2023 y 2022 se incluye en el Estado Total de Cambios en el Patrimonio Neto Consolidado. a) Capital Al 31 de diciembre de 2023 y 2022
+totalRevenue [Ingresos totales] = 2660543000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 844787000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 658419000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -90382000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2024-12-31 (informe 2024-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2025-02-21
+registro CNMV: {'registry': '20452', 'fiscalClose': '2024-12-31', 'publicationDate': '2025-02-21', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A28157360', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360'}
+
+totalAssets [Total activo] = 121971823000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 5877665000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 898866154.0
+  formula/concepto: esef_notes_share_count (score=12): o. Fondos propios El detalle de composición y movimientos de los fondos propios del Grupo en los ejercicios 2024 y 2023 se incluye en el Estado Total de Cambios en el Patrimonio Neto Consolidado. a) Capital Al 31 de diciembre de 2024 y 2023
+totalRevenue [Ingresos totales] = 2901478000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 952971000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = 1941443000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -151101000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)
+
+Ejercicio 2025-12-31 (informe 2025-12-31, fuente esef_xbrl_json)
+availableAt (cnmv_ifa_official_publication): 2026-02-24
+registro CNMV: {'registry': '20860', 'fiscalClose': '2025-12-31', 'publicationDate': '2026-02-24', 'auditor': 'PRICEWATERHOUSECOOPERS AUDITORES, S.L.', 'opinion': 'Favorable / Favorable', 'isConsolidated': True, 'nif': 'A28157360', 'listingUrl': 'https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A28157360'}
+
+totalAssets [Total activo] = 131018892000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalStockholderEquity [Patrimonio neto atribuible a la dominante] = 6411484000.0
+  formula/concepto: ifrs-full:Equity-ifrs-full:NoncontrollingInterests
+ordinarySharesNumber [Número de acciones ordinarias] = 898866154.0
+  formula/concepto: esef_notes_share_count (score=12): o. Fondos propios El detalle de composición y movimientos de los fondos propios del Grupo en los ejercicios 2025 y 2024 se incluye en el Estado Total de Cambios en el Patrimonio Neto Consolidado. a) Capital Al 31 de diciembre de 2025 y 2024
+totalRevenue [Ingresos totales] = 3046869000.0
+  formula/concepto: ifrs-full:GrossProfit
+netIncome [Resultado neto atribuible] = 1089976000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+operatingIncome [Resultado de explotación] = None
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+totalCashFromOperatingActivities [Flujo de caja de explotación] = -598882000.0
+  formula/concepto: ifrs-full:ProfitLossAttributableToOwnersOfParent
+capitalExpenditures [Capex (pagos de inversión en inmovilizado)] = -167737000.0
+  formula/concepto: -abs(PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities+PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities)

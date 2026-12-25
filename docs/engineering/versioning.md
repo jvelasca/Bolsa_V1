@@ -1,7 +1,8 @@
 # Versionado — product / tag / package / schema / API
 
-> **AsOf:** 2026-10-10 · **Padre:** [`CURRENT_SYSTEM.md`](../CURRENT_SYSTEM.md).  
-> **Estado:** política. Product/tag/package sellados en `v2.88.104-beta` / `2.11.104-beta`.
+> **AsOf:** 2026-12-25 · **Padre:** [`CURRENT_SYSTEM.md`](../CURRENT_SYSTEM.md).
+>
+> **Estado:** política. Tip de auditoría vigente: product `V2.88.254-beta` · tag `v2.88.254-beta` · package `2.11.254-beta`. El sello `.254` es el corrector posterior a `v2.88.253-beta` (tag `.253` inmóvil `95d531bc` → `5febe911`, **NO CERTIFICADO** por su Release tag CI rojo): fija el contrato real de `/api/instruments/:id/technical-analysis`, endurece `TechnicalAnalysisCard` y su mock E2E, alinea el timeout por test de `dia-d-auto-run.test.tsx` con `SLOW_CI` y aísla `default_constituent_provider()` en el test de índices. Los sellos `v2.88.253-beta`, `v2.88.252-beta`, `v2.88.251-beta` y `v2.88.250-beta` **no se mueven**. Los sellos `.253`, `.251` y `.250` quedan **NO CERTIFICABLE** por CI de tag rojo. Último tag previo certificado: `v2.88.252-beta` (y antes `.247`). Los packages `2.11.248-beta` y `2.11.249-beta` no tuvieron tag. El sello `.254` vive en `feat/dia-d-por-valor-simulador`; `main` sigue en `.247`. Detalle: [`entrega-auditoria-externa-v2.88.254-beta-2026-12-25.md`](./entrega-auditoria-externa-v2.88.254-beta-2026-12-25.md).
 
 Cinco números distintos. No son intercambiables. Una fila de docs no debe fingir que los cinco coinciden.
 

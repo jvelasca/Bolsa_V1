@@ -1,0 +1,146 @@
+# Certificado del estudio DÍA-D completo — 2026-12-20 (post-imports PIT)
+
+**Veredicto de certificación del estudio: `CERTIFIED`** (`study_run_is_certifiable == True`)  
+**Veredicto de valor: `INCONCLUSIVE`** (0 round trips cerrados; `minClosedRoundTrips=2`)
+
+> `CERTIFIED` acredita únicamente que el run walk-forward cumplió el contrato de certificabilidad (ventana completa, calidad, PIT sectorial y FA, sin huecos invalidantes). No autoriza activar AUTO/PAPER ni operar con dinero real. `activationAllowed=false`.
+
+**Alcance económico:** este certificado acredita la integridad del recorrido PIT y del procesamiento walk-forward, no una simulación económica con operaciones ejecutadas. Las 13 señales BUY emitidas quedaron bloqueadas por `inputs.policy.enabled=false` (detalle en §5).
+
+- **Alcance:** estudio DÍA-D largo por valor **ACS** (`cmvqgdwd80007xn4gqshq1me7`), modalidad **walk-forward (B)**, ventana solicitada **2021-12-18 → 2026-12-18** (5 años), sobre PostgreSQL local `bolsa_v1`.
+- **PR:** [#133](https://github.com/jvelasca/Bolsa_V1/pull/133) `OPEN`, sin fusionar. Rama `feat/dia-d-por-valor-simulador`. `main` intacta en `04796120dc9148faea3963c9b0f295ce0d3a6d8b`.
+- **Código nuevo de esta pasada:** `fc19c88567b3b077cd9d09a11443aca0d7476f04` (`feat(dia-d): importador PIT FA v2, identidad de estrategia y feedback transaccional`), sobre el código previo `c79dd5e5f1d14f0bb1e3f9c64fbacc862bbe38c2`. CI remoto del commit de código en verde (Python CI push/PR, Frontend CI, Optimize lab push/PR, Fase 2 scientific push/PR y Gitleaks).
+- **Documentación y evidencia:** `8bc1a0a12069b7845ad0b98be628486dcc56c155` (`docs(dia-d): certifica estudio ACS con evidencia PIT sectorial y vintages FA`), CI remoto en verde (Python CI, Frontend CI, Optimize lab, Fase 2 scientific y Gitleaks).
+- **Run real final:** `06b2e42f219344c89ba17f613`, `status=completed`, `error=null`, `usedTradingDays=requestedTradingDays=1279`, `dailyCurve` de 1279 puntos, `qualityGate.passed=true`, `declaredGaps=[]`, `feedbackApplied=true`. Evidencia completa: `real-study-run-ACS-2026-12-20-post-imports.json`.
+
+## 1. Política de evidencia PIT aplicada
+
+Registrada en `docs/engineering/decision-politica-evidencia-pit-estudio-2026-12-20.md` (plan de referencia no editado):
+
+- Ancla temporal por **fecha de la fuente oficial**: `as_of` sectorial = fecha de clasificación del documento oficial fechado `<= 2021-12-18`; `availableAt` FA = fecha oficial de publicación/depósito CNMV.
+- Recepción real de 2026: `retrieved_at` (sector) y `capturedAt`/`retrievedAt` (pack FA) son `2026-12-20`; **no se retrofecha** nada.
+- Se conservan las filas legacy `fa_statement_pack_v1` sin `availableAt` y se añaden vintages `fa_statement_pack_v2` mediante `merge_statement_packs`.
+- **Gate 0 no se reabre ni se modifica:** `dia_d_sim_pit_audit.py` sigue exigiendo `date(retrieved_at) <= t0` para `t0=2026-11-02` (Ruta A aprobada; Ruta B no autorizada). El contrato de este estudio es `study_run_is_certifiable`.
+
+Ventana congelada: identidad canónica `cmvqgdwd80007xn4gqshq1me7` (`ACS`, BME), `t0=2021-12-18`, `t1=2026-12-18`, **1279 sesiones reales** (`2021-12-20`..`2026-12-18`), serializada en `politica-pit-2026-12-20/ventana-sesiones-acs-2021-12-18_2026-12-18.json` (SHA-256 `a2290bd4268b364b6cec71853ecb307e37adf80d29255999be9797c7fef76a9e`).
+
+## 2. Evidencia sectorial PIT de ACS
+
+Paquete: `sector-acs-pit-2026-12-20/`.
+
+- **Documento oficial:** CNMV, *Información económica y financiera de las entidades con valores admitidos en mercados regulados españoles*, **Primer semestre 2021**, p. 10, Relación de entidades incluidas > `CONSTRUCCIÓN E INMOBILIARIO`: incluye **ACS**. URL: `https://www.cnmv.es/DocPortal/Estadisticas/Cotizadas/IFC_1Semestre2021.pdf`.
+- **Original:** `CNMV_IFC_1Semestre2021.pdf`, SHA-256 `2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df`, 4.649.858 bytes; cabeceras HTTP y log de obtención en el paquete.
+- **Observación importada:** `instrument_id=cmvqgdwd80007xn4gqshq1me7`, `as_of=2021-11-11`, `sector="Construcción e inmobiliario"`, `source=cnmv_ifc_sector_classification`, `source_version=CNMV-IFC-Primer-Semestre-2021`, `retrieved_at=2026-12-20T13:23:47Z` (recepción real).
+- **Importación controlada:** `--dry-run` con `ok=true`, `toInsert=1`, sin rechazos ni conflictos; aplicación con `inserted=1`, `conflicts=[]`, `rejected=[]`. Hash de la observación: `bb294c315fd100f576c6fd4fe951a1b6bd9098cf6faeb171a8db0fdd0dd36204`.
+
+## 3. Vintages FA PIT de ACS
+
+Paquete: `fa-acs-pit-2026-12-20/`.
+
+- **Fuente:** CNMV IFA, registros 18826, 19280, 19704, 20133, 20537 y 20952 — **Cuentas Anuales Consolidadas auditadas de ACS FY2020–FY2025**, con fecha oficial de publicación CNMV. `source=cnmv_ifa_audited_annual_accounts`, `source_version=CNMV-IFA-ACS-annual-audited-FY2020-FY2025-v1`, recepción real `2026-12-20T13:41:13Z`.
+- **Pack v2 importado (`fa_statement_pack_v2`):** 18 filas nuevas (6 ejercicios × balance, resultados y flujos de caja), `rowsAdded=18`, `duplicates=0`, `discarded=0`, `conflicts=0`, `rejected=0`. Paquete resultante por historia: 10/10/10 (antes 4/4/4 legacy). `previousPackSha256=5fefa98935ba28cd3cee2b97ed3da124312cab27e344baee6e0bc395d29d1bad`, `mergedPackSha256=2b8e6cf22971effd5e7a04b62fa27b5ac9af45973f4b47b4f5fcb4fb7aed7f32`.
+- **Vintages oficiales (`availableAt` = publicación CNMV; `availableAtSource=cnmv_ifa_official_publication`):**
+
+| Ejercicio (`endDate`) | `availableAt` |
+| --- | --- |
+| 2020-12-31 | 2021-04-05 |
+| 2021-12-31 | 2022-03-31 |
+| 2022-12-31 | 2023-03-29 |
+| 2023-12-31 | 2024-04-04 |
+| 2024-12-31 | 2025-04-02 |
+| 2025-12-31 | 2026-03-31 |
+
+- **Originales CNMV descargados en el paquete (SHA-256):**
+  - `cuentas-consolidadas-2020.pdf`: `2322779d6f52129374b6f7792694cdba2bdcdcc2cc97f4cc2c69669382c1f780`
+  - `cuentas-consolidadas-2021.pdf`: `c4f273e367ce7044f6a332521f5d91649119296b8db5a52f5399f188f2f87d3f`
+  - `cuentas-consolidadas-2022.pdf`: `b06c02d356837783cf9cbb6f997d98dbe74fc70bb61a0a81170a89492ac90d17`
+  - `cuentas-consolidadas-2023.pdf`: `5057479f98722ae16e338d9b897f0a82ac6bd56750d3a680b479fe962e22102a`
+  - `cuentas-consolidadas-2024.pdf`: `648a3cd9a858f96357a297a266c843d4122716bf9fd7c36568f85fda62877073`
+  - `cuentas-consolidadas-2025.pdf`: `d1f8ac1d479d725c8936dddbc8f689a7e84ba22e53544d5713540f553a300df5`
+- **Cobertura diaria offline (`cobertura-fa-acs-2026-12-20.json`):** 1279 sesiones comprobadas (`2021-12-20`..`2026-12-18`), `okCount=1279`, `missingCount=0`, `distressCount=0`, `allMissingFalse=true`, `allDistressFalse=true`; primera sesión con `statementAvailableAt=2021-04-05` (FY2020), última con `2026-03-31` (FY2025). Cero días `fa_pit_missing`.
+- **Importador nuevo:** `packages/py/application/src/bolsa_application/dia_d_fa_pit_import.py` + CLI `apps/api-python/scripts/dia_d_fa_pit_import.py`, fail-closed (`availableAt` obligatorio y `> endDate`, sin fechas futuras, fuente no prohibida, conflicto bloquea el lote completo), `merge_statement_packs` sobre `profile_snapshot.statementPack` sin tocar el resto del snapshot. `--dry-run` y aplicación con `ok=true` y `inputSha256=266c4b77fd3006b85e79bd07531af414eca62a92aed098acda74949a276ba750`.
+
+## 4. Preflight PIT post-imports
+
+Comando: `uv run --no-sync python apps/api-python/scripts/dia_d_sim_pit_preflight.py --t0 2021-12-18 --value-symbol ACS --out docs/engineering/evidence/dia-d-estudio-2026-12-19/preflight-pit-acs-2026-12-20-post-imports.json`
+
+- Exit code **0**, `ok=true`, `gaps=[]`.
+- ACS: `sector="Construcción e inmobiliario"`, `sectorAsOf=2021-11-11`, `sectorSource=cnmv_ifc_sector_classification`, `sectorSourceVersion=CNMV-IFC-Primer-Semestre-2021`; 766 barras, 765 sesiones válidas, liquidez ADV20 `18.828.773,14 EUR` as-of `2021-12-17`.
+- SHA-256 `389f4a11717eef0196d3b9c1837d617ee1f55b0703d906ece8fd4a8af34404c7`; canónico `5ba82def9f2ed796853b2907c9ddf9122f206fcd436019e14bafcd39db84a1e9`.
+
+## 5. Run real del estudio y certificabilidad
+
+Encolado en la API local (`POST /api/dia-d-sim/runs`) con los parámetros del plan: `valueSymbol=ACS`, `valueInstrumentId=cmvqgdwd80007xn4gqshq1me7`, `mode=B`, `t0=2021-12-18`, `t1=2026-12-18`, `seed=0`, `initialCapital=100000`, `slippageBps=5`, `preset=sma_crossover`, `computeContrast=false`, `policy.enabled=false`, `accountId=default-account-seed`. Lo procesó el worker local ya existente en `run-dev` (`DIA_D_SIM_RUN_WORKER_ENABLED=true`); no se activó ningún worker nuevo.
+
+Resultado persistido (`real-study-run-ACS-2026-12-20-post-imports.json`):
+
+- `id=06b2e42f219344c89ba17f613`, `status=completed`, `error=null`, `attempt=1`.
+- `inputHash=b1478925de4751dadded0f652bef0f63dfdfb04c36eea0253dd94b711b0cc1f4`.
+- `studyExperiment=walk_forward`, `honestyLabel=walk-forward`, `effectiveWindow={t0: 2021-12-20, t1: 2026-12-18, sessions: 1279}`.
+- `usedTradingDays=1279`, `requestedTradingDays=1279`, `truncated=false`, `aborted=false`, `dailyCurve` con 1279 entradas, `barsSource=postgres:ohlcv_bars`.
+- `maxTradingDays` se expandió de 260 a 1279 mediante la regla explícita del worker (`dia_d_sim_run_worker.py`: «Auto-expansión de maxTradingDays: nunca truncar por el default 260»); no es un error ni un truncado de la ventana.
+- `qualityGate.passed=true` (`reasons=[]`, `gaps=[]`, 2045 barras `2018-12-21`..`2026-12-18`, `ohlcInvalid=0`, `weekendBars=0`, `duplicateDays=0`, `adjCloseRatio=1.0`).
+- `windowFallback.limited=false`, `declaredGaps=[]`, `faVetoDays=0`.
+- `bindingContext.ACS`: sector `Construcción e inmobiliario` (`sectorAsOf=2021-11-11`, `sectorSourceVersion=CNMV-IFC-Primer-Semestre-2021`, `sectorRetrievedAt=2026-12-20T13:23:47+00:00`), liquidez ADV20 `19.326.623,29 EUR` as-of `2021-12-20`.
+- Identidad de estrategia declarada: `strategyVersion="1"` propagada desde el binding ejecutable del funnel PIT (operativa inicial `bollinger_lower_bounce` a `2021-12-20`; TOP-3 final del funnel a `2026-12-14`: `price_above_sma200`, `vwap_reclaim`, `ma_stack_bullish`).
+- **`study_run_is_certifiable(result)` devuelve `True`** (experimento válido, quality gate, 1279/1279 ≥ 60, sin truncado, curva completa, sin fallback limitado y sin huecos declarados). SHA-256 del artefacto `580bc7a8c102a20f117d44e70d772d02b276f7eb1334ddb868422ed8567535af`; canónico `13e0c513578bb0072d7289fc4a66157b23fe2a3000fed70cc0109de4483a1e77`.
+
+### Realimentación registrada
+
+- `feedbackApplied=true`; 1 fila nueva en `dia_d_study_feedback_journal` para el run: `ddj_791f5688cf340d49d82dd891`, acción `enqueue_relab` (`status=applied`, `reason=vigilance_degraded`, `instrumentId=cmvqgdwd80007xn4gqshq1me7`, `symbol=ACS`, `experiment=walk_forward`), con `after={"symbol":"ACS","pendingRelab":true}` y evidencia del veredicto inconcluso.
+- `feedbackApplied=true` acredita una acción de realimentación virtual registrada como aplicada; no significa que se haya abierto una posición ni que se haya autorizado AUTO/PAPER. El asiento `enqueue_relab` con `pendingRelab=true` es realimentación pendiente de reprocesamiento, no una operación ejecutada.
+- La escritura se completó dentro del savepoint del worker tras añadir `commit=False` a `SqlAlchemyInstrumentStrategyTopRepository.upsert`, sin commit prematuro ni error de diario.
+- Solo realimentación virtual: encola re-lab y deja constancia documental; no abre posiciones ni activa AUTO/PAPER/SIM real.
+
+### Alcance económico: 13 señales BUY bloqueadas por política deshabilitada
+
+La evidencia cruda del run (`real-study-run-ACS-2026-12-20-post-imports.json`) registra:
+
+- `result.inputs.policy.enabled=false` (también congelado en `result.policyIdentity.knobs.enabled=false`).
+- `result.signalEvalStats.emittedBuys=13`.
+- En las 1.279 entradas de `dailyCurve`: `decisions=0`, `approvedBuys=0`, `fills=0`.
+- En métricas: `closedRoundTrips=0`, `avgExposure=0.0`, `avgCashWeight=1.0`, `netReturnPct=0.0`, capital final `100.000 EUR`.
+
+En `plan_v2_tick` (`packages/py/application/src/bolsa_application/auto_v2_entry.py`), cuando la política de cartera está deshabilitada se bloquean las nuevas entradas: la señal se rechaza con el motivo `portfolio_auto_policy_disabled` y se continúa antes de generar la decisión de cartera (`continue`). La cadena observada es:
+
+13 señales BUY emitidas → 0 decisiones de cartera → 0 compras aprobadas → 0 fills → 0 round trips cerrados.
+
+Por tanto, el resultado no demuestra que la estrategia carezca de señales; demuestra que las señales emitidas no llegaron a convertirse en operaciones porque la política de cartera estaba deshabilitada. La salvaguarda operativa se mantiene, pero el certificado acredita la integridad del recorrido PIT y del procesamiento walk-forward, no una simulación económica con operaciones ejecutadas. El veredicto económico `INCONCLUSIVE` es el adecuado.
+
+## 6. Veredicto de valor
+
+- `valueVerdict.verdict=INCONCLUSIVE`, `reason=insufficient_closed_round_trips`, `closedRoundTrips=0`, `minClosedRoundTrips=2`, `signal=null`.
+- Métricas: `netReturnPct=0.0`, `buyHoldReturnPct=299.067533`, `excessVsBuyHoldPct=-299.067533`, `maxDrawdownPct=0.0`, `avgExposure=0.0`, `sharpeRatio=null`, `avgCashWeight=1.0`, coste `REFERENCE_COSTS` (10 bps comisión, 5 bps slippage, 2 bps spread).
+- El resultado certifica la ejecución honesta del walk-forward, no una estrategia rentable: el estudio quedó sin operaciones cerradas y encola re-Lab. La ausencia de operaciones se debe al bloqueo por `policy.enabled=false` descrito en el apartado de alcance económico, no a la falta de señales; no hay evidencia de rentabilidad ni medición de rendimiento de operaciones simuladas.
+
+## 7. Verificación local
+
+| Comprobación | Comando | Resultado |
+| --- | --- | --- |
+| Tests focalizados (9 ficheros) | `uv run pytest packages/py/market/tests/test_fundamentals_as_of.py ... apps/api-python/tests/test_dia_d_sim_value_run.py -q` | **102 passed** |
+| Tests DÍA-D (8 ficheros) | `uv run pytest packages/py/application/tests/test_dia_d_study_fa.py ... apps/api-python/tests/test_dia_d_sim_value_run.py -q` | **84 passed** |
+| Ruff (ficheros tocados) | `uv run ruff check ... --config pyproject.toml` | All checks passed |
+| Mypy (application, infrastructure, market) | `uv run python -m mypy packages/py/application/src packages/py/infrastructure/src packages/py/market/src --follow-imports=silent` | Success: no issues found in 451 source files |
+
+## 8. Artefactos y SHA-256
+
+| Artefacto | SHA-256 |
+| --- | --- |
+| `preflight-pit-acs-2026-12-20-post-imports.json` | `389f4a11717eef0196d3b9c1837d617ee1f55b0703d906ece8fd4a8af34404c7` |
+| `real-study-run-ACS-2026-12-20-post-imports.json` | `580bc7a8c102a20f117d44e70d772d02b276f7eb1334ddb868422ed8567535af` |
+| `sector-acs-pit-2026-12-20/CNMV_IFC_1Semestre2021.pdf` | `2e945e435ac9a22c631e5718801f3927184b82e3d34cb31cf50a24001ecc58df` |
+| `sector-acs-pit-2026-12-20/observacion-sector-acs-pit.json` | `bb294c315fd100f576c6fd4fe951a1b6bd9098cf6faeb171a8db0fdd0dd36204` |
+| `fa-acs-pit-2026-12-20/fa-acs-pit-import.json` | `266c4b77fd3006b85e79bd07531af414eca62a92aed098acda74949a276ba750` |
+| `fa-acs-pit-2026-12-20/cobertura-fa-acs-2026-12-20.json` | `899b10f0566542508d3e15a484bf6e5b350c4663365e3d629b13e717994df719` |
+| `politica-pit-2026-12-20/ventana-sesiones-acs-2021-12-18_2026-12-18.json` | `a2290bd4268b364b6cec71853ecb307e37adf80d29255999be9797c7fef76a9e` |
+
+Todos los hashes de originales y manifiestos están en `certificado-estudio-dia-d-2026-12-20.json` y en los `obtencion-log.json` de cada paquete.
+
+## 9. Salvaguardas
+
+- PR #133 **abierta y sin fusionar**; `main` **sin cambios**.
+- Workers AUTO/PAPER/SIM real **apagados**; `activationAllowed=false`; solo dinero virtual; sin operaciones reales.
+- Sin bump de versión, sin migración nueva y sin cambios en Gate 0.
+- Sin datos retrofechados ni fabricados.
+
+El certificado estructurado equivalente está en `certificado-estudio-dia-d-2026-12-20.json`. Este documento está codificado en UTF-8.

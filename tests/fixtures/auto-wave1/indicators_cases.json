@@ -1,0 +1,192 @@
+{
+  "fixtureClass": "SYNTHETIC_TECHNICAL",
+  "fixtureVersion": "auto-wave1-fixtures-v1",
+  "isHistorical": false,
+  "seed": 20261216,
+  "series": [
+    {
+      "close": 100.0912,
+      "timestamp": "2026-01-02T17:30:00+01:00",
+      "volume": 1000
+    },
+    {
+      "close": 100.1636,
+      "timestamp": "2026-01-05T17:30:00+01:00",
+      "volume": 1001
+    },
+    {
+      "close": 100.6434,
+      "timestamp": "2026-01-06T17:30:00+01:00",
+      "volume": 1002
+    },
+    {
+      "close": 102.1923,
+      "timestamp": "2026-01-07T17:30:00+01:00",
+      "volume": 1003
+    },
+    {
+      "close": 102.25,
+      "timestamp": "2026-01-08T17:30:00+01:00",
+      "volume": 1004
+    },
+    {
+      "close": 102.1874,
+      "timestamp": "2026-01-09T17:30:00+01:00",
+      "volume": 1005
+    },
+    {
+      "close": 102.9071,
+      "timestamp": "2026-01-12T17:30:00+01:00",
+      "volume": 1006
+    },
+    {
+      "close": 103.351,
+      "timestamp": "2026-01-13T17:30:00+01:00",
+      "volume": 1007
+    },
+    {
+      "close": 104.0392,
+      "timestamp": "2026-01-14T17:30:00+01:00",
+      "volume": 1008
+    },
+    {
+      "close": 104.6128,
+      "timestamp": "2026-01-15T17:30:00+01:00",
+      "volume": 1009
+    },
+    {
+      "close": 105.1074,
+      "timestamp": "2026-01-16T17:30:00+01:00",
+      "volume": 1010
+    },
+    {
+      "close": 104.9286,
+      "timestamp": "2026-01-20T17:30:00+01:00",
+      "volume": 1011
+    },
+    {
+      "close": 106.4798,
+      "timestamp": "2026-01-21T17:30:00+01:00",
+      "volume": 1012
+    },
+    {
+      "close": 105.5132,
+      "timestamp": "2026-01-22T17:30:00+01:00",
+      "volume": 1013
+    },
+    {
+      "close": 106.6869,
+      "timestamp": "2026-01-23T17:30:00+01:00",
+      "volume": 1014
+    },
+    {
+      "close": 107.8898,
+      "timestamp": "2026-01-26T17:30:00+01:00",
+      "volume": 1015
+    },
+    {
+      "close": 108.0403,
+      "timestamp": "2026-01-27T17:30:00+01:00",
+      "volume": 1016
+    },
+    {
+      "close": 107.7613,
+      "timestamp": "2026-01-28T17:30:00+01:00",
+      "volume": 1017
+    },
+    {
+      "close": 109.4244,
+      "timestamp": "2026-01-29T17:30:00+01:00",
+      "volume": 1018
+    },
+    {
+      "close": 108.671,
+      "timestamp": "2026-01-30T17:30:00+01:00",
+      "volume": 1019
+    },
+    {
+      "close": 110.8395,
+      "timestamp": "2026-02-02T17:30:00+01:00",
+      "volume": 1020
+    },
+    {
+      "close": 109.7972,
+      "timestamp": "2026-02-03T17:30:00+01:00",
+      "volume": 1021
+    },
+    {
+      "close": 110.6793,
+      "timestamp": "2026-02-04T17:30:00+01:00",
+      "volume": 1022
+    },
+    {
+      "close": 112.0805,
+      "timestamp": "2026-02-05T17:30:00+01:00",
+      "volume": 1023
+    },
+    {
+      "close": 111.0497,
+      "timestamp": "2026-02-06T17:30:00+01:00",
+      "volume": 1024
+    },
+    {
+      "close": 111.6713,
+      "timestamp": "2026-02-09T17:30:00+01:00",
+      "volume": 1025
+    },
+    {
+      "close": 113.5365,
+      "timestamp": "2026-02-10T17:30:00+01:00",
+      "volume": 1026
+    },
+    {
+      "close": 113.1304,
+      "timestamp": "2026-02-11T17:30:00+01:00",
+      "volume": 1027
+    },
+    {
+      "close": 114.5888,
+      "timestamp": "2026-02-12T17:30:00+01:00",
+      "volume": 1028
+    },
+    {
+      "close": 114.2323,
+      "timestamp": "2026-02-13T17:30:00+01:00",
+      "volume": 1029
+    },
+    {
+      "close": 115.3009,
+      "timestamp": "2026-02-16T17:30:00+01:00",
+      "volume": 1030
+    },
+    {
+      "close": 116.3814,
+      "timestamp": "2026-02-17T17:30:00+01:00",
+      "volume": 1031
+    },
+    {
+      "close": 116.3479,
+      "timestamp": "2026-02-18T17:30:00+01:00",
+      "volume": 1032
+    },
+    {
+      "close": 116.1168,
+      "timestamp": "2026-02-19T17:30:00+01:00",
+      "volume": 1033
+    },
+    {
+      "close": 116.269,
+      "timestamp": "2026-02-20T17:30:00+01:00",
+      "volume": 1034
+    }
+  ],
+  "validatesEconomicResults": false,
+  "validatesPitHistory": false,
+  "version": "auto-wave1-fixtures-v1",
+  "warmup": {
+    "ema": 5,
+    "macd": [12, 26, 9],
+    "rsi": 14,
+    "sma": 5
+  }
+}

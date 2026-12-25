@@ -26,6 +26,7 @@ class OpeningGateCoordinator:
         incident_store: Any | None = None,
         instrument_data_status: Any | None = None,
         resolve_broker_venue: Any | None = None,
+        liquidity_pit: Any | None = None,
     ) -> None:
         self._portfolio_summary = portfolio_summary
         self._instruments = instruments
@@ -39,6 +40,7 @@ class OpeningGateCoordinator:
         self._incident_store = incident_store
         self._instrument_data_status = instrument_data_status
         self._resolve_broker_venue = resolve_broker_venue
+        self._liquidity_pit = liquidity_pit
 
     async def allows_opening(
         self,
@@ -63,6 +65,7 @@ class OpeningGateCoordinator:
             lifecycle_recon=self._lifecycle_recon,
             incident_store=self._incident_store,
             instrument_data_status=self._instrument_data_status,
+            liquidity_pit=self._liquidity_pit,
             broker_venue=venue,
             account_id=account_id,
             instrument_id=intent.instrument_id,

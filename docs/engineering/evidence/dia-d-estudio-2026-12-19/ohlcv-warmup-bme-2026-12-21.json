@@ -1,0 +1,575 @@
+{
+  "schemaVersion": "dia-d-ohlcv-warmup-backfill-v1",
+  "generatedAt": "2026-12-21T13:20:09Z",
+  "applied": true,
+  "window": {
+    "from": "2021-01-01",
+    "to": "2021-10-26"
+  },
+  "tickers": [
+    {
+      "ticker": "ACX",
+      "instrumentId": "cmvqgdwdy000mxn4gmmkmi60x",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "AENA",
+      "instrumentId": "cmvqgdwde000axn4gsbk4g2uu",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "ALM",
+      "instrumentId": "cmvqgdwe7000rxn4go6bvhv1i",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "AMS",
+      "instrumentId": "cmvqgdwdn000gxn4g19v9r53d",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "ANA",
+      "instrumentId": "cmvqgdwej000yxn4gga2ifz4s",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "BBVA",
+      "instrumentId": "cmvqgdwcw0001xn4gctx3pvn0",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "BKT",
+      "instrumentId": "cmvqgdweb000txn4gp068nlbm",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "CABK",
+      "instrumentId": "cmvqgdwdp000hxn4g3kggzp6o",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "CAF",
+      "instrumentId": "cmvqgdweg000wxn4gjpju8kmw",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "CLNX",
+      "instrumentId": "cmvqgdwdm000fxn4gl7ewxazu",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "COL",
+      "instrumentId": "cmvqgdwdu000kxn4gck9sv2qw",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "ELE",
+      "instrumentId": "cmvqgdweh000xxn4geeko4p02",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "ENG",
+      "instrumentId": "cmvqgdwda0008xn4grf3xev4q",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "FDR",
+      "instrumentId": "cmvqgdwe0000nxn4gd6p8kufx",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "FER",
+      "instrumentId": "cmvqgdwd60006xn4g3meov0cl",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "GRF",
+      "instrumentId": "cmvqgdwdc0009xn4gvd84sf7d",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "IAG",
+      "instrumentId": "cmvqgdwdf000bxn4gb11xa5l7",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "IBE",
+      "instrumentId": "cmvqgdwcy0002xn4g3vl2x0zy",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "IDR",
+      "instrumentId": "cmvqgdwee000vxn4gy74van54",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "ITX",
+      "instrumentId": "cmvqgdwd00003xn4gkb75hwsa",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-01-04",
+      "barCountBefore": 1527,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 0,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "LOG",
+      "instrumentId": "cmvqgdwds000jxn4gvaszwk73",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "MAP",
+      "instrumentId": "cmvqgdwdh000cxn4gk9agkrlo",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "MEL",
+      "instrumentId": "cmvqgdwdj000dxn4g6rv8e5xh",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "NTGY",
+      "instrumentId": "cmvqgdwdw000lxn4gm3lbgu8f",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "PHM",
+      "instrumentId": "cmvqgdwe5000qxn4g0c92inh0",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "RED",
+      "instrumentId": "cmvqgdwdk000exn4goe2qseo6",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "REP",
+      "instrumentId": "cmvqgdwd40005xn4ge72n69ad",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "ROVI",
+      "instrumentId": "cmvqgdwe3000pxn4gxb44sxyz",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "SAB",
+      "instrumentId": "cmvqgdwdr000ixn4gs7mv8e9h",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "SCYR",
+      "instrumentId": "cmvqgdwec000uxn4gqevyz27i",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "TEF",
+      "instrumentId": "cmvqgdwd20004xn4gfbf2ulo8",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "UNI",
+      "instrumentId": "cmvqgdwe8000sxn4ggjl8fgul",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    },
+    {
+      "ticker": "VIS",
+      "instrumentId": "cmvqgdwe1000oxn4gb9jej1m4",
+      "requestedWindow": {
+        "from": "2021-01-01",
+        "to": "2021-10-26"
+      },
+      "minBarBefore": "2021-10-27",
+      "barCountBefore": 1317,
+      "status": "success",
+      "barsAdded": 210,
+      "barsInserted": 210,
+      "barsSkipped": 0,
+      "error": null,
+      "minBarAfter": "2021-01-04",
+      "barCountAfter": 1527
+    }
+  ],
+  "barsAddedTotal": 6930,
+  "createdMinBefore": "2021-01-04",
+  "createdMinAfter": "2021-01-04"
+}

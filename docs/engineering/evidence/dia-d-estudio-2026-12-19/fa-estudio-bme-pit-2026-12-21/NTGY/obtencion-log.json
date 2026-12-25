@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "NTGY",
+  "instrumentId": "cmvqgdwdw000lxn4gm3lbgu8f",
+  "generatedAt": "2026-12-21T13:17:30Z",
+  "sources": [
+    {
+      "ticker": "NTGY",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "TL2N6M87CW970S5SV098",
+      "entityName": "NATURGY ENERGY GROUP SA",
+      "jsonUrl": "https://filings.xbrl.org/TL2N6M87CW970S5SV098/2021-12-31/ESEF/ES/0/TL2N6M87CW970S5SV098-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/NTGY-2021-12-31.json",
+      "bytes": 359577,
+      "sha256": "6918b5405444c09f6b6dfa4da43602317588988db4a1470ec44f30ceab12ac4d",
+      "retrievedAt": "2026-12-21T13:08:28Z"
+    },
+    {
+      "ticker": "NTGY",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "TL2N6M87CW970S5SV098",
+      "entityName": "NATURGY ENERGY GROUP SA",
+      "jsonUrl": "https://filings.xbrl.org/TL2N6M87CW970S5SV098/2021-12-31/ESEF/ES/0/TL2N6M87CW970S5SV098-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/NTGY-2021-12-31.json",
+      "bytes": 359577,
+      "sha256": "6918b5405444c09f6b6dfa4da43602317588988db4a1470ec44f30ceab12ac4d",
+      "retrievedAt": "2026-12-21T13:08:28Z"
+    },
+    {
+      "ticker": "NTGY",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "TL2N6M87CW970S5SV098",
+      "entityName": "NATURGY ENERGY GROUP SA",
+      "jsonUrl": "https://filings.xbrl.org/TL2N6M87CW970S5SV098/2022-12-31/ESEF/ES/0/TL2N6M87CW970S5SV098-20221231-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 13:08:30.519049",
+      "cachedPath": "data/pit-cache/esef-filings/NTGY-2022-12-31.json",
+      "bytes": 20739577,
+      "sha256": "a9a47c059f29eb5221460a04b2da8999c8c49d52c504f1d6d276110dd749e25e",
+      "retrievedAt": "2026-12-21T13:08:29Z"
+    },
+    {
+      "ticker": "NTGY",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "TL2N6M87CW970S5SV098",
+      "entityName": "NATURGY ENERGY GROUP SA",
+      "jsonUrl": "https://filings.xbrl.org/TL2N6M87CW970S5SV098/2023-12-31/ESEF/ES/0/TL2N6M87CW970S5SV098-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:07:25.317783",
+      "cachedPath": "data/pit-cache/esef-filings/NTGY-2023-12-31.json",
+      "bytes": 24077147,
+      "sha256": "5379aee454e94c03e4827aea83d0046d26dd2715e3cf4c05f7529282bba5a52b",
+      "retrievedAt": "2026-12-21T13:08:28Z"
+    },
+    {
+      "ticker": "NTGY",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "TL2N6M87CW970S5SV098",
+      "entityName": "NATURGY ENERGY GROUP SA",
+      "jsonUrl": "https://filings.xbrl.org/TL2N6M87CW970S5SV098/2024-12-31/ESEF/ES/0/TL2N6M87CW970S5SV098-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:19:07.121926",
+      "cachedPath": "data/pit-cache/esef-filings/NTGY-2024-12-31.json",
+      "bytes": 25405074,
+      "sha256": "3604bd8edd2689230e9affc8cbd30e52a9ae3d6bba20e8ff0c5f776ce887f2ad",
+      "retrievedAt": "2026-12-21T13:08:28Z"
+    },
+    {
+      "ticker": "NTGY",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "TL2N6M87CW970S5SV098",
+      "entityName": "NATURGY ENERGY GROUP SA",
+      "jsonUrl": "https://filings.xbrl.org/TL2N6M87CW970S5SV098/2025-12-31/ESEF/ES/0/TL2N6M87CW970S5SV098-2025-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:52:21.445866",
+      "cachedPath": "data/pit-cache/esef-filings/NTGY-2025-12-31.json",
+      "bytes": 10636771,
+      "sha256": "c1a0cbe7000843300f1c62b722150aa770f9827d47d80ee2acd5d11c4b0a298e",
+      "retrievedAt": "2026-12-21T13:03:56Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18732",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-05",
+      "auditor": "ERNST & YOUNG, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A08015497",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08015497"
+    },
+    {
+      "registry": "19184",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-04",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08015497",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08015497"
+    },
+    {
+      "registry": "19627",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-21",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08015497",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08015497"
+    },
+    {
+      "registry": "20077",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-28",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08015497",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08015497"
+    },
+    {
+      "registry": "20453",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-21",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08015497",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08015497"
+    },
+    {
+      "registry": "20866",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-24",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08015497",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08015497"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

@@ -88,6 +88,7 @@ class FillPendingOrder:
         lifecycle_outbox: Any | None = None,
         portfolio_auto_policy: Any | None = None,
         reservation_store: Any | None = None,
+        liquidity_pit: Any | None = None,
     ) -> None:
         self._repo = repo
         self._account_repo = account_repo
@@ -109,6 +110,7 @@ class FillPendingOrder:
         self._lifecycle_outbox = lifecycle_outbox
         self._portfolio_auto_policy = portfolio_auto_policy
         self._reservation_store = reservation_store
+        self._liquidity_pit = liquidity_pit
 
     async def _resolve_broker_venue_for_account(self, account_id: str) -> str:
         account_venue: str | None = None
@@ -312,5 +314,6 @@ class FillPendingOrder:
             buy_period_budget=buy_period_budget,
             # Pending BUY no crea reserva: None ⇒ qty×price como candidato.
             period_budget_candidate_notional=None,
+            liquidity_pit=self._liquidity_pit,
         )
         return () if decision.allowed else decision.reasons

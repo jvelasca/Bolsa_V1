@@ -30,6 +30,7 @@ export * from "./position-operating-truth.js";
 export * from "./exit-route-view.js";
 export * from "./daily-desk.js";
 export * from "./daily-desk-auto-projection.js";
+export * from "./data-quality-contract.js";
 export * from "./auto-operational-monitor.js";
 export * from "./auto-operation-story.js";
 export * from "./auto-ranking-motive.js";

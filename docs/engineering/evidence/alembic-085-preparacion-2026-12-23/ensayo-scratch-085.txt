@@ -1,0 +1,67 @@
+=== bolsa_v1 antes del ensayo ===
+database: bolsa_v1
+alembic: 084_tech_analysis_cards
+cards: 10
+instruments: 197
+feed: False
+columns: []
+pk: None
+uniques: []
+indexes: []
+fks: []
+=== scratch antes del upgrade ===
+database: bolsa_v1_085_prep
+alembic: 084_tech_analysis_cards
+cards: 10
+instruments: 197
+feed: False
+columns: []
+pk: None
+uniques: []
+indexes: []
+fks: []
+=== scratch tras upgrade 085 ===
+database: bolsa_v1_085_prep
+alembic: 085_analysis_outcome_feed
+cards: 10
+instruments: 197
+feed: True
+columns: ['id', 'card_id', 'instrument_id', 'timeframe', 'as_of_bar_date', 'engine_version', 'status', 'identity_key', 'resolved_bar_date', 'snapshot', 'fed_at', 'updated_at']
+pk: {'constrained_columns': ['id'], 'name': 'analysis_outcome_feed_pkey', 'comment': None, 'dialect_options': {'postgresql_include': []}}
+uniques: ['analysis_outcome_feed_card_id_key']
+indexes: ['analysis_outcome_feed_card_id_key', 'analysis_outcome_feed_instrument_tf_asof_idx']
+fks: [{'name': 'analysis_outcome_feed_card_id_fkey', 'constrained_columns': ['card_id'], 'referred_table': 'instrument_technical_analyses', 'referred_columns': ['id']}, {'name': 'analysis_outcome_feed_instrument_id_fkey', 'constrained_columns': ['instrument_id'], 'referred_table': 'instruments', 'referred_columns': ['id']}]
+=== scratch tras downgrade 084 ===
+database: bolsa_v1_085_prep
+alembic: 084_tech_analysis_cards
+cards: 10
+instruments: 197
+feed: False
+columns: []
+pk: None
+uniques: []
+indexes: []
+fks: []
+=== scratch tras segundo upgrade 085 ===
+database: bolsa_v1_085_prep
+alembic: 085_analysis_outcome_feed
+cards: 10
+instruments: 197
+feed: True
+columns: ['id', 'card_id', 'instrument_id', 'timeframe', 'as_of_bar_date', 'engine_version', 'status', 'identity_key', 'resolved_bar_date', 'snapshot', 'fed_at', 'updated_at']
+pk: {'constrained_columns': ['id'], 'name': 'analysis_outcome_feed_pkey', 'comment': None, 'dialect_options': {'postgresql_include': []}}
+uniques: ['analysis_outcome_feed_card_id_key']
+indexes: ['analysis_outcome_feed_card_id_key', 'analysis_outcome_feed_instrument_tf_asof_idx']
+fks: [{'name': 'analysis_outcome_feed_card_id_fkey', 'constrained_columns': ['card_id'], 'referred_table': 'instrument_technical_analyses', 'referred_columns': ['id']}, {'name': 'analysis_outcome_feed_instrument_id_fkey', 'constrained_columns': ['instrument_id'], 'referred_table': 'instruments', 'referred_columns': ['id']}]
+=== bolsa_v1 despues del ensayo ===
+database: bolsa_v1
+alembic: 084_tech_analysis_cards
+cards: 10
+instruments: 197
+feed: False
+columns: []
+pk: None
+uniques: []
+indexes: []
+fks: []
+DRY_RUN_OK

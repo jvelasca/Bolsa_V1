@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "auto-wave1-remediacion-registration-check-v1",
+  "campaignId": "auto-wave1-remediacion-a51bff10-2026-12-18",
+  "findingId": "REMEDIACION-LIMITACIONES-2026-12-18",
+  "requirement": "Registrar el dictamen externo recibido sobre a51bff10 (Docker Linux, import-linter, ESLint, E2E mock y calendarios A-07) y documentar los límites abiertos. Este documento NO reproduce los resultados ni cierra requisitos.",
+  "closureCriterion": "Transcripción fiel del dictamen, metadatos de identidad del commit y observación separada del CI remoto. No modifica código, pruebas, versiones, workflows ni gobernanza.",
+  "shaAudited": {
+    "subject": "commit-de-codigo-publicado",
+    "commitSha": "a51bff109b1502afcaa8cda51a703de273d90e14",
+    "shortSha": "a51bff10",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "previousCommit": "d89cfe875c79f2e55e00a780d74840ddde36dfeb",
+    "commitDate": "2026-12-18T16:16:51+01:00",
+    "diffStat": "55 files changed, 2241 insertions(+), 192 deletions(-)",
+    "packageVersion": "2.11.249-beta"
+  },
+  "verdictSource": {
+    "nature": "dictamen externo recibido",
+    "transcribed": true,
+    "reproducedInThisCampaign": false,
+    "diffsInspectedInThisCampaign": false
+  },
+  "communicatedResults": [
+    { "area": "Python en Docker Linux", "result": "8404 passed, 15 skipped, 0 failed", "communicated": true, "reproducedInThisCampaign": false },
+    { "area": "import-linter", "result": "4 contratos conservados, 0 rotos", "communicated": true, "reproducedInThisCampaign": false },
+    { "area": "vectorbt_optuna", "result": "4 passed", "communicated": true, "reproducedInThisCampaign": false },
+    { "area": "Ruff / mypy", "result": "Sin incidencias; 666 ficheros revisados", "communicated": true, "reproducedInThisCampaign": false },
+    { "area": "Frontend", "result": "Typecheck OK; 423 archivos Vitest, 3165 tests", "communicated": true, "reproducedInThisCampaign": false },
+    { "area": "ESLint", "result": "0 errores, 0 warnings", "communicated": true, "reproducedInThisCampaign": false },
+    { "area": "E2E mock", "result": "44 passed, 13 skipped (Estudios omitido por diseño)", "communicated": true, "reproducedInThisCampaign": false },
+    { "area": "Calendarios A-07", "result": "8 manifiestos, digests y calendarios comprobados", "communicated": true, "reproducedInThisCampaign": false },
+    { "area": "Smoke estricto", "result": "Endpoints y UI responden con frescura basada en manifiestos (MARKET_CALENDAR_ALLOW_LEGACY=false)", "communicated": true, "reproducedInThisCampaign": false }
+  ],
+  "remoteCiObserved": {
+    "source": "gh run list --commit a51bff109b1502afcaa8cda51a703de273d90e14",
+    "observedAt": "2026-12-18",
+    "note": "Observación de estado de GitHub Actions; no se inspeccionaron logs ni diffs en esta campaña. No forma parte del dictamen externo.",
+    "runs": [
+      { "workflow": "Python CI", "runId": 50324670154, "status": "completed", "conclusion": "success", "createdAt": "2026-12-18T15:17:08Z", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50324670154" },
+      { "workflow": "Frontend CI", "runId": 50324670379, "status": "completed", "conclusion": "success", "createdAt": "2026-12-18T15:17:08Z", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50324670379" },
+      { "workflow": "Fase 2 scientific", "runId": 50324670215, "status": "completed", "conclusion": "success", "createdAt": "2026-12-18T15:17:08Z", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50324670215" },
+      { "workflow": "Optimize lab", "runId": 50324670444, "status": "completed", "conclusion": "success", "createdAt": "2026-12-18T15:17:08Z", "url": "https://github.com/jvelasca/Bolsa_V1/actions/runs/50324670444" }
+    ]
+  },
+  "openLimits": [
+    "Resultados locales comunicados por el dictamen; no reproducidos en esta campaña.",
+    "E2E de Estudios: 13 omitidos por ausencia de contrato backend GET/POST /api/auto/estudios.",
+    "AUTO/PAPER y dinero real no autorizados; gobernanza sin cambios.",
+    "DLL nativas bloqueadas en el host Windows (grimp._rustgrimp, llvmlite); mitigación vía scripts/py-check-docker.mjs.",
+    "Manifiestos A-07 generados con exchange-calendars==4.13.4 pinneado, no descargados de cada exchange.",
+    "Sin contraste independiente del diff de a51bff10 por esta campaña."
+  ],
+  "governance": {
+    "a01Closed": false,
+    "gate0": "BLOCKED",
+    "pr132": "sin cambios",
+    "autoPaper": "no autorizado",
+    "realMoney": "no autorizado",
+    "masterAuditModified": false,
+    "historicalCampaignsModified": false
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "ALM",
+  "instrumentId": "cmvqgdwe7000rxn4go6bvhv1i",
+  "generatedAt": "2026-12-21T13:17:22Z",
+  "sources": [
+    {
+      "ticker": "ALM",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007996",
+      "entityName": "ALMIRALL S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007996/2021-12-31/ESEF/ES/0/95980020140005007996-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ALM-2021-12-31.json",
+      "bytes": 105297,
+      "sha256": "093b77b1e5dea122546aba36b2bf5e1f41f94fc0676ed0286622284a40471ddd",
+      "retrievedAt": "2026-12-21T12:56:59Z"
+    },
+    {
+      "ticker": "ALM",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007996",
+      "entityName": "ALMIRALL S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007996/2021-12-31/ESEF/ES/0/95980020140005007996-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ALM-2021-12-31.json",
+      "bytes": 105297,
+      "sha256": "093b77b1e5dea122546aba36b2bf5e1f41f94fc0676ed0286622284a40471ddd",
+      "retrievedAt": "2026-12-21T12:56:59Z"
+    },
+    {
+      "ticker": "ALM",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007996",
+      "entityName": "ALMIRALL S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007996/2022-12-31/ESEF/ES/0/95980020140005007996-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:25:04.912824",
+      "cachedPath": "data/pit-cache/esef-filings/ALM-2022-12-31.json",
+      "bytes": 2272526,
+      "sha256": "cc397912ce7c74e488b8229e77649699a78c4069a61086a4024680b3039a4cc4",
+      "retrievedAt": "2026-12-21T12:57:00Z"
+    },
+    {
+      "ticker": "ALM",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007996",
+      "entityName": "ALMIRALL S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007996/2023-12-31/ESEF/ES/0/95980020140005007996-2023-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:04:37.128987",
+      "cachedPath": "data/pit-cache/esef-filings/ALM-2023-12-31.json",
+      "bytes": 2836884,
+      "sha256": "d026d6b54b369861cdb6aa2e71a7cf160d3920f07aec14598cada506d33fc7fc",
+      "retrievedAt": "2026-12-21T12:57:00Z"
+    },
+    {
+      "ticker": "ALM",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007996",
+      "entityName": "ALMIRALL S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007996/2024-12-31/ESEF/ES/0/95980020140005007996-2024-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:21:51.445250",
+      "cachedPath": "data/pit-cache/esef-filings/ALM-2024-12-31.json",
+      "bytes": 3176783,
+      "sha256": "df950e4e3981d930f979236241e09f9bdec03e3cee05a01147cb1c886a2d42f0",
+      "retrievedAt": "2026-12-21T12:57:00Z"
+    },
+    {
+      "ticker": "ALM",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "95980020140005007996",
+      "entityName": "ALMIRALL S.A.",
+      "jsonUrl": "https://filings.xbrl.org/95980020140005007996/2025-12-31/ESEF/ES/0/95980020140005007996-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:52:44.699614",
+      "cachedPath": "data/pit-cache/esef-filings/ALM-2025-12-31.json",
+      "bytes": 2723269,
+      "sha256": "0b4d2cf5a627a261ffc993bea0ff60a1693558d914ca903d94912f9e95fb817b",
+      "retrievedAt": "2026-12-21T12:57:00Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18739",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-22",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A-58869389",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-58869389"
+    },
+    {
+      "registry": "19195",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-21",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-58869389",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-58869389"
+    },
+    {
+      "registry": "19625",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-20",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-58869389",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-58869389"
+    },
+    {
+      "registry": "20043",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-19",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-58869389",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-58869389"
+    },
+    {
+      "registry": "20455",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-24",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-58869389",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-58869389"
+    },
+    {
+      "registry": "20863",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-23",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A-58869389",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A-58869389"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

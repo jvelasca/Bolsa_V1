@@ -39,6 +39,9 @@ import {
   pickSubmitIntentForInstrument,
   useInFlightSubmitIntents,
 } from "@/features/operations/use-in-flight-submit-intents";
+import { Link } from "react-router-dom";
+import { valueDiaDSimHref } from "@/features/auto/auto-nav";
+import { positionOpenDateFromTransactions } from "@/features/auto-sim-walk/sim-walk-to-replay";
 
 type OperationsTab = "open" | "pending";
 
@@ -134,6 +137,12 @@ export function OperationsPanel({
     staleTime: 15_000,
   });
 
+  const transactionsQuery = useQuery({
+    queryKey: ["portfolio-transactions", accountScope, 500],
+    queryFn: () => api.getTransactions(500),
+    staleTime: 30_000,
+  });
+
   const boardQuery = useQuery({
     queryKey: ["decision-board", effectiveAccountId],
     queryFn: () => api.getDecisionBoard(effectiveAccountId!),
@@ -175,6 +184,19 @@ export function OperationsPanel({
         : allPositions,
     [allPositions, scopeInstrumentId],
   );
+  const openDateByInstrument = useMemo(() => {
+    const txs = transactionsQuery.data?.data ?? [];
+    const map = new Map<string, string>();
+    for (const pos of allPositions) {
+      const openDate = positionOpenDateFromTransactions(
+        txs,
+        pos.instrumentId,
+        pos.symbol,
+      );
+      if (openDate) map.set(pos.instrumentId, openDate);
+    }
+    return map;
+  }, [allPositions, transactionsQuery.data]);
 
   const scopedPending = useMemo(
     () =>
@@ -395,16 +417,33 @@ export function OperationsPanel({
                         </td>
 
                         <td className="px-2 py-1">
-                          <PositionExitDrawerActions
-                            position={pos}
-                            compact
-                            primaryOnly
-                            protectPlan={protectPlanByInstrument.get(
-                              pos.instrumentId,
-                            )}
-                            portfolioReconStatus={portfolioReconStatus}
-                            className="items-end"
-                          />
+                          <div className="flex flex-col items-end gap-1">
+                            <PositionExitDrawerActions
+                              position={pos}
+                              compact
+                              primaryOnly
+                              protectPlan={protectPlanByInstrument.get(
+                                pos.instrumentId,
+                              )}
+                              portfolioReconStatus={portfolioReconStatus}
+                              className="items-end"
+                            />
+                            <Link
+                              to={valueDiaDSimHref({
+                                symbol: pos.symbol,
+                                instrumentId: pos.instrumentId,
+                                diaD:
+                                  openDateByInstrument.get(pos.instrumentId) ??
+                                  null,
+                                from: "cartera",
+                              })}
+                              className="shrink-0 rounded border border-red-600/50 bg-red-600/5 px-1.5 py-0.5 text-[10px] font-medium text-red-700 hover:bg-red-600/15 dark:text-red-300"
+                              data-testid={`ops-value-sim-${pos.symbol}`}
+                              title="Viaja a la fecha de apertura (día D) y evalúa el catálogo actual con datos ≤ D día a día hasta hoy, con dinero virtual"
+                            >
+                              Simular D→hoy
+                            </Link>
+                          </div>
                         </td>
                       </tr>
                       {showRoute ? (

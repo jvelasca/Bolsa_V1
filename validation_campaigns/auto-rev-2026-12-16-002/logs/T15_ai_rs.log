@@ -1,0 +1,8 @@
+COMMAND: uv run --no-sync pytest packages/py/ai/tests/test_adaptation_schema.py packages/py/ai/tests/test_audit_sink.py packages/py/ai/tests/test_proxy_heuristic.py packages/py/ai/tests/test_golden_and_ollama.py apps/api-python/tests/test_ai_adaptation_routes.py -q -rs
+ENV_EXTRA: {"DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+....................s........                                            [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] packages\py\ai\tests\test_golden_and_ollama.py:81: Ollama respondió vacío o modelo ausente
+28 passed, 1 skipped in 30.93s
+
+EXIT=0

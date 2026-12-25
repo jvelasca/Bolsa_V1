@@ -17,8 +17,13 @@
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadEnvFile } from './lib/load-env.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+// .env antes del perfil: un AUTO_SIMULATION_WORKER_ENABLED=0 escrito solo en
+// .env debe ganar al relleno de dev:auto. El shell ya exportado sigue mandando.
+loadEnvFile();
 
 /** Perfil dev: todo lo que la auditoría pedía declarado y encendido EN ESTE PERFIL. */
 const AUTO_DEV_PROFILE = {

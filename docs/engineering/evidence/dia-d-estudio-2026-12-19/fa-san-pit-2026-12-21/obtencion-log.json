@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "dia-d-fa-pit-evidence-acquisition-san-v1",
+  "instrumentId": "cmvqgdwcp0000xn4gvuf7pqvl",
+  "source": "CNMV IFA (registro publico) + Informes Anuales auditados publicados por Banco Santander",
+  "cnmvListUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A39000013",
+  "packageBuiltAtUtc": "2026-12-21T11:02:20Z",
+  "reports": [
+    {
+      "fiscalYear": 2020,
+      "registry": "18744",
+      "officialPublicationDate": "2021-02-23",
+      "sourcePdfFile": "cuentas-consolidadas-2021.pdf",
+      "sourcePdfTitle": "Annual Report SPA 2021",
+      "sourcePdfCreationDate": "D:20220225112431Z",
+      "bytes": 15974780,
+      "sha256": "4340b8e46fa4972dc106803971f99dc818a68ecb1cb53b3d1fa19a30cf30eb06",
+      "downloadedAtUtc": "2026-12-21T10:55:04Z",
+      "evidenceNote": "FY2020 comparative ('2020*') extracted from Informe Anual 2021 (cuentas-consolidadas-2021.pdf, published 2022-02-25). Original FY2020 CNMV IFA registry 18744 was published 2021-02-23; that official CNMV publication date anchors availableAt."
+    },
+    {
+      "fiscalYear": 2021,
+      "registry": "19240",
+      "officialPublicationDate": "2022-02-25",
+      "sourcePdfFile": "cuentas-consolidadas-2021.pdf",
+      "sourcePdfTitle": "Annual Report SPA 2021",
+      "sourcePdfCreationDate": "D:20220225112431Z",
+      "bytes": 15974780,
+      "sha256": "4340b8e46fa4972dc106803971f99dc818a68ecb1cb53b3d1fa19a30cf30eb06",
+      "downloadedAtUtc": "2026-12-21T10:55:04Z",
+      "evidenceNote": "FY2021 statements from Informe Anual 2021."
+    },
+    {
+      "fiscalYear": 2022,
+      "registry": "19679",
+      "officialPublicationDate": "2023-02-28",
+      "sourcePdfFile": "cuentas-consolidadas-2022.pdf",
+      "sourcePdfTitle": "Banco Santander. Informe Anual 2022",
+      "sourcePdfCreationDate": "D:20230227203054Z",
+      "bytes": 53073061,
+      "sha256": "2b955de1beafd6b8e29f60ae02ffd820c6e4ea913b3103299dbc2e7035756635",
+      "downloadedAtUtc": "2026-12-21T10:55:06Z",
+      "evidenceNote": "FY2022 statements from Informe Anual 2022."
+    },
+    {
+      "fiscalYear": 2023,
+      "registry": "20044",
+      "officialPublicationDate": "2024-02-19",
+      "sourcePdfFile": "cuentas-consolidadas-2023.pdf",
+      "sourcePdfTitle": "Santander. Informe Anual 2023",
+      "sourcePdfCreationDate": "D:20240219173040Z",
+      "bytes": 44643626,
+      "sha256": "f26d6ae21f064acfc66205554268698e50602cc4c98e17d30989c37d1516d016",
+      "downloadedAtUtc": "2026-12-21T10:55:06Z",
+      "evidenceNote": "FY2023 statements from Informe Anual 2023."
+    },
+    {
+      "fiscalYear": 2024,
+      "registry": "20509",
+      "officialPublicationDate": "2025-02-28",
+      "sourcePdfFile": "cuentas-consolidadas-2024.pdf",
+      "sourcePdfTitle": "Santander Informe Anual 2024",
+      "sourcePdfCreationDate": "D:20250226101416Z",
+      "bytes": 43054844,
+      "sha256": "8b9f71535a64a6d2310590813cc47ac6048b0fdea53d985e83f5df0244a1dff6",
+      "downloadedAtUtc": "2026-12-21T10:55:09Z",
+      "evidenceNote": "FY2024 statements from Informe Anual 2024. The Informe Anual 2025 re-expresses 2024 comparatives (2024A, Margen bruto 58,380M); this FY2024 vintage keeps the originally published figure (61,876M) and does not backdate the later restatement."
+    },
+    {
+      "fiscalYear": 2025,
+      "registry": "20875",
+      "officialPublicationDate": "2026-02-25",
+      "sourcePdfFile": "cuentas-consolidadas-2025.pdf",
+      "sourcePdfTitle": "Santantander Informe Anual 2025",
+      "sourcePdfCreationDate": "D:20260226235432+01'00'",
+      "bytes": 38740548,
+      "sha256": "466f198032a287429fa17b24aea7ed0d575dee33dd925739ab8f2d209904e5d5",
+      "downloadedAtUtc": "2026-12-21T10:55:11Z",
+      "evidenceNote": "FY2025 statements from Informe Anual 2025."
+    }
+  ],
+  "mapping": {
+    "symbol": "SAN",
+    "instrumentId": "cmvqgdwcp0000xn4gvuf7pqvl",
+    "exchange": "BME",
+    "isinReference": "ES0113900J37"
+  }
+}

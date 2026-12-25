@@ -1,0 +1,34 @@
+Cierre de procesos — arranque API y ledger — 2026-12-23
+Captura: 2026-12-23T20:36:12.1811265+01:00
+
+GET /api/health status=200
+schema_revision=085_analysis_outcome_feed
+auto_runtime.worker_enabled=False
+paperDExecuteEnv=False
+xtb=configured XTB_BRIDGE_URL set
+worker_arq=degraded No Arq worker heartbeat (worker down or never started)
+worker_scheduler=degraded scheduler sin latido reciente
+worker_queue=degraded queue sin latido reciente
+dia_d_sim_worker.activationAllowed=False canProcess=False
+GET Vite / status=200
+
+8000 LISTENING: True
+TCP    0.0.0.0:8000           0.0.0.0:0              LISTENING       27948
+3002 LISTENING: False
+5173 LISTENING: True
+TCP    127.0.0.1:5173         0.0.0.0:0              LISTENING       10800
+5432 LISTENING: True
+TCP    0.0.0.0:5432           0.0.0.0:0              LISTENING       20844
+TCP    [::]:5432              [::]:0                 LISTENING       20844
+TCP    [::1]:5432             [::]:0                 LISTENING       25376
+
+Consumidores buscados: run_dev.py, launch.pyw, xtb-bridge-mock, scheduler_worker, queue_poll_worker, arq_worker, window-forward-runner.mjs, v2_76_forward
+PID=6220 NAME=python.exe CMD="C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\.venv\Scripts\python.exe" apps\api-python\run_dev.py
+PID=27948 NAME=python.exe CMD="C:\Users\josea\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\python.exe" apps\api-python\run_dev.py
+Vite:
+PID=12348 NAME=cmd.exe CMD=C:\windows\system32\cmd.exe /d /s /c vite
+PID=10800 NAME=node.exe CMD=node   "C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\web\node_modules\.bin\\..\vite\bin\vite.js" 
+
+Vite detenido a las 20:33:18. Reapareció a las 20:33:35 (terminal started_at 2026-12-23T19:33:35.984Z) con pnpm --filter @bolsa/web dev.
+API en marcha desde 2026-12-23T20:33:24+01:00. XTB_BRIDGE_AUTOSTART=0. :3002 libre.
+Launcher, workers y runner forward: ausentes.

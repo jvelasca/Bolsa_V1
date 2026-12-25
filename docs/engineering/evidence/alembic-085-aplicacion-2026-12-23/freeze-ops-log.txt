@@ -1,0 +1,13 @@
+﻿freeze_start=2026-12-23 19:40:02.408 +01:00
+stopped_launcher pid=16172 name=pythonw
+stopped_launcher pid=6236 name=pythonw
+stopped_api_or_xtb pid=27464 cmd="C:\Users\josea\AppData\Local\Python\pythoncore-3.14-64\python.exe"  apps/api-python/run_dev.py
+api_or_xtb_already_gone pid=23368
+api_or_xtb_already_gone pid=20768
+stopped_scheduled_task BolsaV1_WindowForward previous_state=Running
+stopped_forward pid=26660 cmd="C:\Users\josea\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\python.exe" C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\scripts\v2_76_forward_market_material.py --account-id 1484e253d2d54645945a6b1d7 --version-a v283-window-a --watch-size 20 --interval-seconds 60 --max-ticks 400 --stop-when-ready --level evidence --json --out operability_runs/forward-market-20261223.json --watch-from-estudio
+forward_already_gone pid=27976
+forward_already_gone pid=20468
+forward_already_gone pid=25284
+forward_already_gone pid=27444
+freeze_end=2026-12-23 19:40:11.750 +01:00

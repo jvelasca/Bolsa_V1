@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "auto-wave1-group-check-v1",
+  "campaignId": "auto-wave1-2026-12-16",
+  "group": "T01",
+  "name": "Datos",
+  "requirementIds": ["A-02", "A-03", "A-05", "A-07", "A-09", "A-10"],
+  "status": "INCONCLUSIVE",
+  "reason": "Suites técnicas de datos/fixtures y PG aislado PASS; la validación histórica PIT real depende de Gate 0 PIT histórico BLOCKED y de un export verificable <= t0=2026-11-02, no acreditado en Ola 1.",
+  "subchecks": [
+    {
+      "name": "T01_data_baseline",
+      "status": "PASS",
+      "observed": "142 passed",
+      "exitCode": 0,
+      "log": "logs/T01_data_baseline.log",
+      "logSha256": "sha256:48892964e6a11aca81309f447ac3c3085b6f759140859781329bbf9c7a3af6bc"
+    },
+    {
+      "name": "T01_sector_pit_pg",
+      "status": "PASS",
+      "observed": "6 passed en PostgreSQL aislado con SECTOR_PIT_PG_REQUIRED=1",
+      "exitCode": 0,
+      "log": "logs/T01_sector_pit_pg.log",
+      "logSha256": "sha256:fa161ba816ea902c1282dd6f32e6095e6bdb07beb288763cbe982b45685e640d"
+    },
+    {
+      "name": "T01_olap_quality_calendar_liquidity_fixtures",
+      "status": "PASS",
+      "observed": "auto_data_integrity_audit.py overall=PASS con 17 checks (8 calidad, 3 OHLCV, 5 liquidez PIT, 1 calendario); 135+85+25+111 tests técnicos PASS",
+      "exitCode": 0,
+      "log": "logs/A10_auto_data_integrity_audit.log"
+    },
+    {
+      "name": "T01_historial_PIT_real",
+      "status": "NOT_RUN",
+      "observed": "Sin export histórico PIT verificable <= 2026-11-02; Gate 0 BLOCKED; no se declara PASS histórico",
+      "exitCode": null,
+      "log": null
+    }
+  ],
+  "notMeasured": [
+    "Cobertura histórica PIT real para t0=2026-11-02",
+    "Validación económica real"
+  ],
+  "limitations": [
+    "Los fixtures son sintéticos SYNTHETIC_TECHNICAL y no validan historia PIT real",
+    "PostgreSQL se usó en base aislada con workers OFF"
+  ]
+}

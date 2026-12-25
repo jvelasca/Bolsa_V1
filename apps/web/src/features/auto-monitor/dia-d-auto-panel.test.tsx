@@ -313,6 +313,76 @@ describe("DiaDAutoPanel", () => {
     ).toBe("true");
   });
 
+  it("declara la sesión resuelta cuando D no es hábil (2025-01-01 → 2024-12-31)", async () => {
+    const mock = vi.mocked(api.getAutoDiaDReplay);
+    const original = mock.getMockImplementation();
+    mock.mockResolvedValueOnce({
+      available: true,
+      readOnly: true,
+      day: "2025-01-01",
+      artifactModifiedAt: "2026-10-18T20:00:00+00:00",
+      schemaVersion: "dia-d-auto-v1",
+      summary: {
+        verdict: "PARTIAL",
+        match: 1,
+        divergent: 0,
+        notMeasured: 1,
+        steps: 2,
+      },
+      steps: [
+        {
+          step: "SIGNAL",
+          declared: 1,
+          executed: 1,
+          verdict: "MATCH",
+          measurement: "COMPLETE",
+        },
+      ],
+      oos: {
+        closedCount: 1,
+        openCount: 0,
+        realizedRTotal: 1,
+        unmeasuredCount: 0,
+        realized: [],
+        open: [],
+      },
+      meta: {
+        account: "acc-1",
+        versionA: "v283-window-a",
+        day: "2025-01-01",
+        requestedDay: "2025-01-01",
+        sessionDay: "2024-12-31",
+        dayResolution: {
+          requestedDay: "2025-01-01",
+          sessionDay: "2024-12-31",
+          adjusted: true,
+          reason: "prior_session",
+        },
+        watchSize: 1,
+        watchSource: "explicit",
+      },
+      limits: ["sesión resuelta"],
+      executedDetail: {},
+      notes: [],
+    } as never);
+
+    renderPanel("/auto-monitor?mode=dia-d&day=2025-01-01");
+
+    const notice = await screen.findByTestId("dia-d-auto-session-resolution");
+    expect(notice.getAttribute("data-requested-day")).toBe("2025-01-01");
+    expect(notice.getAttribute("data-session-day")).toBe("2024-12-31");
+    expect(notice.textContent).toContain("D solicitado 2025-01-01");
+    expect(notice.textContent).toContain("se verificó la sesión anterior");
+    expect(notice.textContent).toContain("2024-12-31");
+    expect(notice.textContent).toContain("prior_session");
+    expect(
+      screen.getByTestId("dia-d-auto-last-artifact").textContent,
+    ).toContain("sesión 2024-12-31");
+    expect(screen.getByTestId("dia-d-auto-session-hint")).toBeTruthy();
+
+    if (original) mock.mockImplementation(original);
+  });
+
   it("test_absent_measurement_is_not_rendered_as_zero", async () => {
     // O-3 — `oos` AUSENTE (no `closedCount: 0`, que sería un cero MEDIDO) no puede
     // pintarse como «0 cerrados»: esa cifra la UI la estaría inventando. Se rotula el

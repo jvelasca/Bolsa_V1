@@ -1,0 +1,29 @@
+Aborto de la primera ventana — API reaparecida — 2026-12-23
+
+Condición de parada: un consumidor volvió a estar vivo durante la ventana.
+
+Hecho:
+- 19:40:33 comienza pg_dump post-freeze sobre bolsa_v1 en 084.
+- 19:40:35 otra sesión de Cursor lanza `python apps/api-python/run_dev.py` (terminal «Restart API and XTB mock for local UI», shell pid 5980).
+- 19:40:36 arranca la API en :8000.
+- database_bootstrap / ensure_migrated aplica 085 fuera de la secuencia controlada.
+- La UI (Vite seguía en 5173) llama GET /api/instruments/cmvqgdwcw0001xn4gctx3pvn0/technical-analysis?timeframe=1d
+- 5 fichas cambian updated_at a 2026-12-23 18:40:50+00
+- analysis_outcome_feed queda con 5 filas (la ventana exigía ledger vacío)
+
+Contraste scratch (dump) vs bolsa_v1 tras el aborto:
+- publication, outcome, news, status e identidad: iguales
+- updated_at distinto en 5 ids:
+  ce02c11426eb421b8a3469d11
+  153cc71c7d0140c8a265dc113
+  46487fadc2bc492cbb6642ff8
+  22d796e838dd4abe86f2bb271
+  ac7813838e2e4723affb7bfbf
+
+Acción:
+- se detuvo la API reaparecida (y un segundo rearranque a las 19:45:16)
+- no se resolvió arrancando más procesos
+- se restauró bolsa_v1 desde la copia post-freeze verificada en scratch, con --no-alembic
+- después se reanudó la secuencia: baseline, alembic upgrade 085_analysis_outcome_feed, postcondiciones
+
+No se alimentó el ledger en la aplicación controlada final.

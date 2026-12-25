@@ -485,6 +485,60 @@ async def test_value_replay_keeps_the_previous_value_artifact_on_failure(
     assert previous.read_text(encoding="utf-8") == before
 
 
+def test_compact_error_tail_prefers_blocked_line_and_drops_warning_noise() -> None:
+    stderr = (
+        "C:\\repo\\v2_89.py:688: DeprecationWarning: 'WindowsSelectorEventLoopPolicy' "
+        "is deprecated\n"
+        "  asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())\n"
+        "# BLOQUEADO: no se pudo ejercitar el DÍA-D AUTO (RuntimeError: día inválido)\n"
+    )
+    tail = handler._compact_error_tail(stderr)
+    assert tail.startswith("# BLOQUEADO:")
+    assert "DeprecationWarning" not in tail
+    assert "set_event_loop_policy" not in tail
+
+
+def test_compact_error_tail_without_blocked_line_skips_warning_noise() -> None:
+    stderr = (
+        "C:\\repo\\v2_89.py:688: DeprecationWarning: deprecated\n"
+        "  asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())\n"
+        "RuntimeError: sin barras D1\n"
+    )
+    assert handler._compact_error_tail(stderr) == "RuntimeError: sin barras D1"
+    assert handler._compact_error_tail("   \n") == ""
+
+
+@pytest.mark.asyncio
+async def test_failed_job_error_is_compact_and_hides_python_warnings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _root(tmp_path)
+    job = _job()
+
+    def _spawn(cmd: list[str], **kwargs: Any) -> _FakeProc:  # noqa: ARG001 — firma Popen
+        stderr = kwargs["stderr"]
+        stderr.write(
+            b"C:\\repo\\v2_89.py:688: DeprecationWarning: deprecated\n"
+            b"  asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())\n"
+            b"# BLOQUEADO: no se pudo ejercitar el DIA-D AUTO (RuntimeError: sin sesion)\n"
+        )
+        stderr.flush()
+        return _FakeProc(code=2)
+
+    monkeypatch.setattr(handler, "_repo_root", lambda: root)
+    monkeypatch.setattr(handler, "SqlAlchemyAutoOpsJobRepository", _FakeJobRepo)
+    monkeypatch.setattr(handler, "_spawn_process", _spawn)
+
+    with pytest.raises(handler.DiaDReplayFailed) as excinfo:
+        await handler.run_dia_d_replay_job(job, _FakeFactory(), timeout_seconds=60)
+
+    message = str(excinfo.value)
+    assert "exit 2" in message
+    assert "# BLOQUEADO" in message
+    assert "DeprecationWarning" not in message
+    assert "set_event_loop_policy" not in message
+
+
 # ── H-145-4: el latido se renueva aunque todavía no haya línea de progreso ─────────
 
 

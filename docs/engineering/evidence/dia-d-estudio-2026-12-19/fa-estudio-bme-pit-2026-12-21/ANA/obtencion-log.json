@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "ANA",
+  "instrumentId": "cmvqgdwej000yxn4gga2ifz4s",
+  "generatedAt": "2026-12-21T13:17:22Z",
+  "sources": [
+    {
+      "ticker": "ANA",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "54930002KP75TLLLNO21",
+      "entityName": "Acciona SA",
+      "jsonUrl": "https://filings.xbrl.org/54930002KP75TLLLNO21/2021-12-31/ESEF/ES/0/acciona-2021-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ANA-2021-12-31.json",
+      "bytes": 133167,
+      "sha256": "89eb311a1a0863dd64268fb133723611b35cad0b0672589349d00b5a22a79822",
+      "retrievedAt": "2026-12-21T12:57:07Z"
+    },
+    {
+      "ticker": "ANA",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "54930002KP75TLLLNO21",
+      "entityName": "Acciona SA",
+      "jsonUrl": "https://filings.xbrl.org/54930002KP75TLLLNO21/2021-12-31/ESEF/ES/0/acciona-2021-12-31.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/ANA-2021-12-31.json",
+      "bytes": 133167,
+      "sha256": "89eb311a1a0863dd64268fb133723611b35cad0b0672589349d00b5a22a79822",
+      "retrievedAt": "2026-12-21T12:57:07Z"
+    },
+    {
+      "ticker": "ANA",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "54930002KP75TLLLNO21",
+      "entityName": "Acciona SA",
+      "jsonUrl": "https://filings.xbrl.org/54930002KP75TLLLNO21/2022-12-31/ESEF/ES/0/54930002KP75TLLLNO21-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:25:22.992409",
+      "cachedPath": "data/pit-cache/esef-filings/ANA-2022-12-31.json",
+      "bytes": 8173575,
+      "sha256": "854be1b0269f9035e483887dc0de50ac03c659ef08d94d63aa41d79403380bf5",
+      "retrievedAt": "2026-12-21T12:57:07Z"
+    },
+    {
+      "ticker": "ANA",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "54930002KP75TLLLNO21",
+      "entityName": "Acciona SA",
+      "jsonUrl": "https://filings.xbrl.org/54930002KP75TLLLNO21/2023-12-31/ESEF/ES/0/54930002KP75TLLLNO21-2023-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:04:45.374378",
+      "cachedPath": "data/pit-cache/esef-filings/ANA-2023-12-31.json",
+      "bytes": 8262221,
+      "sha256": "8875556e57d9a00e325c6fa4398b75476e9a2ba5193079e404ba43bdf73c2586",
+      "retrievedAt": "2026-12-21T12:57:21Z"
+    },
+    {
+      "ticker": "ANA",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "54930002KP75TLLLNO21",
+      "entityName": "Acciona SA",
+      "jsonUrl": "https://filings.xbrl.org/54930002KP75TLLLNO21/2025-12-31/ESEF/ES/0/54930002KP75TLLLNO21-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:47:33.112098",
+      "cachedPath": "data/pit-cache/esef-filings/ANA-2025-12-31.json",
+      "bytes": 11329357,
+      "sha256": "e1eec74a3aa2f6589c41017bc1de07b35865cf7b929818c862ea2427df9b7a9e",
+      "retrievedAt": "2026-12-21T12:57:21Z"
+    },
+    {
+      "ticker": "ANA",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "54930002KP75TLLLNO21",
+      "entityName": "Acciona SA",
+      "jsonUrl": "https://filings.xbrl.org/54930002KP75TLLLNO21/2025-12-31/ESEF/ES/0/54930002KP75TLLLNO21-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:47:33.112098",
+      "cachedPath": "data/pit-cache/esef-filings/ANA-2025-12-31.json",
+      "bytes": 11329357,
+      "sha256": "e1eec74a3aa2f6589c41017bc1de07b35865cf7b929818c862ea2427df9b7a9e",
+      "retrievedAt": "2026-12-21T12:57:21Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18738",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-19",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A08001851",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08001851"
+    },
+    {
+      "registry": "19221",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-03-10",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08001851",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08001851"
+    },
+    {
+      "registry": "19666",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-27",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08001851",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08001851"
+    },
+    {
+      "registry": "20113",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-03-01",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08001851",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08001851"
+    },
+    {
+      "registry": "20496",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-28",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08001851",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08001851"
+    },
+    {
+      "registry": "20915",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-26",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A08001851",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A08001851"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

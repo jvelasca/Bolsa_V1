@@ -36,7 +36,7 @@ from typing import Any
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _DOTENV = _REPO_ROOT / ".env"
-_BUMP = "2.11.247-beta"
+_BUMP = "2.11.254-beta"
 
 logger = logging.getLogger("v2_219_dia_d_sim_walk_s21")
 
@@ -200,6 +200,7 @@ def _run_pack(
     *,
     contrast: bool,
     max_trading_days: int | None,
+    calendar_manifest: Any,
 ) -> dict[str, Any]:
     from bolsa_application.dia_d_sim_signal_provider import (
         FrozenExecutableSimSignalProvider,
@@ -241,6 +242,8 @@ def _run_pack(
         real_fills=fills if contrast else None,
         compute_contrast=bool(contrast and fills),
         sector_by_symbol=sectors or None,
+        calendar_manifest=calendar_manifest,
+        allow_legacy_calendar=False,
     )
     return _artifact_to_dict(artifact)
 
@@ -425,6 +428,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--contrast", action="store_true", help="Activa contraste C + decisionContrast")
     parser.add_argument("--max-trading-days", type=int, default=None)
     parser.add_argument(
+        "--calendar-manifest",
+        type=Path,
+        default=None,
+        help="Manifiesto versionado de calendario (si falta usa MARKET_CALENDAR_MANIFESTS_DIR)",
+    )
+    parser.add_argument(
         "--out",
         type=Path,
         default=_REPO_ROOT / "operability_runs" / "sim-walk" / "s21-latest.json",
@@ -462,10 +471,26 @@ def main(argv: list[str] | None = None) -> int:
                     preset=args.preset,
                 )
             )
+        if args.calendar_manifest is not None:
+            from bolsa_market.market_calendar import load_calendar_manifest_file
+
+            calendar_manifest = load_calendar_manifest_file(args.calendar_manifest)
+        else:
+            from dotenv import load_dotenv
+
+            load_dotenv(_DOTENV, override=False)
+            from bolsa_infrastructure.config import get_settings
+            from bolsa_infrastructure.market_calendar_catalog import (
+                resolve_runtime_calendar_manifest_default,
+            )
+
+            get_settings.cache_clear()
+            calendar_manifest = resolve_runtime_calendar_manifest_default()
         artifact = _run_pack(
             pack,
             contrast=bool(args.contrast),
             max_trading_days=args.max_trading_days,
+            calendar_manifest=calendar_manifest,
         )
     except Exception as exc:  # noqa: BLE001 — CLI: mensaje claro, código 2
         logger.exception("sim walk s2.1 failed")

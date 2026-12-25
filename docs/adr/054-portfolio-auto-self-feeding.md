@@ -203,11 +203,84 @@ Deuda residual: productores `cash_below_reserve` / `gross_above_max` (hoy solo
 autolift); P2/N6/N7. Consumidor LAB de `pending_relab` cerrado en `2.11.206`
 (gates `2.11.208`, clear iff finalista + reset HoL `2.11.209`); P3 en `2.11.206`.
 
+### Enmienda 2026-12-15 — Fase 0 (diseño, no implementado)
+
+> Referencia sellada verificada: `v2.88.247-beta`
+> (`04796120dc9148faea3963c9b0f295ce0d3a6d8b`). Esta enmienda es **prospectiva**:
+> no cambia el comportamiento del tag ni implementa código. El contrato nuevo
+> está en [ADR-057](./057-cartera-auto-autonoma.md) y en el
+> [diseño Cartera AUTO Fase 0](../engineering/diseno-cartera-auto-fase-0-2026-12-15.md).
+
+**Contrato superado por ADR-057 (cuando se implemente la Fase 1):**
+
+| Contrato histórico de esta ADR | Estado tras Fase 0 |
+| --- | --- |
+| S3: ranking FIFO consume el cupo sin reparto por pesos/instrumento | **Superado prospectivamente**: el asignador conjunto reparte el presupuesto por pesos/prioridades, con topes, correlación y posibilidad de mantener caja. Hasta implementar, el comportamiento del tag sigue siendo FIFO. |
+| Decisión 2: pesos = multiplicador de sizing; sin target-% ni ventas forzadas por composición | **Ampliado prospectivamente**: se añaden `targetPositions`, `targetWeightPct`, pesos máximos y rebalanceo/discrecionalidad con histéresis y coste. El multiplicador de feedback se conserva como señal acotada, no como sustituto de la política de cartera. |
+| Roadmap: rebalanceo activo / target-% fuera de Fase 1 | **Reencuadrado**: pasa a ser el objeto de Fase 1/2 de ADR-057, sin tocar el tag sellado. |
+| No-goal histórico: hotfix allowlist G1 / cablear sells por `opening_decision` | **Superado prospectivamente**: Fase 1 de ADR-057 cablea todas las ventas por un gate común (protección exenta; discrecional con rango). No se ejecuta en Fase 0. |
+
+**Precisiones verificadas que quedan registradas:**
+
+- **G1 (ventas):** en `v2.88.247-beta` el worker AUTO de ventas no pasa por
+  `opening_decision`/`portfolio_auto_policy`; `sell_notional_min` no filtra hoy
+  sus ventas productivas. La allowlist de protección de `opening_permission.py`
+  es deuda latente (solo se aplica si se llama a `opening_decision` con
+  política). ADR-057 la convierte en regla efectiva mediante un **gate común de
+  ventas** con categorías A (protección obligatoria, exenta de mínimos/máximos)
+  y B (discrecional/rebalanceo, sujeta a rango), en Fase 1.
+- **Campos de política ausentes en UI:** `portfolioGrossMax`,
+  `maxSingleNamePct` y `requireLabValidated` existen en modelo/API pero no
+  tienen control editable en `portfolio-auto-policy-panel.tsx`. ADR-057 exige
+  exponerlos y mostrar la base de cálculo (`C_ref`/`D_t`).
+- **Capital:** el modelo de `C_ref` fijo con reinversión híbrida opt-in por
+  umbral (beneficios realizados netos, histéresis y tope) se especifica en
+  ADR-057; el riesgo por operación y el presupuesto global siguen calculándose
+  siempre sobre `C_ref`. El umbral es de activación del desbloqueo del beneficio
+  realizado acumulado: al cruzarlo se desbloquea todo `R_t`, no solo el exceso
+  (`R_t=26.000 €` con `C_ref=100.000 €` ⇒ `D_t=126.000 €` si el equity lo
+  permite). `profitReinvestEnabled=false` por defecto conserva la política de
+  capital fijo; activar la reinversión y fijar los parámetros 25 % / 5 pp / 50 %
+  exige aprobación expresa.
+- **Asignador y caja:** el asignador conjunto determinista versionado sustituye
+  FIFO, con orden canónico independiente del orden de entrada, sin comparar
+  scores de estrategias distintas sin normalización PIT común: la prioridad
+  numérica solo ordena si todas las candidatas elegibles comparten el mismo
+  contrato de normalización pre-registrado
+  (`normalizationId`/`normalizationVersion`/`specHash`; no basta igual rango)
+  con clave `(-prioridad, strategyKey, strategyVersion,
+  instrumentId, signalId)`; si alguna candidata carece de ese contrato, la
+  prioridad se excluye de todo el orden, también dentro de una misma estrategia,
+  y se usa la clave estable sin prioridad con `priority_not_normalized`;
+  incluye prueba de plan idéntico ante distinto orden, de escalas incompatibles
+  `0..1` frente a `0..100`, de igual rango con distinto `specHash` y de una
+  candidata sin normalización que deshabilita la prioridad global. Las ventas
+  previstas para D+1 no financian compras de esa apertura hasta fill confirmado
+  y caja disponible.
+- **Correlación:** límite de correlación positiva (`0.80` propuesto, 60 sesiones
+  PIT, mínimo 40 retornos coincidentes, veto `correlation_unmeasured`) más control
+  de concentración por grupos correlacionados formados por componentes conexas
+  transitivas (una conexión indirecta A-B-C integra A y C en el mismo grupo
+  aunque su par directo no alcance `0.60`); pendiente de aprobación.
+- **Veredicto de cartera:** criterios numéricos y definiciones operativas
+  propuestos en el diseño §10.4 (operaciones cerradas computables como mínimo
+  de actividad, épocas cerradas no solapadas pre-ancladas como unidad primaria
+  de inferencia, independencia como propiedad de diseño verificable más control
+  de dependencia residual `rho+`/`n_eff >= 12` con bootstrap por bloques de
+  época, consistencia del 60 %, drawdown porcentual pico-a-valle y precedencia
+  del veredicto), separados de §10.3 (estados semánticos); sin aprobación de
+  ese contrato no se habilita promoción gobernada.
+- **Rotación de mandatos:** los callers de producción usan
+  `InMemoryMandateMutator`; la persistencia durable queda pendiente en el
+  circuito de aprendizaje gobernado de ADR-057.
+
 ## Relacionado
 
 - Premisa monetaria: [PROJECT_PREMISES §7 / §7.5](../PROJECT_PREMISES.md).
 - Walker calendario T0→Di: [ADR-055](./055-dia-d-walk-calendario-realidad-c.md).
 - Simulador DÍA-D (Sim Walk): [ADR-056](./056-dia-d-sim-walk.md).
+- Cartera AUTO autónoma (Fase 0): [ADR-057](./057-cartera-auto-autonoma.md)
+  · [diseño Fase 0](../engineering/diseno-cartera-auto-fase-0-2026-12-15.md).
 
 ## No-goals
 

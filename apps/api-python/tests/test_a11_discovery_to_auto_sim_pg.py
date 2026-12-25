@@ -182,6 +182,7 @@ async def _seed_instrument_with_bars(
     """
     from bolsa_infrastructure.database.models.tables import InstrumentRow, OhlcvBarRow
     from bolsa_infrastructure.ids import new_id
+    from tests.support.fa_pit import healthy_statement_pack
 
     now = datetime.now(UTC)
     suffix = uuid.uuid4().hex[:8]
@@ -196,6 +197,11 @@ async def _seed_instrument_with_bars(
             currency="EUR",
             type="stock",
             is_active=True,
+            sector="Technology",
+            profile_snapshot={
+                "fundamentals": {"advUsd": 50_000_000.0, "fetchedAt": now.isoformat()},
+                "statementPack": healthy_statement_pack(),
+            },
             created_at=now,
             updated_at=now,
         )
@@ -486,7 +492,8 @@ async def test_a11_discovery_to_auto_sim_pg(
                 break
         assert report is not None
         assert worker._open.get(instrument_id, Decimal("0")) > 0, (
-            "la ACTIVE debía abrir posición en el dataset determinista (sin SKIPPED)"
+            "la ACTIVE debía abrir posición en el dataset determinista (sin SKIPPED) "
+            f"gate={worker._last_gate_reason} fa={worker._v2_fa_gates} report={report}"
         )
 
         # Atribución del fill de apertura a la versión promocionada.

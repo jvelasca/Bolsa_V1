@@ -6,13 +6,15 @@ o ``build_test_operational_context``.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from bolsa_analytics.cognitive.position_state import PositionState
 from bolsa_market.market_calendar import (
     SessionState,
+    canonical_calendar_venue,
     expected_last_daily_bar,
     resolve_session_state,
     session_is_open,
@@ -285,12 +287,18 @@ class OhlcvMarketDataPort:
         country: str = "ES",
         now: datetime | None = None,
         source: str = "ohlcv",
+        calendar_manifest: object | None = None,
+        calendar_manifest_resolver: Callable[[str], Any] | None = None,
+        allow_legacy_calendar: bool = False,
     ) -> None:
         self._ohlcv = ohlcv
         self._exchange = exchange
         self._country = country
         self._now = now
         self._source = source
+        self._calendar_manifest = calendar_manifest
+        self._calendar_manifest_resolver = calendar_manifest_resolver
+        self._allow_legacy_calendar = allow_legacy_calendar
 
     async def snapshot(self, instrument_id: str) -> MarketSnapshot:
         close: float | None = None
@@ -316,16 +324,29 @@ class OhlcvMarketDataPort:
         except Exception:  # noqa: BLE001
             bar_date = None
 
+        calendar_exchange = canonical_calendar_venue(
+            self._exchange, country=self._country
+        )
+        manifest = self._calendar_manifest
+        if manifest is None and self._calendar_manifest_resolver is not None:
+            manifest = self._calendar_manifest_resolver(calendar_exchange)
+        effective_now = self._now if self._now is not None else datetime.now(UTC)
         expected = expected_last_daily_bar(
-            exchange=self._exchange,
+            exchange=calendar_exchange,
             country=self._country,
-            as_of=self._now,
+            as_of=effective_now,
+            manifest=manifest,  # type: ignore[arg-type]
+            allow_legacy=self._allow_legacy_calendar,
         )
         permission = classify_market_data(
             last_price=close, bar_date=bar_date, expected=expected
         )
         session = resolve_session_state(
-            exchange=self._exchange, country=self._country, as_of=self._now
+            exchange=calendar_exchange,
+            country=self._country,
+            as_of=effective_now,
+            manifest=manifest,  # type: ignore[arg-type]
+            allow_legacy=self._allow_legacy_calendar,
         )
         as_of = None
         if self._now is not None:
@@ -352,6 +373,9 @@ class OperationalContextBuilder:
         country: str = "ES",
         now: datetime | None = None,
         execution_truth: ExecutionTruthPort | None = None,
+        calendar_manifest: object | None = None,
+        calendar_manifest_resolver: Callable[[str], Any] | None = None,
+        allow_legacy_calendar: bool = False,
     ) -> None:
         self._market = market
         self._portfolio_recon = portfolio_recon
@@ -359,6 +383,9 @@ class OperationalContextBuilder:
         self._country = country
         self._now = now
         self._execution_truth = execution_truth
+        self._calendar_manifest = calendar_manifest
+        self._calendar_manifest_resolver = calendar_manifest_resolver
+        self._allow_legacy_calendar = allow_legacy_calendar
 
     async def build(
         self,
@@ -369,8 +396,18 @@ class OperationalContextBuilder:
         trail_hint: bool = False,
         trail_stop: float | None = None,
     ) -> OperationalContext:
+        calendar_exchange = canonical_calendar_venue(
+            self._exchange, country=self._country
+        )
+        manifest = self._calendar_manifest
+        if manifest is None and self._calendar_manifest_resolver is not None:
+            manifest = self._calendar_manifest_resolver(calendar_exchange)
         session = resolve_session_state(
-            exchange=self._exchange, country=self._country, as_of=self._now
+            exchange=calendar_exchange,
+            country=self._country,
+            as_of=self._now if self._now is not None else datetime.now(UTC),
+            manifest=manifest,  # type: ignore[arg-type]
+            allow_legacy=self._allow_legacy_calendar,
         )
         recon_status: PortfolioReconStatus = "clean"
         drift = False

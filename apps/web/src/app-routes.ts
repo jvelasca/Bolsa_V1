@@ -34,6 +34,7 @@ export const ROUTE_PAGE_LOADERS = {
   AutoRiesgoPage: () => import("@/features/auto/auto-riesgo-page"),
   AutoAnalisisPage: () => import("@/features/auto/auto-analisis-page"),
   AutoSistemaPage: () => import("@/features/auto/auto-sistema-page"),
+  AutoSimularValorPage: () => import("@/features/auto/auto-simular-valor-page"),
   DecisionJournalPage: () =>
     import("@/features/decision-journal/decision-journal-page"),
   MesaHoyPage: () => import("@/features/mesa/mesa-hoy-page"),

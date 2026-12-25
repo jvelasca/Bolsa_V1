@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "REP",
+  "instrumentId": "cmvqgdwd40005xn4ge72n69ad",
+  "generatedAt": "2026-12-21T13:17:32Z",
+  "sources": [
+    {
+      "ticker": "REP",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "BSYCX13Y0NOTV14V9N85",
+      "entityName": "REPSOL SA",
+      "jsonUrl": "https://filings.xbrl.org/BSYCX13Y0NOTV14V9N85/2021-12-31/ESEF/ES/0/BSYCX13Y0NOTV14V9N85-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/REP-2021-12-31.json",
+      "bytes": 250732,
+      "sha256": "9fa7312f22aa847dad82f9ded4551c299a6e92d8e20ff490d3ec9f97237526da",
+      "retrievedAt": "2026-12-21T12:56:25Z"
+    },
+    {
+      "ticker": "REP",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "BSYCX13Y0NOTV14V9N85",
+      "entityName": "REPSOL SA",
+      "jsonUrl": "https://filings.xbrl.org/BSYCX13Y0NOTV14V9N85/2021-12-31/ESEF/ES/0/BSYCX13Y0NOTV14V9N85-20211231-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/REP-2021-12-31.json",
+      "bytes": 250732,
+      "sha256": "9fa7312f22aa847dad82f9ded4551c299a6e92d8e20ff490d3ec9f97237526da",
+      "retrievedAt": "2026-12-21T12:56:25Z"
+    },
+    {
+      "ticker": "REP",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "BSYCX13Y0NOTV14V9N85",
+      "entityName": "REPSOL SA",
+      "jsonUrl": "https://filings.xbrl.org/BSYCX13Y0NOTV14V9N85/2023-12-31/ESEF/ES/0/BSYCX13Y0NOTV14V9N85-20221231-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:22:16.666750",
+      "cachedPath": "data/pit-cache/esef-filings/REP-2022-12-31.json",
+      "bytes": 26690725,
+      "sha256": "e9b31ed651a463ec239945e936c9422540731fd8b7ab4e92bbb6d4c0b81b0ef0",
+      "retrievedAt": "2026-12-21T12:56:25Z"
+    },
+    {
+      "ticker": "REP",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "BSYCX13Y0NOTV14V9N85",
+      "entityName": "REPSOL SA",
+      "jsonUrl": "https://filings.xbrl.org/BSYCX13Y0NOTV14V9N85/2023-12-31/ESEF/ES/1/BSYCX13Y0NOTV14V9N85-20231231-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:02:05.432876",
+      "cachedPath": "data/pit-cache/esef-filings/REP-2023-12-31.json",
+      "bytes": 31718904,
+      "sha256": "4631ed0fe0fb50c0d38d06b77e9bc5031826d8e0cd981d67d971c0b6023241ec",
+      "retrievedAt": "2026-12-21T12:56:25Z"
+    },
+    {
+      "ticker": "REP",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "BSYCX13Y0NOTV14V9N85",
+      "entityName": "REPSOL SA",
+      "jsonUrl": "https://filings.xbrl.org/BSYCX13Y0NOTV14V9N85/2024-12-31/ESEF/ES/0/BSYCX13Y0NOTV14V9N85-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:24:38.869833",
+      "cachedPath": "data/pit-cache/esef-filings/REP-2024-12-31.json",
+      "bytes": 34543721,
+      "sha256": "970c71b81e8f3b3f4f9825cc6c72fd81e4a697f52a806977ab3c2e932bf6da11",
+      "retrievedAt": "2026-12-21T13:15:12Z"
+    },
+    {
+      "ticker": "REP",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "BSYCX13Y0NOTV14V9N85",
+      "entityName": "REPSOL SA",
+      "jsonUrl": "https://filings.xbrl.org/BSYCX13Y0NOTV14V9N85/2025-12-31/ESEF/ES/0/BSYCX13Y0NOTV14V9N85-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:53:10.194246",
+      "cachedPath": "data/pit-cache/esef-filings/REP-2025-12-31.json",
+      "bytes": 21038132,
+      "sha256": "8ceec9d17fad52e7531039d36be6910ffb62c6c1036fb51063da18d9389f7f54",
+      "retrievedAt": "2026-12-21T13:15:23Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18736",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-18",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A78374725",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78374725"
+    },
+    {
+      "registry": "19191",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-17",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A78374725",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78374725"
+    },
+    {
+      "registry": "19621",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-16",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A78374725",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78374725"
+    },
+    {
+      "registry": "20049",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-02-22",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A78374725",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78374725"
+    },
+    {
+      "registry": "20451",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-20",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A78374725",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78374725"
+    },
+    {
+      "registry": "20858",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-19",
+      "auditor": "PRICEWATERHOUSECOOPERS AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A78374725",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A78374725"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

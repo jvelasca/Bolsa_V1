@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "dia-d-fa-pit-acquisition-v1",
+  "ticker": "GRF",
+  "instrumentId": "cmvqgdwdc0009xn4gvd84sf7d",
+  "generatedAt": "2026-12-21T13:17:27Z",
+  "sources": [
+    {
+      "ticker": "GRF",
+      "targetEnd": "2020-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800HSSNXWRKBK4N60",
+      "entityName": "GRIFOLS S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800HSSNXWRKBK4N60/2021-12-31/ESEF/ES/0/959800HSSNXWRKBK4N60-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/GRF-2021-12-31.json",
+      "bytes": 277401,
+      "sha256": "cb1fdf9bcb2accbb3f34399bdd1999ee3da2f1ce77f0216d5c3b288f7ddc6a6d",
+      "retrievedAt": "2026-12-21T13:04:01Z"
+    },
+    {
+      "ticker": "GRF",
+      "targetEnd": "2021-12-31",
+      "reportPeriod": "2021-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800HSSNXWRKBK4N60",
+      "entityName": "GRIFOLS S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800HSSNXWRKBK4N60/2021-12-31/ESEF/ES/0/959800HSSNXWRKBK4N60-2021-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2022-03-18 00:00:00",
+      "cachedPath": "data/pit-cache/esef-filings/GRF-2021-12-31.json",
+      "bytes": 277401,
+      "sha256": "cb1fdf9bcb2accbb3f34399bdd1999ee3da2f1ce77f0216d5c3b288f7ddc6a6d",
+      "retrievedAt": "2026-12-21T13:04:01Z"
+    },
+    {
+      "ticker": "GRF",
+      "targetEnd": "2022-12-31",
+      "reportPeriod": "2022-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800HSSNXWRKBK4N60",
+      "entityName": "GRIFOLS S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800HSSNXWRKBK4N60/2022-12-31/ESEF/ES/0/959800HSSNXWRKBK4N60-2022-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2023-05-09 12:24:35.003659",
+      "cachedPath": "data/pit-cache/esef-filings/GRF-2022-12-31.json",
+      "bytes": 4017241,
+      "sha256": "96cf163a922dec5a9ab614a72c1c22c1e22389e479dc4dad6b6eeb1a41ddf4bd",
+      "retrievedAt": "2026-12-21T13:04:01Z"
+    },
+    {
+      "ticker": "GRF",
+      "targetEnd": "2023-12-31",
+      "reportPeriod": "2023-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800HSSNXWRKBK4N60",
+      "entityName": "GRIFOLS S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800HSSNXWRKBK4N60/2023-12-31/ESEF/ES/0/959800HSSNXWRKBK4N60-2023-12-31-es.json",
+      "dateAddedFilingsXbrlOrg": "2024-04-23 18:04:10.931377",
+      "cachedPath": "data/pit-cache/esef-filings/GRF-2023-12-31.json",
+      "bytes": 6511356,
+      "sha256": "81d832aa0ac211e552a4f28434faa790d9cd74c133f4ece2857f43733c046147",
+      "retrievedAt": "2026-12-21T13:05:22Z"
+    },
+    {
+      "ticker": "GRF",
+      "targetEnd": "2024-12-31",
+      "reportPeriod": "2024-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800HSSNXWRKBK4N60",
+      "entityName": "GRIFOLS S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800HSSNXWRKBK4N60/2024-12-31/ESEF/ES/0/959800HSSNXWRKBK4N60-20241231-es.json",
+      "dateAddedFilingsXbrlOrg": "2025-05-08 11:19:44.786974",
+      "cachedPath": "data/pit-cache/esef-filings/GRF-2024-12-31.json",
+      "bytes": 16633049,
+      "sha256": "6cad1e07fd1d269348cb029aafbf63730cf9730db45006b508ae6d5185dbfb65",
+      "retrievedAt": "2026-12-21T13:05:47Z"
+    },
+    {
+      "ticker": "GRF",
+      "targetEnd": "2025-12-31",
+      "reportPeriod": "2025-12-31",
+      "kind": "esef_xbrl_json",
+      "lei": "959800HSSNXWRKBK4N60",
+      "entityName": "GRIFOLS S.A.",
+      "jsonUrl": "https://filings.xbrl.org/959800HSSNXWRKBK4N60/2025-12-31/ESEF/ES/0/959800HSSNXWRKBK4N60-2025-12-31-1-es.json",
+      "dateAddedFilingsXbrlOrg": "2026-10-20 15:48:03.298530",
+      "cachedPath": "data/pit-cache/esef-filings/GRF-2025-12-31.json",
+      "bytes": 9704531,
+      "sha256": "0b14c8d2453c4655e25d91eb2e536f1269acec4daf346582207e2d57c89a8592",
+      "retrievedAt": "2026-12-21T13:05:47Z"
+    }
+  ],
+  "cnmvRecords": [
+    {
+      "registry": "18788",
+      "fiscalClose": "2020-12-31",
+      "publicationDate": "2021-02-26",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Limpia / Limpia",
+      "isConsolidated": true,
+      "nif": "A58389123",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A58389123"
+    },
+    {
+      "registry": "19250",
+      "fiscalClose": "2021-12-31",
+      "publicationDate": "2022-02-28",
+      "auditor": "KPMG",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A58389123",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A58389123"
+    },
+    {
+      "registry": "19672",
+      "fiscalClose": "2022-12-31",
+      "publicationDate": "2023-02-28",
+      "auditor": "KPMG AUDITORES,S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A58389123",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A58389123"
+    },
+    {
+      "registry": "20119",
+      "fiscalClose": "2023-12-31",
+      "publicationDate": "2024-03-08",
+      "auditor": "KPMG",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A58389123",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A58389123"
+    },
+    {
+      "registry": "20464",
+      "fiscalClose": "2024-12-31",
+      "publicationDate": "2025-02-26",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A58389123",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A58389123"
+    },
+    {
+      "registry": "20907",
+      "fiscalClose": "2025-12-31",
+      "publicationDate": "2026-02-26",
+      "auditor": "DELOITTE AUDITORES, S.L.",
+      "opinion": "Favorable / Favorable",
+      "isConsolidated": true,
+      "nif": "A58389123",
+      "listingUrl": "https://www.cnmv.es/portal/consultas/ifa/listadoifa?id=0&lang=es&nif=A58389123"
+    }
+  ],
+  "cachedArtifactsNote": "Los JSON ESEF y PDFs/artefactos CNMV residen solo en data/pit-cache/ (ignorado por git); el repo conserva manifiestos, hashes y extractos."
+}

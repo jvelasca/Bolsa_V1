@@ -16,6 +16,9 @@ import { api } from "@/lib/api";
 import { absentDataLabel } from "@/components/absent-data";
 import { useWorkspaceStore } from "@/stores/workspace-store";
 import { instrumentTopBacktestsHref } from "@/features/backtests/instrument-strategy-top-panel";
+import { valueDiaDSimHref } from "@/features/auto/auto-nav";
+import { DecisionDiaDFeedbackSummary } from "@/features/trading/decision-dia-d-feedback-summary";
+import { useLatestValueDiaDFeedback } from "@/features/trading/use-latest-value-dia-d-feedback";
 import {
   finalistsStabilityWarnTitle,
   formatFinalistsStabilityBadge,
@@ -215,11 +218,22 @@ export function TradingOperativaPanel({
     [scoreRows, instrumentId],
   );
 
+  const normalizedValueSymbol = symbol.trim().toUpperCase();
+  const valueFeedbackQuery = useLatestValueDiaDFeedback({
+    instrumentId,
+    symbol: normalizedValueSymbol,
+    accountId: effectiveAccountId,
+    enabled: Boolean(instrumentId),
+  });
+  const latestValueFeedback = valueFeedbackQuery.data?.data ?? null;
+  const dictamenInvalidatedToday =
+    latestValueFeedback?.dictamenReview?.invalidatedAsOf === todayIsoDate();
   const opinionsQuery = useInstrumentDailyOpinions(
     instrumentId ? [instrumentId] : [],
     {
       enabled: Boolean(instrumentId),
       accountId: effectiveAccountId,
+      forceRefresh: dictamenInvalidatedToday,
     },
   );
   const activeOpinion = opinionsQuery.data?.[0];
@@ -496,6 +510,26 @@ export function TradingOperativaPanel({
   }
 
   const labHref = instrumentTopBacktestsHref(instrumentId, timeframe);
+  const canSimulateValueDiaD = /^[A-Z0-9._-]{1,32}$/.test(
+    normalizedValueSymbol,
+  );
+  const valueDiaDSimLinkHref = canSimulateValueDiaD
+    ? valueDiaDSimHref({
+        symbol: normalizedValueSymbol,
+        instrumentId,
+        from: "mercado",
+      })
+    : null;
+  const valueDiaDSimLinkLabel = `Abrir viaje en el tiempo DÍA-D de ${normalizedValueSymbol} (dinero virtual)`;
+  const valueDiaDFeedbackSummary = canSimulateValueDiaD ? (
+    <DecisionDiaDFeedbackSummary
+      symbol={normalizedValueSymbol}
+      instrumentId={instrumentId}
+      latest={latestValueFeedback}
+      loading={valueFeedbackQuery.isLoading}
+      error={valueFeedbackQuery.isError}
+    />
+  ) : null;
   const evidenciaSummary = (
     <span className="text-[10px] tabular-nums text-muted-foreground">
       {rankResult?.io != null ? `IO ${Math.round(rankResult.io)}` : "Sin pulso"}
@@ -629,6 +663,18 @@ export function TradingOperativaPanel({
 
   const labLinks = (
     <div className="flex flex-col gap-1">
+      {valueDiaDSimLinkHref ? (
+        <Link
+          to={valueDiaDSimLinkHref}
+          title={valueDiaDSimLinkLabel}
+          aria-label={valueDiaDSimLinkLabel}
+          data-testid="decision-dia-d-sim-link"
+          data-symbol={normalizedValueSymbol}
+          className="rounded-md border border-red-600/50 bg-red-600/10 px-2 py-1 font-medium text-red-700 hover:bg-red-600/20 dark:text-red-300"
+        >
+          Simular DÍA-D del valor (virtual)
+        </Link>
+      ) : null}
       <Link
         to={labHref}
         className="rounded-md border border-sky-600/30 bg-sky-500/10 px-2 py-1 font-medium text-sky-950 hover:bg-sky-500/20 dark:text-sky-50"
@@ -644,6 +690,13 @@ export function TradingOperativaPanel({
           {VERIFY_DIA_D_CTA}
         </button>
       ) : null}
+      <p
+        className="text-[10px] leading-snug text-muted-foreground"
+        data-testid="decision-dia-d-doors-note"
+      >
+        Simular DÍA-D = película virtual por valor; Verificar D→hoy = replay LAB
+        del Finalista #1 (solo con fecha D pasada).
+      </p>
     </div>
   );
 
@@ -659,6 +712,7 @@ export function TradingOperativaPanel({
     >
       {labTopCard}
       {labLinks}
+      {valueDiaDFeedbackSummary}
     </TradingOperativaSection>
   );
 
@@ -987,6 +1041,7 @@ export function TradingOperativaPanel({
           >
             {analisisDiarioBlock("seguimiento", "dock")}
             {labLinks}
+            {valueDiaDFeedbackSummary}
             <div className="space-y-1">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Mandato

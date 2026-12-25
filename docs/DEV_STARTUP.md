@@ -1,8 +1,17 @@
-# Arranque en desarrollo (F5)
+# Arranque en desarrollo (lanzador y F5)
 
-Guía única para Cursor/VS Code y terminal. **Un solo flujo recomendado.**
+Guía única para el uso diario y para Cursor/VS Code. **El camino operativo es el lanzador Qt.** F5 / `pnpm dev` siguen disponibles para desarrollo.
 
-## F5 — forma correcta
+## Lanzador Qt — forma correcta en el día a día
+
+1. `pnpm launcher` (o `scripts\launch-bolsa.cmd`, o el acceso directo **Bolsa V1 Lanzador** del escritorio)
+2. El panel abre **sin** arrancar APP ni BD
+3. **INICIAR APP** lanza `node scripts/run-dev.mjs` (no `pnpm`). Levanta Docker si hace falta, PostgreSQL, API, Web y workers
+4. Al **cerrar el lanzador** se detienen APP, `bolsa-postgres` y `bolsa-ollama` si estaba arriba
+
+Nada de Bolsa arranca solo con el PC. Las tareas `BolsaV1_StackReady*` solo comprueban `/api/health/ready`; no lanzan `pnpm dev`.
+
+## F5 — desarrollo en Cursor
 
 1. **Tras reiniciar el PC** (una vez): Docker Desktop en verde + `pnpm db:ensure`
 2. **F5** con launch config: **`Bolsa: F5 Dev (recomendado)`**
@@ -13,11 +22,12 @@ Eso arranca en **un solo proceso** (Node `run-dev.mjs`):
 | Paso | Qué hace                                                  |
 | ---- | --------------------------------------------------------- |
 | 1    | Ping PostgreSQL; si no hay BD → setup completo            |
-| 2    | Migraciones Prisma (rápido, no interactivo)               |
+| 2    | Migraciones Alembic (rápido, no interactivo)              |
 | 3    | Libera puertos 8000 / 5173 / 3002 si quedaron colgados    |
 | 4    | Compila `@bolsa/shared` (skip si `dist` ≥ `src`)          |
-| 5    | Arranca **API** Python (:8000) y **espera** `/api/health` |
+| 5    | Arranca **API** Python (:8000) y **espera** `/api/health/ready` (`status=ready`) |
 | 6    | Arranca **Web** Vite (:5173) — sin `ECONNREFUSED`         |
+| 6b   | Espera latidos de scheduler y cola; la marca `ready` exige API, Vite y workers |
 | 7    | Opcional: bridge XTB mock (:3002)                         |
 
 **API reload:** por defecto **sin** `--reload` (arranque ~2× más rápido). Para autoreload al editar Python:
@@ -62,7 +72,8 @@ pnpm dev:verify      # doctor + smoke tests Python
 pnpm startup:report  # tiempos de arranque (agente / diagnóstico)
 pnpm db:ensure       # Docker + PG + migrate + seed (setup)
 pnpm health          # HTTP check API + Web (con servicios en marcha)
-pnpm dev             # mismo que F5 Dev (terminal)
+pnpm launcher        # lanzador Qt (no arranca APP ni BD al abrir)
+pnpm dev             # mismo que F5 Dev (terminal; uso de desarrollo)
 
 # Copias de seguridad de bolsa_v1 (PREVENCIÓN V2.15)
 pnpm db:dump               # volcado diario a db-backups/ (gitignored) + prune retención

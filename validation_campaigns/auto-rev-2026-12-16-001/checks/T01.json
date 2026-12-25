@@ -1,0 +1,76 @@
+﻿{
+    "schemaVersion":  "dia-d-sim-audit-v1",
+    "campaignId":  "auto-rev-2026-12-16-001",
+    "profile":  "synthetic",
+    "code":  {
+                 "subject":  "arbol-local",
+                 "sha":  "28b5bea4b6185249f01a9ef03c2ea23d95ffb85a",
+                 "packageVersion":  "2.11.247-beta",
+                 "dirty":  true,
+                 "dirtyDiffHash":  "sha256:7fa21fdcab073537265ebf4f243181e157655ae46080d04dba8a017baa510e05"
+             },
+    "executedAtUtc":  "2026-12-16T08:35:17Z",
+    "responsible":  "revisión automatizada sobre protocolo",
+    "verifier":  "pendiente de verificación independiente",
+    "activationAuthorized":  false,
+    "checkId":  "T01",
+    "group":  "Datos, identidad y PIT",
+    "requirementIds":  [
+                           "A-01",
+                           "A-02",
+                           "A-03",
+                           "A-04",
+                           "A-05",
+                           "A-06",
+                           "A-07",
+                           "A-08",
+                           "A-09",
+                           "A-10"
+                       ],
+    "status":  "INCONCLUSIVE",
+    "subchecks":  [
+                      {
+                          "observed":  "142 passed",
+                          "status":  "PASS",
+                          "name":  "T01_unit",
+                          "exitCode":  0,
+                          "log":  "logs/T01_unit.log"
+                      },
+                      {
+                          "observed":  "6 passed",
+                          "status":  "PASS",
+                          "name":  "T01_sector_pit_pg",
+                          "exitCode":  0,
+                          "log":  "logs/T01_sector_pit_pg.log"
+                      },
+                      {
+                          "observed":  "JSON con gaps=[estudio_list_empty], ok=false; BD de validación vacía; fail-closed observado",
+                          "status":  "INCONCLUSIVE",
+                          "name":  "T01_script_pit_preflight",
+                          "exitCode":  2,
+                          "log":  "logs/T01_script_pit_preflight.log"
+                      },
+                      {
+                          "observed":  "JSON overall=FAIL por universo vacío; BD de validación vacía",
+                          "status":  "INCONCLUSIVE",
+                          "name":  "T01_script_pit_integrity",
+                          "exitCode":  2,
+                          "log":  "logs/T01_script_pit_integrity.log"
+                      },
+                      {
+                          "observed":  "Sin export histórico PIT (sectorPitExportHash=null); no ejecutado",
+                          "status":  "NOT_RUN",
+                          "name":  "T01_script_import_dryrun",
+                          "exitCode":  null,
+                          "log":  null
+                      }
+                  ],
+    "notMeasured":  [
+                        "Cobertura histórica PIT para t0=2026-11-02",
+                        "Dry-run de importador sin export externo"
+                    ],
+    "limitations":  [
+                        "Los unitarios/PG acreditan la base local PIT/captura, no Gate 0",
+                        "Los scripts read-only se ejecutaron sobre BD aislada vacía, no sobre BD operativa"
+                    ]
+}

@@ -1,0 +1,572 @@
+{
+  "schemaVersion": "dia-d-fa-estudio-bme-batch-manifest-v1",
+  "generatedAt": "2026-12-21T13:17:34Z",
+  "universe": "estudio-bme-33",
+  "tickers": [
+    "ACX",
+    "AENA",
+    "ALM",
+    "AMS",
+    "ANA",
+    "BBVA",
+    "BKT",
+    "CABK",
+    "CAF",
+    "CLNX",
+    "COL",
+    "ELE",
+    "ENG",
+    "FDR",
+    "FER",
+    "GRF",
+    "IAG",
+    "IBE",
+    "IDR",
+    "ITX",
+    "LOG",
+    "MAP",
+    "MEL",
+    "NTGY",
+    "PHM",
+    "RED",
+    "REP",
+    "ROVI",
+    "SAB",
+    "SCYR",
+    "TEF",
+    "UNI",
+    "VIS"
+  ],
+  "okCount": 33,
+  "gapCount": 0,
+  "results": [
+    {
+      "ticker": "ACX",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ACX/fa-acx-pit-import.json",
+      "payloadSha256": "399fa69475070ff1b00a01d2c3904b7fa15b0ddb6de25822467cf209ec1d1505",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ACX/valores-extraidos-acx-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-04-05",
+        "2023-03-30",
+        "2024-02-29",
+        "2025-02-28",
+        "2026-02-26"
+      ]
+    },
+    {
+      "ticker": "AENA",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/AENA/fa-aena-pit-import.json",
+      "payloadSha256": "8434ee32f331034218ed49a735243906ab64b0f6848748254841a4823b0f15aa",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/AENA/valores-extraidos-aena-fa-pit.json",
+      "availableAt": [
+        "2021-02-24",
+        "2022-02-23",
+        "2023-02-28",
+        "2024-02-28",
+        "2025-02-26",
+        "2026-02-25"
+      ]
+    },
+    {
+      "ticker": "ALM",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ALM/fa-alm-pit-import.json",
+      "payloadSha256": "c6d791593f094028dd074a56c0646586d11b4644cef35fafecc5563c6136ea3c",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ALM/valores-extraidos-alm-fa-pit.json",
+      "availableAt": [
+        "2021-02-22",
+        "2022-02-21",
+        "2023-02-20",
+        "2024-02-19",
+        "2025-02-24",
+        "2026-02-23"
+      ]
+    },
+    {
+      "ticker": "AMS",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/AMS/fa-ams-pit-import.json",
+      "payloadSha256": "6a71e3c83a6ebba74c4847a051c2eab88e61956e262efc0413e759facb3a7ed8",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/AMS/valores-extraidos-ams-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-02-25",
+        "2023-02-24",
+        "2024-02-28",
+        "2025-03-10",
+        "2026-02-27"
+      ]
+    },
+    {
+      "ticker": "ANA",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ANA/fa-ana-pit-import.json",
+      "payloadSha256": "ae68edc0a0a7154e03d20fd7a75cd3cf52ac03b476996afad230f84927598678",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ANA/valores-extraidos-ana-fa-pit.json",
+      "availableAt": [
+        "2021-02-19",
+        "2022-03-10",
+        "2023-02-27",
+        "2024-03-01",
+        "2025-02-28",
+        "2026-02-26"
+      ]
+    },
+    {
+      "ticker": "BBVA",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/BBVA/fa-bbva-pit-import.json",
+      "payloadSha256": "9c0d4dc7becdc5393d3489387bf9c199c234d7f08c65cc6d8605ac9b4c0075c7",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/BBVA/valores-extraidos-bbva-fa-pit.json",
+      "availableAt": [
+        "2021-02-12",
+        "2022-02-15",
+        "2023-02-14",
+        "2024-02-09",
+        "2025-02-14",
+        "2026-02-13"
+      ]
+    },
+    {
+      "ticker": "BKT",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/BKT/fa-bkt-pit-import.json",
+      "payloadSha256": "d3d3c8dcd2e33e6910fdccacb1d73e84a7b598367d7806fe15bac3aa41ba3f77",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/BKT/valores-extraidos-bkt-fa-pit.json",
+      "availableAt": [
+        "2021-02-25",
+        "2022-02-22",
+        "2023-02-22",
+        "2024-02-21",
+        "2025-02-21",
+        "2026-02-24"
+      ]
+    },
+    {
+      "ticker": "CABK",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/CABK/fa-cabk-pit-import.json",
+      "payloadSha256": "eb73e9491984180110daaf4caa04dd4d60db382b6354159821c434daaffbb3d9",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/CABK/valores-extraidos-cabk-fa-pit.json",
+      "availableAt": [
+        "2021-02-22",
+        "2022-02-25",
+        "2023-02-17",
+        "2024-02-16",
+        "2025-02-21",
+        "2026-02-20"
+      ]
+    },
+    {
+      "ticker": "CAF",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/CAF/fa-caf-pit-import.json",
+      "payloadSha256": "f60ef4e5c4c46a9b98db3fb6091cc10928db64e3e0b228a812b36dd2346ae871",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/CAF/valores-extraidos-caf-fa-pit.json",
+      "availableAt": [
+        "2021-02-25",
+        "2022-02-25",
+        "2023-02-24",
+        "2024-02-27",
+        "2025-02-26",
+        "2026-02-27"
+      ]
+    },
+    {
+      "ticker": "CLNX",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/CLNX/fa-clnx-pit-import.json",
+      "payloadSha256": "8bdfdfebee7394ff71d493f3c2144f81a619cece1ffb4f26d8586b2262af7ac8",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/CLNX/valores-extraidos-clnx-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-02-25",
+        "2023-02-28",
+        "2024-02-29",
+        "2025-02-26",
+        "2026-02-27"
+      ]
+    },
+    {
+      "ticker": "COL",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/COL/fa-col-pit-import.json",
+      "payloadSha256": "dd0566e498ad3b6f6e0aa055c13788ff2d7d5de76d6d9069fdb81de9ae425b34",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/COL/valores-extraidos-col-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-03-09",
+        "2023-02-28",
+        "2024-02-29",
+        "2025-02-27",
+        "2026-02-26"
+      ]
+    },
+    {
+      "ticker": "ELE",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ELE/fa-ele-pit-import.json",
+      "payloadSha256": "a42221b4eabb7f60989f7ec2903a9d2a6b440b510669bb8a51fc78f63a241ca0",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ELE/valores-extraidos-ele-fa-pit.json",
+      "availableAt": [
+        "2021-02-24",
+        "2022-02-22",
+        "2023-02-24",
+        "2024-02-28",
+        "2025-02-27",
+        "2026-02-24"
+      ]
+    },
+    {
+      "ticker": "ENG",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ENG/fa-eng-pit-import.json",
+      "payloadSha256": "2ae9acd8f5ea2a2cde765276cd3d6c9dc9b903dcecda58363d4913c4903b7802",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ENG/valores-extraidos-eng-fa-pit.json",
+      "availableAt": [
+        "2021-02-24",
+        "2022-02-22",
+        "2023-02-28",
+        "2024-02-20",
+        "2025-02-18",
+        "2026-02-17"
+      ]
+    },
+    {
+      "ticker": "FDR",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/FDR/fa-fdr-pit-import.json",
+      "payloadSha256": "863d27feb51c791eca144015605e978a25ceffc83d7359d873e3ed25153463c0",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/FDR/valores-extraidos-fdr-fa-pit.json",
+      "availableAt": [
+        "2021-03-26",
+        "2022-04-28",
+        "2023-03-31",
+        "2024-03-21",
+        "2025-03-27",
+        "2026-03-26"
+      ]
+    },
+    {
+      "ticker": "FER",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/FER/fa-fer-pit-import.json",
+      "payloadSha256": "9b476cb258315862e1837ace64e0659a92149ab29cf120d56f3efef30ca1cc19",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/FER/valores-extraidos-fer-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-02-24",
+        "2023-03-22",
+        "2024-03-05",
+        "2025-02-28",
+        "2026-02-25"
+      ]
+    },
+    {
+      "ticker": "GRF",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/GRF/fa-grf-pit-import.json",
+      "payloadSha256": "053f986ecdd0d9adad8a66f7f2850de4fe4710503dfa55a9a813baa9d897b2cc",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/GRF/valores-extraidos-grf-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-02-28",
+        "2023-02-28",
+        "2024-03-08",
+        "2025-02-26",
+        "2026-02-26"
+      ]
+    },
+    {
+      "ticker": "IAG",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/IAG/fa-iag-pit-import.json",
+      "payloadSha256": "3dcf39c25b0539af90f9759a2ae939459cd311134be72b1b501615098ff4b3db",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/IAG/valores-extraidos-iag-fa-pit.json",
+      "availableAt": [
+        "2021-03-03",
+        "2022-03-04",
+        "2023-03-01",
+        "2024-03-05",
+        "2025-03-05",
+        "2026-03-04"
+      ]
+    },
+    {
+      "ticker": "IBE",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/IBE/fa-ibe-pit-import.json",
+      "payloadSha256": "bc4966c680b4ade811e053473c1e0af4ec28da38448c817de408acb8262ba723",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/IBE/valores-extraidos-ibe-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-02-25",
+        "2023-02-28",
+        "2024-02-23",
+        "2025-02-28",
+        "2026-02-27"
+      ]
+    },
+    {
+      "ticker": "IDR",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/IDR/fa-idr-pit-import.json",
+      "payloadSha256": "49da0da11dc56b124f7079cf74718f2fb5c152747eae6bcf9bea5c73057cb30e",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/IDR/valores-extraidos-idr-fa-pit.json",
+      "availableAt": [
+        "2021-03-24",
+        "2022-03-29",
+        "2023-03-29",
+        "2024-02-28",
+        "2025-02-26",
+        "2026-02-25"
+      ]
+    },
+    {
+      "ticker": "ITX",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ITX/fa-itx-pit-import.json",
+      "payloadSha256": "4b76a5ed8f8c5be296d8a02177750fd5ac5cc644c1f625ca4548fb06b69f3421",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ITX/valores-extraidos-itx-fa-pit.json",
+      "availableAt": [
+        "2021-03-18",
+        "2022-03-16",
+        "2023-03-15",
+        "2024-03-13",
+        "2025-03-12",
+        "2026-03-11"
+      ]
+    },
+    {
+      "ticker": "LOG",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/LOG/fa-log-pit-import.json",
+      "payloadSha256": "a8fba4b7f7f3d898d42acbe738f576178e718361ac3eac4e0e1a4ad597967ec6",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/LOG/valores-extraidos-log-fa-pit.json",
+      "availableAt": [
+        "2020-10-28",
+        "2021-11-05",
+        "2022-11-04",
+        "2023-11-08",
+        "2024-11-06",
+        "2025-11-06"
+      ]
+    },
+    {
+      "ticker": "MAP",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/MAP/fa-map-pit-import.json",
+      "payloadSha256": "39ca6b9e8d14c0c79a0a6939d9edf63780bfc61cd2c8adf38b75905f95277553",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/MAP/valores-extraidos-map-fa-pit.json",
+      "availableAt": [
+        "2021-02-11",
+        "2022-02-10",
+        "2023-02-09",
+        "2024-02-14",
+        "2025-02-12",
+        "2026-02-12"
+      ]
+    },
+    {
+      "ticker": "MEL",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/MEL/fa-mel-pit-import.json",
+      "payloadSha256": "0a49f120467f1b1fd7189ae6c9da8dd7d1c280d70b6a10918d73cb6ec1ffcf3f",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/MEL/valores-extraidos-mel-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-02-28",
+        "2023-03-02",
+        "2024-02-29",
+        "2025-02-27",
+        "2026-02-25"
+      ]
+    },
+    {
+      "ticker": "NTGY",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/NTGY/fa-ntgy-pit-import.json",
+      "payloadSha256": "232317a040875afe51b4eb133f3595b8f9795a11b2f57e1a4f2ee983f7276ac1",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/NTGY/valores-extraidos-ntgy-fa-pit.json",
+      "availableAt": [
+        "2021-02-05",
+        "2022-02-04",
+        "2023-02-21",
+        "2024-02-28",
+        "2025-02-21",
+        "2026-02-24"
+      ]
+    },
+    {
+      "ticker": "PHM",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/PHM/fa-phm-pit-import.json",
+      "payloadSha256": "7ba5dc1595a487f93b78f51234f7912b224ca51af3cd2f2d515278515a5a77c0",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/PHM/valores-extraidos-phm-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-02-28",
+        "2023-02-28",
+        "2024-02-28",
+        "2025-02-28",
+        "2026-02-27"
+      ]
+    },
+    {
+      "ticker": "RED",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/RED/fa-red-pit-import.json",
+      "payloadSha256": "a164bc6faf28ea171b3e254d21a81cb31ee19a61fd89da080a09ca521aa18ff4",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/RED/valores-extraidos-red-fa-pit.json",
+      "availableAt": [
+        "2021-02-24",
+        "2022-02-23",
+        "2023-02-28",
+        "2024-02-28",
+        "2025-02-26",
+        "2026-02-26"
+      ]
+    },
+    {
+      "ticker": "REP",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/REP/fa-rep-pit-import.json",
+      "payloadSha256": "68bd37f0bb4e6a4ac01da7c0dfbb22041bc930e42ca5bfb19ecc1196d629ae62",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/REP/valores-extraidos-rep-fa-pit.json",
+      "availableAt": [
+        "2021-02-18",
+        "2022-02-17",
+        "2023-02-16",
+        "2024-02-22",
+        "2025-02-20",
+        "2026-02-19"
+      ]
+    },
+    {
+      "ticker": "ROVI",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ROVI/fa-rovi-pit-import.json",
+      "payloadSha256": "0f3100f2bb0828f7d9e19a4ee9314a9fc4948f9a5c28fcb54bc1df7be4b5c17f",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/ROVI/valores-extraidos-rovi-fa-pit.json",
+      "availableAt": [
+        "2021-02-24",
+        "2022-02-23",
+        "2023-02-21",
+        "2024-02-27",
+        "2025-02-25",
+        "2026-02-25"
+      ]
+    },
+    {
+      "ticker": "SAB",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/SAB/fa-sab-pit-import.json",
+      "payloadSha256": "a016942a6d979dc131a26a648ac321b7f3dcb2bcde9fa5647e50b16b96f72b5f",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/SAB/valores-extraidos-sab-fa-pit.json",
+      "availableAt": [
+        "2021-02-16",
+        "2022-02-18",
+        "2023-02-20",
+        "2024-02-23",
+        "2025-02-10",
+        "2026-02-20"
+      ]
+    },
+    {
+      "ticker": "SCYR",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/SCYR/fa-scyr-pit-import.json",
+      "payloadSha256": "03b6c21eb91db8de2662c8a040b30da468b7cac53416f2a83fec5911f71f44e3",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/SCYR/valores-extraidos-scyr-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-02-25",
+        "2023-02-24",
+        "2024-02-29",
+        "2025-02-28",
+        "2026-02-27"
+      ]
+    },
+    {
+      "ticker": "TEF",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/TEF/fa-tef-pit-import.json",
+      "payloadSha256": "dc9ba6920d385b7fab27ebc10452dadc6642797ef1f9df16483e76c4afd61056",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/TEF/valores-extraidos-tef-fa-pit.json",
+      "availableAt": [
+        "2021-02-25",
+        "2022-02-25",
+        "2023-02-23",
+        "2024-02-23",
+        "2025-02-28",
+        "2026-02-24"
+      ]
+    },
+    {
+      "ticker": "UNI",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/UNI/fa-uni-pit-import.json",
+      "payloadSha256": "c39702772fc5dfcc2110cd80def1e4ab7780cfe14f9697bc428c8c0bc57d8194",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/UNI/valores-extraidos-uni-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-02-17",
+        "2023-02-24",
+        "2024-02-29",
+        "2025-02-27",
+        "2026-02-26"
+      ]
+    },
+    {
+      "ticker": "VIS",
+      "ok": true,
+      "years": 6,
+      "payloadPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/VIS/fa-vis-pit-import.json",
+      "payloadSha256": "b076621a032aa68b245038b07b4854b20927e71a1c7fde04c87ecfd5888f1cab",
+      "valuesPath": "docs/engineering/evidence/dia-d-estudio-2026-12-19/fa-estudio-bme-pit-2026-12-21/VIS/valores-extraidos-vis-fa-pit.json",
+      "availableAt": [
+        "2021-02-26",
+        "2022-02-24",
+        "2023-02-28",
+        "2024-02-29",
+        "2025-02-27",
+        "2026-02-26"
+      ]
+    }
+  ]
+}

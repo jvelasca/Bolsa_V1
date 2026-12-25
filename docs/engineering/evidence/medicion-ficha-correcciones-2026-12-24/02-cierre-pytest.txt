@@ -1,0 +1,38 @@
+# Batería Python de cierre (fases 1-7 y noticias)
+
+Comando:
+
+.\.venv\Scripts\python.exe -m pytest \
+  packages\py\analytics\tests\test_analysis_card_v1.py \
+  packages\py\analytics\tests\test_analysis_pack_v2_golden.py \
+  packages\py\analytics\tests\test_analysis_learning_feed_v1.py \
+  packages\py\analytics\tests\test_analysis_improvement_v1.py \
+  packages\py\analytics\tests\test_analysis_scorecard_v1.py \
+  packages\py\application\tests\test_technical_analysis_learning_feed.py \
+  packages\py\application\tests\test_technical_analysis_closed_bars.py \
+  packages\py\application\tests\test_technical_analysis_news.py \
+  packages\py\application\tests\test_technical_analysis_measurement.py \
+  packages\py\application\tests\test_technical_analysis_profile_versions.py -q
+
+Resultado: 115 passed in 7.55s.
+
+Batería completa de aplicación (registro de terminal 635289):
+
+packages/py/application/tests
+
+Resultado: 4071 passed, 5 skipped in 250.30s (exit_code 0).
+
+Sondas de solo lectura:
+
+.\.venv\Scripts\python.exe -B scripts\verify\verify_technical_analysis_measurement.py
+
+Resultado: 5/5 sondas con ok=true (daily_manifest_holiday, weekly_20_bars,
+weekly_missing_full_week, threshold_first_then_adverse,
+threshold_first_single_bar_pierced).
+
+Web:
+
+pnpm --filter @bolsa/web typecheck -> exit 0
+pnpm --filter @bolsa/web lint -> exit 0
+pnpm --filter @bolsa/web exec vitest run src/features/trading/operativa-analisis-diario.test.tsx
+-> 1 archivo / 4 tests passed.

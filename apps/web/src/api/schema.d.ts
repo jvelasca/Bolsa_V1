@@ -2069,6 +2069,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dia-d-sim/pit-preflight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pit Preflight
+         * @description Preflight PIT de solo lectura para valor único o lista ESTUDIO.
+         *
+         *     Bloquea en UI cuando ``ok=false`` con motivos legibles y fecha mínima
+         *     certificable. No escribe en BD ni lanza runs.
+         */
+        get: operations["get_pit_preflight_api_dia_d_sim_pit_preflight_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dia-d-sim/runs": {
         parameters: {
             query?: never;
@@ -2115,6 +2138,46 @@ export interface paths {
         put?: never;
         /** Cancel Dia D Sim Run */
         post: operations["cancel_dia_d_sim_run_api_dia_d_sim_runs__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dia-d-sim/value-feedback/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Latest Value Feedback
+         * @description Último run completado por valor con su realimentación (fail-closed por cuenta).
+         */
+        get: operations["get_latest_value_feedback_api_dia_d_sim_value_feedback_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dia-d-sim/worker-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dia D Sim Worker Status
+         * @description Estado del consumidor de runs. Independiente del preflight PIT.
+         */
+        get: operations["get_dia_d_sim_worker_status_api_dia_d_sim_worker_status_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2929,6 +2992,66 @@ export interface paths {
         put?: never;
         /** Sync Instrument */
         post: operations["sync_instrument_api_instruments__instrument_id__sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/instruments/{instrument_id}/technical-analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Technical Analysis
+         * @description Publica o sigue la ficha. ``reanalyze`` crea una ficha nueva.
+         */
+        get: operations["get_technical_analysis_api_instruments__instrument_id__technical_analysis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/instruments/{instrument_id}/technical-analysis/diagnosis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Technical Analysis Diagnosis
+         * @description Diagnóstico ADR-059.1. No modifica la ficha ni promociona mejoras.
+         */
+        get: operations["get_technical_analysis_diagnosis_api_instruments__instrument_id__technical_analysis_diagnosis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/instruments/{instrument_id}/technical-analysis/outcomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Technical Analysis Outcomes
+         * @description Ledger de desenlaces alimentados. No reescribe publicaciones.
+         */
+        get: operations["list_technical_analysis_outcomes_api_instruments__instrument_id__technical_analysis_outcomes_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4879,6 +5002,86 @@ export interface paths {
         patch: operations["update_sync_settings_api_sync_settings_patch"];
         trace?: never;
     };
+    "/api/technical-analysis/improvements/{proposal_id}/ack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge Improvement
+         * @description Integra una propuesta solo tras ACK humano.
+         */
+        post: operations["acknowledge_improvement_api_technical_analysis_improvements__proposal_id__ack_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/technical-analysis/improvements/{proposal_id}/veto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Veto Improvement
+         * @description Veta una propuesta o restaura la versión anterior si ya se había integrado.
+         */
+        post: operations["veto_improvement_api_technical_analysis_improvements__proposal_id__veto_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/technical-analysis/profile/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rollback Profile
+         * @description Activa una versión anterior del perfil sin borrar el historial.
+         */
+        post: operations["rollback_profile_api_technical_analysis_profile_rollback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/technical-analysis/profile/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Profile Versions
+         * @description Historial inmutable de versiones del perfil del motor de análisis.
+         */
+        get: operations["list_profile_versions_api_technical_analysis_profile_versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/top3-opportunities/latest": {
         parameters: {
             query?: never;
@@ -5474,6 +5677,7 @@ export interface components {
             approved?: boolean | null;
             /** At */
             at?: string | null;
+            dataQuality?: components["schemas"]["DataQualityContractDto"] | null;
             /** Decisionid */
             decisionId?: string | null;
             /**
@@ -7239,6 +7443,102 @@ export interface components {
         DailyOpsDigestNotifyResponseDto: {
             data: components["schemas"]["DailyOpsDigestNotifyDto"];
         };
+        /** DataQualityContractDto */
+        DataQualityContractDto: {
+            /** Asof */
+            asOf?: string | null;
+            /** Contracthash */
+            contractHash: string;
+            /** Contractversion */
+            contractVersion: string;
+            /** Fields */
+            fields: {
+                [key: string]: components["schemas"]["DataQualityFieldDto"];
+            };
+            policy: components["schemas"]["DataQualityPolicyDto"];
+            /** Policyversion */
+            policyVersion: string;
+            provenance: components["schemas"]["DataQualityProvenanceDto"];
+            summary: components["schemas"]["DataQualitySummaryDto"];
+        };
+        /** DataQualityFieldBlockingDto */
+        DataQualityFieldBlockingDto: {
+            /** Blocksnewentry */
+            blocksNewEntry: boolean;
+            /** Blocksprotectiveexit */
+            blocksProtectiveExit: boolean;
+        };
+        /** DataQualityFieldDto */
+        DataQualityFieldDto: {
+            /** Allowsprotectiveexit */
+            allowsProtectiveExit: boolean;
+            blocking: components["schemas"]["DataQualityFieldBlockingDto"];
+            /** Field */
+            field: string;
+            /** Freshness */
+            freshness: string;
+            provenance: components["schemas"]["DataQualityFieldProvenanceDto"];
+            /** Reason */
+            reason?: string | null;
+            /** Severity */
+            severity: string;
+            /** Value */
+            value?: unknown;
+            /** Valuestate */
+            valueState: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** DataQualityFieldProvenanceDto */
+        DataQualityFieldProvenanceDto: {
+            /** Observedat */
+            observedAt?: string | null;
+            /** Source */
+            source: string;
+            /** Version */
+            version: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** DataQualityPolicyDto */
+        DataQualityPolicyDto: {
+            /** Policyversion */
+            policyVersion: string;
+            /** Thresholds */
+            thresholds: {
+                [key: string]: number | null;
+            };
+        };
+        /** DataQualityProvenanceDto */
+        DataQualityProvenanceDto: {
+            /** Source */
+            source: string;
+            /** Version */
+            version: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** DataQualitySummaryDto */
+        DataQualitySummaryDto: {
+            /** Allowsprotectiveexit */
+            allowsProtectiveExit: boolean;
+            /** Blocksnewentry */
+            blocksNewEntry: boolean;
+            /** Blocksprotectiveexit */
+            blocksProtectiveExit: boolean;
+            /** Fieldcount */
+            fieldCount: number;
+            /** Freshnessstates */
+            freshnessStates: {
+                [key: string]: number;
+            };
+            /** Severity */
+            severity: string;
+            /** Valuestates */
+            valueStates: {
+                [key: string]: number;
+            };
+        };
         /**
          * DatabaseHealthDto
          * @description Estado de conectividad PostgreSQL.
@@ -8451,6 +8751,11 @@ export interface components {
         };
         /** DiaDSimRunCreateDto */
         DiaDSimRunCreateDto: {
+            /**
+             * Allowsectorasoffallback
+             * @default false
+             */
+            allowSectorAsOfFallback: boolean;
             /** Barsbysymbol */
             barsBySymbol?: {
                 [key: string]: unknown;
@@ -8478,11 +8783,8 @@ export interface components {
             labPoolTopK?: number | null;
             /** Maxtradingdays */
             maxTradingDays?: number | null;
-            /**
-             * Mode
-             * @default A
-             */
-            mode: string;
+            /** Mode */
+            mode?: string | null;
             /** Policy */
             policy?: {
                 [key: string]: unknown;
@@ -8505,6 +8807,10 @@ export interface components {
             t1: string;
             /** Universe */
             universe?: string[];
+            /** Valueinstrumentid */
+            valueInstrumentId?: string | null;
+            /** Valuesymbol */
+            valueSymbol?: string | null;
         };
         /** DiaDSimRunDto */
         DiaDSimRunDto: {
@@ -8552,6 +8858,30 @@ export interface components {
             notes?: string[];
             /** Runs */
             runs?: components["schemas"]["DiaDSimRunDto"][];
+        };
+        /** DiaDSimWorkerStatusDto */
+        DiaDSimWorkerStatusDto: {
+            /**
+             * Activationallowed
+             * @default false
+             */
+            activationAllowed: boolean;
+            /** Canprocess */
+            canProcess: boolean;
+            /** Message */
+            message: string;
+            /** Reason */
+            reason: string;
+            /** Scheduleralive */
+            schedulerAlive: boolean;
+            /** Schedulerheartbeatat */
+            schedulerHeartbeatAt?: string | null;
+            /** Schemaversion */
+            schemaVersion: string;
+            /** Workerenabled */
+            workerEnabled: boolean;
+            /** Workerrunning */
+            workerRunning: boolean;
         };
         /** DiaDWalkListDto */
         DiaDWalkListDto: {
@@ -10092,6 +10422,7 @@ export interface components {
             computedAt: string;
             /** Createdat */
             createdAt: string;
+            dataQuality?: components["schemas"]["DataQualityContractDto"];
             /** Dictamenstars */
             dictamenStars: number;
             /**
@@ -12365,6 +12696,62 @@ export interface components {
             /** Data */
             data: components["schemas"]["PendingOrderDto"][];
         };
+        /**
+         * PitPreflightResponseDto
+         * @description Informe de preflight PIT (solo lectura) para bloquear/explicar en UI.
+         */
+        PitPreflightResponseDto: {
+            /**
+             * Allowsectorasoffallback
+             * @default false
+             */
+            allowSectorAsOfFallback: boolean;
+            /** Blockinggaps */
+            blockingGaps?: string[];
+            /** Gapmessages */
+            gapMessages?: string[];
+            /** Gaps */
+            gaps?: string[];
+            /** Instruments */
+            instruments?: {
+                [key: string]: unknown;
+            }[];
+            /** Notes */
+            notes?: string[];
+            /** Ok */
+            ok: boolean;
+            /** Schemaversion */
+            schemaVersion: string;
+            summary?: components["schemas"]["PitPreflightSummaryDto"];
+            /** T0 */
+            t0: string;
+            /** Universemode */
+            universeMode?: string | null;
+            /** Universesource */
+            universeSource?: string | null;
+            /** Warnings */
+            warnings?: string[];
+        };
+        /** PitPreflightSummaryDto */
+        PitPreflightSummaryDto: {
+            /**
+             * Blocked
+             * @default 0
+             */
+            blocked: number;
+            /**
+             * Ready
+             * @default 0
+             */
+            ready: number;
+            /** Readysymbols */
+            readySymbols?: string[];
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+        };
         /** PlatformEventDto */
         PlatformEventDto: {
             /** Correlationid */
@@ -12405,30 +12792,62 @@ export interface components {
             buyNotionalWeekMax?: number | null;
             /** Cashreservemin */
             cashReserveMin?: number | null;
+            /** Correlationclusterthreshold */
+            correlationClusterThreshold?: number | null;
+            /** Correlationlookbackdays */
+            correlationLookbackDays?: number | null;
+            /** Correlationminobservations */
+            correlationMinObservations?: number | null;
             /** Enabled */
             enabled?: boolean | null;
             /** Feedbackmode */
             feedbackMode?: ("off" | "advisory" | "governed") | null;
+            /** Maxcorrelationclusterexposurepct */
+            maxCorrelationClusterExposurePct?: number | null;
             /** Maxopenpositions */
             maxOpenPositions?: number | null;
+            /** Maxpairwisecorrelation */
+            maxPairwiseCorrelation?: number | null;
             /** Maxpositionpct */
             maxPositionPct?: number | null;
             /** Maxriskpertradepct */
             maxRiskPerTradePct?: number | null;
+            /** Maxrotationsperday */
+            maxRotationsPerDay?: number | null;
             /** Maxsectorexposurepct */
             maxSectorExposurePct?: number | null;
             /** Maxsinglenamepct */
             maxSingleNamePct?: number | null;
             /** Minnamestarget */
             minNamesTarget?: number | null;
+            /** Minrebalancenotional */
+            minRebalanceNotional?: number | null;
             /** Portfoliogrossmax */
             portfolioGrossMax?: number | null;
+            /** Profitreinvestenabled */
+            profitReinvestEnabled?: boolean | null;
+            /** Profitreinvesthysteresispct */
+            profitReinvestHysteresisPct?: number | null;
+            /** Profitreinvestmaxincrementpct */
+            profitReinvestMaxIncrementPct?: number | null;
+            /** Profitreinvestthresholdpct */
+            profitReinvestThresholdPct?: number | null;
+            /** Rebalancebandpct */
+            rebalanceBandPct?: number | null;
+            /** Referencecapital */
+            referenceCapital?: number | null;
             /** Requirelabvalidated */
             requireLabValidated?: boolean | null;
             /** Riskbudgetpct */
             riskBudgetPct?: number | null;
+            /** Rotationminedgebps */
+            rotationMinEdgeBps?: number | null;
+            /** Sellnotionalmax */
+            sellNotionalMax?: number | null;
             /** Sellnotionalmin */
             sellNotionalMin?: number | null;
+            /** Targetpositions */
+            targetPositions?: number | null;
         };
         /** PortfolioAutoPolicyDto */
         PortfolioAutoPolicyDto: {
@@ -12452,32 +12871,64 @@ export interface components {
             buyNotionalWeekMax?: number | null;
             /** Cashreservemin */
             cashReserveMin: number;
+            /** Correlationclusterthreshold */
+            correlationClusterThreshold: number;
+            /** Correlationlookbackdays */
+            correlationLookbackDays: number;
+            /** Correlationminobservations */
+            correlationMinObservations: number;
             /** Enabled */
             enabled: boolean;
             /** Feedbackmode */
             feedbackMode: string;
             /** Isdefault */
             isDefault: boolean;
+            /** Maxcorrelationclusterexposurepct */
+            maxCorrelationClusterExposurePct: number;
             /** Maxopenpositions */
             maxOpenPositions: number;
+            /** Maxpairwisecorrelation */
+            maxPairwiseCorrelation: number;
             /** Maxpositionpct */
             maxPositionPct: number;
             /** Maxriskpertradepct */
             maxRiskPerTradePct: number;
+            /** Maxrotationsperday */
+            maxRotationsPerDay: number;
             /** Maxsectorexposurepct */
             maxSectorExposurePct: number;
             /** Maxsinglenamepct */
             maxSingleNamePct: number;
             /** Minnamestarget */
             minNamesTarget: number;
+            /** Minrebalancenotional */
+            minRebalanceNotional: number;
             /** Portfoliogrossmax */
             portfolioGrossMax?: number | null;
+            /** Profitreinvestenabled */
+            profitReinvestEnabled: boolean;
+            /** Profitreinvesthysteresispct */
+            profitReinvestHysteresisPct: number;
+            /** Profitreinvestmaxincrementpct */
+            profitReinvestMaxIncrementPct: number;
+            /** Profitreinvestthresholdpct */
+            profitReinvestThresholdPct: number;
+            /** Rebalancebandpct */
+            rebalanceBandPct: number;
+            /** Referencecapital */
+            referenceCapital: number;
             /** Requirelabvalidated */
             requireLabValidated: boolean;
             /** Riskbudgetpct */
             riskBudgetPct: number;
+            /** Rotationminedgebps */
+            rotationMinEdgeBps: number;
+            /** Sellnotionalmax */
+            sellNotionalMax?: number | null;
             /** Sellnotionalmin */
             sellNotionalMin: number;
+            /** Targetpositions */
+            targetPositions: number;
             /** Updatedat */
             updatedAt?: string | null;
             /** Version */
@@ -12683,6 +13134,16 @@ export interface components {
             /** Dispatches */
             dispatches?: components["schemas"]["AlertChannelDispatchDto"][];
         };
+        /**
+         * ProfileRollbackRequest
+         * @description Solicitud de rollback gobernado a una versión anterior del perfil.
+         */
+        ProfileRollbackRequest: {
+            /** Reason */
+            reason?: string | null;
+            /** Targetversionid */
+            targetVersionId: string;
+        };
         /** PromoteBody */
         PromoteBody: {
             /** Actor */
@@ -12718,18 +13179,30 @@ export interface components {
             buyNotionalWeekMax?: number | null;
             /** Cashreservemin */
             cashReserveMin: number;
+            /** Correlationclusterthreshold */
+            correlationClusterThreshold: number;
+            /** Correlationlookbackdays */
+            correlationLookbackDays: number;
+            /** Correlationminobservations */
+            correlationMinObservations: number;
             /** Enabled */
             enabled: boolean;
             /** Feedbackmode */
             feedbackMode: string;
             /** Isdefault */
             isDefault: boolean;
+            /** Maxcorrelationclusterexposurepct */
+            maxCorrelationClusterExposurePct: number;
             /** Maxopenpositions */
             maxOpenPositions: number;
+            /** Maxpairwisecorrelation */
+            maxPairwiseCorrelation: number;
             /** Maxpositionpct */
             maxPositionPct: number;
             /** Maxriskpertradepct */
             maxRiskPerTradePct: number;
+            /** Maxrotationsperday */
+            maxRotationsPerDay: number;
             /** Maxsectorexposurepct */
             maxSectorExposurePct: number;
             /** Maxsinglenamepct */
@@ -12738,14 +13211,34 @@ export interface components {
             message: string;
             /** Minnamestarget */
             minNamesTarget: number;
+            /** Minrebalancenotional */
+            minRebalanceNotional: number;
             /** Portfoliogrossmax */
             portfolioGrossMax?: number | null;
+            /** Profitreinvestenabled */
+            profitReinvestEnabled: boolean;
+            /** Profitreinvesthysteresispct */
+            profitReinvestHysteresisPct: number;
+            /** Profitreinvestmaxincrementpct */
+            profitReinvestMaxIncrementPct: number;
+            /** Profitreinvestthresholdpct */
+            profitReinvestThresholdPct: number;
+            /** Rebalancebandpct */
+            rebalanceBandPct: number;
+            /** Referencecapital */
+            referenceCapital: number;
             /** Requirelabvalidated */
             requireLabValidated: boolean;
             /** Riskbudgetpct */
             riskBudgetPct: number;
+            /** Rotationminedgebps */
+            rotationMinEdgeBps: number;
+            /** Sellnotionalmax */
+            sellNotionalMax?: number | null;
             /** Sellnotionalmin */
             sellNotionalMin: number;
+            /** Targetpositions */
+            targetPositions: number;
             /** Updatedat */
             updatedAt?: string | null;
             /** Version */
@@ -14995,6 +15488,69 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * ValueFeedbackLatestDto
+         * @description Resumen ligero del último viaje DÍA-D por valor (sin ``dailyCurve``).
+         */
+        ValueFeedbackLatestDto: {
+            /**
+             * Activationallowed
+             * @default false
+             */
+            activationAllowed: boolean;
+            /** Createdat */
+            createdAt?: string | null;
+            /** Diad */
+            diaD?: string | null;
+            /** Dictamenreview */
+            dictamenReview?: {
+                [key: string]: unknown;
+            } | null;
+            /** Effectivewindow */
+            effectiveWindow?: {
+                [key: string]: unknown;
+            } | null;
+            /** Feedbackapplied */
+            feedbackApplied?: boolean | null;
+            /** Feedbackjournal */
+            feedbackJournal?: {
+                [key: string]: unknown;
+            }[];
+            /** Feedbackjournalrecorded */
+            feedbackJournalRecorded?: boolean | null;
+            /** Feedbackskipreason */
+            feedbackSkipReason?: string | null;
+            /** Finishedat */
+            finishedAt?: string | null;
+            /** Instrumentid */
+            instrumentId?: string | null;
+            /** Openpositionrecommendation */
+            openPositionRecommendation?: {
+                [key: string]: unknown;
+            } | null;
+            /** Requestedwindow */
+            requestedWindow?: {
+                [key: string]: unknown;
+            } | null;
+            /** Runid */
+            runId: string;
+            /** Studyexperiment */
+            studyExperiment?: string | null;
+            /** Symbol */
+            symbol?: string | null;
+            /** Today */
+            today?: string | null;
+            /** Valueverdict */
+            valueVerdict?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** ValueFeedbackLatestResponseDto */
+        ValueFeedbackLatestResponseDto: {
+            data?: components["schemas"]["ValueFeedbackLatestDto"] | null;
+            /** Notes */
+            notes?: string[];
         };
         /** WalkForwardFoldDto */
         WalkForwardFoldDto: {
@@ -19064,6 +19620,42 @@ export interface operations {
             };
         };
     };
+    get_pit_preflight_api_dia_d_sim_pit_preflight_get: {
+        parameters: {
+            query: {
+                t0: string;
+                symbol?: string | null;
+                instrumentId?: string | null;
+                allowSectorAsOfFallback?: boolean;
+                universe?: string | null;
+                estudio?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PitPreflightResponseDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_dia_d_sim_runs_api_dia_d_sim_runs_get: {
         parameters: {
             query?: {
@@ -19194,6 +19786,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_latest_value_feedback_api_dia_d_sim_value_feedback_latest_get: {
+        parameters: {
+            query?: {
+                instrumentId?: string | null;
+                symbol?: string | null;
+            };
+            header?: {
+                "X-Account-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValueFeedbackLatestResponseDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dia_d_sim_worker_status_api_dia_d_sim_worker_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaDSimWorkerStatusDto"];
                 };
             };
         };
@@ -20856,6 +21502,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SyncResponseDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_technical_analysis_api_instruments__instrument_id__technical_analysis_get: {
+        parameters: {
+            query?: {
+                timeframe?: string;
+                reanalyze?: boolean;
+            };
+            header?: never;
+            path: {
+                instrument_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_technical_analysis_diagnosis_api_instruments__instrument_id__technical_analysis_diagnosis_get: {
+        parameters: {
+            query?: {
+                timeframe?: string;
+                diagnosisAsOf?: string | null;
+            };
+            header?: never;
+            path: {
+                instrument_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_technical_analysis_outcomes_api_instruments__instrument_id__technical_analysis_outcomes_get: {
+        parameters: {
+            query?: {
+                timeframe?: string;
+            };
+            header?: never;
+            path: {
+                instrument_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -25002,6 +25755,129 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_improvement_api_technical_analysis_improvements__proposal_id__ack_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    veto_improvement_api_technical_analysis_improvements__proposal_id__veto_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rollback_profile_api_technical_analysis_profile_rollback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileRollbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_profile_versions_api_technical_analysis_profile_versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

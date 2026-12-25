@@ -363,6 +363,7 @@ async def test_caos_08_recon_unavailable_not_drift() -> None:
             }
         ),
         _Boom(),
+        allow_legacy_calendar=True,
     ).build("acc-1", ["MSFT"])
     assert ctx.portfolio.recon_status == "unavailable"
     assert ctx.portfolio.drift is False

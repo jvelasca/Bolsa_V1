@@ -10,6 +10,8 @@
  * @see packages/py/application/src/bolsa_application/auto_operational_monitor.py
  */
 
+import type { DataQualityContractV1 } from "./data-quality-contract.js";
+
 export const AUTO_MONITOR_STEP_ORDER = [
   "SIGNAL",
   "TOP_N",
@@ -139,6 +141,8 @@ export type AutoMonitorCycleDecisionV1 = {
   allocation?: unknown;
   tradePlan?: unknown;
   reasonCodes?: string[] | null;
+  /** A-02/A-09 — contrato de calidad versionado adjunto a la decisión durable. */
+  dataQuality?: DataQualityContractV1 | null;
   at?: string | null;
   measurement: string;
 };

@@ -475,6 +475,8 @@ jobs:
           --ignore=apps/api-python/tests/test_auto_real_route_producer_pg.py
           --ignore=apps/api-python/tests/test_auto_daily_chain_full_real_e2e_pg.py
           --ignore=apps/api-python/tests/test_golden_day_v2_process_pg.py
+          --ignore=apps/api-python/tests/test_auto_scheduler_real_pg_zero_human_intervention.py
+          --ignore=apps/api-python/tests/test_a9_scheduler_process_pg_zero_human.py
           --ignore=apps/api-python/tests/test_auto_estudio_universe_coverage_pg.py
           --ignore=apps/api-python/tests/test_auto_daily_watch_from_estudio_pg.py
           --ignore=apps/api-python/tests/test_auto_daily_coverage_pg.py
@@ -537,6 +539,7 @@ jobs:
           --ignore=packages/py/infrastructure/tests/test_041_unique_natural_keys_roundtrip_pg.py
           --ignore=packages/py/infrastructure/tests/test_067_opinion_account_scope_pg.py
           --ignore=packages/py/infrastructure/tests/test_scratch_database_helper_pg.py
+          --ignore=packages/py/infrastructure/tests/test_083_study_feedback_journal_pg.py
           -q
 
       - name: Integridad referencial SIM (informativo, sin BD en este job)
@@ -1160,6 +1163,156 @@ jobs:
           if grep -qE '(^|[0-9]+ )skipped|SKIPPED' /tmp/auto-daily-chain-pg.log; then
             echo "::error::La cadena diaria AUTO dejó tests SKIPPED; la certificación no es válida."
             grep -E 'SKIPPED|skipped' /tmp/auto-daily-chain-pg.log || true
+            exit 1
+          fi
+        if: always()
+
+  a01-audit-pg:
+    # A-01: reproducción CI de la auditoría de identidad canónica contra una base
+    # exclusivamente aislada (``bolsa_v1_audit_a01``). El servicio PostgreSQL no crea
+    # ``bolsa_v1`` y ``AUTO_AUDIT_PG_DATABASE_URL`` es la única fuente de conexión de la
+    # auditoría; el gate fail-if-skipped impide un verde con tests omitidos.
+    name: a01-audit-pg (A-01 aislamiento PostgreSQL, per-commit)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bolsa
+          POSTGRES_PASSWORD: bolsa_dev
+          POSTGRES_DB: bolsa_v1_audit_a01
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bolsa -d bolsa_v1_audit_a01"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      AUTO_AUDIT_PG_DATABASE_URL: postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01
+      DATABASE_URL: postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01
+      DB_HOST: localhost
+      DB_PORT: '5432'
+      DB_USER: bolsa
+      DB_PASSWORD: bolsa_dev
+      DB_NAME: bolsa_v1_audit_a01
+      AUTO_AUDIT_PG_REQUIRED: '1'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Alembic upgrade head (base aislada de auditoría)
+        run: cd packages/py/infrastructure && uv run alembic upgrade head
+
+      - name: Pytest A-01 PostgreSQL aislado (fail if skipped)
+        run: |
+          set -o pipefail
+          uv run pytest \
+            apps/api-python/tests/test_auto_identity_audit_pg.py \
+            -q --tb=short -rs | tee /tmp/a01-pg.log
+
+      - name: Fail on skipped A-01 PostgreSQL aislado
+        run: |
+          if [ ! -s /tmp/a01-pg.log ]; then
+            echo "::error::A-01 PostgreSQL aislado no dejó log; la certificación no es válida."
+            exit 1
+          fi
+          if grep -qE '(^|[0-9]+ )skipped|SKIPPED' /tmp/a01-pg.log; then
+            echo "::error::A-01 PostgreSQL aislado dejó tests SKIPPED; la certificación no es válida."
+            grep -E 'SKIPPED|skipped' /tmp/a01-pg.log || true
+            exit 1
+          fi
+        if: always()
+
+      - name: Pytest A-01 suite completa (fail if skipped)
+        run: |
+          set -o pipefail
+          uv run pytest \
+            packages/py/application/tests/test_auto_identity_audit.py \
+            packages/py/infrastructure/tests/test_instrument_identity_repository.py \
+            apps/api-python/tests/test_auto_identity_audit_db_snapshot.py \
+            apps/api-python/tests/test_auto_identity_audit_pg.py \
+            apps/api-python/tests/test_auto_wave1_audit_clis.py \
+            -q --tb=short -rs | tee /tmp/a01-suite.log
+
+      - name: Fail on skipped A-01 suite completa
+        run: |
+          if [ ! -s /tmp/a01-suite.log ]; then
+            echo "::error::A-01 suite completa no dejó log; la certificación no es válida."
+            exit 1
+          fi
+          if grep -qE '(^|[0-9]+ )skipped|SKIPPED' /tmp/a01-suite.log; then
+            echo "::error::A-01 suite completa dejó tests SKIPPED; la certificación no es válida."
+            grep -E 'SKIPPED|skipped' /tmp/a01-suite.log || true
+            exit 1
+          fi
+        if: always()
+
+  dia-d-feedback-pg:
+    # 083 (diario DÍA-D): la deduplicación de asientos previos por (run_id, action),
+    # la restricción única y el rollback transaccional SOLO se certifican contra
+    # PostgreSQL real con base scratch. Sin PG el test skipearía en mudo; el gate
+    # DIA_D_FEEDBACK_PG_REQUIRED=1 convierte cualquier skip en fallo duro.
+    name: dia-d-feedback-pg (migración 083 diario DÍA-D, per-commit)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: bolsa
+          POSTGRES_PASSWORD: bolsa_dev
+          POSTGRES_DB: bolsa_v1
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bolsa -d bolsa_v1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1
+      DB_HOST: localhost
+      DB_PORT: '5432'
+      DB_USER: bolsa
+      DB_PASSWORD: bolsa_dev
+      DB_NAME: bolsa_v1
+      DIA_D_FEEDBACK_PG_REQUIRED: '1'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Alembic upgrade head
+        run: cd packages/py/infrastructure && uv run alembic upgrade head
+
+      - name: Pytest 083 diario DÍA-D y limpieza H1 PG (fail if skipped)
+        run: |
+          set -o pipefail
+          uv run pytest \
+            packages/py/infrastructure/tests/test_083_study_feedback_journal_pg.py \
+            apps/api-python/tests/test_dia_d_bbva_feedback_cleanup_pg.py \
+            -q --tb=short -rs | tee /tmp/dia-d-feedback-pg.log
+
+      - name: Fail on skipped 083 diario DÍA-D PG (no skip silencioso)
+        run: |
+          if [ ! -s /tmp/dia-d-feedback-pg.log ]; then
+            echo "::error::083 diario DÍA-D PG no dejó log; la certificación no es válida."
+            exit 1
+          fi
+          if grep -qE '(^|[0-9]+ )skipped|SKIPPED' /tmp/dia-d-feedback-pg.log; then
+            echo "::error::083 diario DÍA-D PG dejó tests SKIPPED; la certificación no es válida."
+            grep -E 'SKIPPED|skipped' /tmp/dia-d-feedback-pg.log || true
             exit 1
           fi
         if: always()

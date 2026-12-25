@@ -1,0 +1,16 @@
+Metodo: SHA-256 de la concatenacion ordenada (separador \n, UTF-8) de lineas '<ruta>:<sha256-del-contenido>' para cada fichero rastreado modificado y cada fichero no rastreado declarado, excluyendo validation_campaigns/, caches y artefactos generados. Capturado antes de crear la carpeta de la campana 002.
+payload=apps/api-python/tests/test_account_evidence_policy_pg.py:c3a93457fc74223e178370c967f604a0be49d096c3ad55d5ea38a872e8348940
+apps/api-python/tests/test_auto_p7_lease_claim_pg.py:df5638c2c9e085d4d112f313751abe3068ba38990c14738f470dc36c1259a8d4
+apps/api-python/tests/test_auto_v57_auto16_applied_cost_pg.py:a52a5c48203df61ef657beb905027f2d83772778c12ee9d2ea845fdee7b9cb30
+apps/api-python/tests/test_auto_v88_27_durable_facts_idempotent_pg.py:ee2cfb9c5376308f2ed73a5b183adc18bf47ee50f74a3bb73b234371625f9421
+apps/api-python/tests/test_dia_d_cycle_verification_pg.py:76cafca08eac748092bb5f9ee60c672152bbd19d82e09fd8a400b80249a24e0a
+apps/api-python/tests/test_discovery_evidence_snapshot_pg.py:7747af1f923bf962a418729a1da7c40be40326721adad8e874beb10a529b3ff8
+apps/api-python/tests/test_signal_alerts_v111_pg.py:465b908fb1678e71e08d52ba9418e0efe0e7c6cd6cab5d8ef78272578d5735cb
+apps/web/e2e/gp-e2e-value-dia-d-sim-mock.spec.ts:47586e43e591f804b37b9d80f9ed4df46b843147b3182619989420aaf3113ab3
+apps/web/src/features/auto-sim-walk/value-dia-d-simulator.test.tsx:72d83fabdae0b46d7a45bc6fe7fdbe5994befbfe656660a30d94554772d8ea7e
+apps/web/src/features/auto-sim-walk/value-dia-d-simulator.tsx:9e5e73f8d337711141bc717362ce4c995a272b524abf05996acedc7416a78db5
+apps/web/src/features/trading/operations-panel.tsx:9d14118cc89adbdd02954455ba3383d0a09f0c6a51edfb5622a53bc3cf8055f4
+docs/engineering/auditoria-maestra-auto-2026-12-16.md:ac4e3cd2c184019c9e295bf1b5a90e47392f55d4011040ff94a65d07c1019862
+docs/engineering/protocolo-revision-aceptacion-auto-2026-12-16.md:a6a2f034bb8533b2e0608d42ab0df2047bf6d41f5be89bc7c9ea417dcc1e3a18
+dirtyDiffHash=sha256:166aa8cabb452f286119e457234ccb68559bf20763257aa832e60f32f293095a
+Nota: docs/engineering/auditoria-maestra-auto-2026-12-16.md se amplia con la seccion de registro de la campana 002 despues de generar la evidencia; el hash anterior fija el sujeto auditado al inicio de la campana.

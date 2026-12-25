@@ -270,6 +270,7 @@ jobs:
           apps/api-python/tests/integration/test_idempotency_reused_409.py
           apps/api-python/tests/integration/test_portfolio_trade_manual_lifecycle.py
           apps/api-python/tests/integration/test_portfolio_trade_opening_gate.py
+          apps/api-python/tests/integration/test_lists_calendar_degradation.py
           apps/api-python/tests/integration/test_position_policies_flow.py
           apps/api-python/tests/integration/test_sprint1_endpoints.py
           apps/api-python/tests/integration/test_trade_idempotency.py
@@ -1241,6 +1242,8 @@ jobs:
           --ignore=apps/api-python/tests/test_auto_v88_84_top3_producer_pg.py
           --ignore=apps/api-python/tests/test_auto_v88_161_c4_ambiguous_cost_pg.py
           --ignore=apps/api-python/tests/test_golden_day_v2_process_pg.py
+          --ignore=apps/api-python/tests/test_auto_scheduler_real_pg_zero_human_intervention.py
+          --ignore=apps/api-python/tests/test_a9_scheduler_process_pg_zero_human.py
           --ignore=apps/api-python/tests/test_auto_estudio_universe_coverage_pg.py
           --ignore=apps/api-python/tests/test_auto_daily_watch_from_estudio_pg.py
           --ignore=apps/api-python/tests/test_auto_daily_coverage_pg.py

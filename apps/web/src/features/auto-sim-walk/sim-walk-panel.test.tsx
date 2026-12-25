@@ -13,6 +13,8 @@ import {
   SIM_WALK_HONESTY_TITLE,
   SIM_WALK_HONESTY_TITLE_B,
   SIM_WALK_MODE_B_SCORE_NOTE,
+  SIM_WALK_QUEUED_WAITING,
+  SIM_WALK_WORKER_OFF,
 } from "@/features/auto-sim-walk/sim-walk-honesty";
 import { ApiError } from "@/lib/api";
 
@@ -50,6 +52,16 @@ vi.mock("@/lib/api", () => ({
       return found;
     }),
     createDiaDSimRun: vi.fn(),
+    getDiaDSimWorkerStatus: vi.fn(async () => ({
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: true,
+      schedulerAlive: true,
+      workerRunning: true,
+      canProcess: true,
+      reason: "ok",
+      message: "Worker DIA-D listo.",
+      activationAllowed: false,
+    })),
     cancelDiaDSimRun: vi.fn(),
     listSavedPortfolioAutoPolicies: vi.fn(async () => state.savedPolicies),
     getPortfolioAutoPolicy: vi.fn(),
@@ -81,6 +93,17 @@ beforeEach(() => {
   vi.mocked(api.listDiaDSimRuns).mockClear();
   vi.mocked(api.listSavedPortfolioAutoPolicies).mockClear();
   vi.mocked(api.getPortfolioAutoPolicy).mockClear();
+  vi.mocked(api.getDiaDSimWorkerStatus).mockReset();
+  vi.mocked(api.getDiaDSimWorkerStatus).mockResolvedValue({
+    schemaVersion: "dia-d-sim-worker-status-v1",
+    workerEnabled: true,
+    schedulerAlive: true,
+    workerRunning: true,
+    canProcess: true,
+    reason: "ok",
+    message: "Worker DIA-D listo.",
+    activationAllowed: false,
+  });
 });
 
 afterEach(cleanup);
@@ -98,7 +121,43 @@ describe("SimWalkPanel", () => {
     expect(document.body.textContent).not.toContain("simulate_saved_policy");
   });
 
-  it("en queued muestra motor apagado y progreso leído del DTO", async () => {
+  it("en queued con worker listo espera turno y no declara el motor apagado", async () => {
+    state.runs = [
+      {
+        id: "run-q",
+        accountId: "acc-1",
+        status: "queued",
+        payload: {},
+        progress: { usedTradingDays: 0, requestedTradingDays: 12 },
+        result: {},
+        attempt: 0,
+      },
+    ];
+    renderPanel("/auto/sistema?tab=sim-walk&run=run-q");
+    await waitFor(() => {
+      expect(screen.getByTestId("sim-walk-queued-waiting")).toBeTruthy();
+    });
+    expect(screen.getByTestId("sim-walk-queued-waiting").textContent).toBe(
+      SIM_WALK_QUEUED_WAITING,
+    );
+    expect(screen.queryByTestId("sim-walk-worker-off")).toBeNull();
+    expect(screen.getByTestId("sim-walk-run-progress").textContent).toContain(
+      "0 / 12 días",
+    );
+    expect(screen.getByTestId("sim-walk-honesty-banner")).toBeTruthy();
+  });
+
+  it("en queued con worker no disponible declara el motor apagado", async () => {
+    vi.mocked(api.getDiaDSimWorkerStatus).mockResolvedValue({
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: false,
+      schedulerAlive: false,
+      workerRunning: false,
+      canProcess: false,
+      reason: "dia_d_worker_disabled",
+      message: "El worker de simulacion DIA-D esta apagado.",
+      activationAllowed: false,
+    });
     state.runs = [
       {
         id: "run-q",
@@ -114,10 +173,10 @@ describe("SimWalkPanel", () => {
     await waitFor(() => {
       expect(screen.getByTestId("sim-walk-worker-off")).toBeTruthy();
     });
-    expect(screen.getByTestId("sim-walk-run-progress").textContent).toContain(
-      "0 / 12 días",
+    expect(screen.getByTestId("sim-walk-worker-off").textContent).toBe(
+      SIM_WALK_WORKER_OFF,
     );
-    expect(screen.getByTestId("sim-walk-honesty-banner")).toBeTruthy();
+    expect(screen.queryByTestId("sim-walk-queued-waiting")).toBeNull();
   });
 
   it("reproductor recorre dailyCurve y no inventa métricas", async () => {
@@ -183,6 +242,7 @@ describe("SimWalkPanel", () => {
       "cap_day",
     );
     expect(screen.queryByTestId("sim-walk-worker-off")).toBeNull();
+    expect(screen.queryByTestId("sim-walk-queued-waiting")).toBeNull();
   });
 
   it("encola sin policy inline: el servidor usa la activa", async () => {
@@ -200,6 +260,11 @@ describe("SimWalkPanel", () => {
     fireEvent.change(screen.getByTestId("sim-walk-universe"), {
       target: { value: "SAN.MC" },
     });
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+      ).toBe(false);
+    });
     fireEvent.click(screen.getByTestId("sim-walk-submit"));
     await waitFor(() => {
       expect(api.createDiaDSimRun).toHaveBeenCalled();
@@ -211,7 +276,89 @@ describe("SimWalkPanel", () => {
     expect(body).not.toHaveProperty("barsSource");
     expect(body?.policy).toBeUndefined();
     expect(body?.savedPolicyId).toBeNull();
+    expect(body?.allowSectorAsOfFallback).toBe(true);
+    expect(body).not.toHaveProperty("maxTradingDays");
+    expect(
+      screen.getByTestId("sim-walk-max-days").getAttribute("max"),
+    ).toBeNull();
     expect(api.getPortfolioAutoPolicy).not.toHaveBeenCalled();
+  });
+
+  it("envía maxTradingDays solo si se informa y permite desmarcar fallback sectorial", async () => {
+    vi.mocked(api.createDiaDSimRun).mockResolvedValue({
+      id: "run-days",
+      accountId: "acc-1",
+      status: "queued",
+      payload: {},
+      progress: {},
+      result: {},
+      attempt: 0,
+      created: true,
+    });
+    renderPanel();
+    fireEvent.change(screen.getByTestId("sim-walk-universe"), {
+      target: { value: "SAN.MC" },
+    });
+    fireEvent.change(screen.getByTestId("sim-walk-max-days"), {
+      target: { value: "500" },
+    });
+    fireEvent.click(screen.getByTestId("sim-walk-sector-fallback"));
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+      ).toBe(false);
+    });
+    fireEvent.click(screen.getByTestId("sim-walk-submit"));
+    await waitFor(() => {
+      expect(api.createDiaDSimRun).toHaveBeenCalled();
+    });
+    const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
+    expect(body?.maxTradingDays).toBe(500);
+    expect(body).not.toHaveProperty("allowSectorAsOfFallback");
+  });
+
+  it("run completado con ventana limitada muestra aviso de rango solicitado vs efectivo", async () => {
+    state.runs = [
+      {
+        id: "run-short",
+        accountId: "acc-1",
+        status: "completed",
+        payload: { t0: "2020-01-01", t1: "2026-12-19" },
+        progress: { usedTradingDays: 1, requestedTradingDays: 1 },
+        result: {
+          honestyLabel: "walk-forward",
+          dailyCurve: [],
+          metrics: {},
+          notes: [],
+          requestedWindow: { t0: "2020-01-01", t1: "2026-12-19" },
+          effectiveWindow: {
+            t0: "2026-10-30",
+            t1: "2026-12-18",
+            sessions: 35,
+          },
+          windowFallback: {
+            limited: true,
+            reasons: ["strategy_pit_available_from"],
+            backfill: {
+              attempted: true,
+              status: "unavailable",
+              detail: "provider_disabled",
+            },
+          },
+        },
+        attempt: 1,
+      },
+    ];
+    renderPanel("/auto/sistema?tab=sim-walk&run=run-short");
+    const warning = await screen.findByTestId(
+      "sim-walk-range-fallback-warning",
+    );
+    expect(warning.getAttribute("role")).toBe("note");
+    expect(warning.textContent).toContain("2020-01-01 → 2026-12-19");
+    expect(warning.textContent).toContain("2026-10-30 → 2026-12-18");
+    expect(warning.textContent).toContain("35 sesiones");
+    expect(warning.textContent).toContain("estrategia PIT");
+    expect(warning.textContent).toContain("no fue posible");
   });
 
   it("Modo B: banner walk-forward, nota CPCV_v1 + K penalty y POST mode B", async () => {
@@ -245,6 +392,11 @@ describe("SimWalkPanel", () => {
     fireEvent.change(screen.getByTestId("sim-walk-universe"), {
       target: { value: "SAN.MC" },
     });
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+      ).toBe(false);
+    });
     fireEvent.click(screen.getByTestId("sim-walk-submit"));
     await waitFor(() => {
       expect(api.createDiaDSimRun).toHaveBeenCalled();
@@ -271,6 +423,11 @@ describe("SimWalkPanel", () => {
     fireEvent.change(screen.getByTestId("sim-walk-universe"), {
       target: { value: "SAN.MC" },
     });
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+      ).toBe(false);
+    });
     fireEvent.click(screen.getByTestId("sim-walk-submit"));
     await waitFor(() => {
       expect(api.createDiaDSimRun).toHaveBeenCalled();
@@ -278,6 +435,31 @@ describe("SimWalkPanel", () => {
     const body = vi.mocked(api.createDiaDSimRun).mock.calls[0]?.[0];
     expect(body?.mode).toBe("A");
     expect(body).not.toHaveProperty("labPoolTopK");
+  });
+
+  it("no encola si el worker DIA-D no puede procesar", async () => {
+    vi.mocked(api.getDiaDSimWorkerStatus).mockResolvedValueOnce({
+      schemaVersion: "dia-d-sim-worker-status-v1",
+      workerEnabled: false,
+      schedulerAlive: false,
+      workerRunning: false,
+      canProcess: false,
+      reason: "dia_d_worker_disabled",
+      message: "El worker de simulacion DIA-D esta apagado.",
+      activationAllowed: false,
+    });
+    renderPanel();
+    fireEvent.change(screen.getByTestId("sim-walk-universe"), {
+      target: { value: "SAN.MC" },
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("sim-walk-worker-blocked")).toBeTruthy();
+    });
+    expect(
+      (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+    ).toBe(true);
+    fireEvent.click(screen.getByTestId("sim-walk-submit"));
+    expect(api.createDiaDSimRun).not.toHaveBeenCalled();
   });
 
   it("resultado walk-forward muestra banner Modo B aunque el selector sea A", async () => {
@@ -308,6 +490,7 @@ describe("SimWalkPanel", () => {
       SIM_WALK_HONESTY_TITLE_B,
     );
     expect(screen.queryByTestId("sim-walk-worker-off")).toBeNull();
+    expect(screen.queryByTestId("sim-walk-queued-waiting")).toBeNull();
   });
 
   it("selector de política guardada envía savedPolicyId sin policy", async () => {
@@ -331,6 +514,11 @@ describe("SimWalkPanel", () => {
     });
     fireEvent.change(screen.getByTestId("sim-walk-saved-policy"), {
       target: { value: "saved-1" },
+    });
+    await waitFor(() => {
+      expect(
+        (screen.getByTestId("sim-walk-submit") as HTMLButtonElement).disabled,
+      ).toBe(false);
     });
     fireEvent.click(screen.getByTestId("sim-walk-submit"));
     await waitFor(() => {
@@ -356,7 +544,7 @@ describe("SimWalkPanel", () => {
     ];
     renderPanel("/auto/sistema?tab=sim-walk&run=run-q");
     await waitFor(() => {
-      expect(screen.getByTestId("sim-walk-worker-off")).toBeTruthy();
+      expect(screen.getByTestId("sim-walk-queued-waiting")).toBeTruthy();
     });
     // Cap de poll en cola = 5 min.
     await vi.advanceTimersByTimeAsync(5 * 60 * 1000 + 20_000);

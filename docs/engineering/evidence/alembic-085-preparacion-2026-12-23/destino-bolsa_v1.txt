@@ -1,0 +1,5 @@
+ database | db_user | server_addr | server_port | setting_port |                                        pg_version                                        
+----------+---------+-------------+-------------+--------------+------------------------------------------------------------------------------------------
+ bolsa_v1 | bolsa   |             |             | 5432         | PostgreSQL 16.14 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+

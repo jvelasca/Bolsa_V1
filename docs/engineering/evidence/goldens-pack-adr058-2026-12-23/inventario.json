@@ -1,0 +1,31 @@
+{
+  "pack": "analysis_pack_v2",
+  "engineVersion": "analysis_engine_v2",
+  "reference": "independent-python",
+  "originalSha256": "5acd7650ac3a473bac6a16bb7e114bbf63e2503a1f79cafc8cb2d46b397e0786",
+  "testsPassed": 32,
+  "tolerance": {"rel": 1e-9, "abs": 1e-9},
+  "covered": [
+    "sma_7", "sma_20", "sma_50", "sma_100",
+    "ema_7", "ema_20", "ema_50", "ema_100",
+    "dema_21", "tema_21",
+    "price_sma_7", "price_sma_20", "price_sma_50", "price_sma_100",
+    "price_ema_7", "price_ema_20", "price_ema_50", "price_ema_100",
+    "rsi_14", "stoch", "willr_14", "cmo_20",
+    "macd", "trix", "dm", "vortex_21", "aroon_14",
+    "supertrend", "psar", "elder_13", "repulse",
+    "coppock", "roc_n_roll", "zigzag",
+    "pivot_standard", "pivot_woodie", "pivot_camarilla", "pivot_fibonacci"
+  ],
+  "numericDiscrepancies": [],
+  "contractFindings": [
+    {
+      "id": "ZIGZAG-CONFIRMATION-TIMESTAMP",
+      "summary": "La ficha publica el timestamp del extremo. La fecha de confirmacion existe en la referencia y no se publica."
+    },
+    {
+      "id": "PIVOT-REFERENCE-SESSION",
+      "summary": "T1/T2 publican price, method y family. No publican OHLC de la vela anterior ni availableAt."
+    }
+  ]
+}

@@ -32,6 +32,7 @@ import {
   type InstrumentDailyAnalysisV1,
 } from "@bolsa/shared";
 import { formatNumberWith } from "@/lib/format";
+import { TechnicalAnalysisCard } from "@/features/trading/technical-analysis-card";
 
 /** Ratio con 2 decimales y coma es-ES (R:R, múltiplos R). */
 function formatRatio2(value: number): string {
@@ -302,6 +303,13 @@ export function OperativaAnalisisDiario({
             ) : null}
           </div>
         </div>
+      ) : null}
+
+      {showTecnico ? (
+        <TechnicalAnalysisCard
+          instrumentId={analysis.instrumentId}
+          timeframe={timeframe}
+        />
       ) : null}
 
       {/* Tendencia — copia literal del parte diario */}

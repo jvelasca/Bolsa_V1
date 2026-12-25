@@ -22,6 +22,28 @@ def test_owner_principal_blank_falls_back_to_app() -> None:
         assert s.owner_principal() == "app"
 
 
+def test_market_calendar_allow_legacy_default_false_y_opt_in_env() -> None:
+    with _env_cleanup("MARKET_CALENDAR_ALLOW_LEGACY"):
+        assert Settings(_env_file=None).market_calendar_allow_legacy is False
+    with _env_cleanup("MARKET_CALENDAR_ALLOW_LEGACY"):
+        os.environ["MARKET_CALENDAR_ALLOW_LEGACY"] = "true"
+        try:
+            assert Settings(_env_file=None).market_calendar_allow_legacy is True
+        finally:
+            os.environ.pop("MARKET_CALENDAR_ALLOW_LEGACY", None)
+
+
+def test_dia_d_sim_run_worker_default_false_y_opt_in_env() -> None:
+    with _env_cleanup("DIA_D_SIM_RUN_WORKER_ENABLED"):
+        assert Settings(_env_file=None).dia_d_sim_run_worker_enabled is False
+    with _env_cleanup("DIA_D_SIM_RUN_WORKER_ENABLED"):
+        os.environ["DIA_D_SIM_RUN_WORKER_ENABLED"] = "true"
+        try:
+            assert Settings(_env_file=None).dia_d_sim_run_worker_enabled is True
+        finally:
+            os.environ.pop("DIA_D_SIM_RUN_WORKER_ENABLED", None)
+
+
 def test_database_url_se_compone_desde_db_vars_vacio() -> None:
     with _env_cleanup("DATABASE_URL", "DB_PASSWORD", "APP_PASSWORD", "APP_AUTH_SECRET"):
         s = Settings(

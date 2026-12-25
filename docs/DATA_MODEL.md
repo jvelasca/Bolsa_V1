@@ -229,6 +229,54 @@ Ver [PORTFOLIO_AND_CASH.md](./PORTFOLIO_AND_CASH.md) para reglas de movimientos.
 |-------|------|-------|
 | account_id | FK? | Scope cuenta (sin portfolio_id aún) |
 
+### `instrument_sector_observations` (PIT Sim Walk)
+
+Fuente point-in-time del sector usada al congelar bindings del Sim Walk
+(`as_of <= t0`, fail-closed si falta). Nunca se sustituye por
+`instruments.sector`, que es el valor actual del catálogo y se sobrescribe en
+cada refresh de fundamentales.
+
+| Campo | Tipo | Notas |
+|-------|------|-------|
+| id | string | PK |
+| instrument_id | FK | → `instruments.id` (casing canónico, p. ej. ObjectId en minúsculas) |
+| as_of | date | Fecha en la que la clasificación era conocida/efectiva **según la fuente**. No se deriva de la fecha de carga ni de `instruments.sector` |
+| sector | string | Clasificación de la fuente para `as_of` |
+| source | string | Identificador de la fuente histórica externa (p. ej. `external_sector_history`) |
+| source_reference | string | Referencia verificable (documento/URL/registro/exportación del proveedor) |
+| source_version | string | Versión/edición de la fuente |
+| retrieved_at | timestamptz | Momento real de captura; `as_of <= date(retrieved_at)` y no futuro |
+| created_at | timestamptz | Alta en BD |
+
+Unicidad `(instrument_id, as_of)`. Un conflicto de sector/procedencia para la
+misma clave se rechaza, nunca se sobrescribe. Escritores:
+
+- **Importador auditado** `apps/api-python/scripts/dia_d_sector_pit_import.py`
+  para exports históricos fechados (valida procedencia, fechas, instrumento
+  existente, conflicto y soporta `--dry-run`).
+- **Captura continua live** desde `RefreshInstrumentFundamentals` cuando Yahoo
+  `quoteSummary.summaryProfile.sector` devuelve un sector: registra
+  `source = yahoo_quote_summary`, `source_reference` a la URL de quoteSummary,
+  `source_version = yahoo_quote_summary_v10`, `retrieved_at` UTC real y
+  `as_of = fecha UTC de captura` (nunca retrofechada; Yahoo no expone fecha de
+  efectividad). Mismo día y mismo contenido es duplicado idempotente; mismo día
+  con distinto sector/procedencia es conflicto y no se escribe. Esta captura
+  solo crea observaciones presentes/futuras, no reconstruye histórico anterior.
+
+Compuerta previa al E2E: `apps/api-python/scripts/dia_d_sim_pit_preflight.py`
+informa sector/procedencia, sesiones válidas `<= t0`, ADV de las últimas 20
+sesiones y divisa; devuelve código no cero si hay cualquier hueco.
+
+La vigilancia de solo lectura
+(`apps/api-python/scripts/dia_d_sector_pit_dataset_watch.py`) usa el análisis
+puro `dia_d_sector_pit_dataset_analysis` (schema v2) que reporta cobertura,
+procedencia, conflictos (`conflicts` y `conflictSummary`) y una métrica de
+frescura **informativa** (`ageDays`, `freshness`, bloque `freshness` y
+`warnings`) con umbral configurable `--max-age-days` (por defecto `0`: solo
+observaciones del día de referencia son `fresh`). La frescura no altera el
+`status` ni los `issues` del dataset. Gate 0 sigue bloqueado en
+`t0=2026-11-02`; la frescura no cambia esa fecha ni activa AUTO/PAPER.
+
 ## Convenciones
 
 - IDs: `cuid()` vía Prisma.

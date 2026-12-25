@@ -64,10 +64,9 @@ export function ListRecommendationScoresProvider({
   children: ReactNode;
 }) {
   const layoutContext = useOptionalListColumnLayoutContext();
-  const visibleColumns = layoutContext?.visibleColumns ?? [];
   const visibleIds = useMemo(
-    () => new Set(visibleColumns.map((c) => c.id)),
-    [visibleColumns],
+    () => new Set((layoutContext?.visibleColumns ?? []).map((c) => c.id)),
+    [layoutContext?.visibleColumns],
   );
   const wantScores = needsScoreColumns(visibleIds);
   const wantOpinions = needsOpinionColumns(visibleIds);
@@ -81,12 +80,9 @@ export function ListRecommendationScoresProvider({
 
   const { faByInstrument, taByInstrument, scoresLoading } =
     useInstrumentsHubScores(wantScores ? ids : []);
-  const opinionsQuery = useInstrumentDailyOpinions(
-    wantOpinions ? ids : [],
-    {
-      enabled: wantOpinions && ids.length > 0,
-    },
-  );
+  const opinionsQuery = useInstrumentDailyOpinions(wantOpinions ? ids : [], {
+    enabled: wantOpinions && ids.length > 0,
+  });
   const opinionsById = useMemo(
     () => opinionByInstrumentId(opinionsQuery.data),
     [opinionsQuery.data],

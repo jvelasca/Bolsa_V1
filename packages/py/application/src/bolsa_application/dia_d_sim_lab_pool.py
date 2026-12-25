@@ -22,6 +22,7 @@ __all__ = [
     "LAB_POOL_SOURCE_CLIENT",
     "LAB_POOL_SOURCE_EXECUTABLES_FALLBACK",
     "LAB_POOL_SOURCE_RESEARCH_TRIALS",
+    "LAB_POOL_SOURCE_STUDY_FUNNEL",
     "ListTrialsForSymbol",
     "SimLabPoolBuildResult",
     "TrialLike",
@@ -39,6 +40,7 @@ HARD_MAX_LAB_POOL_TOP_K = 10
 LAB_POOL_SOURCE_RESEARCH_TRIALS = "research_trials_top_k"
 LAB_POOL_SOURCE_CLIENT = "client_lab_candidates"
 LAB_POOL_SOURCE_EXECUTABLES_FALLBACK = "executables_fallback"
+LAB_POOL_SOURCE_STUDY_FUNNEL = "study_funnel_pit"
 
 
 class TrialLike(Protocol):

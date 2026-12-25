@@ -1,0 +1,420 @@
+{
+  "evidenceHash": "sha256:fd03f411db06eea69b4d733603d2168fbcbf40fa902622b22d6ebd6517d437ce",
+  "generatedAtUtc": "2026-12-16T16:49:34.860100+00:00",
+  "report": {
+    "audit": "auto_data_integrity",
+    "auditContract": "dia-d-sim-audit-v1",
+    "checks": [
+      {
+        "evidence": {
+          "coverageEnd": "2026-03-31",
+          "coverageStart": "2026-01-01",
+          "digest": "sha256:f74923f9ba30ab80110d8a31b36d4b0a3e6517c9d28b8bfb42f506cfd1d521f4",
+          "fixtureClass": "SYNTHETIC_TECHNICAL",
+          "fixtureVersion": "auto-wave1-fixtures-v1",
+          "holidays": [
+            "2026-01-19"
+          ],
+          "partialCloses": [
+            {
+              "closeTime": "14:00",
+              "date": "2026-01-30",
+              "openTime": null,
+              "postCloseTime": null,
+              "reason": "SYNTHETIC_PARTIAL_CLOSE"
+            }
+          ],
+          "source": "synthetic-fixture-generator",
+          "sourceVersion": "auto-wave1-fixtures-v1",
+          "timezone": "Europe/Madrid",
+          "venue": "BME",
+          "version": "bme-synthetic-2026.1"
+        },
+        "expected": "corte dentro de cobertura del calendario versionado con digest",
+        "id": "AUTO-DI-CAL",
+        "observed": "venue=BME version=bme-synthetic-2026.1 digest=sha256:f74923f9ba30ab80110d8a31b36d4b0a3e6517c9d28b8bfb42f506cfd1d521f4 cobertura=2026-01-01..2026-03-31",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "actualAllowed": false,
+          "caseId": "catalog_high_adv_no_pit",
+          "currency": "EUR",
+          "expectedAllowed": false,
+          "quote": null,
+          "reason": "liquidity_pit:insufficient_sessions:0<20",
+          "sessions": 0
+        },
+        "expected": "allowed=False con ADV20 PIT fail-closed y calendario A-07",
+        "id": "AUTO-DI-LIQ-catalog_high_adv_no_pit",
+        "observed": "veto=liquidity_pit:insufficient_sessions:0<20",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "actualAllowed": false,
+          "caseId": "mixed_currency",
+          "currency": "EUR+MXN",
+          "expectedAllowed": false,
+          "quote": null,
+          "reason": "liquidity_pit:currency_mixed",
+          "sessions": 20
+        },
+        "expected": "allowed=False con ADV20 PIT fail-closed y calendario A-07",
+        "id": "AUTO-DI-LIQ-mixed_currency",
+        "observed": "veto=liquidity_pit:currency_mixed",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "actualAllowed": false,
+          "caseId": "nineteen_sessions",
+          "currency": "EUR",
+          "expectedAllowed": false,
+          "quote": null,
+          "reason": "liquidity_pit:insufficient_sessions:19<20",
+          "sessions": 19
+        },
+        "expected": "allowed=False con ADV20 PIT fail-closed y calendario A-07",
+        "id": "AUTO-DI-LIQ-nineteen_sessions",
+        "observed": "veto=liquidity_pit:insufficient_sessions:19<20",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "actualAllowed": true,
+          "caseId": "twenty_sessions",
+          "currency": "EUR",
+          "expectedAllowed": true,
+          "quote": {
+            "advUsd": 1047601.175,
+            "asOf": "2026-02-19",
+            "basis": "ohlcv_adv20_pit",
+            "calendarDigest": "sha256:f74923f9ba30ab80110d8a31b36d4b0a3e6517c9d28b8bfb42f506cfd1d521f4",
+            "calendarVersion": "bme-synthetic-2026.1",
+            "currency": "EUR",
+            "instrumentId": "inst-liquidity-twenty_sessions",
+            "latestBarDate": "2026-02-19",
+            "sessions": 20,
+            "source": "ohlcv_pit",
+            "sourceVersion": "liquidity_pit_v1",
+            "windowSessions": 20
+          },
+          "reason": null,
+          "sessions": 20
+        },
+        "expected": "allowed=True con ADV20 PIT fail-closed y calendario A-07",
+        "id": "AUTO-DI-LIQ-twenty_sessions",
+        "observed": "quote sessions=20",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "actualAllowed": false,
+          "caseId": "unknown_currency",
+          "currency": null,
+          "expectedAllowed": false,
+          "quote": null,
+          "reason": "liquidity_pit:currency_unknown",
+          "sessions": 20
+        },
+        "expected": "allowed=False con ADV20 PIT fail-closed y calendario A-07",
+        "id": "AUTO-DI-LIQ-unknown_currency",
+        "observed": "veto=liquidity_pit:currency_unknown",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "instrumentId": "inst-bbva-es",
+          "issueReasons": [],
+          "issues": [],
+          "rowsAccepted": 35,
+          "rowsChecked": 35,
+          "rowsRejected": 0
+        },
+        "expected": "barras OHLCV válidas, sin duplicados, corruptas, futuras ni huecos",
+        "id": "AUTO-DI-OHLCV-inst-bbva-es",
+        "observed": "rows=35 accepted=35 rejected=0 issues=0",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "instrumentId": "inst-bbva-mx",
+          "issueReasons": [],
+          "issues": [],
+          "rowsAccepted": 35,
+          "rowsChecked": 35,
+          "rowsRejected": 0
+        },
+        "expected": "barras OHLCV válidas, sin duplicados, corruptas, futuras ni huecos",
+        "id": "AUTO-DI-OHLCV-inst-bbva-mx",
+        "observed": "rows=35 accepted=35 rejected=0 issues=0",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "instrumentId": "inst-san-es",
+          "issueReasons": [],
+          "issues": [],
+          "rowsAccepted": 35,
+          "rowsChecked": 35,
+          "rowsRejected": 0
+        },
+        "expected": "barras OHLCV válidas, sin duplicados, corruptas, futuras ni huecos",
+        "id": "AUTO-DI-OHLCV-inst-san-es",
+        "observed": "rows=35 accepted=35 rejected=0 issues=0",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "availability": "empty",
+          "caseId": "empty_value",
+          "freshness": "not_measured",
+          "issues": [],
+          "observed": {
+            "allowsProtectiveExit": true,
+            "blocksNewEntry": true,
+            "contractHash": "sha256:98d580d42a3bf6a4d6b4bb6bcfc9a520735ab2ac6730193a03dda3cb9632bd23",
+            "contractVersion": "data-quality-contract-v1",
+            "freshness": "not_measured",
+            "policyVersion": "data-quality-policy-v1",
+            "reason": null,
+            "value": "",
+            "valueState": "empty"
+          },
+          "rawValue": ""
+        },
+        "expected": "estado=empty, frescura=not_measured, valor='', sin coacción y salida protectora nunca bloqueada",
+        "id": "AUTO-DQ-empty_value",
+        "observed": "contrato conforme",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "availability": "available",
+          "caseId": "fresh_available",
+          "freshness": "fresh",
+          "issues": [],
+          "observed": {
+            "allowsProtectiveExit": true,
+            "blocksNewEntry": false,
+            "contractHash": "sha256:0a69f38d027e9ba0fb979eba153752e1d89f2c1bce4f1dee1bf5d1ee45f64693",
+            "contractVersion": "data-quality-contract-v1",
+            "freshness": "fresh",
+            "policyVersion": "data-quality-policy-v1",
+            "reason": null,
+            "value": 12.5,
+            "valueState": "available"
+          },
+          "rawValue": 12.5
+        },
+        "expected": "estado=available, frescura=fresh, valor=12.5, sin coacción y salida protectora nunca bloqueada",
+        "id": "AUTO-DQ-fresh_available",
+        "observed": "contrato conforme",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "availability": "not_evaluated",
+          "caseId": "not_evaluated",
+          "freshness": "not_measured",
+          "issues": [],
+          "observed": {
+            "allowsProtectiveExit": true,
+            "blocksNewEntry": true,
+            "contractHash": "sha256:b33c1aff0bf68491c158faa00b064bab9d2f917ee56d7cbc4b0a40c1559cde42",
+            "contractVersion": "data-quality-contract-v1",
+            "freshness": "not_measured",
+            "policyVersion": "data-quality-policy-v1",
+            "reason": null,
+            "value": null,
+            "valueState": "not_evaluated"
+          },
+          "rawValue": null
+        },
+        "expected": "estado=not_evaluated, frescura=not_measured, valor=None, sin coacción y salida protectora nunca bloqueada",
+        "id": "AUTO-DQ-not_evaluated",
+        "observed": "contrato conforme",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "availability": "null",
+          "caseId": "null_value",
+          "freshness": "not_measured",
+          "issues": [],
+          "observed": {
+            "allowsProtectiveExit": true,
+            "blocksNewEntry": true,
+            "contractHash": "sha256:78c32dc5eae5745f58e65f430c39120010b89543e53eb29f8aab11f1783b6a4c",
+            "contractVersion": "data-quality-contract-v1",
+            "freshness": "not_measured",
+            "policyVersion": "data-quality-policy-v1",
+            "reason": null,
+            "value": null,
+            "valueState": "null"
+          },
+          "rawValue": null
+        },
+        "expected": "estado=null, frescura=not_measured, valor=None, sin coacción y salida protectora nunca bloqueada",
+        "id": "AUTO-DQ-null_value",
+        "observed": "contrato conforme",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "availability": "available",
+          "caseId": "stale_available",
+          "freshness": "stale",
+          "issues": [],
+          "observed": {
+            "allowsProtectiveExit": true,
+            "blocksNewEntry": true,
+            "contractHash": "sha256:2b965221b02774e9d7ab1e9b7e7a9e245a0fa154ce8103d703bc9d92e0a5b019",
+            "contractVersion": "data-quality-contract-v1",
+            "freshness": "stale",
+            "policyVersion": "data-quality-policy-v1",
+            "reason": null,
+            "value": 12.5,
+            "valueState": "available"
+          },
+          "rawValue": 12.5
+        },
+        "expected": "estado=available, frescura=stale, valor=12.5, sin coacción y salida protectora nunca bloqueada",
+        "id": "AUTO-DQ-stale_available",
+        "observed": "contrato conforme",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "availability": "unavailable",
+          "caseId": "unavailable",
+          "freshness": "unknown",
+          "issues": [],
+          "observed": {
+            "allowsProtectiveExit": true,
+            "blocksNewEntry": true,
+            "contractHash": "sha256:fd4f41a9627eb7ac8c50208c86edf9487df1c53732bd1b4fa196b398b7175e16",
+            "contractVersion": "data-quality-contract-v1",
+            "freshness": "unknown",
+            "policyVersion": "data-quality-policy-v1",
+            "reason": null,
+            "value": null,
+            "valueState": "unavailable"
+          },
+          "rawValue": null
+        },
+        "expected": "estado=unavailable, frescura=unknown, valor=None, sin coacción y salida protectora nunca bloqueada",
+        "id": "AUTO-DQ-unavailable",
+        "observed": "contrato conforme",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "availability": "unknown",
+          "caseId": "unknown_value",
+          "freshness": "unknown",
+          "issues": [],
+          "observed": {
+            "allowsProtectiveExit": true,
+            "blocksNewEntry": true,
+            "contractHash": "sha256:375c28a6f8730bd6710d32a1931dead12112a65f645658ac17e6ccc3768dd02c",
+            "contractVersion": "data-quality-contract-v1",
+            "freshness": "unknown",
+            "policyVersion": "data-quality-policy-v1",
+            "reason": null,
+            "value": null,
+            "valueState": "unknown"
+          },
+          "rawValue": null
+        },
+        "expected": "estado=unknown, frescura=unknown, valor=None, sin coacción y salida protectora nunca bloqueada",
+        "id": "AUTO-DQ-unknown_value",
+        "observed": "contrato conforme",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "evidence": {
+          "availability": "available",
+          "caseId": "zero_available",
+          "freshness": "fresh",
+          "issues": [],
+          "observed": {
+            "allowsProtectiveExit": true,
+            "blocksNewEntry": false,
+            "contractHash": "sha256:8744fd132a69484164962e1134cccd72520b95c0067a56dd7ad1cda45596431d",
+            "contractVersion": "data-quality-contract-v1",
+            "freshness": "fresh",
+            "policyVersion": "data-quality-policy-v1",
+            "reason": null,
+            "value": 0,
+            "valueState": "available"
+          },
+          "rawValue": 0
+        },
+        "expected": "estado=available, frescura=fresh, valor=0, sin coacción y salida protectora nunca bloqueada",
+        "id": "AUTO-DQ-zero_available",
+        "observed": "contrato conforme",
+        "reason": null,
+        "status": "PASS"
+      }
+    ],
+    "code": {
+      "dirty": true,
+      "packageVersion": "0.1.0",
+      "sha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2"
+    },
+    "frozen": {
+      "bindingContextDigest": null,
+      "mode": null,
+      "policyIdentity": null,
+      "strategyIdentity": null
+    },
+    "inputs": {
+      "accountId": null,
+      "asOf": "2026-02-20T23:59:59+01:00",
+      "calendarDigest": "sha256:f74923f9ba30ab80110d8a31b36d4b0a3e6517c9d28b8bfb42f506cfd1d521f4",
+      "calendarVersion": "bme-synthetic-2026.1",
+      "fixtureClass": "SYNTHETIC_TECHNICAL",
+      "fixtureVersion": "auto-wave1-fixtures-v1",
+      "inputHash": "sha256:eb9ad993dd8e0b277122a334b90b80424bf771c9b33a4a286f59ed3faf37e81f",
+      "liquidityCases": 5,
+      "mode": "fixture",
+      "ohlcvInstruments": 3,
+      "qualityCases": 8,
+      "schemaVersion": null,
+      "t0": null,
+      "t1": null,
+      "universe": []
+    },
+    "issues": [],
+    "notMeasured": [],
+    "overall": "PASS",
+    "pit": {
+      "barsSource": null,
+      "currency": null,
+      "gaps": [],
+      "liquidity": {},
+      "sectorSources": []
+    },
+    "runId": null,
+    "schemaVersion": "auto-audit-v1"
+  },
+  "schemaVersion": "auto-audit-v1-envelope"
+}

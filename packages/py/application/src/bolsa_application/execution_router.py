@@ -25,8 +25,15 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any, Literal
 
+from bolsa_analytics.cognitive.data_quality_contract import (
+    DATA_QUALITY_CONTRACT_VERSION,
+    DataQualityContractError,
+    classify_freshness,
+    validate_data_quality_contract,
+)
 from bolsa_analytics.cognitive.edge_report import EdgeReport
 from bolsa_analytics.cognitive.portfolio_fit import BasketPosition
 from bolsa_analytics.cognitive.risk_signature import evaluate_risk_signature
@@ -62,7 +69,13 @@ from bolsa_application.reconciliation_opening_gate import (
     LiveReconLookup,
     PortfolioReconLookup,
 )
-from bolsa_application.risk_engine import RiskDecision, check_opening
+from bolsa_application.risk_engine import (
+    DATA_FRESHNESS_MAX_AGE_SECONDS,
+    RiskDecision,
+    build_opening_quality_contract,
+    check_opening,
+    risk_quality_missing,
+)
 from bolsa_application.risk_runtime import (
     claim_auto_execute_idempotency,
     effective_kill_switch,
@@ -165,6 +178,79 @@ def _book_max_open_positions(policy: ExecutionPolicyRecord) -> int | None:
     except (TypeError, ValueError):
         return None
     return n if n > 0 else None
+
+
+def _router_missing_quality(reason: str) -> dict[str, Any]:
+    """Contrato fail-closed explícito para salidas del router no medidas."""
+    return risk_quality_missing(
+        source="execution_router",
+        reason=reason,
+        value_state="not_evaluated",
+    )
+
+
+def _validated_risk_engine_payload(risk_decision: Any) -> dict[str, Any]:
+    """Normaliza y valida el ``riskEngine`` antes de persistirlo/publicarlo.
+
+    A-02/F1: una sesión o evento no puede llevar ``dataQuality`` ausente, ``null``
+    ni un contrato inválido. La validación se propaga (no se silencia).
+    """
+    if isinstance(risk_decision, RiskDecision):
+        return risk_decision.to_dict()
+    if not isinstance(risk_decision, dict):
+        raise DataQualityContractError("risk_session_risk_decision_invalid")
+    raw_quality = risk_decision.get("dataQuality")
+    if raw_quality is None:
+        raise DataQualityContractError("risk_session_data_quality_required")
+    validated = validate_data_quality_contract(raw_quality)
+    payload = dict(risk_decision)
+    payload["dataQuality"] = validated
+    return payload
+
+
+def _router_deny(reason: str) -> RiskDecision:
+    """Veto del router con motivo y contrato de calidad explícito (nunca ausente)."""
+    return RiskDecision(
+        verdict="DENY",
+        reasons=(reason,),
+        guard=None,
+        data_quality=_router_missing_quality(f"router_denied:{reason}"),
+    )
+
+
+def _router_quality_contract(
+    *,
+    last_bar_timestamp: str | None,
+    trade_type: str,
+    average_daily_volume_usd: float | None,
+    source: str = "execution_router",
+) -> dict[str, Any]:
+    """Contrato de calidad medido con las dimensiones disponibles en el router."""
+    fields: dict[str, Any] = {}
+    if last_bar_timestamp:
+        freshness_state, freshness_reason = classify_freshness(
+            last_bar_timestamp,
+            now=datetime.now(UTC),
+            max_age_seconds=DATA_FRESHNESS_MAX_AGE_SECONDS,
+        )
+        fields["market_data"] = {
+            "value": last_bar_timestamp,
+            "freshness": freshness_state,
+            "source": source,
+            "version": DATA_QUALITY_CONTRACT_VERSION,
+            "reason": freshness_reason,
+        }
+    if str(trade_type).lower() == "buy" and average_daily_volume_usd is not None:
+        fields["adv20_pit"] = {
+            "value": average_daily_volume_usd,
+            "freshness": "fresh",
+            "source": "liquidity_pit",
+            "version": DATA_QUALITY_CONTRACT_VERSION,
+        }
+    return build_opening_quality_contract(
+        fields,
+        source=source,
+    )
 
 
 def _basket_positions_from_summary(summary: Any) -> list[BasketPosition] | None:
@@ -444,11 +530,7 @@ class ExecutionRouter:
                 return ()
             return tuple(getattr(status, "sanity_warnings", ()) or ())
         except Exception:  # noqa: BLE001
-            return RiskDecision(
-                verdict="DENY",
-                reasons=("instrument_data_status:lookup_failed",),
-                guard=None,
-            )
+            return _router_deny("instrument_data_status:lookup_failed")
 
     async def _resolve_recon_kwargs(
         self,
@@ -468,11 +550,7 @@ class ExecutionRouter:
                     account_id
                 )
             except Exception:  # noqa: BLE001
-                return RiskDecision(
-                    verdict="DENY",
-                    reasons=("reconciliation:portfolio_lookup_failed",),
-                    guard=None,
-                )
+                return _router_deny("reconciliation:portfolio_lookup_failed")
         if self._lifecycle_recon is not None:
             require = True
             try:
@@ -480,22 +558,14 @@ class ExecutionRouter:
                     account_id
                 )
             except Exception:  # noqa: BLE001
-                return RiskDecision(
-                    verdict="DENY",
-                    reasons=("reconciliation:lifecycle_lookup_failed",),
-                    guard=None,
-                )
+                return _router_deny("reconciliation:lifecycle_lookup_failed")
         venue = (broker_venue or "paper").strip().lower()
         if self._live_recon is not None and venue == "live":
             require = True
             try:
                 live_status = await self._live_recon.live_recon_status(account_id)
             except Exception:  # noqa: BLE001
-                return RiskDecision(
-                    verdict="DENY",
-                    reasons=("reconciliation:live_unavailable",),
-                    guard=None,
-                )
+                return _router_deny("reconciliation:live_unavailable")
         incident_status = None
         require_incident = False
         if self._incident_store is not None:
@@ -509,11 +579,7 @@ class ExecutionRouter:
                     broker_venue=venue,
                 )
             except Exception:  # noqa: BLE001
-                return RiskDecision(
-                    verdict="DENY",
-                    reasons=("incident:lookup_failed",),
-                    guard=None,
-                )
+                return _router_deny("incident:lookup_failed")
         return {
             "portfolio_recon_status": portfolio_status,
             "live_recon_status": live_status,
@@ -677,6 +743,9 @@ class ExecutionRouter:
         decision_id: str | None = None,
     ) -> None:
         """OR-T6: DecisionSession también en DENY pre-Gate (kill switch / maxOpen) y fills."""
+        # A-02/F1: validar el contrato ANTES de persistir; un contrato ausente o
+        # inválido es un error de contrato que no se transforma en null ni se traga.
+        engine_payload = _validated_risk_engine_payload(risk_decision)
         if self._cognitive_store is None:
             return
         try:
@@ -688,13 +757,7 @@ class ExecutionRouter:
                 instrument_id=instrument_id,
                 account_id=account_id,
                 symbol=symbol,
-                policy_gate={
-                    "riskEngine": (
-                        risk_decision.to_dict()
-                        if hasattr(risk_decision, "to_dict")
-                        else risk_decision
-                    )
-                },
+                policy_gate={"riskEngine": engine_payload},
                 execution={
                     "status": execution_status,
                     "mode": kind,
@@ -705,7 +768,7 @@ class ExecutionRouter:
             await self._cognitive_store.append_decision_session(
                 decision_session_to_record(session)
             )
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001 — solo fallo best-effort de almacenamiento
             return
 
     async def execute(self, policy_id: str, hits: list[dict[str, Any]]) -> ExecutionRouteResult:
@@ -1024,6 +1087,7 @@ class ExecutionRouter:
             str(signal.kind),
         )
         claimed = False
+        gate_decision: RiskDecision | None = None
 
         if self._enforce_cognitive_gate:
             symbol = signal.instrument_id  # fallback; UI hits pueden enriquecer después
@@ -1041,11 +1105,7 @@ class ExecutionRouter:
                 signal.instrument_id,
             )
             if mandate_ctx is None:
-                guard_decision = RiskDecision(
-                    verdict="DENY",
-                    reasons=("account_mandate:lookup_failed",),
-                    guard=None,
-                )
+                guard_decision = _router_deny("account_mandate:lookup_failed")
             else:
                 has_open_mandate, mandate_strategy_id, require_account_mandate = mandate_ctx
                 recon = await self._resolve_recon_kwargs(
@@ -1069,51 +1129,66 @@ class ExecutionRouter:
                         if metrics_denial is not None:
                             # Composición o lectura del catálogo rota: no se decide a
                             # ciegas. El motivo nombra la causa, no la regla.
-                            guard_decision = RiskDecision(
-                                verdict="DENY",
-                                reasons=(metrics_denial,),
-                                guard=None,
-                            )
+                            guard_decision = _router_deny(metrics_denial)
                         else:
-                            guard_decision = check_opening(
-                                profile=profile,
-                                instrument_id=signal.instrument_id,
-                                symbol=symbol,
-                                trade_type=trade_type,
-                                quantity=quantity,
-                                price=price,
-                                signal_kind=str(signal.kind),
-                                equity=equity,
-                                open_positions_count=len(summary.positions),
-                                event_calendar=self._event_calendar,
-                                auto_live=False,  # paper_auto ≠ live
-                                enforce_edge_thresholds=True,
-                                edge_report=edge_report,
-                                account_daily_drawdown_pct=dds.daily_pct,
-                                account_weekly_drawdown_pct=dds.weekly_pct,
-                                account_max_drawdown_pct=dds.max_pct,
-                                kill_switch=await effective_kill_switch(),
-                                book_max_open_positions=_book_max_open_positions(policy),
-                                portfolio_positions=_basket_positions_from_summary(summary),
-                                proposal_sector=(
-                                    hit.get("sector") if isinstance(hit, dict) else None
-                                ),
-                                # P2 (auditoría .183): sin estas tres métricas el Policy
-                                # Gate no podía evaluar MinMarketCap, MinADV ni sector, y
-                                # las saltaba sin decirlo. El catálogo las da; si no las
-                                # tiene, el gate veta con `<Regla>_unmeasured`.
-                                market_cap_usd=market_cap_usd,
-                                average_daily_volume_usd=average_daily_volume_usd,
-                                sector=catalog_sector,
-                                last_bar_timestamp=getattr(signal, "timestamp", None) or None,
-                                require_fresh_data=True,
-                                has_open_mandate=has_open_mandate,
-                                mandate_strategy_id=mandate_strategy_id,
-                                require_account_mandate=require_account_mandate,
-                                proposal_strategy_id=self._proposal_strategy_id(signal),
-                                sanity_warnings=sanity,
-                                **recon,
-                            )
+                            try:
+                                quality_contract = _router_quality_contract(
+                                    last_bar_timestamp=getattr(signal, "timestamp", None) or None,
+                                    trade_type=trade_type,
+                                    average_daily_volume_usd=average_daily_volume_usd,
+                                )
+                            except Exception as exc:  # noqa: BLE001 — contrato roto = veto
+                                q_reason = f"data_quality_contract_error:{type(exc).__name__}"
+                                guard_decision = RiskDecision(
+                                    verdict="DENY",
+                                    reasons=(q_reason,),
+                                    guard=None,
+                                    data_quality=_router_missing_quality(q_reason),
+                                )
+                            else:
+                                guard_decision = check_opening(
+                                    profile=profile,
+                                    instrument_id=signal.instrument_id,
+                                    symbol=symbol,
+                                    trade_type=trade_type,
+                                    quantity=quantity,
+                                    price=price,
+                                    signal_kind=str(signal.kind),
+                                    equity=equity,
+                                    open_positions_count=len(summary.positions),
+                                    event_calendar=self._event_calendar,
+                                    auto_live=False,  # paper_auto ≠ live
+                                    enforce_edge_thresholds=True,
+                                    edge_report=edge_report,
+                                    account_daily_drawdown_pct=dds.daily_pct,
+                                    account_weekly_drawdown_pct=dds.weekly_pct,
+                                    account_max_drawdown_pct=dds.max_pct,
+                                    kill_switch=await effective_kill_switch(),
+                                    book_max_open_positions=_book_max_open_positions(policy),
+                                    portfolio_positions=_basket_positions_from_summary(summary),
+                                    proposal_sector=(
+                                        hit.get("sector") if isinstance(hit, dict) else None
+                                    ),
+                                    # P2 (auditoría .183): sin estas tres métricas el Policy
+                                    # Gate no podía evaluar MinMarketCap, MinADV ni sector, y
+                                    # las saltaba sin decirlo. El catálogo las da; si no las
+                                    # tiene, el gate veta con `<Regla>_unmeasured`.
+                                    market_cap_usd=market_cap_usd,
+                                    average_daily_volume_usd=average_daily_volume_usd,
+                                    sector=catalog_sector,
+                                    last_bar_timestamp=getattr(signal, "timestamp", None) or None,
+                                    require_fresh_data=True,
+                                    has_open_mandate=has_open_mandate,
+                                    mandate_strategy_id=mandate_strategy_id,
+                                    require_account_mandate=require_account_mandate,
+                                    proposal_strategy_id=self._proposal_strategy_id(signal),
+                                    sanity_warnings=sanity,
+                                    data_quality=quality_contract,
+                                    **recon,
+                                )
+            if marks_denial is not None:
+                guard_decision = _router_deny(marks_denial)
+            gate_decision = guard_decision
             auto_decision_id = str(signal.id or idem_key)
             await append_journal_event(
                 self._journal_writer,
@@ -1125,12 +1200,9 @@ class ExecutionRouter:
                     "allowed": guard_decision.allowed,
                     "verdict": guard_decision.verdict,
                     "reasons": list(guard_decision.reasons),
+                    "dataQuality": guard_decision.to_dict()["dataQuality"],
                 },
             )
-            if marks_denial is not None:
-                guard_decision = RiskDecision(
-                    verdict="DENY", reasons=(marks_denial,), guard=None
-                )
             guard = guard_decision.guard
             lineage_base = {
                 "signalId": signal.id,
@@ -1262,19 +1334,43 @@ class ExecutionRouter:
             correlation_id=result.transaction.id,
         )
 
+        # A-02/F1: la sesión ``accepted`` conserva el contrato del Gate (o uno
+        # medido/ausente explícito si el gate cognitivo está desactivado). Nunca
+        # se persiste un dict plano sin ``dataQuality``.
+        if gate_decision is not None:
+            accepted_quality = gate_decision.to_dict()["dataQuality"]
+        else:
+            try:
+                accepted_quality = _router_quality_contract(
+                    last_bar_timestamp=getattr(signal, "timestamp", None) or None,
+                    trade_type=trade_type,
+                    average_daily_volume_usd=None,
+                    source="execution_router_accepted_without_gate",
+                )
+            except Exception as exc:  # noqa: BLE001 — contrato roto = ausencia explícita
+                accepted_quality = _router_missing_quality(
+                    f"data_quality_contract_error:{type(exc).__name__}"
+                )
+        accepted_decision = RiskDecision(
+            verdict="ALLOW",
+            reasons=("fill",),
+            data_quality=accepted_quality,
+        )
+        accepted_lineage = {
+            "signalId": signal.id,
+            "policyId": policy.id,
+            "policyMode": policy.mode,
+            "transactionId": result.transaction.id,
+            "riskEngine": accepted_decision.to_dict(),
+        }
         await self._persist_risk_session(
             kind="paper_auto",
             instrument_id=signal.instrument_id,
             account_id=policy.account_id,
             symbol=str(signal.instrument_id),
-            risk_decision={"verdict": "ALLOW", "reasons": ["fill"]},
+            risk_decision=accepted_decision,
             execution_status="accepted",
-            lineage={
-                "signalId": signal.id,
-                "policyId": policy.id,
-                "policyMode": policy.mode,
-                "transactionId": result.transaction.id,
-            },
+            lineage=accepted_lineage,
             decision_id=result.transaction.id,
         )
 
@@ -1431,11 +1527,7 @@ class ExecutionRouter:
             signal.instrument_id,
         )
         if mandate_ctx is None:
-            guard_decision = RiskDecision(
-                verdict="DENY",
-                reasons=("account_mandate:lookup_failed",),
-                guard=None,
-            )
+            guard_decision = _router_deny("account_mandate:lookup_failed")
         else:
             has_open_mandate, mandate_strategy_id, require_account_mandate = mandate_ctx
             recon = await self._resolve_recon_kwargs(
@@ -1449,39 +1541,53 @@ class ExecutionRouter:
                 if isinstance(sanity, RiskDecision):
                     guard_decision = sanity
                 else:
-                    guard_decision = check_opening(
-                        profile=profile,
-                        instrument_id=signal.instrument_id,
-                        symbol=str(hit.get("symbol") or signal.instrument_id),
-                        trade_type=trade_type,
-                        quantity=max(quantity, 1e-9),
-                        price=price,
-                        signal_kind=str(signal.kind),
-                        equity=equity,
-                        open_positions_count=len(summary.positions),
-                        event_calendar=self._event_calendar,
-                        auto_live=True,
-                        edge_report=edge_report,
-                        account_daily_drawdown_pct=dds.daily_pct,
-                        account_weekly_drawdown_pct=dds.weekly_pct,
-                        account_max_drawdown_pct=dds.max_pct,
-                        kill_switch=await effective_kill_switch(),
-                        book_max_open_positions=_book_max_open_positions(policy),
-                        portfolio_positions=_basket_positions_from_summary(summary),
-                        proposal_sector=hit.get("sector"),
-                        last_bar_timestamp=getattr(signal, "timestamp", None) or None,
-                        require_fresh_data=True,
-                        has_open_mandate=has_open_mandate,
-                        mandate_strategy_id=mandate_strategy_id,
-                        require_account_mandate=require_account_mandate,
-                        proposal_strategy_id=self._proposal_strategy_id(signal),
-                        sanity_warnings=sanity,
-                        **recon,
-                    )
+                    try:
+                        quality_contract = _router_quality_contract(
+                            last_bar_timestamp=getattr(signal, "timestamp", None) or None,
+                            trade_type=trade_type,
+                            average_daily_volume_usd=None,
+                        )
+                    except Exception as exc:  # noqa: BLE001 — contrato roto = veto
+                        q_reason = f"data_quality_contract_error:{type(exc).__name__}"
+                        guard_decision = RiskDecision(
+                            verdict="DENY",
+                            reasons=(q_reason,),
+                            guard=None,
+                            data_quality=_router_missing_quality(q_reason),
+                        )
+                    else:
+                        guard_decision = check_opening(
+                            profile=profile,
+                            instrument_id=signal.instrument_id,
+                            symbol=str(hit.get("symbol") or signal.instrument_id),
+                            trade_type=trade_type,
+                            quantity=max(quantity, 1e-9),
+                            price=price,
+                            signal_kind=str(signal.kind),
+                            equity=equity,
+                            open_positions_count=len(summary.positions),
+                            event_calendar=self._event_calendar,
+                            auto_live=True,
+                            edge_report=edge_report,
+                            account_daily_drawdown_pct=dds.daily_pct,
+                            account_weekly_drawdown_pct=dds.weekly_pct,
+                            account_max_drawdown_pct=dds.max_pct,
+                            kill_switch=await effective_kill_switch(),
+                            book_max_open_positions=_book_max_open_positions(policy),
+                            portfolio_positions=_basket_positions_from_summary(summary),
+                            proposal_sector=hit.get("sector"),
+                            last_bar_timestamp=getattr(signal, "timestamp", None) or None,
+                            require_fresh_data=True,
+                            has_open_mandate=has_open_mandate,
+                            mandate_strategy_id=mandate_strategy_id,
+                            require_account_mandate=require_account_mandate,
+                            proposal_strategy_id=self._proposal_strategy_id(signal),
+                            sanity_warnings=sanity,
+                            data_quality=quality_contract,
+                            **recon,
+                        )
         if marks_denial is not None:
-            guard_decision = RiskDecision(
-                verdict="DENY", reasons=(marks_denial,), guard=None
-            )
+            guard_decision = _router_deny(marks_denial)
         guard = guard_decision.guard
         lineage_live = {
             "signalId": signal.id,

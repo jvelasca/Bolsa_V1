@@ -1,0 +1,206 @@
+{
+  "schemaVersion": "auto-wave1-a01-overall-pass-registration-check-v1",
+  "campaignId": "auto-wave1-a01-overall-pass-2026-12-17",
+  "findingId": "A-01-OVERALL-PASS",
+  "requirementId": "A-01",
+  "requirement": "Identidad canónica consistente en todas las capas AUTO; casing, colisiones y ambigüedad fail-closed; modo --db con las 14 capas reales (incluida bindings durable) y fallo cerrado ante capas no medidas.",
+  "closureCriterion": "Registrar la resolución técnica de la brecha overall=PASS con bindings durable y evidencia CLI reproducible/hasheada sobre base aislada. Este documento NO cierra A-01 ni aplica adjudicación en la matriz maestra.",
+  "shaAudited": {
+    "subject": "commit-de-codigo-local",
+    "commitSha": "a033cc70c6261330256509b37759b5f3157d2f4e",
+    "shortSha": "a033cc70",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "previousCommit": "1d0a8892650b3568318aecd4de9f04497a5d7f49",
+    "dirty": false,
+    "trackedTreeClean": true,
+    "cleanEvidenceWorktree": true,
+    "evidenceExecution": "CLI ejecutada desde worktree detached limpio en a033cc70c6261330256509b37759b5f3157d2f4e; salidas y logs generados fuera del worktree para preservar dirty=false.",
+    "diffStat": "17 files changed, 757 insertions(+), 45 deletions(-)",
+    "diffFiles": [
+      "apps/api-python/scripts/auto_identity_audit.py",
+      "apps/api-python/tests/_a01_full_chain_seed.py",
+      "apps/api-python/tests/test_account_evidence_policy_pg.py",
+      "apps/api-python/tests/test_auto_identity_audit_db_snapshot.py",
+      "apps/api-python/tests/test_auto_identity_audit_pg.py",
+      "apps/api-python/tests/test_auto_p7_lease_claim_pg.py",
+      "apps/api-python/tests/test_auto_v57_auto16_applied_cost_pg.py",
+      "apps/api-python/tests/test_auto_v88_27_durable_facts_idempotent_pg.py",
+      "apps/api-python/tests/test_dia_d_cycle_verification_pg.py",
+      "apps/api-python/tests/test_discovery_evidence_snapshot_pg.py",
+      "apps/api-python/tests/test_signal_alerts_v111_pg.py",
+      "packages/py/application/tests/test_auto_identity_audit.py",
+      "packages/py/infrastructure/alembic/versions/080_auto_evidence_bindings.py",
+      "packages/py/infrastructure/src/bolsa_infrastructure/database/models/__init__.py",
+      "packages/py/infrastructure/src/bolsa_infrastructure/database/models/tables.py",
+      "packages/py/infrastructure/tests/test_alembic_global_head_and_revision_id_length.py",
+      "packages/py/infrastructure/tests/test_schema_contract.py"
+    ]
+  },
+  "checkStatus": "PASS_REPRODUCIBLE_LOCAL_OVERALL_PASS_SIN_CIERRE",
+  "technicalStatus": "PASS",
+  "verdict": "La brecha overall=PASS de A-01 queda resuelta técnicamente en local: bindings tiene fuente durable measureada y la CLI --db emite overall=PASS en dos pasadas idénticas sobre bolsa_v1_audit_a01 con las 14 capas medidas, dirty=false y code.sha=a033cc70. A-01 global permanece NO CERRADO.",
+  "closureApplied": false,
+  "a01Status": "NO CERRADO; matriz 0/65 sin modificar; Gate 0 BLOCKED",
+  "governance": {
+    "matrix": "0/65 sin modificar",
+    "a01Closed": false,
+    "gate0": "BLOCKED",
+    "pr132": "no aprobada",
+    "routeB": "no autorizada",
+    "autoPaper": "no autorizado",
+    "workers": "OFF",
+    "realMoney": "no autorizado",
+    "masterAuditModified": false,
+    "closureDraftModified": false,
+    "historicalCampaignsModified": false
+  },
+  "implementation": {
+    "migration": "packages/py/infrastructure/alembic/versions/080_auto_evidence_bindings.py",
+    "alembicHead": "080_auto_evidence_bindings",
+    "downRevision": "079_opinion_data_quality",
+    "table": "auto_evidence_bindings",
+    "model": "AutoEvidenceBindingRow en packages/py/infrastructure/src/bolsa_infrastructure/database/models/tables.py",
+    "schema": {
+      "primaryKey": "binding_id",
+      "foreignKeys": [
+        "instrument_id -> instruments.id ON DELETE CASCADE",
+        "evidence_id -> research_evidence.id ON DELETE CASCADE"
+      ],
+      "uniqueConstraints": [
+        "(instrument_id, evidence_id)"
+      ],
+      "indexes": [
+        "evidence_id"
+      ]
+    },
+    "auditLoader": "apps/api-python/scripts/auto_identity_audit.py::_load_db_snapshot lee auto_evidence_bindings y declara las 14 capas AUTO como measured; tabla ausente o ilegible sigue fallando cerrado.",
+    "crossLayerRule": "AUTO-ID-03 verifica la coherencia de instrumentId entre bindings y evidences (y resto de referencias cruzadas)."
+  },
+  "evidence": {
+    "database": "bolsa_v1_audit_a01",
+    "databaseIsolation": "AUTO_AUDIT_PG_DATABASE_URL=postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01; sin DATABASE_URL en el proceso CLI.",
+    "alembicHeadObserved": "080_auto_evidence_bindings",
+    "seedToken": "evid20261217",
+    "seedProfiles": 2,
+    "seedSymbolCollision": {
+      "symbol": "BBVA",
+      "instrumentIds": [
+        "a01-evid20261217-inst-es",
+        "a01-evid20261217-inst-mx"
+      ]
+    },
+    "layersMeasured": [
+      "ohlcv",
+      "sectorObservations",
+      "trials",
+      "proposals",
+      "candidates",
+      "versions",
+      "journal",
+      "reservations",
+      "pendingOrders",
+      "exits",
+      "transactions",
+      "fills",
+      "evidences",
+      "bindings"
+    ],
+    "layerCounts": {
+      "ohlcv": 2,
+      "sectorObservations": 2,
+      "trials": 2,
+      "proposals": 2,
+      "candidates": 2,
+      "versions": 2,
+      "journal": 2,
+      "reservations": 2,
+      "pendingOrders": 2,
+      "exits": 2,
+      "transactions": 2,
+      "fills": 2,
+      "evidences": 2,
+      "bindings": 2
+    },
+    "iterations": 2,
+    "run1": {
+      "exitCode": 0,
+      "overall": "PASS",
+      "notMeasured": [],
+      "issues": [],
+      "evidenceHash": "sha256:4a1e4704f9df1e3b7cff14d56f3db65df17937910273e4d422187f486b14b594",
+      "reportDigest": "sha256:4a1e4704f9df1e3b7cff14d56f3db65df17937910273e4d422187f486b14b594",
+      "generatedAtUtc": "2026-12-17T10:36:31.510887+00:00",
+      "artifact": "artifacts/auto_identity_audit.db.json",
+      "log": "logs/A01_auto_identity_audit_db_cli.log"
+    },
+    "run2": {
+      "exitCode": 0,
+      "overall": "PASS",
+      "notMeasured": [],
+      "issues": [],
+      "evidenceHash": "sha256:4a1e4704f9df1e3b7cff14d56f3db65df17937910273e4d422187f486b14b594",
+      "reportDigest": "sha256:4a1e4704f9df1e3b7cff14d56f3db65df17937910273e4d422187f486b14b594",
+      "generatedAtUtc": "2026-12-17T10:36:32.586313+00:00",
+      "artifact": "artifacts/auto_identity_audit.db.run2.json",
+      "log": "logs/A01_auto_identity_audit_db_cli_run2.log"
+    },
+    "identicalReport": true,
+    "identicalEvidenceHash": true,
+    "checks": {
+      "AUTO-ID-01": "PASS",
+      "AUTO-ID-02": "PASS",
+      "AUTO-ID-03": "PASS"
+    },
+    "code": {
+      "sha": "a033cc70c6261330256509b37759b5f3157d2f4e",
+      "dirty": false,
+      "packageVersion": "0.1.0"
+    },
+    "seedSummary": "artifacts/a01_seed_summary.json",
+    "cleanupSummary": "artifacts/a01_cleanup_summary.json",
+    "cleanupVerified": "Tras la evidencia, cleanup_full_identity_chain eliminó todas las filas del token: 0 filas en las 15 tablas contadas (total=0, token=0)."
+  },
+  "tests": {
+    "A01_db_snapshot": {
+      "result": "49 passed",
+      "exitCode": 0,
+      "log": "logs/A01_db_snapshot.log"
+    },
+    "A01_pg_isolated": {
+      "result": "4 passed",
+      "exitCode": 0,
+      "log": "logs/A01_pg_isolated.log"
+    },
+    "A01_full_suite": {
+      "result": "73 passed",
+      "exitCode": 0,
+      "log": "logs/A01_full_suite.log"
+    },
+    "schema_contract_and_alembic_head": {
+      "result": "8 passed",
+      "exitCode": 0,
+      "log": "logs/A01_schema_contract.log"
+    },
+    "schema_drift_gate_pg": {
+      "result": "3 passed",
+      "exitCode": 0,
+      "log": "logs/A01_schema_drift_gate.log"
+    },
+    "ruff": {
+      "result": "All checks passed!",
+      "exitCode": 0,
+      "log": "logs/ruff.log"
+    },
+    "import_linter": {
+      "result": "Contracts: 4 kept, 0 broken",
+      "exitCode": 0,
+      "log": "logs/import_linter.log"
+    }
+  },
+  "limits": [
+    "Evidencia local sobre PostgreSQL con base aislada bolsa_v1_audit_a01; no se ejecutó CI remoto para a033cc70 en esta campaña.",
+    "Los datos sembrados son sintéticos y controlados (token evid20261217); overall=PASS mide identidad canónica AUTO sobre esa cadena, no el cierre formal de A-01 ni una autorización de activación.",
+    "La evidencia CLI se generó desde un worktree limpio en a033cc70 y se limpió la base aislada al terminar.",
+    "Las pruebas herméticas y PG se reejecutaron localmente con AUTO_AUDIT_PG_REQUIRED=1; 0 skips."
+  ]
+}

@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 
 from bolsa_application.get_instrument_detail import GetInstrumentDetail
 from bolsa_domain.ohlcv_time import is_cache_stale
@@ -13,7 +14,10 @@ from bolsa_domain.repositories.instrument_repository import InstrumentRepository
 from bolsa_domain.repositories.ohlcv_repository import OhlcvRepository
 from bolsa_domain.value_objects.timeframe import TimeFrame
 from bolsa_market.ingest import OhlcvBarIngest
-from bolsa_market.market_calendar import expected_last_daily_bar
+from bolsa_market.market_calendar import (
+    canonical_calendar_venue,
+    expected_last_daily_bar,
+)
 from bolsa_market.providers import XtbBridgeClient
 from bolsa_market.sanity import run_sanity_checks
 from bolsa_market.xtb_symbols import to_xtb_symbol
@@ -48,11 +52,16 @@ class GetInstrumentDataStatus:
         ohlcv_repository: OhlcvRepository,
         detail_use_case: GetInstrumentDetail,
         xtb_bridge_url: str | None,
+        *,
+        calendar_manifest_resolver: Callable[[str], Any] | None = None,
+        allow_legacy_calendar: bool = False,
     ) -> None:
         self._instruments = instrument_repository
         self._ohlcv = ohlcv_repository
         self._detail = detail_use_case
         self._xtb_bridge_url = xtb_bridge_url
+        self._calendar_manifest_resolver = calendar_manifest_resolver
+        self._allow_legacy_calendar = allow_legacy_calendar
 
     async def execute(
         self,
@@ -66,9 +75,23 @@ class GetInstrumentDataStatus:
 
         bar_count = await self._ohlcv.count_bars(instrument_id, timeframe=timeframe)
         last_bar_date = await self._ohlcv.get_latest_bar_date(instrument_id, timeframe=timeframe)
-        expected = expected_last_daily_bar(
-            exchange=instrument.exchange,
+        calendar_venue = canonical_calendar_venue(
+            instrument.exchange,
+            yahoo_symbol=instrument.yahoo_symbol,
+            symbol=instrument.symbol,
             country=instrument.country,
+        )
+        manifest = (
+            self._calendar_manifest_resolver(calendar_venue)
+            if self._calendar_manifest_resolver is not None
+            else None
+        )
+        expected = expected_last_daily_bar(
+            exchange=calendar_venue,
+            country=instrument.country,
+            as_of=datetime.now(UTC),
+            manifest=manifest,
+            allow_legacy=self._allow_legacy_calendar,
         )
         expected_iso = expected.isoformat()
 

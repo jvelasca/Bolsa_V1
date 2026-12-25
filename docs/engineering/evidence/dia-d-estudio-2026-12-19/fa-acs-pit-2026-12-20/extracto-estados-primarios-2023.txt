@@ -1,0 +1,184 @@
+=== PAGE 17 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE SITUACIÓN FINANCIERA CONSOLIDADO A 31 DE DICIEMBRE DE 2023
+ACTIVO Nota
+Miles de Euros
+31/12/2023 31/12/2022
+ACTIVO NO CORRIENTE 12.915.104 12.420.992
+Inmovilizado intangible 04 3.281.559 3.283.899
+    Fondo de comercio 2.734.491 2.716.197
+    Otro inmovilizado intangible 547.068 567.702
+Inmovilizado material 05 1.591.932 1.572.180
+Inmovilizaciones en proyectos 06 224.232 281.746
+Inversiones inmobiliarias 07 66.557 68.561
+Inversiones contabilizadas aplicando el método de la participación 09 5.788.910 4.828.089
+Activos financieros no corrientes 10 1.000.529 1.434.655
+Imposiciones a largo plazo 10 25.695 405
+Instrumentos financieros derivados no corrientes 22 84.269 112.190
+Activos por impuesto diferido 26.05 851.421 839.267
+ACTIVO CORRIENTE 23.583.166 25.159.308
+Existencias 11 790.004 828.968
+Deudores comerciales y otras cuentas a cobrar 12 9.444.991 8.564.653
+    Clientes por ventas y prestaciones de servicios 10 7.920.935 7.383.175
+    Otros deudores 10 1.183.069 1.006.282
+    Activos por impuesto corriente 12 340.987 175.196
+Otros activos financieros corrientes 10 1.163.599 1.180.617
+Instrumentos financieros derivados corrientes 22 528.047 252.839
+Otros activos corrientes 13 355.389 226.771
+Efectivo y otros activos líquidos equivalentes 10 y 14 9.087.289 9.419.987
+Activos no corrientes mantenidos para la venta y operaciones interrumpidas 03.09 2.213.847 4.685.473
+TOTAL ACTIVO 36.498.270 37.580.300
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de situación financiera consolidado a 31 de diciembre de 2023.
+      —————————————————————————————————————  Cuentas Anuales Consolidadas Grupo ACS - 2023                   
+5
+
+=== PAGE 18 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE SITUACIÓN FINANCIERA CONSOLIDADO A 31 DE DICIEMBRE DE 2023
+PATRIMONIO NETO Y PASIVO Nota
+Miles de Euros
+31/12/2023 31/12/2022
+PATRIMONIO NETO 15 5.630.571 6.375.877
+FONDOS PROPIOS 5.008.354 5.166.439
+Capital 139.082 142.082
+Prima de emisión 366.379 366.379
+Reservas 4.188.688 4.625.358
+(Acciones y participaciones en patrimonio propias) (465.918) (622.170)
+Resultado del ejercicio atribuido a la entidad dominante 780.123 668.227
+(Dividendo a cuenta) — (13.437)
+AJUSTES POR CAMBIOS DE VALOR 321.065 380.957
+Activos financieros con cambios en otro resultado global (76.079) (60.016)
+Operaciones de cobertura 252.940 343.293
+Diferencias de conversión 144.204 97.680
+PATRIMONIO NETO ATRIBUIDO A LA SOCIEDAD DOMINANTE 5.329.419 5.547.396
+PARTICIPACIONES NO DOMINANTES 301.152 828.481
+PASIVO NO CORRIENTE 11.278.208 11.484.229
+Subvenciones 16 1.775 2.039
+Provisiones no corrientes 20 1.888.979 1.549.091
+Pasivos financieros no corrientes 17 8.301.487 8.878.681
+    Deudas con entidades de crédito, obligaciones y otros valores negociables 17.01 y 17.02 8.030.443 8.565.069
+    Financiación de proyectos y deuda con recurso limitado 18 175.649 205.476
+    Otros pasivos financieros 19 95.395 108.136
+Pasivos por arrendamiento no corriente 05 543.162 550.746
+Instrumentos financieros derivados no corrientes 22 30.373 23.569
+Pasivos por impuesto diferido 26.05 331.991 294.346
+Otros pasivos no corrientes 180.441 185.757
+PASIVO CORRIENTE 19.589.491 19.720.194
+Provisiones corrientes 20 1.119.230 926.631
+Pasivos financieros corrientes 17 1.574.900 1.498.323
+    Deudas con entidades de crédito, obligaciones y otros valores negociables 17.01 y 17.02 1.420.031 1.445.417
+    Financiación de proyectos y deuda con recurso limitado 18 29.814 33.666
+    Otros pasivos financieros  19 125.055 19.240
+Pasivos por arrendamiento corriente 05 160.569 155.055
+Instrumentos financieros derivados corrientes 22 8.019 131.537
+Acreedores comerciales y otras cuentas a pagar 23 14.294.643 13.192.884
+    Proveedores 7.251.923 7.126.000
+    Otros acreedores 6.856.908 5.898.483
+    Pasivos por impuesto corriente 185.812 168.401
+Otros pasivos corrientes 24 441.997 336.288
+Pasivos vinculados con activos no corrientes mantenidos para la venta y 
+operaciones interrumpidas  03.09 1.990.133 3.479.476
+TOTAL PATRIMONIO NETO Y PASIVO 36.498.270 37.580.300
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de situación financiera consolidado a 31 de diciembre de 2023.
+      —————————————————————————————————————  Cuentas Anuales Consolidadas Grupo ACS - 2023                   
+6
+
+=== PAGE 19 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE RESULTADOS CONSOLIDADO CORRESPONDIENTE AL
+EJERCICIO ANUAL TERMINADO EL 31 DE DICIEMBRE DE 2023
+Nota
+Miles de Euros
+2023 2022
+IMPORTE NETO DE LA CIFRA DE NEGOCIOS 27 35.737.759 33.615.234
+Variación de existencias de productos terminados y en curso de fabricación 8.349 10.242
+Trabajos realizados por la empresa para su activo 27 1.405 250
+Aprovisionamientos 28.01 (24.461.939) (23.375.215)
+Otros ingresos de explotación 27 163.890 170.138
+Gastos de personal 28.02 (7.835.264) (7.249.882)
+Otros gastos de explotación (2.224.849) (2.272.551)
+Dotación amortización del inmovilizado 04,05,06 y 07 (551.019) (620.750)
+Imputación de subvenciones de inmovilizado no financiero y otras 16 246 299
+Deterioro y resultado por enajenaciones del inmovilizado 29 41.011 692.646
+Otros resultados  29 (155.192) (277.597)
+Resultado de entidades integrantes de la actividad ordinaria por el método de participación 09 411.880 380.918
+Ingresos financieros 302.408 178.369
+Gastos financieros 28.05 (659.141) (484.152)
+Variación de valor razonable en instrumentos financieros 22 y 28.04 422.436 219.220
+Diferencias de cambio 1.045 9.583
+Deterioro y resultado por enajenaciones de instrumentos financieros 29 (79.165) 7.345
+Resultado de entidades no integrantes de la actividad ordinaria por el método de participación 09 3.369 4.554
+RESULTADO ANTES DE IMPUESTOS 1.127.229 1.008.651
+Impuesto sobre beneficios 26.03 (199.084) (201.200)
+RESULTADO DEL EJERCICIO DE ACTIVIDADES CONTINUADAS 928.145 807.451
+Resultado después de impuestos de las actividades interrumpidas  03.09 — 65.333
+RESULTADO DEL EJERCICIO 928.145 872.784
+Resultado atribuido a participaciones no dominantes 15.07 (148.022) (204.557)
+Resultado atribuido a participaciones no dominantes de actividades interrumpidas 15.07 — —
+RESULTADO SOCIEDAD DOMINANTE 780.123 668.227
+BENEFICIO POR ACCIÓN Nota
+Euros por acción
+2023 2022
+Beneficio / (Pérdida) básico por acción 31 3,00 2,50
+Beneficio / (Pérdida) diluido por acción 31 3,00 2,50
+Beneficio / (Pérdida) básico por acción de actividades interrumpidas 31 — 0,24
+Beneficio / (Pérdida) básico por acción de actividades continuadas 31 3,00 2,26
+Beneficio / (Pérdida) diluido por acción de actividades interrumpidas 31 — 0,24
+Beneficio / (Pérdida) diluido por acción de actividades continuadas 31 3,00 2,26
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de resultados consolidado correspondiente al ejercicio anual 
+terminado el 31 de diciembre de 2023.
+      —————————————————————————————————————  Cuentas Anuales Consolidadas Grupo ACS - 2023                   
+7
+
+=== PAGE 22 ===
+ACS, ACTIVIDADES DE CONSTRUCCIÓN Y SERVICIOS, S.A. Y SOCIEDADES DEPENDIENTES
+ESTADO DE FLUJOS DE EFECTIVO CONSOLIDADO
+EN EL EJERCICIO ANUAL TERMINADO EL 31 DE DICIEMBRE DE 2023
+Nota
+Miles de Euros
+2023 2022
+A)  FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE EXPLOTACIÓN 1.502.337 1.743.338
+1  Resultado antes de impuestos  1.127.229 1.008.651
+2  Ajustes del resultado:  190.374 376.951
+ Amortización del inmovilizado  551.019 620.750
+ Otros ajustes del resultado (netos) 03.23 (360.645) (243.799)
+3  Cambios en el capital corriente  (72.652) 44.135
+4  Otros flujos de efectivo de las actividades de explotación:  257.386 313.601
+ Pagos de intereses  17, 18 y 19 (650.564) (470.524)
+ Cobros de dividendos  929.358 640.225
+ Cobros de intereses  03.23 284.555 169.947
+ Cobros / (pagos) por impuesto sobre beneficios  26 (305.963) (26.047)
+B)  FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE INVERSIÓN 04, 05, 06 y 07 (15.747) (198.099)
+1  Pagos por inversiones:  (1.965.357) (772.986)
+ Empresas del grupo, asociadas y unidades de negocio  (1.452.810) (452.476)
+ Inmovilizado material, intangible, proyectos e inversiones inmobiliarias  (495.532) (285.175)
+ Otros activos financieros  (16.748) (35.278)
+ Otros activos  (267) (57)
+2  Cobros por desinversiones:  03, 04, 05, 06, 07 y 09 1.949.610 574.887
+ Empresas del grupo, asociadas y unidades de negocio  1.869.757 484.327
+ Inmovilizado material, intangible, proyectos e inversiones inmobiliarias  68.914 76.062
+ Otros activos financieros  10.939 14.498
+C)  FLUJOS DE EFECTIVO DE LAS ACTIVIDADES DE FINANCIACIÓN (1.652.857) (3.537.774)
+1  Cobros / (pagos) por instrumentos de patrimonio:  02.02.f  y 15 (1.063.706) (2.233.472)
+ Emisión  — 60.932
+ Adquisición  (1.081.954) (2.294.674)
+ Enajenación  18.248 270
+2  Cobros / (pagos) por instrumentos de pasivo/activo financiero:  17, 18 y 19 228.047 (376.983)
+ Emisión de instrumentos de pasivo/activo financiero 3.776.770 3.703.193
+ Devolución y amortización  (3.548.723) (4.080.176)
+3  Pagos por dividendos y remuneraciones de otros instrumentos de patrimonio  15.01 (394.458) (351.747)
+4  Otros flujos de efectivo de actividades de financiación: (422.740) (575.572)
+ Pagos procedentes de pasivos por arrendamiento (215.935) (201.955)
+ Otros cobros / (pagos) de actividades de financiación  03.23 (206.805) (373.617)
+D)  EFECTO DE LAS VARIACIONES DE LOS TIPOS DE CAMBIO  (166.431) 159.103
+E)  AUMENTO / (DISMINUCIÓN) NETO DE EFECTIVO Y EQUIVALENTES (332.698) (1.833.432)
+F)  EFECTIVO Y EQUIVALENTES AL INICIO DEL EJERCICIO 9.419.987 11.253.419
+G)  EFECTIVO Y EQUIVALENTES AL FINAL DEL EJERCICIO 9.087.289 9.419.987
+COMPONENTES DEL EFECTIVO Y EQUIVALENTES AL FINAL DEL EJERCICIO
+ Caja y bancos  7.255.264 6.078.133
+ Otros activos financieros  1.832.025 3.341.854
+ TOTAL EFECTIVO Y EQUIVALENTES AL FINAL DEL EJERCICIO 9.087.289 9.419.987
+Las notas 01 a 38 y los Anexos I a III adjuntos forman parte integrante del estado de flujos de efectivo consolidado en el ejercicio anual 
+terminado el 31 de diciembre de 2023.
+      —————————————————————————————————————  Cuentas Anuales Consolidadas Grupo ACS - 2023                   
+10

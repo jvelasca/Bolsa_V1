@@ -1,0 +1,16 @@
+Restauración scratch — Alembic 085 aplicación — 2026-12-23
+
+Comando:
+node scripts/db-restore.mjs --file db-backups/alembic-085-aplicacion-2026-12-23/bolsa_v1-20261223-194033-908.sql.gz --yes --target-db bolsa_v1_085_apply --no-alembic
+
+Inicio: 2026-12-23T19:41:32+01:00
+Fin: 2026-12-23T19:44:28+01:00
+Exit: 0
+
+Resultado scratch:
+ current_database  | alembic                 | instruments | cards | feed
+ bolsa_v1_085_apply | 084_tech_analysis_cards | 197         | 10    | f
+
+Al terminar el restore, bolsa_v1 ya no estaba en 084: otra sesión había arrancado la API a las 19:40:36 y database_bootstrap aplicó 085. Eso no lo causó el restore (destino scratch). Ver aborto-api-reaparecida.txt.
+
+La scratch se usó después para contrastar las 10 fichas del dump frente a bolsa_v1 mutada. Se eliminó al cierre: DROP DATABASE bolsa_v1_085_apply.

@@ -1191,6 +1191,16 @@
             ],
             "title": "At"
           },
+          "dataQuality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataQualityContractDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "decisionId": {
             "anyOf": [
               {
@@ -6336,6 +6346,260 @@
         "title": "DailyOpsDigestNotifyResponseDto",
         "type": "object"
       },
+      "DataQualityContractDto": {
+        "properties": {
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "contractHash": {
+            "title": "Contracthash",
+            "type": "string"
+          },
+          "contractVersion": {
+            "title": "Contractversion",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DataQualityFieldDto"
+            },
+            "title": "Fields",
+            "type": "object"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/DataQualityPolicyDto"
+          },
+          "policyVersion": {
+            "title": "Policyversion",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/DataQualityProvenanceDto"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DataQualitySummaryDto"
+          }
+        },
+        "required": [
+          "contractVersion",
+          "policyVersion",
+          "provenance",
+          "policy",
+          "fields",
+          "summary",
+          "contractHash"
+        ],
+        "title": "DataQualityContractDto",
+        "type": "object"
+      },
+      "DataQualityFieldBlockingDto": {
+        "properties": {
+          "blocksNewEntry": {
+            "title": "Blocksnewentry",
+            "type": "boolean"
+          },
+          "blocksProtectiveExit": {
+            "title": "Blocksprotectiveexit",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "blocksNewEntry",
+          "blocksProtectiveExit"
+        ],
+        "title": "DataQualityFieldBlockingDto",
+        "type": "object"
+      },
+      "DataQualityFieldDto": {
+        "additionalProperties": true,
+        "properties": {
+          "allowsProtectiveExit": {
+            "title": "Allowsprotectiveexit",
+            "type": "boolean"
+          },
+          "blocking": {
+            "$ref": "#/components/schemas/DataQualityFieldBlockingDto"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "freshness": {
+            "title": "Freshness",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/DataQualityFieldProvenanceDto"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value"
+          },
+          "valueState": {
+            "title": "Valuestate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "valueState",
+          "freshness",
+          "severity",
+          "blocking",
+          "allowsProtectiveExit",
+          "provenance"
+        ],
+        "title": "DataQualityFieldDto",
+        "type": "object"
+      },
+      "DataQualityFieldProvenanceDto": {
+        "additionalProperties": true,
+        "properties": {
+          "observedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observedat"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "version"
+        ],
+        "title": "DataQualityFieldProvenanceDto",
+        "type": "object"
+      },
+      "DataQualityPolicyDto": {
+        "properties": {
+          "policyVersion": {
+            "title": "Policyversion",
+            "type": "string"
+          },
+          "thresholds": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Thresholds",
+            "type": "object"
+          }
+        },
+        "required": [
+          "policyVersion",
+          "thresholds"
+        ],
+        "title": "DataQualityPolicyDto",
+        "type": "object"
+      },
+      "DataQualityProvenanceDto": {
+        "additionalProperties": true,
+        "properties": {
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "version"
+        ],
+        "title": "DataQualityProvenanceDto",
+        "type": "object"
+      },
+      "DataQualitySummaryDto": {
+        "properties": {
+          "allowsProtectiveExit": {
+            "title": "Allowsprotectiveexit",
+            "type": "boolean"
+          },
+          "blocksNewEntry": {
+            "title": "Blocksnewentry",
+            "type": "boolean"
+          },
+          "blocksProtectiveExit": {
+            "title": "Blocksprotectiveexit",
+            "type": "boolean"
+          },
+          "fieldCount": {
+            "title": "Fieldcount",
+            "type": "integer"
+          },
+          "freshnessStates": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Freshnessstates",
+            "type": "object"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "valueStates": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Valuestates",
+            "type": "object"
+          }
+        },
+        "required": [
+          "fieldCount",
+          "valueStates",
+          "freshnessStates",
+          "severity",
+          "blocksNewEntry",
+          "blocksProtectiveExit",
+          "allowsProtectiveExit"
+        ],
+        "title": "DataQualitySummaryDto",
+        "type": "object"
+      },
       "DatabaseHealthDto": {
         "description": "Estado de conectividad PostgreSQL.",
         "properties": {
@@ -9588,6 +9852,11 @@
       },
       "DiaDSimRunCreateDto": {
         "properties": {
+          "allowSectorAsOfFallback": {
+            "default": false,
+            "title": "Allowsectorasoffallback",
+            "type": "boolean"
+          },
           "barsBySymbol": {
             "anyOf": [
               {
@@ -9681,9 +9950,15 @@
             "title": "Maxtradingdays"
           },
           "mode": {
-            "default": "A",
-            "title": "Mode",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
           },
           "policy": {
             "anyOf": [
@@ -9769,6 +10044,28 @@
             },
             "title": "Universe",
             "type": "array"
+          },
+          "valueInstrumentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valueinstrumentid"
+          },
+          "valueSymbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valuesymbol"
           }
         },
         "required": [
@@ -9916,6 +10213,65 @@
           }
         },
         "title": "DiaDSimRunListDto",
+        "type": "object"
+      },
+      "DiaDSimWorkerStatusDto": {
+        "properties": {
+          "activationAllowed": {
+            "default": false,
+            "title": "Activationallowed",
+            "type": "boolean"
+          },
+          "canProcess": {
+            "title": "Canprocess",
+            "type": "boolean"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "schedulerAlive": {
+            "title": "Scheduleralive",
+            "type": "boolean"
+          },
+          "schedulerHeartbeatAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedulerheartbeatat"
+          },
+          "schemaVersion": {
+            "title": "Schemaversion",
+            "type": "string"
+          },
+          "workerEnabled": {
+            "title": "Workerenabled",
+            "type": "boolean"
+          },
+          "workerRunning": {
+            "title": "Workerrunning",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "workerEnabled",
+          "schedulerAlive",
+          "workerRunning",
+          "canProcess",
+          "reason",
+          "message"
+        ],
+        "title": "DiaDSimWorkerStatusDto",
         "type": "object"
       },
       "DiaDWalkListDto": {
@@ -14211,6 +14567,9 @@
           "createdAt": {
             "title": "Createdat",
             "type": "string"
+          },
+          "dataQuality": {
+            "$ref": "#/components/schemas/DataQualityContractDto"
           },
           "dictamenStars": {
             "maximum": 5.0,
@@ -21479,6 +21838,131 @@
         "title": "PendingOrdersResponseDto",
         "type": "object"
       },
+      "PitPreflightResponseDto": {
+        "description": "Informe de preflight PIT (solo lectura) para bloquear/explicar en UI.",
+        "properties": {
+          "allowSectorAsOfFallback": {
+            "default": false,
+            "title": "Allowsectorasoffallback",
+            "type": "boolean"
+          },
+          "blockingGaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockinggaps",
+            "type": "array"
+          },
+          "gapMessages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gapmessages",
+            "type": "array"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "instruments": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Instruments",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "schemaVersion": {
+            "title": "Schemaversion",
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PitPreflightSummaryDto"
+          },
+          "t0": {
+            "title": "T0",
+            "type": "string"
+          },
+          "universeMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Universemode"
+          },
+          "universeSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Universesource"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "ok",
+          "t0"
+        ],
+        "title": "PitPreflightResponseDto",
+        "type": "object"
+      },
+      "PitPreflightSummaryDto": {
+        "properties": {
+          "blocked": {
+            "default": 0,
+            "title": "Blocked",
+            "type": "integer"
+          },
+          "ready": {
+            "default": 0,
+            "title": "Ready",
+            "type": "integer"
+          },
+          "readySymbols": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Readysymbols",
+            "type": "array"
+          },
+          "total": {
+            "default": 0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "title": "PitPreflightSummaryDto",
+        "type": "object"
+      },
       "PlatformEventDto": {
         "properties": {
           "correlationId": {
@@ -21638,6 +22122,39 @@
             ],
             "title": "Cashreservemin"
           },
+          "correlationClusterThreshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationclusterthreshold"
+          },
+          "correlationLookbackDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationlookbackdays"
+          },
+          "correlationMinObservations": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationminobservations"
+          },
           "enabled": {
             "anyOf": [
               {
@@ -21665,6 +22182,17 @@
             ],
             "title": "Feedbackmode"
           },
+          "maxCorrelationClusterExposurePct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxcorrelationclusterexposurepct"
+          },
           "maxOpenPositions": {
             "anyOf": [
               {
@@ -21675,6 +22203,17 @@
               }
             ],
             "title": "Maxopenpositions"
+          },
+          "maxPairwiseCorrelation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxpairwisecorrelation"
           },
           "maxPositionPct": {
             "anyOf": [
@@ -21697,6 +22236,17 @@
               }
             ],
             "title": "Maxriskpertradepct"
+          },
+          "maxRotationsPerDay": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxrotationsperday"
           },
           "maxSectorExposurePct": {
             "anyOf": [
@@ -21731,6 +22281,17 @@
             ],
             "title": "Minnamestarget"
           },
+          "minRebalanceNotional": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minrebalancenotional"
+          },
           "portfolioGrossMax": {
             "anyOf": [
               {
@@ -21741,6 +22302,72 @@
               }
             ],
             "title": "Portfoliogrossmax"
+          },
+          "profitReinvestEnabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profitreinvestenabled"
+          },
+          "profitReinvestHysteresisPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profitreinvesthysteresispct"
+          },
+          "profitReinvestMaxIncrementPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profitreinvestmaxincrementpct"
+          },
+          "profitReinvestThresholdPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profitreinvestthresholdpct"
+          },
+          "rebalanceBandPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rebalancebandpct"
+          },
+          "referenceCapital": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencecapital"
           },
           "requireLabValidated": {
             "anyOf": [
@@ -21764,6 +22391,28 @@
             ],
             "title": "Riskbudgetpct"
           },
+          "rotationMinEdgeBps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rotationminedgebps"
+          },
+          "sellNotionalMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sellnotionalmax"
+          },
           "sellNotionalMin": {
             "anyOf": [
               {
@@ -21774,6 +22423,17 @@
               }
             ],
             "title": "Sellnotionalmin"
+          },
+          "targetPositions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetpositions"
           }
         },
         "title": "PortfolioAutoPolicyBody",
@@ -21849,6 +22509,18 @@
             "title": "Cashreservemin",
             "type": "number"
           },
+          "correlationClusterThreshold": {
+            "title": "Correlationclusterthreshold",
+            "type": "number"
+          },
+          "correlationLookbackDays": {
+            "title": "Correlationlookbackdays",
+            "type": "integer"
+          },
+          "correlationMinObservations": {
+            "title": "Correlationminobservations",
+            "type": "integer"
+          },
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
@@ -21861,9 +22533,17 @@
             "title": "Isdefault",
             "type": "boolean"
           },
+          "maxCorrelationClusterExposurePct": {
+            "title": "Maxcorrelationclusterexposurepct",
+            "type": "number"
+          },
           "maxOpenPositions": {
             "title": "Maxopenpositions",
             "type": "integer"
+          },
+          "maxPairwiseCorrelation": {
+            "title": "Maxpairwisecorrelation",
+            "type": "number"
           },
           "maxPositionPct": {
             "title": "Maxpositionpct",
@@ -21872,6 +22552,10 @@
           "maxRiskPerTradePct": {
             "title": "Maxriskpertradepct",
             "type": "number"
+          },
+          "maxRotationsPerDay": {
+            "title": "Maxrotationsperday",
+            "type": "integer"
           },
           "maxSectorExposurePct": {
             "title": "Maxsectorexposurepct",
@@ -21885,6 +22569,10 @@
             "title": "Minnamestarget",
             "type": "integer"
           },
+          "minRebalanceNotional": {
+            "title": "Minrebalancenotional",
+            "type": "number"
+          },
           "portfolioGrossMax": {
             "anyOf": [
               {
@@ -21896,6 +22584,30 @@
             ],
             "title": "Portfoliogrossmax"
           },
+          "profitReinvestEnabled": {
+            "title": "Profitreinvestenabled",
+            "type": "boolean"
+          },
+          "profitReinvestHysteresisPct": {
+            "title": "Profitreinvesthysteresispct",
+            "type": "number"
+          },
+          "profitReinvestMaxIncrementPct": {
+            "title": "Profitreinvestmaxincrementpct",
+            "type": "number"
+          },
+          "profitReinvestThresholdPct": {
+            "title": "Profitreinvestthresholdpct",
+            "type": "number"
+          },
+          "rebalanceBandPct": {
+            "title": "Rebalancebandpct",
+            "type": "number"
+          },
+          "referenceCapital": {
+            "title": "Referencecapital",
+            "type": "number"
+          },
           "requireLabValidated": {
             "title": "Requirelabvalidated",
             "type": "boolean"
@@ -21904,9 +22616,28 @@
             "title": "Riskbudgetpct",
             "type": "number"
           },
+          "rotationMinEdgeBps": {
+            "title": "Rotationminedgebps",
+            "type": "number"
+          },
+          "sellNotionalMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sellnotionalmax"
+          },
           "sellNotionalMin": {
             "title": "Sellnotionalmin",
             "type": "number"
+          },
+          "targetPositions": {
+            "title": "Targetpositions",
+            "type": "integer"
           },
           "updatedAt": {
             "anyOf": [
@@ -21927,6 +22658,11 @@
         "required": [
           "accountId",
           "enabled",
+          "referenceCapital",
+          "profitReinvestEnabled",
+          "profitReinvestThresholdPct",
+          "profitReinvestHysteresisPct",
+          "profitReinvestMaxIncrementPct",
           "maxRiskPerTradePct",
           "maxPositionPct",
           "riskBudgetPct",
@@ -21935,9 +22671,19 @@
           "sellNotionalMin",
           "cashReserveMin",
           "maxOpenPositions",
+          "targetPositions",
           "maxSectorExposurePct",
           "maxSingleNamePct",
           "minNamesTarget",
+          "maxPairwiseCorrelation",
+          "correlationLookbackDays",
+          "correlationMinObservations",
+          "correlationClusterThreshold",
+          "maxCorrelationClusterExposurePct",
+          "rebalanceBandPct",
+          "minRebalanceNotional",
+          "rotationMinEdgeBps",
+          "maxRotationsPerDay",
           "autoAdoptTopRank",
           "autoRotateOnDegrade",
           "requireLabValidated",
@@ -22530,6 +23276,31 @@
         "title": "ProcessAlertDeliveriesResponseDto",
         "type": "object"
       },
+      "ProfileRollbackRequest": {
+        "description": "Solicitud de rollback gobernado a una versión anterior del perfil.",
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "targetVersionId": {
+            "title": "Targetversionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "targetVersionId"
+        ],
+        "title": "ProfileRollbackRequest",
+        "type": "object"
+      },
       "PromoteBody": {
         "additionalProperties": false,
         "properties": {
@@ -22625,6 +23396,18 @@
             "title": "Cashreservemin",
             "type": "number"
           },
+          "correlationClusterThreshold": {
+            "title": "Correlationclusterthreshold",
+            "type": "number"
+          },
+          "correlationLookbackDays": {
+            "title": "Correlationlookbackdays",
+            "type": "integer"
+          },
+          "correlationMinObservations": {
+            "title": "Correlationminobservations",
+            "type": "integer"
+          },
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
@@ -22637,9 +23420,17 @@
             "title": "Isdefault",
             "type": "boolean"
           },
+          "maxCorrelationClusterExposurePct": {
+            "title": "Maxcorrelationclusterexposurepct",
+            "type": "number"
+          },
           "maxOpenPositions": {
             "title": "Maxopenpositions",
             "type": "integer"
+          },
+          "maxPairwiseCorrelation": {
+            "title": "Maxpairwisecorrelation",
+            "type": "number"
           },
           "maxPositionPct": {
             "title": "Maxpositionpct",
@@ -22648,6 +23439,10 @@
           "maxRiskPerTradePct": {
             "title": "Maxriskpertradepct",
             "type": "number"
+          },
+          "maxRotationsPerDay": {
+            "title": "Maxrotationsperday",
+            "type": "integer"
           },
           "maxSectorExposurePct": {
             "title": "Maxsectorexposurepct",
@@ -22665,6 +23460,10 @@
             "title": "Minnamestarget",
             "type": "integer"
           },
+          "minRebalanceNotional": {
+            "title": "Minrebalancenotional",
+            "type": "number"
+          },
           "portfolioGrossMax": {
             "anyOf": [
               {
@@ -22676,6 +23475,30 @@
             ],
             "title": "Portfoliogrossmax"
           },
+          "profitReinvestEnabled": {
+            "title": "Profitreinvestenabled",
+            "type": "boolean"
+          },
+          "profitReinvestHysteresisPct": {
+            "title": "Profitreinvesthysteresispct",
+            "type": "number"
+          },
+          "profitReinvestMaxIncrementPct": {
+            "title": "Profitreinvestmaxincrementpct",
+            "type": "number"
+          },
+          "profitReinvestThresholdPct": {
+            "title": "Profitreinvestthresholdpct",
+            "type": "number"
+          },
+          "rebalanceBandPct": {
+            "title": "Rebalancebandpct",
+            "type": "number"
+          },
+          "referenceCapital": {
+            "title": "Referencecapital",
+            "type": "number"
+          },
           "requireLabValidated": {
             "title": "Requirelabvalidated",
             "type": "boolean"
@@ -22684,9 +23507,28 @@
             "title": "Riskbudgetpct",
             "type": "number"
           },
+          "rotationMinEdgeBps": {
+            "title": "Rotationminedgebps",
+            "type": "number"
+          },
+          "sellNotionalMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sellnotionalmax"
+          },
           "sellNotionalMin": {
             "title": "Sellnotionalmin",
             "type": "number"
+          },
+          "targetPositions": {
+            "title": "Targetpositions",
+            "type": "integer"
           },
           "updatedAt": {
             "anyOf": [
@@ -22707,6 +23549,11 @@
         "required": [
           "accountId",
           "enabled",
+          "referenceCapital",
+          "profitReinvestEnabled",
+          "profitReinvestThresholdPct",
+          "profitReinvestHysteresisPct",
+          "profitReinvestMaxIncrementPct",
           "maxRiskPerTradePct",
           "maxPositionPct",
           "riskBudgetPct",
@@ -22715,9 +23562,19 @@
           "sellNotionalMin",
           "cashReserveMin",
           "maxOpenPositions",
+          "targetPositions",
           "maxSectorExposurePct",
           "maxSingleNamePct",
           "minNamesTarget",
+          "maxPairwiseCorrelation",
+          "correlationLookbackDays",
+          "correlationMinObservations",
+          "correlationClusterThreshold",
+          "maxCorrelationClusterExposurePct",
+          "rebalanceBandPct",
+          "minRebalanceNotional",
+          "rotationMinEdgeBps",
+          "maxRotationsPerDay",
           "autoAdoptTopRank",
           "autoRotateOnDegrade",
           "requireLabValidated",
@@ -29410,6 +30267,226 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "ValueFeedbackLatestDto": {
+        "description": "Resumen ligero del último viaje DÍA-D por valor (sin ``dailyCurve``).",
+        "properties": {
+          "activationAllowed": {
+            "default": false,
+            "title": "Activationallowed",
+            "type": "boolean"
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdat"
+          },
+          "diaD": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diad"
+          },
+          "dictamenReview": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dictamenreview"
+          },
+          "effectiveWindow": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effectivewindow"
+          },
+          "feedbackApplied": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedbackapplied"
+          },
+          "feedbackJournal": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Feedbackjournal",
+            "type": "array"
+          },
+          "feedbackJournalRecorded": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedbackjournalrecorded"
+          },
+          "feedbackSkipReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedbackskipreason"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishedat"
+          },
+          "instrumentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instrumentid"
+          },
+          "openPositionRecommendation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Openpositionrecommendation"
+          },
+          "requestedWindow": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestedwindow"
+          },
+          "runId": {
+            "title": "Runid",
+            "type": "string"
+          },
+          "studyExperiment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studyexperiment"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today"
+          },
+          "valueVerdict": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valueverdict"
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "title": "ValueFeedbackLatestDto",
+        "type": "object"
+      },
+      "ValueFeedbackLatestResponseDto": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValueFeedbackLatestDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "title": "ValueFeedbackLatestResponseDto",
         "type": "object"
       },
       "WalkForwardFoldDto": {
@@ -36230,6 +37307,122 @@
         ]
       }
     },
+    "/api/dia-d-sim/pit-preflight": {
+      "get": {
+        "description": "Preflight PIT de solo lectura para valor único o lista ESTUDIO.\n\nBloquea en UI cuando ``ok=false`` con motivos legibles y fecha mínima\ncertificable. No escribe en BD ni lanza runs.",
+        "operationId": "get_pit_preflight_api_dia_d_sim_pit_preflight_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "t0",
+            "required": true,
+            "schema": {
+              "maxLength": 32,
+              "minLength": 10,
+              "title": "T0",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "symbol",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbol"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instrumentId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instrumentid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "allowSectorAsOfFallback",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Allowsectorasoffallback",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "universe",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Universe"
+            }
+          },
+          {
+            "in": "query",
+            "name": "estudio",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Estudio",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PitPreflightResponseDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pit Preflight",
+        "tags": [
+          "dia-d-sim"
+        ]
+      }
+    },
     "/api/dia-d-sim/runs": {
       "get": {
         "operationId": "list_dia_d_sim_runs_api_dia_d_sim_runs_get",
@@ -36459,6 +37652,112 @@
           }
         },
         "summary": "Cancel Dia D Sim Run",
+        "tags": [
+          "dia-d-sim"
+        ]
+      }
+    },
+    "/api/dia-d-sim/value-feedback/latest": {
+      "get": {
+        "description": "Último run completado por valor con su realimentación (fail-closed por cuenta).",
+        "operationId": "get_latest_value_feedback_api_dia_d_sim_value_feedback_latest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "instrumentId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instrumentid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "symbol",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 32,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbol"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Account-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Account-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValueFeedbackLatestResponseDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Latest Value Feedback",
+        "tags": [
+          "dia-d-sim"
+        ]
+      }
+    },
+    "/api/dia-d-sim/worker-status": {
+      "get": {
+        "description": "Estado del consumidor de runs. Independiente del preflight PIT.",
+        "operationId": "get_dia_d_sim_worker_status_api_dia_d_sim_worker_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaDSimWorkerStatusDto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Dia D Sim Worker Status",
         "tags": [
           "dia-d-sim"
         ]
@@ -38988,6 +40287,198 @@
         "summary": "Sync Instrument",
         "tags": [
           "instruments"
+        ]
+      }
+    },
+    "/api/instruments/{instrument_id}/technical-analysis": {
+      "get": {
+        "description": "Publica o sigue la ficha. ``reanalyze`` crea una ficha nueva.",
+        "operationId": "get_technical_analysis_api_instruments__instrument_id__technical_analysis_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instrument_id",
+            "required": true,
+            "schema": {
+              "title": "Instrument Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timeframe",
+            "required": false,
+            "schema": {
+              "default": "1d",
+              "title": "Timeframe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reanalyze",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Reanalyze",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Technical Analysis Api Instruments  Instrument Id  Technical Analysis Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Technical Analysis",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/instruments/{instrument_id}/technical-analysis/diagnosis": {
+      "get": {
+        "description": "Diagnóstico ADR-059.1. No modifica la ficha ni promociona mejoras.",
+        "operationId": "get_technical_analysis_diagnosis_api_instruments__instrument_id__technical_analysis_diagnosis_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instrument_id",
+            "required": true,
+            "schema": {
+              "title": "Instrument Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timeframe",
+            "required": false,
+            "schema": {
+              "default": "1d",
+              "title": "Timeframe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "diagnosisAsOf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Diagnosisasof"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Technical Analysis Diagnosis Api Instruments  Instrument Id  Technical Analysis Diagnosis Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Technical Analysis Diagnosis",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/instruments/{instrument_id}/technical-analysis/outcomes": {
+      "get": {
+        "description": "Ledger de desenlaces alimentados. No reescribe publicaciones.",
+        "operationId": "list_technical_analysis_outcomes_api_instruments__instrument_id__technical_analysis_outcomes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instrument_id",
+            "required": true,
+            "schema": {
+              "title": "Instrument Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timeframe",
+            "required": false,
+            "schema": {
+              "default": "1d",
+              "title": "Timeframe",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Technical Analysis Outcomes Api Instruments  Instrument Id  Technical Analysis Outcomes Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Technical Analysis Outcomes",
+        "tags": [
+          "instrument-technical-analysis"
         ]
       }
     },
@@ -45520,6 +47011,164 @@
         "summary": "Update Sync Settings",
         "tags": [
           "sync"
+        ]
+      }
+    },
+    "/api/technical-analysis/improvements/{proposal_id}/ack": {
+      "post": {
+        "description": "Integra una propuesta solo tras ACK humano.",
+        "operationId": "acknowledge_improvement_api_technical_analysis_improvements__proposal_id__ack_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Acknowledge Improvement Api Technical Analysis Improvements  Proposal Id  Ack Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acknowledge Improvement",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/improvements/{proposal_id}/veto": {
+      "post": {
+        "description": "Veta una propuesta o restaura la versión anterior si ya se había integrado.",
+        "operationId": "veto_improvement_api_technical_analysis_improvements__proposal_id__veto_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Veto Improvement Api Technical Analysis Improvements  Proposal Id  Veto Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Veto Improvement",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/profile/rollback": {
+      "post": {
+        "description": "Activa una versión anterior del perfil sin borrar el historial.",
+        "operationId": "rollback_profile_api_technical_analysis_profile_rollback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileRollbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Rollback Profile Api Technical Analysis Profile Rollback Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rollback Profile",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/profile/versions": {
+      "get": {
+        "description": "Historial inmutable de versiones del perfil del motor de análisis.",
+        "operationId": "list_profile_versions_api_technical_analysis_profile_versions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Profile Versions Api Technical Analysis Profile Versions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Profile Versions",
+        "tags": [
+          "instrument-technical-analysis"
         ]
       }
     },

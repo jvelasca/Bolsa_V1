@@ -1,0 +1,113 @@
+# ADR-059 — Autoaprendizaje gobernado de la ficha de análisis
+
+- **Estado:** Accepted — gobernanza (2026-12-23). El recorte 059.1 (alimentación y diagnóstico) queda funcionalmente verificado. La persistencia local de Alembic `085` está aplicada en `bolsa_v1`; el cierre de aplicación queda consolidado. Persistencia aceptada. Autorización expresa concedida para arrancar solo la API en `:8000`, con XTB parado. El [arranque de API y alimentación del ledger](../engineering/evidence/arranque-api-ledger-2026-12-23/README.md) alimentó el ledger vivo con 10 filas, conservó las 10 publicaciones ADR-058 y dejó la API y Vite en marcha. El [contraste independiente de ese arranque](../engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/README.md) revalidó las 10 filas en `bolsa_v1`, conservó identidad y `pub_md5`, y dejó ADR-059.2 cerrado. La [consolidación de ese contraste](../engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/README.md) cierra el ciclo documental: persistencia y alimentación en PASS; supervisión de procesos no aislada; aprendizaje y mejora no demostrados. El [cierre final de ese dictamen](../engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/README.md) toma esa consolidación como referencia de cierre, conserva intactos el original y el contraste de las 20:43, y deja persistencia y alimentación acreditadas frente a aprendizaje y mejora todavía no demostrados. La [revalidación adicional de ese cierre](../engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/README.md) confirma el mismo corte vivo, las 140 huellas de las 22:48 y ADR-059.2 cerrado. La incidencia de Vite queda explicada: otra sesión relanzó el puerto antes de las GET controladas; la supervisión de procesos no quedó aislada. Después de las 22:48 el proceso Vite cambió y volvió a quedar en marcha en `:5173`. API y Vite siguen en marcha. Este cierre no autoriza detenerlos ni reiniciarlos. Launcher, workers y runner forward siguen fuera de esa autorización. El [inventario de premisas restantes](../engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/README.md) confirma que la medición ADR-058 está cerrada y que el autoaprendizaje original sigue incompleto. El [contraste del dictamen de ese inventario](../engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/README.md) separa medición, aprendizaje y operación viva; reconcilia la cobertura de goldens; y deja el arranque sin permiso. El [contraste del dictamen actualizado](../engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/README.md) incorpora dos correcciones: UMBRAL CONSERVADO se distingue de UMBRAL PERFORADO e INVALIDADO; el canal de noticias de ADR-058 §17 se separa del analizador fundamental de 059.7. ADR-059.2 no está abierto. No enciende AUTO, PAPER ni LIVE.
+- **Fecha:** 2026-12-23
+- **No sustituye:** [ADR-058](./058-ficha-analisis-tecnico.md) (contrato de medición de la ficha) · Dictamen diario · plan operativo · Finalistas Lab · DÍA-D
+- **Depende de:** [ADR-058](./058-ficha-analisis-tecnico.md) · [ADR-022](./022-estudio-daily-opinion-motor.md) · [ADR-031](./031-operational-model-tesis-plan-permiso.md) · [ADR-049](./049-adaptacion-gobernada-por-ia.md) (la IA propone; los gates y el humano deciden) · [RFC-007](../rfc/007-ai-governance.md) · [PROJECT_PREMISES §6.4 y §7](../PROJECT_PREMISES.md)
+- **Evidencia de partida:** [contraste del dictamen de aprendizaje](../engineering/evidence/dictamen-aprendizaje-ficha-adr058-2026-12-23/README.md) · [revisión de premisas](../engineering/evidence/revision-premisas-ficha-adr058-2026-12-23/README.md)
+- **Evidencia 059.1:** [alimentación y diagnóstico](../engineering/evidence/adr059-1-alimentacion-diagnostico-2026-12-23/README.md) · [verificación de cierre](../engineering/evidence/adr059-1-verificacion-cierre-2026-12-23/README.md) · [contraste del dictamen de cierre](../engineering/evidence/dictamen-cierre-adr059-1-2026-12-23/README.md) · [preparación de Alembic 085](../engineering/evidence/alembic-085-preparacion-2026-12-23/README.md) · [aplicación de Alembic 085](../engineering/evidence/alembic-085-aplicacion-2026-12-23/README.md) · [dictamen de aplicación de Alembic 085](../engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/README.md) · [cierre del dictamen de aplicación de Alembic 085](../engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/README.md) · [consolidación del cierre de Alembic 085](../engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/README.md) · [inventario de premisas restantes](../engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/README.md) · [contraste del dictamen de inventario](../engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/README.md) · [contraste del dictamen actualizado](../engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/README.md) · [arranque de API y alimentación del ledger](../engineering/evidence/arranque-api-ledger-2026-12-23/README.md) · [contraste del dictamen de arranque](../engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/README.md) · [consolidación del contraste de arranque](../engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/README.md) · [cierre final del dictamen de arranque](../engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/README.md) · [revalidación adicional del cierre de arranque](../engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/README.md)
+
+## Contexto
+
+ADR-058 separó tres motores que el requerimiento original agrupaba:
+
+1. Generar el análisis.
+2. Medir si el análisis se cumple.
+3. Aprender de los resultados para mejorar análisis futuros.
+
+Los dos primeros están desarrollados en `analysis_engine_v2`. El tercero sigue incompleto: 059.1 diagnostica desenlaces; todavía no propone ni generaliza mejoras. El bucle B vigente prueba tres pares de umbral, exige puertas y ACK humano. No selecciona indicadores, no pondera familias y no versiona el pack.
+
+El texto original pedía autooptimización permanente e integración automática. ADR-058 lo sustituyó, a propósito, por simulación, validación y ACK. Esa sustitución sigue vigente para la promoción. Lo que este ADR abre es el programa de aprendizaje: diagnosticar, proponer y demostrar generalización, sin cambiar el motor vigente en silencio.
+
+La tasa de OBJETIVO ALCANZADO mide veracidad técnica. No es rentabilidad. El aprendizaje no persigue esa tasa aislada.
+
+## Decisión
+
+### Requisito rector
+
+La APP aprende de cada análisis, identifica dónde falla, propone mejoras, las prueba contra la versión vigente y demuestra que generalizan a datos no usados en el aprendizaje. Solo entonces pide ACK humano para integrarlas.
+
+### Reglas
+
+1. **Silencioso en ejecución.** El diagnóstico y la simulación corren en segundo plano. No exigen intervención continua del usuario.
+2. **Nunca silencioso en promoción.** Ninguna mejora cambia el motor vigente sin ACK humano. El veto restaura la versión anterior. La integración automática del texto original queda fuera.
+3. **Aprende de todos los desenlaces.** Aciertos, errores, invalidaciones, umbral conservado, umbral perforado, neutros, sin objetivo, sin umbral e inconclusos alimentan el diagnóstico. Los no concluyentes no inflan la tasa de acierto.
+4. **Dos lecturas independientes.** Veracidad técnica (dirección, T1, umbral, invalidación, fiabilidad por activo y régimen) y resultado económico (expectancy de referencia; más adelante costes, deslizamiento, drawdown y duración). Una tasa alta de acierto no autoriza a promocionar.
+5. **Puertas conjuntas.** Ninguna propuesta se promociona por superar una sola métrica. Se conservan las puertas de ADR-058 §18: muestra mínima, veracidad fuera de muestra, expectancy de referencia, walk-forward y robustez en más de un valor. Un instrumento no promociona el perfil global.
+6. **Sin optimizar sobre la evaluación.** El aprendizaje no usa los mismos datos con los que se evalúa. Toda mejora de pack, ponderación o umbral se demuestra en un tramo temporal reservado.
+7. **Propuestas justificadas.** Los candidatos salen de evidencia de error, no de un barrido arbitrario. El LLM, si interviene, propone o narra. No fija umbral, objetivo, estado ni promoción.
+8. **Identidad inmutable.** Cada versión integrada del motor tiene identidad, trazabilidad, comparación con la anterior y rollback. Implementado en código: `analysis_engine_profile_versions` (migración `086_analysis_profile_versions`), con `parent_version_id`, `parameter_hash`, ACK que crea versión hija y rollback multinivel que conserva el historial ([`technical_analysis_service.py`](../../packages/py/application/src/bolsa_application/technical_analysis_service.py)). La redacción histórica que declaraba el perfil sin `profileVersion` y con un solo nivel `previous` se conserva en el anexo de reauditoría de 2026-12-25.
+9. **Análisis, no órdenes.** Versionar el motor de análisis no envía órdenes. `activationAllowed` permanece false. AUTO, PAPER y LIVE siguen apagados hasta un plan propio e independiente.
+10. **Medición intacta.** Este ADR no cambia umbrales 60/40, T1, pack, fórmulas ni el contrato de estados de ADR-058.
+
+### Relación con el bucle B vigente
+
+El bucle B de ADR-058 sigue siendo el único camino de promoción mientras no exista una versión posterior acreditada. ADR-059 no lo apaga y no lo presenta como el motor de aprendizaje completo.
+
+Hoy el bucle:
+
+- se dispara al cerrar una ficha que nació en curso, no tras cada análisis;
+- no consume NEUTRO, SIN OBJETIVO ni SIN UMBRAL como diagnóstico;
+- solo propone umbrales `(65, 35)`, `(70, 30)` y `(55, 45)`.
+
+Esas limitaciones del bucle B se declaran. El recorte 059.1 alimenta ya NEUTRO, SIN OBJETIVO y SIN UMBRAL en el ledger de diagnóstico. El bucle B no cambia.
+
+## Programa posterior
+
+Fuera de este ciclo de gobernanza. Cada recorte exige plan propio, batería y evidencia nueva. Orden:
+
+1. **Alimentación y diagnóstico.** Todos los desenlaces, por activo, horizonte, dirección y familia de indicadores. Cierre funcional verificado en 059.1: ledger idempotente, reconstrucción temporal por `diagnosisAsOf`, correcciones con traza, cobertura de estados, N bruto separado de episodios no solapados y diagnóstico reproducible. No modifica ADR-058. La persistencia local de `085` quedó aplicada en `bolsa_v1` con ledger vacío. El [dictamen de aplicación](../engineering/evidence/dictamen-aplicacion-alembic-085-2026-12-23/README.md) acepta esa persistencia y deja el incidente de la primera ventana separado de la restauración y del upgrade explícito. El [cierre de ese dictamen](../engineering/evidence/dictamen-cierre-aplicacion-alembic-085-2026-12-23/README.md) deja persistencia aceptada y arranque no autorizado. La [consolidación del cierre](../engineering/evidence/dictamen-consolidacion-cierre-alembic-085-2026-12-23/README.md) confirma ese estado y deja el arranque sin permiso. El [inventario de premisas restantes](../engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/README.md) deja por escrito qué queda del requerimiento original. El [contraste del dictamen de ese inventario](../engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/README.md) acepta la separación entre medición, aprendizaje y operación viva, y reconcilia los goldens del pack. El [contraste del dictamen actualizado](../engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/README.md) incorpora las dos correcciones de estados y de noticias, y deja el inventario delimitado. La autorización expresa posterior permitió arrancar solo la API. El [arranque de API y alimentación del ledger](../engineering/evidence/arranque-api-ledger-2026-12-23/README.md) dejó 10 filas en el ledger vivo y conservó las 10 publicaciones ADR-058. El [contraste independiente de ese dictamen](../engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/README.md) revalidó el corte vivo y separó integridad de datos, resultado funcional y supervisión de procesos. La [consolidación de ese contraste](../engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/README.md) deja el ciclo cerrado: persistencia y alimentación en PASS; supervisión no aislada; aprendizaje y mejora no demostrados. El [cierre final de ese dictamen](../engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/README.md) confirma esa referencia y deja intactos el original y el contraste de las 20:43. La [revalidación adicional de ese cierre](../engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/README.md) reconfirma el corte vivo y deja intactos los expedientes anteriores.
+2. **Generación de hipótesis.** A partir exclusivamente del diagnóstico 059.1. Hipótesis explícitas, identificables y reproducibles; comparaciones por activo, horizonte, dirección, régimen y familia; separación temporal entre generación y evaluación; N bruto y episodios visibles; resultado CONFIRMADA, REFUTADA o INCONCLUSA. No modifica parámetros ni ADR-058. El criterio rector es hallar patrones que generalicen fuera de la muestra que los hizo parecer buenos. Este recorte permanece sin abrir.
+3. **Selección y optimización** de familias y combinaciones, con hold-out temporal. Averiguar qué combinaciones funcionan por activo y régimen, controlando la redundancia ya reducida por el voto de familia. Entra después de las hipótesis, no en su lugar.
+4. **P2-A.** Otros valores y un tramo no usado para diseñar 60/40. Entra en cuanto haya candidatos de pack.
+5. **Identidad inmutable de versión, ACK y rollback** de más de un nivel. Implementado en código con la migración `086_analysis_profile_versions`; verificado en solo lectura el 2026-12-25 sobre `bolsa_v1`: revisión `086_analysis_profile_versions`, una versión base sembrada (`version=1`, `activation_reason=base_seed`) y perfil activo apuntando a ella.
+6. **Contrato temporal de ZigZag y pivots**, si aún no está cerrado cuando el aprendizaje los use como evidencia.
+7. **Contrato propio de noticias y fundamentales.** Fuentes, fechas de publicación y disponibilidad, interpretación y validación histórica. El canal de titulares de ADR-058 §17 existe como `NewsChannelV1`; no es ese contrato. El contrato fundamental PIT `fundamental_pit_v1` queda definido en el [anexo de contrato fundamental PIT de 2026-12-25](./059-anexo-contrato-fundamental-pit-2026-12-25.md), separado tanto del canal de noticias como de `analysis_engine_v2`.
+
+El recorte 1 queda funcionalmente verificado con batería y replay temporal. La persistencia local de `085` está aplicada en `bolsa_v1` y el cierre de aplicación queda consolidado. Persistencia aceptada. Autorización expresa de arranque de API concedida. El [arranque de API y alimentación del ledger](../engineering/evidence/arranque-api-ledger-2026-12-23/README.md) dejó 10 filas en el ledger vivo. El [contraste independiente de ese arranque](../engineering/evidence/dictamen-arranque-api-ledger-2026-12-23/README.md) revalidó esas 10 filas en la base viva. La [consolidación de ese contraste](../engineering/evidence/dictamen-consolidado-arranque-api-ledger-2026-12-23/README.md) cierra el ciclo documental y deja la salvedad de supervisión no aislada. El [cierre final de ese dictamen](../engineering/evidence/dictamen-final-arranque-api-ledger-2026-12-23/README.md) toma esa consolidación como referencia de cierre. La [revalidación adicional de ese cierre](../engineering/evidence/dictamen-revalidacion-arranque-api-ledger-2026-12-23/README.md) reconfirma ese corte. La API y Vite permanecen en marcha. XTB, launcher, workers y runner forward siguen parados. El [inventario de premisas restantes](../engineering/evidence/inventario-premisas-restantes-post-085-2026-12-23/README.md), el [contraste de su dictamen](../engineering/evidence/dictamen-inventario-premisas-restantes-2026-12-23/README.md), el [contraste del dictamen actualizado](../engineering/evidence/dictamen-inventario-premisas-actualizado-2026-12-23/README.md), ese arranque, su contraste, esta consolidación, el cierre final y la revalidación adicional no abren el recorte 2. Las 6 fichas `in_progress` siguen abiertas. El siguiente recorte técnico, cuando se abra, será el 2: formular hipótesis, no modificar parámetros. Este ciclo no lo abre. Diagnosticar fallos precede a seleccionar un pack nuevo. El ledger vivo ya está alimentado; aún no hay desenlaces operables cerrados suficientes para hipótesis. Diez filas no son diez observaciones independientes. El seguimiento de fichas abiertas no es aprendizaje.
+
+## Consecuencias
+
+- El siguiente objetivo deja de ser acumular validaciones del cálculo del pack.
+- ADR-058 permanece el contrato de medición. ADR-059 gobierna el aprendizaje.
+- Una mejora validada en laboratorio no entra en publicaciones nuevas hasta el ACK.
+- No hay plan de trading automático en este ADR.
+- P0/P1 de la ficha permanece cerrado.
+
+## Anexo de reauditoría — 2026-12-25
+
+Actualización documental tras contrastar el código sellado por
+`v2.88.254-beta` (`6da6897e`) y su único commit posterior, docs-only
+(`a1dcf787`). No cambia el contrato de medición ADR-058 ni abre ADR-059.2.
+
+- **Regla 8 actualizada.** El versionado inmutable del perfil ya existe en
+  código: migración `086_analysis_profile_versions`, `parent_version_id`,
+  `parameter_hash`, `source_proposal_id`, ACK que crea una versión hija y
+  rollback a cualquier versión anterior sin borrar historial. Pruebas:
+  [`test_technical_analysis_profile_versions.py`](../../packages/py/application/tests/test_technical_analysis_profile_versions.py).
+  Redacción histórica superada (se conserva como antecedente): «El perfil
+  actual, sin `profileVersion` y con un solo nivel `previous`, no cumple todavía
+  este requisito».
+- **Programa, punto 5 actualizado.** La identidad inmutable de versión, ACK y
+  rollback de más de un nivel está implementada en código. La sonda de solo
+  lectura del 2026-12-25 confirma la migración `086` aplicada en `bolsa_v1` y
+  una versión base sembrada (versión 1, `base_seed`) como perfil activo.
+- **Lo que no cambia.** ADR-059.2 sigue sin abrir; la selección y optimización
+  de familias e indicadores y la demostración de generalización siguen
+  pendientes; el bucle B mantiene `(65,35)`, `(70,30)` y `(55,45)` con puertas y
+  ACK humano; `activationAllowed=false`; AUTO/PAPER/LIVE siguen apagados.
+- **Evidencia canónica:**
+  [`reauditoria-premisas-2026-12-25`](../engineering/evidence/reauditoria-premisas-2026-12-25/README.md).
+
+## Anexo de contrato de análisis fundamental PIT — 2026-12-25
+
+Desarrolla el punto 7 del programa sin modificar ADR-058, `analysis_engine_v2`
+ni `NewsChannelV1`. Define `fundamental_pit_v1` en
+[`059-anexo-contrato-fundamental-pit-2026-12-25.md`](./059-anexo-contrato-fundamental-pit-2026-12-25.md),
+implementado en aislamiento en
+[`fundamental_pit_contract_v1.py`](../../packages/py/application/src/bolsa_application/fundamental_pit_contract_v1.py)
+y validado con pruebas (**59 passed**) y datos reales de publicación en
+[`fundamental-pit-2026-12-25`](../engineering/evidence/fundamental-pit-2026-12-25/README.md).
+El bloque es independiente de porcentajes técnicos y noticias; no se cablea a
+publicaciones ni decisiones operativas en este ciclo. ADR-059.2 sigue cerrada;
+`activationAllowed=false`; AUTO/PAPER/LIVE siguen fuera.

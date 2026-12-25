@@ -28,10 +28,10 @@ cp .env.example .env
 cp apps/web/.env.example apps/web/.env
 
 pnpm db:ensure    # Docker + schema + seed IBEX
-pnpm dev          # API :8000 + Web :5173
+pnpm launcher     # lanzador Qt: Iniciar APP lanza node scripts/run-dev.mjs (no arranca solo)
 ```
 
-Abrir http://localhost:5173. Si queda en "Cargando…", ver `pnpm health` y [docker.md](./docker.md).
+El lanzador **no** arranca APP ni BD al abrirse. Pulsa **INICIAR APP** y luego **ABRIR APP** (http://localhost:5173). F5 / `pnpm dev` siguen para desarrollo. Si queda en "Cargando…", ver `pnpm health` y [docker.md](./docker.md).
 
 ### Acceso (OR-S1)
 

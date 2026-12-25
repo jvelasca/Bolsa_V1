@@ -1,0 +1,6 @@
+COMMAND: uv run --no-sync pytest packages/py/application/tests/test_portfolio_auto_v2_fases_1_2.py packages/py/application/tests/test_portfolio_reservation.py apps/api-python/tests/test_auto_m5_reservation_commit_fail_closed.py -q
+ENV_EXTRA: {"DB_NAME":"bolsa_v1_auto_rev_20261216_002"}
+..............................................                           [100%]
+46 passed in 1.36s
+
+EXIT=0

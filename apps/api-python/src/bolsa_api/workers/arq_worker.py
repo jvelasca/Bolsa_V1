@@ -13,6 +13,7 @@ from bolsa_api.api.dependencies import (
     get_process_scan_job_use_case,
 )
 from bolsa_api.logging_redact import install_log_redact
+from bolsa_api.process_heartbeat import write_process_heartbeat
 from bolsa_infrastructure.config import get_settings
 from bolsa_infrastructure.database.session import create_engine, create_session_factory
 from bolsa_infrastructure.queue.scan_job_arq import redis_settings_from_url
@@ -94,6 +95,7 @@ async def on_startup(ctx: dict[str, Any]) -> None:
     from bolsa_infrastructure.queue.worker_heartbeat import touch_arq_heartbeat
 
     await touch_arq_heartbeat()
+    write_process_heartbeat("queue", {"backend": "arq", "alive": True})
     logger.info(
         "Worker Arq research jobs iniciado (scan + optimize, max_jobs=%s)",
         settings.scan_arq_max_jobs,
@@ -105,6 +107,7 @@ async def after_job_end(ctx: dict[str, Any]) -> None:
     from bolsa_infrastructure.queue.worker_heartbeat import touch_arq_heartbeat
 
     await touch_arq_heartbeat()
+    write_process_heartbeat("queue", {"backend": "arq", "alive": True})
 
 
 async def on_shutdown(ctx: dict[str, Any]) -> None:

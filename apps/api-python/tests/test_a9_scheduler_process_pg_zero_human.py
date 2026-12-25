@@ -10,6 +10,12 @@ sin ``run_tick`` manual, sin ``_ScriptDecider``).
 Gobierno de honestidad (patrón del repo): sin PostgreSQL real/credenciales hace
 ``pytest.skip``; con ``AUTO_SCHEDULER_PROCESS_PG_REQUIRED=1`` un skip silencioso es
 un FALLO duro. NUNCA abre el bridge LIVE.
+
+Modo pineado: Decision Spine A9 histórico con precio determinista.
+``AUTO_ENGINE_SIM_V2=0`` y ``AUTO_ENGINE_SIM_REAL_PRICE=0`` se fijan en el
+entorno del test y del hijo para que no hereden flags del padre.
+El instrumento se siembra con ``statementPack`` PIT; el gate ``fa_pit_missing``
+sigue fail-closed y no se relaja.
 """
 
 from __future__ import annotations
@@ -256,9 +262,22 @@ async def _seed_instrument(
     from datetime import UTC, datetime
 
     from bolsa_infrastructure.database.models.tables import InstrumentRow
+    from tests.support.fa_pit import healthy_statement_pack
 
+    pack = {
+        "fundamentals": {"advUsd": 50_000_000.0, "fetchedAt": datetime.now(UTC).isoformat()},
+        "statementPack": healthy_statement_pack(),
+    }
     async with factory() as session:
-        if await session.get(InstrumentRow, instrument_id) is not None:
+        existing = await session.get(InstrumentRow, instrument_id)
+        if existing is not None:
+            snapshot = dict(existing.profile_snapshot or {})
+            if not isinstance(snapshot.get("statementPack"), dict):
+                snapshot.update(pack)
+                existing.profile_snapshot = snapshot
+                existing.sector = existing.sector or "Technology"
+                existing.updated_at = datetime.now(UTC)
+                await session.commit()
             return
         session.add(
             InstrumentRow(
@@ -272,6 +291,8 @@ async def _seed_instrument(
                 currency="EUR",
                 type="stock",
                 is_active=True,
+                sector="Technology",
+                profile_snapshot=pack,
                 created_at=datetime.now(UTC),
                 updated_at=datetime.now(UTC),
             )
@@ -548,6 +569,10 @@ async def test_a9_scheduler_process_full_day_pg_zero_human(
         {
             "AUTO_SIMULATION_WORKER_ENABLED": "1",
             "AUTO_ENGINE_SIM_SPINE_AUTO": "1",
+            # A9 certifica el Decision Spine determinista con precio de script.
+            # Se pinean para que el hijo no herede V2/REAL_PRICE del padre.
+            "AUTO_ENGINE_SIM_V2": "0",
+            "AUTO_ENGINE_SIM_REAL_PRICE": "0",
             "AUTO_ENGINE_SIM_ACCOUNT_ID": account_id,
             "AUTO_ENGINE_SIM_ENGINE_ID": engine_id,
             "AUTO_ENGINE_SIMULATED_VENUE": "simulated",
@@ -560,6 +585,12 @@ async def test_a9_scheduler_process_full_day_pg_zero_human(
             # detectaría. Se apaga y se manda el estado fuera del repo.
             "WINDOW_DAY_WATCH_ENABLED": "0",
             "WINDOW_DAY_WATCH_DIR": str(_WINDOW_DAY_WATCH_TEST_DIR),
+            # Aislamiento: este test certifica el simulador AUTO, no la cola
+            # ``auto_ops_jobs``. Sin esto el arranque del scheduler encola
+            # ``estudio_daily`` para todas las cuentas activas de la BD compartida y
+            # deja trabajos que otros tests (p. ej. la cadena diaria E2E) reclamarían.
+            "ESTUDIO_EOD_OPINION_ENABLED": "0",
+            "AUTO_OPS_JOB_WORKER_ENABLED": "0",
         }
     )
 
@@ -788,6 +819,8 @@ async def test_a9_scheduler_process_restart_with_open_protected_position_pg(
         {
             "AUTO_SIMULATION_WORKER_ENABLED": "1",
             "AUTO_ENGINE_SIM_SPINE_AUTO": "1",
+            "AUTO_ENGINE_SIM_V2": "0",
+            "AUTO_ENGINE_SIM_REAL_PRICE": "0",
             "AUTO_ENGINE_SIM_ACCOUNT_ID": account_id,
             "AUTO_ENGINE_SIM_ENGINE_ID": engine_id,
             "AUTO_ENGINE_SIMULATED_VENUE": "simulated",
@@ -800,6 +833,9 @@ async def test_a9_scheduler_process_restart_with_open_protected_position_pg(
             # Ver el escenario de día completo: el latido del vigía nunca va al repo.
             "WINDOW_DAY_WATCH_ENABLED": "0",
             "WINDOW_DAY_WATCH_DIR": str(_WINDOW_DAY_WATCH_TEST_DIR),
+            # Aislamiento de la cola global (ver escenario de día completo arriba).
+            "ESTUDIO_EOD_OPINION_ENABLED": "0",
+            "AUTO_OPS_JOB_WORKER_ENABLED": "0",
         }
     )
 

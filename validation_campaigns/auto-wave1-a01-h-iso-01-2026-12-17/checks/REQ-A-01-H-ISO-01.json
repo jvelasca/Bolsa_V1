@@ -1,0 +1,275 @@
+{
+  "schemaVersion": "auto-wave1-a01-h-iso-01-remediation-check-v1",
+  "campaignId": "auto-wave1-a01-h-iso-01-2026-12-17",
+  "findingId": "H-A01-ISO-01",
+  "requirementId": "A-01",
+  "requirement": "Identidad canonica consistente en todos los subsistemas; casing, colisiones y ambiguedad fail-closed; modo --db con capas reales y fallo cerrado ante capas no medidas.",
+  "closureCriterion": "Corregir H-A01-ISO-01 (parametros de query/fragmento de AUTO_AUDIT_PG_DATABASE_URL no deben crear engine ni modificar el destino efectivo; patron estricto de base permitida) con pruebas hermeticas, PostgreSQL aislado y evidencia reproducible; dictamen independiente posterior. Este documento NO cierra A-01 ni H-A01-ISO-01.",
+  "shaAudited": {
+    "subject": "commit-de-codigo",
+    "commitSha": "c7a8813e169839eb6aaaa1485e8e7bb850064753",
+    "shortSha": "c7a8813e",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "previousCommit": "cc1f031facc8e745f94fd2cb8e329568789f0197",
+    "dirty": false,
+    "trackedTreeClean": true
+  },
+  "checkStatus": "PASS_LOCAL_PENDIENTE_AUDITORIA_INDEPENDIENTE",
+  "technicalStatus": "PASS",
+  "verdict": "CORRECCION IMPLEMENTADA Y VERIFICADA LOCALMENTE — PENDIENTE DE AUDITORIA ADVERSARIAL INDEPENDIENTE; NO CERRADO",
+  "closureApplied": false,
+  "summary": "H-A01-ISO-01: resolve_audit_database_url rechaza fail-closed cualquier query string o fragmento (? y #) antes de make_url y de crear el engine (audit_pg_url_query_not_allowed), y exige patron estricto bolsa_v1_audit[A-Za-z0-9_]* en el nombre de base. Se conservan las guardas de defensa en profundidad (current_database() y transaction_read_only). Verificacion local sobre c7a8813e: 35 tests de configuracion DB, 81 hermeticos A-01, 3 PostgreSQL aislado, 84 suite completa A-01, 0 skips; ruff PASS; import-linter 4/4; CLI --db reproducible (mismo evidenceHash) y rechazo de query/bolsa_v1 antes de conectar. A-01 y H-A01-ISO-01 permanecen sin cierre hasta auditoria independiente.",
+  "fix": {
+    "file": "packages/py/infrastructure/src/bolsa_infrastructure/database/audit_pg.py",
+    "changes": [
+      "Nuevo patron estricto AUDIT_PG_DATABASE_PATTERN = re.compile(r\"bolsa_v1_audit[A-Za-z0-9_]*\") con fullmatch sobre parsed.database.",
+      "Rechazo explicito de '?' y '#' en la URL normalizada con AuditDatabaseError(\"audit_pg_url_query_not_allowed\") antes de make_url.",
+      "Rechazo adicional de parsed.query no vacio con el mismo error.",
+      "Se mantienen las comprobaciones de current_database() y SHOW transaction_read_only en _verify_destination_and_readonly."
+    ]
+  },
+  "testsAdded": {
+    "file": "apps/api-python/tests/test_auto_identity_audit_db_snapshot.py",
+    "cases": [
+      "bases validas permitidas: bolsa_v1_audit, bolsa_v1_audit_a01, bolsa_v1_auditx",
+      "rechazo parametrizado de query y fragmento: ?dbname, ?host, ?hostaddr, ?port, ?user, ?password, ?passfile, ?service, ?options, ?sslmode, ?DBNAME, query duplicada, query combinada y #fragment",
+      "rechazo de nombres ambiguos: rutas con / o .., codificaciones %2F/%2e/%3F/%20, punto y coma, barra invertida, mayusculas, guion y punto",
+      "with_audit_readonly_session rechaza URL con query antes de crear engine (create_async_engine monkeypatcheado a fallo y callback no invocado)"
+    ]
+  },
+  "reproducibleResults": {
+    "dbConfigSuite": {
+      "command": "uv run --no-sync pytest apps/api-python/tests/test_auto_identity_audit_db_snapshot.py -q -rs -p no:cacheprovider",
+      "observed": "35 passed in 1.72s",
+      "exitCode": 0,
+      "skips": 0,
+      "log": "logs/A01_db_snapshot.log",
+      "logSha256": "sha256:34f38f7c86d33bf8241797e0ee5caeb54b6e848a084f24e6bc9886aa1a9068b1"
+    },
+    "hermeticA01Suite": {
+      "command": "uv run --no-sync pytest packages/py/application/tests/test_auto_identity_audit.py packages/py/infrastructure/tests/test_instrument_identity_repository.py apps/api-python/tests/test_auto_identity_audit_db_snapshot.py apps/api-python/tests/test_auto_wave1_audit_clis.py -q -rs -p no:cacheprovider",
+      "observed": "81 passed in 22.92s",
+      "exitCode": 0,
+      "skips": 0,
+      "log": "logs/A01_hermetic_suite.log",
+      "logSha256": "sha256:fb545de63b804b406003dde6908ffd2fc1380b365e5dd77c011d2190891fb542"
+    },
+    "postgresIsolatedSuite": {
+      "command": "uv run --no-sync pytest apps/api-python/tests/test_auto_identity_audit_pg.py -q -rs -p no:cacheprovider",
+      "observed": "3 passed in 2.05s",
+      "exitCode": 0,
+      "skips": 0,
+      "log": "logs/A01_pg_isolated.log",
+      "logSha256": "sha256:70f471f730fdbbb4ca5f0894e8634098ef8453f2851a3940b8b405c8f0dd1668"
+    },
+    "fullA01Suite": {
+      "command": "uv run --no-sync pytest packages/py/application/tests/test_auto_identity_audit.py packages/py/infrastructure/tests/test_instrument_identity_repository.py apps/api-python/tests/test_auto_identity_audit_db_snapshot.py apps/api-python/tests/test_auto_identity_audit_pg.py apps/api-python/tests/test_auto_wave1_audit_clis.py -q -rs -p no:cacheprovider",
+      "observed": "84 passed in 24.16s",
+      "exitCode": 0,
+      "skips": 0,
+      "log": "logs/A01_full_suite.log",
+      "logSha256": "sha256:7a68073c17076a6be942baa429d03507adc1a09202b1753d3e446445915a8c91"
+    },
+    "ruff": {
+      "command": "uv run --no-sync ruff check packages/py apps/api-python --config pyproject.toml",
+      "observed": "All checks passed!",
+      "exitCode": 0,
+      "log": "logs/ruff.log",
+      "logSha256": "sha256:aecaebc5e72bf09daa34e48d64dba55c240533f4434d81b9678e88de9215e313"
+    },
+    "importLinter": {
+      "command": "uv run --no-sync lint-imports --config packages/py/.importlinter",
+      "observed": "Analyzed 767 files, 4506 dependencies. Contracts: 4 kept, 0 broken.",
+      "exitCode": 0,
+      "log": "logs/import_linter.log",
+      "logSha256": "sha256:25446886cdd748ec82b210fdddc7f3e7329f9c6e2b38b6aa90535d4d44817aa8"
+    },
+    "mypyLocal": {
+      "command": "uv run --no-sync mypy packages/py apps/api-python",
+      "observed": "ImportError: DLL load failed while importing mypy: Una directiva de Control de aplicaciones bloqueo este archivo.",
+      "exitCode": 1,
+      "status": "NOT_RUN_LIMITACION_ENTORNO",
+      "note": "Limitacion del entorno Windows local, no del codigo; el contraste remoto es el job quality de Python CI sobre el SHA publicado.",
+      "log": "logs/mypy.log",
+      "logSha256": "sha256:35495d4efe46b57de3aa886e6690ef8ac87fba5186e0ac8495089cd96b38d71e"
+    }
+  },
+  "environment": {
+    "os": "Windows 10.0.26300",
+    "postgres": "postgres:16-alpine (contenedor bolsa-postgres, puerto 5432)",
+    "isolatedDatabase": "bolsa_v1_audit_a01",
+    "operationalDatabaseUsed": false,
+    "pytestEnv": "AUTO_AUDIT_PG_DATABASE_URL=postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01; DATABASE_URL=postgresql://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01; AUTO_AUDIT_PG_REQUIRED=1; PYTHONDONTWRITEBYTECODE=1",
+    "standaloneCliEnv": "Sin DATABASE_URL en el proceso; AUTO_AUDIT_PG_DATABASE_URL apuntando a bolsa_v1_audit_a01; AUTO_AUDIT_PG_REQUIRED=1; PYTHONDONTWRITEBYTECODE=1",
+    "outputs": "Generados en %TEMP%\\a01-h-iso-01-c7a8813e fuera del repositorio; el arbol rastreado permanecio limpio (dirty=false)"
+  },
+  "cliEvidence": [
+    {
+      "case": "run1_isolated_db",
+      "artifact": "artifacts/auto_identity_audit.db.json",
+      "artifactSha256": "sha256:c90db9e71cf4eaa16a40064ba794f2f997e0f57ee2399b31173483ad4e9cd8c6",
+      "log": "logs/A01_auto_identity_audit_db_cli.log",
+      "logSha256": "sha256:e695f67ad687dad3e065749174569306a7b25af8d15f929fa073639bff321394",
+      "exitCode": 2,
+      "overall": "FAIL",
+      "issues": [
+        "identity_catalog_empty",
+        "identity_layer_unavailable:bindings"
+      ],
+      "evidenceHash": "sha256:5f69b94bb5994c78e7e70dc6250c84793d48ff3bae1f189fbb57bdb8ede98cf4",
+      "codeSha": "c7a8813e169839eb6aaaa1485e8e7bb850064753",
+      "dirty": false,
+      "interpretation": "Comportamiento fail-closed esperado sobre base aislada vacia (bindings no medida); no es un PASS de A-01."
+    },
+    {
+      "case": "run2_isolated_db_reproducibility",
+      "artifact": "artifacts/auto_identity_audit.db.run2.json",
+      "artifactSha256": "sha256:d59469b04b36d50cea16bf191143ad9eeafaaa93bdba0b6666f25f89f6de64f9",
+      "log": "logs/A01_auto_identity_audit_db_cli_run2.log",
+      "logSha256": "sha256:79018d15697419ec6fb9c12514d96e8efa0185cb6f4ebc836ffdcc02b8f3329b",
+      "exitCode": 2,
+      "overall": "FAIL",
+      "issues": [
+        "identity_catalog_empty",
+        "identity_layer_unavailable:bindings"
+      ],
+      "evidenceHash": "sha256:5f69b94bb5994c78e7e70dc6250c84793d48ff3bae1f189fbb57bdb8ede98cf4",
+      "codeSha": "c7a8813e169839eb6aaaa1485e8e7bb850064753",
+      "dirty": false,
+      "interpretation": "report y evidenceHash identicos a run1."
+    },
+    {
+      "case": "reject_query_dbname",
+      "url": "postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1_audit_a01?dbname=bolsa_v1",
+      "artifact": "artifacts/auto_identity_audit.reject_query.json",
+      "artifactSha256": "sha256:0264132d28a18353df319c05b5fe6da2f57feac9e9778f0c159170737751c7d2",
+      "log": "logs/A01_cli_reject_query.log",
+      "logSha256": "sha256:a36489388c8989fffaf601deba657f23aabc546563443843d8b6311d014e5105",
+      "exitCode": 2,
+      "overall": "FAIL",
+      "issues": [
+        "identity_source_unavailable:AuditDatabaseError:audit_pg_url_query_not_allowed"
+      ],
+      "evidenceHash": "sha256:f462d27b8d3ebf5933cb3fae86f4697102158aa1cc4a1eda3db9dfdfe06756a6",
+      "codeSha": "c7a8813e169839eb6aaaa1485e8e7bb850064753",
+      "dirty": false,
+      "interpretation": "Rechazo fail-closed antes de crear engine; el vector ?dbname=bolsa_v1 ya no abre conexion."
+    },
+    {
+      "case": "reject_bolsa_v1",
+      "url": "postgresql+psycopg://bolsa:bolsa_dev@localhost:5432/bolsa_v1",
+      "artifact": "artifacts/auto_identity_audit.reject_bolsa_v1.json",
+      "artifactSha256": "sha256:103ddcd8012706136ada2ace44a8454600e814f6f7e8332ba6be332dd72746a1",
+      "log": "logs/A01_cli_reject_bolsa_v1.log",
+      "logSha256": "sha256:d1c7b2e2d5b92745625176fee35a369392d55c2ef9139997ca237c5624d8d801",
+      "exitCode": 2,
+      "overall": "FAIL",
+      "issues": [
+        "identity_source_unavailable:AuditDatabaseError:audit_pg_not_isolated_database:bolsa_v1"
+      ],
+      "evidenceHash": "sha256:5653153c1398a2378a70278fbcb845d5e25dacc00f58686b58ed858804e52af8",
+      "codeSha": "c7a8813e169839eb6aaaa1485e8e7bb850064753",
+      "dirty": false,
+      "interpretation": "Rechazo fail-closed de la base operativa antes de crear engine."
+    }
+  ],
+  "connectionPathInventory": {
+    "autoAuditClis": [
+      "apps/api-python/scripts/auto_identity_audit.py:314 -> audit_common.with_readonly_session(_load)",
+      "apps/api-python/scripts/auto_indicator_audit.py:534 -> audit_common.with_readonly_session(_load)",
+      "apps/api-python/scripts/auto_data_integrity_audit.py:492 -> audit_common.with_readonly_session(_load)",
+      "apps/api-python/scripts/auto_lookahead_audit.py:557 -> audit_common.with_readonly_session(_load)"
+    ],
+    "sharedPath": "apps/api-python/scripts/_auto_audit_common.py:44 importa with_audit_readonly_session as with_readonly_session desde bolsa_infrastructure.database.audit_pg; audit_pg.with_audit_readonly_session llama resolve_audit_database_url antes de _create_audit_engine.",
+    "outOfScopeTransparencyNote": "Los scripts legacy sim_walk_identity_audit.py, sim_walk_causality_audit.py y sim_walk_pit_integrity_audit.py usan _dia_d_sim_audit_common.create_readonly_database(), que no forma parte de las CLI AUTO de A-01 y no se modifico en este cambio. Se deja constancia para que el auditor lo evalue como superficie separada."
+  },
+  "evidence": [
+    {
+      "path": "logs/A01_db_snapshot.log",
+      "type": "pytest-log",
+      "sha256": "sha256:34f38f7c86d33bf8241797e0ee5caeb54b6e848a084f24e6bc9886aa1a9068b1"
+    },
+    {
+      "path": "logs/A01_hermetic_suite.log",
+      "type": "pytest-log",
+      "sha256": "sha256:fb545de63b804b406003dde6908ffd2fc1380b365e5dd77c011d2190891fb542"
+    },
+    {
+      "path": "logs/A01_pg_isolated.log",
+      "type": "pytest-pg-log",
+      "sha256": "sha256:70f471f730fdbbb4ca5f0894e8634098ef8453f2851a3940b8b405c8f0dd1668"
+    },
+    {
+      "path": "logs/A01_full_suite.log",
+      "type": "pytest-pg-log",
+      "sha256": "sha256:7a68073c17076a6be942baa429d03507adc1a09202b1753d3e446445915a8c91"
+    },
+    {
+      "path": "logs/ruff.log",
+      "type": "ruff-log",
+      "sha256": "sha256:aecaebc5e72bf09daa34e48d64dba55c240533f4434d81b9678e88de9215e313"
+    },
+    {
+      "path": "logs/import_linter.log",
+      "type": "import-linter-log",
+      "sha256": "sha256:25446886cdd748ec82b210fdddc7f3e7329f9c6e2b38b6aa90535d4d44817aa8"
+    },
+    {
+      "path": "logs/mypy.log",
+      "type": "mypy-log-limitacion-entorno",
+      "sha256": "sha256:35495d4efe46b57de3aa886e6690ef8ac87fba5186e0ac8495089cd96b38d71e"
+    },
+    {
+      "path": "logs/A01_auto_identity_audit_db_cli.log",
+      "type": "cli-log",
+      "sha256": "sha256:e695f67ad687dad3e065749174569306a7b25af8d15f929fa073639bff321394"
+    },
+    {
+      "path": "logs/A01_auto_identity_audit_db_cli_run2.log",
+      "type": "cli-log",
+      "sha256": "sha256:79018d15697419ec6fb9c12514d96e8efa0185cb6f4ebc836ffdcc02b8f3329b"
+    },
+    {
+      "path": "logs/A01_cli_reject_query.log",
+      "type": "cli-log",
+      "sha256": "sha256:a36489388c8989fffaf601deba657f23aabc546563443843d8b6311d014e5105"
+    },
+    {
+      "path": "logs/A01_cli_reject_bolsa_v1.log",
+      "type": "cli-log",
+      "sha256": "sha256:d1c7b2e2d5b92745625176fee35a369392d55c2ef9139997ca237c5624d8d801"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.db.json",
+      "type": "audit-json",
+      "sha256": "sha256:c90db9e71cf4eaa16a40064ba794f2f997e0f57ee2399b31173483ad4e9cd8c6"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.db.run2.json",
+      "type": "audit-json",
+      "sha256": "sha256:d59469b04b36d50cea16bf191143ad9eeafaaa93bdba0b6666f25f89f6de64f9"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.reject_query.json",
+      "type": "audit-json",
+      "sha256": "sha256:0264132d28a18353df319c05b5fe6da2f57feac9e9778f0c159170737751c7d2"
+    },
+    {
+      "path": "artifacts/auto_identity_audit.reject_bolsa_v1.json",
+      "type": "audit-json",
+      "sha256": "sha256:103ddcd8012706136ada2ace44a8454600e814f6f7e8332ba6be332dd72746a1"
+    }
+  ],
+  "governance": {
+    "masterMatrix": "0/65",
+    "gate0Pit": "BLOCKED",
+    "a01": "candidato con PASS tecnico independiente sobre cc1f031f, sin cierre formal",
+    "hA01Iso01": "correccion implementada, pendiente de auditoria adversarial independiente",
+    "pr132": "no aprobada",
+    "routeB": "no autorizada",
+    "autoPaper": "no autorizado",
+    "workers": "OFF",
+    "realMoney": "no autorizado"
+  },
+  "nextStep": "Auditoria independiente de solo lectura sobre el SHA exacto que contiene esta correccion (c7a8813e) y la evidencia publicada en validation_campaigns/auto-wave1-a01-h-iso-01-2026-12-17/."
+}

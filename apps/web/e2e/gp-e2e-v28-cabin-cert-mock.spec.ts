@@ -48,17 +48,16 @@ test.describe("GP-E2E-V28 — Operator Cabin Certification", () => {
       expect(box!.width).toBeGreaterThanOrEqual(220);
 
       const desk = await openAutoDesk(page);
-      test.skip(desk == null, "AUTO desk not mounted in this mock");
-      await expect(desk!.getByTestId("auto-desk-arm-state")).toBeVisible();
-      await expect(desk!.getByTestId("auto-desk-arm-state-label")).toHaveText(
+      await expect(desk.getByTestId("auto-desk-arm-state")).toBeVisible();
+      await expect(desk.getByTestId("auto-desk-arm-state-label")).toHaveText(
         /AUTO DESARMADO|AUTO ARMADO/,
       );
-      await expect(desk!.getByTestId("auto-desk-execution-venue")).toHaveText(
+      await expect(desk.getByTestId("auto-desk-execution-venue")).toHaveText(
         /EJECUCIÓN:\s*PAPER/,
       );
 
-      await desk!.getByTestId("auto-desk-mode-auto").click();
-      const form = desk!.getByTestId("demo-book-auto-arm-form");
+      await desk.getByTestId("auto-desk-mode-auto").click();
+      const form = desk.getByTestId("demo-book-auto-arm-form");
       await expect(form).toBeVisible();
       const confirmBox = await form
         .getByTestId("demo-book-auto-arm-confirm")
@@ -77,12 +76,11 @@ test.describe("GP-E2E-V28 — Operator Cabin Certification", () => {
       timeout: 15_000,
     });
     const desk = await openAutoDesk(page);
-    test.skip(desk == null, "AUTO desk not mounted in this mock");
-    await desk!.getByTestId("auto-desk-mode-auto").click();
-    await expect(desk!.getByTestId("demo-book-auto-arm-form")).toBeVisible();
-    await desk!.getByTestId("demo-book-auto-arm-cancel").click();
-    await expect(desk!.getByTestId("demo-book-auto-arm-form")).toHaveCount(0);
-    await expect(desk!.getByTestId("auto-desk-arm-state")).toHaveAttribute(
+    await desk.getByTestId("auto-desk-mode-auto").click();
+    await expect(desk.getByTestId("demo-book-auto-arm-form")).toBeVisible();
+    await desk.getByTestId("demo-book-auto-arm-cancel").click();
+    await expect(desk.getByTestId("demo-book-auto-arm-form")).toHaveCount(0);
+    await expect(desk.getByTestId("auto-desk-arm-state")).toHaveAttribute(
       "data-arm",
       "disarmed",
     );
@@ -97,23 +95,22 @@ test.describe("GP-E2E-V28 — Operator Cabin Certification", () => {
       timeout: 15_000,
     });
     const desk = await openAutoDesk(page);
-    test.skip(desk == null, "AUTO desk not mounted in this mock");
-    const autoMode = desk!.getByTestId("auto-desk-mode-auto");
+    const autoMode = desk.getByTestId("auto-desk-mode-auto");
     expect(await autoMode.getAttribute("class")).toMatch(/focus-visible:ring/);
     await autoMode.focus();
     await expect(autoMode).toBeFocused();
     await page.keyboard.press("Enter");
-    const phrase = desk!.getByTestId("demo-book-auto-arm-phrase");
+    const phrase = desk.getByTestId("demo-book-auto-arm-phrase");
     await expect(phrase).toBeVisible();
     expect(await phrase.getAttribute("class")).toMatch(/focus-visible:ring/);
     await phrase.focus();
     await expect(phrase).toBeFocused();
     await page.keyboard.press("Tab");
-    const confirm = desk!.getByTestId("demo-book-auto-arm-confirm");
+    const confirm = desk.getByTestId("demo-book-auto-arm-confirm");
     await expect(confirm).toBeFocused();
     expect(await confirm.getAttribute("class")).toMatch(/focus-visible:ring/);
     await page.keyboard.press("Tab");
-    const cancel = desk!.getByTestId("demo-book-auto-arm-cancel");
+    const cancel = desk.getByTestId("demo-book-auto-arm-cancel");
     await expect(cancel).toBeFocused();
     expect(await cancel.getAttribute("class")).toMatch(/focus-visible:ring/);
   });
@@ -134,18 +131,17 @@ test.describe("GP-E2E-V28 — Operator Cabin Certification", () => {
       timeout: 15_000,
     });
     const desk = await openAutoDesk(page);
-    test.skip(desk == null, "AUTO desk not mounted in this mock");
-    const autoMode = desk!.getByTestId("auto-desk-mode-auto");
+    const autoMode = desk.getByTestId("auto-desk-mode-auto");
     const modeBox = await autoMode.boundingBox();
     expect(modeBox).toBeTruthy();
     expect(modeBox!.height).toBeGreaterThanOrEqual(TOUCH_MIN);
     await autoMode.tap();
-    const confirm = desk!.getByTestId("demo-book-auto-arm-confirm");
+    const confirm = desk.getByTestId("demo-book-auto-arm-confirm");
     await expect(confirm).toBeVisible();
     const confirmBox = await confirm.boundingBox();
     expect(confirmBox).toBeTruthy();
     expect(confirmBox!.height).toBeGreaterThanOrEqual(TOUCH_MIN);
-    const cancelBox = await desk!
+    const cancelBox = await desk
       .getByTestId("demo-book-auto-arm-cancel")
       .boundingBox();
     expect(cancelBox).toBeTruthy();
@@ -202,13 +198,10 @@ test.describe("GP-E2E-V28 — Operator Cabin Certification", () => {
         timeout: 15_000,
       });
       const desk = await openAutoDesk(page);
-      test.skip(desk == null, "AUTO desk not mounted in this mock");
-      await expect(desk!.getByTestId("auto-desk-arm-state")).toBeVisible();
-      await desk!.getByTestId("auto-desk-mode-auto").click();
-      await expect(desk!.getByTestId("demo-book-auto-arm-form")).toBeVisible();
-      await expect(
-        desk!.getByTestId("demo-book-auto-arm-estado"),
-      ).toBeVisible();
+      await expect(desk.getByTestId("auto-desk-arm-state")).toBeVisible();
+      await desk.getByTestId("auto-desk-mode-auto").click();
+      await expect(desk.getByTestId("demo-book-auto-arm-form")).toBeVisible();
+      await expect(desk.getByTestId("demo-book-auto-arm-estado")).toBeVisible();
       await context.close();
     });
   }
@@ -222,44 +215,43 @@ test.describe("GP-E2E-V28 — Operator Cabin Certification", () => {
       timeout: 15_000,
     });
     const desk = await openAutoDesk(page);
-    test.skip(desk == null, "AUTO desk not mounted in this mock");
 
-    await desk!.getByTestId("auto-desk-mode-manual").click();
-    await expect(desk!.getByTestId("auto-desk-arm-state")).toHaveAttribute(
+    await desk.getByTestId("auto-desk-mode-manual").click();
+    await expect(desk.getByTestId("auto-desk-arm-state")).toHaveAttribute(
       "data-arm",
       "disarmed",
     );
-    await expect(desk!.getByTestId("auto-desk-arm-state-label")).toHaveText(
+    await expect(desk.getByTestId("auto-desk-arm-state-label")).toHaveText(
       "AUTO DESARMADO",
     );
 
-    await desk!.getByTestId("auto-desk-mode-semi").click();
-    await expect(desk!.getByTestId("auto-desk-arm-state-label")).toHaveText(
+    await desk.getByTestId("auto-desk-mode-semi").click();
+    await expect(desk.getByTestId("auto-desk-arm-state-label")).toHaveText(
       "AUTO DESARMADO",
     );
 
-    await desk!.getByTestId("auto-desk-mode-auto").click();
-    await expect(desk!.getByTestId("demo-book-auto-arm-form")).toBeVisible();
-    await expect(desk!.getByTestId("auto-desk-arm-state-label")).toHaveText(
+    await desk.getByTestId("auto-desk-mode-auto").click();
+    await expect(desk.getByTestId("demo-book-auto-arm-form")).toBeVisible();
+    await expect(desk.getByTestId("auto-desk-arm-state-label")).toHaveText(
       "AUTO DESARMADO",
     );
-    await expect(desk!.getByTestId("demo-book-auto-arm-estado")).toHaveText(
+    await expect(desk.getByTestId("demo-book-auto-arm-estado")).toHaveText(
       "AUTO DESARMADO",
     );
 
-    await desk!.getByTestId("demo-book-auto-arm-phrase").fill("ACTIVAR AUTO");
-    await desk!.getByTestId("demo-book-auto-arm-confirm").click();
-    await expect(desk!.getByTestId("auto-desk-arm-state")).toHaveAttribute(
+    await desk.getByTestId("demo-book-auto-arm-phrase").fill("ACTIVAR AUTO");
+    await desk.getByTestId("demo-book-auto-arm-confirm").click();
+    await expect(desk.getByTestId("auto-desk-arm-state")).toHaveAttribute(
       "data-arm",
       "armed",
     );
-    await expect(desk!.getByTestId("auto-desk-arm-state-label")).toHaveText(
+    await expect(desk.getByTestId("auto-desk-arm-state-label")).toHaveText(
       "AUTO ARMADO",
     );
-    await expect(desk!.getByTestId("auto-desk-execution-venue")).toHaveText(
+    await expect(desk.getByTestId("auto-desk-execution-venue")).toHaveText(
       /EJECUCIÓN:\s*PAPER/,
     );
-    await expect(desk!.getByTestId("auto-desk-arm-permission")).not.toHaveText(
+    await expect(desk.getByTestId("auto-desk-arm-permission")).not.toHaveText(
       /operaci[oó]n autorizad/i,
     );
   });

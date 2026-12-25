@@ -106,6 +106,8 @@ def _simulate_rules_strategy(
     exit_proceeds: list[float] = []
     open_entry_cost: float | None = None
     curve_start: int | None = None
+    invested_bars = 0
+    observed_bars = 0
 
     for index, bar in enumerate(bars):
         if index < start or index - 1 < start:
@@ -141,6 +143,9 @@ def _simulate_rules_strategy(
 
         equity = cash + shares * close_price
         equity_values.append(equity)
+        observed_bars += 1
+        if shares > 0:
+            invested_bars += 1
         if curve_start is None:
             curve_start = index
         peak = max(peak, equity)
@@ -151,7 +156,7 @@ def _simulate_rules_strategy(
         # Sin operaciones no hay evidencia: el LAB lo tratará como "sin trials".
         raise ValueError("la plantilla no generó operaciones en la ventana")
 
-    return finalize_grid_is_metrics(
+    metrics = finalize_grid_is_metrics(
         equity_values=equity_values,
         initial_cash=initial_cash,
         max_drawdown_pct=max_drawdown,
@@ -167,6 +172,10 @@ def _simulate_rules_strategy(
             bars, start=curve_start if curve_start is not None else start, costs=costs
         ),
     )
+    metrics["timeInMarketPct"] = (
+        round((invested_bars / observed_bars) * 100.0, 6) if observed_bars else None
+    )
+    return metrics
 
 
 def _ohlcv_from(bar: BacktestBarInput) -> Any:

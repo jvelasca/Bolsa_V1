@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "auto-wave1-requirement-check-v1",
+  "campaignId": "auto-wave1-2026-12-16",
+  "requirementId": "A-09",
+  "requirement": "Frescura y calidad diferenciadas entre decisión, API y UI: política única de caducidad/severidad; distinguir 0, null, vacío, desconocido, no medido y obsoleto sin relleno a cero.",
+  "closureCriterion": "Política única de caducidad/severidad compartida entre decisión, API y UI; pruebas distinguen 0, null, desconocido y obsoleto; sin relleno a cero; prueba adversaria de UI que intenta renderizar ausencia como 0 rechazada.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T17:49:24+01:00",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:b5789ee78ef3883263bf6e2400feb29ad83020eeff7a00eec638403960879716",
+    "dirtyDiffNote": "Solo quedan los 11 ficheros rastreados modificados y 4 documentos no rastreados declarados en baseline.json; no se recalcula el dirtyDiffHash histórico.",
+    "packageVersion": "0.1.0 (metadato del artefacto CLI); línea base de producto v2.88.247-beta"
+  },
+  "attribution": {
+    "subject": "arbol-local",
+    "notAttributedTo": ["main 04796120dc9148faea3963c9b0f295ce0d3a6d8b", "PR #132 41532bd1d48a99bd4ac3d5a82ebadc8826f12094"],
+    "implementationCommits": ["e98f4c0e8c62ebce78f3bf02783735417b6003b0"],
+    "sharedFixtureCommit": "6e24bd5c194b7a923e3da7ab3763f24753c3c815",
+    "accreditingFiles": [
+      "packages/py/analytics/src/bolsa_analytics/cognitive/data_quality_contract.py",
+      "packages/py/analytics/src/bolsa_analytics/cognitive/data_freshness.py",
+      "packages/py/analytics/src/bolsa_analytics/cognitive/auto_portfolio_snapshot.py",
+      "packages/py/analytics/tests/test_data_quality_contract.py",
+      "packages/py/market/src/bolsa_market/list_freshness.py",
+      "packages/py/application/src/bolsa_application/opening_permission.py",
+      "apps/api-python/src/bolsa_api/api/v1/routes/auto_operational_monitor.py",
+      "packages/shared/src/cognitive/decision-explain-view.ts",
+      "apps/web/src/features/auto/data-quality-contract.ts",
+      "apps/web/src/features/auto/data-quality-contract.test.ts",
+      "apps/web/src/features/auto/auto-no-trade-panel.tsx",
+      "apps/web/src/features/auto/auto-no-trade-panel.test.tsx",
+      "apps/web/src/features/trading/decision-explain-panel.tsx",
+      "apps/web/src/features/trading/decision-explain-panel.test.tsx"
+    ]
+  },
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest packages/py/analytics/tests/test_data_freshness.py packages/py/analytics/tests/test_data_quality_contract.py packages/py/application/tests/test_auto_v2_entry.py packages/py/application/tests/test_auto_investment_system.py packages/py/application/tests/test_opening_permission.py apps/api-python/tests/test_decision_journal_api.py apps/api-python/tests/test_auto_v51_auto10_cycle_journal_seam.py -q",
+        "environment": "Hermético; contrato de calidad versionado y payload de decisión/journal/API",
+        "observed": "135 passed",
+        "exitCode": 0,
+        "log": "logs/A02_A09_data_quality.log",
+        "logSha256": "sha256:302abefa4e38490175a51c84d94d397ef23661051fa5d1846a7e820073953071"
+      },
+      {
+        "command": "pnpm --filter @bolsa/web exec vitest run src/features/auto/data-quality-contract.test.ts src/features/auto/auto-no-trade-panel.test.tsx src/features/trading/decision-explain-panel.test.tsx src/features/auto-sim-walk/value-dia-d-simulator.test.tsx",
+        "environment": "Vitest jsdom; helper de presentación data-quality-contract y paneles de decisión/no-operación",
+        "observed": "40 passed en 4 ficheros",
+        "exitCode": 0,
+        "log": "logs/A09_web_vitest.log",
+        "logSha256": "sha256:14f3452eb2d70d42e75743fd288f0f1dba80bbe559ea2e906a185e8b9ed61f0c"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_data_integrity_audit.py --out validation_campaigns/auto-wave1-2026-12-16/artifacts/auto_data_integrity_audit.fixture.json",
+        "environment": "Modo fixture hermético; fixtureClass=SYNTHETIC_TECHNICAL; read-only",
+        "observed": "overall=PASS, checks=17; 8 casos AUTO-DQ-* PASS incluyendo zero_available, null_value, empty_value, unknown_value, not_evaluated, unavailable, fresh_available, stale_available; evidenceHash=sha256:fd03f411db06eea69b4d733603d2168fbcbf40fa902622b22d6ebd6517d437ce",
+        "exitCode": 0,
+        "log": "logs/A10_auto_data_integrity_audit.log",
+        "logSha256": "sha256:a0f8f25ee7850dfd298b8e5f5058a6fdb673c5b480f66c10291d881b6dddacdd"
+      }
+    ],
+    "idempotency": {
+      "observed": "Dos ejecuciones consecutivas producen el mismo evidenceHash sha256:fd03f411db06eea69b4d733603d2168fbcbf40fa902622b22d6ebd6517d437ce y exit 0",
+      "summary": "logs/A10_idempotency_summary.log"
+    }
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "Valor 0 con estado available se muestra como cero real y no se oculta",
+      "null, cadena vacía, unknown, not_measured y unavailable tienen salida visual/API distinta y nunca se convierten en 0 (sin ?? 0)",
+      "Contrato ausente, versión desconocida, estado inválido o hash ausente fallan cerrados en UI y Python",
+      "Timestamp no interpretable y fecha futura rechazados; umbrales exactos de frescura probados en el límite",
+      "Dato stale o unknown bloquea aperturas pero permite salidas protectoras",
+      "Contrato manipulado en fixture detectado por la CLI con exit 2"
+    ],
+    "tests": [
+      "apps/web/src/features/auto/data-quality-contract.test.ts::presenta 0 como cero real disponible",
+      "apps/web/src/features/auto/data-quality-contract.test.ts::presenta cada ausencia con salida propia y nunca como 0",
+      "apps/web/src/features/auto/data-quality-contract.test.ts::no rellena ausencias con 0 en presentación directa",
+      "apps/web/src/features/auto/data-quality-contract.test.ts::contrato ausente, versión desconocida, estado inválido o hash ausente fallan cerrado",
+      "apps/web/src/features/auto/data-quality-contract.test.ts::La salida protectora nunca se bloquea por calidad",
+      "apps/web/src/features/auto/auto-no-trade-panel.test.tsx::A-02/A-09: calidad presente, 0 real y ausencia distinta",
+      "apps/web/src/features/auto/auto-no-trade-panel.test.tsx::A-02/A-09: sin contrato de calidad no se rellena con 0",
+      "apps/web/src/features/trading/decision-explain-panel.test.tsx::A-02/A-09: pinta el contrato de calidad y no convierte ausencias en cero",
+      "apps/web/src/features/trading/decision-explain-panel.test.tsx::A-02/A-09: sin contrato declara ausencia y no muestra 0",
+      "packages/py/analytics/tests/test_data_quality_contract.py::test_stale_and_unknown_block_entry_but_never_protective_exit",
+      "packages/py/analytics/tests/test_data_quality_contract.py::test_freshness_thresholds_exact_and_edge_states",
+      "apps/api-python/tests/test_auto_wave1_audit_clis.py::test_data_integrity_detects_corrupt_ohlcv_and_quality_tamper"
+    ],
+    "command": "pnpm --filter @bolsa/web exec vitest run src/features/auto/data-quality-contract.test.ts src/features/auto/auto-no-trade-panel.test.tsx src/features/trading/decision-explain-panel.test.tsx",
+    "expected": "Salida propia para cada ausencia, 0 real visible, fail-closed ante contrato inválido y salida protectora no bloqueada",
+    "observed": "Los 6 tests del helper y los tests de paneles en PASS; mutación de calidad detectada por CLI con exit 2",
+    "exitCode": 0,
+    "log": "logs/A09_web_vitest.log, logs/A10_cli_tests.log"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/auto_data_integrity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:b1a073d5b488f2b331c10dae528b98298b874ffd03bea0b3ee813c5e54ac687b",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A02_A09_data_quality.log",
+      "type": "pytest-log",
+      "sha256": "sha256:302abefa4e38490175a51c84d94d397ef23661051fa5d1846a7e820073953071",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    },
+    {
+      "path": "logs/A09_web_vitest.log",
+      "type": "vitest-log",
+      "sha256": "sha256:14f3452eb2d70d42e75743fd288f0f1dba80bbe559ea2e906a185e8b9ed61f0c",
+      "dateUtc": "2026-12-16T16:50:00Z",
+      "producer": "equipo técnico Ola 1"
+    }
+  ],
+  "checkStatus": "PASS",
+  "technicalStatus": "PASS",
+  "dependency": {
+    "requirements": ["A-02", "A-10"],
+    "gate0": "BLOCKED (no impide el criterio técnico con fixtures; no se declara validación real ni UI completa H-04/H-08)",
+    "state": "Misma versión de contrato y política en backend, API y UI (verificada por pruebas); H-04/H-08 de UI integral son bloques posteriores"
+  },
+  "responsible": "Equipo técnico Ola 1 — analítica cognitiva, API y web AUTO",
+  "verifier": "pendiente de verificación independiente",
+  "verificationDateUtc": "2026-12-16T16:55:00Z",
+  "proposedVerdict": "CERRADO",
+  "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+  "closureApplied": false,
+  "limitations": [
+    "El helper y los paneles objeto de Ola 1 están cubiertos; la certificación WCAG/E2E real de H-04/H-08 queda fuera de Ola 1",
+    "Fixtures sintéticos etiquetados SYNTHETIC_TECHNICAL; no validan historia PIT real ni resultados económicos",
+    "El cierre definitivo en la matriz requiere verificación independiente según protocolo §6.7"
+  ],
+  "activationDecision": "NO AUTORIZADA / no aplica; sin cambios de política activa ni límites"
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "auto-wave1-remediation-requirement-check-v1",
+  "campaignId": "auto-wave1-remediacion-2026-12-16",
+  "requirementId": "A-02",
+  "requirement": "Contrato de calidad versionado obligatorio en todas las rutas de decision; validacion de integridad y coherencia derivada en Python/API; distinguir 0/null/vacio/unknown/not_evaluated/unavailable/stale.",
+  "closureCriterion": "Todas las salidas de opening_decision y del journal/API adjuntan contrato versionado o error fail-closed valido; validacion recomputa derivados y hash; snapshots no usan etiquetas textuales como valor; pruebas adversariales PASS.",
+  "shaAudited": {
+    "subject": "arbol-local",
+    "commitSha": "08925d4b561902fa7e52eb30a9aeecf5143eebf2",
+    "branch": "feat/dia-d-por-valor-simulador",
+    "commitDate": "2026-12-16T17:49:24+01:00",
+    "dirty": true,
+    "dirtyDiffHash": "sha256:d014337b633d7f8875baed142249abd03440c086d538de18d7c17affdb6739a0",
+    "dirtyDiffNote": "Campana nueva sobre arbol local con los cambios de remediacion sin commitear; no se toca auto-wave1-2026-12-16."
+  },
+  "checkStatus": "PASS",
+  "technicalStatus": "PASS",
+  "proposedVerdict": "CERRADO",
+  "verdict": "PENDIENTE_VERIFICADOR_INDEPENDIENTE",
+  "summary": "Contrato obligatorio en opening_decision (incluidos deny y allow), helper centralizado de ausencia, eliminacion de except Exception: pass, validacion estricta que recomputa severidad/bloqueo/contadores/resumen/politica/hash, snapshot sin etiquetas fresh/stale como valor, monitor y DTO API fail-closed con contrato de ausencia. 264 pruebas hermeticas PASS y auditoria de integridad PASS.",
+  "reproducibleTest": {
+    "positive": [
+      {
+        "command": "uv run pytest packages/py/analytics/tests/test_data_quality_contract.py packages/py/analytics/tests/test_data_quality_contract_vectors.py packages/py/analytics/tests/test_data_freshness.py packages/py/application/tests/test_auto_v2_entry.py packages/py/application/tests/test_opening_permission.py packages/py/application/tests/test_auto_operational_monitor.py apps/api-python/tests/test_auto_operational_monitor_dto.py apps/api-python/tests/test_decision_journal_api.py apps/api-python/tests/test_auto_v51_auto10_cycle_journal_seam.py packages/py/application/tests/test_dia_d_sim_lab_pool.py packages/py/application/tests/test_paper_desk_caos.py -q",
+        "environment": "Hermetico; vectores compartidos tests/fixtures/data-quality/vectors.json; sin migracion de esquema",
+        "observed": "264 passed",
+        "exitCode": 0,
+        "log": "logs/A02_A09_data_quality.log",
+        "logSha256": "sha256:dd8dc939cda478ba034ee6fd8f20c798c51ad91b8767db2e0418425baa8832e3"
+      },
+      {
+        "command": "uv run python apps/api-python/scripts/auto_data_integrity_audit.py --out validation_campaigns/auto-wave1-remediacion-2026-12-16/artifacts/auto_data_integrity_audit.fixture.json",
+        "environment": "Modo fixture hermetico SYNTHETIC_TECHNICAL; read-only",
+        "observed": "overall=PASS, checks=17, 8 casos AUTO-DQ-* conformes, issues=[], evidenceHash=sha256:fd31e56a9e76a5f50d179a006f03093ab6e652b3bf74f5efb577be6cbc4e9225",
+        "exitCode": 0,
+        "log": "logs/A02_auto_data_integrity_audit.log",
+        "logSha256": "sha256:653dba15b5ba322702f8678bd13a19834dbb1669837a418e011cb13e73f484d4"
+      }
+    ]
+  },
+  "adversarialTest": {
+    "scenarios": [
+      "Contrato manipulado con hash recalculado se rechaza si severidad, blocking, allowsProtectiveExit, summary, fieldCount o policy no cuadran",
+      "Contrato omitido o invalido en decision/journal lanza error fail-closed; fila historica del monitor/DTO recibe contrato de ausencia explicito, nunca None",
+      "opening_decision adjunta contrato en todas las rutas (allow, deny, error) sin inventar valores",
+      "auto_portfolio_snapshot separa value real/null de freshness fresca/obsoleta sin publicar etiquetas como valor",
+      "Vectores Python/TS fuerzan rechazo de contratos manipulados y paridad de hash canonico"
+    ],
+    "tests": [
+      "packages/py/analytics/tests/test_data_quality_contract.py",
+      "packages/py/analytics/tests/test_data_quality_contract_vectors.py",
+      "packages/py/application/tests/test_opening_permission.py",
+      "packages/py/application/tests/test_auto_operational_monitor.py",
+      "apps/api-python/tests/test_auto_operational_monitor_dto.py"
+    ],
+    "observed": "PASS dentro de 264 passed",
+    "exitCode": 0,
+    "log": "logs/A02_A09_data_quality.log"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/auto_data_integrity_audit.fixture.json",
+      "type": "audit-json",
+      "sha256": "sha256:c1485a434d2755a0312a91e3c1bd73059d041899fda50da69146bbb9678a053c"
+    },
+    {
+      "path": "logs/A02_A09_data_quality.log",
+      "type": "pytest-log",
+      "sha256": "sha256:dd8dc939cda478ba034ee6fd8f20c798c51ad91b8767db2e0418425baa8832e3"
+    },
+    {
+      "path": "logs/A02_auto_data_integrity_audit.log",
+      "type": "cli-log",
+      "sha256": "sha256:653dba15b5ba322702f8678bd13a19834dbb1669837a418e011cb13e73f484d4"
+    }
+  ]
+}
