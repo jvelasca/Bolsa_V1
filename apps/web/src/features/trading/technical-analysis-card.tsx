@@ -75,7 +75,7 @@ type ScorecardSegmented = {
 export type TechnicalAnalysisPayload = {
   id: string;
   status: string;
-  publication: {
+  publication?: {
     measured?: boolean;
     direction?: string | null;
     mediasMovilesPct?: number | null;
@@ -92,7 +92,7 @@ export type TechnicalAnalysisPayload = {
     priceMaRatios?: { key: string; label: string; value: number | null }[];
     gaps?: string[];
     percentDenominator?: string | null;
-  };
+  } | null;
   outcome?: { evidence?: string | null; target2Hit?: boolean | null } | null;
   news?: {
     method?: string | null;
@@ -106,8 +106,14 @@ export type TechnicalAnalysisPayload = {
     status: string;
     payload?: {
       reasons?: string[];
-      baseline?: { hitRate?: number | null; referenceExpectancyR?: number | null };
-      candidate?: { hitRate?: number | null; referenceExpectancyR?: number | null };
+      baseline?: {
+        hitRate?: number | null;
+        referenceExpectancyR?: number | null;
+      };
+      candidate?: {
+        hitRate?: number | null;
+        referenceExpectancyR?: number | null;
+      };
     };
   } | null;
   scorecard?: {
@@ -158,6 +164,18 @@ const VOTE_LABEL: Record<string, string> = {
   bearish: "bajista",
   neutral: "neutro",
 };
+
+type TechnicalPublication = NonNullable<
+  TechnicalAnalysisPayload["publication"]
+>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isPublication(value: unknown): value is TechnicalPublication {
+  return isRecord(value);
+}
 
 function pct(value: number | null | undefined): string {
   return value == null ? "Sin dato todavía" : `${value.toFixed(1)} %`;
@@ -220,13 +238,18 @@ function VoteList({ title, votes }: { title: string; votes: Vote[] }) {
   if (votes.length === 0) return null;
   return (
     <details className="text-[10px]">
-      <summary className="cursor-pointer text-muted-foreground">{title}</summary>
+      <summary className="cursor-pointer text-muted-foreground">
+        {title}
+      </summary>
       <ul className="mt-0.5 space-y-0.5">
         {votes.map((vote) => (
           <li key={vote.key}>
-            {vote.label}: {vote.value == null ? "Sin dato todavía" : fixed2(vote.value)}
+            {vote.label}:{" "}
+            {vote.value == null ? "Sin dato todavía" : fixed2(vote.value)}
             {" · "}
-            {vote.vote ? VOTE_LABEL[vote.vote] ?? vote.vote : vote.gap ?? "Sin dato todavía"}
+            {vote.vote
+              ? (VOTE_LABEL[vote.vote] ?? vote.vote)
+              : (vote.gap ?? "Sin dato todavía")}
           </li>
         ))}
       </ul>
@@ -268,14 +291,20 @@ export function TechnicalAnalysisCard({
 
   if (!supported) {
     return (
-      <p className="text-[10px] text-muted-foreground" data-testid="technical-analysis-gap">
+      <p
+        className="text-[10px] text-muted-foreground"
+        data-testid="technical-analysis-gap"
+      >
         La ficha de análisis se publica en diario o semanal.
       </p>
     );
   }
   if (query.isLoading) {
     return (
-      <p className="text-[10px] text-muted-foreground" data-testid="technical-analysis-loading">
+      <p
+        className="text-[10px] text-muted-foreground"
+        data-testid="technical-analysis-loading"
+      >
         Leyendo ficha de análisis…
       </p>
     );
@@ -284,17 +313,50 @@ export function TechnicalAnalysisCard({
     const message =
       query.error instanceof ApiError ? query.error.message : "No disponible";
     return (
-      <p className="text-[10px] text-muted-foreground" data-testid="technical-analysis-error">
+      <p
+        className="text-[10px] text-muted-foreground"
+        data-testid="technical-analysis-error"
+      >
         Ficha de análisis: {message}
       </p>
     );
   }
 
-  const card = query.data.data;
-  const publication = card.publication;
+  const rawCard: unknown = query.data?.data;
+  if (!isRecord(rawCard) || typeof rawCard.status !== "string") {
+    return (
+      <p
+        className="text-[10px] text-muted-foreground"
+        data-testid="technical-analysis-empty"
+      >
+        Ficha de análisis: la respuesta no contiene una ficha válida.
+      </p>
+    );
+  }
+
+  const card = rawCard as unknown as TechnicalAnalysisPayload;
   const statusLabel = STATUS_LABEL[card.status] ?? card.status;
   const scorecard = card.scorecard;
   const segmented = card.scorecardSegmented;
+  const publication = card.publication;
+
+  if (!isPublication(publication)) {
+    return (
+      <section
+        className="space-y-1 rounded border border-border/60 bg-background/40 px-2 py-1.5"
+        data-testid="technical-analysis-no-publication"
+        data-status={card.status}
+      >
+        <p className="text-[10px] font-semibold uppercase tracking-wide">
+          Ficha de análisis · {statusLabel}
+        </p>
+        <p className="text-[10px] text-muted-foreground">
+          Esta ficha no tiene publicación técnica todavía: no se interpreta como
+          análisis neutro ni como error de API.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -316,13 +378,14 @@ export function TechnicalAnalysisCard({
         </button>
       </div>
       <p className="text-[10px] text-muted-foreground">
-        Ayuda a la decisión. No es una orden. El Dictamen y el plan operativo siguen aparte.
+        Ayuda a la decisión. No es una orden. El Dictamen y el plan operativo
+        siguen aparte.
       </p>
       <dl className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]">
         <dt className="text-muted-foreground">Dirección</dt>
         <dd>
           {publication.direction
-            ? DIRECTION_LABEL[publication.direction] ?? publication.direction
+            ? (DIRECTION_LABEL[publication.direction] ?? publication.direction)
             : "Sin dato todavía"}
         </dd>
         <dt className="text-muted-foreground">Medias móviles</dt>
@@ -345,28 +408,41 @@ export function TechnicalAnalysisCard({
       </dl>
       {publication.percentDenominator ? (
         <p className="text-[10px] text-muted-foreground">
-          Porcentajes: {publication.percentDenominator}. Un dato ausente no vota.
+          Porcentajes: {publication.percentDenominator}. Un dato ausente no
+          vota.
         </p>
       ) : null}
       <VoteList title="Votos de medias" votes={publication.maVotes ?? []} />
-      <VoteList title="Votos de indicadores" votes={publication.indicatorVotes ?? []} />
+      <VoteList
+        title="Votos de indicadores"
+        votes={publication.indicatorVotes ?? []}
+      />
       {(publication.priceMaRatios ?? []).length > 0 ? (
         <details className="text-[10px]">
-          <summary className="cursor-pointer text-muted-foreground">Precio / media</summary>
+          <summary className="cursor-pointer text-muted-foreground">
+            Precio / media
+          </summary>
           <ul className="mt-0.5 space-y-0.5">
             {(publication.priceMaRatios ?? []).map((ratio) => (
               <li key={ratio.key}>
-                {ratio.label}: {ratio.value == null ? "Sin dato todavía" : ratio.value.toFixed(4)}
+                {ratio.label}:{" "}
+                {ratio.value == null
+                  ? "Sin dato todavía"
+                  : ratio.value.toFixed(4)}
               </li>
             ))}
           </ul>
         </details>
       ) : null}
       {card.outcome?.evidence ? (
-        <p className="text-[10px] text-muted-foreground">{card.outcome.evidence}</p>
+        <p className="text-[10px] text-muted-foreground">
+          {card.outcome.evidence}
+        </p>
       ) : null}
       {card.outcome?.target2Hit ? (
-        <p className="text-[10px] text-muted-foreground">El objetivo 2 también se tocó.</p>
+        <p className="text-[10px] text-muted-foreground">
+          El objetivo 2 también se tocó.
+        </p>
       ) : null}
       {(publication.gaps ?? []).map((gap) => (
         <p key={gap} className="text-[10px] text-muted-foreground">
@@ -394,9 +470,12 @@ export function TechnicalAnalysisCard({
         <div className="text-[10px]" data-testid="technical-analysis-scorecard">
           <p className="font-semibold">Tasa técnica</p>
           <p className="text-muted-foreground">
-            N {scorecard.closedOperable ?? 0} · Aciertos {scorecard.targetHit ?? 0} · Umbral
-            conservado {scorecard.thresholdHeld ?? 0} · Invalidado {scorecard.invalidated ?? 0} ·
-            Perforado {scorecard.thresholdPierced ?? 0} · Inconcluso {scorecard.inconclusive ?? 0}
+            N {scorecard.closedOperable ?? 0} · Aciertos{" "}
+            {scorecard.targetHit ?? 0} · Umbral conservado{" "}
+            {scorecard.thresholdHeld ?? 0} · Invalidado{" "}
+            {scorecard.invalidated ?? 0} · Perforado{" "}
+            {scorecard.thresholdPierced ?? 0} · Inconcluso{" "}
+            {scorecard.inconclusive ?? 0}
             {scorecard.hitRate == null
               ? " · Sin fichas cerradas todavía"
               : ` · ${((scorecard.hitRate ?? 0) * 100).toFixed(1)} %`}
@@ -419,14 +498,18 @@ export function TechnicalAnalysisCard({
               {scorecard.inconclusiveAdverse.meanR == null
                 ? " · Sin fichas inconclusas"
                 : ` · media ${fixed2(scorecard.inconclusiveAdverse.meanR)} R · agregado ${fixed2(scorecard.inconclusiveAdverse.aggregateR ?? 0)} R`}
-              . {scorecard.inconclusiveAdverse.label ??
+              .{" "}
+              {scorecard.inconclusiveAdverse.label ??
                 "Supuesto adverso ADR-058 §10; no entra en la expectancy principal."}
             </p>
           ) : null}
         </div>
       ) : null}
       {segmented ? (
-        <div className="text-[10px]" data-testid="technical-analysis-scorecard-segmented">
+        <div
+          className="text-[10px]"
+          data-testid="technical-analysis-scorecard-segmented"
+        >
           <p className="font-semibold">Desglose versionado</p>
           <SegmentList
             title="Motor"
@@ -447,9 +530,11 @@ export function TechnicalAnalysisCard({
             className="text-muted-foreground"
             data-testid="technical-analysis-overlap-warning"
           >
-            Ventanas de 20 velas: {segmented.overlap?.overlappingClosedOperable ?? 0}{" "}
-            solapadas de {segmented.overlap?.closedOperable ?? 0} cerradas ·{" "}
-            {segmented.overlap?.nonOverlappingEpisodes ?? 0} episodios no solapados.
+            Ventanas de 20 velas:{" "}
+            {segmented.overlap?.overlappingClosedOperable ?? 0} solapadas de{" "}
+            {segmented.overlap?.closedOperable ?? 0} cerradas ·{" "}
+            {segmented.overlap?.nonOverlappingEpisodes ?? 0} episodios no
+            solapados.
             {segmented.overlap?.independentObservations === false
               ? " N fichas no son observaciones independientes."
               : ""}
@@ -459,8 +544,10 @@ export function TechnicalAnalysisCard({
       {card.improvement?.status === "awaiting_ack" ? (
         <div className="space-y-1" data-testid="technical-analysis-improvement">
           <p className="text-[10px] text-muted-foreground">
-            Antes: acierto {card.improvement.payload?.baseline?.hitRate ?? "—"} · R{" "}
-            {card.improvement.payload?.baseline?.referenceExpectancyR ?? "—"}. Después: acierto{" "}
+            Antes: acierto {card.improvement.payload?.baseline?.hitRate ?? "—"}{" "}
+            · R{" "}
+            {card.improvement.payload?.baseline?.referenceExpectancyR ?? "—"}.
+            Después: acierto{" "}
             {card.improvement.payload?.candidate?.hitRate ?? "—"} · R{" "}
             {card.improvement.payload?.candidate?.referenceExpectancyR ?? "—"}.
           </p>
@@ -468,14 +555,18 @@ export function TechnicalAnalysisCard({
             <button
               type="button"
               className="text-[10px] underline"
-              onClick={() => decide.mutate({ id: card.improvement!.id, action: "ack" })}
+              onClick={() =>
+                decide.mutate({ id: card.improvement!.id, action: "ack" })
+              }
             >
               Aceptar mejora
             </button>
             <button
               type="button"
               className="text-[10px] underline"
-              onClick={() => decide.mutate({ id: card.improvement!.id, action: "veto" })}
+              onClick={() =>
+                decide.mutate({ id: card.improvement!.id, action: "veto" })
+              }
             >
               Vetar
             </button>

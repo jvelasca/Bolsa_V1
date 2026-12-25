@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -162,7 +162,18 @@ async def test_sync_subscribed_runs_only_ready_catalog_lists() -> None:
             ),
         ],
     )
-    await SyncSubscribedCatalogIndices(subscribe, list_repo).execute()
+    # El provider por defecto resuelve SPX descargando constitutivos por red:
+    # el resultado (y el recuento) dependería de la red del runner. Se sustituye
+    # por un stub determinista que declara listos solo IBEX35 y SPX.
+    class _ReadyProvider:
+        async def resolve(self, code: str) -> object | None:
+            return object() if code in {"IBEX35", "SPX"} else None
+
+    with patch(
+        "bolsa_application.market_indices.default_constituent_provider",
+        return_value=_ReadyProvider(),
+    ):
+        await SyncSubscribedCatalogIndices(subscribe, list_repo).execute()
     # IBEX + SPX listos; custom ignorado
     assert subscribe.execute.await_count == 2
     codes = {call.args[0] for call in subscribe.execute.await_args_list}

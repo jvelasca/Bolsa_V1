@@ -4,7 +4,70 @@ All notable releases of Bolsa V1.
 
 ## [Unreleased]
 
-Recapturas PNG `06`–`11`, borrador BBVA no publicado, `.env` local y `.venv` del lanzador quedan fuera de este sello.
+Recapturas PNG `06`–`11`, borrador BBVA no publicado, `.env` local y `.venv` del lanzador quedan fuera de los sellos `.253` y `.254`.
+
+## [2.11.254-beta] — **Sello corrector: Release tag CI rojo de `.253` (contrato técnico, mock E2E, timeout y red en tests)**
+
+**Naturaleza:** sello corrector posterior a `v2.88.253-beta`. El tag
+`v2.88.253-beta` (objeto `95d531bc` → commit
+`5febe911b1c124a5a0c598cc578ea3b3824f87ec`) **no se mueve** y sigue **NO
+CERTIFICADO** por su Release tag CI rojo. `v2.88.252-beta` (`c85ff9a1`) sigue
+siendo el último tag con Release tag CI verde; `.251` y `.250` siguen **NO
+CERTIFICABLE**. No fusiona PR
+[#133](https://github.com/jvelasca/Bolsa_V1/pull/133) ni mueve `main` (`04796120`,
+tag `v2.88.247-beta`). Alembic head `086_analysis_profile_versions`; sin
+migraciones aplicadas sobre `bolsa_v1` en este ciclo. DINERO VIRTUAL.
+`activationAllowed=false`. AUTO/PAPER **OFF**. Worker DÍA-D **OFF** por defecto
+de producto. Bump `2.11.253-beta` → `2.11.254-beta`.
+
+### Correcciones respecto a `.253`
+
+- **Contrato API fijado con test.** Nuevo
+  `apps/api-python/tests/test_instrument_technical_analysis_route.py` (5 casos):
+  `GET /api/instruments/{id}/technical-analysis` devuelve siempre
+  `{"data": { ..., "publication": { ... } }}` tanto en ficha medida como en
+  `unmeasured` (con `publication.gaps`), y responde `404`/`422`. Se documenta
+  que `{"data": []}` **no** es contrato.
+- **`TechnicalAnalysisCard` resiliente.** La ficha distingue publicación
+  existente, ausencia de publicación (`technical-analysis-no-publication`),
+  respuesta vacía o malformada (`technical-analysis-empty`) y error de API
+  (`technical-analysis-error`); no accede a campos de `publication` sin guarda
+  y no confunde ausencia con análisis neutro. Nuevas regresiones en
+  `apps/web/src/features/trading/technical-analysis-card.test.tsx` (4 casos).
+- **Mock E2E fiel.** `routeBody` en `apps/web/e2e/helpers/e2e-mock-routes.ts`
+  responde a `GET /api/instruments/:id/technical-analysis` con el shape real
+  `unmeasured` y sus `gaps`, sin inventar dirección ni señal; ya no cae al
+  fallback `{ data: [] }`.
+- **Timeout `dia-d-auto-run.test.tsx`.** Los tests que usan `SLOW_CI` (10 s)
+  declaran `TEST_TIMEOUT = 15_000` por test, sin subir el timeout global de
+  Vitest; 5 repeticiones bajo carga CPU terminaron `0` fallos.
+- **Aislamiento Python.** `test_sync_subscribed_runs_only_ready_catalog_lists`
+  sustituye `default_constituent_provider()` por un stub async determinista
+  (IBEX35/SPX listos, resto `None`), eliminando la descarga real de SPX y la
+  flakiness de red; 10 repeticiones `0` fallos.
+
+### Validación local
+
+- Python: `ruff` **All checks passed**; `lint-imports` **4/4 KEPT** (790
+  ficheros, 4677 dependencias); `mypy` **679 ficheros** sin errores;
+  `pytest` aplicación + guardia de bump + contrato de ficha + goldens de
+  tarjeta/scorecard: **4121 passed in 228.22s**.
+- Web: `typecheck` exit 0; `lint` exit 0; suite completa **428 archivos / 3244
+  tests passed**; `contract:check` **OK**; `build` OK.
+- Playwright mock afectado: `gp-s5-rediseno-s1-s4.spec.ts` **11 passed**;
+  `gp-e2e-mercado-dia-d-access-feedback-mock.spec.ts` **4 passed**.
+- Evidencia: [`docs/engineering/evidence/v2.88.254/README.md`](docs/engineering/evidence/v2.88.254/README.md)
+  · [`validacion-sello.md`](docs/engineering/evidence/v2.88.254/validacion-sello.md)
+  · manifiesto SHA-256 [`02-cierre-hashes.sha256.txt`](docs/engineering/evidence/v2.88.254/02-cierre-hashes.sha256.txt)
+  · notas [`release-notes-v2.88.254-beta.md`](docs/engineering/release-notes-v2.88.254-beta.md).
+
+### Qué no certifica
+
+No cambia cálculos ni ADR-058/059; no demuestra aprendizaje generalizable,
+mejora progresiva de la tasa ni optimización acreditada. ACS, BBVA, SAN e ITX
+siguen **REFUTED**. El certificador remoto es el Release tag CI de
+`v2.88.254-beta` sobre su SHA exacto; hasta que ese workflow termine en verde
+este sello no se declara certificado por CI de tag.
 
 ## [2.11.253-beta] — **Sello de auditoría externa: cierre del plan incremental de medición ADR-058/059**
 

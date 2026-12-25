@@ -1049,6 +1049,76 @@ function liveVirtualSupervisedF3Bundle() {
   };
 }
 
+/**
+ * Ficha de análisis técnico (`GET /api/instruments/:id/technical-analysis`).
+ *
+ * El contrato real devuelve `{ data: { ..., publication: { ... } } }`; nunca
+ * `{ data: [] }`. Sin esta rama el fallback genérico rompe `TechnicalAnalysisCard`
+ * y tumba los escenarios mock de Mercado/DECISIÓN. Se devuelve el estado
+ * `unmeasured` con sus `gaps` reales, sin inventar dirección ni señal.
+ */
+function technicalAnalysisMock(url: string): Record<string, unknown> {
+  let instrumentId = E2E_INSTRUMENT_ID;
+  let timeframe = "1d";
+  try {
+    const parsed = new URL(url);
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    instrumentId = decodeURIComponent(segments[2] ?? E2E_INSTRUMENT_ID);
+    timeframe = parsed.searchParams.get("timeframe") ?? "1d";
+  } catch {
+    // URL no parseable: se conserva el instrumento por defecto del mock.
+  }
+  return {
+    data: {
+      id: "ta-e2e",
+      instrumentId,
+      timeframe,
+      asOfBarDate: "2026-08-30",
+      engineVersion: "analysis_engine_v1",
+      status: "unmeasured",
+      publication: {
+        gaps: ["Sin análisis todavía: faltan barras cerradas."],
+        status: null,
+        measured: false,
+        windowBars: 20,
+        statusLabel: null,
+        engineVersion: "analysis_engine_v1",
+      },
+      outcome: null,
+      news: {
+        gap: "Sin noticias todavía.",
+        items: [],
+        method: null,
+        stance: null,
+        summary: null,
+        measured: false,
+      },
+      improvement: null,
+      scorecard: {
+        closedOperable: 0,
+        inProgress: 0,
+        targetHit: 0,
+        thresholdHeld: 0,
+        thresholdPierced: 0,
+        invalidated: 0,
+        inconclusive: 0,
+        hitRate: null,
+        nonConclusive: {
+          inconclusive: 0,
+          neutral: 0,
+          no_invalidation: 0,
+          no_target: 0,
+          threshold_pierced: 0,
+        },
+        referenceExpectancyR: null,
+        note: "OBJETIVO ALCANZADO mide veracidad técnica, no rentabilidad.",
+      },
+      scorecardSegmented: null,
+      activeThresholds: { bullishMinPct: 60.0, bearishMaxPct: 40.0 },
+    },
+  };
+}
+
 export function routeBody(
   route: Route,
   opts?: E2eMockRouteOpts,
@@ -1843,6 +1913,12 @@ export function routeBody(
       data: [],
       meta: { timeframe: "1d", count: 0, indicators: [] },
     };
+  }
+  if (
+    method === "GET" &&
+    /\/api\/instruments\/[^/]+\/technical-analysis$/.test(path)
+  ) {
+    return technicalAnalysisMock(route.request().url());
   }
   if (
     (mercado || multi || hoyStale) &&
