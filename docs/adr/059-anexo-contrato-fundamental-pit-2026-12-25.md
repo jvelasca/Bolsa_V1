@@ -87,18 +87,38 @@ faltan campos auxiliares. Un corte sin `revenueGrowth` por falta de ejercicio
 anterior queda `level=partial` aunque tenga score.
 
 El guard determinista `evaluate_fundamental_pit_consumption(contract, ...)`
-devuelve `guard`, `mode`, `consumable`, `checks` y `blockingReasons` y
-comprueba de forma explícita:
+(`fundamental_pit_consumption_guard_v2`) devuelve `guard`, `mode`,
+`consumable`, `checks` y `blockingReasons` y comprueba de forma explícita:
 
-1. versión de contrato, `status` y `usableForScoring`;
-2. campos esenciales presentes (obligatorio en modo estricto
-   `require_complete=True`);
-3. `coverage` y `confidence` presentes y, si el consumidor los pasa,
+1. versión de contrato (`fundamental_pit_v1`) y `schemaVersion` admitida
+   (`1.0.0` o `1.1.0`; ausente o desconocida bloquea);
+2. integridad del contenido: `contractHash` presente, con formato SHA-256
+   hexadecimal de 64 caracteres e igual a
+   `compute_fundamental_pit_contract_hash(contract)` (canonicalización JSON
+   determinista sin el propio hash);
+3. `status` y `usableForScoring`;
+4. campos esenciales presentes (obligatorio en modo estricto
+   `require_complete=True`; un contrato `1.0.0` sin `completeness` queda
+   bloqueado en modo estricto pero puede consumirse en `scoring_only`);
+5. `coverage` y `confidence` presentes y, si el consumidor los pasa,
    `min_coverage` y `allowed_confidence`;
-4. procedencia verificable: `publications[]` no vacía, con `history`,
+6. procedencia verificable: `publications[]` no vacía, con `history`,
    `endDate ≤ asOf`, `availableAt` dentro del corte UTC fin de jornada,
-   `availableAtSource` y `statementAvailableAt` verificables;
-5. `pointInTime != blocked`.
+   `availableAtSource` y `statementAvailableAt` verificables; cada
+   `availableAtSource` debe pertenecer al registro reconocido
+   (`cnmv_ifa_official_publication[_restated]`,
+   `afm_esef_nl_official_publication[_restated]`, ampliable mediante
+   `recognized_available_at_sources`);
+7. coherencia temporal: `statementAvailableAt` debe coincidir con el máximo de
+   `publications[].availableAt`, comparado como instantes UTC;
+8. `pointInTime != blocked`.
+
+Los checks de `contractHash` y `schemaVersion` son siempre obligatorios,
+también con `require_verified_provenance=False`, que solo omite los checks de
+procedencia (6, 7 y `pointInTime`). El hash acredita integridad del contenido
+frente a cambios accidentales o inconsistentes, no autenticidad criptográfica:
+quien pueda reescribir el contrato puede recalcularlo. El registro de fuentes
+es una allowlist de código, no una atestación externa de la publicación.
 
 En modo estricto un `gap` o un bloque con campos esenciales ausentes queda
 bloqueado. `require_complete=False` declara explícitamente el modo
@@ -111,8 +131,10 @@ propios.
 
 - Pruebas nuevas en
   [`test_fundamental_pit_contract_v1.py`](../../packages/py/application/tests/test_fundamental_pit_contract_v1.py)
-  más la batería PIT existente: **63 passed** (10 del contrato, incluidas
-  parcial/completo/`gap`, procedencia y modo `scoring_only`).
+  más la batería PIT existente: **77 passed** (24 del contrato: separación,
+  cortes, huecos, parcial/completo/`gap`, procedencia, modo `scoring_only`,
+  integridad del hash, `schemaVersion` `1.0.0`/`1.1.0`, registro de fuentes
+  reconocidas y coherencia de `statementAvailableAt`).
 - Validación en solo lectura sobre `bolsa_v1`: 181 instrumentos con
   `statementPack`, 35 con fechas oficiales CNMV; BBVA y ACS validados en cortes
   antes/después de la publicación anual con **14/14 comprobaciones en PASS**,

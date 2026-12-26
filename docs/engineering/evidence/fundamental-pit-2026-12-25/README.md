@@ -22,7 +22,7 @@ canal de noticias ni los modos AUTO/PAPER/LIVE. No escribe en BD, no envía
 | Huecos | Pack ausente/legacy/publicado después → `fa_pit_missing`; cada campo no disponible → `fa_pit_field_missing` |
 | Categorías | `income`, `balance`, `margins`, `growth`, `debt`, `ratios`, `cashflow`; campos esenciales en `ESSENTIAL_FUNDAMENTAL_FIELDS` (auxiliares `earningsGrowth`, `forwardPe`, `priceToBook`) |
 | Completitud | `completeness.level` (`complete` / `partial` / `gap`), `complete`, `essentialFields`, `essentialPresent`, `missingEssentialFields`, `auxiliaryFieldsMissing`, `coverage`, `confidence`; `usableForScoring=true` no implica análisis completo |
-| Guard de consumo | `evaluate_fundamental_pit_consumption(contract, ...)`: comprueba contrato, `status`/`usableForScoring`, campos esenciales, `coverage`/`confidence` y procedencia dentro del corte UTC; devuelve `mode`, `consumable`, `checks`, `blockingReasons` |
+| Guard de consumo | `evaluate_fundamental_pit_consumption(contract, ...)` (`guard_v2`): comprueba contrato y `schemaVersion` admitida (`1.0.0`/`1.1.0`), integridad de `contractHash`, `status`/`usableForScoring`, campos esenciales, `coverage`/`confidence`, procedencia dentro del corte UTC, registro de fuentes reconocidas y coherencia de `statementAvailableAt`; devuelve `mode`, `consumable`, `checks`, `blockingReasons` |
 | Procedencia | `publications[]` con `history`, `endDate`, `availableAt`, `availableAtSource`; `statementAvailableAt`, `sourceVersion`, `excludedStatementRows` |
 | Interpretación | Por activo (`scope=per_asset`) con `bias` determinista de `score_fund_v1`; `regime` es contexto y no altera pesos/umbrales en v1 (`regimeApplied=false`) |
 | Separación | `independentOfNewsChannel=true`, `independentOfTechnicalEngine=true`, `separateFromTechnicalPercentages=true`, `writesTechnicalAnalysis=false`, `writesNewsChannel=false`, `integratesAutomatically=false`, `activationAllowed=false` |
@@ -46,13 +46,18 @@ importa ni se altera.
   packages/py/analytics/tests/test_fundamental_card_f1.py -q
 ```
 
-Resultado: **63 passed** (incluye 10 pruebas del contrato, 4 nuevas de esta
-ampliación). Cubren: hueco antes de la publicación, uso exclusivo del vintage
-disponible, revisión no retroactiva, huecos por campo en pack parcial, pack
-ausente/legacy, determinismo del hash, etiqueta de régimen sin cambio de score,
-separación de canales, scoring parcial no completo, corte completo consumible
-con política explícita de cobertura/confianza, bloqueo de `gap` y procedencia
-no verificable, y modo `scoring_only` explícito.
+Resultado: **77 passed** (incluye 24 pruebas del contrato, 14 nuevas de la
+ampliación de integridad y procedencia del guard). Cubren: hueco antes de la
+publicación, uso exclusivo del vintage disponible, revisión no retroactiva,
+huecos por campo en pack parcial, pack ausente/legacy, determinismo del hash,
+etiqueta de régimen sin cambio de score, separación de canales, scoring parcial
+no completo, corte completo consumible con política explícita de
+cobertura/confianza, bloqueo de `gap` y procedencia no verificable, modo
+`scoring_only` explícito, hash manipulado/ausente/mal formado/no serializable,
+`schemaVersion` desconocida y compatibilidad `1.0.0`, fuentes reconocidas y no
+reconocidas, coherencia de `statementAvailableAt` con las publicaciones y
+persistencia de integridad/`schemaVersion` al desactivar la verificación de
+procedencia.
 
 ## Completeness y guard de consumo
 
@@ -65,14 +70,29 @@ evitar que eso se lea como análisis completo:
   `auxiliaryFieldsMissing` los no esenciales que puede faltar el pack PIT.
 - Un corte sin ejercicio anterior (sin `revenueGrowth`) queda `partial` aunque
   tenga score; el guard estricto lo rechaza.
-- `evaluate_fundamental_pit_consumption` verifica `status`/`usableForScoring`,
+- `evaluate_fundamental_pit_consumption` (`guard_v2`) verifica
+  `schemaVersion` admitida (`1.0.0`/`1.1.0`), integridad de `contractHash`
+  mediante `compute_fundamental_pit_contract_hash`, `status`/`usableForScoring`,
   campos esenciales, `coverage`/`confidence` (con `min_coverage` y
-  `allowed_confidence` opcionales) y procedencia verificable (`publications[]`,
+  `allowed_confidence` opcionales), procedencia verificable (`publications[]`,
   `availableAt` dentro del corte UTC, `availableAtSource`,
-  `statementAvailableAt`).
+  `statementAvailableAt`), registro de fuentes reconocidas
+  (`cnmv_ifa_official_publication[_restated]`,
+  `afm_esef_nl_official_publication[_restated]`, ampliable con
+  `recognized_available_at_sources`) y coherencia de `statementAvailableAt` con
+  el máximo de `publications[].availableAt` como instantes UTC.
 - `require_complete=True` es el modo por defecto y bloquea `gap` o parciales
   por campos esenciales; `require_complete=False` declara `mode=scoring_only`
-  de forma explícita y solo admite scoring determinista utilizable.
+  de forma explícita y solo admite scoring determinista utilizable. Un contrato
+  `1.0.0` sin `completeness` queda bloqueado en modo estricto y solo puede
+  consumirse como `scoring_only`.
+- `require_verified_provenance=False` omite solo los checks de procedencia
+  (incluido `pointInTime`); `contract_hash` y `schemaVersion` siguen siendo
+  obligatorios.
+- Límites: el hash acredita integridad del contenido, no autenticidad
+  criptográfica (quien pueda reescribir el contrato puede recalcularlo); el
+  registro de fuentes es una allowlist de código, no una atestación externa de
+  la publicación.
 
 ## Validación con datos reales de publicación (solo lectura)
 

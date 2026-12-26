@@ -37,7 +37,16 @@ from bolsa_market.fundamentals_as_of import (
 FUNDAMENTAL_PIT_CONTRACT_VERSION = "fundamental_pit_v1"
 FUNDAMENTAL_PIT_SCHEMA_VERSION = "1.1.0"
 FUNDAMENTAL_PIT_CHANNEL = "fundamental_pit"
-FUNDAMENTAL_PIT_CONSUMPTION_GUARD_VERSION = "fundamental_pit_consumption_guard_v1"
+FUNDAMENTAL_PIT_CONSUMPTION_GUARD_VERSION = "fundamental_pit_consumption_guard_v2"
+FUNDAMENTAL_PIT_SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.0.0", "1.1.0"})
+FUNDAMENTAL_PIT_RECOGNIZED_AVAILABLE_AT_SOURCES = frozenset(
+    {
+        "cnmv_ifa_official_publication",
+        "cnmv_ifa_official_publication_restated",
+        "afm_esef_nl_official_publication",
+        "afm_esef_nl_official_publication_restated",
+    }
+)
 NEWS_CHANNEL_VERSION = "NewsChannelV1"
 TECHNICAL_ENGINE_VERSION = "analysis_engine_v2"
 
@@ -226,14 +235,23 @@ def _gaps(
     return gaps
 
 
-def _contract_hash(payload: dict[str, Any]) -> str:
+def compute_fundamental_pit_contract_hash(contract: Mapping[str, Any]) -> str:
+    """SHA-256 canónico del contrato (sin incluir ``contractHash``).
+
+    Es integridad del contenido, no autenticación criptográfica: cualquiera que
+    pueda reescribir el contrato puede recalcular el hash.
+    """
     canonical = json.dumps(
-        {key: value for key, value in payload.items() if key != "contractHash"},
+        {key: value for key, value in contract.items() if key != "contractHash"},
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
     )
     return sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _contract_hash(payload: dict[str, Any]) -> str:
+    return compute_fundamental_pit_contract_hash(payload)
 
 
 def _cutoff_instant(as_of: Any) -> datetime | None:
@@ -257,6 +275,49 @@ def _parse_instant(value: Any) -> datetime | None:
     if parsed.tzinfo is None:
         return parsed.replace(tzinfo=UTC)
     return parsed.astimezone(UTC)
+
+
+def _is_sha256_hex(value: str) -> bool:
+    return len(value) == 64 and all(char in "0123456789abcdef" for char in value)
+
+
+def _statement_coherence_issues(
+    provenance: Mapping[str, Any],
+    publications: Any,
+) -> list[str]:
+    """Coherencia entre ``statementAvailableAt`` y las publicaciones incluidas.
+
+    El builder fija ``statementAvailableAt`` al máximo de ``availableAt`` de las
+    filas usadas; el guard exige que siga siendo la publicación más reciente
+    (comparando instantes UTC, no cadenas).
+    """
+    issues: list[str] = []
+    statement_available = provenance.get("statementAvailableAt")
+    statement_instant = _parse_instant(statement_available)
+    if statement_instant is None:
+        if str(statement_available or "").strip():
+            issues.append("statementAvailableAt_invalid")
+        else:
+            issues.append("statementAvailableAt_missing")
+    if not isinstance(publications, list) or not publications:
+        issues.append("publications_empty")
+        return issues
+    publication_instants: list[datetime] = []
+    for index, item in enumerate(publications):
+        if not isinstance(item, Mapping):
+            issues.append(f"publication_{index}_invalid")
+            continue
+        instant = _parse_instant(item.get("availableAt"))
+        if instant is None:
+            issues.append(f"publication_{index}_availableAt_invalid")
+            continue
+        publication_instants.append(instant)
+    if not publication_instants:
+        issues.append("publications_availableAt_unavailable")
+        return issues
+    if statement_instant is not None and statement_instant != max(publication_instants):
+        issues.append("statementAvailableAt_not_latest_publication")
+    return issues
 
 
 def _build_completeness(
@@ -318,16 +379,22 @@ def evaluate_fundamental_pit_consumption(
     min_coverage: float | None = None,
     allowed_confidence: tuple[str, ...] | set[str] | None = None,
     require_verified_provenance: bool = True,
+    recognized_available_at_sources: (
+        tuple[str, ...] | set[str] | frozenset[str] | None
+    ) = None,
 ) -> dict[str, Any]:
     """Guard determinista de consumo de ``fundamental_pit_v1``.
 
     No altera el contrato ni calcula scores: exige de forma explícita
+    ``contractHash`` íntegro, ``schemaVersion`` admitida,
     ``status``/``usableForScoring``, campos esenciales, ``coverage`` y
-    ``confidence`` y procedencia verificable dentro del corte UTC de ``asOf``.
-    En modo estricto (``require_complete=True``) un bloque parcial por campos
-    esenciales o un ``gap`` quedan bloqueados; ``require_complete=False``
-    declara el modo ``scoring_only`` de forma explícita y solo admite un score
-    determinista utilizable.
+    ``confidence`` y procedencia verificable dentro del corte UTC de ``asOf``
+    (fuentes reconocidas y coherencia de ``statementAvailableAt`` con las
+    publicaciones incluidas). El hash aporta integridad del contenido, no
+    autenticación criptográfica. En modo estricto (``require_complete=True``) un
+    bloque parcial por campos esenciales o un ``gap`` quedan bloqueados;
+    ``require_complete=False`` declara el modo ``scoring_only`` de forma
+    explícita y solo admite un score determinista utilizable.
     """
     checks: list[dict[str, Any]] = []
 
@@ -363,6 +430,38 @@ def evaluate_fundamental_pit_consumption(
         is_contract,
         None if is_contract else "unexpected_contract_version",
     )
+
+    schema_version = contract.get("schemaVersion")
+    schema_ok = (
+        isinstance(schema_version, str)
+        and schema_version.strip() in FUNDAMENTAL_PIT_SUPPORTED_SCHEMA_VERSIONS
+    )
+    add_check(
+        "schema_version",
+        schema_ok,
+        None
+        if schema_ok
+        else (
+            f"schemaVersion={schema_version!r} supported="
+            f"{sorted(FUNDAMENTAL_PIT_SUPPORTED_SCHEMA_VERSIONS)!r}"
+        ),
+    )
+
+    declared_hash = contract.get("contractHash")
+    hash_issue: str | None = None
+    if not isinstance(declared_hash, str) or not declared_hash.strip():
+        hash_issue = "contract_hash_missing"
+    elif not _is_sha256_hex(declared_hash.strip()):
+        hash_issue = "contract_hash_invalid_format"
+    else:
+        try:
+            expected_hash = compute_fundamental_pit_contract_hash(contract)
+        except (TypeError, ValueError):
+            hash_issue = "contract_hash_uncomputable"
+        else:
+            if declared_hash.strip() != expected_hash:
+                hash_issue = "contract_hash_mismatch"
+    add_check("contract_hash", hash_issue is None, hash_issue)
 
     status = contract.get("status")
     usable = contract.get("usableForScoring") is True
@@ -476,6 +575,37 @@ def evaluate_fundamental_pit_consumption(
             "provenance_verified",
             not issues,
             None if not issues else ";".join(issues),
+        )
+
+        recognized = (
+            frozenset(recognized_available_at_sources)
+            if recognized_available_at_sources is not None
+            else FUNDAMENTAL_PIT_RECOGNIZED_AVAILABLE_AT_SOURCES
+        )
+        source_issues: list[str] = []
+        if not isinstance(publications, list) or not publications:
+            source_issues.append("publications_empty")
+        else:
+            for index, item in enumerate(publications):
+                if not isinstance(item, Mapping):
+                    source_issues.append(f"publication_{index}_invalid")
+                    continue
+                source = str(item.get("availableAtSource") or "").strip()
+                if not source or source not in recognized:
+                    source_issues.append(
+                        f"publication_{index}_availableAtSource_unrecognized"
+                    )
+        add_check(
+            "provenance_sources_recognized",
+            not source_issues,
+            None if not source_issues else ";".join(source_issues),
+        )
+
+        coherence_issues = _statement_coherence_issues(provenance_map, publications)
+        add_check(
+            "statement_available_at_coherent",
+            not coherence_issues,
+            None if not coherence_issues else ";".join(coherence_issues),
         )
 
     blocking = [

@@ -11,10 +11,14 @@ from bolsa_analytics.knowledge.fundamental_assessment import bias_from_fund_scor
 from bolsa_application.fundamental_pit_contract_v1 import (
     ESSENTIAL_FUNDAMENTAL_FIELDS,
     FUNDAMENTAL_PIT_CHANNEL,
+    FUNDAMENTAL_PIT_CONSUMPTION_GUARD_VERSION,
     FUNDAMENTAL_PIT_CONTRACT_VERSION,
+    FUNDAMENTAL_PIT_RECOGNIZED_AVAILABLE_AT_SOURCES,
+    FUNDAMENTAL_PIT_SUPPORTED_SCHEMA_VERSIONS,
     NEWS_CHANNEL_VERSION,
     TECHNICAL_ENGINE_VERSION,
     build_fundamental_pit_contract,
+    compute_fundamental_pit_contract_hash,
     evaluate_fundamental_pit_consumption,
 )
 
@@ -60,7 +64,11 @@ def _row(
     }
 
 
-def _snapshot(*, include_second_year: bool = True) -> dict[str, Any]:
+def _snapshot(
+    *,
+    include_second_year: bool = True,
+    source: str = "cnmv_ifa_official_publication",
+) -> dict[str, Any]:
     histories: dict[str, list[dict[str, Any]]] = {
         "balanceSheetHistory": [
             _row(
@@ -76,6 +84,7 @@ def _snapshot(*, include_second_year: bool = True) -> dict[str, Any]:
                 ebitda=2_000_000_000.0,
                 cfo=1_141_688_000.0,
                 capex=-876_461_000.0,
+                source=source,
             )
         ],
         "incomeStatementHistory": [
@@ -92,6 +101,7 @@ def _snapshot(*, include_second_year: bool = True) -> dict[str, Any]:
                 ebitda=2_000_000_000.0,
                 cfo=1_141_688_000.0,
                 capex=-876_461_000.0,
+                source=source,
             )
         ],
         "cashflowStatementHistory": [
@@ -108,6 +118,7 @@ def _snapshot(*, include_second_year: bool = True) -> dict[str, Any]:
                 ebitda=2_000_000_000.0,
                 cfo=1_141_688_000.0,
                 capex=-876_461_000.0,
+                source=source,
             )
         ],
     }
@@ -125,6 +136,7 @@ def _snapshot(*, include_second_year: bool = True) -> dict[str, Any]:
             ebitda=3_000_000_000.0,
             cfo=2_500_000_000.0,
             capex=-1_000_000_000.0,
+            source=source,
         )
         for history in histories:
             histories[history].append(dict(row_2021))
@@ -153,6 +165,16 @@ def _call(
         close_price=close_price,
         regime=regime,
     )
+
+
+def _rehash(contract: dict[str, Any]) -> dict[str, Any]:
+    updated = copy.deepcopy(contract)
+    updated["contractHash"] = compute_fundamental_pit_contract_hash(updated)
+    return updated
+
+
+def _blocking_names(guard: dict[str, Any]) -> list[str]:
+    return [reason.split(":", 1)[0] for reason in guard["blockingReasons"]]
 
 
 def test_contract_declares_gap_before_publication_without_backdating() -> None:
@@ -465,9 +487,17 @@ def test_gap_and_unverified_provenance_are_blocked_by_guard() -> None:
         and "availableAtSource_missing" in reason
         for reason in blocked_source["blockingReasons"]
     )
+    assert any(
+        reason.startswith("contract_hash:")
+        for reason in blocked_source["blockingReasons"]
+    )
+    rehashed_source = copy.deepcopy(tampered_source)
+    rehashed_source["contractHash"] = compute_fundamental_pit_contract_hash(
+        rehashed_source
+    )
     assert (
         evaluate_fundamental_pit_consumption(
-            tampered_source, require_verified_provenance=False
+            rehashed_source, require_verified_provenance=False
         )["consumable"]
         is True
     )
@@ -499,3 +529,230 @@ def test_completeness_and_guard_are_deterministic() -> None:
     assert evaluate_fundamental_pit_consumption(first) == (
         evaluate_fundamental_pit_consumption(second)
     )
+
+
+def test_guard_rejects_tampered_or_missing_contract_hash() -> None:
+    complete = _call(_snapshot(), as_of="2022-06-01")
+    assert complete["contractHash"] == compute_fundamental_pit_contract_hash(
+        complete
+    )
+    assert evaluate_fundamental_pit_consumption(complete)["consumable"] is True
+
+    tampered = copy.deepcopy(complete)
+    tampered["financials"]["income"]["totalRevenue"] = 1.0
+    blocked = evaluate_fundamental_pit_consumption(tampered)
+    assert _blocking_names(blocked) == ["contract_hash"]
+    assert any(
+        "contract_hash_mismatch" in reason
+        for reason in blocked["blockingReasons"]
+    )
+
+    missing = copy.deepcopy(complete)
+    missing.pop("contractHash")
+    blocked_missing = evaluate_fundamental_pit_consumption(missing)
+    assert _blocking_names(blocked_missing) == ["contract_hash"]
+    assert any(
+        "contract_hash_missing" in reason
+        for reason in blocked_missing["blockingReasons"]
+    )
+
+    malformed = copy.deepcopy(complete)
+    malformed["contractHash"] = "not-a-hash"
+    blocked_malformed = evaluate_fundamental_pit_consumption(malformed)
+    assert _blocking_names(blocked_malformed) == ["contract_hash"]
+    assert any(
+        "contract_hash_invalid_format" in reason
+        for reason in blocked_malformed["blockingReasons"]
+    )
+
+    unserializable = copy.deepcopy(complete)
+    unserializable["financials"]["income"]["totalRevenue"] = object()
+    unserializable["contractHash"] = "0" * 64
+    blocked_unserializable = evaluate_fundamental_pit_consumption(unserializable)
+    assert _blocking_names(blocked_unserializable) == ["contract_hash"]
+    assert any(
+        "contract_hash_uncomputable" in reason
+        for reason in blocked_unserializable["blockingReasons"]
+    )
+
+
+def test_guard_enforces_supported_schema_versions_and_1_0_0_compatibility() -> None:
+    complete = _call(_snapshot(), as_of="2022-06-01")
+    assert complete["schemaVersion"] == "1.1.0"
+    assert FUNDAMENTAL_PIT_SUPPORTED_SCHEMA_VERSIONS == frozenset(
+        {"1.0.0", "1.1.0"}
+    )
+
+    unknown = copy.deepcopy(complete)
+    unknown["schemaVersion"] = "2.0.0"
+    blocked_unknown = evaluate_fundamental_pit_consumption(_rehash(unknown))
+    assert _blocking_names(blocked_unknown) == ["schema_version"]
+
+    missing = copy.deepcopy(complete)
+    missing.pop("schemaVersion")
+    blocked_missing = evaluate_fundamental_pit_consumption(_rehash(missing))
+    assert _blocking_names(blocked_missing) == ["schema_version"]
+
+    non_text = copy.deepcopy(complete)
+    non_text["schemaVersion"] = 110
+    blocked_non_text = evaluate_fundamental_pit_consumption(_rehash(non_text))
+    assert _blocking_names(blocked_non_text) == ["schema_version"]
+
+    legacy = copy.deepcopy(complete)
+    legacy["schemaVersion"] = "1.0.0"
+    legacy.pop("completeness")
+    legacy = _rehash(legacy)
+    strict = evaluate_fundamental_pit_consumption(legacy)
+    assert strict["mode"] == "complete"
+    assert strict["consumable"] is False
+    assert _blocking_names(strict) == ["essential_fields_complete"]
+    scoring_only = evaluate_fundamental_pit_consumption(
+        legacy, require_complete=False
+    )
+    assert scoring_only["mode"] == "scoring_only"
+    assert scoring_only["consumable"] is True
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "cnmv_ifa_official_publication",
+        "cnmv_ifa_official_publication_restated",
+        "afm_esef_nl_official_publication",
+        "afm_esef_nl_official_publication_restated",
+    ],
+)
+def test_guard_accepts_recognized_publication_sources(source: str) -> None:
+    assert source in FUNDAMENTAL_PIT_RECOGNIZED_AVAILABLE_AT_SOURCES
+    contract = _call(_snapshot(source=source), as_of="2022-06-01")
+    assert evaluate_fundamental_pit_consumption(contract)["consumable"] is True
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["first_capture", "provider_publication", "capture", "unknown_source"],
+)
+def test_guard_blocks_unrecognized_publication_sources(source: str) -> None:
+    contract = _call(_snapshot(source=source), as_of="2022-06-01")
+    guard = evaluate_fundamental_pit_consumption(contract)
+    assert guard["consumable"] is False
+    assert _blocking_names(guard) == ["provenance_sources_recognized"]
+
+
+def test_guard_accepts_custom_recognized_sources_and_rehashed_tampering() -> None:
+    custom = _call(_snapshot(source="custom_publication"), as_of="2022-06-01")
+    default_guard = evaluate_fundamental_pit_consumption(custom)
+    assert default_guard["consumable"] is False
+    assert _blocking_names(default_guard) == ["provenance_sources_recognized"]
+    assert (
+        evaluate_fundamental_pit_consumption(
+            custom, recognized_available_at_sources=("custom_publication",)
+        )["consumable"]
+        is True
+    )
+
+    tampered = copy.deepcopy(custom)
+    tampered["provenance"]["publications"][0]["availableAtSource"] = ""
+    guard = evaluate_fundamental_pit_consumption(_rehash(tampered))
+    assert guard["consumable"] is False
+    assert _blocking_names(guard) == [
+        "provenance_verified",
+        "provenance_sources_recognized",
+    ]
+
+
+def test_guard_requires_statement_available_at_to_match_latest_publication() -> None:
+    complete = _call(_snapshot(), as_of="2022-06-01")
+    assert evaluate_fundamental_pit_consumption(complete)["consumable"] is True
+
+    equivalent = copy.deepcopy(complete)
+    equivalent["provenance"]["statementAvailableAt"] = "2022-02-15T00:00:00+00:00"
+    assert (
+        evaluate_fundamental_pit_consumption(_rehash(equivalent))["consumable"]
+        is True
+    )
+
+    incoherent = copy.deepcopy(complete)
+    incoherent["provenance"]["statementAvailableAt"] = "2022-02-14"
+    guard = evaluate_fundamental_pit_consumption(_rehash(incoherent))
+    assert _blocking_names(guard) == ["statement_available_at_coherent"]
+    assert any(
+        "statementAvailableAt_not_latest_publication" in reason
+        for reason in guard["blockingReasons"]
+    )
+
+    earlier_publications = copy.deepcopy(complete)
+    for item in earlier_publications["provenance"]["publications"]:
+        item["availableAt"] = "2022-02-10"
+    guard_earlier = evaluate_fundamental_pit_consumption(
+        _rehash(earlier_publications)
+    )
+    assert _blocking_names(guard_earlier) == ["statement_available_at_coherent"]
+
+    one_earlier_same_max = copy.deepcopy(complete)
+    one_earlier_same_max["provenance"]["publications"][0]["availableAt"] = (
+        "2022-02-10"
+    )
+    assert (
+        evaluate_fundamental_pit_consumption(_rehash(one_earlier_same_max))[
+            "consumable"
+        ]
+        is True
+    )
+
+    latest_after_cutoff = copy.deepcopy(complete)
+    latest_after_cutoff["provenance"]["statementAvailableAt"] = "2022-06-02"
+    guard_cutoff = evaluate_fundamental_pit_consumption(
+        _rehash(latest_after_cutoff)
+    )
+    assert set(_blocking_names(guard_cutoff)) >= {
+        "provenance_verified",
+        "statement_available_at_coherent",
+    }
+
+
+def test_integrity_and_schema_checks_survive_disabling_provenance() -> None:
+    complete = _call(_snapshot(), as_of="2022-06-01")
+
+    tampered_financials = copy.deepcopy(complete)
+    tampered_financials["financials"]["income"]["totalRevenue"] = 1.0
+    guard = evaluate_fundamental_pit_consumption(
+        tampered_financials, require_verified_provenance=False
+    )
+    assert _blocking_names(guard) == ["contract_hash"]
+    check_names = {check["name"] for check in guard["checks"]}
+    assert check_names.isdisjoint(
+        {
+            "provenance_verified",
+            "provenance_sources_recognized",
+            "statement_available_at_coherent",
+        }
+    )
+
+    bad_schema = copy.deepcopy(complete)
+    bad_schema["schemaVersion"] = "9.9.9"
+    guard_schema = evaluate_fundamental_pit_consumption(
+        _rehash(bad_schema), require_verified_provenance=False
+    )
+    assert _blocking_names(guard_schema) == ["schema_version"]
+
+
+def test_guard_v2_exposes_integrity_and_provenance_checks_deterministically() -> None:
+    complete = _call(_snapshot(), as_of="2022-06-01")
+    first = evaluate_fundamental_pit_consumption(complete)
+    second = evaluate_fundamental_pit_consumption(complete)
+    assert first == second
+    assert first["guard"] == FUNDAMENTAL_PIT_CONSUMPTION_GUARD_VERSION
+    assert first["guard"] == "fundamental_pit_consumption_guard_v2"
+    assert [check["name"] for check in first["checks"]] == [
+        "contract_version",
+        "schema_version",
+        "contract_hash",
+        "status_and_scoring",
+        "essential_fields_complete",
+        "coverage",
+        "confidence",
+        "provenance_verified",
+        "provenance_sources_recognized",
+        "statement_available_at_coherent",
+    ]
