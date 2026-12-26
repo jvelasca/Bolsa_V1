@@ -6,6 +6,80 @@ All notable releases of Bolsa V1.
 
 Recapturas PNG `06`–`11`, borrador BBVA no publicado, `.env` local y `.venv` del lanzador quedan fuera de los sellos `.253` y `.254`.
 
+## [2.11.255-beta] — **Sello de auditoría externa: pack v3 aislado, contrato fundamental PIT v1 y cierre de reauditoría ADR-058/059**
+
+**Naturaleza:** sello anotado `v2.88.255-beta` sobre
+`fix/fundamental-pit-consumption-guard-v2` (PR
+[#134](https://github.com/jvelasca/Bolsa_V1/pull/134) OPEN). Publica para
+contraste independiente externo desde GitHub el delta posterior a
+`v2.88.254-beta`. No fusiona PR
+[#133](https://github.com/jvelasca/Bolsa_V1/pull/133) ni PR #134 y no mueve
+`main` (`04796120`, tag `v2.88.247-beta`). Los tags `v2.88.254-beta`
+(`6da6897e`, último certificado por CI), `v2.88.253-beta` (`95d531bc` →
+`5febe911`, **NO CERTIFICADO**), `v2.88.252-beta` (`c85ff9a1`), `v2.88.251-beta`
+(`a824b15e`) y `v2.88.250-beta` (`444760fa`) **no se mueven**; `.251` y `.250`
+siguen **NO CERTIFICABLE**. Alembic head `086_analysis_profile_versions`; sin
+migraciones aplicadas sobre `bolsa_v1` en este ciclo. DINERO VIRTUAL.
+`activationAllowed=false`. AUTO/PAPER **OFF**. Worker DÍA-D **OFF** por defecto
+de producto. Bump `2.11.254-beta` → `2.11.255-beta`.
+
+### Contenido del sello
+
+- **Pack v3 aislado.** Nuevo contrato `analysis_pack_v3` (`pack_v3.py`,
+  `levels_v3.py`) que cierra BK-PACK-01/02/03: RSI en serie plana neutro
+  `50.0`, ZigZag con confirmación y `availableAt`, pivots con OHLC de
+  referencia, sesión y trazabilidad `as_of`. Referencia independiente, golden
+  y 11 pruebas v3 nuevas; 32 goldens v2 intactos. **No cableado** a la ficha ni
+  a `technical_analysis_service`; `analysis_pack_v2`, `analysis_engine_v2`,
+  umbrales 60/40 y T1/T2 sin cambios.
+- **Contrato fundamental PIT `fundamental_pit_v1`.**
+  `fundamental_pit_contract_v1.py` separado de `NewsChannelV1` y
+  `analysis_engine_v2`, `schemaVersion 1.1.0` aditivo sobre `1.0.0`,
+  `contractHash` SHA-256 determinista, `completeness` y guard de consumo
+  `evaluate_fundamental_pit_consumption` (`guard_v2`) con integridad de hash,
+  `schemaVersion` admitida, campos esenciales, cobertura/confianza, procedencia
+  dentro del corte UTC, fuentes reconocidas y coherencia de
+  `statementAvailableAt`. Anexo en ADR-059; validación viva de solo lectura
+  BBVA/ACS **14/14 checks** (181 instrumentos con `statementPack`). No cableado
+  a la ficha ni a noticias.
+- **Reauditoría de premisas ADR-058/059.** Muestra viva de solo lectura
+  `2026-12-25T19:24:24Z` (Alembic `086`, 197 instrumentos, 10 fichas: 6
+  `in_progress`, 2 `neutral`, 2 `unmeasured`, 0 propuestas,
+  `closedOperable=0`); **puerta ADR-059.2 cerrada**; dictamen de generalización
+  **`NO DEMOSTRADA`**; anexos fechados en 7 expedientes históricos sin
+  reescribir sus README ni invalidar sus huellas (`7 MATCH`,
+  `differences=0`).
+- **Archivo del cierre `.254`.** Dictamen recibido y certificación del Release
+  tag CI verde de `v2.88.254-beta` en el commit docs-only `a1dcf787`.
+
+### Validación local
+
+- Python: `ruff` **All checks passed**; `lint-imports` **4/4 KEPT** (793
+  ficheros, 4699 dependencias); `mypy` **680 ficheros** sin errores; `pytest`
+  aplicación + guardia de bump + pack v3 + ficha/scorecard analytics:
+  **4146 passed, 2 skipped, 3 errors** (los 3 errores son de setup en
+  `test_instrument_lifecycle_db.py` por `psycopg` sin `pq` local, ajenos al
+  sello); batería focalizada del sello **107 passed in 12.17s**.
+- Web: `typecheck` exit 0; `lint` exit 0; suite completa **428 archivos / 3244
+  tests passed** (47.92s); `contract:check` **OK**; `build` OK.
+- Ventana/CI: `pnpm window:test` **86 pass / 0 fail**; hashes históricos
+  **7 MATCH**.
+- Evidencia: [`docs/engineering/evidence/v2.88.255/README.md`](docs/engineering/evidence/v2.88.255/README.md)
+  · [`validacion-sello.md`](docs/engineering/evidence/v2.88.255/validacion-sello.md)
+  · manifiesto SHA-256 [`02-cierre-hashes.sha256.txt`](docs/engineering/evidence/v2.88.255/02-cierre-hashes.sha256.txt)
+  · notas [`release-notes-v2.88.255-beta.md`](docs/engineering/release-notes-v2.88.255-beta.md)
+  · entrega [`entrega-auditoria-externa-v2.88.255-beta-2026-12-26.md`](docs/engineering/entrega-auditoria-externa-v2.88.255-beta-2026-12-26.md).
+
+### Qué no certifica
+
+No cambia cálculos del motor técnico ni ADR-058/059; `Δ motor = 0` y
+`Δ decisión = 0`. No demuestra aprendizaje generalizable, mejora progresiva de
+la tasa ni optimización acreditada. ACS, BBVA, SAN e ITX siguen **REFUTED**.
+`analysis_pack_v3` y `fundamental_pit_v1` no están cableados a la ficha ni a
+noticias. El certificador remoto es el Release tag CI de `v2.88.255-beta` sobre
+su SHA exacto; hasta que ese workflow termine en verde este sello no se declara
+certificado por CI de tag.
+
 ## [2.11.254-beta] — **Sello corrector: Release tag CI rojo de `.253` (contrato técnico, mock E2E, timeout y red en tests)**
 
 **Naturaleza:** sello corrector posterior a `v2.88.253-beta`. El tag
