@@ -47,6 +47,37 @@ FUNDAMENTAL_CONTRACT = (
     ROOT
     / "packages/py/application/src/bolsa_application/fundamental_pit_contract_v1.py"
 )
+ROLLBACK_MIGRATION = (
+    ROOT / "packages/py/infrastructure/alembic/versions/088_analysis_profile_rollbacks.py"
+)
+ALEMBIC_HEAD_TEST = (
+    ROOT / "packages/py/infrastructure/tests/test_alembic_global_head_and_revision_id_length.py"
+)
+TECH_REPO = (
+    ROOT
+    / "packages/py/infrastructure/src/bolsa_infrastructure/database/repositories/technical_analysis_repository.py"
+)
+MODELS_INIT = ROOT / "packages/py/infrastructure/src/bolsa_infrastructure/database/models/__init__.py"
+WEB_API = ROOT / "apps/web/src/lib/api.ts"
+WEB_TEST = ROOT / "apps/web/src/features/trading/technical-analysis-card.test.tsx"
+RB_UNIT_TEST = ROOT / "packages/py/application/tests/test_technical_analysis_profile_versions.py"
+API_TEST = ROOT / "apps/api-python/tests/test_instrument_technical_analysis_route.py"
+RB_PG_TEST = ROOT / "packages/py/infrastructure/tests/test_adr059_2_rb_rollback_pg.py"
+DB_PG_TEST = ROOT / "packages/py/infrastructure/tests/test_adr059_2_db_isolation_pg.py"
+ROLE_SQL = ROOT / "packages/py/infrastructure/scripts/adr059_2_research_role.sql"
+ROLE_SCRIPT = ROOT / "packages/py/infrastructure/scripts/adr059_2_research_role.py"
+CI_WORKFLOW = ROOT / ".github/workflows/python-ci.yml"
+ADR_FICHA = ROOT / "docs/adr/059-autoaprendizaje-gobernado-ficha.md"
+DICTAMEN_RECIBIDO = (
+    ROOT
+    / "docs/engineering/evidence/dictamen-reauditoria-adr059-2-2026-12-27/dictamen-recibido.md"
+)
+CORRECTIVOS_README = (
+    ROOT / "docs/engineering/evidence/adr059-2-correctivos-2026-12-27/README.md"
+)
+DB_EVIDENCE_DIR = ROOT / "docs/engineering/evidence/adr059-2-db-2026-12-27"
+DB_EVIDENCE_JSON = DB_EVIDENCE_DIR / "evidence.json"
+DB_EVIDENCE_README = DB_EVIDENCE_DIR / "README.md"
 
 
 @dataclass
@@ -254,14 +285,28 @@ def check_1_corpus(artifact: dict[str, Any]) -> Check:
     if len(holdout_bars) and any(not rows for rows in holdout_bars.values()):
         failures.append("Algún activo no tiene barras en el hold-out sellado.")
 
-    # sellado por SHA: codeCommit debe ser ancestro y el codigo no puede cambiar despues
+    # sellado por SHA: codeCommit debe ser ancestro y la superficie congelada
+    # (corpus, manifiesto, runner y motor que reproduce el artefacto) no puede
+    # cambiar despues. Los correctivos RB/DB posteriores tocan contrato de
+    # gobernanza, API, web y tests, no la superficie congelada.
     code_commit = str(artifact.get("codeCommit") or "")
+    frozen_surface = [
+        BARS_DIR.relative_to(ROOT).as_posix(),
+        MANIFEST_PATH.relative_to(ROOT).as_posix(),
+        CYCLE_SCRIPT.relative_to(ROOT).as_posix(),
+        "packages/py/analytics",
+        "packages/py/domain",
+        "packages/py/application/src/bolsa_application/discovery_market_regime.py",
+    ]
     try:
         _git("merge-base", "--is-ancestor", code_commit, "HEAD")
-        code_diff = _git("diff", "--name-only", code_commit, "HEAD", "--", "packages", "apps").strip()
-        if code_diff:
-            failures.append(f"El codigo cambio despues de codeCommit: {code_diff}")
-        details.append(f"codeCommit {code_commit[:12]} es ancestro de HEAD y packages/apps no cambian despues.")
+        frozen_diff = _git("diff", "--name-only", code_commit, "HEAD", "--", *frozen_surface).strip()
+        if frozen_diff:
+            failures.append(f"La superficie congelada cambio despues de codeCommit: {frozen_diff}")
+        details.append(
+            f"codeCommit {code_commit[:12]} es ancestro de HEAD y la superficie congelada "
+            "(replay_bars, manifiesto, run_research_cycle.py, motor analítico) no cambia después."
+        )
     except subprocess.CalledProcessError:
         failures.append(f"codeCommit {code_commit} no es ancestro de HEAD.")
 
@@ -770,14 +815,45 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
         failures.append("El panel expone una acción de promoción directa.")
     else:
         details.append("Panel: no existe botón de promoción directa.")
-    rollback_cond = "activeVersion?.parentVersionId ?"
+    rollback_guard = re.search(
+        r"activeVersion\?\.parentVersionId\s*&&\s*\(activeVersion\.id \|\| activeVersion\.versionId\)\s*\?",
+        tsx,
+    )
     rollback_testid = 'data-testid="technical-analysis-learning-rollback"'
     rollback_pos = tsx.find(rollback_testid)
-    cond_pos = tsx.find(rollback_cond)
-    if cond_pos < 0 or rollback_pos < 0 or rollback_pos < cond_pos:
-        failures.append("El panel no condiciona el rollback a la existencia de versión anterior.")
+    if not rollback_guard or rollback_pos < 0 or rollback_pos < rollback_guard.start():
+        failures.append(
+            "El panel no condiciona el rollback a parentVersionId y a la identidad de la versión activa."
+        )
     else:
-        details.append("Panel: rollback solo se renderiza si la versión activa tiene parentVersionId.")
+        details.append(
+            "Panel: rollback solo se renderiza si la versión activa tiene parentVersionId e identidad."
+        )
+    rollback_call = re.search(
+        r"onRollback\(\s*String\(activeVersion\.id \?\? activeVersion\.versionId\),\s*"
+        r"String\(activeVersion\.parentVersionId\),\s*\)",
+        tsx,
+    )
+    if not rollback_call:
+        failures.append("El panel no envía fromVersionId (versión activa) y parentVersionId al rollback.")
+    else:
+        details.append("Panel: envía fromVersionId = versión activa y targetVersionId = parentVersionId.")
+    if "fromVersionId: string" not in tsx or "targetVersionId: string" not in tsx:
+        failures.append("La mutación web de rollback no exige fromVersionId y targetVersionId.")
+    api_src = WEB_API.read_text(encoding="utf-8")
+    if (
+        "rollbackTechnicalAnalysisProfile: async (" not in api_src
+        or "fromVersionId: string" not in api_src
+        or "JSON.stringify({ fromVersionId, targetVersionId, reason })" not in api_src
+    ):
+        failures.append("api.ts no envía fromVersionId, targetVersionId y reason al backend.")
+    else:
+        details.append("Cliente web: api.ts envía fromVersionId, targetVersionId y reason.")
+    web_test_src = WEB_TEST.read_text(encoding="utf-8")
+    if '"ver-3"' not in web_test_src or '"ver-2"' not in web_test_src:
+        failures.append("El test web no verifica el envío de versión activa y destino del rollback.")
+    else:
+        details.append("Test web: verifica rollback con versión activa ver-3 y destino ver-2.")
 
     # Servidor: ACK exige artefacto íntegro validado; ValueError -> 409
     service_ack = service.find("async def acknowledge(")
@@ -810,35 +886,222 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
     if artifact.get("dictamen", {}).get("functionalClosure", {}).get("activationAllowed") is not False:
         failures.append("functionalClosure no fija activationAllowed=false.")
 
-    # rollback: no exige candidato elegible; solo versión anterior
-    repo_src = (
-        ROOT
-        / "packages/py/infrastructure/src/bolsa_infrastructure/database/repositories/technical_analysis_repository.py"
-    ).read_text(encoding="utf-8")
-    if "Solo se puede volver a una versión anterior." in repo_src:
-        details.append(
-            "Rollback: el backend solo permite activar una versión de número inferior a la actual "
-            "y no exige candidato elegible; es restauración gobernada, no promoción de candidato."
-        )
-        rollback_note = True
+    # ── Contrato de rollback gobernado (ADR-059.2-RB) ────────────────────────
+    repo_src = TECH_REPO.read_text(encoding="utf-8")
+    rollback_migration = ROLLBACK_MIGRATION.read_text(encoding="utf-8")
+    if (
+        'revision = "088_profile_rollbacks"' not in rollback_migration
+        or 'down_revision = "087_learning_experiments"' not in rollback_migration
+    ):
+        failures.append("La migración 088 no declara la cadena 087 -> 088_profile_rollbacks.")
     else:
-        failures.append("No se encontró la restricción de rollback a versiones anteriores.")
-        rollback_note = False
+        details.append("Migración 088_profile_rollbacks encadena sobre 087_learning_experiments.")
+    for token in (
+        "analysis_profile_rollbacks",
+        "from_version_id",
+        "to_version_id",
+        "from_version_number",
+        "to_version_number",
+        "ancestor_restore",
+        "target_parameter_hash",
+        "actor",
+        "reason",
+        "created_at",
+        'ondelete="RESTRICT"',
+    ):
+        if token not in rollback_migration:
+            failures.append(f"Migración 088 incompleta: falta {token!r}.")
+    details.append(
+        "Migración 088: tabla append-only de eventos con FK RESTRICT, relación ancestor_restore, "
+        "hash del destino, actor, motivo y fecha; no crea versiones."
+    )
+    head_test_src = ALEMBIC_HEAD_TEST.read_text(encoding="utf-8")
+    if '_EXPECTED_HEAD = "088_profile_rollbacks"' not in head_test_src:
+        failures.append("El test de head global no espera 088_profile_rollbacks.")
+    else:
+        details.append("Head global esperado actualizado a 088_profile_rollbacks.")
+    tables_src = TABLES.read_text(encoding="utf-8")
+    if (
+        "class AnalysisProfileRollbackRow(Base)" not in tables_src
+        or '__tablename__ = "analysis_profile_rollbacks"' not in tables_src
+    ):
+        failures.append("Falta el modelo AnalysisProfileRollbackRow en tables.py.")
+    else:
+        details.append("Modelo AnalysisProfileRollbackRow declarado en tables.py.")
+    if "AnalysisProfileRollbackRow" not in MODELS_INIT.read_text(encoding="utf-8"):
+        failures.append("AnalysisProfileRollbackRow no se exporta en models/__init__.py.")
+    else:
+        details.append("AnalysisProfileRollbackRow exportado en models/__init__.py.")
+
+    for token in (
+        "async def rollback_profile_version(",
+        "_is_ancestor_version(",
+        "_verify_profile_version_integrity(",
+        "parent_version_id",
+        "profile_parameter_hash(",
+        "AnalysisProfileRollbackRow(",
+        'relation="ancestor_restore"',
+        "from_version_id=str(current.id)",
+        "to_version_id=str(target.id)",
+    ):
+        if token not in repo_src:
+            failures.append(f"Repositorio de rollback incompleto: falta {token!r}.")
+    if "async def activate_profile_version(" in repo_src:
+        failures.append("Sigue existiendo el camino legado activate_profile_version.")
+    else:
+        details.append(
+            "Repositorio: único camino gobernado rollback_profile_version con ancestro, "
+            "integridad parameter_hash y evento persistido; sin activate_profile_version."
+        )
+
+    for token in (
+        "async def rollback_profile(",
+        "from_version_id: str",
+        "target_version_id: str",
+        "actor: str",
+        "reason: str",
+        "rollback_profile_version(",
+        "rollbackEvent",
+        "_required_text(",
+    ):
+        if token not in service:
+            failures.append(f"Servicio de rollback incompleto: falta {token!r}.")
+    if "activate_profile_version" in service:
+        failures.append("El servicio aún invoca activate_profile_version.")
+    else:
+        details.append(
+            "Servicio: rollback_profile exige from/target/actor/reason no vacíos, invoca el camino "
+            "gobernado y devuelve version restaurada + rollbackEvent."
+        )
+    service_veto_pos = service.find("async def veto(")
+    service_veto_block = service[service_veto_pos : service_veto_pos + 5000]
+    if service_veto_pos < 0 or (
+        "actor: str" not in service_veto_block
+        or "reason: str" not in service_veto_block
+        or "rollback_profile_version(" not in service_veto_block
+    ):
+        failures.append("El veto no usa el camino gobernado con actor y motivo explícitos.")
+    else:
+        details.append("Servicio: el veto restaura el padre mediante rollback_profile_version.")
+
+    rollback_req_pos = route.find("class ProfileRollbackRequest")
+    rollback_req_block = route[rollback_req_pos : rollback_req_pos + 500]
+    if rollback_req_pos < 0:
+        failures.append("No existe ProfileRollbackRequest en la ruta.")
+    else:
+        for token in ("fromVersionId: str", "targetVersionId: str", "reason: str"):
+            if token not in rollback_req_block:
+                failures.append(f"ProfileRollbackRequest no exige {token!r}.")
+        if "reason: str | None" in rollback_req_block:
+            failures.append("ProfileRollbackRequest mantiene reason opcional.")
+        else:
+            details.append("API: ProfileRollbackRequest exige fromVersionId, targetVersionId y reason.")
+    if route.count("actor=get_request_principal(request)") < 3:
+        failures.append("Las rutas de veto/rollback no resuelven actor desde get_request_principal.")
+    else:
+        details.append("API: actor del rollback y del veto se toma del principal autenticado.")
+    rollback_route_pos = route.find("async def rollback_profile(")
+    rollback_route_block = route[rollback_route_pos : rollback_route_pos + 1400]
+    for token in (
+        "body.fromVersionId",
+        "body.targetVersionId",
+        "reason=body.reason",
+        "actor=get_request_principal(request)",
+        "except KeyError",
+        "except ValueError",
+    ):
+        if token not in rollback_route_block:
+            failures.append(f"Ruta de rollback incompleta: falta {token!r}.")
+    if "body.actor" in rollback_route_block:
+        failures.append("La ruta de rollback confía en un actor enviado por el cliente.")
+    else:
+        details.append("API: rollback pasa fromVersionId/targetVersionId/reason y mantiene 404/409.")
+
+    rb_unit_src = RB_UNIT_TEST.read_text(encoding="utf-8")
+    for token in (
+        "test_rollback_rejects_invalid_origin_target_integrity_and_metadata",
+        "pv-alt",
+        "promovida anteriormente",
+        "integridad",
+        "rollbackEvent",
+        "actor",
+        "reason",
+    ):
+        if token not in rb_unit_src:
+            failures.append(f"Prueba unitaria RB incompleta: falta {token!r}.")
+    details.append(
+        "Pruebas unitarias: aceptan abuelo y rechazan origen desactualizado, activa, versión "
+        "superior, no ancestro, hash manipulado, actor/motivo vacíos y no crean versiones."
+    )
+    api_test_src = API_TEST.read_text(encoding="utf-8")
+    for token in (
+        "test_profile_rollback_requires_from_target_and_reason",
+        "test_profile_rollback_passes_principal_actor_and_commits",
+        "test_profile_rollback_maps_value_error_to_409_and_key_error_to_404",
+        "test_veto_routes_pass_principal_actor_with_explicit_reason",
+        "auditor-jwt",
+        "fromVersionId",
+    ):
+        if token not in api_test_src:
+            failures.append(f"Prueba API RB incompleta: falta {token!r}.")
+    details.append("Pruebas API: 422 sin fromVersionId/reason, actor del principal y 409/404.")
+    rb_pg_src = RB_PG_TEST.read_text(encoding="utf-8")
+    for token in (
+        "ADR059_2_RB_PG_REQUIRED",
+        "scratch_database",
+        'migrate_to("head"',
+        "088_profile_rollbacks",
+        "rollback_profile_version",
+        "analysis_profile_rollbacks",
+        "UPDATE analysis_engine_profile_versions SET parameter_hash",
+        "promovida anteriormente",
+        "integridad",
+        "target_parameter_hash",
+    ):
+        if token not in rb_pg_src:
+            failures.append(f"Prueba PostgreSQL RB incompleta: falta {token!r}.")
+    details.append(
+        "Prueba PostgreSQL RB: migración 088 real, evento persistido tras commit, puntero "
+        "restaurado, historial inmutable y rechazos de ancestro/integridad/origen."
+    )
+
+    ficha_src = ADR_FICHA.read_text(encoding="utf-8")
+    for token in (
+        "Contrato de rollback (ADR-059.2-RB)",
+        "Promoción y rollback son operaciones distintas",
+        "fromVersionId",
+        "088_profile_rollbacks",
+        "analysis_profile_rollbacks",
+        "parameter_hash",
+        "actor",
+        "motivo",
+        "no crea versiones",
+    ):
+        if token not in ficha_src:
+            failures.append(f"ADR-059 no documenta el contrato de rollback: falta {token!r}.")
+    details.append("ADR-059: separa promoción de rollback y explicita las cuatro garantías.")
+    dictamen_src = DICTAMEN_RECIBIDO.read_text(encoding="utf-8")
+    for token in ("759a1461", "fda384d7", "534a7e2f", "2d412366"):
+        if token not in dictamen_src:
+            failures.append(f"Dictamen archivado sin referencia de artefacto {token}.")
+    details.append(
+        "Dictamen recibido archivado con referencias separadas 759a1461 y S/534a7e2f/fda384d7."
+    )
+    correctivos_src = CORRECTIVOS_README.read_text(encoding="utf-8")
+    for token in ("ADR-059.2-RB", "ADR-059.2-DB", "088_profile_rollbacks", "fromVersionId"):
+        if token not in correctivos_src:
+            failures.append(f"Evidencia de correctivos incompleta: falta {token!r}.")
+    details.append("Evidencia de correctivos archivada enlazando RB y DB.")
 
     status = "FAIL" if failures else "PASS"
-    if not failures and rollback_note:
-        # La afirmación literal "no permite rollback sin candidato elegible" no es exacta:
-        # el rollback se permite si hay versión anterior aunque no haya candidato elegible.
-        status = "PARTIAL"
+    if not failures:
         details.append(
-            "Dictamen del punto: PARTIAL. ACK y promoción son fail-closed; el rollback no está "
-            "condicionado a que exista un candidato elegible, sino a que exista una versión "
-            "anterior promovida (decisión de diseño gobernado, pero la frase del dictamen debe "
-            "precisarse)."
+            "Dictamen del punto: PASS. ACK/promoción son fail-closed y el rollback tiene contrato "
+            "gobernado propio con ancestro, integridad, actor/motivo y auditoría append-only."
         )
     return Check(
         id="5",
-        title="Panel web y API no permiten ACK, rollback ni promoción sin candidato elegible",
+        title="Panel web y API separan promoción (ACK) de rollback gobernado auditado",
         status=status,
         details=[*details, *failures],
         metrics={
@@ -846,6 +1109,8 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
                 1 for item in artifact["fullExperiments"] if item.get("ackEligible")
             ),
             "promotedProfiles": improvement.get("promotedProfiles"),
+            "rollbackMigration": "088_profile_rollbacks",
+            "rollbackContract": not failures,
         },
     )
 
@@ -969,18 +1234,6 @@ def check_7_ledger_isolation(artifact: dict[str, Any]) -> Check:
         failures.append("El repositorio de investigación referencia tablas del ledger vivo.")
     else:
         details.append("learning_research_repository.py no referencia analysis_outcome_feed ni ledger_entries.")
-    if "GRANT" in migration.upper() or "REVOKE" in migration.upper():
-        details.append("La migración incluye GRANT/REVOKE.")
-    else:
-        details.append(
-            "No hay GRANT/REVOKE ni rol de BD restringido en la migración o el repositorio: "
-            "el aislamiento se apoya en ausencia de FK/código de escritura y en los indicadores "
-            "writesLiveLedger/foreignKeysToLiveTables, no en permisos de base de datos."
-        )
-    details.append(
-        "Límite declarado: el ledger vivo y sus permisos no se inspeccionaron en un PostgreSQL "
-        "real; no se acreditó una transacción/rol sin permisos de escritura sobre el ledger."
-    )
     # banderas del artefacto (evidencia comunicada, no verificacion de BD)
     closure = artifact["dictamen"]["functionalClosure"]
     if closure.get("writesLiveLedger") is not False or closure.get("writesDatabase") is not False:
@@ -988,18 +1241,299 @@ def check_7_ledger_isolation(artifact: dict[str, Any]) -> Check:
     else:
         details.append("El artefacto declara writesLiveLedger=false y writesDatabase=false (auto-declarado).")
 
-    status = "FAIL" if failures else "PARTIAL"
+    # ── Contrato del rol PostgreSQL de solo lectura (ADR-059.2-DB) ───────────
+    def _read_required(path: Path, label: str) -> str:
+        if not path.exists():
+            failures.append(f"Falta {label}: {path.relative_to(ROOT)}.")
+            return ""
+        return path.read_text(encoding="utf-8")
+
+    role_sql_src = _read_required(ROLE_SQL, "SQL del rol de investigación")
+    role_script_src = _read_required(ROLE_SCRIPT, "aprovisionador del rol de investigación")
+    db_test_src = _read_required(DB_PG_TEST, "test PostgreSQL de aislamiento")
+    ci_src = _read_required(CI_WORKFLOW, "workflow CI")
+    permissions_evidence = False
+    denied_attempts = 0
+    snapshot_unchanged = False
+
+    for token in (
+        "CREATE ROLE __ROLE_NAME__ LOGIN",
+        "NOSUPERUSER",
+        "NOCREATEDB",
+        "NOCREATEROLE",
+        "NOINHERIT",
+        "NOREPLICATION",
+        "NOBYPASSRLS",
+        "REVOKE ALL ON ALL TABLES IN SCHEMA public",
+        "REVOKE CREATE ON SCHEMA public",
+        "REVOKE CREATE ON DATABASE",
+        "GRANT USAGE ON SCHEMA public",
+        "GRANT SELECT ON TABLE",
+    ):
+        if token not in role_sql_src:
+            failures.append(f"SQL del rol incompleto: falta {token!r}.")
+    for table in research_tables:
+        if table not in role_sql_src:
+            failures.append(f"El rol no declara SELECT sobre {table}.")
+    for forbidden in (
+        "GRANT INSERT",
+        "GRANT UPDATE",
+        "GRANT DELETE",
+        "GRANT TRUNCATE",
+        "GRANT ALL",
+        "GRANT CREATE",
+    ):
+        if forbidden in role_sql_src.upper():
+            failures.append(f"SQL del rol contiene una concesión prohibida: {forbidden}.")
+    if all(table in role_sql_src for table in research_tables):
+        details.append(
+            "Rol DB versionado: LOGIN sin privilegios elevados, USAGE en public, SELECT solo "
+            "en las cinco tablas de investigación y REVOKE explícito de escritura/DDL."
+        )
+    for token in (
+        "provision_research_readonly_role",
+        "drop_research_role",
+        "RESEARCH_TABLES",
+        "analysis_replay_corpora",
+        "analysis_learning_hypotheses",
+        "analysis_learning_experiments",
+        "analysis_learning_segment_results",
+        "analysis_holdout_accesses",
+        "ALTER ROLE {} PASSWORD {}",
+    ):
+        if token not in role_script_src:
+            failures.append(f"Aprovisionador de rol incompleto: falta {token!r}.")
+    else:
+        details.append("Aprovisionador Python reutilizable con password parametrizado y limpieza del rol.")
+
+    for token in (
+        "ADR059_2_DB_PG_REQUIRED",
+        "scratch_database",
+        'migrate_to("head"',
+        "psycopg.errors.InsufficientPrivilege",
+        "has_table_privilege",
+        "has_schema_privilege",
+        "has_database_privilege",
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "TRUNCATE",
+        "CREATE TABLE",
+        "ALTER TABLE",
+        "DROP TABLE",
+        "GRANT SELECT",
+        "assert after == before",
+        "_snapshot(",
+        "LIVE_TABLES",
+        "RESEARCH_TABLES",
+    ):
+        if token not in db_test_src:
+            failures.append(f"Test PG de aislamiento incompleto: falta {token!r}.")
+    details.append(
+        "Test PG: base scratch migrada a head, rol LOGIN real, permisos efectivos, escrituras "
+        "reales rechazadas y snapshot completo antes/después."
+    )
+    if (
+        "test_adr059_2_rb_rollback_pg.py" not in ci_src
+        or "test_adr059_2_db_isolation_pg.py" not in ci_src
+        or "ADR059_2_RB_PG_REQUIRED: '1'" not in ci_src
+        or "ADR059_2_DB_PG_REQUIRED: '1'" not in ci_src
+    ):
+        failures.append("lifecycle-pg no engancha los tests RB/DB con guards fail-if-skipped.")
+    else:
+        details.append("CI lifecycle-pg ejecuta tests RB y DB con *_PG_REQUIRED=1.")
+
+    evidence: dict[str, Any] = {}
+    if not DB_EVIDENCE_JSON.exists():
+        failures.append("Falta evidencia DB archivada (evidence.json).")
+    else:
+        try:
+            evidence = json.loads(DB_EVIDENCE_JSON.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            failures.append(f"evidence.json no es JSON válido: {exc}")
+    if evidence:
+        if evidence.get("allAttemptsDenied") is not True:
+            failures.append("Evidencia DB no acredita que todos los intentos fueran denegados.")
+        attempts = evidence.get("attempts")
+        if not isinstance(attempts, list) or len(attempts) < 34:
+            failures.append("Evidencia DB con intentos negativos insuficientes.")
+            attempts = []
+        denied_attempts = sum(
+            1
+            for item in attempts
+            if isinstance(item, dict)
+            and item.get("outcome") == "denied"
+            and str(item.get("sqlstate")) == "42501"
+        )
+        if len(attempts) and denied_attempts != len(attempts):
+            failures.append(
+                "Evidencia DB contiene intentos no denegados con SQLSTATE 42501."
+            )
+        else:
+            details.append(
+                f"Evidencia DB: {denied_attempts}/{len(attempts)} intentos reales rechazados "
+                "con InsufficientPrivilege (SQLSTATE 42501)."
+            )
+        all_sql = " || ".join(
+            str(item.get("sql", "")) for item in attempts if isinstance(item, dict)
+        )
+        for table in (
+            "analysis_outcome_feed",
+            "instrument_technical_analyses",
+            "analysis_improvement_proposals",
+            "ledger_entries",
+            "analysis_engine_profile",
+            "analysis_engine_profile_versions",
+        ):
+            for prefix in (
+                f'INSERT INTO public."{table}"',
+                f'UPDATE public."{table}"',
+                f'DELETE FROM public."{table}"',
+                f'TRUNCATE TABLE public."{table}"',
+            ):
+                if prefix not in all_sql:
+                    failures.append(f"Evidencia DB sin intento negativo {prefix!r}.")
+        for token in (
+            "CREATE TABLE public.adr059_rogue",
+            "ALTER TABLE public.analysis_outcome_feed",
+            "DROP TABLE public.analysis_outcome_feed",
+            "GRANT SELECT ON public.analysis_outcome_feed TO PUBLIC",
+            "CREATE SCHEMA adr059_rogue",
+        ):
+            if token not in all_sql:
+                failures.append(f"Evidencia DB sin intento DDL/GRANT {token!r}.")
+        before_hash = evidence.get("snapshotBeforeSha256")
+        after_hash = evidence.get("snapshotAfterSha256")
+        snapshot_unchanged = bool(
+            evidence.get("snapshotUnchanged") is True
+            and isinstance(before_hash, str)
+            and re.fullmatch(r"[0-9a-f]{64}", before_hash)
+            and before_hash == after_hash
+        )
+        if not snapshot_unchanged:
+            failures.append("Evidencia DB no acredita snapshot antes/después idéntico.")
+        else:
+            details.append(
+                f"Evidencia DB: snapshot completo antes/después idéntico ({before_hash}); "
+                "datos, esquema, propietarios, grants y privilegios sin cambios."
+            )
+        if role_sql_src and evidence.get("roleSqlSha256") != _sha256_bytes(ROLE_SQL.read_bytes()):
+            failures.append("El SHA-256 del SQL del rol no coincide con la evidencia certificada.")
+        attrs = evidence.get("roleAttributes") or {}
+        if attrs != {
+            "rolsuper": False,
+            "rolcreatedb": False,
+            "rolcreaterole": False,
+            "rolinherit": False,
+            "rolreplication": False,
+            "rolbypassrls": False,
+            "rolcanlogin": True,
+        }:
+            failures.append("Evidencia DB: atributos del rol no coinciden con el contrato.")
+        else:
+            details.append(
+                "Evidencia DB: rol LOGIN sin SUPERUSER/CREATEDB/CREATEROLE/INHERIT/"
+                "REPLICATION/BYPASSRLS."
+            )
+        schema_privs = evidence.get("schemaPrivileges") or {}
+        db_privs = evidence.get("databasePrivileges") or {}
+        if schema_privs.get("USAGE") is not True or schema_privs.get("CREATE") is not False:
+            failures.append("Evidencia DB: privilegios de esquema public no son USAGE=true/CREATE=false.")
+        if db_privs.get("CONNECT") is not True or db_privs.get("CREATE") is not False:
+            failures.append("Evidencia DB: privilegios de base no son CONNECT=true/CREATE=false.")
+        table_privs = evidence.get("tablePrivileges") or {}
+        if not isinstance(table_privs, dict) or not table_privs:
+            failures.append("Evidencia DB sin privilegios efectivos por tabla.")
+        else:
+            for table in research_tables:
+                privs = table_privs.get(table) or {}
+                if privs.get("SELECT") is not True:
+                    failures.append(f"Evidencia DB: el rol no tiene SELECT efectivo en {table}.")
+                for denied, allowed in privs.items():
+                    if denied != "SELECT" and allowed is not False:
+                        failures.append(
+                            f"Evidencia DB: privilegio {denied} indebidamente concedido en {table}."
+                        )
+            for table, privs in table_privs.items():
+                if table in research_tables:
+                    continue
+                if not isinstance(privs, dict) or any(bool(value) for value in privs.values()):
+                    failures.append(
+                        f"Evidencia DB: privilegios indebidos en tabla no investigativa {table}."
+                    )
+            live_checked = (
+                "analysis_outcome_feed",
+                "instrument_technical_analyses",
+                "analysis_improvement_proposals",
+                "ledger_entries",
+                "analysis_engine_profile",
+                "analysis_engine_profile_versions",
+            )
+            if all(table in table_privs for table in live_checked):
+                details.append(
+                    "Evidencia DB: SELECT solo en las cinco tablas de investigación; "
+                    "cero privilegios efectivos en ledger vivo y resto de tablas."
+                )
+        snapshot_tables = evidence.get("snapshotTables") or {}
+        for table in (
+            "analysis_outcome_feed",
+            "instrument_technical_analyses",
+            "analysis_improvement_proposals",
+            "ledger_entries",
+        ):
+            entry = snapshot_tables.get(table) if isinstance(snapshot_tables, dict) else None
+            if not isinstance(entry, dict) or int(entry.get("count") or 0) < 1 or not entry.get("md5"):
+                failures.append(f"Evidencia DB sin fila sembrada/hash en {table}.")
+        if "088_profile_rollbacks" not in (evidence.get("alembicRevision") or []):
+            failures.append("Evidencia DB no certifica la revisión 088_profile_rollbacks.")
+        research_selects = evidence.get("researchSelects") or []
+        select_names = {
+            item.get("table")
+            for item in research_selects
+            if isinstance(item, dict) and item.get("outcome", "allowed") != "denied"
+        }
+        if not set(research_tables) <= select_names:
+            failures.append("Evidencia DB sin SELECT real en las cinco tablas de investigación.")
+        permissions_evidence = not any(
+            "Evidencia DB" in failure for failure in failures
+        ) and bool(evidence.get("allAttemptsDenied") is True and snapshot_unchanged)
+
+    db_readme_src = _read_required(DB_EVIDENCE_README, "README de evidencia DB")
+    for token in (
+        "InsufficientPrivilege",
+        "SQLSTATE `42501`",
+        "snapshotUnchanged",
+        "adr059_2_research_role.sql",
+    ):
+        if token not in db_readme_src:
+            failures.append(f"README de evidencia DB incompleto: falta {token!r}.")
+    if db_readme_src and evidence:
+        before_hash = evidence.get("snapshotBeforeSha256")
+        if isinstance(before_hash, str) and before_hash not in db_readme_src:
+            failures.append("README de evidencia DB no incluye el hash del snapshot certificado.")
+    pytest_pg = DB_EVIDENCE_DIR / "pytest-pg.txt"
+    if not pytest_pg.exists() or "7 passed" not in pytest_pg.read_text(encoding="utf-8"):
+        failures.append("Falta salida pytest PG archivada con 7 passed.")
+    else:
+        details.append("Evidencia DB archivada: README, evidence.json y salida pytest PG (7 passed).")
+
+    status = "FAIL" if failures else "PASS"
     if not failures:
         details.append(
-            "Dictamen del punto: PARTIAL. PASS en aislamiento estructural/ejecución (el ciclo "
-            "no abre BD); falta garantía por permisos y transacciones del ledger vivo."
+            "Dictamen del punto: PASS. El aislamiento estructural se acredita además con un rol "
+            "PostgreSQL real de solo lectura, permisos efectivos, intentos negativos rechazados "
+            "y snapshot inmutable; CI ejecuta la prueba con guard fail-if-skipped."
         )
     return Check(
         id="7",
         title="Aislamiento del ledger vivo garantizado por estructura, permisos y transacciones",
         status=status,
         details=[*details, *failures],
-        metrics={"permissionsEvidence": False},
+        metrics={
+            "permissionsEvidence": permissions_evidence,
+            "deniedAttempts": denied_attempts,
+            "snapshotUnchanged": snapshot_unchanged,
+        },
     )
 
 

@@ -1,0 +1,18 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1
+configfile: pyproject.toml
+plugins: anyio-4.14.2, asyncio-1.4.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+packages/py/infrastructure/tests/test_adr059_2_rb_rollback_pg.py::test_migration_088_is_head_and_idempotent PASSED [ 14%]
+packages/py/infrastructure/tests/test_adr059_2_rb_rollback_pg.py::test_rb_rollback_restores_ancestor_and_persists_audit_event PASSED [ 28%]
+packages/py/infrastructure/tests/test_adr059_2_rb_rollback_pg.py::test_rb_rollback_rejects_non_ancestor_tampering_and_stale_origin PASSED [ 42%]
+packages/py/infrastructure/tests/test_adr059_2_db_isolation_pg.py::test_role_has_only_research_select_and_writes_are_rejected_without_state_change PASSED [ 57%]
+packages/py/infrastructure/tests/test_086_analysis_profile_versions_pg.py::test_086_seeds_from_legacy_profile_and_is_idempotent PASSED [ 71%]
+packages/py/infrastructure/tests/test_086_analysis_profile_versions_pg.py::test_086_seeds_defaults_when_no_active_profile_exists PASSED [ 85%]
+packages/py/infrastructure/tests/test_086_analysis_profile_versions_pg.py::test_repository_ack_versions_and_grandparent_rollback_keep_history PASSED [100%]
+
+============================= 7 passed in 14.48s ==============================

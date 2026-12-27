@@ -250,3 +250,63 @@ y en su
   órdenes; `analysis_engine_v2`, `analysis_pack_v2`, goldens v2, umbrales
   60/40, T1/T2, ventana de 20 velas, calendario y los nueve estados congelados;
   `main`, tags y PR #133/#134 sin tocar; expedientes históricos sin reescribir.
+
+## Correctivos RB y DB posteriores a la reauditoría — 2026-12-27
+
+Cierra los dos puntos PARTIAL de la reauditoría del cierre funcional
+(5 PASS · 2 PARTIAL · 0 FAIL). El dictamen recibido y la evidencia están en
+[`dictamen-reauditoria-adr059-2-2026-12-27`](../engineering/evidence/dictamen-reauditoria-adr059-2-2026-12-27/dictamen-recibido.md)
+y [`adr059-2-correctivos-2026-12-27`](../engineering/evidence/adr059-2-correctivos-2026-12-27/README.md).
+
+### Nota de referencias de artefacto
+
+El cierre funcional conserva dos referencias sin mezclarlas: la primera
+ejecución produjo `artifactHash`
+`759a1461e0569c7919ed303c11ae12b0a704dfd5b101ff1568770e7274255915`; la
+re-ejecución sobre árbol limpio `S`
+(`2d412366982a63e72fe852fa9ac5cb49bf243474` / commit `534a7e2f`) produjo
+`artifactHash`
+`fda384d7e68651c28419e82e531bbd915a94f24968fef65d24fc21f9854d0fcd`, porque
+`.gitattributes` preserva los bytes exactos (CRLF incluido). Cada referencia
+pertenece a su propio artefacto.
+
+### Contrato de rollback (ADR-059.2-RB)
+
+**Promoción y rollback son operaciones distintas.** La promoción exige un
+experimento validado y ACK humano, y crea una versión hija nueva. El rollback
+**no** exige ni crea un candidato elegible: recupera una versión previamente
+promovida que conserva validez y no reescribe el historial. El único camino es
+`rollback_profile_version` (repositorio) y su contrato exige cuatro garantías:
+
+1. **Identificación de la versión revertida:** `fromVersionId` debe coincidir
+   con la versión activa real bajo lock del perfil.
+2. **Destino promovido anterior:** `targetVersionId` debe ser un antepasado de
+   la activa siguiendo `parent_version_id`; se rechazan la propia activa, las
+   versiones superiores y los candidatos/ramas no promovidos en el linaje.
+3. **Integridad:** se recalcula `profile_parameter_hash` del destino y se aborta
+   si no coincide con su `parameter_hash` almacenado.
+4. **Auditoría inmutable:** migración `088_profile_rollbacks` crea
+   `analysis_profile_rollbacks` append-only con versión origen/destino, números,
+   relación `ancestor_restore`, hash del destino, actor, motivo y fecha. El
+   actor se obtiene del principal autenticado en la API, no del cliente. El veto
+   que restaura el padre usa el mismo camino gobernado.
+
+Un rollback no crea versiones, no modifica propuestas/experimentos, no altera
+`ackEligible` y no permite saltarse las puertas de promoción. Pruebas unitarias,
+API, web y PostgreSQL real (migración 088) cubren el camino válido y los rechazos
+de ancestro, integridad, origen desactualizado y metadatos vacíos.
+
+### Aislamiento del ledger por permisos (ADR-059.2-DB)
+
+El aislamiento estructural (sin FK ni escrituras del ciclo de investigación
+hacia el ledger vivo) se complementa con un rol PostgreSQL versionado de solo
+lectura (`adr059_2_research_role.sql` + aprovisionador), con `SELECT` únicamente
+sobre las cinco tablas de investigación y sin privilegios sobre las tablas vivas.
+La certificación contra PostgreSQL 16 real en contenedor desechable comprueba
+permisos efectivos con `has_*_privilege`, conexión LOGIN real, 34 intentos
+negativos de escritura/DDL/`GRANT` rechazados con `InsufficientPrivilege` y un
+snapshot completo antes/después idéntico. El job `lifecycle-pg` ejecuta las
+pruebas con guard fail-if-skipped.
+
+Gobernanza intacta: `activationAllowed=false`; AUTO/PAPER/LIVE apagados; `main`,
+tags, PR #133/#134, corpus congelado y ledger vivo sin tocar.
