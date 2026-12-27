@@ -100,3 +100,20 @@ Evidencia detallada en
   desechable eliminado tras la certificación.
 - `activationAllowed=false`; AUTO/PAPER/LIVE siguen deshabilitados.
 - Sin cambios en el corpus replay congelado ni en el artefacto del ciclo.
+
+## Cierre tras el dictamen de 2026-12-27
+
+El dictamen recibido sobre estos correctivos es **7 PASS · 0 PARTIAL · 0 FAIL**
+(cierre funcional completo ADR-059.2), archivado en
+[`dictamen-cierre-funcional-adr059-2-2026-12-27`](../dictamen-cierre-funcional-adr059-2-2026-12-27/README.md).
+
+- **ADR-059.2-RB cerrado:** rollback gobernado separado de promoción, con
+  ancestro, integridad, actor, motivo y auditoría append-only.
+- **ADR-059.2-DB cerrado:** aislamiento acreditado con rol PostgreSQL real de
+  solo lectura, 34/34 intentos negativos rechazados y snapshot inmutable; la
+  garantía queda referida al entorno probado y debe reverificarse si cambia el
+  aprovisionamiento o el esquema.
+- **Resultado de aprendizaje:** mecanismo verificado; mejora empírica **NO
+  DEMOSTRADA**; 0 hipótesis confirmadas; sin promoción de perfil.
+- **Gobernanza intacta:** `activationAllowed=false`; AUTO/PAPER/LIVE
+  deshabilitados; `main`, tags, ledger vivo y corpus congelado sin tocar.

@@ -78,6 +78,11 @@ CORRECTIVOS_README = (
 DB_EVIDENCE_DIR = ROOT / "docs/engineering/evidence/adr059-2-db-2026-12-27"
 DB_EVIDENCE_JSON = DB_EVIDENCE_DIR / "evidence.json"
 DB_EVIDENCE_README = DB_EVIDENCE_DIR / "README.md"
+FINAL_DICTAMEN_DIR = (
+    ROOT / "docs/engineering/evidence/dictamen-cierre-funcional-adr059-2-2026-12-27"
+)
+FINAL_DICTAMEN_RECIBIDO = FINAL_DICTAMEN_DIR / "dictamen-recibido.md"
+FINAL_DICTAMEN_README = FINAL_DICTAMEN_DIR / "README.md"
 
 
 @dataclass
@@ -1092,6 +1097,51 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
         if token not in correctivos_src:
             failures.append(f"Evidencia de correctivos incompleta: falta {token!r}.")
     details.append("Evidencia de correctivos archivada enlazando RB y DB.")
+
+    final_dictamen_src = ""
+    final_readme_src = ""
+    if not FINAL_DICTAMEN_RECIBIDO.exists():
+        failures.append(
+            "Falta el dictamen final 7/7 archivado en "
+            "dictamen-cierre-funcional-adr059-2-2026-12-27/dictamen-recibido.md."
+        )
+    else:
+        final_dictamen_src = FINAL_DICTAMEN_RECIBIDO.read_text(encoding="utf-8")
+    if not FINAL_DICTAMEN_README.exists():
+        failures.append(
+            "Falta el README del dictamen final 7/7 en "
+            "dictamen-cierre-funcional-adr059-2-2026-12-27/README.md."
+        )
+    else:
+        final_readme_src = FINAL_DICTAMEN_README.read_text(encoding="utf-8")
+    final_combined = f"{final_dictamen_src}\n{final_readme_src}"
+    for token in (
+        "7 PASS",
+        "0 PARTIAL",
+        "0 FAIL",
+        "47736d64",
+        "7368f9c1",
+        "63c83431",
+        "34 de 34",
+        "InsufficientPrivilege",
+        "NO DEMOSTRADA",
+        "activationAllowed=false",
+    ):
+        if token not in final_combined:
+            failures.append(f"Dictamen final de cierre incompleto: falta {token!r}.")
+    for token in (
+        "Dictamen de cierre funcional ADR-059.2 — 2026-12-27 (7 PASS / 0 PARTIAL / 0 FAIL)",
+        "dictamen-cierre-funcional-adr059-2-2026-12-27",
+        "Siguiente hito (no implementado en este ciclo)",
+    ):
+        if token not in ficha_src:
+            failures.append(
+                f"ADR-059 no documenta el cierre funcional 7/7 ni el siguiente hito: falta {token!r}."
+            )
+    details.append(
+        "Dictamen final 7/7 archivado con trazabilidad a correctivos, mejora empírica no "
+        "demostrada y siguiente hito acotado."
+    )
 
     status = "FAIL" if failures else "PASS"
     if not failures:

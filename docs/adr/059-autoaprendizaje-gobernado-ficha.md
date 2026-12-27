@@ -310,3 +310,47 @@ pruebas con guard fail-if-skipped.
 
 Gobernanza intacta: `activationAllowed=false`; AUTO/PAPER/LIVE apagados; `main`,
 tags, PR #133/#134, corpus congelado y ledger vivo sin tocar.
+
+## Dictamen de cierre funcional ADR-059.2 — 2026-12-27 (7 PASS / 0 PARTIAL / 0 FAIL)
+
+El dictamen recibido sobre los correctivos RB y DB otorga **7 PASS · 0 PARTIAL
+· 0 FAIL** y declara el cierre funcional completo del mecanismo ADR-059.2. Se
+archiva en
+[`dictamen-cierre-funcional-adr059-2-2026-12-27`](../engineering/evidence/dictamen-cierre-funcional-adr059-2-2026-12-27/README.md)
+(con su salida `verificador-readonly.txt`).
+
+- **Correctivos certificados:** `47736d64` (rollback gobernado), `7368f9c1`
+  (aislamiento PostgreSQL) y `63c83431` (documentación y verificador).
+- **Dimensiones en PASS:** corpus y reproducibilidad; diagnóstico de desenlaces;
+  prerregistro; puertas fail-closed; ACK, promoción y rollback; separación
+  fundamental PIT; aislamiento del ledger vivo.
+- **Rollback gobernado:** rollback no es promoción; recupera una versión
+  previamente promovida e íntegra sin abrir vía a candidatos no elegibles.
+- **PostgreSQL:** aislamiento acreditado con rol real de solo lectura, 34/34
+  intentos negativos rechazados con `InsufficientPrivilege` y snapshot
+  inmutable. La garantía queda referida al entorno probado y debe reverificarse
+  cuando cambie el aprovisionamiento o el esquema.
+- **Resultado de aprendizaje:** mecanismo funcional verificado; mejora empírica
+  **NO DEMOSTRADA**; 0 hipótesis confirmadas en el primer ciclo; promoción de
+  perfil no realizada. No se eleva el estado a «autoaprendizaje con mejora
+  demostrada».
+- **Gobernanza intacta:** `activationAllowed=false`; AUTO/PAPER/LIVE
+  deshabilitados; `main` sin modificaciones; tags existentes inmutables; ledger
+  vivo sin escrituras; corpus congelado y artefacto original preservados. La
+  existencia de la rama `feat/adr-059-2-cierre-funcional` no implica integración
+  en `main` ni autorización de activación.
+
+### Siguiente hito (no implementado en este ciclo)
+
+No se añade más complejidad al mecanismo ADR-059.2. El siguiente objetivo es
+demostrar mejora empírica, no ampliar infraestructura. Criterios exigidos:
+
+1. Nuevas hipótesis preregistradas antes de observar los resultados.
+2. Varios ciclos independientes con corpus congelados.
+3. Evaluación fuera de muestra y control de solapamiento temporal.
+4. Comparación contra el perfil de referencia, midiendo la veracidad del análisis
+   por separado de la rentabilidad.
+5. Ausencia de degradación significativa en otros activos, horizontes y
+   condiciones de mercado.
+6. Promoción exclusivamente tras superar las puertas y obtener autorización
+   humana.
