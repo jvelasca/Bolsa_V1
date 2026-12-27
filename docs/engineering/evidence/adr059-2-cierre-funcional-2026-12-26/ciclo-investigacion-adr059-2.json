@@ -1,7 +1,7 @@
 {
   "artifactVersion": "adr059_2_research_cycle_v1",
-  "generatedAt": "2026-12-27T06:45:14.203374+00:00",
-  "codeCommit": "e07cc4508b50b12f941098df38ce3034a04d8d4f",
+  "generatedAt": "2026-12-27T06:47:26.622510+00:00",
+  "codeCommit": "2d412366982a63e72fe852fa9ac5cb49bf243474",
   "codeTreeHash": "10aa7eb3e7c90e7c0e23615c839f95a9fabdb26e579d283b71afeca62f2792c3",
   "parameterRegistryVersion": "experiment_parameter_registry_v1",
   "baselineProfile": {
@@ -50,10 +50,10 @@
     "liveDatabaseTouched": false
   },
   "corpus": {
-    "corpusId": "replay:bd927bacc5b86d17",
+    "corpusId": "replay:df500b831dcdc773",
     "corpusVersion": "replay_corpus_v1",
     "corpusKind": "replay",
-    "artifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05",
+    "artifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51",
     "barsHash": "3d7754aa6c3d4566e0be7dc3c88fa6952635e64756fad2d073cfb871495d9f5d",
     "calendarHash": "b709ad2571a1dcaa707119123563abe1cc6cc2f488dec1b6a45eeb36374ca76d",
     "construction": {
@@ -140,8 +140,8 @@
   },
   "diagnosis": {
     "corpusKind": "replay",
-    "corpusId": "replay:bd927bacc5b86d17",
-    "corpusArtifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05",
+    "corpusId": "replay:df500b831dcdc773",
+    "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51",
     "diagnosisAsOf": "2026-09-01",
     "n": 483,
     "technical": {
@@ -175,7 +175,7 @@
       "nonOverlappingEpisodes": 24,
       "isolatedFromLiveLedger": true
     },
-    "artifactHash": "c85d93abc52b7cacbc5b854e375879a39c78af742c48f0a1b5622a82a0b42021"
+    "artifactHash": "c0878c36804178da84735ef1bee35fc27f1837a5d4f4af1a3186f18901f9487d"
   },
   "hypothesisGeneration": {
     "status": "hypotheses_generated",
@@ -184,8 +184,8 @@
       "episodes": 24,
       "closedOperable": 284,
       "corpusKind": "replay",
-      "corpusId": "replay:bd927bacc5b86d17",
-      "corpusArtifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05"
+      "corpusId": "replay:df500b831dcdc773",
+      "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51"
     },
     "declaredCandidates": 2,
     "declaredByFamily": {
@@ -196,7 +196,7 @@
   "hypotheses": [
     {
       "hypothesisVersion": "hypothesis_v1",
-      "hypothesisId": "hyp-0143585106ec7a35",
+      "hypothesisId": "hyp-b84810b8de0f8161",
       "family": "thresholds",
       "observedPattern": {
         "scope": "global",
@@ -239,8 +239,8 @@
         "episodes": 24,
         "closedOperable": 284,
         "corpusKind": "replay",
-        "corpusId": "replay:bd927bacc5b86d17",
-        "corpusArtifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05"
+        "corpusId": "replay:df500b831dcdc773",
+        "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51"
       },
       "proposedChange": {
         "thresholds": [
@@ -257,8 +257,8 @@
       "protocol": {
         "protocolVersion": "adr059_2_protocol_v1",
         "corpusKind": "replay",
-        "corpusId": "replay:bd927bacc5b86d17",
-        "corpusArtifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05",
+        "corpusId": "replay:df500b831dcdc773",
+        "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51",
         "developmentSlice": {
           "startDate": "2025-10-16",
           "endDate": "2026-09-01",
@@ -295,11 +295,11 @@
         "preregisteredBeforeEvaluation": true,
         "usedHoldoutForDesign": false
       },
-      "preregistrationHash": "0143585106ec7a3594ebd111951ca7dc2ebfc9d2cbeab85bed6a6883c504766f"
+      "preregistrationHash": "b84810b8de0f81612cd0cd995dd00f1e2d47caef3e47b844d2a5d269f6fd3010"
     },
     {
       "hypothesisVersion": "hypothesis_v1",
-      "hypothesisId": "hyp-687cc7b0d248f814",
+      "hypothesisId": "hyp-af070dbf932178ff",
       "family": "thresholds",
       "observedPattern": {
         "scope": "global",
@@ -342,8 +342,8 @@
         "episodes": 24,
         "closedOperable": 284,
         "corpusKind": "replay",
-        "corpusId": "replay:bd927bacc5b86d17",
-        "corpusArtifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05"
+        "corpusId": "replay:df500b831dcdc773",
+        "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51"
       },
       "proposedChange": {
         "thresholds": [
@@ -360,8 +360,8 @@
       "protocol": {
         "protocolVersion": "adr059_2_protocol_v1",
         "corpusKind": "replay",
-        "corpusId": "replay:bd927bacc5b86d17",
-        "corpusArtifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05",
+        "corpusId": "replay:df500b831dcdc773",
+        "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51",
         "developmentSlice": {
           "startDate": "2025-10-16",
           "endDate": "2026-09-01",
@@ -398,13 +398,13 @@
         "preregisteredBeforeEvaluation": true,
         "usedHoldoutForDesign": false
       },
-      "preregistrationHash": "687cc7b0d248f81413fe8bec8fbbf053852b2b3266f48fef90316fe09f430e69"
+      "preregistrationHash": "af070dbf932178ff15bf473d8fbf8f66a9d966fa9ffbae027d778b3fb42b9c0b"
     }
   ],
   "experiments": [
     {
-      "experimentId": "exp-6834aca5679a170a",
-      "hypothesisId": "hyp-0143585106ec7a35",
+      "experimentId": "exp-1c5702721dc01670",
+      "hypothesisId": "hyp-b84810b8de0f8161",
       "hypothesisFamily": "thresholds",
       "status": "rejected_by_development_gate",
       "decision": "REFUTADA",
@@ -412,8 +412,8 @@
       "requiresHumanAck": true,
       "integratesAutomatically": false,
       "activationAllowed": false,
-      "artifactHash": "6834aca5679a170a8741aa77353da7e514b9e86894babde13ee36383b07b526f",
-      "preregistrationHash": "0143585106ec7a3594ebd111951ca7dc2ebfc9d2cbeab85bed6a6883c504766f",
+      "artifactHash": "1c5702721dc01670d2c324bcfdddb773dd6233e89530ad212018e58f4b621f67",
+      "preregistrationHash": "b84810b8de0f81612cd0cd995dd00f1e2d47caef3e47b844d2a5d269f6fd3010",
       "candidateConfig": {
         "thresholds": [
           65.0,
@@ -7363,13 +7363,13 @@
           ],
           "requiredAssets": 2
         },
-        "artifactHash": "a4a7b7d84f0bec19086ac9dd8dc85a0d817a4bcf9d8659ab405660c8676514ec"
+        "artifactHash": "1baa46f4b044a2fd4c08e55fb6f945ac221f04b340e6ac61d9483bd77e502ea4"
       },
       "holdout": null
     },
     {
-      "experimentId": "exp-5a3d655696fff71f",
-      "hypothesisId": "hyp-687cc7b0d248f814",
+      "experimentId": "exp-1baf4928d462f966",
+      "hypothesisId": "hyp-af070dbf932178ff",
       "hypothesisFamily": "thresholds",
       "status": "rejected_by_development_gate",
       "decision": "REFUTADA",
@@ -7377,8 +7377,8 @@
       "requiresHumanAck": true,
       "integratesAutomatically": false,
       "activationAllowed": false,
-      "artifactHash": "5a3d655696fff71f27eadd0e72ce1eab7a9d81ea4ab07c7514363a2e257219b8",
-      "preregistrationHash": "687cc7b0d248f81413fe8bec8fbbf053852b2b3266f48fef90316fe09f430e69",
+      "artifactHash": "1baf4928d462f966ac4a4782214093820ff632cd58ac09aac17c01a9fe9020bb",
+      "preregistrationHash": "af070dbf932178ff15bf473d8fbf8f66a9d966fa9ffbae027d778b3fb42b9c0b",
       "candidateConfig": {
         "thresholds": [
           55.0,
@@ -14617,7 +14617,7 @@
           "improvedAssets": [],
           "requiredAssets": 2
         },
-        "artifactHash": "eabb4afb439dde291cfa8acc2957218650a9cb21c314e5c63eb27f017f83e1a2"
+        "artifactHash": "af7663b2b0b886968567bcd09029a4ea07da3aa66e5317b127a07fb881a2c82d"
       },
       "holdout": null
     }
@@ -14626,12 +14626,12 @@
     {
       "experimentVersion": "adr059_2_experiment_v1",
       "corpusKind": "replay",
-      "corpusId": "replay:bd927bacc5b86d17",
-      "corpusArtifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05",
-      "hypothesisId": "hyp-0143585106ec7a35",
+      "corpusId": "replay:df500b831dcdc773",
+      "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51",
+      "hypothesisId": "hyp-b84810b8de0f8161",
       "hypothesisFamily": "thresholds",
-      "preregistrationHash": "0143585106ec7a3594ebd111951ca7dc2ebfc9d2cbeab85bed6a6883c504766f",
-      "protocolHash": "27482ecd597a5d8fe4cd44e33e418f49071941ebd9cc3da423841091f0d87baa",
+      "preregistrationHash": "b84810b8de0f81612cd0cd995dd00f1e2d47caef3e47b844d2a5d269f6fd3010",
+      "protocolHash": "b9baa1cfa133558ac16e01d02fb75b3cf5a883b74d3e9105377b65cfbc177b5c",
       "baselineConfig": {
         "thresholds": [
           60.0,
@@ -14657,12 +14657,12 @@
         "stage": "development",
         "status": "rejected_by_development_gate",
         "corpusKind": "replay",
-        "corpusId": "replay:bd927bacc5b86d17",
-        "corpusArtifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05",
-        "hypothesisId": "hyp-0143585106ec7a35",
+        "corpusId": "replay:df500b831dcdc773",
+        "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51",
+        "hypothesisId": "hyp-b84810b8de0f8161",
         "hypothesisFamily": "thresholds",
-        "preregistrationHash": "0143585106ec7a3594ebd111951ca7dc2ebfc9d2cbeab85bed6a6883c504766f",
-        "protocolHash": "27482ecd597a5d8fe4cd44e33e418f49071941ebd9cc3da423841091f0d87baa",
+        "preregistrationHash": "b84810b8de0f81612cd0cd995dd00f1e2d47caef3e47b844d2a5d269f6fd3010",
+        "protocolHash": "b9baa1cfa133558ac16e01d02fb75b3cf5a883b74d3e9105377b65cfbc177b5c",
         "baselineConfig": {
           "thresholds": [
             60.0,
@@ -21626,7 +21626,7 @@
         "waitingForAck": false,
         "integratesAutomatically": false,
         "activationAllowed": false,
-        "artifactHash": "a4a7b7d84f0bec19086ac9dd8dc85a0d817a4bcf9d8659ab405660c8676514ec"
+        "artifactHash": "1baa46f4b044a2fd4c08e55fb6f945ac221f04b340e6ac61d9483bd77e502ea4"
       },
       "holdoutEvaluation": null,
       "status": "rejected_by_development_gate",
@@ -21662,18 +21662,18 @@
       "requiresHumanAck": true,
       "integratesAutomatically": false,
       "activationAllowed": false,
-      "artifactHash": "6834aca5679a170a8741aa77353da7e514b9e86894babde13ee36383b07b526f",
-      "experimentId": "exp-6834aca5679a170a"
+      "artifactHash": "1c5702721dc01670d2c324bcfdddb773dd6233e89530ad212018e58f4b621f67",
+      "experimentId": "exp-1c5702721dc01670"
     },
     {
       "experimentVersion": "adr059_2_experiment_v1",
       "corpusKind": "replay",
-      "corpusId": "replay:bd927bacc5b86d17",
-      "corpusArtifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05",
-      "hypothesisId": "hyp-687cc7b0d248f814",
+      "corpusId": "replay:df500b831dcdc773",
+      "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51",
+      "hypothesisId": "hyp-af070dbf932178ff",
       "hypothesisFamily": "thresholds",
-      "preregistrationHash": "687cc7b0d248f81413fe8bec8fbbf053852b2b3266f48fef90316fe09f430e69",
-      "protocolHash": "27482ecd597a5d8fe4cd44e33e418f49071941ebd9cc3da423841091f0d87baa",
+      "preregistrationHash": "af070dbf932178ff15bf473d8fbf8f66a9d966fa9ffbae027d778b3fb42b9c0b",
+      "protocolHash": "b9baa1cfa133558ac16e01d02fb75b3cf5a883b74d3e9105377b65cfbc177b5c",
       "baselineConfig": {
         "thresholds": [
           60.0,
@@ -21699,12 +21699,12 @@
         "stage": "development",
         "status": "rejected_by_development_gate",
         "corpusKind": "replay",
-        "corpusId": "replay:bd927bacc5b86d17",
-        "corpusArtifactHash": "4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05",
-        "hypothesisId": "hyp-687cc7b0d248f814",
+        "corpusId": "replay:df500b831dcdc773",
+        "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51",
+        "hypothesisId": "hyp-af070dbf932178ff",
         "hypothesisFamily": "thresholds",
-        "preregistrationHash": "687cc7b0d248f81413fe8bec8fbbf053852b2b3266f48fef90316fe09f430e69",
-        "protocolHash": "27482ecd597a5d8fe4cd44e33e418f49071941ebd9cc3da423841091f0d87baa",
+        "preregistrationHash": "af070dbf932178ff15bf473d8fbf8f66a9d966fa9ffbae027d778b3fb42b9c0b",
+        "protocolHash": "b9baa1cfa133558ac16e01d02fb75b3cf5a883b74d3e9105377b65cfbc177b5c",
         "baselineConfig": {
           "thresholds": [
             60.0,
@@ -28957,7 +28957,7 @@
         "waitingForAck": false,
         "integratesAutomatically": false,
         "activationAllowed": false,
-        "artifactHash": "eabb4afb439dde291cfa8acc2957218650a9cb21c314e5c63eb27f017f83e1a2"
+        "artifactHash": "af7663b2b0b886968567bcd09029a4ea07da3aa66e5317b127a07fb881a2c82d"
       },
       "holdoutEvaluation": null,
       "status": "rejected_by_development_gate",
@@ -28992,8 +28992,8 @@
       "requiresHumanAck": true,
       "integratesAutomatically": false,
       "activationAllowed": false,
-      "artifactHash": "5a3d655696fff71f27eadd0e72ce1eab7a9d81ea4ab07c7514363a2e257219b8",
-      "experimentId": "exp-5a3d655696fff71f"
+      "artifactHash": "1baf4928d462f966ac4a4782214093820ff632cd58ac09aac17c01a9fe9020bb",
+      "experimentId": "exp-1baf4928d462f966"
     }
   ],
   "holdout": {
@@ -29039,5 +29039,5 @@
     "humanAckRequired": true,
     "activationAllowed": false
   },
-  "artifactHash": "743c4187a969bbd78d9c6275640ee54db832cd1db281aa7f8b5b4f2ea3fa22f6"
+  "artifactHash": "fda384d7e68651c28419e82e531bbd915a94f24968fef65d24fc21f9854d0fcd"
 }

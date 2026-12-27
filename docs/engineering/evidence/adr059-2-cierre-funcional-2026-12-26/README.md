@@ -17,19 +17,19 @@
 
 | Elemento | Hash |
 | --- | --- |
-| `artifactHash` del ciclo | `743c4187a969bbd78d9c6275640ee54db832cd1db281aa7f8b5b4f2ea3fa22f6` |
-| `codeCommit` sellado | `e07cc4508b50b12f941098df38ce3034a04d8d4f` |
+| `artifactHash` del ciclo | `fda384d7e68651c28419e82e531bbd915a94f24968fef65d24fc21f9854d0fcd` |
+| `codeCommit` sellado | `2d412366982a63e72fe852fa9ac5cb49bf243474` |
 | `codeTreeHash` | `10aa7eb3e7c90e7c0e23615c839f95a9fabdb26e579d283b71afeca62f2792c3` |
-| `corpusId` | `replay:bd927bacc5b86d17` |
-| Corpus `artifactHash` | `4676b0b58dc11123631598fbf8bd1abc0086b67b9a3fa7b842a0b9c83e298b05` |
+| `corpusId` | `replay:df500b831dcdc773` |
+| Corpus `artifactHash` | `455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51` |
 | `barsHash` | `3d7754aa6c3d4566e0be7dc3c88fa6952635e64756fad2d073cfb871495d9f5d` |
 | `calendarHash` | `b709ad2571a1dcaa707119123563abe1cc6cc2f488dec1b6a45eeb36374ca76d` |
 | Hold-out `sealHash` | `a6ef14007767c69ab8342321240759db35b74dd209cf090f1c8367e2ace47eaf` |
-| Diagnóstico 059.1 `artifactHash` | `c85d93abc52b7cacbc5b854e375879a39c78af742c48f0a1b5622a82a0b42021` |
-| Experimento 1 `artifactHash` | `6834aca5679a170a8741aa77353da7e514b9e86894babde13ee36383b07b526f` |
-| Experimento 2 `artifactHash` | `5a3d655696fff71f27eadd0e72ce1eab7a9d81ea4ab07c7514363a2e257219b8` |
+| Diagnóstico 059.1 `artifactHash` | `c0878c36804178da84735ef1bee35fc27f1837a5d4f4af1a3186f18901f9487d` |
+| Experimento 1 `artifactHash` | `1c5702721dc01670d2c324bcfdddb773dd6233e89530ad212018e58f4b621f67` |
+| Experimento 2 `artifactHash` | `1baf4928d462f966ac4a4782214093820ff632cd58ac09aac17c01a9fe9020bb` |
 
-El `artifactHash` excluye únicamente `generatedAt`; dos ejecuciones consecutivas producen el mismo hash. Las barras congeladas hacen que el ciclo no dependa de red ni de base de datos para repetirse. Esta tabla corresponde a la re-ejecución en árbol limpio sobre el SHA sellado `e07cc4508b50b12f941098df38ce3034a04d8d4f`: `barsHash`, `calendarHash` y sello de hold-out son idénticos a la ejecución previa; los hashes que dependen de `codeCommit` (corpus, hipótesis, diagnóstico y experimentos) se recalculan de forma determinista. Ver `reauditoria-independiente-e07cc450.md`.
+El `artifactHash` excluye únicamente `generatedAt`; dos ejecuciones consecutivas sobre el mismo `codeCommit` producen el mismo hash. Las barras congeladas hacen que el ciclo no dependa de red ni de base de datos para repetirse, y `.gitattributes` preserva sus bytes exactos (CRLF incluido) para que los SHA-256 del manifiesto se verifiquen también desde un clon limpio. Esta tabla corresponde a la re-ejecución en árbol limpio sobre el SHA sellado `2d412366982a63e72fe852fa9ac5cb49bf243474`: `barsHash`, `calendarHash` y sello de hold-out son idénticos a las ejecuciones previas; los hashes que dependen de `codeCommit` (corpus, hipótesis, diagnóstico y experimentos) se recalculan de forma determinista. Ver `reauditoria-independiente-2d412366.md`.
 
 ## Resultado del primer ciclo real sobre replay
 
