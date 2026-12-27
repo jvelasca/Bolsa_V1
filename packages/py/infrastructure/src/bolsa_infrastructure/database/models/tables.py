@@ -2291,6 +2291,181 @@ class AnalysisImprovementProposalRow(Base):
     )
 
 
+class AnalysisReplayCorpusRow(Base):
+    """Corpus replay versionado ADR-059.2, aislado del ledger vivo."""
+
+    __tablename__ = "analysis_replay_corpora"
+    __table_args__ = (
+        UniqueConstraint("corpus_id", name="analysis_replay_corpora_corpus_id_key"),
+        CheckConstraint(
+            "corpus_kind IN ('replay')",
+            name="analysis_replay_corpora_kind_replay_only",
+        ),
+        Index(
+            "analysis_replay_corpora_kind_created_idx",
+            "corpus_kind",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    corpus_id: Mapped[str] = mapped_column("corpus_id", String, nullable=False)
+    corpus_version: Mapped[str] = mapped_column("corpus_version", String, nullable=False)
+    corpus_kind: Mapped[str] = mapped_column("corpus_kind", String, nullable=False)
+    code_commit: Mapped[str] = mapped_column("code_commit", String, nullable=False)
+    bars_hash: Mapped[str] = mapped_column("bars_hash", String, nullable=False)
+    calendar_hash: Mapped[str] = mapped_column("calendar_hash", String, nullable=False)
+    artifact_hash: Mapped[str] = mapped_column("artifact_hash", String, nullable=False)
+    baseline_profile: Mapped[dict[str, Any]] = mapped_column(
+        "baseline_profile", JSONB, nullable=False
+    )
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
+class AnalysisLearningHypothesisRow(Base):
+    """Hipótesis pre-registrada ADR-059.2. Guarda todo intento, incluso rechazado."""
+
+    __tablename__ = "analysis_learning_hypotheses"
+    __table_args__ = (
+        UniqueConstraint(
+            "hypothesis_id",
+            name="analysis_learning_hypotheses_hypothesis_id_key",
+        ),
+        Index(
+            "analysis_learning_hypotheses_corpus_family_idx",
+            "corpus_id",
+            "family",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    hypothesis_id: Mapped[str] = mapped_column("hypothesis_id", String, nullable=False)
+    corpus_id: Mapped[str] = mapped_column("corpus_id", String, nullable=False)
+    family: Mapped[str] = mapped_column(String, nullable=False)
+    preregistration_hash: Mapped[str] = mapped_column(
+        "preregistration_hash", String, nullable=False
+    )
+    status: Mapped[str] = mapped_column(String, nullable=False)
+    protocol: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
+class AnalysisLearningExperimentRow(Base):
+    """Intento experimental ADR-059.2 con resultado de desarrollo y hold-out."""
+
+    __tablename__ = "analysis_learning_experiments"
+    __table_args__ = (
+        UniqueConstraint(
+            "experiment_id",
+            name="analysis_learning_experiments_experiment_id_key",
+        ),
+        Index(
+            "analysis_learning_experiments_corpus_status_idx",
+            "corpus_id",
+            "status",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    experiment_id: Mapped[str] = mapped_column("experiment_id", String, nullable=False)
+    hypothesis_id: Mapped[str] = mapped_column("hypothesis_id", String, nullable=False)
+    corpus_id: Mapped[str] = mapped_column("corpus_id", String, nullable=False)
+    status: Mapped[str] = mapped_column(String, nullable=False)
+    decision: Mapped[str] = mapped_column(String, nullable=False)
+    protocol_hash: Mapped[str | None] = mapped_column("protocol_hash", String, nullable=True)
+    candidate_config_hash: Mapped[str | None] = mapped_column(
+        "candidate_config_hash", String, nullable=True
+    )
+    baseline_config: Mapped[dict[str, Any]] = mapped_column(
+        "baseline_config", JSONB, nullable=False
+    )
+    candidate_config: Mapped[dict[str, Any]] = mapped_column(
+        "candidate_config", JSONB, nullable=False
+    )
+    development: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    holdout: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    result: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    reasons: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    ack_eligible: Mapped[bool] = mapped_column(
+        "ack_eligible", Boolean, nullable=False, default=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(
+        "completed_at", DateTime(timezone=True), nullable=True
+    )
+
+
+class AnalysisLearningSegmentResultRow(Base):
+    """Resultados por tramo, activo, régimen, dirección o pliegue."""
+
+    __tablename__ = "analysis_learning_segment_results"
+    __table_args__ = (
+        Index(
+            "analysis_learning_segment_results_experiment_idx",
+            "experiment_id",
+            "stage",
+            "segment_kind",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    experiment_id: Mapped[str] = mapped_column("experiment_id", String, nullable=False)
+    stage: Mapped[str] = mapped_column(String, nullable=False)
+    segment_kind: Mapped[str] = mapped_column("segment_kind", String, nullable=False)
+    segment_key: Mapped[str] = mapped_column("segment_key", String, nullable=False)
+    arm: Mapped[str] = mapped_column(String, nullable=False)
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
+class AnalysisHoldoutAccessRow(Base):
+    """Auditoría de cada intento de apertura del hold-out sellado."""
+
+    __tablename__ = "analysis_holdout_accesses"
+    __table_args__ = (
+        Index(
+            "analysis_holdout_accesses_corpus_family_idx",
+            "corpus_id",
+            "hypothesis_family",
+            "allowed",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    corpus_id: Mapped[str] = mapped_column("corpus_id", String, nullable=False)
+    holdout_seal_hash: Mapped[str] = mapped_column(
+        "holdout_seal_hash", String, nullable=False
+    )
+    hypothesis_id: Mapped[str] = mapped_column("hypothesis_id", String, nullable=False)
+    hypothesis_family: Mapped[str] = mapped_column(
+        "hypothesis_family", String, nullable=False
+    )
+    experiment_id: Mapped[str | None] = mapped_column(
+        "experiment_id", String, nullable=True
+    )
+    allowed: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    reason: Mapped[str] = mapped_column(String, nullable=False)
+    explicit_authorization: Mapped[str | None] = mapped_column(
+        "explicit_authorization", String, nullable=True
+    )
+    metadata_payload: Mapped[dict[str, Any]] = mapped_column(
+        "metadata", JSONB, nullable=False, default=dict
+    )
+    requested_at: Mapped[datetime] = mapped_column(
+        "requested_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
 class AnalysisEngineProfileVersionRow(Base):
     """Versión inmutable del perfil del motor de análisis (ADR-059 §8)."""
 
@@ -2331,6 +2506,18 @@ class AnalysisEngineProfileVersionRow(Base):
     parameter_hash: Mapped[str] = mapped_column("parameter_hash", String, nullable=False)
     source_proposal_id: Mapped[str | None] = mapped_column(
         "source_proposal_id", String, nullable=True
+    )
+    source_hypothesis_id: Mapped[str | None] = mapped_column(
+        "source_hypothesis_id", String, nullable=True
+    )
+    source_experiment_id: Mapped[str | None] = mapped_column(
+        "source_experiment_id", String, nullable=True
+    )
+    source_corpus_id: Mapped[str | None] = mapped_column(
+        "source_corpus_id", String, nullable=True
+    )
+    evaluation_snapshot: Mapped[dict[str, Any] | None] = mapped_column(
+        "evaluation_snapshot", JSONB, nullable=True
     )
     activation_reason: Mapped[str] = mapped_column(
         "activation_reason", String, nullable=False

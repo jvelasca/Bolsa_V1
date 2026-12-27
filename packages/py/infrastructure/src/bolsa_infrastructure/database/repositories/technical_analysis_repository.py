@@ -7,7 +7,7 @@ import json
 from datetime import UTC, date, datetime
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from bolsa_infrastructure.database.models import (
@@ -218,6 +218,10 @@ class SqlAlchemyTechnicalAnalysisRepository:
         source_proposal_id: str | None = None,
         activation_reason: str,
         parent_version_id: str | None = None,
+        source_hypothesis_id: str | None = None,
+        source_experiment_id: str | None = None,
+        source_corpus_id: str | None = None,
+        evaluation_snapshot: dict[str, Any] | None = None,
     ) -> tuple[AnalysisEngineProfileVersionRow, AnalysisEngineProfileRow]:
         """Crea una versión inmutable hija de la activa y mueve el puntero."""
         profile = await self._locked_profile_row()
@@ -258,6 +262,10 @@ class SqlAlchemyTechnicalAnalysisRepository:
                 parameters=params,
             ),
             source_proposal_id=source_proposal_id,
+            source_hypothesis_id=source_hypothesis_id,
+            source_experiment_id=source_experiment_id,
+            source_corpus_id=source_corpus_id,
+            evaluation_snapshot=evaluation_snapshot,
             activation_reason=str(activation_reason),
             created_at=now,
         )
@@ -339,6 +347,58 @@ class SqlAlchemyTechnicalAnalysisRepository:
         stmt = select(AnalysisOutcomeFeedRow).where(AnalysisOutcomeFeedRow.card_id == card_id)
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
+
+    async def list_feed_reconciliation_candidates(
+        self,
+        *,
+        limit: int = 500,
+    ) -> list[InstrumentTechnicalAnalysisRow]:
+        """Fichas sin fila de feed o con fila potencialmente obsoleta."""
+        stmt = (
+            select(InstrumentTechnicalAnalysisRow)
+            .outerjoin(
+                AnalysisOutcomeFeedRow,
+                AnalysisOutcomeFeedRow.card_id == InstrumentTechnicalAnalysisRow.id,
+            )
+            .where(
+                or_(
+                    AnalysisOutcomeFeedRow.id.is_(None),
+                    AnalysisOutcomeFeedRow.updated_at
+                    < InstrumentTechnicalAnalysisRow.updated_at,
+                )
+            )
+            .order_by(InstrumentTechnicalAnalysisRow.updated_at.asc())
+            .limit(int(limit))
+        )
+        result = await self._session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def count_cards_missing_feed(self) -> int:
+        """Número de fichas publicadas sin fila en el ledger de desenlaces."""
+        stmt = (
+            select(func.count())
+            .select_from(InstrumentTechnicalAnalysisRow)
+            .outerjoin(
+                AnalysisOutcomeFeedRow,
+                AnalysisOutcomeFeedRow.card_id == InstrumentTechnicalAnalysisRow.id,
+            )
+            .where(AnalysisOutcomeFeedRow.id.is_(None))
+        )
+        result = await self._session.scalar(stmt)
+        return int(result or 0)
+
+    async def list_all_feed(self, *, limit: int = 5000) -> list[AnalysisOutcomeFeedRow]:
+        """Ledger de todos los valores para diagnóstico agregado."""
+        stmt = (
+            select(AnalysisOutcomeFeedRow)
+            .order_by(
+                AnalysisOutcomeFeedRow.as_of_bar_date.asc(),
+                AnalysisOutcomeFeedRow.card_id.asc(),
+            )
+            .limit(int(limit))
+        )
+        result = await self._session.execute(stmt)
+        return list(result.scalars().all())
 
     async def list_feed(
         self,
