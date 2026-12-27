@@ -19,3 +19,9 @@
 # a LF en el índice rompería la verificación desde el checkout remoto.
 validation_campaigns/** -text
 docs/engineering/auditoria-brecha-auto-2026-12-16.md -text
+
+# ADR-059.2: las barras congeladas se verifican por SHA-256 byte a byte contra
+# el manifiesto; el checkout DEBE reproducir exactamente el contenido original
+# (CRLF incluido). Normalizar a LF rompe `_load_frozen_replay_bars`.
+docs/engineering/evidence/adr059-2-cierre-funcional-2026-12-26/replay_bars/** -text
+docs/engineering/evidence/adr059-2-cierre-funcional-2026-12-26/replay_bars_manifest.json -text
