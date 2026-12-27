@@ -5,15 +5,6 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from bolsa_api.api.dependencies import (
-    get_db_session,
-    get_instrument_repository,
-    get_ohlcv_repository,
-)
 from bolsa_application.learning_research_service import LearningResearchService
 from bolsa_application.technical_analysis_service import TechnicalAnalysisService
 from bolsa_infrastructure.database.repositories.learning_research_repository import (
@@ -25,6 +16,16 @@ from bolsa_infrastructure.database.repositories.technical_analysis_repository im
 from bolsa_infrastructure.market_calendar_catalog import (
     runtime_calendar_resolver_optional,
 )
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from bolsa_api.api.dependencies import (
+    get_db_session,
+    get_instrument_repository,
+    get_ohlcv_repository,
+)
+from bolsa_api.auth.request_principal import get_request_principal
 
 router = APIRouter()
 
@@ -137,11 +138,16 @@ async def acknowledge_improvement(
 @router.post("/technical-analysis/improvements/{proposal_id}/veto")
 async def veto_improvement(
     proposal_id: str,
+    request: Request,
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> dict[str, Any]:
     """Veta una propuesta o restaura la versión anterior si ya se había integrado."""
     try:
-        payload = await _service(session).veto(proposal_id)
+        payload = await _service(session).veto(
+            proposal_id,
+            actor=get_request_principal(request),
+            reason="human_veto",
+        )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Propuesta no encontrada") from exc
     except ValueError as exc:
@@ -321,10 +327,15 @@ async def learning_ack_experiment(
 @router.post("/technical-analysis/learning/experiments/{experiment_id}/veto")
 async def learning_veto_experiment(
     experiment_id: str,
+    request: Request,
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> dict[str, Any]:
     try:
-        payload = await _service(session).veto(experiment_id)
+        payload = await _service(session).veto(
+            experiment_id,
+            actor=get_request_principal(request),
+            reason="human_veto",
+        )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Experimento no encontrado") from exc
     except ValueError as exc:
@@ -336,8 +347,9 @@ async def learning_veto_experiment(
 class ProfileRollbackRequest(BaseModel):
     """Solicitud de rollback gobernado a una versión anterior del perfil."""
 
+    fromVersionId: str
     targetVersionId: str
-    reason: str | None = None
+    reason: str
 
 
 @router.get("/technical-analysis/profile/versions")
@@ -353,12 +365,15 @@ async def list_profile_versions(
 @router.post("/technical-analysis/profile/rollback")
 async def rollback_profile(
     body: ProfileRollbackRequest,
+    request: Request,
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> dict[str, Any]:
-    """Activa una versión anterior del perfil sin borrar el historial."""
+    """Recupera una versión promovida anterior con auditoría (no es promoción)."""
     try:
         payload = await _service(session).rollback_profile(
+            body.fromVersionId,
             body.targetVersionId,
+            actor=get_request_principal(request),
             reason=body.reason,
         )
     except KeyError as exc:

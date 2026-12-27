@@ -2527,6 +2527,79 @@ class AnalysisEngineProfileVersionRow(Base):
     )
 
 
+class AnalysisProfileRollbackRow(Base):
+    """Evento append-only de rollback gobernado del perfil (ADR-059.2-RB)."""
+
+    __tablename__ = "analysis_profile_rollbacks"
+    __table_args__ = (
+        Index(
+            "analysis_profile_rollbacks_from_created_idx",
+            "from_version_id",
+            "created_at",
+        ),
+        Index(
+            "analysis_profile_rollbacks_to_created_idx",
+            "to_version_id",
+            "created_at",
+        ),
+        CheckConstraint(
+            "relation IN ('ancestor_restore')",
+            name="analysis_profile_rollbacks_relation_valid",
+        ),
+        CheckConstraint(
+            "to_version_number < from_version_number",
+            name="analysis_profile_rollbacks_restores_previous_version",
+        ),
+        CheckConstraint(
+            "length(trim(actor)) > 0",
+            name="analysis_profile_rollbacks_actor_not_blank",
+        ),
+        CheckConstraint(
+            "length(trim(reason)) > 0",
+            name="analysis_profile_rollbacks_reason_not_blank",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    from_version_id: Mapped[str] = mapped_column(
+        "from_version_id",
+        String,
+        ForeignKey(
+            "analysis_engine_profile_versions.id",
+            name="analysis_profile_rollbacks_from_version_id_fkey",
+            ondelete="RESTRICT",
+        ),
+        nullable=False,
+    )
+    to_version_id: Mapped[str] = mapped_column(
+        "to_version_id",
+        String,
+        ForeignKey(
+            "analysis_engine_profile_versions.id",
+            name="analysis_profile_rollbacks_to_version_id_fkey",
+            ondelete="RESTRICT",
+        ),
+        nullable=False,
+    )
+    from_version_number: Mapped[int] = mapped_column(
+        "from_version_number", Integer, nullable=False
+    )
+    to_version_number: Mapped[int] = mapped_column(
+        "to_version_number", Integer, nullable=False
+    )
+    relation: Mapped[str] = mapped_column(
+        "relation", String, nullable=False, server_default="ancestor_restore"
+    )
+    target_parameter_hash: Mapped[str] = mapped_column(
+        "target_parameter_hash", String, nullable=False
+    )
+    actor: Mapped[str] = mapped_column("actor", String, nullable=False)
+    reason: Mapped[str] = mapped_column("reason", String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+
+
 class AnalysisEngineProfileRow(Base):
     """Puntero al perfil activo del motor de análisis y espejo de sus umbrales."""
 

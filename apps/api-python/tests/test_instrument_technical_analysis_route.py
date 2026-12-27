@@ -213,3 +213,131 @@ async def test_technical_analysis_invalid_timeframe_returns_422(
 
     assert response.status_code == 422
     assert response.json()["detail"] == "La ficha solo se publica en diario o semanal."
+
+
+class _GovernanceStub:
+    def __init__(self, outcome: dict[str, Any] | Exception | None = None) -> None:
+        self._outcome = outcome
+        self.calls: list[dict[str, Any]] = []
+
+    async def rollback_profile(
+        self,
+        from_version_id: str,
+        target_version_id: str,
+        *,
+        actor: str,
+        reason: str,
+    ) -> dict[str, Any]:
+        self.calls.append(
+            {
+                "from": from_version_id,
+                "target": target_version_id,
+                "actor": actor,
+                "reason": reason,
+            }
+        )
+        if isinstance(self._outcome, Exception):
+            raise self._outcome
+        return self._outcome or {"versionId": target_version_id}
+
+    async def veto(
+        self,
+        proposal_or_experiment_id: str,
+        *,
+        actor: str,
+        reason: str,
+    ) -> dict[str, Any]:
+        self.calls.append(
+            {
+                "id": proposal_or_experiment_id,
+                "actor": actor,
+                "reason": reason,
+            }
+        )
+        if isinstance(self._outcome, Exception):
+            raise self._outcome
+        return self._outcome or {"id": proposal_or_experiment_id}
+
+
+async def test_profile_rollback_requires_from_target_and_reason(
+    monkeypatch: pytest.MonkeyPatch, client: AsyncClient
+) -> None:
+    service = _GovernanceStub()
+    _stub(monkeypatch, service)  # type: ignore[arg-type]
+
+    response = await client.post(
+        "/api/technical-analysis/profile/rollback",
+        json={"targetVersionId": "pv-1", "reason": "manual"},
+    )
+
+    assert response.status_code == 422
+    assert service.calls == []
+
+
+async def test_profile_rollback_passes_principal_actor_and_commits(
+    monkeypatch: pytest.MonkeyPatch, client: AsyncClient
+) -> None:
+    _Session.commits = 0
+    service = _GovernanceStub({"versionId": "pv-1"})
+    _stub(monkeypatch, service)  # type: ignore[arg-type]
+    monkeypatch.setattr(route, "get_request_principal", lambda _request: "auditor-jwt")
+
+    response = await client.post(
+        "/api/technical-analysis/profile/rollback",
+        json={
+            "fromVersionId": "pv-3",
+            "targetVersionId": "pv-1",
+            "reason": "restaurar version estable",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"data": {"versionId": "pv-1"}}
+    assert service.calls == [
+        {
+            "from": "pv-3",
+            "target": "pv-1",
+            "actor": "auditor-jwt",
+            "reason": "restaurar version estable",
+        }
+    ]
+    assert _Session.commits == 1
+
+
+async def test_profile_rollback_maps_value_error_to_409_and_key_error_to_404(
+    monkeypatch: pytest.MonkeyPatch, client: AsyncClient
+) -> None:
+    _stub(
+        monkeypatch,
+        _GovernanceStub(ValueError("La versión destino no es antepasada.")),  # type: ignore[arg-type]
+    )
+    response = await client.post(
+        "/api/technical-analysis/profile/rollback",
+        json={"fromVersionId": "pv-3", "targetVersionId": "pv-x", "reason": "r"},
+    )
+    assert response.status_code == 409
+    assert "antepasada" in response.json()["detail"]
+
+    _stub(monkeypatch, _GovernanceStub(KeyError("pv-missing")))  # type: ignore[arg-type]
+    response = await client.post(
+        "/api/technical-analysis/profile/rollback",
+        json={"fromVersionId": "pv-3", "targetVersionId": "pv-missing", "reason": "r"},
+    )
+    assert response.status_code == 404
+
+
+async def test_veto_routes_pass_principal_actor_with_explicit_reason(
+    monkeypatch: pytest.MonkeyPatch, client: AsyncClient
+) -> None:
+    service = _GovernanceStub({"status": "vetoed"})
+    _stub(monkeypatch, service)  # type: ignore[arg-type]
+    monkeypatch.setattr(route, "get_request_principal", lambda _request: "operador-1")
+
+    response = await client.post(
+        "/api/technical-analysis/learning/experiments/exp-1/veto"
+    )
+
+    assert response.status_code == 200
+    assert service.calls == [
+        {"id": "exp-1", "actor": "operador-1", "reason": "human_veto"}
+    ]

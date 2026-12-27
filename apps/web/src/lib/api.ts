@@ -2224,8 +2224,9 @@ export const api = {
   },
 
   rollbackTechnicalAnalysisProfile: async (
+    fromVersionId: string,
     targetVersionId: string,
-    reason?: string,
+    reason: string,
   ) => {
     const res = await fetch(
       `${API_URL}/api/technical-analysis/profile/rollback`,
@@ -2233,7 +2234,7 @@ export const api = {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetVersionId, reason }),
+        body: JSON.stringify({ fromVersionId, targetVersionId, reason }),
       },
     );
     if (!res.ok) throw new ApiError(res.statusText, res.status);

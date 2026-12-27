@@ -396,7 +396,7 @@ function LearningPanel({
   rollbackPending?: boolean;
   onAck: (experimentId: string) => void;
   onVeto: (experimentId: string) => void;
-  onRollback: (targetVersionId: string) => void;
+  onRollback: (fromVersionId: string, targetVersionId: string) => void;
 }) {
   const recent = overview?.recentExperiments ?? [];
   const proposals = overview?.proposals ?? [];
@@ -439,7 +439,8 @@ function LearningPanel({
                     : ""
                 }`
               : "sin versión promovida"}
-            {activeVersion?.parentVersionId ? (
+            {activeVersion?.parentVersionId &&
+            (activeVersion.id || activeVersion.versionId) ? (
               <>
                 {" "}
                 <button
@@ -448,7 +449,10 @@ function LearningPanel({
                   data-testid="technical-analysis-learning-rollback"
                   disabled={rollbackPending}
                   onClick={() =>
-                    onRollback(String(activeVersion.parentVersionId))
+                    onRollback(
+                      String(activeVersion.id ?? activeVersion.versionId),
+                      String(activeVersion.parentVersionId),
+                    )
                   }
                 >
                   Revertir a versión anterior
@@ -671,10 +675,15 @@ export function TechnicalAnalysisCard({
     onSuccess: invalidateLearning,
   });
   const rollbackProfile = useMutation({
-    mutationFn: (targetVersionId: string) =>
+    mutationFn: (input: {
+      fromVersionId: string;
+      targetVersionId: string;
+      reason: string;
+    }) =>
       api.rollbackTechnicalAnalysisProfile(
-        targetVersionId,
-        "ui_governed_rollback",
+        input.fromVersionId,
+        input.targetVersionId,
+        input.reason,
       ),
     onSuccess: invalidateLearning,
   });
@@ -762,7 +771,13 @@ export function TechnicalAnalysisCard({
       onVeto={(experimentId) =>
         learningDecision.mutate({ id: experimentId, action: "veto" })
       }
-      onRollback={(targetVersionId) => rollbackProfile.mutate(targetVersionId)}
+      onRollback={(fromVersionId, targetVersionId) =>
+        rollbackProfile.mutate({
+          fromVersionId,
+          targetVersionId,
+          reason: "ui_governed_rollback",
+        })
+      }
     />
   );
 

@@ -7,7 +7,6 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-
 from bolsa_analytics.analysis.experiment_v1 import (
     experiment_artifact_hash,
 )
@@ -16,11 +15,12 @@ from bolsa_analytics.analysis.experimental_v1 import (
     experiment_config_hash,
 )
 from bolsa_analytics.indicators.compute import OhlcvBar
-from bolsa_application import technical_analysis_service as service_module
-from bolsa_application.technical_analysis_service import TechnicalAnalysisService
 from bolsa_infrastructure.database.repositories.technical_analysis_repository import (
     profile_parameter_hash,
 )
+
+from bolsa_application import technical_analysis_service as service_module
+from bolsa_application.technical_analysis_service import TechnicalAnalysisService
 
 
 def _valid_experiment(*thresholds: float) -> dict[str, Any]:
@@ -90,6 +90,7 @@ class _FakeProfileVersionRepository:
         self.versions: list[SimpleNamespace] = []
         self.active_version_id: str | None = None
         self.proposals: dict[str, SimpleNamespace] = {}
+        self.rollbacks: list[SimpleNamespace] = []
         self._seed_base()
 
     def _seed_base(self) -> None:
@@ -204,22 +205,72 @@ class _FakeProfileVersionRepository:
         self.active_version_id = row.id
         return row, SimpleNamespace(active_version_id=row.id)
 
-    async def activate_profile_version(
+    async def rollback_profile_version(
         self,
-        version_id: str,
         *,
-        activation_reason: str | None = None,
-    ) -> SimpleNamespace:
-        target = next((row for row in self.versions if row.id == version_id), None)
-        if target is None:
-            raise KeyError(version_id)
+        from_version_id: str,
+        target_version_id: str,
+        actor: str,
+        reason: str,
+    ) -> tuple[SimpleNamespace, SimpleNamespace]:
+        actor_text = str(actor or "").strip()
+        reason_text = str(reason or "").strip()
+        if not actor_text:
+            raise ValueError("El rollback requiere un actor identificado.")
+        if not reason_text:
+            raise ValueError("El rollback requiere un motivo explícito.")
         current = await self.active_profile()
-        if current is not None and current.id == target.id:
+        if current is None:
+            raise ValueError("No hay una versión activa que revertir.")
+        if str(from_version_id) != current.id:
+            raise ValueError("La versión de origen no coincide con la versión activa.")
+        target = next((row for row in self.versions if row.id == target_version_id), None)
+        if target is None:
+            raise KeyError(target_version_id)
+        if target.id == current.id:
             raise ValueError("La versión indicada ya es la versión activa.")
-        if current is not None and target.version >= current.version:
+        if target.version >= current.version:
             raise ValueError("Solo se puede volver a una versión anterior.")
+        cursor: SimpleNamespace | None = current
+        seen: set[str] = set()
+        is_ancestor = False
+        while cursor is not None and cursor.id not in seen:
+            seen.add(cursor.id)
+            parent_id = cursor.parent_version_id
+            if parent_id == target.id:
+                is_ancestor = True
+                break
+            cursor = next((row for row in self.versions if row.id == parent_id), None)
+        if not is_ancestor:
+            raise ValueError(
+                "La versión destino no fue promovida anteriormente en el linaje activo."
+            )
+        expected_hash = profile_parameter_hash(
+            engine_version=target.engine_version,
+            indicator_pack=target.indicator_pack,
+            bullish_min_pct=target.bullish_min_pct,
+            bearish_max_pct=target.bearish_max_pct,
+            parameters=target.parameters,
+        )
+        if target.parameter_hash != expected_hash:
+            raise ValueError(
+                "La versión destino no conserva su integridad (parameter_hash)."
+            )
+        event = SimpleNamespace(
+            id=f"rb-{len(self.rollbacks) + 1}",
+            from_version_id=current.id,
+            to_version_id=target.id,
+            from_version_number=current.version,
+            to_version_number=target.version,
+            relation="ancestor_restore",
+            target_parameter_hash=target.parameter_hash,
+            actor=actor_text,
+            reason=reason_text,
+            created_at=datetime.now(UTC),
+        )
+        self.rollbacks.append(event)
         self.active_version_id = target.id
-        return target
+        return target, event
 
     async def get_proposal(self, proposal_id: str) -> SimpleNamespace | None:
         return self.proposals.get(proposal_id)
@@ -308,16 +359,126 @@ async def test_rollback_to_grandparent_keeps_history_intact() -> None:
     snapshot = [dict(vars(row)) for row in repo.versions]
     assert repo.active_version_id == "pv-3"
 
-    rolled = await service.rollback_profile("pv-1", reason="prueba_abuelo")
+    rolled = await service.rollback_profile(
+        "pv-3",
+        "pv-1",
+        actor="auditor",
+        reason="prueba_abuelo",
+    )
 
     assert rolled["versionId"] == "pv-1"
     assert rolled["rollbackReason"] == "prueba_abuelo"
+    assert rolled["rollbackEvent"]["fromVersionId"] == "pv-3"
+    assert rolled["rollbackEvent"]["toVersionId"] == "pv-1"
+    assert rolled["rollbackEvent"]["fromVersionNumber"] == 3
+    assert rolled["rollbackEvent"]["toVersionNumber"] == 1
+    assert rolled["rollbackEvent"]["relation"] == "ancestor_restore"
+    assert rolled["rollbackEvent"]["actor"] == "auditor"
+    assert rolled["rollbackEvent"]["reason"] == "prueba_abuelo"
+    assert len(repo.rollbacks) == 1
     assert repo.active_version_id == "pv-1"
     assert [vars(row) for row in repo.versions] == snapshot
     listing = await service.list_profile_versions()
     assert listing["activeVersionId"] == "pv-1"
     assert [item["version"] for item in listing["versions"]] == [3, 2, 1]
     assert listing["n"] == 3
+
+
+@pytest.mark.asyncio
+async def test_rollback_rejects_invalid_origin_target_integrity_and_metadata() -> None:
+    repo = _FakeProfileVersionRepository()
+    exp1 = _valid_experiment(55.0, 45.0)
+    exp2 = _valid_experiment(65.0, 35.0)
+    research = _FakeResearch({exp1["experimentId"]: exp1, exp2["experimentId"]: exp2})
+    repo._add_proposal("p1", status="awaiting_ack", experiment_id=exp1["experimentId"])
+    repo._add_proposal("p2", status="awaiting_ack", experiment_id=exp2["experimentId"])
+    service = _service(repo, research)
+    await service.acknowledge("p1")
+    await service.acknowledge("p2")
+    versions_before = [vars(row) for row in repo.versions]
+    active_before = repo.active_version_id
+
+    with pytest.raises(ValueError, match="origen"):
+        await service.rollback_profile("pv-2", "pv-1", actor="auditor", reason="r")
+    with pytest.raises(ValueError, match="ya es la versión activa"):
+        await service.rollback_profile("pv-3", "pv-3", actor="auditor", reason="r")
+    with pytest.raises(ValueError, match="versión anterior"):
+        higher = SimpleNamespace(
+            id="pv-4",
+            version=4,
+            parent_version_id="pv-3",
+            engine_version="analysis_engine_v2",
+            indicator_pack="analysis_pack_v2",
+            bullish_min_pct=50.0,
+            bearish_max_pct=50.0,
+            parameters={},
+            parameter_hash="x",
+            source_proposal_id=None,
+            activation_reason="human_ack",
+            created_at=datetime.now(UTC),
+        )
+        repo.versions.append(higher)
+        try:
+            await service.rollback_profile(
+                "pv-3", "pv-4", actor="auditor", reason="r"
+            )
+        finally:
+            repo.versions.remove(higher)
+    non_ancestor = SimpleNamespace(
+        id="pv-alt",
+        version=1,
+        parent_version_id=None,
+        engine_version="analysis_engine_v2",
+        indicator_pack="analysis_pack_v2",
+        bullish_min_pct=60.0,
+        bearish_max_pct=40.0,
+        parameters={},
+        parameter_hash=profile_parameter_hash(
+            engine_version="analysis_engine_v2",
+            indicator_pack="analysis_pack_v2",
+            bullish_min_pct=60.0,
+            bearish_max_pct=40.0,
+            parameters={},
+        ),
+        source_proposal_id=None,
+        activation_reason="base_seed",
+        created_at=datetime.now(UTC),
+    )
+    repo.versions.append(non_ancestor)
+    try:
+        with pytest.raises(ValueError, match="promovida anteriormente"):
+            await service.rollback_profile(
+                "pv-3", "pv-alt", actor="auditor", reason="r"
+            )
+    finally:
+        repo.versions.remove(non_ancestor)
+    with pytest.raises(ValueError, match="actor"):
+        await service.rollback_profile("pv-3", "pv-1", actor="", reason="r")
+    with pytest.raises(ValueError, match="motivo"):
+        await service.rollback_profile("pv-3", "pv-1", actor="auditor", reason="  ")
+    target = next(row for row in repo.versions if row.id == "pv-1")
+    original_hash = target.parameter_hash
+    target.parameter_hash = "0" * 64
+    try:
+        with pytest.raises(ValueError, match="integridad"):
+            await service.rollback_profile(
+                "pv-3", "pv-1", actor="auditor", reason="r"
+            )
+    finally:
+        target.parameter_hash = original_hash
+    with pytest.raises(KeyError):
+        await service.rollback_profile(
+            "pv-3", "pv-missing", actor="auditor", reason="r"
+        )
+
+    assert [vars(row) for row in repo.versions] == versions_before
+    assert repo.active_version_id == active_before
+    assert repo.rollbacks == []
+    assert research.acknowledged == [
+        (exp1["experimentId"], "pv-2"),
+        (exp2["experimentId"], "pv-3"),
+    ]
+    assert exp1["ackEligible"] is True and exp2["ackEligible"] is True
 
 
 @pytest.mark.asyncio
@@ -334,12 +495,15 @@ async def test_veto_after_ack_restores_parent_without_deleting_version() -> None
     await service.acknowledge("p1")
     ack_version = repo.versions[-1]
 
-    result = await service.veto("p1")
+    result = await service.veto("p1", actor="qa", reason="veto_prueba")
 
     assert proposal.status == "vetoed"
     assert repo.active_version_id == "pv-1"
     assert repo.versions[-1] == ack_version
     assert result["profileVersion"]["versionId"] == "pv-1"
+    assert result["rollbackEvent"]["actor"] == "qa"
+    assert result["rollbackEvent"]["reason"] == "veto_prueba"
+    assert len(repo.rollbacks) == 1
 
     # También por ID de experimento, sin propuesta intermedia.
     direct = _FakeProfileVersionRepository()
@@ -349,9 +513,13 @@ async def test_veto_after_ack_restores_parent_without_deleting_version() -> None
     result2 = await service2.acknowledge(exp2["experimentId"])
     assert result2["experimentId"] == exp2["experimentId"]
     assert direct.active_version_id == "pv-2"
-    vetoed = await service2.veto(exp2["experimentId"])
+    vetoed = await service2.veto(
+        exp2["experimentId"], actor="qa", reason="veto_experimento"
+    )
     assert vetoed["status"] == "vetoed"
     assert direct.active_version_id == "pv-1"
+    assert vetoed["rollbackEvent"]["fromVersionId"] == "pv-2"
+    assert vetoed["rollbackEvent"]["toVersionId"] == "pv-1"
 
 
 @pytest.mark.asyncio
@@ -486,7 +654,7 @@ async def test_rejected_proposal_does_not_change_profile() -> None:
 
     with pytest.raises(ValueError):
         await service.acknowledge("rejected")
-    await service.veto("rejected")
+    await service.veto("rejected", actor="qa", reason="veto_prueba")
 
     assert proposal.status == "vetoed"
     assert repo.active_version_id == "pv-1"

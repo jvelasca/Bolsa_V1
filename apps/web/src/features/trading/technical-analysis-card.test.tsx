@@ -272,6 +272,7 @@ describe("TechnicalAnalysisCard", () => {
     fireEvent.click(rollback);
     await waitFor(() =>
       expect(mocks.rollbackTechnicalAnalysisProfile).toHaveBeenCalledWith(
+        "ver-3",
         "ver-2",
         "ui_governed_rollback",
       ),

@@ -2,7 +2,7 @@
 
 Invariantes P3:
 - exactamente una head lineal (``ScriptDirectory.get_heads``);
-- la head actual es ``087_learning_experiments`` (y coincide con ``alembic_head()``);
+- la head actual es ``088_profile_rollbacks`` (y coincide con ``alembic_head()``);
 - todo ``revision`` id cabe en ``alembic_version.version_num`` (``varchar(32)``).
 """
 
@@ -12,7 +12,7 @@ from alembic.script import ScriptDirectory
 
 from bolsa_infrastructure.database.migrations import _alembic_config, alembic_head
 
-_EXPECTED_HEAD = "087_learning_experiments"
+_EXPECTED_HEAD = "088_profile_rollbacks"
 _VARCHAR32 = 32
 
 

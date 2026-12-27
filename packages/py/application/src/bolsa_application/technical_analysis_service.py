@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
+import inspect
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
-import inspect
 from typing import Any
 
 from bolsa_analytics.analysis.card_v1 import (
     ANALYSIS_ENGINE_VERSION,
-    INDICATOR_PACK_ID,
     build_technical_analysis_card,
 )
 from bolsa_analytics.analysis.experiment_v1 import validate_experiment_for_ack
@@ -36,12 +35,6 @@ from bolsa_analytics.analysis.simulation_input_v1 import (
     build_candidate_simulation_input,
 )
 from bolsa_analytics.indicators.compute import OhlcvBar as AnalyticsBar
-from bolsa_application.discovery_market_regime import (
-    MATH_VERSION_MARKET_REGIME_V0,
-    NO_REGIME,
-    classify_market_regime,
-)
-from bolsa_application.technical_analysis_news import build_news_block
 from bolsa_domain.value_objects.timeframe import TimeFrame
 from bolsa_infrastructure.database.repositories.instrument_repository import (
     SqlAlchemyInstrumentRepository,
@@ -51,6 +44,13 @@ from bolsa_infrastructure.database.repositories.technical_analysis_repository im
     SqlAlchemyTechnicalAnalysisRepository,
 )
 from bolsa_market.market_calendar import CalendarError, canonical_calendar_venue
+
+from bolsa_application.discovery_market_regime import (
+    MATH_VERSION_MARKET_REGIME_V0,
+    NO_REGIME,
+    classify_market_regime,
+)
+from bolsa_application.technical_analysis_news import build_news_block
 
 _ALLOWED_TIMEFRAMES = {TimeFrame.D1, TimeFrame.W1}
 
@@ -897,7 +897,15 @@ class TechnicalAnalysisService:
             await marker(experiment_id, profile_version_id=str(getattr(version, "id", "")))
         return payload
 
-    async def veto(self, proposal_or_experiment_id: str) -> dict[str, Any]:
+    async def veto(
+        self,
+        proposal_or_experiment_id: str,
+        *,
+        actor: str,
+        reason: str,
+    ) -> dict[str, Any]:
+        actor_text = _required_text(actor, "El actor del veto")
+        reason_text = _required_text(reason, "El motivo del veto")
         requested = str(proposal_or_experiment_id)
         proposal_getter = getattr(self._analyses, "get_proposal", None)
         proposal = (
@@ -926,11 +934,17 @@ class TechnicalAnalysisService:
             previous_id = getattr(profile, "parent_version_id", None)
             if not previous_id:
                 raise ValueError("No hay versión anterior que restaurar.")
-            restored = await self._analyses.activate_profile_version(str(previous_id))
+            restored, event = await self._analyses.rollback_profile_version(
+                from_version_id=str(profile.id),
+                target_version_id=str(previous_id),
+                actor=actor_text,
+                reason=reason_text,
+            )
             return {
                 "experimentId": requested,
                 "status": "vetoed",
                 "profileVersion": _profile_version_dict(restored),
+                "rollbackEvent": _rollback_event_dict(event),
             }
         payload = _proposal_dict(proposal)
         if proposal.status == "acknowledged":
@@ -942,8 +956,16 @@ class TechnicalAnalysisService:
             )
             if not previous_id:
                 raise ValueError("No hay versión anterior que restaurar.")
-            restored = await self._analyses.activate_profile_version(str(previous_id))
+            if profile is None:
+                raise ValueError("No hay versión activa que restaurar.")
+            restored, event = await self._analyses.rollback_profile_version(
+                from_version_id=str(profile.id),
+                target_version_id=str(previous_id),
+                actor=actor_text,
+                reason=reason_text,
+            )
             payload["profileVersion"] = _profile_version_dict(restored)
+            payload["rollbackEvent"] = _rollback_event_dict(event)
         await self._analyses.decide_proposal(proposal, "vetoed")
         return payload
 
@@ -959,17 +981,31 @@ class TechnicalAnalysisService:
 
     async def rollback_profile(
         self,
+        from_version_id: str,
         target_version_id: str,
         *,
-        reason: str | None = None,
+        actor: str,
+        reason: str,
     ) -> dict[str, Any]:
-        """Activa una versión anterior sin borrar ni reescribir el historial."""
-        target = await self._analyses.activate_profile_version(
-            target_version_id,
-            activation_reason=reason or "governed_rollback",
+        """Recupera una versión promovida anterior con auditoría inmutable.
+
+        Diferente de la promoción: no exige ni crea un candidato elegible, pero
+        exige identificar la versión activa que se revierte, un destino que sea
+        su antepasado íntegro y actor/motivo explícitos.
+        """
+        from_id = _required_text(from_version_id, "La versión de origen")
+        target_id = _required_text(target_version_id, "La versión destino")
+        actor_text = _required_text(actor, "El actor del rollback")
+        reason_text = _required_text(reason, "El motivo del rollback")
+        target, event = await self._analyses.rollback_profile_version(
+            from_version_id=from_id,
+            target_version_id=target_id,
+            actor=actor_text,
+            reason=reason_text,
         )
         payload = _profile_version_dict(target)
-        payload["rollbackReason"] = reason
+        payload["rollbackReason"] = reason_text
+        payload["rollbackEvent"] = _rollback_event_dict(event)
         return payload
 
 
@@ -1006,6 +1042,29 @@ def _profile_version_dict(row: Any) -> dict[str, Any]:
         "sourceCorpusId": getattr(row, "source_corpus_id", None),
         "evaluationSnapshot": getattr(row, "evaluation_snapshot", None),
         "activationReason": getattr(row, "activation_reason", None),
+        "createdAt": created_at.isoformat() if created_at is not None else None,
+    }
+
+
+def _required_text(value: str | None, label: str) -> str:
+    text = str(value or "").strip()
+    if not text:
+        raise ValueError(f"{label} es obligatorio.")
+    return text
+
+
+def _rollback_event_dict(row: Any) -> dict[str, Any]:
+    created_at = getattr(row, "created_at", None)
+    return {
+        "id": str(getattr(row, "id", "")),
+        "fromVersionId": getattr(row, "from_version_id", None),
+        "toVersionId": getattr(row, "to_version_id", None),
+        "fromVersionNumber": int(getattr(row, "from_version_number", 0) or 0),
+        "toVersionNumber": int(getattr(row, "to_version_number", 0) or 0),
+        "relation": getattr(row, "relation", "ancestor_restore"),
+        "targetParameterHash": getattr(row, "target_parameter_hash", None),
+        "actor": getattr(row, "actor", None),
+        "reason": getattr(row, "reason", None),
         "createdAt": created_at.isoformat() if created_at is not None else None,
     }
 

@@ -15,6 +15,7 @@ from bolsa_infrastructure.database.models import (
     AnalysisEngineProfileVersionRow,
     AnalysisImprovementProposalRow,
     AnalysisOutcomeFeedRow,
+    AnalysisProfileRollbackRow,
     InstrumentTechnicalAnalysisRow,
 )
 from bolsa_infrastructure.ids import new_id
@@ -279,24 +280,110 @@ class SqlAlchemyTechnicalAnalysisRepository:
         )
         return row, updated_profile
 
-    async def activate_profile_version(
+    async def _is_ancestor_version(
         self,
-        version_id: str,
         *,
-        activation_reason: str | None = None,
-    ) -> AnalysisEngineProfileVersionRow:
-        """Activa una versión histórica anterior sin borrar ni reescribir historial."""
-        target = await self.get_profile_version(version_id)
+        ancestor_id: str,
+        descendant: AnalysisEngineProfileVersionRow,
+    ) -> bool:
+        """Recorre ``parent_version_id`` desde la versión activa hacia atrás."""
+        seen: set[str] = set()
+        current: AnalysisEngineProfileVersionRow | None = descendant
+        while current is not None:
+            cursor_id = str(getattr(current, "id", "") or "")
+            if not cursor_id or cursor_id in seen:
+                return False
+            seen.add(cursor_id)
+            parent_id = getattr(current, "parent_version_id", None)
+            if not parent_id:
+                return False
+            if str(parent_id) == ancestor_id:
+                return True
+            current = await self.get_profile_version(str(parent_id))
+        return False
+
+    def _verify_profile_version_integrity(
+        self,
+        target: AnalysisEngineProfileVersionRow,
+    ) -> None:
+        expected = profile_parameter_hash(
+            engine_version=str(getattr(target, "engine_version", "") or ""),
+            indicator_pack=str(getattr(target, "indicator_pack", "") or ""),
+            bullish_min_pct=float(getattr(target, "bullish_min_pct", 0.0)),
+            bearish_max_pct=float(getattr(target, "bearish_max_pct", 0.0)),
+            parameters=getattr(target, "parameters", None) or {},
+        )
+        stored = str(getattr(target, "parameter_hash", "") or "")
+        if not stored or stored != expected:
+            raise ValueError(
+                "La versión destino no conserva su integridad (parameter_hash)."
+            )
+
+    async def rollback_profile_version(
+        self,
+        *,
+        from_version_id: str,
+        target_version_id: str,
+        actor: str,
+        reason: str,
+    ) -> tuple[AnalysisEngineProfileVersionRow, AnalysisProfileRollbackRow]:
+        """Único camino gobernado de rollback: ancestro, integridad y auditoría.
+
+        No crea versiones ni modifica propuestas/experimentos; solo mueve el
+        puntero activo a una versión promovida anterior e inserta el evento
+        append-only de rollback.
+        """
+        actor_text = str(actor or "").strip()
+        reason_text = str(reason or "").strip()
+        if not actor_text:
+            raise ValueError("El rollback requiere un actor identificado.")
+        if not reason_text:
+            raise ValueError("El rollback requiere un motivo explícito.")
+
+        profile = await self._locked_profile_row()
+        if profile is None or not profile.active_version_id:
+            raise ValueError("No hay una versión activa que revertir.")
+        current = await self.get_profile_version(str(profile.active_version_id))
+        if current is None:
+            raise ValueError("La versión activa no existe en el historial.")
+        if str(from_version_id or "").strip() != str(current.id):
+            raise ValueError(
+                "La versión de origen no coincide con la versión activa."
+            )
+
+        target = await self.get_profile_version(str(target_version_id))
         if target is None:
-            raise KeyError(version_id)
-        current = await self.active_profile()
-        if current is not None:
-            if current.id == target.id:
-                raise ValueError("La versión indicada ya es la versión activa.")
-            if int(target.version) >= int(current.version):
-                raise ValueError("Solo se puede volver a una versión anterior.")
+            raise KeyError(target_version_id)
+        if str(target.id) == str(current.id):
+            raise ValueError("La versión indicada ya es la versión activa.")
+        if int(target.version) >= int(current.version):
+            raise ValueError("Solo se puede volver a una versión anterior.")
+        if not await self._is_ancestor_version(
+            ancestor_id=str(target.id),
+            descendant=current,
+        ):
+            raise ValueError(
+                "La versión destino no fue promovida anteriormente en el linaje activo."
+            )
+        self._verify_profile_version_integrity(target)
+
         await self._touch_profile_pointer(row=target, active_row=current)
-        return target
+        now = datetime.now(UTC)
+        event = AnalysisProfileRollbackRow(
+            id=new_id(),
+            from_version_id=str(current.id),
+            to_version_id=str(target.id),
+            from_version_number=int(current.version),
+            to_version_number=int(target.version),
+            relation="ancestor_restore",
+            target_parameter_hash=str(target.parameter_hash),
+            actor=actor_text,
+            reason=reason_text,
+            created_at=now,
+        )
+        self._session.add(event)
+        await self._session.flush()
+        return target, event
 
     async def add_proposal(
         self,

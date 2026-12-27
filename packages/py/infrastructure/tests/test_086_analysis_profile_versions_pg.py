@@ -176,9 +176,21 @@ async def _repository_scenario(url: str) -> None:
                 for row in await repo.list_profile_versions()
             ]
             with pytest.raises(ValueError):
-                await repo.activate_profile_version(version3.id)
-            restored = await repo.activate_profile_version(base.id)
+                await repo.rollback_profile_version(
+                    from_version_id=version3.id,
+                    target_version_id=version3.id,
+                    actor="pg-test",
+                    reason="target activo",
+                )
+            restored, event = await repo.rollback_profile_version(
+                from_version_id=version3.id,
+                target_version_id=base.id,
+                actor="pg-test",
+                reason="rollback a base",
+            )
             assert restored.id == base.id
+            assert event.from_version_id == version3.id
+            assert event.to_version_id == base.id
             active = await repo.active_profile()
             assert active is not None and active.id == base.id
             current_snapshot = [
