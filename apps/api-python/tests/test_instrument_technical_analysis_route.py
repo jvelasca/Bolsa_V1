@@ -37,12 +37,16 @@ class _StubService:
         *,
         timeframe: str = "1d",
         reanalyze: bool = False,
+        include_fundamentals: bool = True,
+        fundamental_mode: str = "complete",
     ) -> dict[str, Any]:
         self.calls.append(
             {
                 "instrument_id": instrument_id,
                 "timeframe": timeframe,
                 "reanalyze": reanalyze,
+                "include_fundamentals": include_fundamentals,
+                "fundamental_mode": fundamental_mode,
             }
         )
         if isinstance(self._payload, Exception):
@@ -117,7 +121,15 @@ async def test_technical_analysis_measured_contract_is_data_object(
     assert body["data"]["status"] == "threshold_held"
     assert isinstance(body["data"]["publication"], dict)
     assert body["data"]["publication"]["direction"] == "bullish"
-    assert service.calls == [{"instrument_id": "i1", "timeframe": "1d", "reanalyze": False}]
+    assert service.calls == [
+        {
+            "instrument_id": "i1",
+            "timeframe": "1d",
+            "reanalyze": False,
+            "include_fundamentals": True,
+            "fundamental_mode": "complete",
+        }
+    ]
     assert _Session.commits == 1
 
 
@@ -148,7 +160,15 @@ async def test_technical_analysis_unmeasured_keeps_publication_object(
     assert body["data"]["publication"]["gaps"] == [
         "Sin análisis todavía: faltan barras cerradas."
     ]
-    assert service.calls == [{"instrument_id": "i1", "timeframe": "1wk", "reanalyze": False}]
+    assert service.calls == [
+        {
+            "instrument_id": "i1",
+            "timeframe": "1wk",
+            "reanalyze": False,
+            "include_fundamentals": True,
+            "fundamental_mode": "complete",
+        }
+    ]
 
 
 async def test_technical_analysis_reanalyze_query_reaches_service(
@@ -162,7 +182,15 @@ async def test_technical_analysis_reanalyze_query_reaches_service(
     )
 
     assert response.status_code == 200
-    assert service.calls == [{"instrument_id": "i1", "timeframe": "1d", "reanalyze": True}]
+    assert service.calls == [
+        {
+            "instrument_id": "i1",
+            "timeframe": "1d",
+            "reanalyze": True,
+            "include_fundamentals": True,
+            "fundamental_mode": "complete",
+        }
+    ]
 
 
 async def test_technical_analysis_missing_instrument_returns_404(

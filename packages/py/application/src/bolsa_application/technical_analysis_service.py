@@ -4,12 +4,19 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
+import inspect
 from typing import Any
 
 from bolsa_analytics.analysis.card_v1 import (
     ANALYSIS_ENGINE_VERSION,
     INDICATOR_PACK_ID,
     build_technical_analysis_card,
+)
+from bolsa_analytics.analysis.experiment_v1 import validate_experiment_for_ack
+from bolsa_analytics.analysis.experimental_v1 import (
+    build_experimental_card,
+    experiment_config_hash,
+    experimental_identity,
 )
 from bolsa_analytics.analysis.improvement_v1 import evaluate_improvement_candidate
 from bolsa_analytics.analysis.learning_feed_v1 import (
@@ -89,11 +96,15 @@ class TechnicalAnalysisService:
         instruments: SqlAlchemyInstrumentRepository,
         *,
         calendar_manifest_resolver: Callable[[str], Any | None] | None = None,
+        research_notifier: Callable[[dict[str, Any]], None] | None = None,
+        research: Any | None = None,
     ) -> None:
         self._analyses = analyses
         self._ohlcv = ohlcv
         self._instruments = instruments
         self._calendar_manifest_resolver = calendar_manifest_resolver
+        self._research_notifier = research_notifier
+        self._research = research
 
     async def get_or_publish(
         self,
@@ -101,10 +112,14 @@ class TechnicalAnalysisService:
         *,
         timeframe: str = "1d",
         reanalyze: bool = False,
+        include_fundamentals: bool = True,
+        fundamental_mode: str = "complete",
     ) -> dict[str, Any]:
         tf = TimeFrame(timeframe)
         if tf not in _ALLOWED_TIMEFRAMES:
             raise ValueError("La ficha solo se publica en diario o semanal.")
+        if fundamental_mode not in {"complete", "scoring_only", "off"}:
+            raise ValueError("fundamental_mode debe ser complete, scoring_only u off.")
         instrument = await self._instruments.get_by_id(instrument_id)
         if instrument is None:
             raise KeyError(instrument_id)
@@ -119,6 +134,7 @@ class TechnicalAnalysisService:
 
         as_of = _bar_date(bars[-1].timestamp) if bars else None
         closed_operable = False
+        observed_card_ids: set[str] = set()
         for open_card in await self._analyses.list_open(instrument_id, tf.value):
             closed_operable = (
                 await self._follow_card(
@@ -130,6 +146,10 @@ class TechnicalAnalysisService:
                 )
                 or closed_operable
             )
+            # ADR-059.2: cada transición de seguimiento alimenta el ledger en la
+            # misma transacción que la ficha, antes de cualquier reconstrucción.
+            await self._try_feed_card(open_card, analytics_bars)
+            observed_card_ids.add(str(getattr(open_card, "id", "")))
 
         latest = await self._analyses.latest(instrument_id, tf.value)
         publish_new = (
@@ -138,11 +158,19 @@ class TechnicalAnalysisService:
             or (as_of is not None and latest.as_of_bar_date != as_of)
         )
         if publish_new:
-            publication = build_technical_analysis_card(
-                analytics_bars,
-                bullish_min_pct=bullish,
-                bearish_max_pct=bearish,
-            )
+            profile_parameters = dict(getattr(profile, "parameters", None) or {})
+            experiment_config = profile_parameters.get("experimentConfig")
+            if isinstance(experiment_config, dict) and experiment_config:
+                # ADR-059.2: la ficha nueva consume la configuración íntegra
+                # promovida tras ACK humano (motor, pack, pesos, periodos y
+                # umbrales), no solo el par de umbrales.
+                publication = build_experimental_card(analytics_bars, experiment_config)
+            else:
+                publication = build_technical_analysis_card(
+                    analytics_bars,
+                    bullish_min_pct=bullish,
+                    bearish_max_pct=bearish,
+                )
             if profile is not None:
                 publication["profileId"] = str(getattr(profile, "id", ""))
                 version_number = getattr(profile, "version", None)
@@ -156,11 +184,15 @@ class TechnicalAnalysisService:
                 instrument_id=instrument_id,
                 timeframe=tf.value,
                 as_of_bar_date=as_of or datetime.now(UTC).date(),
-                engine_version=ANALYSIS_ENGINE_VERSION,
+                engine_version=str(publication.get("engineVersion") or ANALYSIS_ENGINE_VERSION),
                 publication=publication,
                 status=status,
                 news=news,
             )
+            # ADR-059.2: la ficha recién publicada se materializa en el ledger sin
+            # esperar a una lectura posterior, incluidos neutral/no_target/etc.
+            await self._try_feed_card(latest, analytics_bars)
+            observed_card_ids.add(str(getattr(latest, "id", "")))
 
         assert latest is not None
         publication = dict(latest.publication)
@@ -178,6 +210,7 @@ class TechnicalAnalysisService:
                 )
                 or closed_operable
             )
+            await self._try_feed_card(latest, analytics_bars)
             publication = dict(latest.publication)
             outcome = latest.outcome
             status = latest.status
@@ -242,7 +275,30 @@ class TechnicalAnalysisService:
 
         scorecard = summarize_analysis_scorecard(history_cards)
         scorecard_segmented = summarize_analysis_scorecard_segmented(history_cards)
+        missing_feed = await self._missing_feed_count()
+        learning_signal = {
+            "event": "technical_analysis_published_or_followed",
+            "instrumentId": instrument_id,
+            "timeframe": tf.value,
+            "cardIds": sorted(card_id for card_id in observed_card_ids if card_id),
+            "status": status,
+            "feedRows": len(history),
+            "missingFeedRows": missing_feed,
+            "readyForResearch": missing_feed == 0,
+        }
 
+        fundamental = (
+            await self._fundamental_pit_block(
+                instrument_id,
+                instrument,
+                publication,
+                analytics_bars,
+                as_of,
+                fundamental_mode=fundamental_mode,
+            )
+            if include_fundamentals and fundamental_mode != "off"
+            else None
+        )
         return {
             "id": latest.id,
             "instrumentId": instrument_id,
@@ -253,6 +309,7 @@ class TechnicalAnalysisService:
             "publication": publication,
             "outcome": outcome,
             "news": news,
+            "fundamentalPit": fundamental,
             "improvement": proposal,
             "scorecard": scorecard,
             "scorecardSegmented": scorecard_segmented,
@@ -260,7 +317,101 @@ class TechnicalAnalysisService:
             "activeProfile": (
                 None if profile is None else _profile_version_dict(profile)
             ),
+            "learningSignal": learning_signal,
         }
+
+    def notify_committed(self, payload: dict[str, Any]) -> None:
+        """Avisa al planificador de investigación después del commit.
+
+        El servicio no persiste ni promociona nada aquí: solo emite la señal
+        idempotente con los cardIds afectados. Un fallo del notificador no
+        cambia la respuesta ya confirmada de la ficha.
+        """
+        if self._research_notifier is None:
+            return
+        signal = payload.get("learningSignal")
+        if not isinstance(signal, dict):
+            return
+        try:
+            self._research_notifier(dict(signal))
+        except Exception:  # noqa: BLE001 - el aviso es best-effort tras el commit
+            return
+
+    async def _fundamental_pit_block(
+        self,
+        instrument_id: str,
+        instrument: Any,
+        publication: dict[str, Any],
+        analytics_bars: list[AnalyticsBar],
+        as_of: date | None,
+        *,
+        fundamental_mode: str,
+    ) -> dict[str, Any] | None:
+        """Compone ``fundamental_pit_v1`` separado del payload técnico.
+
+        El bloque se calcula al mismo ``asOf`` de la ficha y solo se devuelve
+        con su estado de guard explícito. Nunca modifica ``publication``,
+        ``news`` ni los porcentajes/estado técnico; un hueco queda como hueco.
+        """
+        from bolsa_application.fundamental_pit_contract_v1 import (
+            build_fundamental_pit_contract,
+            compute_fundamental_pit_contract_hash,
+            evaluate_fundamental_pit_consumption,
+        )
+
+        getter = getattr(self._instruments, "get_profile_snapshot", None)
+        snapshot: dict[str, Any] | None = None
+        if callable(getter):
+            loaded = await getter(instrument_id)
+            if isinstance(loaded, dict):
+                snapshot = loaded
+        ticker = str(
+            getattr(instrument, "yahoo_symbol", None)
+            or getattr(instrument, "symbol", None)
+            or instrument_id
+        )
+        close_price = publication.get("referenceClose")
+        if close_price is None and analytics_bars:
+            close_price = analytics_bars[-1].close
+        regime: str | None = None
+        if analytics_bars:
+            try:
+                classified = classify_market_regime(
+                    analytics_bars,
+                    math_version=MATH_VERSION_MARKET_REGIME_V0,
+                )
+                if classified and classified != NO_REGIME:
+                    regime = str(classified)
+            except Exception:  # noqa: BLE001 - régimen es contexto opcional
+                regime = None
+        contract = build_fundamental_pit_contract(
+            instrument_id=instrument_id,
+            ticker=ticker,
+            as_of=(as_of or datetime.now(UTC).date()).isoformat(),
+            profile_snapshot=snapshot,
+            close_price=None if close_price is None else float(close_price),
+            regime=regime,
+        )
+        guard = evaluate_fundamental_pit_consumption(
+            contract,
+            require_complete=fundamental_mode != "scoring_only",
+        )
+        block = dict(contract)
+        block.update(
+            {
+                "guard": guard,
+                "consumable": guard["consumable"],
+                "requestedMode": fundamental_mode,
+                "contractPayload": contract,
+                "contractHashValid": (
+                    compute_fundamental_pit_contract_hash(contract)
+                    == contract.get("contractHash")
+                ),
+                "separateFromTechnicalEngine": True,
+                "independentOfNewsChannel": True,
+            }
+        )
+        return block
 
     async def diagnose(
         self,
@@ -284,8 +435,109 @@ class TechnicalAnalysisService:
         diagnosis = diagnose_feed(rows, diagnosis_as_of=as_of)
         diagnosis["instrumentId"] = instrument_id
         diagnosis["timeframe"] = tf.value
+        diagnosis["feedCoverage"] = {
+            "cardsPublished": len(history),
+            "feedRowsForInstrument": len(rows),
+            "missingFeedRows": await self._missing_feed_count(),
+            "rawN": diagnosis["n"],
+            "nonOverlappingEpisodes": diagnosis["overlap"]["nonOverlappingEpisodes"],
+        }
         diagnosis["artifactHash"] = diagnosis_artifact_hash(diagnosis)
         return diagnosis
+
+    async def reconcile_feed(
+        self,
+        *,
+        limit: int = 500,
+        diagnosis_as_of: date | None = None,
+    ) -> dict[str, Any]:
+        """Reconciliador ADR-059.2: alimenta fichas sin fila o con snapshot obsoleto."""
+        candidates: list[Any] = []
+        lister = getattr(self._analyses, "list_feed_reconciliation_candidates", None)
+        if callable(lister):
+            candidates = list(await lister(limit=limit))
+        else:
+            # Compatibilidad con repositorios mínimos de pruebas: no hay barrido global.
+            candidates = []
+        bars_by_key: dict[tuple[str, str], list[AnalyticsBar]] = {}
+        reconciled: list[str] = []
+        for card in candidates:
+            instrument_id = str(getattr(card, "instrument_id", ""))
+            timeframe_value = str(getattr(card, "timeframe", "1d") or "1d")
+            key = (instrument_id, timeframe_value)
+            if key not in bars_by_key:
+                tf = TimeFrame(timeframe_value)
+                raw = await self._ohlcv.get_bars(instrument_id, timeframe=tf, limit=2000)
+                bars_by_key[key] = _to_analytics(_closed_bars(raw, tf))
+            await self._try_feed_card(card, bars_by_key[key])
+            card_id = str(getattr(card, "id", ""))
+            if card_id:
+                reconciled.append(card_id)
+        # Segunda pasada para cubrir filas que cambiaron mientras se reconciliaba.
+        if callable(lister):
+            remaining = await lister(limit=limit)
+        else:
+            remaining = []
+        missing = await self._missing_feed_count()
+        as_of = diagnosis_as_of or datetime.now(UTC).date()
+        rows = await self._list_all_feed_rows()
+        diagnosis = diagnose_feed(rows, diagnosis_as_of=as_of) if rows else None
+        return {
+            "reconciledCardIds": reconciled,
+            "reconciledCount": len(reconciled),
+            "remainingCandidates": len(remaining),
+            "missingFeedRows": missing,
+            "complete": missing == 0 and len(remaining) == 0,
+            "diagnosisAsOf": as_of.isoformat(),
+            "diagnosisArtifactHash": None if diagnosis is None else diagnosis["artifactHash"],
+            "modifiesPublication": False,
+            "modifiesThresholds": False,
+            "promotesImprovement": False,
+            "activationAllowed": False,
+        }
+
+    async def global_diagnosis(
+        self,
+        *,
+        diagnosis_as_of: date | None = None,
+        corpus_kind: str = "live",
+    ) -> dict[str, Any]:
+        """Diagnóstico agregado del ledger vivo, separado de cualquier replay."""
+        as_of = diagnosis_as_of or datetime.now(UTC).date()
+        rows = await self._list_all_feed_rows()
+        diagnosis = diagnose_feed(rows, diagnosis_as_of=as_of)
+        diagnosis["corpusKind"] = "live"
+        diagnosis["scope"] = "global"
+        diagnosis["feedCoverage"] = {
+            "feedRows": len(rows),
+            "missingFeedRows": await self._missing_feed_count(),
+            "rawN": diagnosis["n"],
+            "nonOverlappingEpisodes": diagnosis["overlap"]["nonOverlappingEpisodes"],
+        }
+        diagnosis["replayCountsSeparate"] = True
+        diagnosis["artifactHash"] = diagnosis_artifact_hash(diagnosis)
+        return diagnosis
+
+    async def _list_all_feed_rows(self) -> list[dict[str, Any]]:
+        lister = getattr(self._analyses, "list_all_feed", None)
+        if callable(lister):
+            items = await lister()
+            return [dict(item.snapshot) for item in items]
+        return []
+
+    async def _missing_feed_count(self) -> int:
+        counter = getattr(self._analyses, "count_cards_missing_feed", None)
+        if callable(counter):
+            return int(await counter())
+        return 0
+
+    async def _try_feed_card(self, row: Any, analytics_bars: list[AnalyticsBar]) -> None:
+        """Materializa una fila del ledger si el repositorio soporta feed."""
+        if not callable(getattr(self._analyses, "get_feed", None)):
+            return
+        if not callable(getattr(self._analyses, "upsert_feed", None)):
+            return
+        await self._feed_card(row, analytics_bars)
 
     async def list_outcome_feed(
         self,
@@ -304,11 +556,14 @@ class TechnicalAnalysisService:
         feed_bars = await self._feed_bars(instrument_id, tf)
         await self._rebuild_feed(history, feed_bars)
         rows = await self._analyses.list_feed(instrument_id, tf.value)
+        items = [dict(row.snapshot) for row in rows]
         return {
             "instrumentId": instrument_id,
             "timeframe": tf.value,
             "n": len(rows),
-            "items": [dict(row.snapshot) for row in rows],
+            "rawN": len(items),
+            "corpusKind": "live",
+            "items": items,
         }
 
     async def _feed_bars(self, instrument_id: str, timeframe: TimeFrame) -> list[AnalyticsBar]:
@@ -495,36 +750,188 @@ class TechnicalAnalysisService:
         )
         return status in TERMINAL_STATUSES
 
-    async def acknowledge(self, proposal_id: str) -> dict[str, Any]:
-        proposal = await self._analyses.get_proposal(proposal_id)
-        if proposal is None:
-            raise KeyError(proposal_id)
-        if proposal.status != "awaiting_ack":
-            raise ValueError("Solo se integra una propuesta que haya pasado las puertas.")
-        if proposal.payload.get("promotableToGlobal") is False:
-            raise ValueError("Un solo valor no puede promover el perfil global.")
-        thresholds = proposal.payload.get("candidateThresholds") or {}
-        version, _profile = await self._analyses.create_profile_version(
-            engine_version=ANALYSIS_ENGINE_VERSION,
-            indicator_pack=INDICATOR_PACK_ID,
-            bullish_min_pct=float(thresholds["bullishMinPct"]),
-            bearish_max_pct=float(thresholds["bearishMaxPct"]),
-            parameters={
-                "candidateThresholds": dict(thresholds),
-                "source": "improvement_proposal",
-            },
-            source_proposal_id=str(proposal.id),
-            activation_reason="human_ack",
+    def _research_repo(self) -> Any | None:
+        if self._research is not None:
+            return self._research
+        getter = getattr(self._analyses, "get_experiment", None)
+        if callable(getter):
+            return self._analyses
+        return None
+
+    async def acknowledge(self, experiment_or_proposal_id: str) -> dict[str, Any]:
+        """ACK humano: solo promueve un experimento validado identificado por ID.
+
+        No confía en umbrales ni puertas incluidos en el payload de una
+        propuesta: exige el artefacto experimental íntegro, con hold-out único
+        evaluado, puertas verdes, hash reproducible y ``corpusKind=replay``.
+        """
+        requested = str(experiment_or_proposal_id)
+        research = self._research_repo()
+        experiment: dict[str, Any] | None = None
+        proposal: Any | None = None
+
+        if research is not None:
+            getter = getattr(research, "get_experiment", None)
+            if callable(getter):
+                loaded = await getter(requested)
+                if isinstance(loaded, dict):
+                    experiment = dict(loaded)
+
+        if experiment is None:
+            proposal_getter = getattr(self._analyses, "get_proposal", None)
+            proposal = (
+                await proposal_getter(requested) if callable(proposal_getter) else None
+            )
+            if proposal is None:
+                raise KeyError(requested)
+            if proposal.status != "awaiting_ack":
+                raise ValueError(
+                    "Solo se integra una propuesta que haya pasado las puertas."
+                )
+            proposal_payload = dict(getattr(proposal, "payload", {}) or {})
+            attached = proposal_payload.get("experiment")
+            if isinstance(attached, dict):
+                experiment = dict(attached)
+            else:
+                experiment_id = proposal_payload.get("experimentId") or proposal_payload.get(
+                    "validatedExperimentId"
+                )
+                if not experiment_id:
+                    raise ValueError(
+                        "ACK requiere un experimento validado identificado por su ID; "
+                        "no se aceptan umbrales sueltos en la propuesta."
+                    )
+                if research is None:
+                    raise ValueError(
+                        "ACK requiere el repositorio de experimentos validados."
+                    )
+                loaded = await research.get_experiment(str(experiment_id))
+                if not isinstance(loaded, dict):
+                    raise ValueError(
+                        "El experimento referenciado por la propuesta no existe o no es válido."
+                    )
+                experiment = dict(loaded)
+
+        expected_id = str(
+            experiment.get("experimentId") or experiment.get("id") or requested
         )
-        await self._analyses.decide_proposal(proposal, "acknowledged")
-        payload = _proposal_dict(proposal)
+        check = validate_experiment_for_ack(
+            experiment,
+            expected_experiment_id=expected_id,
+        )
+        if not check["valid"]:
+            raise ValueError(
+                "Experimento no válido para ACK: " + "; ".join(check["reasons"])
+            )
+        experiment_id = str(experiment["experimentId"])
+        if proposal is None and experiment_id != requested:
+            raise ValueError("El ID del experimento no coincide con el solicitado.")
+        config = check["config"]
+        assert isinstance(config, dict)
+        identity = experimental_identity(config)
+        bullish_min = float(config["thresholds"][0])
+        bearish_max = float(config["thresholds"][1])
+        parameters = {
+            "source": "validated_experiment",
+            "experimentConfig": config,
+            "experimentConfigHash": experiment_config_hash(config),
+            "experimentId": experiment_id,
+            "experimentArtifactHash": experiment.get("artifactHash"),
+            "hypothesisId": experiment.get("hypothesisId"),
+            "preregistrationHash": experiment.get("preregistrationHash"),
+            "decision": experiment.get("decision"),
+            "experimentVersion": experiment.get("experimentVersion"),
+            "corpusId": experiment.get("corpusId"),
+        }
+        holdout_eval = experiment.get("holdoutEvaluation") or {}
+        holdout_meta = holdout_eval.get("holdout") or {}
+        evaluation_snapshot = {
+            "experimentId": experiment_id,
+            "artifactHash": experiment.get("artifactHash"),
+            "decision": experiment.get("decision"),
+            "status": experiment.get("status"),
+            "gates": experiment.get("gates"),
+            "reasons": experiment.get("reasons"),
+            "holdout": {
+                "sealHash": holdout_meta.get("sealHash"),
+                "startDate": holdout_meta.get("startDate"),
+                "endDate": holdout_meta.get("endDate"),
+                "evaluatedOnce": holdout_meta.get("evaluatedOnce"),
+            },
+            "baseline": holdout_eval.get("baseline"),
+            "candidate": holdout_eval.get("candidate"),
+            "multipleComparisons": holdout_eval.get("multipleComparisons"),
+        }
+        create_kwargs: dict[str, Any] = {
+            "engine_version": identity["engineVersion"],
+            "indicator_pack": identity["indicatorPack"],
+            "bullish_min_pct": bullish_min,
+            "bearish_max_pct": bearish_max,
+            "parameters": parameters,
+            "source_proposal_id": None if proposal is None else str(proposal.id),
+            "activation_reason": "human_ack",
+            "source_hypothesis_id": experiment.get("hypothesisId"),
+            "source_experiment_id": experiment_id,
+            "source_corpus_id": experiment.get("corpusId"),
+            "evaluation_snapshot": evaluation_snapshot,
+        }
+        accepted = _accepted_kwargs(self._analyses.create_profile_version, create_kwargs)
+        version, _profile = await self._analyses.create_profile_version(**accepted)
+        if proposal is not None:
+            await self._analyses.decide_proposal(proposal, "acknowledged")
+            payload = _proposal_dict(proposal)
+        else:
+            payload = {
+                "experimentId": experiment_id,
+                "status": "acknowledged",
+                "decision": experiment.get("decision"),
+            }
+        payload["experimentId"] = experiment_id
+        payload["experiment"] = experiment
+        payload["experimentConfig"] = config
         payload["profileVersion"] = _profile_version_dict(version)
+        payload["activationAllowed"] = False
+        payload["integratesAutomatically"] = False
+        marker = getattr(research, "mark_experiment_acknowledged", None)
+        if callable(marker):
+            await marker(experiment_id, profile_version_id=str(getattr(version, "id", "")))
         return payload
 
-    async def veto(self, proposal_id: str) -> dict[str, Any]:
-        proposal = await self._analyses.get_proposal(proposal_id)
+    async def veto(self, proposal_or_experiment_id: str) -> dict[str, Any]:
+        requested = str(proposal_or_experiment_id)
+        proposal_getter = getattr(self._analyses, "get_proposal", None)
+        proposal = (
+            await proposal_getter(requested) if callable(proposal_getter) else None
+        )
         if proposal is None:
-            raise KeyError(proposal_id)
+            research = self._research_repo()
+            experiment = None
+            if research is not None:
+                getter = getattr(research, "get_experiment", None)
+                if callable(getter):
+                    experiment = await getter(requested)
+            if experiment is None:
+                raise KeyError(requested)
+            profile = await self._analyses.active_profile()
+            active_experiment = (
+                None
+                if profile is None
+                else getattr(profile, "source_experiment_id", None)
+                or (getattr(profile, "parameters", None) or {}).get("experimentId")
+            )
+            if str(active_experiment or "") != requested:
+                raise ValueError(
+                    "No hay una versión activa promovida desde este experimento."
+                )
+            previous_id = getattr(profile, "parent_version_id", None)
+            if not previous_id:
+                raise ValueError("No hay versión anterior que restaurar.")
+            restored = await self._analyses.activate_profile_version(str(previous_id))
+            return {
+                "experimentId": requested,
+                "status": "vetoed",
+                "profileVersion": _profile_version_dict(restored),
+            }
         payload = _proposal_dict(proposal)
         if proposal.status == "acknowledged":
             profile = await self._analyses.active_profile()
@@ -566,6 +973,18 @@ class TechnicalAnalysisService:
         return payload
 
 
+def _accepted_kwargs(func: Callable[..., Any], kwargs: dict[str, Any]) -> dict[str, Any]:
+    """Adapta kwargs a repositorios mínimos de pruebas sin ocultar TypeError reales."""
+    try:
+        signature = inspect.signature(func)
+    except (TypeError, ValueError):
+        return dict(kwargs)
+    parameters = signature.parameters
+    if any(item.kind is inspect.Parameter.VAR_KEYWORD for item in parameters.values()):
+        return dict(kwargs)
+    return {key: value for key, value in kwargs.items() if key in parameters}
+
+
 def _profile_version_dict(row: Any) -> dict[str, Any]:
     created_at = getattr(row, "created_at", None)
     return {
@@ -582,6 +1001,10 @@ def _profile_version_dict(row: Any) -> dict[str, Any]:
         "parameters": dict(getattr(row, "parameters", None) or {}),
         "parameterHash": getattr(row, "parameter_hash", None),
         "sourceProposalId": getattr(row, "source_proposal_id", None),
+        "sourceHypothesisId": getattr(row, "source_hypothesis_id", None),
+        "sourceExperimentId": getattr(row, "source_experiment_id", None),
+        "sourceCorpusId": getattr(row, "source_corpus_id", None),
+        "evaluationSnapshot": getattr(row, "evaluation_snapshot", None),
         "activationReason": getattr(row, "activation_reason", None),
         "createdAt": created_at.isoformat() if created_at is not None else None,
     }

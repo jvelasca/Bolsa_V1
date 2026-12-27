@@ -8,12 +8,81 @@ from typing import Any
 
 import pytest
 
+from bolsa_analytics.analysis.experiment_v1 import (
+    experiment_artifact_hash,
+)
+from bolsa_analytics.analysis.experimental_v1 import (
+    BASELINE_CONFIG,
+    experiment_config_hash,
+)
 from bolsa_analytics.indicators.compute import OhlcvBar
 from bolsa_application import technical_analysis_service as service_module
 from bolsa_application.technical_analysis_service import TechnicalAnalysisService
 from bolsa_infrastructure.database.repositories.technical_analysis_repository import (
     profile_parameter_hash,
 )
+
+
+def _valid_experiment(*thresholds: float) -> dict[str, Any]:
+    bull = thresholds[0] if thresholds else 55.0
+    bear = thresholds[1] if len(thresholds) > 1 else 45.0
+    candidate_config = {**BASELINE_CONFIG, "thresholds": [bull, bear]}
+    payload: dict[str, Any] = {
+        "experimentVersion": "adr059_2_experiment_v1",
+        "corpusKind": "replay",
+        "corpusId": "replay:fixture",
+        "hypothesisId": "hyp-0123456789abcdef",
+        "preregistrationHash": "a" * 64,
+        "protocolHash": "b" * 64,
+        "baselineConfig": dict(BASELINE_CONFIG),
+        "candidateConfig": candidate_config,
+        "baselineConfigHash": experiment_config_hash(BASELINE_CONFIG),
+        "candidateConfigHash": experiment_config_hash(candidate_config),
+        "development": {"status": "ready_for_holdout"},
+        "holdoutEvaluation": {
+            "status": "validated_awaiting_ack",
+            "gates": {"sample": True},
+            "reasons": [],
+            "holdout": {
+                "sealHash": "c" * 64,
+                "startDate": "2024-10-01",
+                "endDate": "2024-12-31",
+                "evaluatedOnce": True,
+            },
+            "baseline": {"hitRate": 0.5, "referenceExpectancyR": 0.1},
+            "candidate": {"hitRate": 0.6, "referenceExpectancyR": 0.2},
+            "multipleComparisons": {"method": "bonferroni", "significant": True},
+        },
+        "status": "validated_awaiting_ack",
+        "decision": "CONFIRMADA",
+        "ackEligible": True,
+        "holdoutAccessed": True,
+        "holdoutAccessedOnce": True,
+        "integratesAutomatically": False,
+        "activationAllowed": False,
+        "gates": {"sample": True, "holdout": True},
+        "reasons": [],
+    }
+    payload["artifactHash"] = experiment_artifact_hash(payload)
+    payload["experimentId"] = f"exp-{payload['artifactHash'][:16]}"
+    return payload
+
+
+class _FakeResearch:
+    def __init__(self, experiments: dict[str, dict[str, Any]] | None = None) -> None:
+        self.experiments = dict(experiments or {})
+        self.acknowledged: list[tuple[str, str]] = []
+
+    async def get_experiment(self, experiment_id: str) -> dict[str, Any] | None:
+        return self.experiments.get(experiment_id)
+
+    async def mark_experiment_acknowledged(
+        self,
+        experiment_id: str,
+        *,
+        profile_version_id: str,
+    ) -> None:
+        self.acknowledged.append((experiment_id, profile_version_id))
 
 
 class _FakeProfileVersionRepository:
@@ -56,19 +125,23 @@ class _FakeProfileVersionRepository:
         bull: float = 55.0,
         bear: float = 45.0,
         promotable: bool = True,
+        experiment_id: str | None = None,
     ) -> SimpleNamespace:
+        payload: dict[str, Any] = {
+            "status": status,
+            "candidateThresholds": {
+                "bullishMinPct": bull,
+                "bearishMaxPct": bear,
+            },
+            "promotableToGlobal": promotable,
+            "integratesAutomatically": False,
+        }
+        if experiment_id is not None:
+            payload["experimentId"] = experiment_id
         row = SimpleNamespace(
             id=proposal_id,
             status=status,
-            payload={
-                "status": status,
-                "candidateThresholds": {
-                    "bullishMinPct": bull,
-                    "bearishMaxPct": bear,
-                },
-                "promotableToGlobal": promotable,
-                "integratesAutomatically": False,
-            },
+            payload=payload,
             decided_at=None,
         )
         self.proposals[proposal_id] = row
@@ -94,6 +167,10 @@ class _FakeProfileVersionRepository:
         source_proposal_id: str | None = None,
         activation_reason: str,
         parent_version_id: str | None = None,
+        source_hypothesis_id: str | None = None,
+        source_experiment_id: str | None = None,
+        source_corpus_id: str | None = None,
+        evaluation_snapshot: dict[str, Any] | None = None,
     ) -> tuple[SimpleNamespace, Any]:
         current = await self.active_profile()
         parent_id = parent_version_id or (None if current is None else current.id)
@@ -116,6 +193,10 @@ class _FakeProfileVersionRepository:
                 parameters=params,
             ),
             source_proposal_id=source_proposal_id,
+            source_hypothesis_id=source_hypothesis_id,
+            source_experiment_id=source_experiment_id,
+            source_corpus_id=source_corpus_id,
+            evaluation_snapshot=evaluation_snapshot,
             activation_reason=activation_reason,
             created_at=datetime.now(UTC),
         )
@@ -153,17 +234,28 @@ class _FakeProfileVersionRepository:
         return row
 
 
-def _service(repo: _FakeProfileVersionRepository) -> TechnicalAnalysisService:
-    return TechnicalAnalysisService(repo, None, None)  # type: ignore[arg-type]
+def _service(
+    repo: _FakeProfileVersionRepository,
+    research: _FakeResearch | None = None,
+) -> TechnicalAnalysisService:
+    return TechnicalAnalysisService(repo, None, None, research=research)  # type: ignore[arg-type]
 
 
 @pytest.mark.asyncio
 async def test_ack_creates_immutable_version_with_hash_and_parent() -> None:
     repo = _FakeProfileVersionRepository()
-    proposal = repo._add_proposal("p1", status="awaiting_ack", bull=55.0, bear=45.0)
+    experiment = _valid_experiment(55.0, 45.0)
+    research = _FakeResearch({experiment["experimentId"]: experiment})
+    proposal = repo._add_proposal(
+        "p1",
+        status="awaiting_ack",
+        bull=55.0,
+        bear=45.0,
+        experiment_id=experiment["experimentId"],
+    )
     before = [dict(vars(row)) for row in repo.versions]
 
-    result = await _service(repo).acknowledge("p1")
+    result = await _service(repo, research).acknowledge("p1")
 
     assert proposal.status == "acknowledged"
     assert len(repo.versions) == 2
@@ -172,9 +264,14 @@ async def test_ack_creates_immutable_version_with_hash_and_parent() -> None:
     assert created.version == 2
     assert created.parent_version_id == "pv-1"
     assert created.source_proposal_id == "p1"
+    assert created.source_experiment_id == experiment["experimentId"]
+    assert created.source_hypothesis_id == experiment["hypothesisId"]
+    assert created.source_corpus_id == experiment["corpusId"]
     assert created.activation_reason == "human_ack"
     assert created.bullish_min_pct == 55.0
     assert created.bearish_max_pct == 45.0
+    assert created.parameters["experimentConfig"] == experiment["candidateConfig"]
+    assert created.parameters["experimentId"] == experiment["experimentId"]
     assert len(created.parameter_hash) == 64
     assert created.parameter_hash == profile_parameter_hash(
         engine_version=created.engine_version,
@@ -186,14 +283,26 @@ async def test_ack_creates_immutable_version_with_hash_and_parent() -> None:
     assert repo.active_version_id == created.id
     assert result["profileVersion"]["versionId"] == created.id
     assert result["profileVersion"]["version"] == 2
+    assert result["experimentId"] == experiment["experimentId"]
+    assert result["activationAllowed"] is False
+    assert research.acknowledged == [(experiment["experimentId"], created.id)]
 
 
 @pytest.mark.asyncio
 async def test_rollback_to_grandparent_keeps_history_intact() -> None:
     repo = _FakeProfileVersionRepository()
-    repo._add_proposal("p1", status="awaiting_ack", bull=55.0, bear=45.0)
-    repo._add_proposal("p2", status="awaiting_ack", bull=50.0, bear=50.0)
-    service = _service(repo)
+    exp1 = _valid_experiment(55.0, 45.0)
+    exp2 = _valid_experiment(65.0, 35.0)
+    research = _FakeResearch(
+        {exp1["experimentId"]: exp1, exp2["experimentId"]: exp2}
+    )
+    repo._add_proposal(
+        "p1", status="awaiting_ack", experiment_id=exp1["experimentId"]
+    )
+    repo._add_proposal(
+        "p2", status="awaiting_ack", experiment_id=exp2["experimentId"]
+    )
+    service = _service(repo, research)
     await service.acknowledge("p1")
     await service.acknowledge("p2")
     snapshot = [dict(vars(row)) for row in repo.versions]
@@ -214,8 +323,14 @@ async def test_rollback_to_grandparent_keeps_history_intact() -> None:
 @pytest.mark.asyncio
 async def test_veto_after_ack_restores_parent_without_deleting_version() -> None:
     repo = _FakeProfileVersionRepository()
-    proposal = repo._add_proposal("p1", status="awaiting_ack", bull=55.0, bear=45.0)
-    service = _service(repo)
+    experiment = _valid_experiment(55.0, 45.0)
+    research = _FakeResearch({experiment["experimentId"]: experiment})
+    proposal = repo._add_proposal(
+        "p1",
+        status="awaiting_ack",
+        experiment_id=experiment["experimentId"],
+    )
+    service = _service(repo, research)
     await service.acknowledge("p1")
     ack_version = repo.versions[-1]
 
@@ -225,6 +340,35 @@ async def test_veto_after_ack_restores_parent_without_deleting_version() -> None
     assert repo.active_version_id == "pv-1"
     assert repo.versions[-1] == ack_version
     assert result["profileVersion"]["versionId"] == "pv-1"
+
+    # También por ID de experimento, sin propuesta intermedia.
+    direct = _FakeProfileVersionRepository()
+    exp2 = _valid_experiment(55.0, 45.0)
+    research2 = _FakeResearch({exp2["experimentId"]: exp2})
+    service2 = _service(direct, research2)
+    result2 = await service2.acknowledge(exp2["experimentId"])
+    assert result2["experimentId"] == exp2["experimentId"]
+    assert direct.active_version_id == "pv-2"
+    vetoed = await service2.veto(exp2["experimentId"])
+    assert vetoed["status"] == "vetoed"
+    assert direct.active_version_id == "pv-1"
+
+
+@pytest.mark.asyncio
+async def test_ack_rejects_proposal_without_validated_experiment_and_tampered() -> None:
+    repo = _FakeProfileVersionRepository()
+    repo._add_proposal("p1", status="awaiting_ack", bull=55.0, bear=45.0)
+    with pytest.raises(ValueError, match="experimento validado"):
+        await _service(repo).acknowledge("p1")
+    assert len(repo.versions) == 1
+
+    bad = _valid_experiment(55.0, 45.0)
+    bad["gates"] = {"sample": True, "multipleComparisons": False}
+    research = _FakeResearch({bad["experimentId"]: bad})
+    with pytest.raises(ValueError, match="Experimento no válido"):
+        await _service(repo, research).acknowledge(bad["experimentId"])
+    assert len(repo.versions) == 1
+    assert repo.active_version_id == "pv-1"
 
 
 class _PublicationAnalyses(_FakeProfileVersionRepository):

@@ -2174,6 +2174,72 @@ export const api = {
     return res.json();
   },
 
+  getLearningOverview: async () => {
+    const res = await fetch(
+      `${API_URL}/api/technical-analysis/learning/overview`,
+      { credentials: "include" },
+    );
+    if (!res.ok) throw new ApiError(res.statusText, res.status);
+    return (await res.json()) as {
+      data: import("@/features/trading/technical-analysis-card").LearningOverview;
+    };
+  },
+
+  ackLearningExperiment: async (experimentId: string) => {
+    const res = await fetch(
+      `${API_URL}/api/technical-analysis/learning/experiments/${experimentId}/ack`,
+      { method: "POST", credentials: "include" },
+    );
+    if (!res.ok) throw new ApiError(res.statusText, res.status);
+    return res.json();
+  },
+
+  vetoLearningExperiment: async (experimentId: string) => {
+    const res = await fetch(
+      `${API_URL}/api/technical-analysis/learning/experiments/${experimentId}/veto`,
+      { method: "POST", credentials: "include" },
+    );
+    if (!res.ok) throw new ApiError(res.statusText, res.status);
+    return res.json();
+  },
+
+  listTechnicalAnalysisProfileVersions: async () => {
+    const res = await fetch(
+      `${API_URL}/api/technical-analysis/profile/versions`,
+      {
+        credentials: "include",
+      },
+    );
+    if (!res.ok) throw new ApiError(res.statusText, res.status);
+    return (await res.json()) as {
+      data: {
+        activeVersionId?: string | null;
+        activeVersion?:
+          | import("@/features/trading/technical-analysis-card").ProfileVersionSummary
+          | null;
+        n?: number;
+        versions?: import("@/features/trading/technical-analysis-card").ProfileVersionSummary[];
+      };
+    };
+  },
+
+  rollbackTechnicalAnalysisProfile: async (
+    targetVersionId: string,
+    reason?: string,
+  ) => {
+    const res = await fetch(
+      `${API_URL}/api/technical-analysis/profile/rollback`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetVersionId, reason }),
+      },
+    );
+    if (!res.ok) throw new ApiError(res.statusText, res.status);
+    return res.json();
+  },
+
   getInstrumentDailyOpinion: (
     instrumentId: string,
     asOfBarDate?: string,
