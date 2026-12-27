@@ -682,6 +682,17 @@ jobs:
           -q
           --tb=short
 
+      - name: Pytest ADR-059.2 RB/DB PG (fail if skipped)
+        env:
+          ADR059_2_RB_PG_REQUIRED: '1'
+          ADR059_2_DB_PG_REQUIRED: '1'
+        run: >
+          uv run pytest
+          packages/py/infrastructure/tests/test_adr059_2_rb_rollback_pg.py
+          packages/py/infrastructure/tests/test_adr059_2_db_isolation_pg.py
+          -q
+          --tb=short
+
       # P4 (2.11.204): concurrencia real del snapshot feedback. LIVE_PG_REQUIRED=1 ⇒
       # skip = fallo duro (mismo contrato que el job lifecycle-pg del tag).
       - name: Pytest portfolio feedback concurrency PG (fail if skipped)
