@@ -1,0 +1,35 @@
+{
+  "datasetVersion": "replay_bars_v1",
+  "source": "yahoo_finance_chart_api_public_ohlcv",
+  "sourceUrlTemplate": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=3y&interval=1d",
+  "fetchedAt": "2026-12-26T19:09:05.678815+00:00",
+  "closedBeforeDate": "2026-12-26",
+  "commonEndDate": "2026-12-24",
+  "maxBarsPerAsset": 300,
+  "assets": [
+    {
+      "symbol": "AAPL",
+      "file": "replay_bars/AAPL.csv",
+      "bars": 300,
+      "firstDate": "2025-10-16",
+      "lastDate": "2026-12-24",
+      "sha256": "dfd70c9333484809da04ef09616e9ea9988d653b597171e9c0e14d40942ffd59"
+    },
+    {
+      "symbol": "MSFT",
+      "file": "replay_bars/MSFT.csv",
+      "bars": 300,
+      "firstDate": "2025-10-16",
+      "lastDate": "2026-12-24",
+      "sha256": "0d52ee5619274eaf8c7c0d0c9334a78796c5a1b9d43a214b4731cbf0e20d6dee"
+    },
+    {
+      "symbol": "SPY",
+      "file": "replay_bars/SPY.csv",
+      "bars": 300,
+      "firstDate": "2025-10-16",
+      "lastDate": "2026-12-24",
+      "sha256": "b85f6a9807b8baa131f12ba4591243e6f00caceb4b2257702a6c8d4e27ab0589"
+    }
+  ]
+}

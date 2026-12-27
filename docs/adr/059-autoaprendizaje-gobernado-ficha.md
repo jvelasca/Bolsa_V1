@@ -111,3 +111,142 @@ y validado con pruebas (**59 passed**) y datos reales de publicación en
 El bloque es independiente de porcentajes técnicos y noticias; no se cablea a
 publicaciones ni decisiones operativas en este ciclo. ADR-059.2 sigue cerrada;
 `activationAllowed=false`; AUTO/PAPER/LIVE siguen fuera.
+
+## Contrato de cierre funcional ADR-059.2 — 2026-12-26
+
+Autorización de implementación en rama de trabajo partiendo de
+`v2.88.255-beta` (`8b64d15545b49f8921bf4e0b39a3b17c918d884e`). No se toca
+`main`, los tags, los PR #133/#134 ni los estudios `REFUTED`.
+
+### Flujo gobernado
+
+1. **Alimentación continua:** cada ficha y cada transición de estado
+   (`in_progress`, `neutral`, `no_target`, `no_invalidation`, `unmeasured`,
+   `target_hit`, `threshold_held`, `threshold_pierced`, `invalidated`,
+   `inconclusive`) alimenta `analysis_outcome_feed` de forma idempotente. Un
+   reconciliador detecta y reconstruye fichas sin fila o con snapshot obsoleto.
+2. **Diagnóstico:** `diagnose_feed` sigue siendo la única fuente de patrones,
+   con `diagnosisAsOf` explícito, N bruto y episodios no solapados separados.
+3. **Corpus replay separado:** barras y calendario congelados generan un corpus
+   `corpusKind=replay` versionado con hashes, en tablas de investigación sin
+   claves foráneas ni escrituras hacia las tablas vivas. Es muestra admitida
+   para investigar y evaluar; no se suma al ledger vivo.
+4. **Hipótesis pre-registrada:** el motor determinista lee solo el diagnóstico
+   y los metadatos del corpus de desarrollo. Cada hipótesis declara patrón,
+   alcance, N, episodios, cambio propuesto, efecto esperado, criterio de
+   falsación y hash de protocolo. Todos los candidatos e intentos se registran.
+5. **Catálogo experimental:** umbrales de dirección, ponderaciones de familias,
+   periodos de indicadores y selección de pack v3/combinaciones se declaran en
+   un registro versionado. La configuración base v2 compila exactamente a la
+   salida congelada de `card_v1`. T1/T2, la ventana de 20 velas y el contrato de
+   medición no entran en el espacio de búsqueda.
+6. **Simulación y hold-out:** walk-forward con purga y embargo, hold-out sellado
+   de apertura única registrada, métricas separadas de veracidad técnica y
+   expectancy de referencia con intervalos, cobertura y no concluyentes como
+   puertas de no abstención, robustez entre activos/pliegues y control de
+   comparaciones múltiples.
+7. **Promoción supervisada:** solo un experimento validado recibe ACK. La
+   versión inmutable guarda motor, pack, parámetros, hash, hipótesis,
+   experimento y snapshot de evaluación; el perfil activo consume esa
+   configuración en fichas nuevas sin reescribir publicaciones históricas. El
+   veto y el rollback multinivel siguen disponibles.
+8. **Fundamental PIT separado:** `fundamental_pit_v1` se muestra en la ficha con
+   guard, procedencia, `completeness` y huecos, alineado al `asOf` técnico. No
+   se fusiona con `NewsChannelV1` ni altera el payload técnico, el perfil o la
+   tasa de acierto.
+
+### Puertas de cierre
+
+- Ingesta sin fichas ausentes (`missingFeedRows=0`) y reconciliación probada.
+- Corpus replay reproducible y aislado; hold-out sellado con acceso único
+  auditado.
+- Al menos una hipótesis real generada desde diagnóstico, con simulación
+  reproducible y dictamen explícito `CONFIRMADA`, `REFUTADA` o `INCONCLUSA`.
+- Pruebas de bloqueo de fuga temporal, sobreajuste por activo/régimen,
+  abstención artificial, reutilización de hold-out, comparaciones múltiples sin
+  corregir y ACK sin experimento válido.
+- Si hay candidato válido: versión inmutable creada tras ACK humano y rollback
+  verificado. Si no lo hay: dictamen negativo documentado sin promoción.
+- Certificación técnica verde y dictamen que separe cierre funcional del
+  mecanismo de mejora empírica demostrada. `activationAllowed=false`.
+
+### Límites permanentes
+
+- `analysis_engine_v2`, `analysis_pack_v2`, goldens v2, umbrales base 60/40,
+  T1/T2, ventana de 20 velas, calendario y los nueve estados no se modifican.
+- `activationAllowed=false`; AUTO/PAPER/LIVE apagados; sin órdenes ni dinero
+  real; `main` en `04796120`; PR #133/#134 sin fusionar; tags históricos
+  inmóviles.
+
+## Cierre funcional verificado ADR-059.2 — 2026-12-26
+
+Implementación completada sobre la rama `feat/adr-059-2-cierre-funcional`
+partiendo de `v2.88.255-beta`
+(`8b64d15545b49f8921bf4e0b39a3b17c918d884e`). La evidencia reproducible está
+archivada en
+[evidence/adr059-2-cierre-funcional-2026-12-26](../engineering/evidence/adr059-2-cierre-funcional-2026-12-26/README.md)
+y en su
+[dictamen](../engineering/evidence/adr059-2-cierre-funcional-2026-12-26/dictamen-adr059-2-2026-12-26.md).
+
+### Mecanismo construido y verificado
+
+- Ingesta continua idempotente en `analysis_outcome_feed` de todos los estados
+  de la ficha, con separación de N bruto y episodios no solapados,
+  `missingFeedRows` expuesto y reconciliador por lotes con `diagnosisAsOf`.
+- Migración `087_analysis_learning_experiments` con corpus replay,
+  hipótesis, experimentos, resultados por tramo/activo/régimen, accesos al
+  hold-out y enlaces de evaluación en versiones de perfil.
+- Corpus replay versionado y aislado (`corpusKind=replay`, sin claves foráneas
+  ni escrituras a tablas vivas), hold-out sellado con pre-registro, purga,
+  embargo de 20 velas y acceso único auditado por familia.
+- Motor determinista de hipótesis, registro versionado de parámetros y
+  compilador experimental con equivalencia exacta a los goldens v2 congelados.
+- Evaluación walk-forward con purga y embargo, línea base y candidato sobre las
+  mismas fechas/activos, métricas separadas de veracidad y expectancy de
+  referencia, puertas de no abstención, anti-cherry-picking, robustez por
+  activo/régimen/pliegue y control de comparaciones múltiples.
+- ACK endurecido: solo acepta un experimento validado con snapshot; crea una
+  versión inmutable con motor, pack, parámetros, hashes e identidad de
+  hipótesis/experimento/corpus; veto y rollback multinivel conservan historial.
+  La promoción de análisis no modifica `activationAllowed`.
+- API de lectura de diagnóstico, corpus, hipótesis, experimentos, puertas,
+  accesos a hold-out y acciones gobernadas de ACK/veto/rollback.
+- Ficha web con horizonte explícito de 20 velas, panel de aprendizaje
+  (cobertura, propuestas, puertas, versión de perfil y controles de ACK/rollback
+  solo cuando procede) y bloque `fundamental_pit_v1` separado con guard,
+  procedencia, `completeness` y huecos; el payload técnico y su hash no
+  cambian con o sin bloque fundamental.
+
+### Primer ciclo real sobre corpus replay
+
+- Corpus `replay:5967321fb96dc137` con 3 activos y 300 sesiones cerradas
+  congeladas con corte `2026-12-24`
+  (`artifactHash` `4736d86c8e0a2e2cb3b9a6acf1c3a06c9c8eb5c16990e919ed5491c012e02a50`).
+- Diagnóstico 059.1 replay: N bruto 483, cerradas operables 284 y 24
+  episodios no solapados. El hold-out quedó sellado del `2026-10-01` al
+  `2026-12-24` con embargo de 20 velas.
+- 2 hipótesis reales pre-registradas de la familia `thresholds`; ambas
+  `REFUTADA` en desarrollo (abstención artificial, empeoramiento de no
+  concluyentes, falta de mejora conjunta, no robustez por activo/régimen/pliegue
+  y control de comparaciones múltiples con alpha ajustado 0,025). Al no superar
+  desarrollo, el hold-out no se abrió y no hubo promoción.
+- Artefacto reproducible:
+  `artifactHash` `759a1461e0569c7919ed303c11ae12b0a704dfd5b101ff1568770e7274255915`
+  (excluye solo `generatedAt`; dos ejecuciones produjeron el mismo hash).
+
+### Dictamen separado
+
+- **Cierre funcional del autoaprendizaje gobernado:** PASS.
+- **Mejora empírica demostrada:** NO DEMOSTRADA en el primer ciclo. No se
+  rebajó ninguna puerta y no se creó ninguna versión promovida; el resultado
+  negativo queda documentado y todos los intentos se conservan.
+- Certificación ejecutada: `pytest packages/py/analytics/tests -q` 1682 pruebas
+  en verde; certificación específica ADR-059.2 (analytics, aplicación, API y
+  Alembic) 111 pruebas en verde; frontend `technical-analysis-card.test.tsx`
+  7 pruebas en verde y `typecheck` sin errores. La suite completa de
+  `application`/`infrastructure` no pudo completarse porque la base local no
+  estaba levantada; los conjuntos afectados por 059.2 sí se ejecutaron completos.
+- Límites intactos: `activationAllowed=false`; AUTO/PAPER/LIVE apagados; sin
+  órdenes; `analysis_engine_v2`, `analysis_pack_v2`, goldens v2, umbrales
+  60/40, T1/T2, ventana de 20 velas, calendario y los nueve estados congelados;
+  `main`, tags y PR #133/#134 sin tocar; expedientes históricos sin reescribir.
