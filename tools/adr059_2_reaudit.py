@@ -83,6 +83,15 @@ FINAL_DICTAMEN_DIR = (
 )
 FINAL_DICTAMEN_RECIBIDO = FINAL_DICTAMEN_DIR / "dictamen-recibido.md"
 FINAL_DICTAMEN_README = FINAL_DICTAMEN_DIR / "README.md"
+BC7ED37F_DICTAMEN_DIR = (
+    ROOT / "docs/engineering/evidence/dictamen-bc7ed37f-adr059-2-2026-12-27"
+)
+BC7ED37F_DICTAMEN_RECIBIDO = BC7ED37F_DICTAMEN_DIR / "dictamen-recibido.md"
+BC7ED37F_DICTAMEN_README = BC7ED37F_DICTAMEN_DIR / "README.md"
+BC7ED37F_VERIFIER_OUTPUT = BC7ED37F_DICTAMEN_DIR / "verificador-readonly.txt"
+NEXT_MILESTONE_DOC = (
+    ROOT / "docs/engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md"
+)
 
 
 @dataclass
@@ -1142,6 +1151,78 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
         "Dictamen final 7/7 archivado con trazabilidad a correctivos, mejora empírica no "
         "demostrada y siguiente hito acotado."
     )
+
+    bc7ed37f_sources: dict[str, str] = {}
+    for label, path in (
+        ("dictamen-recibido.md", BC7ED37F_DICTAMEN_RECIBIDO),
+        ("README.md", BC7ED37F_DICTAMEN_README),
+        ("verificador-readonly.txt", BC7ED37F_VERIFIER_OUTPUT),
+    ):
+        if not path.exists():
+            failures.append(
+                "Falta evidencia documental del dictamen sobre bc7ed37f: "
+                f"{path.relative_to(ROOT).as_posix()}."
+            )
+        else:
+            bc7ed37f_sources[label] = path.read_text(encoding="utf-8", errors="replace")
+    bc7ed37f_combined = "\n".join(bc7ed37f_sources.values())
+    for token in (
+        "bc7ed37f",
+        "PASS documental y de trazabilidad",
+        "7 PASS",
+        "0 PARTIAL",
+        "0 FAIL",
+        "sin push",
+        "04796120",
+        "NO DEMOSTRADA",
+        "NO REALIZADA",
+        "activationAllowed=false",
+    ):
+        if token not in bc7ed37f_combined:
+            failures.append(
+                f"Dictamen documental sobre bc7ed37f incompleto: falta {token!r}."
+            )
+    if "Constancia documental del dictamen sobre `bc7ed37f`" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza la constancia documental del dictamen sobre bc7ed37f."
+        )
+    else:
+        details.append(
+            "Dictamen documental sobre bc7ed37f archivado con veredicto PASS de trazabilidad, "
+            "gobernanza intacta y enlace desde la ficha ADR-059."
+        )
+
+    if not NEXT_MILESTONE_DOC.exists():
+        failures.append(
+            "Falta el documento de apertura del proyecto empírico: "
+            f"{NEXT_MILESTONE_DOC.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        next_doc_src = NEXT_MILESTONE_DOC.read_text(encoding="utf-8")
+        for token in (
+            "NO ABIERTO",
+            "requiere autorización expresa",
+            "Prerregistro previo",
+            "Varios ciclos independientes con corpus congelados",
+            "Evaluación fuera de muestra y control de solapamiento temporal",
+            "Comparación contra el perfil de referencia",
+            "Ausencia de degradación significativa",
+            "ACK humano",
+            "activationAllowed=false",
+            "AUTO/PAPER/LIVE",
+            "MIN_CLOSED_OPERABLE=20",
+            "ALPHA=0.05",
+            "alpha` ajustado `0.025",
+            "embargo `20`",
+        ):
+            if token not in next_doc_src:
+                failures.append(
+                    f"Documento del siguiente hito empírico incompleto: falta {token!r}."
+                )
+        details.append(
+            "Siguiente hito empírico documentado como proyecto independiente NO ABIERTO, "
+            "con los seis criterios y sin autorización de promoción."
+        )
 
     status = "FAIL" if failures else "PASS"
     if not failures:

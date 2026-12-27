@@ -354,3 +354,22 @@ demostrar mejora empírica, no ampliar infraestructura. Criterios exigidos:
    condiciones de mercado.
 6. Promoción exclusivamente tras superar las puertas y obtener autorización
    humana.
+
+## Constancia documental del dictamen sobre `bc7ed37f` — 2026-12-27
+
+El dictamen recibido sobre el commit `bc7ed37f` es **PASS documental y de
+trazabilidad**: consolida el cierre funcional ADR-059.2 sin modificar el
+dictamen técnico anterior ni ampliar sus conclusiones científicas. Se archiva en
+[`dictamen-bc7ed37f-adr059-2-2026-12-27`](../engineering/evidence/dictamen-bc7ed37f-adr059-2-2026-12-27/README.md).
+
+- Estado consolidado: **7 PASS · 0 PARTIAL · 0 FAIL**.
+- El verificador mantiene los siete checks; la ampliación documental se limita a
+  `check_5_panel_api`.
+- `bc7ed37f` permanece sin push: `main` sigue en `04796120`; no se han movido
+  tags; ledger vivo y corpus congelado intactos.
+- Mejora empírica: **NO DEMOSTRADA**; promoción: **NO REALIZADA**;
+  `activationAllowed=false`; AUTO/PAPER/LIVE deshabilitados.
+- El siguiente hito (demostración empírica de mejora progresiva de la veracidad
+  analítica) es un proyecto independiente, **NO ABIERTO** y pendiente de
+  autorización expresa; su alcance y sus seis criterios se recogen en
+  [`proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md`](../engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md).
