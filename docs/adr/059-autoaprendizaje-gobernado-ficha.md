@@ -373,3 +373,22 @@ dictamen técnico anterior ni ampliar sus conclusiones científicas. Se archiva 
   analítica) es un proyecto independiente, **NO ABIERTO** y pendiente de
   autorización expresa; su alcance y sus seis criterios se recogen en
   [`proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md`](../engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md).
+
+## Constancia documental del dictamen sobre `bcc7c7d5` — 2026-12-27
+
+El dictamen recibido sobre el commit `bcc7c7d5` es **PASS documental
+comunicado**: consolida una nueva capa de trazabilidad y planificación sin
+alterar el resultado técnico de ADR-059.2 ni abrir la siguiente fase de
+investigación. Se archiva en
+[`dictamen-bcc7c7d5-adr059-2-2026-12-27`](../engineering/evidence/dictamen-bcc7c7d5-adr059-2-2026-12-27/README.md).
+
+- Estado consolidado ADR-059.2: **7 PASS · 0 PARTIAL · 0 FAIL**.
+- El verificador mantiene los siete checks; la ampliación documental se limita a
+  `check_5_panel_api`.
+- `bcc7c7d5` permanece exclusivamente local, sin push: `main` sigue en
+  `04796120`; tags inmutables; ledger vivo y corpus congelado sin alteraciones.
+- Mejora empírica: **NO DEMOSTRADA**; promoción: **NO REALIZADA**;
+  `activationAllowed=false`; AUTO/PAPER/LIVE deshabilitados.
+- La demostración empírica sigue siendo un proyecto independiente **NO ABIERTO**
+  pendiente de autorización expresa; el siguiente paso es una decisión explícita
+  de gobernanza, no un cambio más en esta fase documental.

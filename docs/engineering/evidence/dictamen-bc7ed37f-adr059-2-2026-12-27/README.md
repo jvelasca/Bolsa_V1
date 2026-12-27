@@ -51,6 +51,7 @@ expresa. Su documento de apertura y sus seis criterios están en
 
 ## Referencias
 
+- [Dictamen documental sobre `bcc7c7d5`](../dictamen-bcc7c7d5-adr059-2-2026-12-27/README.md)
 - [Dictamen de cierre funcional 7/7](../dictamen-cierre-funcional-adr059-2-2026-12-27/README.md)
 - [Correctivos RB/DB](../adr059-2-correctivos-2026-12-27/README.md)
 - [Evidencia DB](../adr059-2-db-2026-12-27/README.md)
