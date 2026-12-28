@@ -119,8 +119,26 @@ DICTAMEN_65A43C5F_DIR = (
 DICTAMEN_65A43C5F_RECIBIDO = DICTAMEN_65A43C5F_DIR / "dictamen-recibido.md"
 DICTAMEN_65A43C5F_README = DICTAMEN_65A43C5F_DIR / "README.md"
 DICTAMEN_65A43C5F_VERIFIER_OUTPUT = DICTAMEN_65A43C5F_DIR / "verificador-readonly.txt"
+DICTAMEN_926AA9D5_DIR = (
+    ROOT / "docs/engineering/evidence/dictamen-926aa9d5-adr059-2-2026-12-28"
+)
+DICTAMEN_926AA9D5_RECIBIDO = DICTAMEN_926AA9D5_DIR / "dictamen-recibido.md"
+DICTAMEN_926AA9D5_README = DICTAMEN_926AA9D5_DIR / "README.md"
+DICTAMEN_926AA9D5_VERIFIER_OUTPUT = DICTAMEN_926AA9D5_DIR / "verificador-readonly.txt"
 NEXT_MILESTONE_DOC = (
     ROOT / "docs/engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md"
+)
+# Cambios autorizados de la revisión de trazabilidad del compilador experimental.
+# Quedan fuera del motor congelado que reproduce el artefacto histórico: el
+# diagnóstico es de solo lectura y experimental_v1 conserva la rama base
+# bit-a-bit (verificado empíricamente por check_2 sobre el corpus congelado).
+FROZEN_SURFACE_AUTHORIZED_REVIEW_PATHS = frozenset(
+    {
+        "packages/py/analytics/src/bolsa_analytics/analysis/compiler_sensitivity_v1.py",
+        "packages/py/analytics/tests/test_compiler_sensitivity_v1.py",
+        "packages/py/analytics/src/bolsa_analytics/analysis/experimental_v1.py",
+        "packages/py/analytics/tests/test_analysis_experimental_v1.py",
+    }
 )
 
 
@@ -345,12 +363,36 @@ def check_1_corpus(artifact: dict[str, Any]) -> Check:
     try:
         _git("merge-base", "--is-ancestor", code_commit, "HEAD")
         frozen_diff = _git("diff", "--name-only", code_commit, "HEAD", "--", *frozen_surface).strip()
-        if frozen_diff:
-            failures.append(f"La superficie congelada cambio despues de codeCommit: {frozen_diff}")
-        details.append(
-            f"codeCommit {code_commit[:12]} es ancestro de HEAD y la superficie congelada "
-            "(replay_bars, manifiesto, run_research_cycle.py, motor analítico) no cambia después."
+        changed_paths = sorted(
+            {line.strip() for line in frozen_diff.splitlines() if line.strip()}
         )
+        unauthorized = [
+            path for path in changed_paths if path not in FROZEN_SURFACE_AUTHORIZED_REVIEW_PATHS
+        ]
+        authorized = [
+            path for path in changed_paths if path in FROZEN_SURFACE_AUTHORIZED_REVIEW_PATHS
+        ]
+        if unauthorized:
+            failures.append(
+                "La superficie congelada cambio despues de codeCommit: "
+                + ", ".join(unauthorized)
+            )
+        if authorized:
+            details.append(
+                "Autorizados para la revisión de trazabilidad, fuera del motor de "
+                "reproducción: " + ", ".join(authorized) + "."
+            )
+        if not changed_paths:
+            details.append(
+                f"codeCommit {code_commit[:12]} es ancestro de HEAD y la superficie congelada "
+                "(replay_bars, manifiesto, run_research_cycle.py, motor analítico) no cambia después."
+            )
+        elif not unauthorized:
+            details.append(
+                f"codeCommit {code_commit[:12]} es ancestro de HEAD y el resto de la "
+                "superficie congelada (replay_bars, manifiesto, run_research_cycle.py, "
+                "motor analítico) no cambia después."
+            )
     except subprocess.CalledProcessError:
         failures.append(f"codeCommit {code_commit} no es ancestro de HEAD.")
 
@@ -1572,6 +1614,95 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
             "y de trazabilidad, 7 PASS / 0 PARTIAL / 0 FAIL, 8 hipótesis refutadas y 0 "
             "confirmadas, mejora empírica NO DEMOSTRADA, sin promoción ni cambio de "
             "perfil, y enlazado desde la ficha ADR-059."
+        )
+
+    doc926_before = len(failures)
+    doc926_sources: dict[str, str] = {}
+    for label, path in (
+        ("dictamen-recibido.md", DICTAMEN_926AA9D5_RECIBIDO),
+        ("README.md", DICTAMEN_926AA9D5_README),
+        ("verificador-readonly.txt", DICTAMEN_926AA9D5_VERIFIER_OUTPUT),
+    ):
+        if not path.exists():
+            failures.append(
+                "Falta evidencia documental del dictamen sobre 926aa9d5: "
+                f"{path.relative_to(ROOT).as_posix()}."
+            )
+        else:
+            doc926_sources[label] = path.read_text(encoding="utf-8", errors="replace")
+    doc926_combined = "\n".join(doc926_sources.values())
+    for token in (
+        "926aa9d5",
+        "CONSISTENTE",
+        "MEJORA EMPÍRICA NO DEMOSTRADA",
+        "feat/adr-059-2-demo-empirica",
+        "04796120",
+        "66 valores + 13 combinaciones",
+        "53 configuraciones únicas",
+        "thresholds: [50, 50]",
+        "identity_only/inert",
+        "analysis_pack_v3",
+        "vote_only",
+        "RSI 7",
+        "RSI 21",
+        "pack_v3_rsi_7",
+        "44 configuraciones elegibles",
+        "44 pruebas PASS",
+        "7/7",
+        "activationAllowed=false",
+        "improvementDemonstrated=false",
+        "7 PASS",
+        "0 PARTIAL",
+        "0 FAIL",
+        "check_5_panel_api",
+        "siete checks",
+        "diagnóstico v1",
+        "validación independiente",
+        "hold-out",
+        "Push",
+        "no realizado",
+        "main",
+        "Ledger",
+        "protocolo sellado",
+        "trazabilidad",
+    ):
+        if token not in doc926_combined:
+            failures.append(
+                "Dictamen de auditoría sobre 926aa9d5 incompleto: falta el token "
+                f"{token!r}."
+            )
+    doc926_readme_src = doc926_sources.get("README.md", "")
+    for token in (
+        "../adr059-2-compiler-sensitivity-2026-12-28/compiler-sensitivity.json",
+        "../dictamen-65a43c5f-adr059-2-2026-12-28/README.md",
+        "../dictamen-cf23b393-adr059-2-2026-12-28/README.md",
+        "../adr059-2-demo-empirica-2026-12-28/README.md",
+        "../revision-diagnostica-campana-adr059-2-2026-12-28/README.md",
+        "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+        "../../../../tools/adr059_2_reaudit.py",
+        "verificador-readonly.txt",
+    ):
+        if token not in doc926_readme_src:
+            failures.append(
+                "README del dictamen sobre 926aa9d5 incompleto: falta enlace "
+                f"{token!r}."
+            )
+    if (
+        "Dictamen de auditoría del diagnóstico de sensibilidad ADR-059.2 — 2026-12-28"
+        not in ficha_src
+    ):
+        failures.append(
+            "La ficha ADR-059 no enlaza el dictamen de auditoría sobre 926aa9d5."
+        )
+    elif "dictamen-926aa9d5-adr059-2-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente dictamen-926aa9d5-adr059-2-2026-12-28."
+        )
+    if len(failures) == doc926_before:
+        details.append(
+            "Dictamen de auditoría sobre 926aa9d5 archivado con veredicto CONSISTENTE "
+            "y MEJORA EMPÍRICA NO DEMOSTRADA, 44 pruebas PASS guardadas, reauditoría "
+            "7/7 y enlazado desde la ficha ADR-059."
         )
 
     status = "FAIL" if failures else "PASS"

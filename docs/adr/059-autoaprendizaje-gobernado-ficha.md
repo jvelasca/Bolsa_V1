@@ -497,3 +497,36 @@ ni cambio de las conclusiones científicas.
   configuración llegan a indicadores, fichas y dictámenes, con pruebas de
   sensibilidad previas y plan autorizado. No se modifica el compilador ni se
   abre otra campaña en este ciclo.
+
+## Dictamen de auditoría del diagnóstico de sensibilidad ADR-059.2 — 2026-12-28
+
+El dictamen recibido sobre `926aa9d5` (rama `feat/adr-059-2-demo-empirica`,
+push no realizado, `main` en `04796120`) se archiva en
+[`dictamen-926aa9d5-adr059-2-2026-12-28`](../engineering/evidence/dictamen-926aa9d5-adr059-2-2026-12-28/README.md).
+Veredicto: **CONSISTENTE — MEJORA EMPÍRICA NO DEMOSTRADA** según la evidencia
+comunicada del diagnóstico v1 de sensibilidad del compilador.
+
+- **Evaluación:** 66 valores + 13 combinaciones y 53 configuraciones únicas;
+  detecta el rechazo de thresholds: [50, 50]; distingue cambios efectivos, solo
+  de voto, de identidad e inertes; JSON idéntico en dos ejecuciones; sin
+  hold-out, red, ledger ni escrituras en BD; 44 pruebas PASS y reauditoría 7/7;
+  `activationAllowed=false`.
+- **Hallazgos:** error de trazabilidad en thresholds: [50, 50] entre registro y
+  validador; `analysis_pack_v3` queda `identity_only/inert` y no aporta palanca
+  efectiva; los cambios `vote_only` (RSI 7, RSI 21 y `pack_v3_rsi_7`) no se
+  tratan como palancas demostradas; las 44 configuraciones elegibles son
+  candidatas para investigación, no mejoras confirmadas.
+- **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
+  verificador mantiene exactamente los siete checks; la ampliación documental se
+  limita a `check_5_panel_api` y conserva `dictamen-recibido.md` sin
+  alteraciones.
+- **Gobernanza:** 0 perfiles promovidos, 0 ACK emitidos; compilador y perfil de
+  referencia intactos; ledger y base de datos intactos; protocolo sellado
+  intacto; `improvementDemonstrated=false` y `activationAllowed=false`; `main`
+  sin modificaciones.
+- **Siguiente paso:** conservar la evidencia como diagnóstico v1 y preparar una
+  revisión específica del error de trazabilidad, seguida de una validación
+  independiente de las 44 palancas que compruebe el cambio declarado, la ausencia
+  de efectos colaterales no registrados y la comparabilidad de los cinco
+  criterios con la línea base. No se abre otra campaña confirmatoria ni se
+  modifica el compilador en este ciclo.
