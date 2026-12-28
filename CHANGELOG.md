@@ -6,6 +6,62 @@ All notable releases of Bolsa V1.
 
 Recapturas PNG `06`–`11`, borrador BBVA no publicado, `.env` local y `.venv` del lanzador quedan fuera de los sellos `.253` y `.254`.
 
+## [2.11.256-beta] — **Sello de auditoría externa: cierre ADR-059.2, potencia real por pliegue y decisión humana Opción C**
+
+**Naturaleza:** sello anotado `v2.88.256-beta` sobre
+`feat/adr-059-2-demo-empirica`. Publica para contraste independiente externo
+desde GitHub el delta acumulado posterior a `v2.88.255-beta` (tag inmóvil
+`8b64d155`, certificado por su Release tag CI verde). No fusiona PR abiertas y
+no mueve `main` (`04796120`, tag `v2.88.247-beta`).
+
+**Qué incluye respecto a `.255`:**
+
+1. **Cierre funcional y gobernanza ADR-059.2.** Autoaprendizaje gobernado con
+   persistencia aislada de investigación (`087_analysis_learning_experiments`)
+   y rollback gobernado con ancestro, integridad, actor/motivo y auditoría
+   append-only (`088_analysis_profile_rollbacks`); ACK/promoción separados del
+   rollback y panel/API fail-closed.
+2. **Campaña, diagnóstico, sensibilidad, validación, diseño y revisión.**
+   Historial experimental con hipótesis pre-registradas, campaña sin mejora
+   demostrada, diagnóstico de refutaciones, sensibilidad del compilador v1/v2,
+   validación de las 44 palancas efectivas, diseño y revisión v1, y dictámenes
+   archivados. Hold-out cerrado y sin promoción de perfiles.
+3. **Potencia real por pliegue.** Archiva
+   `docs/engineering/evidence/adr059-2-lever-design-governance-2026-12-28/lever-design-power.json`
+   (`artifactHash`
+   `3f44e64474d3885be628c939bc0b2c1bc4eccac7157885ba194f94b3f2bb1b1d`), el
+   módulo read-only `lever_design_power_v1` y sus pruebas. Cuatro finalistas:
+   0 evaluables, 3 en riesgo y 1 no evaluable; `MIN_FOLD_CLOSED=10` no se
+   relaja.
+4. **Decisión humana Opción C.** Registrada en el `decision-record.md` del
+   expediente de gobernanza: **no prerregistrar ahora**. Prerregistro **NO
+   AUTORIZADO**, 0 hipótesis selladas o autorizadas, hold-out **CERRADO**,
+   `improvementDemonstrated=false`, `activationAllowed=false`.
+5. **Verificador y calidad.** `tools/adr059_2_reaudit.py` mantiene sus siete
+   checks (**7 PASS / 0 PARTIAL / 0 FAIL**); se autoriza en la superficie
+   congelada el módulo de potencia read-only y el saneamiento Ruff sin cambio
+   de comportamiento de `experiment_v1.py` y su test. Ruff completo limpio y
+   contrato OpenAPI sincronizado con FastAPI.
+6. **Bump y pin.** Package `2.11.255-beta` → `2.11.256-beta`, literales
+   `meta.bump`/`_BUMP` de scripts DÍA-D alineados y pin PAPER re-anclado al
+   árbol del sello.
+
+**Validación local:** Ruff **All checks passed!**; `lint-imports` **4/4 KEPT**;
+pytest focalizado ADR-059.2 + guardia de bump **31 passed** y batería ampliada
+de módulos afectados **74 passed**; verificador read-only **7 PASS / 0 PARTIAL
+/ 0 FAIL**; web `typecheck`/`lint`/`contract:check`/`build` OK, suite completa
+**428 archivos / 3247 tests passed**; `window:test` **86 pass / 0 fail**;
+manifiesto SHA-256 con **0 discrepancias**. Mypy local no ejecutable por
+Application Control de Windows; lo ejecuta el Release tag CI.
+
+**Límites:** **DINERO VIRTUAL**; `activationAllowed=false`; AUTO/PAPER **OFF**;
+worker DÍA-D **OFF** por defecto. La potencia por pliegue es un diagnóstico de
+diseño y no reejecuta hipótesis ni autoriza hold-out. El sello no aplica
+migraciones sobre `bolsa_v1` (Alembic head `088_analysis_profile_rollbacks`).
+Expediente:
+`docs/engineering/evidence/v2.88.256/README.md`; entrega:
+`docs/engineering/entrega-auditoria-externa-v2.88.256-beta-2026-12-28.md`.
+
 ## [2.11.255-beta] — **Sello de auditoría externa: pack v3 aislado, contrato fundamental PIT v1 y cierre de reauditoría ADR-058/059**
 
 **Naturaleza:** sello anotado `v2.88.255-beta` sobre
