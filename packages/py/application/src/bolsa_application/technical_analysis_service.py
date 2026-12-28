@@ -920,12 +920,13 @@ class TechnicalAnalysisService:
             if experiment is None:
                 raise KeyError(requested)
             profile = await self._analyses.active_profile()
-            active_experiment = (
-                None
-                if profile is None
-                else getattr(profile, "source_experiment_id", None)
-                or (getattr(profile, "parameters", None) or {}).get("experimentId")
-            )
+            if profile is None:
+                raise ValueError(
+                    "No hay una versión activa promovida desde este experimento."
+                )
+            active_experiment = getattr(
+                profile, "source_experiment_id", None
+            ) or (getattr(profile, "parameters", None) or {}).get("experimentId")
             if str(active_experiment or "") != requested:
                 raise ValueError(
                     "No hay una versión activa promovida desde este experimento."
@@ -948,15 +949,11 @@ class TechnicalAnalysisService:
         payload = _proposal_dict(proposal)
         if proposal.status == "acknowledged":
             profile = await self._analyses.active_profile()
-            previous_id = (
-                None
-                if profile is None
-                else getattr(profile, "parent_version_id", None)
-            )
-            if not previous_id:
-                raise ValueError("No hay versión anterior que restaurar.")
             if profile is None:
                 raise ValueError("No hay versión activa que restaurar.")
+            previous_id = getattr(profile, "parent_version_id", None)
+            if not previous_id:
+                raise ValueError("No hay versión anterior que restaurar.")
             restored, event = await self._analyses.rollback_profile_version(
                 from_version_id=str(profile.id),
                 target_version_id=str(previous_id),

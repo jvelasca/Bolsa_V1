@@ -523,6 +523,31 @@ async def test_veto_after_ack_restores_parent_without_deleting_version() -> None
 
 
 @pytest.mark.asyncio
+async def test_veto_without_active_profile_fails_closed() -> None:
+    repo = _FakeProfileVersionRepository()
+    experiment = _valid_experiment(55.0, 45.0)
+    research = _FakeResearch({experiment["experimentId"]: experiment})
+    repo._add_proposal(
+        "p1",
+        status="awaiting_ack",
+        experiment_id=experiment["experimentId"],
+    )
+    service = _service(repo, research)
+    await service.acknowledge("p1")
+    repo.active_version_id = None
+
+    with pytest.raises(ValueError, match="No hay versión activa que restaurar"):
+        await service.veto("p1", actor="qa", reason="veto_sin_perfil")
+
+    with pytest.raises(ValueError, match="No hay una versión activa promovida"):
+        await service.veto(
+            experiment["experimentId"], actor="qa", reason="veto_sin_perfil"
+        )
+
+    assert repo.proposals["p1"].status == "acknowledged"
+
+
+@pytest.mark.asyncio
 async def test_ack_rejects_proposal_without_validated_experiment_and_tampered() -> None:
     repo = _FakeProfileVersionRepository()
     repo._add_proposal("p1", status="awaiting_ack", bull=55.0, bear=45.0)
