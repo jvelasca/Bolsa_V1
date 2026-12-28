@@ -1,0 +1,2749 @@
+{
+  "campaignVersion": "adr059_2_demo_empirical_v1",
+  "protocolVersion": "adr059_2_demo_empirical_protocol_v1",
+  "protocolSha256": "cc15e72ea2d4d46d4072ca62f8f2c2ad7bd3e6a661c49a2d098e16334cb799b5",
+  "protocolCommit": "f25f4c36724b8c1a65a61b04611b88369d119ac6",
+  "policyVersion": "diagnosis_policy_v1",
+  "cycle": 2,
+  "cutoff": "2024-09-30",
+  "assets": [
+    "JPM",
+    "XOM",
+    "GOOGL"
+  ],
+  "generatedAt": "2026-12-28T08:38:51.773919+00:00",
+  "sourceData": {
+    "cycle": 2,
+    "cutoff": "2024-09-30",
+    "datasetVersion": "replay_bars_empirical_v1",
+    "source": "yahoo_finance_chart_api_public_ohlcv",
+    "sourceUrlTemplate": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=10y&interval=1d",
+    "fetchedAt": "2026-12-28T08:37:44.252955+00:00",
+    "closedBeforeDate": "2026-12-28",
+    "barsPerAsset": 500,
+    "commonStartDate": "2022-10-04",
+    "commonEndDate": "2024-09-30",
+    "calendarHash": "68d9173daf999446dd60cb6573ff832c40b3da6750be617722007ddac011958d",
+    "selectedAssets": [
+      {
+        "instrumentId": "GOOGL",
+        "symbol": "GOOGL",
+        "bars": 500,
+        "firstDate": "2022-10-04",
+        "lastDate": "2024-09-30",
+        "sha256": "342b595473209d77823af0e1b15ef2e9336baf76583da23854c8ec6b8e9baf4b"
+      },
+      {
+        "instrumentId": "JPM",
+        "symbol": "JPM",
+        "bars": 500,
+        "firstDate": "2022-10-04",
+        "lastDate": "2024-09-30",
+        "sha256": "d3d07ee71bfc4a33f76a3f881010bb5c2e73f876d7969e2a3ba4ee38b776a027"
+      },
+      {
+        "instrumentId": "XOM",
+        "symbol": "XOM",
+        "bars": 500,
+        "firstDate": "2022-10-04",
+        "lastDate": "2024-09-30",
+        "sha256": "e90e250e5d5b13789c865bbca5451e465296e8494482d4dc47a12a216189a6eb"
+      }
+    ],
+    "liveDatabaseTouched": false
+  },
+  "corpus": {
+    "corpusId": "replay:89b6cb64c6b46c35",
+    "corpusVersion": "replay_corpus_v1",
+    "corpusKind": "replay",
+    "codeCommit": "f25f4c36724b8c1a65a61b04611b88369d119ac6",
+    "artifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+    "barsHash": "6b42a55c539c583111d25d30782b821895c77756546d29e4ed69ab119869790e",
+    "calendarHash": "68d9173daf999446dd60cb6573ff832c40b3da6750be617722007ddac011958d",
+    "baselineProfile": {
+      "thresholds": [
+        60.0,
+        40.0
+      ],
+      "familyWeights": {},
+      "indicatorPeriods": {},
+      "packVersion": "analysis_pack_v2"
+    },
+    "parameterRegistryVersion": "experiment_parameter_registry_v1",
+    "construction": {
+      "assets": [
+        "GOOGL",
+        "JPM",
+        "XOM"
+      ],
+      "barCounts": {
+        "GOOGL": 500,
+        "JPM": 500,
+        "XOM": 500
+      },
+      "dateRange": {
+        "startDate": "2022-10-04",
+        "endDate": "2024-09-30"
+      },
+      "holdoutFraction": 0.2,
+      "embargoBars": 20,
+      "walkForwardFolds": 3,
+      "purgeRule": "Purga y embargo: una etiqueta cuyo horizonte de 20 velas termina después del corte no entra en entrenamiento ni selección; entre desarrollo y hold-out quedan al menos 20 velas de embargo.",
+      "ledgerIsolation": {
+        "writesLiveLedger": false,
+        "foreignKeysToLiveTables": false,
+        "corpusKind": "replay"
+      }
+    },
+    "development": {
+      "startDate": "2022-10-04",
+      "endDate": "2024-04-09",
+      "assetIds": [
+        "GOOGL",
+        "JPM",
+        "XOM"
+      ]
+    },
+    "walkForward": [
+      {
+        "fold": 1,
+        "startDate": "2022-10-04",
+        "endDate": "2023-04-04",
+        "purgedBeforeStart": true,
+        "embargoBars": 20,
+        "horizonBars": 20,
+        "rule": "Una etiqueta cuya ventana de 20 velas termina después del corte del pliegue queda fuera de selección."
+      },
+      {
+        "fold": 2,
+        "startDate": "2023-04-05",
+        "endDate": "2023-10-04",
+        "purgedBeforeStart": true,
+        "embargoBars": 20,
+        "horizonBars": 20,
+        "rule": "Una etiqueta cuya ventana de 20 velas termina después del corte del pliegue queda fuera de selección."
+      },
+      {
+        "fold": 3,
+        "startDate": "2023-10-05",
+        "endDate": "2024-04-09",
+        "purgedBeforeStart": true,
+        "embargoBars": 20,
+        "horizonBars": 20,
+        "rule": "Una etiqueta cuya ventana de 20 velas termina después del corte del pliegue queda fuera de selección."
+      }
+    ],
+    "holdout": {
+      "protocol": "holdout_v1_single_access",
+      "sealed": true,
+      "singleAccess": true,
+      "startDate": "2024-05-08",
+      "endDate": "2024-09-30",
+      "assetIds": [
+        "GOOGL",
+        "JPM",
+        "XOM"
+      ],
+      "horizonBars": 20,
+      "embargoBars": 20,
+      "sealHash": "9f7338765947fffb3d37add710d54ed0c7ea525e0897d3762210792edece268f",
+      "accessed": false
+    }
+  },
+  "diagnosis": {
+    "diagnosisVersion": "diagnosis_v1",
+    "feedVersion": "learning_feed_v1",
+    "diagnosisAsOf": "2024-04-09",
+    "n": 963,
+    "excludedFutureCards": 0,
+    "coverage": {
+      "in_progress": 6,
+      "inconclusive": 6,
+      "invalidated": 71,
+      "neutral": 212,
+      "no_invalidation": 0,
+      "no_target": 125,
+      "target_hit": 541,
+      "threshold_held": 0,
+      "threshold_pierced": 2,
+      "unmeasured": 0
+    },
+    "roles": {
+      "open": 6,
+      "technical_hit": 541,
+      "technical_hold": 0,
+      "technical_miss": 71,
+      "non_conclusive": 345,
+      "unmeasured": 0
+    },
+    "technical": {
+      "closedOperable": 612,
+      "targetHit": 541,
+      "thresholdHeld": 0,
+      "invalidated": 71,
+      "hitRate": 0.884,
+      "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+    },
+    "overlap": {
+      "closedOperable": 612,
+      "overlappingClosedOperable": 609,
+      "nonOverlappingEpisodes": 47,
+      "episodeHitRate": 0.8511,
+      "independentObservations": false,
+      "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+    },
+    "byInstrument": {
+      "GOOGL": {
+        "n": 321,
+        "coverage": {
+          "in_progress": 1,
+          "inconclusive": 4,
+          "invalidated": 32,
+          "neutral": 67,
+          "no_invalidation": 0,
+          "no_target": 48,
+          "target_hit": 169,
+          "threshold_held": 0,
+          "threshold_pierced": 0,
+          "unmeasured": 0
+        },
+        "technical": {
+          "closedOperable": 201,
+          "targetHit": 169,
+          "thresholdHeld": 0,
+          "invalidated": 32,
+          "hitRate": 0.8408,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+        },
+        "overlap": {
+          "closedOperable": 201,
+          "overlappingClosedOperable": 200,
+          "nonOverlappingEpisodes": 16,
+          "episodeHitRate": 0.8125,
+          "independentObservations": false,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        }
+      },
+      "JPM": {
+        "n": 321,
+        "coverage": {
+          "in_progress": 3,
+          "inconclusive": 1,
+          "invalidated": 14,
+          "neutral": 78,
+          "no_invalidation": 0,
+          "no_target": 31,
+          "target_hit": 192,
+          "threshold_held": 0,
+          "threshold_pierced": 2,
+          "unmeasured": 0
+        },
+        "technical": {
+          "closedOperable": 206,
+          "targetHit": 192,
+          "thresholdHeld": 0,
+          "invalidated": 14,
+          "hitRate": 0.932,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+        },
+        "overlap": {
+          "closedOperable": 206,
+          "overlappingClosedOperable": 205,
+          "nonOverlappingEpisodes": 16,
+          "episodeHitRate": 0.9375,
+          "independentObservations": false,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        }
+      },
+      "XOM": {
+        "n": 321,
+        "coverage": {
+          "in_progress": 2,
+          "inconclusive": 1,
+          "invalidated": 25,
+          "neutral": 67,
+          "no_invalidation": 0,
+          "no_target": 46,
+          "target_hit": 180,
+          "threshold_held": 0,
+          "threshold_pierced": 0,
+          "unmeasured": 0
+        },
+        "technical": {
+          "closedOperable": 205,
+          "targetHit": 180,
+          "thresholdHeld": 0,
+          "invalidated": 25,
+          "hitRate": 0.878,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+        },
+        "overlap": {
+          "closedOperable": 205,
+          "overlappingClosedOperable": 204,
+          "nonOverlappingEpisodes": 15,
+          "episodeHitRate": 0.8,
+          "independentObservations": false,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        }
+      }
+    },
+    "byDirection": {
+      "bearish": {
+        "n": 348,
+        "coverage": {
+          "in_progress": 2,
+          "inconclusive": 4,
+          "invalidated": 55,
+          "neutral": 0,
+          "no_invalidation": 0,
+          "no_target": 51,
+          "target_hit": 234,
+          "threshold_held": 0,
+          "threshold_pierced": 2,
+          "unmeasured": 0
+        },
+        "technical": {
+          "closedOperable": 289,
+          "targetHit": 234,
+          "thresholdHeld": 0,
+          "invalidated": 55,
+          "hitRate": 0.8097,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+        },
+        "overlap": {
+          "closedOperable": 289,
+          "overlappingClosedOperable": 276,
+          "nonOverlappingEpisodes": 35,
+          "episodeHitRate": 0.8286,
+          "independentObservations": false,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        }
+      },
+      "neutral": {
+        "n": 212,
+        "coverage": {
+          "in_progress": 0,
+          "inconclusive": 0,
+          "invalidated": 0,
+          "neutral": 212,
+          "no_invalidation": 0,
+          "no_target": 0,
+          "target_hit": 0,
+          "threshold_held": 0,
+          "threshold_pierced": 0,
+          "unmeasured": 0
+        },
+        "technical": {
+          "closedOperable": 0,
+          "targetHit": 0,
+          "thresholdHeld": 0,
+          "invalidated": 0,
+          "hitRate": null,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+        },
+        "overlap": {
+          "closedOperable": 0,
+          "overlappingClosedOperable": 0,
+          "nonOverlappingEpisodes": 0,
+          "episodeHitRate": null,
+          "independentObservations": true,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        }
+      },
+      "bullish": {
+        "n": 403,
+        "coverage": {
+          "in_progress": 4,
+          "inconclusive": 2,
+          "invalidated": 16,
+          "neutral": 0,
+          "no_invalidation": 0,
+          "no_target": 74,
+          "target_hit": 307,
+          "threshold_held": 0,
+          "threshold_pierced": 0,
+          "unmeasured": 0
+        },
+        "technical": {
+          "closedOperable": 323,
+          "targetHit": 307,
+          "thresholdHeld": 0,
+          "invalidated": 16,
+          "hitRate": 0.9505,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+        },
+        "overlap": {
+          "closedOperable": 323,
+          "overlappingClosedOperable": 311,
+          "nonOverlappingEpisodes": 35,
+          "episodeHitRate": 0.8857,
+          "independentObservations": false,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        }
+      }
+    },
+    "byRegime": {
+      "trend_down": {
+        "n": 282,
+        "coverage": {
+          "in_progress": 1,
+          "inconclusive": 2,
+          "invalidated": 40,
+          "neutral": 54,
+          "no_invalidation": 0,
+          "no_target": 28,
+          "target_hit": 157,
+          "threshold_held": 0,
+          "threshold_pierced": 0,
+          "unmeasured": 0
+        },
+        "technical": {
+          "closedOperable": 197,
+          "targetHit": 157,
+          "thresholdHeld": 0,
+          "invalidated": 40,
+          "hitRate": 0.797,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+        },
+        "overlap": {
+          "closedOperable": 197,
+          "overlappingClosedOperable": 187,
+          "nonOverlappingEpisodes": 19,
+          "episodeHitRate": 0.8421,
+          "independentObservations": false,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        }
+      },
+      "range": {
+        "n": 127,
+        "coverage": {
+          "in_progress": 0,
+          "inconclusive": 1,
+          "invalidated": 11,
+          "neutral": 20,
+          "no_invalidation": 0,
+          "no_target": 25,
+          "target_hit": 70,
+          "threshold_held": 0,
+          "threshold_pierced": 0,
+          "unmeasured": 0
+        },
+        "technical": {
+          "closedOperable": 81,
+          "targetHit": 70,
+          "thresholdHeld": 0,
+          "invalidated": 11,
+          "hitRate": 0.8642,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+        },
+        "overlap": {
+          "closedOperable": 81,
+          "overlappingClosedOperable": 62,
+          "nonOverlappingEpisodes": 23,
+          "episodeHitRate": 0.8261,
+          "independentObservations": false,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        }
+      },
+      "trend_up": {
+        "n": 554,
+        "coverage": {
+          "in_progress": 5,
+          "inconclusive": 3,
+          "invalidated": 20,
+          "neutral": 138,
+          "no_invalidation": 0,
+          "no_target": 72,
+          "target_hit": 314,
+          "threshold_held": 0,
+          "threshold_pierced": 2,
+          "unmeasured": 0
+        },
+        "technical": {
+          "closedOperable": 334,
+          "targetHit": 314,
+          "thresholdHeld": 0,
+          "invalidated": 20,
+          "hitRate": 0.9401,
+          "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+        },
+        "overlap": {
+          "closedOperable": 334,
+          "overlappingClosedOperable": 322,
+          "nonOverlappingEpisodes": 32,
+          "episodeHitRate": 0.9375,
+          "independentObservations": false,
+          "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+        }
+      }
+    },
+    "byFamily": {
+      "ma_7": {
+        "alignedWithDirection": {
+          "n": 645,
+          "coverage": {
+            "in_progress": 6,
+            "inconclusive": 2,
+            "invalidated": 48,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 125,
+            "target_hit": 462,
+            "threshold_held": 0,
+            "threshold_pierced": 2,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 510,
+            "targetHit": 462,
+            "thresholdHeld": 0,
+            "invalidated": 48,
+            "hitRate": 0.9059,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 510,
+            "overlappingClosedOperable": 507,
+            "nonOverlappingEpisodes": 45,
+            "episodeHitRate": 0.9111,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "againstDirection": {
+          "n": 72,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 1,
+            "invalidated": 18,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 53,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 71,
+            "targetHit": 53,
+            "thresholdHeld": 0,
+            "invalidated": 18,
+            "hitRate": 0.7465,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 71,
+            "overlappingClosedOperable": 56,
+            "nonOverlappingEpisodes": 22,
+            "episodeHitRate": 0.8182,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "neutral": {
+          "n": 34,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 3,
+            "invalidated": 5,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 26,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 31,
+            "targetHit": 26,
+            "thresholdHeld": 0,
+            "invalidated": 5,
+            "hitRate": 0.8387,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 31,
+            "overlappingClosedOperable": 18,
+            "nonOverlappingEpisodes": 18,
+            "episodeHitRate": 0.8333,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "unmeasured": {
+          "n": 0,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "no_direction": {
+          "n": 212,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 212,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        }
+      },
+      "ma_20": {
+        "alignedWithDirection": {
+          "n": 713,
+          "coverage": {
+            "in_progress": 6,
+            "inconclusive": 6,
+            "invalidated": 63,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 122,
+            "target_hit": 514,
+            "threshold_held": 0,
+            "threshold_pierced": 2,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 577,
+            "targetHit": 514,
+            "thresholdHeld": 0,
+            "invalidated": 63,
+            "hitRate": 0.8908,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 577,
+            "overlappingClosedOperable": 574,
+            "nonOverlappingEpisodes": 47,
+            "episodeHitRate": 0.8723,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "againstDirection": {
+          "n": 2,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 2,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 2,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 2,
+            "hitRate": 0.0,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 2,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 2,
+            "episodeHitRate": 0.0,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "neutral": {
+          "n": 36,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 6,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 3,
+            "target_hit": 27,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 33,
+            "targetHit": 27,
+            "thresholdHeld": 0,
+            "invalidated": 6,
+            "hitRate": 0.8182,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 33,
+            "overlappingClosedOperable": 19,
+            "nonOverlappingEpisodes": 16,
+            "episodeHitRate": 0.75,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "unmeasured": {
+          "n": 0,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "no_direction": {
+          "n": 212,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 212,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        }
+      },
+      "ma_50": {
+        "alignedWithDirection": {
+          "n": 630,
+          "coverage": {
+            "in_progress": 3,
+            "inconclusive": 4,
+            "invalidated": 58,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 109,
+            "target_hit": 456,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 514,
+            "targetHit": 456,
+            "thresholdHeld": 0,
+            "invalidated": 58,
+            "hitRate": 0.8872,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 514,
+            "overlappingClosedOperable": 510,
+            "nonOverlappingEpisodes": 47,
+            "episodeHitRate": 0.8085,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "againstDirection": {
+          "n": 79,
+          "coverage": {
+            "in_progress": 1,
+            "inconclusive": 2,
+            "invalidated": 4,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 9,
+            "target_hit": 61,
+            "threshold_held": 0,
+            "threshold_pierced": 2,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 65,
+            "targetHit": 61,
+            "thresholdHeld": 0,
+            "invalidated": 4,
+            "hitRate": 0.9385,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 65,
+            "overlappingClosedOperable": 45,
+            "nonOverlappingEpisodes": 21,
+            "episodeHitRate": 0.9048,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "neutral": {
+          "n": 42,
+          "coverage": {
+            "in_progress": 2,
+            "inconclusive": 0,
+            "invalidated": 9,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 7,
+            "target_hit": 24,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 33,
+            "targetHit": 24,
+            "thresholdHeld": 0,
+            "invalidated": 9,
+            "hitRate": 0.7273,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 33,
+            "overlappingClosedOperable": 22,
+            "nonOverlappingEpisodes": 13,
+            "episodeHitRate": 0.6923,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "unmeasured": {
+          "n": 0,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "no_direction": {
+          "n": 212,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 212,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        }
+      },
+      "ma_100": {
+        "alignedWithDirection": {
+          "n": 504,
+          "coverage": {
+            "in_progress": 3,
+            "inconclusive": 2,
+            "invalidated": 50,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 85,
+            "target_hit": 364,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 414,
+            "targetHit": 364,
+            "thresholdHeld": 0,
+            "invalidated": 50,
+            "hitRate": 0.8792,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 414,
+            "overlappingClosedOperable": 407,
+            "nonOverlappingEpisodes": 39,
+            "episodeHitRate": 0.8205,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "againstDirection": {
+          "n": 128,
+          "coverage": {
+            "in_progress": 1,
+            "inconclusive": 3,
+            "invalidated": 13,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 18,
+            "target_hit": 92,
+            "threshold_held": 0,
+            "threshold_pierced": 1,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 105,
+            "targetHit": 92,
+            "thresholdHeld": 0,
+            "invalidated": 13,
+            "hitRate": 0.8762,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 105,
+            "overlappingClosedOperable": 91,
+            "nonOverlappingEpisodes": 22,
+            "episodeHitRate": 0.8636,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "neutral": {
+          "n": 38,
+          "coverage": {
+            "in_progress": 2,
+            "inconclusive": 0,
+            "invalidated": 3,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 5,
+            "target_hit": 28,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 31,
+            "targetHit": 28,
+            "thresholdHeld": 0,
+            "invalidated": 3,
+            "hitRate": 0.9032,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 31,
+            "overlappingClosedOperable": 22,
+            "nonOverlappingEpisodes": 11,
+            "episodeHitRate": 0.8182,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "unmeasured": {
+          "n": 120,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 1,
+            "invalidated": 5,
+            "neutral": 39,
+            "no_invalidation": 0,
+            "no_target": 17,
+            "target_hit": 57,
+            "threshold_held": 0,
+            "threshold_pierced": 1,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 62,
+            "targetHit": 57,
+            "thresholdHeld": 0,
+            "invalidated": 5,
+            "hitRate": 0.9194,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 62,
+            "overlappingClosedOperable": 59,
+            "nonOverlappingEpisodes": 6,
+            "episodeHitRate": 0.6667,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "no_direction": {
+          "n": 173,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 173,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        }
+      },
+      "ma_smooth": {
+        "alignedWithDirection": {
+          "n": 527,
+          "coverage": {
+            "in_progress": 4,
+            "inconclusive": 1,
+            "invalidated": 34,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 116,
+            "target_hit": 370,
+            "threshold_held": 0,
+            "threshold_pierced": 2,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 404,
+            "targetHit": 370,
+            "thresholdHeld": 0,
+            "invalidated": 34,
+            "hitRate": 0.9158,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 404,
+            "overlappingClosedOperable": 401,
+            "nonOverlappingEpisodes": 43,
+            "episodeHitRate": 0.907,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "againstDirection": {
+          "n": 97,
+          "coverage": {
+            "in_progress": 1,
+            "inconclusive": 2,
+            "invalidated": 18,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 1,
+            "target_hit": 75,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 93,
+            "targetHit": 75,
+            "thresholdHeld": 0,
+            "invalidated": 18,
+            "hitRate": 0.8065,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 93,
+            "overlappingClosedOperable": 76,
+            "nonOverlappingEpisodes": 26,
+            "episodeHitRate": 0.8077,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "neutral": {
+          "n": 127,
+          "coverage": {
+            "in_progress": 1,
+            "inconclusive": 3,
+            "invalidated": 19,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 8,
+            "target_hit": 96,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 115,
+            "targetHit": 96,
+            "thresholdHeld": 0,
+            "invalidated": 19,
+            "hitRate": 0.8348,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 115,
+            "overlappingClosedOperable": 95,
+            "nonOverlappingEpisodes": 33,
+            "episodeHitRate": 0.8788,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "unmeasured": {
+          "n": 0,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "no_direction": {
+          "n": 212,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 212,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        }
+      },
+      "momentum": {
+        "alignedWithDirection": {
+          "n": 235,
+          "coverage": {
+            "in_progress": 3,
+            "inconclusive": 4,
+            "invalidated": 35,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 18,
+            "target_hit": 175,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 210,
+            "targetHit": 175,
+            "thresholdHeld": 0,
+            "invalidated": 35,
+            "hitRate": 0.8333,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 210,
+            "overlappingClosedOperable": 198,
+            "nonOverlappingEpisodes": 39,
+            "episodeHitRate": 0.8205,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "againstDirection": {
+          "n": 180,
+          "coverage": {
+            "in_progress": 2,
+            "inconclusive": 2,
+            "invalidated": 13,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 24,
+            "target_hit": 137,
+            "threshold_held": 0,
+            "threshold_pierced": 2,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 150,
+            "targetHit": 137,
+            "thresholdHeld": 0,
+            "invalidated": 13,
+            "hitRate": 0.9133,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 150,
+            "overlappingClosedOperable": 139,
+            "nonOverlappingEpisodes": 37,
+            "episodeHitRate": 0.8649,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "neutral": {
+          "n": 336,
+          "coverage": {
+            "in_progress": 1,
+            "inconclusive": 0,
+            "invalidated": 23,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 83,
+            "target_hit": 229,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 252,
+            "targetHit": 229,
+            "thresholdHeld": 0,
+            "invalidated": 23,
+            "hitRate": 0.9087,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 252,
+            "overlappingClosedOperable": 245,
+            "nonOverlappingEpisodes": 39,
+            "episodeHitRate": 0.9231,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "unmeasured": {
+          "n": 0,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "no_direction": {
+          "n": 212,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 212,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        }
+      },
+      "trend": {
+        "alignedWithDirection": {
+          "n": 653,
+          "coverage": {
+            "in_progress": 6,
+            "inconclusive": 6,
+            "invalidated": 62,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 104,
+            "target_hit": 475,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 537,
+            "targetHit": 475,
+            "thresholdHeld": 0,
+            "invalidated": 62,
+            "hitRate": 0.8845,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 537,
+            "overlappingClosedOperable": 534,
+            "nonOverlappingEpisodes": 45,
+            "episodeHitRate": 0.8667,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "againstDirection": {
+          "n": 67,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 8,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 18,
+            "target_hit": 40,
+            "threshold_held": 0,
+            "threshold_pierced": 1,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 48,
+            "targetHit": 40,
+            "thresholdHeld": 0,
+            "invalidated": 8,
+            "hitRate": 0.8333,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 48,
+            "overlappingClosedOperable": 33,
+            "nonOverlappingEpisodes": 19,
+            "episodeHitRate": 0.7895,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "neutral": {
+          "n": 31,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 1,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 3,
+            "target_hit": 26,
+            "threshold_held": 0,
+            "threshold_pierced": 1,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 27,
+            "targetHit": 26,
+            "thresholdHeld": 0,
+            "invalidated": 1,
+            "hitRate": 0.963,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 27,
+            "overlappingClosedOperable": 17,
+            "nonOverlappingEpisodes": 11,
+            "episodeHitRate": 1.0,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "unmeasured": {
+          "n": 0,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "no_direction": {
+          "n": 212,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 212,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        }
+      },
+      "dynamic_trend": {
+        "alignedWithDirection": {
+          "n": 545,
+          "coverage": {
+            "in_progress": 3,
+            "inconclusive": 4,
+            "invalidated": 52,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 98,
+            "target_hit": 388,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 440,
+            "targetHit": 388,
+            "thresholdHeld": 0,
+            "invalidated": 52,
+            "hitRate": 0.8818,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 440,
+            "overlappingClosedOperable": 435,
+            "nonOverlappingEpisodes": 44,
+            "episodeHitRate": 0.8864,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "againstDirection": {
+          "n": 22,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 4,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 2,
+            "target_hit": 16,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 20,
+            "targetHit": 16,
+            "thresholdHeld": 0,
+            "invalidated": 4,
+            "hitRate": 0.8,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 20,
+            "overlappingClosedOperable": 13,
+            "nonOverlappingEpisodes": 7,
+            "episodeHitRate": 1.0,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "neutral": {
+          "n": 184,
+          "coverage": {
+            "in_progress": 3,
+            "inconclusive": 2,
+            "invalidated": 15,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 25,
+            "target_hit": 137,
+            "threshold_held": 0,
+            "threshold_pierced": 2,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 152,
+            "targetHit": 137,
+            "thresholdHeld": 0,
+            "invalidated": 15,
+            "hitRate": 0.9013,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 152,
+            "overlappingClosedOperable": 135,
+            "nonOverlappingEpisodes": 30,
+            "episodeHitRate": 0.8667,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "unmeasured": {
+          "n": 0,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "no_direction": {
+          "n": 212,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 212,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        }
+      },
+      "structure": {
+        "alignedWithDirection": {
+          "n": 523,
+          "coverage": {
+            "in_progress": 4,
+            "inconclusive": 2,
+            "invalidated": 34,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 111,
+            "target_hit": 370,
+            "threshold_held": 0,
+            "threshold_pierced": 2,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 404,
+            "targetHit": 370,
+            "thresholdHeld": 0,
+            "invalidated": 34,
+            "hitRate": 0.9158,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 404,
+            "overlappingClosedOperable": 401,
+            "nonOverlappingEpisodes": 45,
+            "episodeHitRate": 0.8667,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "againstDirection": {
+          "n": 115,
+          "coverage": {
+            "in_progress": 1,
+            "inconclusive": 0,
+            "invalidated": 23,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 1,
+            "target_hit": 90,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 113,
+            "targetHit": 90,
+            "thresholdHeld": 0,
+            "invalidated": 23,
+            "hitRate": 0.7965,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 113,
+            "overlappingClosedOperable": 97,
+            "nonOverlappingEpisodes": 34,
+            "episodeHitRate": 0.8529,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "neutral": {
+          "n": 113,
+          "coverage": {
+            "in_progress": 1,
+            "inconclusive": 4,
+            "invalidated": 14,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 13,
+            "target_hit": 81,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 95,
+            "targetHit": 81,
+            "thresholdHeld": 0,
+            "invalidated": 14,
+            "hitRate": 0.8526,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 95,
+            "overlappingClosedOperable": 76,
+            "nonOverlappingEpisodes": 30,
+            "episodeHitRate": 0.8667,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "unmeasured": {
+          "n": 0,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "no_direction": {
+          "n": 212,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 212,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        }
+      },
+      "cycles": {
+        "alignedWithDirection": {
+          "n": 579,
+          "coverage": {
+            "in_progress": 4,
+            "inconclusive": 2,
+            "invalidated": 46,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 112,
+            "target_hit": 413,
+            "threshold_held": 0,
+            "threshold_pierced": 2,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 459,
+            "targetHit": 413,
+            "thresholdHeld": 0,
+            "invalidated": 46,
+            "hitRate": 0.8998,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 459,
+            "overlappingClosedOperable": 455,
+            "nonOverlappingEpisodes": 44,
+            "episodeHitRate": 0.9318,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "againstDirection": {
+          "n": 46,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 10,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 3,
+            "target_hit": 33,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 43,
+            "targetHit": 33,
+            "thresholdHeld": 0,
+            "invalidated": 10,
+            "hitRate": 0.7674,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 43,
+            "overlappingClosedOperable": 30,
+            "nonOverlappingEpisodes": 19,
+            "episodeHitRate": 0.7368,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "neutral": {
+          "n": 126,
+          "coverage": {
+            "in_progress": 2,
+            "inconclusive": 4,
+            "invalidated": 15,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 10,
+            "target_hit": 95,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 110,
+            "targetHit": 95,
+            "thresholdHeld": 0,
+            "invalidated": 15,
+            "hitRate": 0.8636,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 110,
+            "overlappingClosedOperable": 89,
+            "nonOverlappingEpisodes": 33,
+            "episodeHitRate": 0.7879,
+            "independentObservations": false,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "unmeasured": {
+          "n": 0,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 0,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        },
+        "no_direction": {
+          "n": 212,
+          "coverage": {
+            "in_progress": 0,
+            "inconclusive": 0,
+            "invalidated": 0,
+            "neutral": 212,
+            "no_invalidation": 0,
+            "no_target": 0,
+            "target_hit": 0,
+            "threshold_held": 0,
+            "threshold_pierced": 0,
+            "unmeasured": 0
+          },
+          "technical": {
+            "closedOperable": 0,
+            "targetHit": 0,
+            "thresholdHeld": 0,
+            "invalidated": 0,
+            "hitRate": null,
+            "rule": "ADR-058 §16: acierto = OBJETIVO ALCANZADO / (OBJETIVO ALCANZADO + UMBRAL CONSERVADO + INVALIDADO). INCONCLUSIVE, UMBRAL PERFORADO, NEUTRO, SIN OBJETIVO, SIN UMBRAL, EN CURSO y no medido no entran en ese porcentaje."
+          },
+          "overlap": {
+            "closedOperable": 0,
+            "overlappingClosedOperable": 0,
+            "nonOverlappingEpisodes": 0,
+            "episodeHitRate": null,
+            "independentObservations": true,
+            "rule": "Las ventanas de 20 velas se solapan. N fichas no equivale a N episodios independientes. El recorte a episodios no solapados (salto ≥ 20 velas) es un control conservador, no un hit rate oficial corregido."
+          }
+        }
+      }
+    },
+    "corpusKind": "replay",
+    "corpusId": "replay:89b6cb64c6b46c35",
+    "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+    "feedCoverage": {
+      "feedRows": 963,
+      "rawN": 963,
+      "nonOverlappingEpisodes": 47,
+      "isolatedFromLiveLedger": true
+    },
+    "replayCountsSeparate": true,
+    "artifactHash": "3c71d73cc6e7bc3e357be614acd90699604646dfb5b732aa1b6024fea427a8d1"
+  },
+  "carriedCandidates": [],
+  "hypothesisGeneration": {
+    "policyVersion": "diagnosis_policy_v1",
+    "cycle": 2,
+    "hypothesisVersion": "hypothesis_v1",
+    "status": "hypotheses_generated",
+    "sample": {
+      "rawN": 963,
+      "episodes": 47,
+      "closedOperable": 612,
+      "corpusKind": "replay",
+      "corpusId": "replay:89b6cb64c6b46c35",
+      "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8"
+    },
+    "declaredCandidates": 3,
+    "declaredByFamily": {
+      "family_weights": 2,
+      "indicator_periods": 1
+    },
+    "hypotheses": [
+      {
+        "hypothesisVersion": "hypothesis_v1",
+        "hypothesisId": "hyp-346fd69a0a771077",
+        "policyVersion": "diagnosis_policy_v1",
+        "cycle": 2,
+        "family": "family_weights",
+        "origin": "diagnosis",
+        "observedPattern": {
+          "scope": "family:ma_smooth/alignedWithDirection",
+          "metric": "hitRate",
+          "observed": 0.9158,
+          "globalHitRate": 0.884,
+          "closedOperable": 404,
+          "episodes": 43
+        },
+        "scope": {
+          "assets": [
+            "GOOGL",
+            "JPM",
+            "XOM"
+          ],
+          "regimes": [
+            "range",
+            "trend_down",
+            "trend_up"
+          ],
+          "directions": [
+            "bearish",
+            "bullish",
+            "neutral"
+          ],
+          "families": [
+            "cycles",
+            "dynamic_trend",
+            "ma_100",
+            "ma_20",
+            "ma_50",
+            "ma_7",
+            "ma_smooth",
+            "momentum",
+            "structure",
+            "trend"
+          ]
+        },
+        "sample": {
+          "rawN": 963,
+          "episodes": 47,
+          "closedOperable": 612,
+          "corpusKind": "replay",
+          "corpusId": "replay:89b6cb64c6b46c35",
+          "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8"
+        },
+        "proposedChange": {
+          "thresholds": [
+            60.0,
+            40.0
+          ],
+          "familyWeights": {
+            "ma_smooth": 1.25
+          },
+          "indicatorPeriods": {},
+          "packVersion": "analysis_pack_v2"
+        },
+        "proposedChangeHash": "b3d984b2bf8ba63cf21b146ed666f850158d53ae3aea55e8ef9cd056904cf730",
+        "expectedEffect": "Reforzar la familia con mejor veracidad observada en desarrollo sin cambiar cobertura ni el contrato de medición.",
+        "falsificationCriterion": "Se refuta si no mejora veracidad y expectancy, si pierde cobertura o no concluyentes, o si no generaliza en activos/pliegues/hold-out.",
+        "protocol": {
+          "protocolVersion": "adr059_2_protocol_v1",
+          "policyVersion": "diagnosis_policy_v1",
+          "corpusKind": "replay",
+          "corpusId": "replay:89b6cb64c6b46c35",
+          "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+          "developmentSlice": {
+            "startDate": "2022-10-04",
+            "endDate": "2024-04-09",
+            "assetIds": [
+              "GOOGL",
+              "JPM",
+              "XOM"
+            ]
+          },
+          "holdoutSealed": true,
+          "holdoutStartDate": "2024-05-08",
+          "holdoutEndDate": "2024-09-30",
+          "holdoutSealHash": "9f7338765947fffb3d37add710d54ed0c7ea525e0897d3762210792edece268f",
+          "horizonBars": 20,
+          "embargoBars": 20,
+          "primaryMetrics": [
+            "hitRate",
+            "referenceExpectancyR"
+          ],
+          "secondaryMetrics": [
+            "coverage.operableRate",
+            "coverage.nonConclusiveRate",
+            "nonOverlappingEpisodes"
+          ],
+          "multipleComparisons": {
+            "method": "bonferroni",
+            "family": "family_weights",
+            "declaredCandidates": 2,
+            "alpha": 0.05,
+            "adjustedAlpha": 0.025
+          },
+          "minClosedOperable": 20,
+          "minAssets": 2,
+          "preregisteredBeforeEvaluation": true,
+          "usedHoldoutForDesign": false
+        },
+        "preregistrationHash": "346fd69a0a771077606232429a602c895046b7f7f42ae3a2204fb99dc1822101"
+      },
+      {
+        "hypothesisVersion": "hypothesis_v1",
+        "hypothesisId": "hyp-0d5190e1c3d07e5c",
+        "policyVersion": "diagnosis_policy_v1",
+        "cycle": 2,
+        "family": "family_weights",
+        "origin": "diagnosis",
+        "observedPattern": {
+          "scope": "family:momentum/alignedWithDirection",
+          "metric": "hitRate",
+          "observed": 0.8333,
+          "globalHitRate": 0.884,
+          "closedOperable": 210,
+          "episodes": 39
+        },
+        "scope": {
+          "assets": [
+            "GOOGL",
+            "JPM",
+            "XOM"
+          ],
+          "regimes": [
+            "range",
+            "trend_down",
+            "trend_up"
+          ],
+          "directions": [
+            "bearish",
+            "bullish",
+            "neutral"
+          ],
+          "families": [
+            "cycles",
+            "dynamic_trend",
+            "ma_100",
+            "ma_20",
+            "ma_50",
+            "ma_7",
+            "ma_smooth",
+            "momentum",
+            "structure",
+            "trend"
+          ]
+        },
+        "sample": {
+          "rawN": 963,
+          "episodes": 47,
+          "closedOperable": 612,
+          "corpusKind": "replay",
+          "corpusId": "replay:89b6cb64c6b46c35",
+          "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8"
+        },
+        "proposedChange": {
+          "thresholds": [
+            60.0,
+            40.0
+          ],
+          "familyWeights": {
+            "momentum": 0.75
+          },
+          "indicatorPeriods": {},
+          "packVersion": "analysis_pack_v2"
+        },
+        "proposedChangeHash": "2f1e41b5337b34748b819d20efef2c8d902c66267dcc8b469763f573380729e4",
+        "expectedEffect": "Reducir el peso de la familia con peor veracidad observada en desarrollo sin elevar la abstención.",
+        "falsificationCriterion": "Se refuta si no mejora veracidad y expectancy, si reduce cobertura o eleva no concluyentes, o si no generaliza en activos/pliegues/hold-out.",
+        "protocol": {
+          "protocolVersion": "adr059_2_protocol_v1",
+          "policyVersion": "diagnosis_policy_v1",
+          "corpusKind": "replay",
+          "corpusId": "replay:89b6cb64c6b46c35",
+          "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+          "developmentSlice": {
+            "startDate": "2022-10-04",
+            "endDate": "2024-04-09",
+            "assetIds": [
+              "GOOGL",
+              "JPM",
+              "XOM"
+            ]
+          },
+          "holdoutSealed": true,
+          "holdoutStartDate": "2024-05-08",
+          "holdoutEndDate": "2024-09-30",
+          "holdoutSealHash": "9f7338765947fffb3d37add710d54ed0c7ea525e0897d3762210792edece268f",
+          "horizonBars": 20,
+          "embargoBars": 20,
+          "primaryMetrics": [
+            "hitRate",
+            "referenceExpectancyR"
+          ],
+          "secondaryMetrics": [
+            "coverage.operableRate",
+            "coverage.nonConclusiveRate",
+            "nonOverlappingEpisodes"
+          ],
+          "multipleComparisons": {
+            "method": "bonferroni",
+            "family": "family_weights",
+            "declaredCandidates": 2,
+            "alpha": 0.05,
+            "adjustedAlpha": 0.025
+          },
+          "minClosedOperable": 20,
+          "minAssets": 2,
+          "preregisteredBeforeEvaluation": true,
+          "usedHoldoutForDesign": false
+        },
+        "preregistrationHash": "0d5190e1c3d07e5c877a5f2022766893d4f2214a316fe575e4100e3147ccc814"
+      },
+      {
+        "hypothesisVersion": "hypothesis_v1",
+        "hypothesisId": "hyp-c11c5e81bd8ffaa1",
+        "policyVersion": "diagnosis_policy_v1",
+        "cycle": 2,
+        "family": "indicator_periods",
+        "origin": "diagnosis",
+        "observedPattern": {
+          "scope": "family:momentum/alignedWithDirection",
+          "metric": "hitRate",
+          "observed": 0.8333,
+          "globalHitRate": 0.884,
+          "closedOperable": 210,
+          "episodes": 39
+        },
+        "scope": {
+          "assets": [
+            "GOOGL",
+            "JPM",
+            "XOM"
+          ],
+          "regimes": [
+            "range",
+            "trend_down",
+            "trend_up"
+          ],
+          "directions": [
+            "bearish",
+            "bullish",
+            "neutral"
+          ],
+          "families": [
+            "cycles",
+            "dynamic_trend",
+            "ma_100",
+            "ma_20",
+            "ma_50",
+            "ma_7",
+            "ma_smooth",
+            "momentum",
+            "structure",
+            "trend"
+          ]
+        },
+        "sample": {
+          "rawN": 963,
+          "episodes": 47,
+          "closedOperable": 612,
+          "corpusKind": "replay",
+          "corpusId": "replay:89b6cb64c6b46c35",
+          "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8"
+        },
+        "proposedChange": {
+          "thresholds": [
+            60.0,
+            40.0
+          ],
+          "familyWeights": {},
+          "indicatorPeriods": {
+            "rsi": 21
+          },
+          "packVersion": "analysis_pack_v2"
+        },
+        "proposedChangeHash": "bbfb7ac075c14ca08b062eab4050ba86b5a628d8c351925aa1b34020a3074797",
+        "expectedEffect": "Suavizar RSI a 21 velas para reducir señales de momentum débil observadas en desarrollo.",
+        "falsificationCriterion": "Se refuta si no mejora veracidad y expectancy con la misma cobertura y no concluyentes, o si no generaliza fuera de muestra.",
+        "protocol": {
+          "protocolVersion": "adr059_2_protocol_v1",
+          "policyVersion": "diagnosis_policy_v1",
+          "corpusKind": "replay",
+          "corpusId": "replay:89b6cb64c6b46c35",
+          "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+          "developmentSlice": {
+            "startDate": "2022-10-04",
+            "endDate": "2024-04-09",
+            "assetIds": [
+              "GOOGL",
+              "JPM",
+              "XOM"
+            ]
+          },
+          "holdoutSealed": true,
+          "holdoutStartDate": "2024-05-08",
+          "holdoutEndDate": "2024-09-30",
+          "holdoutSealHash": "9f7338765947fffb3d37add710d54ed0c7ea525e0897d3762210792edece268f",
+          "horizonBars": 20,
+          "embargoBars": 20,
+          "primaryMetrics": [
+            "hitRate",
+            "referenceExpectancyR"
+          ],
+          "secondaryMetrics": [
+            "coverage.operableRate",
+            "coverage.nonConclusiveRate",
+            "nonOverlappingEpisodes"
+          ],
+          "multipleComparisons": {
+            "method": "bonferroni",
+            "family": "indicator_periods",
+            "declaredCandidates": 1,
+            "alpha": 0.05,
+            "adjustedAlpha": 0.05
+          },
+          "minClosedOperable": 20,
+          "minAssets": 2,
+          "preregisteredBeforeEvaluation": true,
+          "usedHoldoutForDesign": false
+        },
+        "preregistrationHash": "c11c5e81bd8ffaa194fd2c4ecc3a018515ad10421683292e3dd502f4322cf7a8"
+      }
+    ]
+  },
+  "hypotheses": [
+    {
+      "hypothesisVersion": "hypothesis_v1",
+      "hypothesisId": "hyp-346fd69a0a771077",
+      "policyVersion": "diagnosis_policy_v1",
+      "cycle": 2,
+      "family": "family_weights",
+      "origin": "diagnosis",
+      "observedPattern": {
+        "scope": "family:ma_smooth/alignedWithDirection",
+        "metric": "hitRate",
+        "observed": 0.9158,
+        "globalHitRate": 0.884,
+        "closedOperable": 404,
+        "episodes": 43
+      },
+      "scope": {
+        "assets": [
+          "GOOGL",
+          "JPM",
+          "XOM"
+        ],
+        "regimes": [
+          "range",
+          "trend_down",
+          "trend_up"
+        ],
+        "directions": [
+          "bearish",
+          "bullish",
+          "neutral"
+        ],
+        "families": [
+          "cycles",
+          "dynamic_trend",
+          "ma_100",
+          "ma_20",
+          "ma_50",
+          "ma_7",
+          "ma_smooth",
+          "momentum",
+          "structure",
+          "trend"
+        ]
+      },
+      "sample": {
+        "rawN": 963,
+        "episodes": 47,
+        "closedOperable": 612,
+        "corpusKind": "replay",
+        "corpusId": "replay:89b6cb64c6b46c35",
+        "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8"
+      },
+      "proposedChange": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {
+          "ma_smooth": 1.25
+        },
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      },
+      "proposedChangeHash": "b3d984b2bf8ba63cf21b146ed666f850158d53ae3aea55e8ef9cd056904cf730",
+      "expectedEffect": "Reforzar la familia con mejor veracidad observada en desarrollo sin cambiar cobertura ni el contrato de medición.",
+      "falsificationCriterion": "Se refuta si no mejora veracidad y expectancy, si pierde cobertura o no concluyentes, o si no generaliza en activos/pliegues/hold-out.",
+      "protocol": {
+        "protocolVersion": "adr059_2_protocol_v1",
+        "policyVersion": "diagnosis_policy_v1",
+        "corpusKind": "replay",
+        "corpusId": "replay:89b6cb64c6b46c35",
+        "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+        "developmentSlice": {
+          "startDate": "2022-10-04",
+          "endDate": "2024-04-09",
+          "assetIds": [
+            "GOOGL",
+            "JPM",
+            "XOM"
+          ]
+        },
+        "holdoutSealed": true,
+        "holdoutStartDate": "2024-05-08",
+        "holdoutEndDate": "2024-09-30",
+        "holdoutSealHash": "9f7338765947fffb3d37add710d54ed0c7ea525e0897d3762210792edece268f",
+        "horizonBars": 20,
+        "embargoBars": 20,
+        "primaryMetrics": [
+          "hitRate",
+          "referenceExpectancyR"
+        ],
+        "secondaryMetrics": [
+          "coverage.operableRate",
+          "coverage.nonConclusiveRate",
+          "nonOverlappingEpisodes"
+        ],
+        "multipleComparisons": {
+          "method": "bonferroni",
+          "family": "family_weights",
+          "declaredCandidates": 2,
+          "alpha": 0.05,
+          "adjustedAlpha": 0.025
+        },
+        "minClosedOperable": 20,
+        "minAssets": 2,
+        "preregisteredBeforeEvaluation": true,
+        "usedHoldoutForDesign": false
+      },
+      "preregistrationHash": "346fd69a0a771077606232429a602c895046b7f7f42ae3a2204fb99dc1822101"
+    },
+    {
+      "hypothesisVersion": "hypothesis_v1",
+      "hypothesisId": "hyp-0d5190e1c3d07e5c",
+      "policyVersion": "diagnosis_policy_v1",
+      "cycle": 2,
+      "family": "family_weights",
+      "origin": "diagnosis",
+      "observedPattern": {
+        "scope": "family:momentum/alignedWithDirection",
+        "metric": "hitRate",
+        "observed": 0.8333,
+        "globalHitRate": 0.884,
+        "closedOperable": 210,
+        "episodes": 39
+      },
+      "scope": {
+        "assets": [
+          "GOOGL",
+          "JPM",
+          "XOM"
+        ],
+        "regimes": [
+          "range",
+          "trend_down",
+          "trend_up"
+        ],
+        "directions": [
+          "bearish",
+          "bullish",
+          "neutral"
+        ],
+        "families": [
+          "cycles",
+          "dynamic_trend",
+          "ma_100",
+          "ma_20",
+          "ma_50",
+          "ma_7",
+          "ma_smooth",
+          "momentum",
+          "structure",
+          "trend"
+        ]
+      },
+      "sample": {
+        "rawN": 963,
+        "episodes": 47,
+        "closedOperable": 612,
+        "corpusKind": "replay",
+        "corpusId": "replay:89b6cb64c6b46c35",
+        "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8"
+      },
+      "proposedChange": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {
+          "momentum": 0.75
+        },
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      },
+      "proposedChangeHash": "2f1e41b5337b34748b819d20efef2c8d902c66267dcc8b469763f573380729e4",
+      "expectedEffect": "Reducir el peso de la familia con peor veracidad observada en desarrollo sin elevar la abstención.",
+      "falsificationCriterion": "Se refuta si no mejora veracidad y expectancy, si reduce cobertura o eleva no concluyentes, o si no generaliza en activos/pliegues/hold-out.",
+      "protocol": {
+        "protocolVersion": "adr059_2_protocol_v1",
+        "policyVersion": "diagnosis_policy_v1",
+        "corpusKind": "replay",
+        "corpusId": "replay:89b6cb64c6b46c35",
+        "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+        "developmentSlice": {
+          "startDate": "2022-10-04",
+          "endDate": "2024-04-09",
+          "assetIds": [
+            "GOOGL",
+            "JPM",
+            "XOM"
+          ]
+        },
+        "holdoutSealed": true,
+        "holdoutStartDate": "2024-05-08",
+        "holdoutEndDate": "2024-09-30",
+        "holdoutSealHash": "9f7338765947fffb3d37add710d54ed0c7ea525e0897d3762210792edece268f",
+        "horizonBars": 20,
+        "embargoBars": 20,
+        "primaryMetrics": [
+          "hitRate",
+          "referenceExpectancyR"
+        ],
+        "secondaryMetrics": [
+          "coverage.operableRate",
+          "coverage.nonConclusiveRate",
+          "nonOverlappingEpisodes"
+        ],
+        "multipleComparisons": {
+          "method": "bonferroni",
+          "family": "family_weights",
+          "declaredCandidates": 2,
+          "alpha": 0.05,
+          "adjustedAlpha": 0.025
+        },
+        "minClosedOperable": 20,
+        "minAssets": 2,
+        "preregisteredBeforeEvaluation": true,
+        "usedHoldoutForDesign": false
+      },
+      "preregistrationHash": "0d5190e1c3d07e5c877a5f2022766893d4f2214a316fe575e4100e3147ccc814"
+    },
+    {
+      "hypothesisVersion": "hypothesis_v1",
+      "hypothesisId": "hyp-c11c5e81bd8ffaa1",
+      "policyVersion": "diagnosis_policy_v1",
+      "cycle": 2,
+      "family": "indicator_periods",
+      "origin": "diagnosis",
+      "observedPattern": {
+        "scope": "family:momentum/alignedWithDirection",
+        "metric": "hitRate",
+        "observed": 0.8333,
+        "globalHitRate": 0.884,
+        "closedOperable": 210,
+        "episodes": 39
+      },
+      "scope": {
+        "assets": [
+          "GOOGL",
+          "JPM",
+          "XOM"
+        ],
+        "regimes": [
+          "range",
+          "trend_down",
+          "trend_up"
+        ],
+        "directions": [
+          "bearish",
+          "bullish",
+          "neutral"
+        ],
+        "families": [
+          "cycles",
+          "dynamic_trend",
+          "ma_100",
+          "ma_20",
+          "ma_50",
+          "ma_7",
+          "ma_smooth",
+          "momentum",
+          "structure",
+          "trend"
+        ]
+      },
+      "sample": {
+        "rawN": 963,
+        "episodes": 47,
+        "closedOperable": 612,
+        "corpusKind": "replay",
+        "corpusId": "replay:89b6cb64c6b46c35",
+        "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8"
+      },
+      "proposedChange": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {
+          "rsi": 21
+        },
+        "packVersion": "analysis_pack_v2"
+      },
+      "proposedChangeHash": "bbfb7ac075c14ca08b062eab4050ba86b5a628d8c351925aa1b34020a3074797",
+      "expectedEffect": "Suavizar RSI a 21 velas para reducir señales de momentum débil observadas en desarrollo.",
+      "falsificationCriterion": "Se refuta si no mejora veracidad y expectancy con la misma cobertura y no concluyentes, o si no generaliza fuera de muestra.",
+      "protocol": {
+        "protocolVersion": "adr059_2_protocol_v1",
+        "policyVersion": "diagnosis_policy_v1",
+        "corpusKind": "replay",
+        "corpusId": "replay:89b6cb64c6b46c35",
+        "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+        "developmentSlice": {
+          "startDate": "2022-10-04",
+          "endDate": "2024-04-09",
+          "assetIds": [
+            "GOOGL",
+            "JPM",
+            "XOM"
+          ]
+        },
+        "holdoutSealed": true,
+        "holdoutStartDate": "2024-05-08",
+        "holdoutEndDate": "2024-09-30",
+        "holdoutSealHash": "9f7338765947fffb3d37add710d54ed0c7ea525e0897d3762210792edece268f",
+        "horizonBars": 20,
+        "embargoBars": 20,
+        "primaryMetrics": [
+          "hitRate",
+          "referenceExpectancyR"
+        ],
+        "secondaryMetrics": [
+          "coverage.operableRate",
+          "coverage.nonConclusiveRate",
+          "nonOverlappingEpisodes"
+        ],
+        "multipleComparisons": {
+          "method": "bonferroni",
+          "family": "indicator_periods",
+          "declaredCandidates": 1,
+          "alpha": 0.05,
+          "adjustedAlpha": 0.05
+        },
+        "minClosedOperable": 20,
+        "minAssets": 2,
+        "preregisteredBeforeEvaluation": true,
+        "usedHoldoutForDesign": false
+      },
+      "preregistrationHash": "c11c5e81bd8ffaa194fd2c4ecc3a018515ad10421683292e3dd502f4322cf7a8"
+    }
+  ],
+  "preregistrationHash": "07faad26fd2725d4e94ce03617dfa55b62c8dd6afdf79aa5e831024e8f08cb1c"
+}
