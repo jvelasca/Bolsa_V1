@@ -717,6 +717,7 @@ def check_3_preregistration(artifact: dict[str, Any]) -> Check:
 
 
 def check_4_gates(artifact: dict[str, Any]) -> Check:
+    from bolsa_analytics.analysis import experiment_v1 as experiment_v1_module
     from bolsa_analytics.analysis.experiment_v1 import (
         build_replay_corpus,
         evaluate_development,
@@ -755,18 +756,35 @@ def check_4_gates(artifact: dict[str, Any]) -> Check:
         cycle.REPLAY_BARS_MANIFEST = original_manifest
         shutil.rmtree(temp_dir, ignore_errors=True)
 
-    # 2) reconstruye el corpus y verifica que el artefacto es reproducible
+    # 2) reconstruye el corpus y verifica que el artefacto es reproducible.
+    # El artefacto histórico sellado declara la versión del registro con la que
+    # se construyó; el runtime vigente puede haber versionado el registro después
+    # (v2 de trazabilidad). Se vincula temporalmente esa versión declarada solo
+    # para reproducir el payload histórico y se restaura el valor del runtime.
     bars, _source_meta = cycle._load_frozen_replay_bars()
-    corpus = build_replay_corpus(
-        bars,
-        corpus_version=artifact["corpus"]["corpusVersion"],
-        code_commit=str(artifact["codeCommit"]),
-        calendar_hash=cycle._calendar_hash(bars),
-        baseline_profile=artifact["baselineProfile"],
-        holdout_fraction=0.2,
-        embargo_bars=20,
-        walk_forward_folds=3,
-    )
+    historical_registry_version = str(artifact.get("parameterRegistryVersion") or "")
+    runtime_registry_version = experiment_v1_module.PARAMETER_REGISTRY_VERSION
+    try:
+        if historical_registry_version:
+            experiment_v1_module.PARAMETER_REGISTRY_VERSION = historical_registry_version
+        corpus = build_replay_corpus(
+            bars,
+            corpus_version=artifact["corpus"]["corpusVersion"],
+            code_commit=str(artifact["codeCommit"]),
+            calendar_hash=cycle._calendar_hash(bars),
+            baseline_profile=artifact["baselineProfile"],
+            holdout_fraction=0.2,
+            embargo_bars=20,
+            walk_forward_folds=3,
+        )
+    finally:
+        experiment_v1_module.PARAMETER_REGISTRY_VERSION = runtime_registry_version
+    if historical_registry_version and historical_registry_version != runtime_registry_version:
+        details.append(
+            "Reproducción histórica del corpus con parameterRegistryVersion="
+            f"{historical_registry_version} (runtime actual {runtime_registry_version}); "
+            "el artefacto sellado no se modifica."
+        )
     if corpus["artifactHash"] != artifact["corpus"]["artifactHash"]:
         failures.append("El corpus reconstruido no reproduce el artifactHash declarado.")
     else:

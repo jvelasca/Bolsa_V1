@@ -156,4 +156,4 @@ def test_tool_is_read_only_and_governance_flags_remain_blocked() -> None:
     assert flags["profilesPromoted"] == 0
     assert flags["ackEmitted"] == 0
     assert tool.DEFAULT_OUTPUT.name == "compiler-sensitivity.json"
-    assert tool.DEFAULT_OUTPUT.parent.name == "adr059-2-compiler-sensitivity-2026-12-28"
+    assert tool.DEFAULT_OUTPUT.parent.name == "adr059-2-compiler-sensitivity-v2-2026-12-28"

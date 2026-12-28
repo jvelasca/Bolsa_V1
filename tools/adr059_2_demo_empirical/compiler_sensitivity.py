@@ -56,7 +56,7 @@ EVIDENCE_DIR = (
 )
 DEFAULT_OUTPUT = (
     REPO_ROOT
-    / "docs/engineering/evidence/adr059-2-compiler-sensitivity-2026-12-28"
+    / "docs/engineering/evidence/adr059-2-compiler-sensitivity-v2-2026-12-28"
     / "compiler-sensitivity.json"
 )
 PROTOCOL_DOCUMENT = "preregistro-protocolo.md"

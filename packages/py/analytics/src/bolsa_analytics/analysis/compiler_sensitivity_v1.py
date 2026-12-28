@@ -33,7 +33,7 @@ from bolsa_analytics.analysis.experimental_v1 import (
 )
 from bolsa_analytics.indicators.compute import OhlcvBar
 
-COMPILER_SENSITIVITY_VERSION = "compiler_sensitivity_v1"
+COMPILER_SENSITIVITY_VERSION = "compiler_sensitivity_v2"
 LEVER_GATE_VERSION = "compiler_lever_gate_v1"
 
 # Umbrales versionados de la puerta previa al prerregistro. Una configuración

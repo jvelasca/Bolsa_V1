@@ -10,6 +10,7 @@ import pytest
 
 from bolsa_analytics.analysis.card_v1 import ANALYSIS_ENGINE_VERSION, INDICATOR_PACK_ID
 from bolsa_analytics.analysis.compiler_sensitivity_v1 import (
+    COMPILER_SENSITIVITY_VERSION,
     DIAGNOSTIC_CRITERIA,
     LEVER_GATE_VERSION,
     MIN_DECISION_CHANGE_FRACTION,
@@ -81,14 +82,15 @@ def _flat_bars(count: int = 90, price: float = 100.0) -> list[OhlcvBar]:
     return bars
 
 
-def test_registry_enumeration_covers_declared_space_and_flags_invalid_declared_value() -> None:
+def test_registry_enumeration_covers_declared_space_without_invalid_values() -> None:
     space = enumerate_parameter_space()
     predeclared = predeclared_combination_specs()
     registered = enumerate_registered_configs()
 
-    assert len(space) == 66
+    assert COMPILER_SENSITIVITY_VERSION == "compiler_sensitivity_v2"
+    assert len(space) == 65
     assert len(predeclared) == 13
-    assert len(registered) == 53
+    assert len(registered) == 52
     assert {spec["parameter"] for spec in space} == {
         "thresholds",
         "familyWeights",
@@ -96,9 +98,9 @@ def test_registry_enumeration_covers_declared_space_and_flags_invalid_declared_v
         "packVersion",
     }
     invalid = [spec for spec in space if not spec["valid"]]
-    assert len(invalid) == 1
-    assert invalid[0]["specId"] == "thresholds:50.0/50.0"
-    assert invalid[0]["validationErrors"]
+    assert invalid == []
+    assert all("thresholds:50.0/50.0" != spec["specId"] for spec in space)
+    assert all(item["valid"] for item in registered)
     assert any(item["isBaseline"] for item in registered)
     assert any(
         item["parameterKey"] == "predeclaredCombination.pack_v3_rsi_7" for item in registered

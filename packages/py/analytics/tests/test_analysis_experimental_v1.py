@@ -70,6 +70,31 @@ def test_registry_publishes_frozen_contract_and_predeclared_combinations() -> No
         assert normalized == config, name
 
 
+def test_registry_declared_values_are_valid_and_equal_thresholds_are_not_declared() -> None:
+    parameters = PARAMETER_REGISTRY["parameters"]
+    declared_thresholds = [tuple(pair) for pair in parameters["thresholds"]["values"]]
+    assert (50.0, 50.0) not in declared_thresholds
+    for pair in declared_thresholds:
+        normalized = normalize_experiment_config(
+            {**BASELINE_CONFIG, "thresholds": [pair[0], pair[1]]}
+        )
+        assert normalized["thresholds"] == [float(pair[0]), float(pair[1])]
+    for group in parameters["familyWeights"]["groups"]:
+        for multiplier in parameters["familyWeights"]["allowedMultipliers"]:
+            normalize_experiment_config(
+                {**BASELINE_CONFIG, "familyWeights": {group: float(multiplier)}}
+            )
+    for indicator in ("rsi", "williamsR", "cmo"):
+        for period in parameters["indicatorPeriods"][indicator]:
+            normalize_experiment_config(
+                {**BASELINE_CONFIG, "indicatorPeriods": {indicator: int(period)}}
+            )
+    for pack in parameters["packVersion"]["values"]:
+        normalize_experiment_config({**BASELINE_CONFIG, "packVersion": str(pack)})
+    with pytest.raises(ValueError, match="thresholds no predeclarado"):
+        normalize_experiment_config({**BASELINE_CONFIG, "thresholds": [50.0, 50.0]})
+
+
 def test_baseline_config_is_bit_identical_to_frozen_v2_card() -> None:
     bars = _bars(130)
     baseline = build_experimental_card(bars, BASELINE_CONFIG)

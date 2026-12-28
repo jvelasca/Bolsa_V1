@@ -46,7 +46,7 @@ from bolsa_analytics.indicators.compute import (
 )
 
 EXPERIMENT_ENGINE_VERSION = "analysis_experiment_engine_v1"
-PARAMETER_REGISTRY_VERSION = "experiment_parameter_registry_v1"
+PARAMETER_REGISTRY_VERSION = "experiment_parameter_registry_v2"
 BASELINE_CONFIG: dict[str, Any] = {
     "thresholds": [BULLISH_MIN_PCT, BEARISH_MAX_PCT],
     "familyWeights": {},
@@ -73,7 +73,6 @@ _ALLOWED_THRESHOLDS: tuple[tuple[float, float], ...] = (
     (55.0, 45.0),
     (65.0, 35.0),
     (70.0, 30.0),
-    (50.0, 50.0),
 )
 _ALLOWED_PERIODS: dict[str, tuple[int, ...]] = {
     "rsi": (7, 14, 21),
