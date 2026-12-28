@@ -448,3 +448,28 @@ confirmadas (0 CONFIRMADA · 8 REFUTADA · 0 INCONCLUSA), con
   [`revision-diagnostica-campana-adr059-2-2026-12-28`](../engineering/evidence/revision-diagnostica-campana-adr059-2-2026-12-28/README.md),
   sin modificar parámetros ni el perfil de referencia y sin abrir otra campaña
   hasta contar con nuevas hipótesis justificadas y protocolo sellado nuevo.
+
+## Dictamen del diagnóstico de refutaciones ADR-059.2 — 2026-12-28
+
+El dictamen recibido sobre `cf23b393` (rama `feat/adr-059-2-demo-empirica`,
+push no realizado, `main` en `04796120`) se archiva en
+[`dictamen-cf23b393-adr059-2-2026-12-28`](../engineering/evidence/dictamen-cf23b393-adr059-2-2026-12-28/README.md).
+Veredicto: **MEJORA EMPÍRICA NO DEMOSTRADA** — **8 / 8** hipótesis incumplen
+al menos una condición de aceptación (3 sin efecto discriminante, 3 degradación
+real, 2 mejora insuficiente); expectancy, robustez por activo, robustez por
+pliegue y comparaciones múltiples fallan en las ocho hipótesis.
+
+- **Hallazgo principal:** el compilador experimental no traslada algunos
+  cambios al comportamiento analítico evaluado (`rsi=21` y `analysis_pack_v3`
+  dejan métricas idénticas a la línea base en las 963 fichas examinadas). Es
+  una limitación de capacidad experimental, no solo de efectividad.
+- **Independencia experimental:** 8 experimentos registrados, 5 configuraciones
+  únicas, 3 replicadas en dos ciclos y 0 replicadas en tres ciclos.
+- **Gobernanza:** 0 perfiles promovidos, 0 ACK emitidos; verificador 7 PASS /
+  0 PARTIAL / 0 FAIL; reproducibilidad PASS comunicado; hold-out no abierto;
+  ledger vivo y base de datos sin cambios; `improvementDemonstrated=false` y
+  `activationAllowed=false` permanecen intactas.
+- **Decisión:** se cierra la primera campaña como resultado negativo válido.
+  La prioridad pasa a ser una fase diagnóstica técnica del compilador, separada
+  de la investigación empírica; no se abre una segunda campaña de optimización
+  ni se modifican el perfil de referencia o las ponderaciones operativas.

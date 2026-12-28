@@ -105,6 +105,13 @@ REVISION_DIAGNOSTICA_README = (
     ROOT
     / "docs/engineering/evidence/revision-diagnostica-campana-adr059-2-2026-12-28/README.md"
 )
+CF23B393_DICTAMEN_DIR = (
+    ROOT
+    / "docs/engineering/evidence/dictamen-cf23b393-adr059-2-2026-12-28"
+)
+CF23B393_DICTAMEN_RECIBIDO = CF23B393_DICTAMEN_DIR / "dictamen-recibido.md"
+CF23B393_DICTAMEN_README = CF23B393_DICTAMEN_DIR / "README.md"
+CF23B393_DICTAMEN_VERIFIER_OUTPUT = CF23B393_DICTAMEN_DIR / "verificador-readonly.txt"
 NEXT_MILESTONE_DOC = (
     ROOT / "docs/engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md"
 )
@@ -1400,6 +1407,87 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
             "MEJORA EMPÍRICA NO DEMOSTRADA (0/8), sin promoción, sin ACK y con "
             "hold-out no abierto; enlazado desde la ficha ADR-059 junto al informe "
             "de revisión diagnóstica de las ocho refutaciones."
+        )
+
+    cf23b393_before = len(failures)
+    cf23b393_sources: dict[str, str] = {}
+    for label, path in (
+        ("dictamen-recibido.md", CF23B393_DICTAMEN_RECIBIDO),
+        ("README.md", CF23B393_DICTAMEN_README),
+        ("verificador-readonly.txt", CF23B393_DICTAMEN_VERIFIER_OUTPUT),
+    ):
+        if not path.exists():
+            failures.append(
+                "Falta evidencia documental del dictamen sobre cf23b393: "
+                f"{path.relative_to(ROOT).as_posix()}."
+            )
+        else:
+            cf23b393_sources[label] = path.read_text(encoding="utf-8", errors="replace")
+    cf23b393_combined = "\n".join(cf23b393_sources.values())
+    for token in (
+        "cf23b393",
+        "feat/adr-059-2-demo-empirica",
+        "04796120",
+        "MEJORA EMPÍRICA NO DEMOSTRADA",
+        "8/8",
+        "Sin efecto discriminante",
+        "Degradación real",
+        "Mejora insuficiente",
+        "Fallo universal",
+        "expectancy",
+        "robustez por activo",
+        "robustez por pliegue",
+        "comparaciones múltiples",
+        "8 experimentos",
+        "5 configuraciones",
+        "3 configuraciones replicadas en dos ciclos",
+        "0 replicadas en tres",
+        "7 PASS",
+        "0 PARTIAL",
+        "0 FAIL",
+        "Reproducibilidad",
+        "Hold-out",
+        "No abierto",
+        "0 perfiles promovidos",
+        "0 ACK emitidos",
+        "improvementDemonstrated=false",
+        "activationAllowed=false",
+    ):
+        if token not in cf23b393_combined:
+            failures.append(
+                "Dictamen del diagnóstico sobre cf23b393 incompleto: falta el token "
+                f"{token!r}."
+            )
+    cf23b393_readme_src = cf23b393_sources.get("README.md", "")
+    for token in (
+        "../adr059-2-demo-empirica-2026-12-28/README.md",
+        "../adr059-2-demo-empirica-2026-12-28/dictamen-campana.md",
+        "../revision-diagnostica-campana-adr059-2-2026-12-28/README.md",
+        "../dictamen-3cab643b-adr059-2-2026-12-28/README.md",
+        "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+        "../../../../tools/adr059_2_reaudit.py",
+        "verificador-readonly.txt",
+    ):
+        if token not in cf23b393_readme_src:
+            failures.append(
+                "README del dictamen sobre cf23b393 incompleto: falta enlace "
+                f"{token!r}."
+            )
+    if "Dictamen del diagnóstico de refutaciones ADR-059.2 — 2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el dictamen del diagnóstico sobre cf23b393."
+        )
+    elif "dictamen-cf23b393-adr059-2-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente dictamen-cf23b393-adr059-2-2026-12-28."
+        )
+    if len(failures) == cf23b393_before:
+        details.append(
+            "Dictamen del diagnóstico sobre cf23b393 archivado con veredicto "
+            "MEJORA EMPÍRICA NO DEMOSTRADA (8/8; 3 sin efecto discriminante, 3 "
+            "degradación real, 2 mejora insuficiente), sin promoción, sin ACK y con "
+            "hold-out no abierto; enlazado desde la ficha ADR-059 y vinculado "
+            "documentalmente al dictamen de campaña y a la revisión diagnóstica."
         )
 
     status = "FAIL" if failures else "PASS"
