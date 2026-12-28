@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from typing import Any
 
 import pytest
+
 from bolsa_analytics.analysis.card_v1 import (
     ANALYSIS_ENGINE_VERSION,
     INDICATOR_PACK_ID,

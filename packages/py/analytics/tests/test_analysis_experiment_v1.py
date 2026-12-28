@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from typing import Any
 
 import pytest
+
 from bolsa_analytics.analysis.experiment_v1 import (
     EXPERIMENT_VERSION,
     MIN_CLOSED_OPERABLE,

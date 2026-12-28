@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+
 from bolsa_analytics.analysis.experimental_v1 import (
     BASELINE_CONFIG,
     experiment_config_hash,

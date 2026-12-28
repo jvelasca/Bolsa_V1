@@ -5,6 +5,16 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated, Any
 
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from bolsa_api.api.dependencies import (
+    get_db_session,
+    get_instrument_repository,
+    get_ohlcv_repository,
+)
+from bolsa_api.auth.request_principal import get_request_principal
 from bolsa_application.learning_research_service import LearningResearchService
 from bolsa_application.technical_analysis_service import TechnicalAnalysisService
 from bolsa_infrastructure.database.repositories.learning_research_repository import (
@@ -16,16 +26,6 @@ from bolsa_infrastructure.database.repositories.technical_analysis_repository im
 from bolsa_infrastructure.market_calendar_catalog import (
     runtime_calendar_resolver_optional,
 )
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from bolsa_api.api.dependencies import (
-    get_db_session,
-    get_instrument_repository,
-    get_ohlcv_repository,
-)
-from bolsa_api.auth.request_principal import get_request_principal
 
 router = APIRouter()
 

@@ -23279,16 +23279,13 @@
       "ProfileRollbackRequest": {
         "description": "Solicitud de rollback gobernado a una versión anterior del perfil.",
         "properties": {
+          "fromVersionId": {
+            "title": "Fromversionid",
+            "type": "string"
+          },
           "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
+            "title": "Reason",
+            "type": "string"
           },
           "targetVersionId": {
             "title": "Targetversionid",
@@ -23296,7 +23293,9 @@
           }
         },
         "required": [
-          "targetVersionId"
+          "fromVersionId",
+          "targetVersionId",
+          "reason"
         ],
         "title": "ProfileRollbackRequest",
         "type": "object"
@@ -40323,6 +40322,26 @@
               "title": "Reanalyze",
               "type": "boolean"
             }
+          },
+          {
+            "in": "query",
+            "name": "includeFundamentals",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Includefundamentals",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fundamentalMode",
+            "required": false,
+            "schema": {
+              "default": "complete",
+              "title": "Fundamentalmode",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -47104,9 +47123,589 @@
         ]
       }
     },
+    "/api/technical-analysis/learning/corpora": {
+      "get": {
+        "operationId": "learning_list_corpora_api_technical_analysis_learning_corpora_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning List Corpora Api Technical Analysis Learning Corpora Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Learning List Corpora",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/corpora/{corpus_id}": {
+      "get": {
+        "operationId": "learning_get_corpus_api_technical_analysis_learning_corpora__corpus_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "corpus_id",
+            "required": true,
+            "schema": {
+              "title": "Corpus Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning Get Corpus Api Technical Analysis Learning Corpora  Corpus Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Get Corpus",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/corpora/{corpus_id}/diagnosis": {
+      "get": {
+        "operationId": "learning_corpus_diagnosis_api_technical_analysis_learning_corpora__corpus_id__diagnosis_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "corpus_id",
+            "required": true,
+            "schema": {
+              "title": "Corpus Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "diagnosisAsOf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Diagnosisasof"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning Corpus Diagnosis Api Technical Analysis Learning Corpora  Corpus Id  Diagnosis Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Corpus Diagnosis",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/diagnosis": {
+      "get": {
+        "description": "Diagnóstico agregado del ledger vivo; el replay se muestra aparte.",
+        "operationId": "learning_diagnosis_global_api_technical_analysis_learning_diagnosis_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "diagnosisAsOf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Diagnosisasof"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning Diagnosis Global Api Technical Analysis Learning Diagnosis Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Diagnosis Global",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/experiments": {
+      "get": {
+        "operationId": "learning_list_experiments_api_technical_analysis_learning_experiments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hypothesisId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hypothesisid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "corpusId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Corpusid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning List Experiments Api Technical Analysis Learning Experiments Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning List Experiments",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/experiments/{experiment_id}": {
+      "get": {
+        "operationId": "learning_get_experiment_api_technical_analysis_learning_experiments__experiment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning Get Experiment Api Technical Analysis Learning Experiments  Experiment Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Get Experiment",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/experiments/{experiment_id}/ack": {
+      "post": {
+        "description": "ACK humano de un experimento validado; crea versión inmutable.",
+        "operationId": "learning_ack_experiment_api_technical_analysis_learning_experiments__experiment_id__ack_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning Ack Experiment Api Technical Analysis Learning Experiments  Experiment Id  Ack Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Ack Experiment",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/experiments/{experiment_id}/gates": {
+      "get": {
+        "description": "Comparación de puertas y motivos de rechazo del experimento.",
+        "operationId": "learning_experiment_gates_api_technical_analysis_learning_experiments__experiment_id__gates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning Experiment Gates Api Technical Analysis Learning Experiments  Experiment Id  Gates Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Experiment Gates",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/experiments/{experiment_id}/veto": {
+      "post": {
+        "operationId": "learning_veto_experiment_api_technical_analysis_learning_experiments__experiment_id__veto_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning Veto Experiment Api Technical Analysis Learning Experiments  Experiment Id  Veto Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Veto Experiment",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/holdout/accesses": {
+      "get": {
+        "operationId": "learning_holdout_accesses_api_technical_analysis_learning_holdout_accesses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "corpusId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Corpusid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning Holdout Accesses Api Technical Analysis Learning Holdout Accesses Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Holdout Accesses",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/hypotheses": {
+      "get": {
+        "operationId": "learning_list_hypotheses_api_technical_analysis_learning_hypotheses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "corpusId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Corpusid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning List Hypotheses Api Technical Analysis Learning Hypotheses Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning List Hypotheses",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
+    "/api/technical-analysis/learning/overview": {
+      "get": {
+        "description": "Panel de aprendizaje: cobertura, propuestas y resultado de puertas.",
+        "operationId": "learning_overview_api_technical_analysis_learning_overview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "corpusId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Corpusid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Learning Overview Api Technical Analysis Learning Overview Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learning Overview",
+        "tags": [
+          "instrument-technical-analysis"
+        ]
+      }
+    },
     "/api/technical-analysis/profile/rollback": {
       "post": {
-        "description": "Activa una versión anterior del perfil sin borrar el historial.",
+        "description": "Recupera una versión promovida anterior con auditoría (no es promoción).",
         "operationId": "rollback_profile_api_technical_analysis_profile_rollback_post",
         "requestBody": {
           "content": {

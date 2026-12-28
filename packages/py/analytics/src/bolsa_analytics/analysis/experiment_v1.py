@@ -12,8 +12,9 @@ import hashlib
 import json
 import math
 from collections import Counter
+from collections.abc import Callable
 from datetime import date
-from typing import Any, Callable
+from typing import Any
 
 from bolsa_analytics.analysis.card_v1 import MIN_BARS
 from bolsa_analytics.analysis.experimental_v1 import (
@@ -1044,7 +1045,7 @@ def generate_hypotheses(
         "families": sorted((diagnosis.get("byFamily") or {}).keys()),
     }
     hypotheses: list[dict[str, Any]] = []
-    for index, spec in enumerate(specs, start=1):
+    for _index, spec in enumerate(specs, start=1):
         family_size = int(family_sizes[spec["family"]])
         hypothesis: dict[str, Any] = {
             "hypothesisVersion": HYPOTHESIS_VERSION,

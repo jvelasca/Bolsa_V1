@@ -11,7 +11,6 @@ Cadena: ``087_learning_experiments``. Id ≤32 chars.
 from __future__ import annotations
 
 import sqlalchemy as sa
-
 from alembic import op
 
 revision = "088_profile_rollbacks"

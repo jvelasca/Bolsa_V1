@@ -358,7 +358,6 @@ def _experimental_votes(
 ) -> tuple[list[IndicatorVote], list[IndicatorVote], list[dict[str, float | str | None]]]:
     ma_votes, indicator_votes, ratios = compute_analysis_votes(bars)
     closes = [bar.close for bar in bars]
-    price = closes[-1]
     rsi_period = int(periods.get("rsi", 14))
     if rsi_period != 14 or pack_version == ANALYSIS_PACK_VERSION_V3:
         series = (

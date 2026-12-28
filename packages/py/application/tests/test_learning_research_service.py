@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
+
 from bolsa_analytics.analysis.experiment_v1 import (
     build_replay_corpus,
     experiment_artifact_hash,

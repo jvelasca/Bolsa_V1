@@ -180,9 +180,13 @@ NEXT_MILESTONE_DOC = (
 # y del hito de potencia por pliegue. Quedan fuera del motor congelado que
 # reproduce el artefacto histórico: diagnóstico, diseño, revisión y potencia son
 # de solo lectura y experimental_v1 conserva la rama base bit-a-bit (verificado
-# empíricamente por check_2 sobre el corpus congelado).
+# empíricamente por check_2 sobre el corpus congelado). experiment_v1.py y su
+# test solo reciben saneamiento Ruff sin cambio de comportamiento, también
+# verificado por check_2.
 FROZEN_SURFACE_AUTHORIZED_REVIEW_PATHS = frozenset(
     {
+        "packages/py/analytics/src/bolsa_analytics/analysis/experiment_v1.py",
+        "packages/py/analytics/tests/test_analysis_experiment_v1.py",
         "packages/py/analytics/src/bolsa_analytics/analysis/compiler_sensitivity_v1.py",
         "packages/py/analytics/tests/test_compiler_sensitivity_v1.py",
         "packages/py/analytics/src/bolsa_analytics/analysis/experimental_v1.py",

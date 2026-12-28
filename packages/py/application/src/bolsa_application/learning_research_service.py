@@ -7,14 +7,15 @@ No modifica el ledger vivo, no promociona perfiles y no activa AUTO/PAPER/LIVE.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC, date, datetime
-from typing import Any, Callable
+from typing import Any
 
 from bolsa_analytics.analysis.experiment_v1 import (
-    HOLDOUT_FRACTION,
-    WALK_FORWARD_FOLDS,
     EMBARGO_BARS,
+    HOLDOUT_FRACTION,
     REPLAY_CORPUS_VERSION,
+    WALK_FORWARD_FOLDS,
     build_replay_corpus,
     build_replay_diagnosis,
     evaluate_development,
@@ -23,7 +24,6 @@ from bolsa_analytics.analysis.experiment_v1 import (
     generate_hypotheses,
     seal_holdout,
 )
-from bolsa_analytics.analysis.experimental_v1 import BASELINE_CONFIG
 from bolsa_analytics.indicators.compute import OhlcvBar
 
 RegimeClassifier = Callable[[list[OhlcvBar]], str | None]
@@ -224,7 +224,6 @@ class LearningResearchService:
                 holdout_result["holdout"]["override"] = bool(access.get("heldOutPreviously"))
         experiment = finalize_experiment(hypothesis, development, holdout_result)
         decision = str(experiment.get("decision") or "INCONCLUSA")
-        status = str(experiment.get("status") or "rejected_by_development_gate")
         if persist:
             await self._research.save_experiment(
                 experiment,
