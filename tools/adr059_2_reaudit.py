@@ -112,6 +112,13 @@ CF23B393_DICTAMEN_DIR = (
 CF23B393_DICTAMEN_RECIBIDO = CF23B393_DICTAMEN_DIR / "dictamen-recibido.md"
 CF23B393_DICTAMEN_README = CF23B393_DICTAMEN_DIR / "README.md"
 CF23B393_DICTAMEN_VERIFIER_OUTPUT = CF23B393_DICTAMEN_DIR / "verificador-readonly.txt"
+DICTAMEN_65A43C5F_DIR = (
+    ROOT
+    / "docs/engineering/evidence/dictamen-65a43c5f-adr059-2-2026-12-28"
+)
+DICTAMEN_65A43C5F_RECIBIDO = DICTAMEN_65A43C5F_DIR / "dictamen-recibido.md"
+DICTAMEN_65A43C5F_README = DICTAMEN_65A43C5F_DIR / "README.md"
+DICTAMEN_65A43C5F_VERIFIER_OUTPUT = DICTAMEN_65A43C5F_DIR / "verificador-readonly.txt"
 NEXT_MILESTONE_DOC = (
     ROOT / "docs/engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md"
 )
@@ -1488,6 +1495,83 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
             "degradación real, 2 mejora insuficiente), sin promoción, sin ACK y con "
             "hold-out no abierto; enlazado desde la ficha ADR-059 y vinculado "
             "documentalmente al dictamen de campaña y a la revisión diagnóstica."
+        )
+
+    doc65_before = len(failures)
+    doc65_sources: dict[str, str] = {}
+    for label, path in (
+        ("dictamen-recibido.md", DICTAMEN_65A43C5F_RECIBIDO),
+        ("README.md", DICTAMEN_65A43C5F_README),
+        ("verificador-readonly.txt", DICTAMEN_65A43C5F_VERIFIER_OUTPUT),
+    ):
+        if not path.exists():
+            failures.append(
+                "Falta evidencia documental del dictamen sobre 65a43c5f: "
+                f"{path.relative_to(ROOT).as_posix()}."
+            )
+        else:
+            doc65_sources[label] = path.read_text(encoding="utf-8", errors="replace")
+    doc65_combined = "\n".join(doc65_sources.values())
+    for token in (
+        "65a43c5f",
+        "PASS documental y de trazabilidad",
+        "feat/adr-059-2-demo-empirica",
+        "04796120",
+        "7 PASS",
+        "0 PARTIAL",
+        "0 FAIL",
+        "check_5_panel_api",
+        "siete checks",
+        "8 hipótesis refutadas",
+        "0 confirmadas",
+        "NO DEMOSTRADA",
+        "improvementDemonstrated=false",
+        "activationAllowed=false",
+        "Push",
+        "no realizado",
+        "main",
+        "Ledger",
+        "capacidad discriminante",
+        "sensibilidad",
+    ):
+        if token not in doc65_combined:
+            failures.append(
+                "Dictamen documental sobre 65a43c5f incompleto: falta el token "
+                f"{token!r}."
+            )
+    doc65_readme_src = doc65_sources.get("README.md", "")
+    for token in (
+        "../dictamen-cf23b393-adr059-2-2026-12-28/README.md",
+        "../adr059-2-demo-empirica-2026-12-28/README.md",
+        "../adr059-2-demo-empirica-2026-12-28/dictamen-campana.md",
+        "../revision-diagnostica-campana-adr059-2-2026-12-28/README.md",
+        "../dictamen-3cab643b-adr059-2-2026-12-28/README.md",
+        "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+        "../../../../tools/adr059_2_reaudit.py",
+        "verificador-readonly.txt",
+    ):
+        if token not in doc65_readme_src:
+            failures.append(
+                "README del dictamen sobre 65a43c5f incompleto: falta enlace "
+                f"{token!r}."
+            )
+    if (
+        "Dictamen documental del diagnóstico de refutaciones ADR-059.2 — 2026-12-28"
+        not in ficha_src
+    ):
+        failures.append(
+            "La ficha ADR-059 no enlaza el dictamen documental sobre 65a43c5f."
+        )
+    elif "dictamen-65a43c5f-adr059-2-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente dictamen-65a43c5f-adr059-2-2026-12-28."
+        )
+    if len(failures) == doc65_before:
+        details.append(
+            "Dictamen documental sobre 65a43c5f archivado con veredicto PASS documental "
+            "y de trazabilidad, 7 PASS / 0 PARTIAL / 0 FAIL, 8 hipótesis refutadas y 0 "
+            "confirmadas, mejora empírica NO DEMOSTRADA, sin promoción ni cambio de "
+            "perfil, y enlazado desde la ficha ADR-059."
         )
 
     status = "FAIL" if failures else "PASS"

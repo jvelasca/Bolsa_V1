@@ -473,3 +473,27 @@ pliegue y comparaciones múltiples fallan en las ocho hipótesis.
   La prioridad pasa a ser una fase diagnóstica técnica del compilador, separada
   de la investigación empírica; no se abre una segunda campaña de optimización
   ni se modifican el perfil de referencia o las ponderaciones operativas.
+
+## Dictamen documental del diagnóstico de refutaciones ADR-059.2 — 2026-12-28
+
+El dictamen recibido sobre `65a43c5f` (rama `feat/adr-059-2-demo-empirica`,
+push no realizado, `main` en `04796120`) se archiva en
+[`dictamen-65a43c5f-adr059-2-2026-12-28`](../engineering/evidence/dictamen-65a43c5f-adr059-2-2026-12-28/README.md).
+Veredicto: **PASS documental y de trazabilidad**: consolida el dictamen del
+diagnóstico de la primera campaña empírica sin nuevo avance funcional del motor
+ni cambio de las conclusiones científicas.
+
+- **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
+  verificador mantiene exactamente los siete checks; la ampliación documental se
+  limita a `check_5_panel_api` y conserva `dictamen-recibido.md` sin
+  alteraciones.
+- **Resultado empírico:** 8 hipótesis refutadas, 0 confirmadas; mejora empírica
+  **NO DEMOSTRADA**; `improvementDemonstrated=false`; `activationAllowed=false`.
+- **Gobernanza:** 0 perfiles promovidos, 0 ACK emitidos; compilador y perfil de
+  referencia intactos; ledger y base de datos intactos; `main` sin
+  modificaciones.
+- **Siguiente paso:** la prioridad técnica es investigar la capacidad
+  discriminante del compilador experimental, demostrando que los cambios de
+  configuración llegan a indicadores, fichas y dictámenes, con pruebas de
+  sensibilidad previas y plan autorizado. No se modifica el compilador ni se
+  abre otra campaña en este ciclo.
