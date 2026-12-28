@@ -73,11 +73,13 @@ Punto de entrada:
 ## Release tag CI
 
 El certificador remoto es el **Release tag CI de `v2.88.258-beta` sobre su SHA
-exacto**. Hasta que ese workflow termine en verde, este sello **no se declara
-certificado por CI de tag**. Si termina en verde, su certificación se archivará
+exacto**: run [52309333159](https://github.com/jvelasca/Bolsa_V1/actions/runs/52309333159),
+**VERDE**, con los 12 jobs requeridos en `success` y `certify` en `success`
+(artifact `release-tag-ci-summary`, `status: GREEN` sobre `b22dd457`). La
+certificación quedó archivada en
+[`evidence/v2.88.258/certificacion-ci-verde.md`](./evidence/v2.88.258/certificacion-ci-verde.md)
 en un commit posterior solo de documentación, sin mover el tag ni el
-manifiesto. Si algún job falla, la corrección se publicará con un commit y tag
-nuevos, sin reescribir el tag publicado.
+manifiesto.
 
 ## Límites declarados
 

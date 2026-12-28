@@ -13,9 +13,13 @@
 > **No fusiona** PR abiertas y **no mueve** `main` (`04796120`, tag
 > `v2.88.247-beta`).
 >
-> **Estado:** candidato a certificación. El certificador remoto es el Release
-> tag CI de `v2.88.258-beta`; hasta que ese workflow termine en verde sobre su
-> SHA exacto no se declara certificado por CI de tag.
+> **Estado:** **CERTIFICADO por Release tag CI** — run
+> [52309333159](https://github.com/jvelasca/Bolsa_V1/actions/runs/52309333159)
+> en `success` sobre el SHA exacto del tag (`b22dd457`), con `certify` verde y
+> artifact `release-tag-ci-summary` en `GREEN`. Certificación archivada en
+> [`evidence/v2.88.258/certificacion-ci-verde.md`](./evidence/v2.88.258/certificacion-ci-verde.md)
+> en commit posterior solo de documentación; el tag y su manifiesto no se
+> movieron.
 
 ## Identidad
 
@@ -54,6 +58,7 @@
 | --- | --- |
 | [`evidence/v2.88.258/README.md`](./evidence/v2.88.258/README.md) | Qué sella, validación, límites e invariantes |
 | [`evidence/v2.88.258/validacion-sello.md`](./evidence/v2.88.258/validacion-sello.md) | Comandos y resultados locales medidos |
+| [`evidence/v2.88.258/certificacion-ci-verde.md`](./evidence/v2.88.258/certificacion-ci-verde.md) | Release tag CI verde del tag (run 52309333159) y artifact de certificación |
 | [`evidence/v2.88.258/02-cierre-hashes.sha256.txt`](./evidence/v2.88.258/02-cierre-hashes.sha256.txt) | SHA-256 de los ficheros del sello (**0 discrepancias**) |
 | [`release-notes-v2.88.258-beta.md`](./release-notes-v2.88.258-beta.md) | Notas de release del candidato |
 | [`evidence/v2.88.257/certificacion-ci-verde.md`](./evidence/v2.88.257/certificacion-ci-verde.md) | Release tag CI verde de `.257` y hallazgo de manifiesto |

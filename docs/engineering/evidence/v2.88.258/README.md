@@ -27,6 +27,8 @@ run 52303223136 attempt 2). Corrige la única discrepancia del manifiesto de
 | Package | `2.11.258-beta` (`package.json`) |
 | Bump | `2.11.257-beta` → `2.11.258-beta` (también `meta.bump`/`_BUMP` de scripts DÍA-D) |
 | Rama | `feat/adr-059-2-demo-empirica` |
+| Tag | `v2.88.258-beta` (anotado sin firma criptográfica: no había clave GPG/SSH) → `b22dd457` |
+| Release tag CI | **VERDE** — run [52309333159](https://github.com/jvelasca/Bolsa_V1/actions/runs/52309333159), `certify` en `success` |
 | Base inmóvil | `v2.88.257-beta` → `12a54099` (Release tag CI verde; manifiesto corregido por `.258`) |
 | `main` | `04796120` / `v2.88.247-beta` (sin cambios) |
 | Alembic head | `088_profile_rollbacks` |
@@ -83,13 +85,16 @@ El detalle de comandos y resultados medidos está en
 - El sello **no** es una certificación independiente. No había clave GPG/SSH
   configurada, por lo que el tag es anotado sin firma criptográfica. El
   certificador remoto es el Release tag CI de `v2.88.258-beta` sobre su SHA
-  exacto; si termina en verde, su certificación se archivará en un commit
+  exacto; terminó **VERDE** (run 52309333159) y su certificación se archivó en
+  [`certificacion-ci-verde.md`](./certificacion-ci-verde.md), en un commit
   posterior solo de documentación sin mover el tag ni el manifiesto.
 - No autoriza operativa real, AUTO, PAPER o LIVE.
 
 ## Documentos del sello
 
 - [`validacion-sello.md`](./validacion-sello.md) — comandos y resultados locales.
+- [`certificacion-ci-verde.md`](./certificacion-ci-verde.md) — Release tag CI
+  verde del tag `v2.88.258-beta` (run 52309333159) y artifact de certificación.
 - [`02-cierre-hashes.sha256.txt`](./02-cierre-hashes.sha256.txt) — manifiesto
   SHA-256 del sello.
 - [`release-notes-v2.88.258-beta.md`](../../release-notes-v2.88.258-beta.md) —
