@@ -97,6 +97,7 @@ manifiesto.
 
 - [`evidence/v2.88.258/README.md`](./evidence/v2.88.258/README.md)
 - [`evidence/v2.88.258/validacion-sello.md`](./evidence/v2.88.258/validacion-sello.md)
+- [`evidence/v2.88.258/anexo-post-tag-2026-12-28.md`](./evidence/v2.88.258/anexo-post-tag-2026-12-28.md) — anexo documental posterior al tag (no forma parte de su árbol): cobertura del manifiesto, pin PAPER y resultado flaky del E2E AUTO diario
 - [`evidence/v2.88.258/02-cierre-hashes.sha256.txt`](./evidence/v2.88.258/02-cierre-hashes.sha256.txt)
 - [`entrega-auditoria-externa-v2.88.258-beta-2026-12-28.md`](./entrega-auditoria-externa-v2.88.258-beta-2026-12-28.md)
 - [`evidence/v2.88.257/certificacion-ci-verde.md`](./evidence/v2.88.257/certificacion-ci-verde.md)

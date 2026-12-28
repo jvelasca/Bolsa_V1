@@ -95,6 +95,10 @@ El detalle de comandos y resultados medidos está en
 - [`validacion-sello.md`](./validacion-sello.md) — comandos y resultados locales.
 - [`certificacion-ci-verde.md`](./certificacion-ci-verde.md) — Release tag CI
   verde del tag `v2.88.258-beta` (run 52309333159) y artifact de certificación.
+- [`anexo-post-tag-2026-12-28.md`](./anexo-post-tag-2026-12-28.md) — anexo
+  documental posterior al tag (no forma parte de su árbol): cobertura del
+  manifiesto sobre `scripts/lib/window-forward.mjs`, pin PAPER y resultado
+  flaky del job `playwright (live AUTO daily chain)`.
 - [`02-cierre-hashes.sha256.txt`](./02-cierre-hashes.sha256.txt) — manifiesto
   SHA-256 del sello.
 - [`release-notes-v2.88.258-beta.md`](../../release-notes-v2.88.258-beta.md) —

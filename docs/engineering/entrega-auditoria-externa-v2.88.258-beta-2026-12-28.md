@@ -59,6 +59,7 @@
 | [`evidence/v2.88.258/README.md`](./evidence/v2.88.258/README.md) | Qué sella, validación, límites e invariantes |
 | [`evidence/v2.88.258/validacion-sello.md`](./evidence/v2.88.258/validacion-sello.md) | Comandos y resultados locales medidos |
 | [`evidence/v2.88.258/certificacion-ci-verde.md`](./evidence/v2.88.258/certificacion-ci-verde.md) | Release tag CI verde del tag (run 52309333159) y artifact de certificación |
+| [`evidence/v2.88.258/anexo-post-tag-2026-12-28.md`](./evidence/v2.88.258/anexo-post-tag-2026-12-28.md) | Anexo documental posterior al tag (no forma parte de su árbol): cobertura del manifiesto, pin PAPER y resultado flaky del E2E AUTO diario |
 | [`evidence/v2.88.258/02-cierre-hashes.sha256.txt`](./evidence/v2.88.258/02-cierre-hashes.sha256.txt) | SHA-256 de los ficheros del sello (**0 discrepancias**) |
 | [`release-notes-v2.88.258-beta.md`](./release-notes-v2.88.258-beta.md) | Notas de release del candidato |
 | [`evidence/v2.88.257/certificacion-ci-verde.md`](./evidence/v2.88.257/certificacion-ci-verde.md) | Release tag CI verde de `.257` y hallazgo de manifiesto |
