@@ -17,6 +17,7 @@
 | --- | --- |
 | Dictamen de `bc7ed37f` archivado | PASS |
 | Trazabilidad cruzada entre expedientes | PASS |
+| Enlace desde el README del cierre 7/7 | PASS |
 | Ficha ADR-059 append-only | PASS |
 | Proyecto de demostración empírica documentado | PASS |
 | Proyecto marcado NO ABIERTO | PASS |
@@ -74,4 +75,5 @@ acierto con el tiempo.
 - [Evidencia DB](../adr059-2-db-2026-12-27/README.md)
 - [Proyecto de demostración empírica (NO ABIERTO)](../../proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md)
 - [Ficha ADR-059](../../../adr/059-autoaprendizaje-gobernado-ficha.md)
-- Verificador read-only: [`tools/adr059_2_reaudit.py`](../../../../../tools/adr059_2_reaudit.py)
+- Verificador read-only: [`tools/adr059_2_reaudit.py`](../../../../tools/adr059_2_reaudit.py)
+- Salida archivada del verificador: [`verificador-readonly.txt`](verificador-readonly.txt)

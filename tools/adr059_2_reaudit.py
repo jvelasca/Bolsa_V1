@@ -1246,7 +1246,7 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
     bcc7c7d5_combined = "\n".join(bcc7c7d5_sources.values())
     for token in (
         "bcc7c7d5",
-        "PASS documental",
+        "PASS documental comunicado",
         "7 PASS",
         "0 PARTIAL",
         "0 FAIL",
@@ -1272,12 +1272,37 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
         failures.append(
             "El expediente de bc7ed37f no enlaza el dictamen documental sobre bcc7c7d5."
         )
-    else:
-        details.append(
-            "Dictamen documental sobre bcc7c7d5 archivado con veredicto PASS documental "
-            "comunicado, proyecto empírico NO ABIERTO y enlace cruzado desde ficha y "
-            "expediente previo."
+    elif "dictamen-bcc7c7d5-adr059-2-2026-12-27" not in final_readme_src:
+        failures.append(
+            "El README del cierre funcional 7/7 no enlaza el dictamen documental sobre bcc7c7d5."
         )
+    else:
+        bcc7c7d5_readme_src = bcc7c7d5_sources.get("README.md", "")
+        for token in (
+            "Enlace desde el README del cierre 7/7",
+            "../dictamen-cierre-funcional-adr059-2-2026-12-27/README.md",
+            "../dictamen-bc7ed37f-adr059-2-2026-12-27/README.md",
+            "../adr059-2-correctivos-2026-12-27/README.md",
+            "../adr059-2-db-2026-12-27/README.md",
+            "../../proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md",
+            "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+            "../../../../tools/adr059_2_reaudit.py",
+            "verificador-readonly.txt",
+        ):
+            if token not in bcc7c7d5_readme_src:
+                failures.append(
+                    "README del dictamen sobre bcc7c7d5 incompleto: falta enlace "
+                    f"{token!r}."
+                )
+        if not any(
+            failure.startswith("README del dictamen sobre bcc7c7d5 incompleto")
+            for failure in failures
+        ):
+            details.append(
+                "Dictamen documental sobre bcc7c7d5 archivado con veredicto PASS documental "
+                "comunicado, proyecto empírico NO ABIERTO y enlaces cruzados desde ficha, "
+                "cierre 7/7 y expediente previo, con enlaces de vuelta completos."
+            )
 
     status = "FAIL" if failures else "PASS"
     if not failures:

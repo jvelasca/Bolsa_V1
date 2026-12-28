@@ -1,6 +1,6 @@
 {
   "audit": "adr059_2_reaudit_v1",
-  "generatedAt": "2026-12-27T23:02:56.857191+00:00",
+  "generatedAt": "2026-12-28T08:02:44.768913+00:00",
   "codeCommit": "2d412366982a63e72fe852fa9ac5cb49bf243474",
   "codeTreeHash": "10aa7eb3e7c90e7c0e23615c839f95a9fabdb26e579d283b71afeca62f2792c3",
   "artifactHash": "fda384d7e68651c28419e82e531bbd915a94f24968fef65d24fc21f9854d0fcd",
@@ -164,7 +164,7 @@
         "Dictamen final 7/7 archivado con trazabilidad a correctivos, mejora empírica no demostrada y siguiente hito acotado.",
         "Dictamen documental sobre bc7ed37f archivado con veredicto PASS de trazabilidad, gobernanza intacta y enlace desde la ficha ADR-059.",
         "Siguiente hito empírico documentado como proyecto independiente NO ABIERTO, con los seis criterios y sin autorización de promoción.",
-        "Dictamen documental sobre bcc7c7d5 archivado con veredicto PASS documental comunicado, proyecto empírico NO ABIERTO y enlace cruzado desde ficha y expediente previo.",
+        "Dictamen documental sobre bcc7c7d5 archivado con veredicto PASS documental comunicado, proyecto empírico NO ABIERTO y enlaces cruzados desde ficha, cierre 7/7 y expediente previo, con enlaces de vuelta completos.",
         "Dictamen del punto: PASS. ACK/promoción son fail-closed y el rollback tiene contrato gobernado propio con ancestro, integridad, actor/motivo y auditoría append-only."
       ],
       "metrics": {

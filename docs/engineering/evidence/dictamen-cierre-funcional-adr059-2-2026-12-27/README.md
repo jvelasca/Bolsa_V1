@@ -68,6 +68,7 @@ No se eleva el estado a «autoaprendizaje con mejora demostrada».
 
 ## Referencias
 
+- [Dictamen documental sobre `bcc7c7d5` (PASS documental comunicado)](../dictamen-bcc7c7d5-adr059-2-2026-12-27/README.md)
 - [Dictamen documental sobre `bc7ed37f` (PASS documental y de trazabilidad)](../dictamen-bc7ed37f-adr059-2-2026-12-27/README.md)
 - [Dictamen de reauditoría previo (5 PASS · 2 PARTIAL)](../dictamen-reauditoria-adr059-2-2026-12-27/dictamen-recibido.md)
 - [Correctivos RB/DB](../adr059-2-correctivos-2026-12-27/README.md)
