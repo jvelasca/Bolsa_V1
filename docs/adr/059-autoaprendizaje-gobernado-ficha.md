@@ -422,3 +422,29 @@ modificado; la superficie congelada del verificador tampoco cambió.
 - **Gobernanza:** `main` sigue en `04796120`; tags sin mover; ledger vivo y base
   de datos sin escrituras de la campaña; AUTO/PAPER/LIVE deshabilitados. Todos
   los intentos y motivos quedan archivados en el expediente nuevo.
+
+## Dictamen de la campaña empírica ADR-059.2 — 2026-12-28
+
+El dictamen recibido sobre la campaña empírica (`3cab643b`, rama
+`feat/adr-059-2-demo-empirica`, punto de partida `b755a97a`, `main` en
+`04796120`) se archiva en
+[`dictamen-3cab643b-adr059-2-2026-12-28`](../engineering/evidence/dictamen-3cab643b-adr059-2-2026-12-28/README.md).
+Veredicto: **MEJORA EMPÍRICA NO DEMOSTRADA** — **0 / 8** hipótesis
+confirmadas (0 CONFIRMADA · 8 REFUTADA · 0 INCONCLUSA), con
+`improvementDemonstrated=false`.
+
+- **Valoración de campaña:** protocolo sellado, ocho experimentos
+  preregistrados, tres ciclos independientes, corpus congelados con SHA-256,
+  prerregistro anterior a cada evaluación, puertas de desarrollo y
+  walk-forward, hold-out no abierto ante candidatos rechazados, corrección
+  Bonferroni, reproducibilidad y ausencia de promoción y ACK.
+- **Estado de gobernanza:** 0 perfiles promovidos, 0 ACK emitidos; superficie
+  congelada sin cambios; ledger vivo y base de datos sin escrituras;
+  AUTO/PAPER/LIVE deshabilitados; `activationAllowed=false`.
+- **Separación de estados:** el cierre funcional ADR-059.2 mantiene **7 PASS ·
+  0 PARTIAL · 0 FAIL** y no se recalifica; la mejora empírica de veracidad no
+  queda demostrada.
+- **Siguiente paso:** revisión diagnóstica de las ocho refutaciones en
+  [`revision-diagnostica-campana-adr059-2-2026-12-28`](../engineering/evidence/revision-diagnostica-campana-adr059-2-2026-12-28/README.md),
+  sin modificar parámetros ni el perfil de referencia y sin abrir otra campaña
+  hasta contar con nuevas hipótesis justificadas y protocolo sellado nuevo.

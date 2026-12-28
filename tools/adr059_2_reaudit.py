@@ -95,6 +95,16 @@ BCC7C7D5_DICTAMEN_DIR = (
 BCC7C7D5_DICTAMEN_RECIBIDO = BCC7C7D5_DICTAMEN_DIR / "dictamen-recibido.md"
 BCC7C7D5_DICTAMEN_README = BCC7C7D5_DICTAMEN_DIR / "README.md"
 BCC7C7D5_VERIFIER_OUTPUT = BCC7C7D5_DICTAMEN_DIR / "verificador-readonly.txt"
+CAMPANA_DICTAMEN_DIR = (
+    ROOT / "docs/engineering/evidence/dictamen-3cab643b-adr059-2-2026-12-28"
+)
+CAMPANA_DICTAMEN_RECIBIDO = CAMPANA_DICTAMEN_DIR / "dictamen-recibido.md"
+CAMPANA_DICTAMEN_README = CAMPANA_DICTAMEN_DIR / "README.md"
+CAMPANA_DICTAMEN_VERIFIER_OUTPUT = CAMPANA_DICTAMEN_DIR / "verificador-readonly.txt"
+REVISION_DIAGNOSTICA_README = (
+    ROOT
+    / "docs/engineering/evidence/revision-diagnostica-campana-adr059-2-2026-12-28/README.md"
+)
 NEXT_MILESTONE_DOC = (
     ROOT / "docs/engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md"
 )
@@ -1303,6 +1313,94 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
                 "comunicado, proyecto empírico NO ABIERTO y enlaces cruzados desde ficha, "
                 "cierre 7/7 y expediente previo, con enlaces de vuelta completos."
             )
+
+    campana_before = len(failures)
+    campana_sources: dict[str, str] = {}
+    for label, path in (
+        ("dictamen-recibido.md", CAMPANA_DICTAMEN_RECIBIDO),
+        ("README.md", CAMPANA_DICTAMEN_README),
+        ("verificador-readonly.txt", CAMPANA_DICTAMEN_VERIFIER_OUTPUT),
+    ):
+        if not path.exists():
+            failures.append(
+                "Falta evidencia documental del dictamen de campaña empírica: "
+                f"{path.relative_to(ROOT).as_posix()}."
+            )
+        else:
+            campana_sources[label] = path.read_text(encoding="utf-8", errors="replace")
+    campana_combined = "\n".join(campana_sources.values())
+    for token in (
+        "3cab643b",
+        "b755a97a",
+        "04796120",
+        "MEJORA EMPÍRICA NO DEMOSTRADA",
+        "0 / 8",
+        "0 CONFIRMADA · 8 REFUTADA · 0 INCONCLUSA",
+        "0 perfiles promovidos",
+        "0 ACK emitidos",
+        "Hold-out no abierto",
+        "improvementDemonstrated=false",
+        "activationAllowed=false",
+        "7 PASS",
+        "0 PARTIAL",
+        "0 FAIL",
+    ):
+        if token not in campana_combined:
+            failures.append(
+                "Dictamen de campaña empírica incompleto: falta el token "
+                f"{token!r}."
+            )
+    campana_readme_src = campana_sources.get("README.md", "")
+    for token in (
+        "../adr059-2-demo-empirica-2026-12-28/README.md",
+        "../adr059-2-demo-empirica-2026-12-28/dictamen-campana.md",
+        "../revision-diagnostica-campana-adr059-2-2026-12-28/README.md",
+        "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+        "../../../../tools/adr059_2_reaudit.py",
+        "verificador-readonly.txt",
+    ):
+        if token not in campana_readme_src:
+            failures.append(
+                "README del dictamen de campaña incompleto: falta enlace "
+                f"{token!r}."
+            )
+    if "Dictamen de la campaña empírica ADR-059.2 — 2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el dictamen de la campaña empírica de 2026-12-28."
+        )
+    elif "dictamen-3cab643b-adr059-2-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente dictamen-3cab643b-adr059-2-2026-12-28."
+        )
+    if not REVISION_DIAGNOSTICA_README.exists():
+        failures.append(
+            "Falta el informe de revisión diagnóstica de la campaña empírica en "
+            f"{REVISION_DIAGNOSTICA_README.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        revision_src = REVISION_DIAGNOSTICA_README.read_text(
+            encoding="utf-8", errors="replace"
+        )
+        for token in (
+            "0 / 8",
+            "MEJORA EMPÍRICA NO DEMOSTRADA",
+            "REFUTADA",
+            "improvementDemonstrated=false",
+            "activationAllowed=false",
+            "dictamen-3cab643b-adr059-2-2026-12-28",
+        ):
+            if token not in revision_src:
+                failures.append(
+                    "Revisión diagnóstica de campaña incompleta: falta el token "
+                    f"{token!r}."
+                )
+    if len(failures) == campana_before:
+        details.append(
+            "Dictamen de campaña empírica sobre 3cab643b archivado con veredicto "
+            "MEJORA EMPÍRICA NO DEMOSTRADA (0/8), sin promoción, sin ACK y con "
+            "hold-out no abierto; enlazado desde la ficha ADR-059 junto al informe "
+            "de revisión diagnóstica de las ocho refutaciones."
+        )
 
     status = "FAIL" if failures else "PASS"
     if not failures:
