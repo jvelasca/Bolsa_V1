@@ -1,0 +1,1685 @@
+{
+  "designPowerVersion": "lever_design_power_v1",
+  "generatedBy": "tools/adr059_2_demo_empirical/lever_design_power.py",
+  "generatedAt": "2026-12-28T12:01:03.137193+00:00",
+  "sourceCommit": "6163262b0364c81edd45b46d01638edb7ff3b6dc",
+  "sourceFiles": {
+    "packages/py/analytics/src/bolsa_analytics/analysis/lever_design_power_v1.py": "6b48022b7dcd54f5fe641c520de76b15711e7eecc8f4178077badb8a0892ea42",
+    "tools/adr059_2_demo_empirical/lever_design_power.py": "d222b6ddb33e876c94a63d33c787c10a99b1e815b5b52ee072e99b0326bcc29a"
+  },
+  "protocol": {
+    "protocolDocument": "preregistro-protocolo.md",
+    "protocolSha256": "cc15e72ea2d4d46d4072ca62f8f2c2ad7bd3e6a661c49a2d098e16334cb799b5",
+    "protocolCommit": "f25f4c36724b8c1a65a61b04611b88369d119ac6",
+    "sealFile": "protocolo-seal.json",
+    "sealSha256": "bc263b9305ba22242c34d49ebcd68b3b2e9e0bacc461a747c139b03fc90279c9"
+  },
+  "reference": {
+    "design": {
+      "path": "docs/engineering/evidence/adr059-2-lever-design-v1-2026-12-28/lever-design.json",
+      "artifactHash": "162efd095553b51a01039b8ede8783496e96c6b6d3f57520e50be9fe1c2524ec",
+      "designVersion": "lever_design_v1"
+    },
+    "validation": {
+      "path": "docs/engineering/evidence/adr059-2-lever-validation-v1-2026-12-28/lever-validation.json",
+      "artifactHash": "d44e4eb39352be4836d732fca31fe6621c9bc48bc44ed36c7b75797af9c6aa79",
+      "validationVersion": "lever_validation_v1"
+    },
+    "sensitivity": {
+      "path": "docs/engineering/evidence/adr059-2-compiler-sensitivity-v2-2026-12-28/compiler-sensitivity.json",
+      "artifactHash": "5bcab290e4ba49219491edc0991e6b3252e9cdf8cf4ad984a4cbd813de1ed9a8",
+      "sensitivityVersion": "compiler_sensitivity_v2"
+    },
+    "designReview": {
+      "path": "docs/engineering/evidence/adr059-2-lever-design-review-v1-2026-12-28/lever-design-review.json",
+      "artifactHash": "f0c0c226b36bef95f8b24e12cf6bae2485569581dbce435c241cf3232adad5a0",
+      "designReviewVersion": "lever_design_review_v1"
+    }
+  },
+  "cycleCorpora": [
+    {
+      "cycle": 1,
+      "cutoff": "2022-09-30",
+      "corpusId": "replay:a998e66d02a45992",
+      "corpusArtifactHash": "441e4c09ced712e897722d946d453f859aaacf4c0dfa677635a07188c7025a94",
+      "manifestPath": "docs/engineering/evidence/adr059-2-demo-empirica-2026-12-28/corpus/ciclo-1/manifest.json",
+      "manifestSha256": "9ca8d647af3b6534305f7409b86c071723bbd88b0d9ea36caa7696cc44d2eded",
+      "preregistrationPath": "docs/engineering/evidence/adr059-2-demo-empirica-2026-12-28/ciclos/ciclo-1/preregistro.json",
+      "preregistrationSha256": "dcffcc26fbe6328a1a007e087e3128c9b1df7110f6ce332ae9e8ef8ff69ac6c1",
+      "development": {
+        "startDate": "2020-10-07",
+        "endDate": "2022-04-08",
+        "assetIds": [
+          "CAT",
+          "IWM",
+          "KO"
+        ]
+      },
+      "walkForward": [
+        {
+          "fold": 1,
+          "startDate": "2020-10-07",
+          "endDate": "2021-04-08",
+          "purgedBeforeStart": true,
+          "embargoBars": 20,
+          "horizonBars": 20
+        },
+        {
+          "fold": 2,
+          "startDate": "2021-04-09",
+          "endDate": "2021-10-06",
+          "purgedBeforeStart": true,
+          "embargoBars": 20,
+          "horizonBars": 20
+        },
+        {
+          "fold": 3,
+          "startDate": "2021-10-07",
+          "endDate": "2022-04-08",
+          "purgedBeforeStart": true,
+          "embargoBars": 20,
+          "horizonBars": 20
+        }
+      ],
+      "holdoutBarsLoaded": 0
+    },
+    {
+      "cycle": 2,
+      "cutoff": "2024-09-30",
+      "corpusId": "replay:89b6cb64c6b46c35",
+      "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+      "manifestPath": "docs/engineering/evidence/adr059-2-demo-empirica-2026-12-28/corpus/ciclo-2/manifest.json",
+      "manifestSha256": "c83bb4bcc6c28d6b40770d29dbdd1a61d756d5192b64b9cff85752a4ab775ce8",
+      "preregistrationPath": "docs/engineering/evidence/adr059-2-demo-empirica-2026-12-28/ciclos/ciclo-2/preregistro.json",
+      "preregistrationSha256": "94ac02f8c4cd6f31a82987b406c58ca2b1456ff72ca02d47b28ad103f8115369",
+      "development": {
+        "startDate": "2022-10-04",
+        "endDate": "2024-04-09",
+        "assetIds": [
+          "GOOGL",
+          "JPM",
+          "XOM"
+        ]
+      },
+      "walkForward": [
+        {
+          "fold": 1,
+          "startDate": "2022-10-04",
+          "endDate": "2023-04-04",
+          "purgedBeforeStart": true,
+          "embargoBars": 20,
+          "horizonBars": 20
+        },
+        {
+          "fold": 2,
+          "startDate": "2023-04-05",
+          "endDate": "2023-10-04",
+          "purgedBeforeStart": true,
+          "embargoBars": 20,
+          "horizonBars": 20
+        },
+        {
+          "fold": 3,
+          "startDate": "2023-10-05",
+          "endDate": "2024-04-09",
+          "purgedBeforeStart": true,
+          "embargoBars": 20,
+          "horizonBars": 20
+        }
+      ],
+      "holdoutBarsLoaded": 0
+    },
+    {
+      "cycle": 3,
+      "cutoff": "2026-12-24",
+      "corpusId": "replay:5f6c87b8c3268ffa",
+      "corpusArtifactHash": "5246d8376e31c00ff16aad82b877406243b77e0922ec5df2bce480b1c202b45e",
+      "manifestPath": "docs/engineering/evidence/adr059-2-demo-empirica-2026-12-28/corpus/ciclo-3/manifest.json",
+      "manifestSha256": "ec3f2679608de88e77049ed14fbd122344a050a64991e826e780d81e53fbae6f",
+      "preregistrationPath": "docs/engineering/evidence/adr059-2-demo-empirica-2026-12-28/ciclos/ciclo-3/preregistro.json",
+      "preregistrationSha256": "016442f234d9c150f5985a49fc255dd3606cd0192e6f0bd3aa917cffc1fa1231",
+      "development": {
+        "startDate": "2024-12-27",
+        "endDate": "2026-07-07",
+        "assetIds": [
+          "AMZN",
+          "META",
+          "NVDA"
+        ]
+      },
+      "walkForward": [
+        {
+          "fold": 1,
+          "startDate": "2024-12-27",
+          "endDate": "2025-07-01",
+          "purgedBeforeStart": true,
+          "embargoBars": 20,
+          "horizonBars": 20
+        },
+        {
+          "fold": 2,
+          "startDate": "2025-07-02",
+          "endDate": "2025-12-30",
+          "purgedBeforeStart": true,
+          "embargoBars": 20,
+          "horizonBars": 20
+        },
+        {
+          "fold": 3,
+          "startDate": "2025-12-31",
+          "endDate": "2026-07-07",
+          "purgedBeforeStart": true,
+          "embargoBars": 20,
+          "horizonBars": 20
+        }
+      ],
+      "holdoutBarsLoaded": 0
+    }
+  ],
+  "constants": {
+    "minClosedOperable": 20,
+    "minEpisodesForHypothesis": 5,
+    "minFoldClosed": 10,
+    "walkForwardFolds": 3,
+    "embargoBars": 20,
+    "measurementWindowBars": 20,
+    "holdoutFraction": 0.2,
+    "alpha": 0.05,
+    "windowsPerCycle": 963,
+    "assetsPerCycle": 3
+  },
+  "isolation": {
+    "readOnly": true,
+    "usedHoldout": false,
+    "holdoutBarsParsed": false,
+    "holdoutBarsLoaded": 0,
+    "networkUsed": false,
+    "writesLiveLedger": false,
+    "writesDatabase": false,
+    "mutatesCompiler": false,
+    "mutatesOperationalProfile": false,
+    "activationAllowed": false,
+    "improvementDemonstrated": false,
+    "profilesPromoted": 0,
+    "ackEmitted": 0,
+    "hypothesesSealed": 0,
+    "hypothesesAuthorizedForPreregistration": [],
+    "sealed": false,
+    "preregistrationAuthorized": false,
+    "holdoutNotOpened": true
+  },
+  "finalists": [
+    {
+      "hypothesisId": "H-DESIGN-24",
+      "configHash": "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+      "parameterKey": "indicatorPeriods.cmo",
+      "structuralGroup": "indicatorPeriods.cmo",
+      "episodeBasis": "residual_vs_thresholds",
+      "reviewRole": "recommendedForHumanReview",
+      "signatureWindows": 155,
+      "contrastWindows": 83,
+      "expectedEpisodes": 45,
+      "config": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {
+          "cmo": 10
+        },
+        "packVersion": "analysis_pack_v2"
+      }
+    },
+    {
+      "hypothesisId": "H-DESIGN-25",
+      "configHash": "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57",
+      "parameterKey": "indicatorPeriods.cmo",
+      "structuralGroup": "indicatorPeriods.cmo",
+      "episodeBasis": "residual_vs_thresholds",
+      "reviewRole": "recommendedForHumanReview",
+      "signatureWindows": 91,
+      "contrastWindows": 48,
+      "expectedEpisodes": 32,
+      "config": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {
+          "cmo": 14
+        },
+        "packVersion": "analysis_pack_v2"
+      }
+    },
+    {
+      "hypothesisId": "H-DESIGN-27",
+      "configHash": "ab52f94b688e2e7c28948198fec48edfc418c471d7658bfd967a4566105c5d70",
+      "parameterKey": "indicatorPeriods.williamsR",
+      "structuralGroup": "indicatorPeriods.williamsR",
+      "episodeBasis": "residual_vs_thresholds",
+      "reviewRole": "identifiable_at_risk_s4",
+      "signatureWindows": 62,
+      "contrastWindows": 33,
+      "expectedEpisodes": 24,
+      "config": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {
+          "williamsR": 7
+        },
+        "packVersion": "analysis_pack_v2"
+      }
+    },
+    {
+      "hypothesisId": "H-DESIGN-28",
+      "configHash": "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+      "parameterKey": "thresholds",
+      "structuralGroup": "thresholds",
+      "episodeBasis": "own_signature",
+      "reviewRole": "recommendedForHumanReview",
+      "signatureWindows": 961,
+      "contrastWindows": 961,
+      "expectedEpisodes": 127,
+      "config": {
+        "thresholds": [
+          65.0,
+          35.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      }
+    }
+  ],
+  "recomputation": {
+    "cycleSummary": {
+      "cycles": [
+        1,
+        2,
+        3
+      ],
+      "windowsPerCycle": {
+        "1": 963,
+        "2": 963,
+        "3": 963
+      },
+      "assetsPerCycle": {
+        "1": 3,
+        "2": 3,
+        "3": 3
+      },
+      "windowsEvaluatedPerFinalist": 2889,
+      "windowEvaluations": 11556,
+      "holdoutBarsLoaded": 0
+    },
+    "finalistsRecomputed": 4,
+    "signatureCheck": [
+      {
+        "configHash": "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+        "hypothesisId": "H-DESIGN-24",
+        "decisionChangeWindows": 155,
+        "signatureHash": "542270838027d212d44ab71cebe9b77e29005d3b7170702e087697b097814ebd",
+        "reproducesDesign": true,
+        "perCycle": [
+          {
+            "cycle": 1,
+            "decisionChangeWindows": 46,
+            "reproducesDesign": true
+          },
+          {
+            "cycle": 2,
+            "decisionChangeWindows": 67,
+            "reproducesDesign": true
+          },
+          {
+            "cycle": 3,
+            "decisionChangeWindows": 42,
+            "reproducesDesign": true
+          }
+        ]
+      },
+      {
+        "configHash": "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57",
+        "hypothesisId": "H-DESIGN-25",
+        "decisionChangeWindows": 91,
+        "signatureHash": "303adb759e6d09623b63f6364c657324a7ab4c1a134845d67b6ba04bf89a8857",
+        "reproducesDesign": true,
+        "perCycle": [
+          {
+            "cycle": 1,
+            "decisionChangeWindows": 33,
+            "reproducesDesign": true
+          },
+          {
+            "cycle": 2,
+            "decisionChangeWindows": 36,
+            "reproducesDesign": true
+          },
+          {
+            "cycle": 3,
+            "decisionChangeWindows": 22,
+            "reproducesDesign": true
+          }
+        ]
+      },
+      {
+        "configHash": "ab52f94b688e2e7c28948198fec48edfc418c471d7658bfd967a4566105c5d70",
+        "hypothesisId": "H-DESIGN-27",
+        "decisionChangeWindows": 62,
+        "signatureHash": "4bbc4bc4070827cf8d3a23dee7de71e891d2bab2b534745db6d91c3280d21783",
+        "reproducesDesign": true,
+        "perCycle": [
+          {
+            "cycle": 1,
+            "decisionChangeWindows": 22,
+            "reproducesDesign": true
+          },
+          {
+            "cycle": 2,
+            "decisionChangeWindows": 24,
+            "reproducesDesign": true
+          },
+          {
+            "cycle": 3,
+            "decisionChangeWindows": 16,
+            "reproducesDesign": true
+          }
+        ]
+      },
+      {
+        "configHash": "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+        "hypothesisId": "H-DESIGN-28",
+        "decisionChangeWindows": 961,
+        "signatureHash": "907e52af0d13c2be1907cbfdde3d5f8ab21cfdeaafe47fef6f6466a87b5bfd89",
+        "reproducesDesign": true,
+        "perCycle": [
+          {
+            "cycle": 1,
+            "decisionChangeWindows": 313,
+            "reproducesDesign": true
+          },
+          {
+            "cycle": 2,
+            "decisionChangeWindows": 328,
+            "reproducesDesign": true
+          },
+          {
+            "cycle": 3,
+            "decisionChangeWindows": 320,
+            "reproducesDesign": true
+          }
+        ]
+      }
+    ],
+    "decisionSignaturesReproduceDesign": true
+  },
+  "powerByFold": {
+    "candidates": [
+      {
+        "configHash": "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+        "hypothesisId": "H-DESIGN-24",
+        "parameterKey": "indicatorPeriods.cmo",
+        "structuralGroup": "indicatorPeriods.cmo",
+        "episodeBasis": "residual_vs_thresholds",
+        "windows": 83,
+        "episodes": 45,
+        "episodesByCycle": {
+          "1": 14,
+          "2": 17,
+          "3": 14
+        },
+        "episodesByAsset": {
+          "AMZN": 6,
+          "CAT": 6,
+          "GOOGL": 5,
+          "IWM": 4,
+          "JPM": 5,
+          "KO": 4,
+          "META": 5,
+          "NVDA": 3,
+          "XOM": 7
+        },
+        "episodesByFold": [
+          {
+            "cycle": 1,
+            "fold": 1,
+            "startDate": "2020-10-07",
+            "endDate": "2021-04-08",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 1,
+            "episodesByAsset": {
+              "KO": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 1,
+            "fold": 2,
+            "startDate": "2021-04-09",
+            "endDate": "2021-10-06",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 8,
+            "episodesByAsset": {
+              "CAT": 3,
+              "IWM": 3,
+              "KO": 2
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 1,
+            "fold": 3,
+            "startDate": "2021-10-07",
+            "endDate": "2022-04-08",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 5,
+            "episodesByAsset": {
+              "CAT": 3,
+              "IWM": 1,
+              "KO": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 2,
+            "fold": 1,
+            "startDate": "2022-10-04",
+            "endDate": "2023-04-04",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 4,
+            "episodesByAsset": {
+              "GOOGL": 1,
+              "JPM": 1,
+              "XOM": 2
+            },
+            "purgedByFoldBoundary": 1,
+            "purgedByAsset": {
+              "XOM": 1
+            }
+          },
+          {
+            "cycle": 2,
+            "fold": 2,
+            "startDate": "2023-04-05",
+            "endDate": "2023-10-04",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 4,
+            "episodesByAsset": {
+              "GOOGL": 1,
+              "JPM": 2,
+              "XOM": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 2,
+            "fold": 3,
+            "startDate": "2023-10-05",
+            "endDate": "2024-04-09",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 8,
+            "episodesByAsset": {
+              "GOOGL": 3,
+              "JPM": 2,
+              "XOM": 3
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 3,
+            "fold": 1,
+            "startDate": "2024-12-27",
+            "endDate": "2025-07-01",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 1,
+            "episodesByAsset": {
+              "META": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 3,
+            "fold": 2,
+            "startDate": "2025-07-02",
+            "endDate": "2025-12-30",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 4,
+            "episodesByAsset": {
+              "AMZN": 2,
+              "META": 2
+            },
+            "purgedByFoldBoundary": 3,
+            "purgedByAsset": {
+              "AMZN": 1,
+              "META": 1,
+              "NVDA": 1
+            }
+          },
+          {
+            "cycle": 3,
+            "fold": 3,
+            "startDate": "2025-12-31",
+            "endDate": "2026-07-07",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 4,
+            "episodesByAsset": {
+              "AMZN": 2,
+              "NVDA": 2
+            },
+            "purgedByFoldBoundary": 2,
+            "purgedByAsset": {
+              "AMZN": 1,
+              "META": 1
+            }
+          }
+        ],
+        "foldCount": 9,
+        "episodesPerFold": 1,
+        "minimumEpisodesPerFold": 1,
+        "maximumEpisodesPerFold": 8,
+        "minimumEpisodesPerFoldByCycle": {
+          "1": 1,
+          "2": 4,
+          "3": 1
+        },
+        "episodesAssignedToFolds": 39,
+        "episodesPurgedByFoldBoundary": 6,
+        "episodesOutsideFolds": 0,
+        "meetsMinClosedOperable": true,
+        "holdoutEpisodesEstimate": 9,
+        "sampleVerdict": "evaluable",
+        "foldVerdict": "at_risk",
+        "criteria": {
+          "S1_joint_gates": "evaluable",
+          "S2_min_sample": "evaluable",
+          "S3_no_degradation": "evaluable",
+          "S4_walk_forward_embargo": "at_risk",
+          "S5_expectancy_separate": "evaluable",
+          "R1_gate_failure": "evaluable",
+          "R2_material_degradation": "evaluable",
+          "I1_insufficient_sample": "evaluable",
+          "I2_preconditions": "evaluable"
+        },
+        "coverageVerdict": "at_risk",
+        "constants": {
+          "minClosedOperable": 20,
+          "minEpisodesForHypothesis": 5,
+          "minFoldClosed": 10,
+          "walkForwardFolds": 3,
+          "embargoBars": 20,
+          "measurementWindowBars": 20,
+          "holdoutFraction": 0.2
+        },
+        "reviewPrevious": {
+          "episodes": 45,
+          "episodesPerFold": 15,
+          "sampleVerdict": null,
+          "criteria": {
+            "S1_joint_gates": "evaluable",
+            "S2_min_sample": "evaluable",
+            "S3_no_degradation": "evaluable",
+            "S4_walk_forward_embargo": "evaluable",
+            "S5_expectancy_separate": "evaluable",
+            "R1_gate_failure": "evaluable",
+            "R2_material_degradation": "evaluable",
+            "I1_insufficient_sample": "evaluable",
+            "I2_preconditions": "evaluable"
+          },
+          "coverageVerdict": "evaluable",
+          "holdoutEpisodesEstimate": 9
+        },
+        "changedFromReview": true,
+        "reviewRole": "recommendedForHumanReview"
+      },
+      {
+        "configHash": "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57",
+        "hypothesisId": "H-DESIGN-25",
+        "parameterKey": "indicatorPeriods.cmo",
+        "structuralGroup": "indicatorPeriods.cmo",
+        "episodeBasis": "residual_vs_thresholds",
+        "windows": 48,
+        "episodes": 32,
+        "episodesByCycle": {
+          "1": 12,
+          "2": 11,
+          "3": 9
+        },
+        "episodesByAsset": {
+          "AMZN": 3,
+          "CAT": 5,
+          "GOOGL": 2,
+          "IWM": 3,
+          "JPM": 3,
+          "KO": 4,
+          "META": 2,
+          "NVDA": 4,
+          "XOM": 6
+        },
+        "episodesByFold": [
+          {
+            "cycle": 1,
+            "fold": 1,
+            "startDate": "2020-10-07",
+            "endDate": "2021-04-08",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 1,
+            "episodesByAsset": {
+              "KO": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 1,
+            "fold": 2,
+            "startDate": "2021-04-09",
+            "endDate": "2021-10-06",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 8,
+            "episodesByAsset": {
+              "CAT": 4,
+              "IWM": 2,
+              "KO": 2
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 1,
+            "fold": 3,
+            "startDate": "2021-10-07",
+            "endDate": "2022-04-08",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 3,
+            "episodesByAsset": {
+              "CAT": 1,
+              "IWM": 1,
+              "KO": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 2,
+            "fold": 1,
+            "startDate": "2022-10-04",
+            "endDate": "2023-04-04",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 4,
+            "episodesByAsset": {
+              "GOOGL": 1,
+              "JPM": 1,
+              "XOM": 2
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 2,
+            "fold": 2,
+            "startDate": "2023-04-05",
+            "endDate": "2023-10-04",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 5,
+            "episodesByAsset": {
+              "GOOGL": 1,
+              "JPM": 1,
+              "XOM": 3
+            },
+            "purgedByFoldBoundary": 1,
+            "purgedByAsset": {
+              "JPM": 1
+            }
+          },
+          {
+            "cycle": 2,
+            "fold": 3,
+            "startDate": "2023-10-05",
+            "endDate": "2024-04-09",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 1,
+            "episodesByAsset": {
+              "XOM": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 3,
+            "fold": 1,
+            "startDate": "2024-12-27",
+            "endDate": "2025-07-01",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 2,
+            "episodesByAsset": {
+              "META": 1,
+              "NVDA": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 3,
+            "fold": 2,
+            "startDate": "2025-07-02",
+            "endDate": "2025-12-30",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 1,
+            "episodesByAsset": {
+              "NVDA": 1
+            },
+            "purgedByFoldBoundary": 2,
+            "purgedByAsset": {
+              "AMZN": 1,
+              "NVDA": 1
+            }
+          },
+          {
+            "cycle": 3,
+            "fold": 3,
+            "startDate": "2025-12-31",
+            "endDate": "2026-07-07",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 2,
+            "episodesByAsset": {
+              "AMZN": 1,
+              "NVDA": 1
+            },
+            "purgedByFoldBoundary": 2,
+            "purgedByAsset": {
+              "AMZN": 1,
+              "META": 1
+            }
+          }
+        ],
+        "foldCount": 9,
+        "episodesPerFold": 1,
+        "minimumEpisodesPerFold": 1,
+        "maximumEpisodesPerFold": 8,
+        "minimumEpisodesPerFoldByCycle": {
+          "1": 1,
+          "2": 1,
+          "3": 1
+        },
+        "episodesAssignedToFolds": 27,
+        "episodesPurgedByFoldBoundary": 5,
+        "episodesOutsideFolds": 0,
+        "meetsMinClosedOperable": true,
+        "holdoutEpisodesEstimate": 6,
+        "sampleVerdict": "evaluable",
+        "foldVerdict": "at_risk",
+        "criteria": {
+          "S1_joint_gates": "evaluable",
+          "S2_min_sample": "evaluable",
+          "S3_no_degradation": "evaluable",
+          "S4_walk_forward_embargo": "at_risk",
+          "S5_expectancy_separate": "evaluable",
+          "R1_gate_failure": "evaluable",
+          "R2_material_degradation": "evaluable",
+          "I1_insufficient_sample": "evaluable",
+          "I2_preconditions": "evaluable"
+        },
+        "coverageVerdict": "at_risk",
+        "constants": {
+          "minClosedOperable": 20,
+          "minEpisodesForHypothesis": 5,
+          "minFoldClosed": 10,
+          "walkForwardFolds": 3,
+          "embargoBars": 20,
+          "measurementWindowBars": 20,
+          "holdoutFraction": 0.2
+        },
+        "reviewPrevious": {
+          "episodes": 32,
+          "episodesPerFold": 10,
+          "sampleVerdict": null,
+          "criteria": {
+            "S1_joint_gates": "evaluable",
+            "S2_min_sample": "evaluable",
+            "S3_no_degradation": "evaluable",
+            "S4_walk_forward_embargo": "evaluable",
+            "S5_expectancy_separate": "evaluable",
+            "R1_gate_failure": "evaluable",
+            "R2_material_degradation": "evaluable",
+            "I1_insufficient_sample": "evaluable",
+            "I2_preconditions": "evaluable"
+          },
+          "coverageVerdict": "evaluable",
+          "holdoutEpisodesEstimate": 6
+        },
+        "changedFromReview": true,
+        "reviewRole": "recommendedForHumanReview"
+      },
+      {
+        "configHash": "ab52f94b688e2e7c28948198fec48edfc418c471d7658bfd967a4566105c5d70",
+        "hypothesisId": "H-DESIGN-27",
+        "parameterKey": "indicatorPeriods.williamsR",
+        "structuralGroup": "indicatorPeriods.williamsR",
+        "episodeBasis": "residual_vs_thresholds",
+        "windows": 33,
+        "episodes": 24,
+        "episodesByCycle": {
+          "1": 9,
+          "2": 8,
+          "3": 7
+        },
+        "episodesByAsset": {
+          "AMZN": 1,
+          "CAT": 1,
+          "GOOGL": 2,
+          "IWM": 4,
+          "JPM": 4,
+          "KO": 4,
+          "META": 3,
+          "NVDA": 3,
+          "XOM": 2
+        },
+        "episodesByFold": [
+          {
+            "cycle": 1,
+            "fold": 1,
+            "startDate": "2020-10-07",
+            "endDate": "2021-04-08",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 1,
+            "episodesByAsset": {
+              "KO": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 1,
+            "fold": 2,
+            "startDate": "2021-04-09",
+            "endDate": "2021-10-06",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 3,
+            "episodesByAsset": {
+              "IWM": 2,
+              "KO": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 1,
+            "fold": 3,
+            "startDate": "2021-10-07",
+            "endDate": "2022-04-08",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 4,
+            "episodesByAsset": {
+              "CAT": 1,
+              "IWM": 1,
+              "KO": 2
+            },
+            "purgedByFoldBoundary": 1,
+            "purgedByAsset": {
+              "IWM": 1
+            }
+          },
+          {
+            "cycle": 2,
+            "fold": 1,
+            "startDate": "2022-10-04",
+            "endDate": "2023-04-04",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 3,
+            "episodesByAsset": {
+              "JPM": 2,
+              "XOM": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 2,
+            "fold": 2,
+            "startDate": "2023-04-05",
+            "endDate": "2023-10-04",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 4,
+            "episodesByAsset": {
+              "GOOGL": 2,
+              "JPM": 1,
+              "XOM": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 2,
+            "fold": 3,
+            "startDate": "2023-10-05",
+            "endDate": "2024-04-09",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 0,
+            "episodesByAsset": {},
+            "purgedByFoldBoundary": 1,
+            "purgedByAsset": {
+              "JPM": 1
+            }
+          },
+          {
+            "cycle": 3,
+            "fold": 1,
+            "startDate": "2024-12-27",
+            "endDate": "2025-07-01",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 2,
+            "episodesByAsset": {
+              "AMZN": 1,
+              "NVDA": 1
+            },
+            "purgedByFoldBoundary": 1,
+            "purgedByAsset": {
+              "META": 1
+            }
+          },
+          {
+            "cycle": 3,
+            "fold": 2,
+            "startDate": "2025-07-02",
+            "endDate": "2025-12-30",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 2,
+            "episodesByAsset": {
+              "META": 1,
+              "NVDA": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          },
+          {
+            "cycle": 3,
+            "fold": 3,
+            "startDate": "2025-12-31",
+            "endDate": "2026-07-07",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 2,
+            "episodesByAsset": {
+              "META": 1,
+              "NVDA": 1
+            },
+            "purgedByFoldBoundary": 0,
+            "purgedByAsset": {}
+          }
+        ],
+        "foldCount": 9,
+        "episodesPerFold": 0,
+        "minimumEpisodesPerFold": 0,
+        "maximumEpisodesPerFold": 4,
+        "minimumEpisodesPerFoldByCycle": {
+          "1": 1,
+          "2": 0,
+          "3": 2
+        },
+        "episodesAssignedToFolds": 21,
+        "episodesPurgedByFoldBoundary": 3,
+        "episodesOutsideFolds": 0,
+        "meetsMinClosedOperable": true,
+        "holdoutEpisodesEstimate": 4,
+        "sampleVerdict": "evaluable",
+        "foldVerdict": "not_evaluable",
+        "criteria": {
+          "S1_joint_gates": "evaluable",
+          "S2_min_sample": "evaluable",
+          "S3_no_degradation": "evaluable",
+          "S4_walk_forward_embargo": "not_evaluable",
+          "S5_expectancy_separate": "evaluable",
+          "R1_gate_failure": "evaluable",
+          "R2_material_degradation": "evaluable",
+          "I1_insufficient_sample": "evaluable",
+          "I2_preconditions": "evaluable"
+        },
+        "coverageVerdict": "not_evaluable",
+        "constants": {
+          "minClosedOperable": 20,
+          "minEpisodesForHypothesis": 5,
+          "minFoldClosed": 10,
+          "walkForwardFolds": 3,
+          "embargoBars": 20,
+          "measurementWindowBars": 20,
+          "holdoutFraction": 0.2
+        },
+        "reviewPrevious": {
+          "episodes": 24,
+          "episodesPerFold": 8,
+          "sampleVerdict": null,
+          "criteria": {
+            "S1_joint_gates": "evaluable",
+            "S2_min_sample": "evaluable",
+            "S3_no_degradation": "evaluable",
+            "S4_walk_forward_embargo": "at_risk",
+            "S5_expectancy_separate": "evaluable",
+            "R1_gate_failure": "evaluable",
+            "R2_material_degradation": "evaluable",
+            "I1_insufficient_sample": "evaluable",
+            "I2_preconditions": "evaluable"
+          },
+          "coverageVerdict": "at_risk",
+          "holdoutEpisodesEstimate": 4
+        },
+        "changedFromReview": true,
+        "reviewRole": "identifiable_at_risk_s4"
+      },
+      {
+        "configHash": "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+        "hypothesisId": "H-DESIGN-28",
+        "parameterKey": "thresholds",
+        "structuralGroup": "thresholds",
+        "episodeBasis": "own_signature",
+        "windows": 961,
+        "episodes": 127,
+        "episodesByCycle": {
+          "1": 42,
+          "2": 42,
+          "3": 43
+        },
+        "episodesByAsset": {
+          "AMZN": 15,
+          "CAT": 14,
+          "GOOGL": 15,
+          "IWM": 15,
+          "JPM": 13,
+          "KO": 13,
+          "META": 15,
+          "NVDA": 13,
+          "XOM": 14
+        },
+        "episodesByFold": [
+          {
+            "cycle": 1,
+            "fold": 1,
+            "startDate": "2020-10-07",
+            "endDate": "2021-04-08",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 7,
+            "episodesByAsset": {
+              "CAT": 2,
+              "IWM": 3,
+              "KO": 2
+            },
+            "purgedByFoldBoundary": 2,
+            "purgedByAsset": {
+              "CAT": 1,
+              "KO": 1
+            }
+          },
+          {
+            "cycle": 1,
+            "fold": 2,
+            "startDate": "2021-04-09",
+            "endDate": "2021-10-06",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 14,
+            "episodesByAsset": {
+              "CAT": 5,
+              "IWM": 5,
+              "KO": 4
+            },
+            "purgedByFoldBoundary": 2,
+            "purgedByAsset": {
+              "IWM": 1,
+              "KO": 1
+            }
+          },
+          {
+            "cycle": 1,
+            "fold": 3,
+            "startDate": "2021-10-07",
+            "endDate": "2022-04-08",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 14,
+            "episodesByAsset": {
+              "CAT": 5,
+              "IWM": 5,
+              "KO": 4
+            },
+            "purgedByFoldBoundary": 3,
+            "purgedByAsset": {
+              "CAT": 1,
+              "IWM": 1,
+              "KO": 1
+            }
+          },
+          {
+            "cycle": 2,
+            "fold": 1,
+            "startDate": "2022-10-04",
+            "endDate": "2023-04-04",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 6,
+            "episodesByAsset": {
+              "GOOGL": 2,
+              "JPM": 2,
+              "XOM": 2
+            },
+            "purgedByFoldBoundary": 3,
+            "purgedByAsset": {
+              "GOOGL": 1,
+              "JPM": 1,
+              "XOM": 1
+            }
+          },
+          {
+            "cycle": 2,
+            "fold": 2,
+            "startDate": "2023-04-05",
+            "endDate": "2023-10-04",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 14,
+            "episodesByAsset": {
+              "GOOGL": 5,
+              "JPM": 4,
+              "XOM": 5
+            },
+            "purgedByFoldBoundary": 3,
+            "purgedByAsset": {
+              "GOOGL": 1,
+              "JPM": 1,
+              "XOM": 1
+            }
+          },
+          {
+            "cycle": 2,
+            "fold": 3,
+            "startDate": "2023-10-05",
+            "endDate": "2024-04-09",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 13,
+            "episodesByAsset": {
+              "GOOGL": 5,
+              "JPM": 4,
+              "XOM": 4
+            },
+            "purgedByFoldBoundary": 3,
+            "purgedByAsset": {
+              "GOOGL": 1,
+              "JPM": 1,
+              "XOM": 1
+            }
+          },
+          {
+            "cycle": 3,
+            "fold": 1,
+            "startDate": "2024-12-27",
+            "endDate": "2025-07-01",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 8,
+            "episodesByAsset": {
+              "AMZN": 3,
+              "META": 3,
+              "NVDA": 2
+            },
+            "purgedByFoldBoundary": 1,
+            "purgedByAsset": {
+              "NVDA": 1
+            }
+          },
+          {
+            "cycle": 3,
+            "fold": 2,
+            "startDate": "2025-07-02",
+            "endDate": "2025-12-30",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 14,
+            "episodesByAsset": {
+              "AMZN": 5,
+              "META": 5,
+              "NVDA": 4
+            },
+            "purgedByFoldBoundary": 3,
+            "purgedByAsset": {
+              "AMZN": 1,
+              "META": 1,
+              "NVDA": 1
+            }
+          },
+          {
+            "cycle": 3,
+            "fold": 3,
+            "startDate": "2025-12-31",
+            "endDate": "2026-07-07",
+            "purgedBeforeStart": true,
+            "embargoBars": 20,
+            "horizonBars": 20,
+            "episodes": 15,
+            "episodesByAsset": {
+              "AMZN": 5,
+              "META": 5,
+              "NVDA": 5
+            },
+            "purgedByFoldBoundary": 2,
+            "purgedByAsset": {
+              "AMZN": 1,
+              "META": 1
+            }
+          }
+        ],
+        "foldCount": 9,
+        "episodesPerFold": 6,
+        "minimumEpisodesPerFold": 6,
+        "maximumEpisodesPerFold": 15,
+        "minimumEpisodesPerFoldByCycle": {
+          "1": 7,
+          "2": 6,
+          "3": 8
+        },
+        "episodesAssignedToFolds": 105,
+        "episodesPurgedByFoldBoundary": 22,
+        "episodesOutsideFolds": 0,
+        "meetsMinClosedOperable": true,
+        "holdoutEpisodesEstimate": 25,
+        "sampleVerdict": "evaluable",
+        "foldVerdict": "at_risk",
+        "criteria": {
+          "S1_joint_gates": "evaluable",
+          "S2_min_sample": "evaluable",
+          "S3_no_degradation": "evaluable",
+          "S4_walk_forward_embargo": "at_risk",
+          "S5_expectancy_separate": "evaluable",
+          "R1_gate_failure": "evaluable",
+          "R2_material_degradation": "evaluable",
+          "I1_insufficient_sample": "evaluable",
+          "I2_preconditions": "evaluable"
+        },
+        "coverageVerdict": "at_risk",
+        "constants": {
+          "minClosedOperable": 20,
+          "minEpisodesForHypothesis": 5,
+          "minFoldClosed": 10,
+          "walkForwardFolds": 3,
+          "embargoBars": 20,
+          "measurementWindowBars": 20,
+          "holdoutFraction": 0.2
+        },
+        "reviewPrevious": {
+          "episodes": 127,
+          "episodesPerFold": 42,
+          "sampleVerdict": null,
+          "criteria": {
+            "S1_joint_gates": "evaluable",
+            "S2_min_sample": "evaluable",
+            "S3_no_degradation": "evaluable",
+            "S4_walk_forward_embargo": "evaluable",
+            "S5_expectancy_separate": "evaluable",
+            "R1_gate_failure": "evaluable",
+            "R2_material_degradation": "evaluable",
+            "I1_insufficient_sample": "evaluable",
+            "I2_preconditions": "evaluable"
+          },
+          "coverageVerdict": "evaluable",
+          "holdoutEpisodesEstimate": 25
+        },
+        "changedFromReview": true,
+        "reviewRole": "recommendedForHumanReview"
+      }
+    ],
+    "summary": {
+      "candidates": 4,
+      "minimumEpisodesPerFold": 0,
+      "maximumEpisodesPerFold": 15,
+      "coverageEvaluable": 0,
+      "coverageAtRisk": 3,
+      "coverageNotEvaluable": 1
+    }
+  },
+  "redundancy": {
+    "policy": "Los finalistas se comparan con su firma de contraste: la firma residual frente a thresholds para los representantes no thresholds y la firma propia para unit_thresholds. Se informa además la comparación con la firma completa del par de foco para que la decisión humana sobre el eje compartido sea explícita.",
+    "jaccardThreshold": 0.5,
+    "basis": "residual_or_own_signature",
+    "finalists": [
+      "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+      "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+      "ab52f94b688e2e7c28948198fec48edfc418c471d7658bfd967a4566105c5d70",
+      "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57"
+    ],
+    "pairComparisons": [
+      {
+        "left": "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+        "right": "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+        "leftHypothesisId": "H-DESIGN-24",
+        "rightHypothesisId": "H-DESIGN-28",
+        "leftGroup": "indicatorPeriods.cmo",
+        "rightGroup": "thresholds",
+        "sameParameterKey": false,
+        "intersection": 0,
+        "union": 1044,
+        "jaccard": 0.0,
+        "overlapCoefficient": 0.0,
+        "conditionalRightGivenLeft": 0.0,
+        "conditionalLeftGivenRight": 0.0,
+        "containment": "none",
+        "classification": "disjoint",
+        "redundant": false
+      },
+      {
+        "left": "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+        "right": "ab52f94b688e2e7c28948198fec48edfc418c471d7658bfd967a4566105c5d70",
+        "leftHypothesisId": "H-DESIGN-24",
+        "rightHypothesisId": "H-DESIGN-27",
+        "leftGroup": "indicatorPeriods.cmo",
+        "rightGroup": "indicatorPeriods.williamsR",
+        "sameParameterKey": false,
+        "intersection": 0,
+        "union": 116,
+        "jaccard": 0.0,
+        "overlapCoefficient": 0.0,
+        "conditionalRightGivenLeft": 0.0,
+        "conditionalLeftGivenRight": 0.0,
+        "containment": "none",
+        "classification": "disjoint",
+        "redundant": false
+      },
+      {
+        "left": "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+        "right": "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57",
+        "leftHypothesisId": "H-DESIGN-24",
+        "rightHypothesisId": "H-DESIGN-25",
+        "leftGroup": "indicatorPeriods.cmo",
+        "rightGroup": "indicatorPeriods.cmo",
+        "sameParameterKey": true,
+        "intersection": 39,
+        "union": 92,
+        "jaccard": 0.423913,
+        "overlapCoefficient": 0.8125,
+        "conditionalRightGivenLeft": 0.46988,
+        "conditionalLeftGivenRight": 0.8125,
+        "containment": "none",
+        "classification": "partial_overlap",
+        "redundant": false
+      },
+      {
+        "left": "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+        "right": "ab52f94b688e2e7c28948198fec48edfc418c471d7658bfd967a4566105c5d70",
+        "leftHypothesisId": "H-DESIGN-28",
+        "rightHypothesisId": "H-DESIGN-27",
+        "leftGroup": "thresholds",
+        "rightGroup": "indicatorPeriods.williamsR",
+        "sameParameterKey": false,
+        "intersection": 0,
+        "union": 994,
+        "jaccard": 0.0,
+        "overlapCoefficient": 0.0,
+        "conditionalRightGivenLeft": 0.0,
+        "conditionalLeftGivenRight": 0.0,
+        "containment": "none",
+        "classification": "disjoint",
+        "redundant": false
+      },
+      {
+        "left": "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+        "right": "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57",
+        "leftHypothesisId": "H-DESIGN-28",
+        "rightHypothesisId": "H-DESIGN-25",
+        "leftGroup": "thresholds",
+        "rightGroup": "indicatorPeriods.cmo",
+        "sameParameterKey": false,
+        "intersection": 0,
+        "union": 1009,
+        "jaccard": 0.0,
+        "overlapCoefficient": 0.0,
+        "conditionalRightGivenLeft": 0.0,
+        "conditionalLeftGivenRight": 0.0,
+        "containment": "none",
+        "classification": "disjoint",
+        "redundant": false
+      },
+      {
+        "left": "ab52f94b688e2e7c28948198fec48edfc418c471d7658bfd967a4566105c5d70",
+        "right": "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57",
+        "leftHypothesisId": "H-DESIGN-27",
+        "rightHypothesisId": "H-DESIGN-25",
+        "leftGroup": "indicatorPeriods.williamsR",
+        "rightGroup": "indicatorPeriods.cmo",
+        "sameParameterKey": false,
+        "intersection": 0,
+        "union": 81,
+        "jaccard": 0.0,
+        "overlapCoefficient": 0.0,
+        "conditionalRightGivenLeft": 0.0,
+        "conditionalLeftGivenRight": 0.0,
+        "containment": "none",
+        "classification": "disjoint",
+        "redundant": false
+      }
+    ],
+    "pairsByClassification": {
+      "equivalent": 0,
+      "containment": 0,
+      "high_overlap": 0,
+      "partial_overlap": 1,
+      "disjoint": 5
+    },
+    "redundantPairs": [],
+    "sameAxisPairs": [
+      {
+        "left": "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+        "right": "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57",
+        "leftHypothesisId": "H-DESIGN-24",
+        "rightHypothesisId": "H-DESIGN-25",
+        "leftGroup": "indicatorPeriods.cmo",
+        "rightGroup": "indicatorPeriods.cmo",
+        "sameParameterKey": true,
+        "intersection": 39,
+        "union": 92,
+        "jaccard": 0.423913,
+        "overlapCoefficient": 0.8125,
+        "conditionalRightGivenLeft": 0.46988,
+        "conditionalLeftGivenRight": 0.8125,
+        "containment": "none",
+        "classification": "partial_overlap",
+        "redundant": false
+      }
+    ],
+    "focusHypothesisPairs": [
+      {
+        "left": "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+        "right": "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57",
+        "leftHypothesisId": "H-DESIGN-24",
+        "rightHypothesisId": "H-DESIGN-25",
+        "leftGroup": "indicatorPeriods.cmo",
+        "rightGroup": "indicatorPeriods.cmo",
+        "sameParameterKey": true,
+        "intersection": 39,
+        "union": 92,
+        "jaccard": 0.423913,
+        "overlapCoefficient": 0.8125,
+        "conditionalRightGivenLeft": 0.46988,
+        "conditionalLeftGivenRight": 0.8125,
+        "containment": "none",
+        "classification": "partial_overlap",
+        "redundant": false
+      }
+    ],
+    "fullSignatureFocusPairs": [
+      {
+        "basis": "full_signature",
+        "left": "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+        "right": "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57",
+        "leftHypothesisId": "H-DESIGN-24",
+        "rightHypothesisId": "H-DESIGN-25",
+        "leftGroup": "indicatorPeriods.cmo",
+        "rightGroup": "indicatorPeriods.cmo",
+        "sameParameterKey": true,
+        "intersection": 57,
+        "union": 189,
+        "jaccard": 0.301587,
+        "overlapCoefficient": 0.626374,
+        "conditionalRightGivenLeft": 0.367742,
+        "conditionalLeftGivenRight": 0.626374,
+        "containment": "none",
+        "classification": "partial_overlap",
+        "redundant": false
+      }
+    ],
+    "summary": {
+      "finalists": 4,
+      "pairsCompared": 6,
+      "redundantPairs": 0,
+      "sameAxisPairs": 1,
+      "focusPairs": 1
+    }
+  },
+  "multiplicityOptions": {
+    "policy": "El alpha ajustado por Bonferroni se recalcula solo como propuesta sobre cada familia definitiva. El alpha histórico de 28 borradores se conserva y el nuevo alpha no se aplica retroactivamente a resultados observados.",
+    "alpha": 0.05,
+    "originalFamilySize": 28,
+    "originalAdjustedAlpha": 0.001786,
+    "historicalAlphaRetained": 0.001786,
+    "recalculationRequiredBeforeSealing": true,
+    "notAppliedRetroactively": true,
+    "options": [
+      {
+        "option": "A",
+        "label": "Familia de 3: H-DESIGN-24, H-DESIGN-25 y H-DESIGN-28",
+        "hypothesisIds": [
+          "H-DESIGN-24",
+          "H-DESIGN-25",
+          "H-DESIGN-28"
+        ],
+        "familySize": 3,
+        "adjustedAlpha": 0.016667,
+        "configHashes": [
+          "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+          "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+          "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57"
+        ],
+        "requiresHumanAuthorizationBeforeSealing": true
+      },
+      {
+        "option": "B",
+        "label": "Familia de 4: H-DESIGN-24, H-DESIGN-25, H-DESIGN-27 y H-DESIGN-28",
+        "hypothesisIds": [
+          "H-DESIGN-24",
+          "H-DESIGN-25",
+          "H-DESIGN-27",
+          "H-DESIGN-28"
+        ],
+        "familySize": 4,
+        "adjustedAlpha": 0.0125,
+        "configHashes": [
+          "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+          "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+          "ab52f94b688e2e7c28948198fec48edfc418c471d7658bfd967a4566105c5d70",
+          "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57"
+        ],
+        "requiresHumanAuthorizationBeforeSealing": true
+      }
+    ],
+    "decisionStatus": "PENDIENTE DE DECISION HUMANA"
+  },
+  "decisionStatus": {
+    "state": "PENDIENTE DE DECISION HUMANA",
+    "authorizationRequired": true,
+    "options": [
+      "A_familia_3",
+      "B_familia_4",
+      "C_no_prerregistrar"
+    ],
+    "notes": "El artefacto no elige opción ni autoriza el prerregistro. La decisión humana debe registrar la familia definitiva, la justificación de no redundancia del eje cmo, la evidencia de potencia por pliegue y el alpha ajustado antes de sellar."
+  },
+  "summary": {
+    "finalistsEvaluated": 4,
+    "realFoldCoverageEvaluable": 0,
+    "realFoldCoverageAtRisk": 3,
+    "realFoldCoverageNotEvaluable": 1,
+    "previousReviewCoverageEvaluable": 3,
+    "minimumEpisodesPerFold": 0,
+    "maximumEpisodesPerFold": 15,
+    "sameAxisPairs": 1,
+    "familyOptions": 2,
+    "hypothesesSealed": 0,
+    "hypothesesAuthorizedForPreregistration": [],
+    "preregistrationAuthorized": false,
+    "sealed": false,
+    "improvementDemonstrated": false,
+    "activationAllowed": false,
+    "usedHoldout": false,
+    "holdoutNotOpened": true
+  },
+  "artifactHash": "3f44e64474d3885be628c939bc0b2c1bc4eccac7157885ba194f94b3f2bb1b1d"
+}

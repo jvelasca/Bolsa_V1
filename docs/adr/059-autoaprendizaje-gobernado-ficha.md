@@ -763,3 +763,50 @@ con veredicto **REVISIÓN DE DISEÑO: PASS** según evidencia comunicada y
 - **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
   verificador mantiene exactamente los siete checks y la ampliación documental se
   limita a `check_5_panel_api`.
+
+## Hito de gobernanza del diseño experimental ADR-059.2 — 2026-12-28
+
+La evidencia read-only de potencia real por pliegue y el documento de decisión
+humana se archivan en
+[`adr059-2-lever-design-governance-2026-12-28`](../engineering/evidence/adr059-2-lever-design-governance-2026-12-28/README.md)
+con el artefacto [`lever-design-power.json`](../engineering/evidence/adr059-2-lever-design-governance-2026-12-28/lever-design-power.json)
+(`lever_design_power_v1`, `artifactHash`
+`3f44e64474d3885be628c939bc0b2c1bc4eccac7157885ba194f94b3f2bb1b1d`) y la
+decisión [`decision-record.md`](../engineering/evidence/adr059-2-lever-design-governance-2026-12-28/decision-record.md),
+en estado **DECISIÓN HUMANA REGISTRADA — OPCIÓN C (NO PRERREGISTRAR AHORA)**.
+El dictamen de auditoría recibido, con veredicto **POTENCIA Y GOBERNANZA: PASS
+TÉCNICO · PRERREGISTRO BLOQUEADO**, se archiva en
+[`dictamen-potencia-gobernanza-adr059-2-2026-12-28`](../engineering/evidence/dictamen-potencia-gobernanza-adr059-2-2026-12-28/README.md).
+
+- **Potencia real por pliegue:** frente a la estimación `episodios // 3` de la
+  revisión v1, el reparto en las 9 celdas ciclo-pliegue congeladas y la purga
+  por horizonte de 20 velas dan mínimos reales de 1 episodio por pliegue para
+  `H-DESIGN-24` y `H-DESIGN-25`, 0 para `H-DESIGN-27` y 6 para `H-DESIGN-28`
+  (`MIN_FOLD_CLOSED=10`). Cobertura real: 0 `evaluable` · 3 `at_risk` · 1
+  `not_evaluable`, frente a 3 `evaluable` de la revisión v1. La limitación de
+  potencia no queda resuelta.
+- **No redundancia:** 6 pares de finalistas comparados, 0 redundantes con
+  umbral 0,5; el par `H-DESIGN-24`/`H-DESIGN-25` comparte el eje
+  `indicatorPeriods.cmo` con solapamiento residual 0,8125 y Jaccard 0,423913
+  (firma completa 0,626374 y 0,301587). La decisión humana debe justificar
+  mantener ambos contrastes del eje `cmo` o retirar uno.
+- **Multiplicidad propuesta:** familia de 3 (`H-DESIGN-24`, `H-DESIGN-25`,
+  `H-DESIGN-28`) → `0.016667`; familia de 4 (con `H-DESIGN-27`) → `0.0125`. Se
+  conserva `0.001786` histórico y no se aplica retroactivamente.
+- **Decisión humana registrada:** **Opción C — no prerregistrar ahora**
+  (responsable `jvelasca`, 2026-12-28). El diseño actual se cierra como
+  resultado negativo de diseño sin nueva campaña; las opciones A (familia de 3)
+  y B (familia de 4, condicionada a acreditar `S4` para `H-DESIGN-27`) no fueron
+  seleccionadas. No se sella familia, no se relaja `MIN_FOLD_CLOSED=10`, no se
+  usa el hold-out para corregir retrospectivamente el diseño y no se fija ni
+  aplica un alpha nuevo (se conserva `0.001786` histórico). El dictamen completo
+  el hito técnico, pero la puerta de autorización experimental no queda
+  superada y el prerregistro permanece bloqueado.
+- **Gobernanza:** 0 hipótesis autorizadas o selladas; prerregistro NO
+  AUTORIZADO y NO SELLADO; hold-out CERRADO; mejora empírica NO DEMOSTRADA;
+  `improvementDemonstrated=false`, `activationAllowed=false`; sin cambios en
+  compilador, perfil operativo, ledger ni base de datos; `main` intacto en
+  `04796120`; sin push.
+- **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
+  verificador mantiene exactamente los siete checks y `check_5_panel_api` sin
+  cambios.
