@@ -6,6 +6,49 @@ All notable releases of Bolsa V1.
 
 Recapturas PNG `06`–`11`, borrador BBVA no publicado, `.env` local y `.venv` del lanzador quedan fuera de los sellos `.253` y `.254`.
 
+## [2.11.257-beta] — **Sello correctivo de CI: Mypy en veto y guardias de head 088 en pruebas PG**
+
+**Naturaleza:** sello anotado `v2.88.257-beta` sobre
+`feat/adr-059-2-demo-empirica`, posterior a `v2.88.256-beta` (tag inmóvil
+`3de8e7c7`, publicado pero **NO CERTIFICADO** por su Release tag CI rojo, run
+52294779621; `.256` no se mueve ni se recalifica retroactivamente).
+`v2.88.255-beta` (`8b64d155`) sigue siendo el último tag certificado por CI.
+No fusiona PR abiertas y no mueve `main` (`04796120`, tag `v2.88.247-beta`).
+
+**Qué corrige respecto a `.256`:**
+
+1. **Mypy (job `python`).** Narrowing explícito de `profile` en `veto()` de
+   `technical_analysis_service.py`: si no hay versión activa se lanza
+   `ValueError` antes de leer `profile.id`, y la rama de propuesta ordena la
+   comprobación de perfil activo. Sin supresiones y sin cambio de comportamiento
+   más allá del fail-closed explícito.
+2. **Guardias de head Alembic (job `lifecycle-pg`).** Actualizadas de
+   `086_analysis_profile_versions` a `088_analysis_profile_rollbacks` en las
+   pruebas PG, conservando los roundtrip `upgrade`/`downgrade` y las
+   aserciones de head; incluye los dos archivos que no llegaron a ejecutarse en
+   el tag CI (`test_auto_p7_lease_claim_pg.py`,
+   `test_account_evidence_policy_pg.py`).
+3. **Cobertura y revalidación.** Nuevo test
+   `test_veto_without_active_profile_fails_closed`; regresión ADR-058 y
+   ADR-059.2 ejecutada (estados `threshold_held`, `threshold_pierced`,
+   `invalidated`, `inconclusive` e invalidación direccional); verificador
+   read-only **7 PASS / 0 PARTIAL / 0 FAIL**; Mypy local **682 ficheros
+   success**; Ruff limpio y `lint-imports` **4/4 KEPT**.
+4. **Bump y pin.** Package `2.11.256-beta` → `2.11.257-beta`, literales
+   `meta.bump`/`_BUMP` de scripts DÍA-D alineados y pin PAPER re-anclado al
+   árbol del sello.
+
+**Límites:** **DINERO VIRTUAL**; `activationAllowed=false`; AUTO/PAPER **OFF**;
+worker DÍA-D **OFF** por defecto. Gobernanza ADR-059.2 sin cambios: prerregistro
+**NO AUTORIZADO**, **0 hipótesis selladas o autorizadas**, hold-out **CERRADO**,
+`improvementDemonstrated=false`. Premisas ADR-058: autoaprendizaje tras cada
+análisis y cobertura real del fundamental PIT siguen en **PARCIAL** (solo
+diagnóstico; contrato y guard PIT sin acreditación de cobertura integral). El
+sello no aplica migraciones sobre `bolsa_v1` (Alembic head
+`088_analysis_profile_rollbacks`). Expediente:
+`docs/engineering/evidence/v2.88.257/README.md`; entrega:
+`docs/engineering/entrega-auditoria-externa-v2.88.257-beta-2026-12-28.md`.
+
 ## [2.11.256-beta] — **Sello de auditoría externa: cierre ADR-059.2, potencia real por pliegue y decisión humana Opción C**
 
 **Naturaleza:** sello anotado `v2.88.256-beta` sobre
