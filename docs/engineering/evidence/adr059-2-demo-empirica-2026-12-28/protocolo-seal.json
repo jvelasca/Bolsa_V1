@@ -1,0 +1,8 @@
+{
+  "campaignVersion": "adr059_2_demo_empirical_v1",
+  "protocolVersion": "adr059_2_demo_empirical_protocol_v1",
+  "protocolDocument": "preregistro-protocolo.md",
+  "protocolSha256": "cc15e72ea2d4d46d4072ca62f8f2c2ad7bd3e6a661c49a2d098e16334cb799b5",
+  "protocolCommit": "f25f4c36724b8c1a65a61b04611b88369d119ac6",
+  "sealedAt": "2026-12-28T08:37:40.129225+00:00"
+}

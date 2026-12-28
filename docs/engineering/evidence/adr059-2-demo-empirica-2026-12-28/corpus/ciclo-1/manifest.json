@@ -1,0 +1,41 @@
+{
+  "campaignVersion": "adr059_2_demo_empirical_v1",
+  "cycle": 1,
+  "cutoff": "2022-09-30",
+  "barsPerAsset": 500,
+  "datasetVersion": "replay_bars_empirical_v1",
+  "source": "yahoo_finance_chart_api_public_ohlcv",
+  "sourceUrlTemplate": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=10y&interval=1d",
+  "fetchedAt": "2026-12-28T08:37:44.252955+00:00",
+  "closedBeforeDate": "2026-12-28",
+  "commonStartDate": "2020-10-07",
+  "commonEndDate": "2022-09-30",
+  "sessions": 500,
+  "calendarHash": "833dd07fe851370f8fee9d59294ab0ac2ff845da74aab287283bbbc771d7891d",
+  "assets": [
+    {
+      "symbol": "CAT",
+      "file": "CAT.csv",
+      "bars": 500,
+      "firstDate": "2020-10-07",
+      "lastDate": "2022-09-30",
+      "sha256": "cdaac52d8f75709a601fac75be419d1f53d761b7bf081bfdc374ca711422879a"
+    },
+    {
+      "symbol": "IWM",
+      "file": "IWM.csv",
+      "bars": 500,
+      "firstDate": "2020-10-07",
+      "lastDate": "2022-09-30",
+      "sha256": "e557cc9cb1dc46c9c077ac856b0dc3a4691116e048b9258098553e8f3886d4fb"
+    },
+    {
+      "symbol": "KO",
+      "file": "KO.csv",
+      "bars": 500,
+      "firstDate": "2020-10-07",
+      "lastDate": "2022-09-30",
+      "sha256": "d17d5f9d4e771a0967bed30878b12500764a443ea8d7abf9714223e7d1bf791e"
+    }
+  ]
+}

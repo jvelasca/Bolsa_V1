@@ -1,0 +1,41 @@
+{
+  "campaignVersion": "adr059_2_demo_empirical_v1",
+  "cycle": 2,
+  "cutoff": "2024-09-30",
+  "barsPerAsset": 500,
+  "datasetVersion": "replay_bars_empirical_v1",
+  "source": "yahoo_finance_chart_api_public_ohlcv",
+  "sourceUrlTemplate": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=10y&interval=1d",
+  "fetchedAt": "2026-12-28T08:37:44.252955+00:00",
+  "closedBeforeDate": "2026-12-28",
+  "commonStartDate": "2022-10-04",
+  "commonEndDate": "2024-09-30",
+  "sessions": 500,
+  "calendarHash": "68d9173daf999446dd60cb6573ff832c40b3da6750be617722007ddac011958d",
+  "assets": [
+    {
+      "symbol": "GOOGL",
+      "file": "GOOGL.csv",
+      "bars": 500,
+      "firstDate": "2022-10-04",
+      "lastDate": "2024-09-30",
+      "sha256": "342b595473209d77823af0e1b15ef2e9336baf76583da23854c8ec6b8e9baf4b"
+    },
+    {
+      "symbol": "JPM",
+      "file": "JPM.csv",
+      "bars": 500,
+      "firstDate": "2022-10-04",
+      "lastDate": "2024-09-30",
+      "sha256": "d3d07ee71bfc4a33f76a3f881010bb5c2e73f876d7969e2a3ba4ee38b776a027"
+    },
+    {
+      "symbol": "XOM",
+      "file": "XOM.csv",
+      "bars": 500,
+      "firstDate": "2022-10-04",
+      "lastDate": "2024-09-30",
+      "sha256": "e90e250e5d5b13789c865bbca5451e465296e8494482d4dc47a12a216189a6eb"
+    }
+  ]
+}

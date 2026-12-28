@@ -1,0 +1,41 @@
+{
+  "campaignVersion": "adr059_2_demo_empirical_v1",
+  "cycle": 3,
+  "cutoff": "2026-12-24",
+  "barsPerAsset": 500,
+  "datasetVersion": "replay_bars_empirical_v1",
+  "source": "yahoo_finance_chart_api_public_ohlcv",
+  "sourceUrlTemplate": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=10y&interval=1d",
+  "fetchedAt": "2026-12-28T08:37:44.252955+00:00",
+  "closedBeforeDate": "2026-12-28",
+  "commonStartDate": "2024-12-27",
+  "commonEndDate": "2026-12-24",
+  "sessions": 500,
+  "calendarHash": "c8cad78c9dc81157116dc176cb52dfbdf41574172edaec73ecff81c1d2eb0e4b",
+  "assets": [
+    {
+      "symbol": "AMZN",
+      "file": "AMZN.csv",
+      "bars": 500,
+      "firstDate": "2024-12-27",
+      "lastDate": "2026-12-24",
+      "sha256": "6b9477d329b37e073856af5a65b7db10deac853d03c96307c9f84a9dc0968f1a"
+    },
+    {
+      "symbol": "META",
+      "file": "META.csv",
+      "bars": 500,
+      "firstDate": "2024-12-27",
+      "lastDate": "2026-12-24",
+      "sha256": "221c5453cb8de0ea651d1631d3c412e63ae8b57ef57ed4290dd9a56e08cbf50a"
+    },
+    {
+      "symbol": "NVDA",
+      "file": "NVDA.csv",
+      "bars": 500,
+      "firstDate": "2024-12-27",
+      "lastDate": "2026-12-24",
+      "sha256": "a6a807f0d2193e9dbc55accb953c4592c604135078b5ecf8175545d061633bb4"
+    }
+  ]
+}
