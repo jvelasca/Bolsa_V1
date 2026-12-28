@@ -165,6 +165,14 @@ DICTAMEN_DEA637AA_README = DICTAMEN_DEA637AA_DIR / "README.md"
 DICTAMEN_DEA637AA_VERIFIER_OUTPUT = (
     DICTAMEN_DEA637AA_DIR / "verificador-readonly.txt"
 )
+DICTAMEN_D34BFBE7_DIR = (
+    ROOT / "docs/engineering/evidence/dictamen-d34bfbe7-adr059-2-2026-12-28"
+)
+DICTAMEN_D34BFBE7_RECIBIDO = DICTAMEN_D34BFBE7_DIR / "dictamen-recibido.md"
+DICTAMEN_D34BFBE7_README = DICTAMEN_D34BFBE7_DIR / "README.md"
+DICTAMEN_D34BFBE7_VERIFIER_OUTPUT = (
+    DICTAMEN_D34BFBE7_DIR / "verificador-readonly.txt"
+)
 NEXT_MILESTONE_DOC = (
     ROOT / "docs/engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md"
 )
@@ -3227,6 +3235,114 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
             "evaluables; proposedFamilySize=4 con proposedAdjustedAlpha=0.0125 frente "
             "a 0.001786 original; 0 hipótesis selladas, hold-out cerrado y "
             "hypothesesAuthorizedForPreregistration vacío."
+        )
+
+    dictamen_d34_before = len(failures)
+    dictamen_d34_sources: dict[str, str] = {}
+    for label, path in (
+        ("dictamen-recibido.md", DICTAMEN_D34BFBE7_RECIBIDO),
+        ("README.md", DICTAMEN_D34BFBE7_README),
+        ("verificador-readonly.txt", DICTAMEN_D34BFBE7_VERIFIER_OUTPUT),
+    ):
+        if not path.exists():
+            failures.append(
+                "Falta evidencia documental del dictamen sobre d34bfbe7: "
+                f"{path.relative_to(ROOT).as_posix()}."
+            )
+        else:
+            dictamen_d34_sources[label] = path.read_text(
+                encoding="utf-8", errors="replace"
+            )
+    if dictamen_d34_sources.get("verificador-readonly.txt"):
+        try:
+            dictamen_d34_verifier_output = json.loads(
+                dictamen_d34_sources["verificador-readonly.txt"]
+            )
+            if (dictamen_d34_verifier_output.get("overall") or {}) != {
+                "PASS": 7,
+                "PARTIAL": 0,
+                "FAIL": 0,
+            }:
+                failures.append(
+                    "La salida archivada del dictamen sobre d34bfbe7 no certifica "
+                    "7 PASS / 0 PARTIAL / 0 FAIL."
+                )
+        except json.JSONDecodeError:
+            failures.append(
+                "La salida archivada del dictamen sobre d34bfbe7 no es JSON válido."
+            )
+    dictamen_d34_combined = "\n".join(dictamen_d34_sources.values())
+    for token in (
+        "d34bfbe7",
+        "REVISIÓN DE DISEÑO: PASS",
+        "PRERREGISTRO NO AUTORIZADO",
+        "28/28",
+        "80.892",
+        "H-DESIGN-24",
+        "H-DESIGN-25",
+        "H-DESIGN-28",
+        "48945b0b",
+        "ab6588a5",
+        "49ac785f",
+        "961",
+        "2.889",
+        "127 episodios",
+        "0.0125",
+        "0.001786",
+        "10 episodios",
+        "S4",
+        "improvementDemonstrated=false",
+        "activationAllowed=false",
+        "Hold-out cerrado",
+        "7/7",
+        "feat/adr-059-2-demo-empirica",
+        "04796120",
+        "main",
+        "ledger",
+        "check_5_panel_api",
+        "siete checks",
+    ):
+        if token not in dictamen_d34_combined:
+            failures.append(
+                "Dictamen sobre d34bfbe7 incompleto: falta el token " f"{token!r}."
+            )
+    dictamen_d34_readme_src = dictamen_d34_sources.get("README.md", "")
+    for token in (
+        "../adr059-2-lever-design-review-v1-2026-12-28/README.md",
+        "../adr059-2-lever-design-v1-2026-12-28/README.md",
+        "../dictamen-dea637aa-adr059-2-2026-12-28/README.md",
+        "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+        "../../../../tools/adr059_2_reaudit.py",
+        "verificador-readonly.txt",
+        "f0c0c226b36bef95f8b24e12cf6bae2485569581dbce435c241cf3232adad5a0",
+        "162efd095553b51a01039b8ede8783496e96c6b6d3f57520e50be9fe1c2524ec",
+    ):
+        if token not in dictamen_d34_readme_src:
+            failures.append(
+                "README del dictamen sobre d34bfbe7 incompleto: falta enlace "
+                f"{token!r}."
+            )
+    if (
+        "Dictamen de auditoría sobre la revisión de diseño v1 de palancas ADR-059.2 — 2026-12-28"
+        not in ficha_src
+    ):
+        failures.append(
+            "La ficha ADR-059 no enlaza el dictamen de auditoría sobre d34bfbe7."
+        )
+    elif "dictamen-d34bfbe7-adr059-2-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente "
+            "dictamen-d34bfbe7-adr059-2-2026-12-28."
+        )
+    if len(failures) == dictamen_d34_before:
+        details.append(
+            "Dictamen de auditoría sobre la revisión de diseño v1 (d34bfbe7) "
+            "archivado con veredicto REVISIÓN DE DISEÑO PASS y PRERREGISTRO NO "
+            "AUTORIZADO: 28/28 firmas, 80.892 evaluaciones representante-ventana, "
+            "6 observaciones independientes efectivas, 3 identificables, 5 diluidos, "
+            "19 no identificables, 3 evaluables; candidatos H-DESIGN-24, H-DESIGN-25 "
+            "y H-DESIGN-28; proposedAdjustedAlpha=0.0125 frente a 0.001786; 0 "
+            "hipótesis selladas, hold-out cerrado y 7 PASS / 0 PARTIAL / 0 FAIL."
         )
 
     status = "FAIL" if failures else "PASS"

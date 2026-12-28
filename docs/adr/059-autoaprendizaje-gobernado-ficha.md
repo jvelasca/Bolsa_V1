@@ -724,3 +724,42 @@ con el artefacto [`lever-design-review.json`](../engineering/evidence/adr059-2-l
 - **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
   verificador mantiene exactamente los siete checks y la ampliación documental se
   limita a `check_5_panel_api`.
+
+## Dictamen de auditoría sobre la revisión de diseño v1 de palancas ADR-059.2 — 2026-12-28
+
+El dictamen recibido sobre el commit `d34bfbe7` se archiva en
+[`dictamen-d34bfbe7-adr059-2-2026-12-28`](../engineering/evidence/dictamen-d34bfbe7-adr059-2-2026-12-28/README.md)
+con veredicto **REVISIÓN DE DISEÑO: PASS** según evidencia comunicada y
+**PRERREGISTRO NO AUTORIZADO**.
+
+- **Evaluación:** reproducción de firmas 28/28, 80.892 evaluaciones
+  representante-ventana, 6 observaciones independientes efectivas como limitación
+  identificada, 3 identificables, 5 diluidos, 19 no identificables, 3 evaluables
+  según potencia/cobertura y reauditoría **7/7 PASS**.
+- **Candidatos a revisión humana:** `H-DESIGN-24` (`48945b0b`), `H-DESIGN-25`
+  (`ab6588a5`) y `H-DESIGN-28` (`49ac785f`, `unit_thresholds`; eje propio con 961
+  de 2.889 ventanas y 127 episodios). La selección no equivale a autorización
+  para prerregistrar ni a confirmación de eficacia.
+- **Multiplicidad:** se conserva `0.001786` en el artefacto histórico; la
+  familia de 4 contrastes definitivos plantea `proposedAdjustedAlpha=0.0125`
+  (0,05 / 4), que debe recalcularse antes de sellar y no aplicarse
+  retroactivamente a resultados observados.
+- **Condiciones antes del prerregistro:** justificación de los cuatro contrastes
+  definitivos como identificables y no redundantes; resolución de la limitación
+  de potencia (`S4` exige 10 episodios por pliegue); criterios de aceptación y
+  rechazo definidos previamente para cada contraste; congelación de
+  configuraciones, corpus de desarrollo, código y hashes; autorización humana
+  explícita antes del sellado. Seis unidades independientes efectivas no
+  equivalen a seis réplicas suficientes: la potencia se justifica con la unidad
+  experimental real, no con las 80.892 evaluaciones.
+- **Estado de gobernanza:** revisión de diseño v1 CERRADA con PASS; 0 hipótesis
+  autorizadas o selladas; hold-out CERRADO; mejora empírica NO DEMOSTRADA;
+  `improvementDemonstrated=false`, `activationAllowed=false`; sin cambios en
+  compilador, perfil operativo, ledger ni base de datos; `main` intacto y sin
+  push.
+- **Siguiente paso:** no iniciar todavía una campaña experimental; decisión
+  humana documentada sobre los contrastes definitivos y la suficiencia de
+  potencia.
+- **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
+  verificador mantiene exactamente los siete checks y la ampliación documental se
+  limita a `check_5_panel_api`.
