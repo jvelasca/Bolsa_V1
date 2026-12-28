@@ -176,10 +176,11 @@ DICTAMEN_D34BFBE7_VERIFIER_OUTPUT = (
 NEXT_MILESTONE_DOC = (
     ROOT / "docs/engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md"
 )
-# Cambios autorizados de la revisión de trazabilidad del compilador experimental.
-# Quedan fuera del motor congelado que reproduce el artefacto histórico: el
-# diagnóstico es de solo lectura y experimental_v1 conserva la rama base
-# bit-a-bit (verificado empíricamente por check_2 sobre el corpus congelado).
+# Cambios autorizados de la revisión de trazabilidad del compilador experimental
+# y del hito de potencia por pliegue. Quedan fuera del motor congelado que
+# reproduce el artefacto histórico: diagnóstico, diseño, revisión y potencia son
+# de solo lectura y experimental_v1 conserva la rama base bit-a-bit (verificado
+# empíricamente por check_2 sobre el corpus congelado).
 FROZEN_SURFACE_AUTHORIZED_REVIEW_PATHS = frozenset(
     {
         "packages/py/analytics/src/bolsa_analytics/analysis/compiler_sensitivity_v1.py",
@@ -192,6 +193,7 @@ FROZEN_SURFACE_AUTHORIZED_REVIEW_PATHS = frozenset(
         "packages/py/analytics/tests/test_lever_design_v1.py",
         "packages/py/analytics/src/bolsa_analytics/analysis/lever_design_review_v1.py",
         "packages/py/analytics/tests/test_lever_design_review_v1.py",
+        "packages/py/analytics/src/bolsa_analytics/analysis/lever_design_power_v1.py",
     }
 )
 
