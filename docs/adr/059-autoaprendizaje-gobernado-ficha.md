@@ -597,3 +597,72 @@ con el artefacto reproducible [`lever-validation.json`](../engineering/evidence/
 - **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
   verificador mantiene exactamente los siete checks y la ampliación documental se
   limita a `check_5_panel_api`.
+
+## Dictamen de auditoría de la validación de palancas ADR-059.2 — 2026-12-28
+
+El dictamen recibido sobre `c0265ec1` (rama `feat/adr-059-2-demo-empirica`, push
+no realizado, `main` en `04796120`) se archiva en
+[`dictamen-c0265ec1-adr059-2-2026-12-28`](../engineering/evidence/dictamen-c0265ec1-adr059-2-2026-12-28/README.md).
+Veredicto: **VALIDACIÓN DE PALANCAS PASS** según evidencia comunicada ·
+`lever_validation_v1` cerrada · **MEJORA EMPÍRICA NO DEMOSTRADA**.
+
+- **Evaluación:** 44/44 palancas evaluadas, 127.116 evaluaciones
+  palanca-ventana, 0 efectos no observados, 0 efectos colaterales, 0 errores de
+  trazabilidad, línea base 2.889/2.889, criterios comparables 5/5, controles
+  negativos conservados 8/8, reproducción determinista PASS y reauditoría
+  **7 PASS / 0 PARTIAL / 0 FAIL**.
+- **Distinción conservada:** 43 palancas mantienen `effective_lever` en los tres
+  ciclos y 44 son efectivas en al menos uno;
+  `indicatorPeriods.williamsR=21` (`641e3277`) es `effective_lever` en los
+  ciclos 1 y 2 e `indicator_only` en el ciclo 3, pero su voto objetivo cambia en
+  todas las ventanas y su veredicto de validación es `validada`. La
+  clasificación de la puerta y la observación del efecto son dimensiones
+  separadas; `indicator_only` no equivale a «sin efecto».
+- **Estado de la investigación:** diagnóstico del compilador CERRADO;
+  validación independiente de palancas CERRADO; demostración de mejora empírica
+  NO DEMOSTRADA; hold-out y promoción NO ABIERTOS.
+- **Gobernanza:** 0 perfiles promovidos, 0 ACK emitidos; compilador y perfil
+  operativo intactos; ledger y base de datos sin escrituras; protocolo sellado
+  intacto; `improvementDemonstrated=false` y `activationAllowed=false`; `main`
+  sin modificaciones.
+- **Siguiente paso:** diseño experimental previo a cualquier nueva campaña:
+  seleccionar y agrupar palancas, evitar comparaciones redundantes y
+  prerregistrar hipótesis con criterios de éxito y rechazo inequívocos.
+
+## Diseño experimental v1 de palancas ADR-059.2 — 2026-12-28
+
+La propuesta de solo lectura de selección, agrupación y borradores de hipótesis
+se archiva en
+[`adr059-2-lever-design-v1-2026-12-28`](../engineering/evidence/adr059-2-lever-design-v1-2026-12-28/README.md)
+con el artefacto reproducible [`lever-design.json`](../engineering/evidence/adr059-2-lever-design-v1-2026-12-28/lever-design.json)
+(`lever_design_v1`, `artifactHash`
+`162efd095553b51a01039b8ede8783496e96c6b6d3f57520e50be9fe1c2524ec`).
+
+- **Alcance:** recomputa la firma de ventanas con cambio de decisión de las 44
+  palancas validadas sobre las 2.889 ventanas de desarrollo (963 por ciclo × 3
+  ciclos; 127.116 evaluaciones palanca-ventana), reproduce los `decisionChanged`
+  de la validación, agrupa por eje/parámetro estructural y por equivalencia de
+  comportamiento, clasifica los 946 pares y selecciona representantes
+  deterministas. Sin hold-out, sin red ni escrituras.
+- **Resultado:** 13 grupos estructurales, 28 clases de equivalencia (16 palancas
+  equivalentes excluidas), 946 pares con 22 `equivalent`, 74 `containment`, 71
+  `high_overlap`, 732 `partial_overlap` y 47 `disjoint` (167 pares redundantes,
+  55 entre representantes), 6 unidades de contraste (una de 23 representantes y
+  5 representantes independientes) y 28 borradores `H-DESIGN-01` a
+  `H-DESIGN-28` con `status=draft` y `sealed=false`.
+- **Criterios:** éxito `S1`–`S5`, rechazo `R1`–`R2`, inconclusión `I1`–`I2`,
+  veracidad técnica separada de expectancy y `adjustedAlpha=0.001786` para 28
+  hipótesis declaradas con las constantes vigentes (`MIN_CLOSED_OPERABLE=20`,
+  `ALPHA=0.05`, tolerancias `0.05`, embargo y ventana de 20 velas).
+- **Límites:** es una propuesta de diseño, no un prerregistro sellado ni una
+  nueva campaña; no demuestra mejora de veracidad, expectancy ni robustez; la
+  agrupación de 23 representantes en una unidad por contención de `thresholds`
+  queda explícita para decisión humana antes de sellar.
+- **Gobernanza:** `readOnly=true`, `usedHoldout=false`, `writesLiveLedger=false`,
+  `writesDatabase=false`, `mutatesCompiler=false`,
+  `mutatesOperationalProfile=false`; `improvementDemonstrated=false`,
+  `activationAllowed=false`, `profilesPromoted=0`, `ackEmitted=0`; protocolo
+  sellado intacto.
+- **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
+  verificador mantiene exactamente los siete checks y la ampliación documental se
+  limita a `check_5_panel_api`.

@@ -137,6 +137,18 @@ LEVER_VALIDATION_DIR = (
 LEVER_VALIDATION_JSON = LEVER_VALIDATION_DIR / "lever-validation.json"
 LEVER_VALIDATION_README = LEVER_VALIDATION_DIR / "README.md"
 LEVER_VALIDATION_VERIFIER_OUTPUT = LEVER_VALIDATION_DIR / "verificador-readonly.txt"
+DICTAMEN_C0265EC1_DIR = (
+    ROOT / "docs/engineering/evidence/dictamen-c0265ec1-adr059-2-2026-12-28"
+)
+DICTAMEN_C0265EC1_RECIBIDO = DICTAMEN_C0265EC1_DIR / "dictamen-recibido.md"
+DICTAMEN_C0265EC1_README = DICTAMEN_C0265EC1_DIR / "README.md"
+DICTAMEN_C0265EC1_VERIFIER_OUTPUT = DICTAMEN_C0265EC1_DIR / "verificador-readonly.txt"
+LEVER_DESIGN_DIR = (
+    ROOT / "docs/engineering/evidence/adr059-2-lever-design-v1-2026-12-28"
+)
+LEVER_DESIGN_JSON = LEVER_DESIGN_DIR / "lever-design.json"
+LEVER_DESIGN_README = LEVER_DESIGN_DIR / "README.md"
+LEVER_DESIGN_VERIFIER_OUTPUT = LEVER_DESIGN_DIR / "verificador-readonly.txt"
 NEXT_MILESTONE_DOC = (
     ROOT / "docs/engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md"
 )
@@ -152,6 +164,8 @@ FROZEN_SURFACE_AUTHORIZED_REVIEW_PATHS = frozenset(
         "packages/py/analytics/tests/test_analysis_experimental_v1.py",
         "packages/py/analytics/src/bolsa_analytics/analysis/lever_validation_v1.py",
         "packages/py/analytics/tests/test_lever_validation_v1.py",
+        "packages/py/analytics/src/bolsa_analytics/analysis/lever_design_v1.py",
+        "packages/py/analytics/tests/test_lever_design_v1.py",
     }
 )
 
@@ -2123,6 +2137,541 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
         failures.append(
             "La ficha ADR-059 no enlaza el expediente "
             "adr059-2-lever-validation-v1-2026-12-28."
+        )
+
+    docc0_before = len(failures)
+    docc0_sources: dict[str, str] = {}
+    for label, path in (
+        ("dictamen-recibido.md", DICTAMEN_C0265EC1_RECIBIDO),
+        ("README.md", DICTAMEN_C0265EC1_README),
+        ("verificador-readonly.txt", DICTAMEN_C0265EC1_VERIFIER_OUTPUT),
+    ):
+        if not path.exists():
+            failures.append(
+                "Falta evidencia documental del dictamen sobre c0265ec1: "
+                f"{path.relative_to(ROOT).as_posix()}."
+            )
+        else:
+            docc0_sources[label] = path.read_text(encoding="utf-8", errors="replace")
+    if docc0_sources.get("verificador-readonly.txt"):
+        try:
+            docc0_verifier_output = json.loads(
+                docc0_sources["verificador-readonly.txt"]
+            )
+            if (docc0_verifier_output.get("overall") or {}) != {
+                "PASS": 7,
+                "PARTIAL": 0,
+                "FAIL": 0,
+            }:
+                failures.append(
+                    "La salida archivada del dictamen sobre c0265ec1 no certifica "
+                    "7 PASS / 0 PARTIAL / 0 FAIL."
+                )
+        except json.JSONDecodeError:
+            failures.append(
+                "La salida archivada del dictamen sobre c0265ec1 no es JSON válido."
+            )
+    docc0_combined = "\n".join(docc0_sources.values())
+    for token in (
+        "c0265ec1",
+        "VALIDACIÓN DE PALANCAS",
+        "44/44",
+        "127.116",
+        "Efectos colaterales",
+        "trazabilidad",
+        "2.889/2.889",
+        "5/5",
+        "8/8",
+        "Reproducción determinista",
+        "7 PASS",
+        "0 PARTIAL",
+        "0 FAIL",
+        "43 palancas",
+        "effective_lever",
+        "indicator_only",
+        "williamsR=21",
+        "641e3277",
+        "MEJORA EMPÍRICA NO DEMOSTRADA",
+        "NO ABIERTOS",
+        "feat/adr-059-2-demo-empirica",
+        "04796120",
+        "improvementDemonstrated=false",
+        "activationAllowed=false",
+        "usedHoldout=false",
+        "ledger",
+        "no realizado",
+        "diseño experimental",
+        "check_5_panel_api",
+        "siete checks",
+    ):
+        if token not in docc0_combined:
+            failures.append(
+                "Dictamen sobre c0265ec1 incompleto: falta el token " f"{token!r}."
+            )
+    docc0_readme_src = docc0_sources.get("README.md", "")
+    for token in (
+        "../adr059-2-lever-validation-v1-2026-12-28/README.md",
+        "../adr059-2-lever-validation-v1-2026-12-28/lever-validation.json",
+        "../adr059-2-lever-design-v1-2026-12-28/README.md",
+        "../dictamen-4f253647-adr059-2-2026-12-28/README.md",
+        "../adr059-2-demo-empirica-2026-12-28/README.md",
+        "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+        "../../../../tools/adr059_2_reaudit.py",
+        "verificador-readonly.txt",
+    ):
+        if token not in docc0_readme_src:
+            failures.append(
+                "README del dictamen sobre c0265ec1 incompleto: falta enlace "
+                f"{token!r}."
+            )
+    if (
+        "Dictamen de auditoría de la validación de palancas ADR-059.2 — 2026-12-28"
+        not in ficha_src
+    ):
+        failures.append(
+            "La ficha ADR-059 no enlaza el dictamen de auditoría sobre c0265ec1."
+        )
+    elif "dictamen-c0265ec1-adr059-2-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente "
+            "dictamen-c0265ec1-adr059-2-2026-12-28."
+        )
+    if len(failures) == docc0_before:
+        details.append(
+            "Dictamen de auditoría sobre c0265ec1 archivado con veredicto VALIDACIÓN "
+            "DE PALANCAS PASS según evidencia comunicada, 44/44 palancas, 127.116 "
+            "evaluaciones palanca-ventana, línea base 2.889/2.889, 8/8 controles "
+            "negativos, 7 PASS / 0 PARTIAL / 0 FAIL, williamsR=21 separado como "
+            "effective_lever/indicator_only sin confundirlo con «sin efecto» y mejora "
+            "empírica NO DEMOSTRADA."
+        )
+
+    lever_design_before = len(failures)
+    lever_design_readme_src = ""
+    lever_design_verifier_src = ""
+    lever_design_artifact: dict[str, Any] | None = None
+    if not LEVER_DESIGN_JSON.exists():
+        failures.append(
+            "Falta el artefacto de diseño experimental de palancas: "
+            f"{LEVER_DESIGN_JSON.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        try:
+            loaded_design = json.loads(LEVER_DESIGN_JSON.read_text(encoding="utf-8"))
+            if isinstance(loaded_design, dict):
+                lever_design_artifact = loaded_design
+            else:
+                failures.append(
+                    "El artefacto de diseño experimental de palancas no es un objeto JSON."
+                )
+        except json.JSONDecodeError:
+            failures.append(
+                "El artefacto de diseño experimental de palancas no es JSON válido."
+            )
+    if not LEVER_DESIGN_README.exists():
+        failures.append(
+            "Falta el README de diseño experimental de palancas: "
+            f"{LEVER_DESIGN_README.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        lever_design_readme_src = LEVER_DESIGN_README.read_text(
+            encoding="utf-8", errors="replace"
+        )
+    if not LEVER_DESIGN_VERIFIER_OUTPUT.exists():
+        failures.append(
+            "Falta la salida del verificador del diseño experimental de palancas: "
+            f"{LEVER_DESIGN_VERIFIER_OUTPUT.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        lever_design_verifier_src = LEVER_DESIGN_VERIFIER_OUTPUT.read_text(
+            encoding="utf-8", errors="replace"
+        )
+    if lever_design_verifier_src:
+        try:
+            design_verifier_output = json.loads(lever_design_verifier_src)
+            if (design_verifier_output.get("overall") or {}) != {
+                "PASS": 7,
+                "PARTIAL": 0,
+                "FAIL": 0,
+            }:
+                failures.append(
+                    "La salida archivada del diseño experimental no certifica "
+                    "7 PASS / 0 PARTIAL / 0 FAIL."
+                )
+        except json.JSONDecodeError:
+            failures.append(
+                "La salida archivada del diseño experimental no es JSON válido."
+            )
+    if lever_design_artifact is not None:
+        if lever_design_artifact.get("designVersion") != "lever_design_v1":
+            failures.append("El artefacto de diseño no declara lever_design_v1.")
+        stored_design_hash = str(lever_design_artifact.get("artifactHash") or "")
+        recomputed_design_hash = _sha256_payload(
+            {
+                key: value
+                for key, value in lever_design_artifact.items()
+                if key != "artifactHash"
+            }
+        )
+        if not stored_design_hash or stored_design_hash != recomputed_design_hash:
+            failures.append(
+                "artifactHash del artefacto de diseño no se reproduce: "
+                f"declarado={stored_design_hash} recalculado={recomputed_design_hash}."
+            )
+        if stored_design_hash != (
+            "162efd095553b51a01039b8ede8783496e96c6b6d3f57520e50be9fe1c2524ec"
+        ):
+            failures.append(
+                "El artefacto de diseño no es el lever_design_v1 v1 congelado esperado."
+            )
+        design_reference = lever_design_artifact.get("reference") or {}
+        validation_reference = design_reference.get("validation") or {}
+        if validation_reference.get("artifactHash") != (
+            "d44e4eb39352be4836d732fca31fe6621c9bc48bc44ed36c7b75797af9c6aa79"
+        ):
+            failures.append(
+                "El diseño experimental no referencia el artefacto de validación v1 congelado."
+            )
+        if validation_reference.get("validationVersion") != "lever_validation_v1":
+            failures.append(
+                "El diseño experimental no declara lever_validation_v1 como referencia."
+            )
+        sensitivity_reference = design_reference.get("sensitivity") or {}
+        if sensitivity_reference.get("artifactHash") != (
+            "5bcab290e4ba49219491edc0991e6b3252e9cdf8cf4ad984a4cbd813de1ed9a8"
+        ):
+            failures.append(
+                "El diseño experimental no referencia el artefacto de sensibilidad v2 congelado."
+            )
+        if sensitivity_reference.get("sensitivityVersion") != "compiler_sensitivity_v2":
+            failures.append(
+                "El diseño experimental no declara compiler_sensitivity_v2 como referencia."
+            )
+        if lever_design_artifact.get("baselineConfigHash") != (
+            "83a8a6af5791093663037cdfbd565cf934fe911e771a37fa1deec32fd7d5539e"
+        ):
+            failures.append(
+                "El baselineConfigHash del diseño no coincide con la línea base congelada."
+            )
+        design_isolation = lever_design_artifact.get("isolation") or {}
+        for key, expected in (
+            ("readOnly", True),
+            ("usedHoldout", False),
+            ("holdoutBarsParsed", False),
+            ("holdoutBarsLoaded", 0),
+            ("networkUsed", False),
+            ("writesLiveLedger", False),
+            ("writesDatabase", False),
+            ("mutatesCompiler", False),
+            ("mutatesOperationalProfile", False),
+            ("activationAllowed", False),
+            ("improvementDemonstrated", False),
+            ("profilesPromoted", 0),
+            ("ackEmitted", 0),
+        ):
+            actual_value = design_isolation.get(key)
+            if actual_value != expected or isinstance(actual_value, bool) != isinstance(
+                expected, bool
+            ):
+                failures.append(
+                    f"Aislamiento de diseño experimental incumplido: {key}={actual_value!r} "
+                    f"(esperado {expected!r})."
+                )
+        design_summary = lever_design_artifact.get("summary") or {}
+        expected_design_summary = {
+            "leversEvaluated": 44,
+            "cyclesEvaluated": [1, 2, 3],
+            "windowsEvaluated": 2889,
+            "windowEvaluations": 127116,
+            "structuralGroups": 13,
+            "pairsCompared": 946,
+            "redundantPairs": 167,
+            "redundantPairsAmongRepresentatives": 55,
+            "equivalenceClasses": 28,
+            "representativesSelected": 28,
+            "excludedAsEquivalent": 16,
+            "contrastUnits": 6,
+            "independentRepresentatives": 5,
+            "hypothesesDrafted": 28,
+            "hypothesisStatus": "draft",
+            "sealedHypotheses": 0,
+        }
+        for key, expected in expected_design_summary.items():
+            if design_summary.get(key) != expected:
+                failures.append(
+                    f"Resumen de diseño experimental inesperado en {key}: "
+                    f"{design_summary.get(key)!r} (esperado {expected!r})."
+                )
+        for flag in (
+            "validationReferenceMatches",
+            "sensitivityReferenceMatches",
+            "decisionSignaturesReproduceValidation",
+            "holdoutNotOpened",
+            "v2GateAndEffectSeparated",
+        ):
+            if design_summary.get(flag) is not True:
+                failures.append(
+                    f"Control de diseño experimental no acreditado: {flag}."
+                )
+        design_levers = lever_design_artifact.get("levers") or []
+        if len(design_levers) != 44:
+            failures.append(
+                f"El artefacto de diseño no contiene 44 palancas: {len(design_levers)}."
+            )
+        design_hashes = sorted(
+            str(item.get("configHash") or "")
+            for item in design_levers
+            if isinstance(item, dict)
+        )
+        if lever_artifact is not None:
+            validation_hashes = sorted(
+                str(item.get("configHash") or "")
+                for item in (lever_artifact.get("levers") or [])
+                if isinstance(item, dict)
+            )
+            if design_hashes != validation_hashes:
+                failures.append(
+                    "Las palancas del diseño no coinciden con las 44 palancas validadas."
+                )
+        williams_21_ok = False
+        for lever in design_levers:
+            if not isinstance(lever, dict):
+                failures.append("Entrada de palanca inválida en el diseño.")
+                continue
+            digest = str(lever.get("configHash") or "")
+            if str(lever.get("validationVerdict")) != "validada":
+                failures.append(
+                    f"La palanca {digest} del diseño no conserva veredicto validada."
+                )
+            if int((lever.get("development") or {}).get("windowsEvaluated") or 0) != 2889:
+                failures.append(
+                    f"La palanca {digest} del diseño no acumula 2.889 ventanas."
+                )
+            dimensions = lever.get("evidenceDimensions") or {}
+            if dimensions.get("validationVerdict") != "validada":
+                failures.append(
+                    f"La palanca {digest} del diseño no separa validationVerdict."
+                )
+            if digest == (
+                "641e32777f71ef954414bdf4616db1138293f576ab85b7162e608efed2fb3d73"
+            ):
+                classes = lever.get("v2LeverClassifications") or {}
+                williams_21_ok = (
+                    classes.get("1") == "effective_lever"
+                    and classes.get("2") == "effective_lever"
+                    and classes.get("3") == "indicator_only"
+                    and lever.get("validationVerdict") == "validada"
+                    and lever.get("v2EffectiveInAllCycles") is False
+                )
+        if not williams_21_ok:
+            failures.append(
+                "El diseño no conserva las dimensiones separadas de williamsR=21 "
+                "(effective_lever/indicator_only y validada)."
+            )
+        design_selection = lever_design_artifact.get("selection") or {}
+        design_classes = design_selection.get("equivalenceClasses") or []
+        if sum(int(item.get("memberCount") or 0) for item in design_classes) != 44:
+            failures.append(
+                "Las clases de equivalencia del diseño no cubren las 44 palancas."
+            )
+        if len(design_selection.get("representatives") or []) != 28:
+            failures.append("El diseño no declara 28 representantes.")
+        if len(design_selection.get("excludedEquivalentHashes") or []) != 16:
+            failures.append("El diseño no declara 16 equivalentes excluidas.")
+        if len(design_selection.get("contrastUnits") or []) != 6:
+            failures.append("El diseño no declara 6 unidades de contraste.")
+        if len(design_selection.get("independentRepresentatives") or []) != 5:
+            failures.append("El diseño no declara 5 representantes independientes.")
+        design_pairs = lever_design_artifact.get("pairComparisons") or []
+        if len(design_pairs) != 946:
+            failures.append(
+                f"El diseño no contiene 946 comparaciones de pares: {len(design_pairs)}."
+            )
+        else:
+            design_pair_counts: dict[str, int] = {}
+            redundant_computed = 0
+            for pair in design_pairs:
+                if not isinstance(pair, dict):
+                    failures.append("Comparación de par inválida en el diseño.")
+                    continue
+                name = str(pair.get("classification"))
+                design_pair_counts[name] = int(design_pair_counts.get(name) or 0) + 1
+                if bool(pair.get("redundant")):
+                    redundant_computed += 1
+            if design_pair_counts != {
+                "equivalent": 22,
+                "containment": 74,
+                "high_overlap": 71,
+                "partial_overlap": 732,
+                "disjoint": 47,
+            }:
+                failures.append(
+                    "Reparto de clasificaciones de pares inesperado en el diseño: "
+                    f"{design_pair_counts!r}."
+                )
+            if redundant_computed != 167 or len(
+                lever_design_artifact.get("redundantPairs") or []
+            ) != 167:
+                failures.append("El diseño no conserva 167 pares redundantes.")
+        design_hypotheses = lever_design_artifact.get("hypotheses") or []
+        if len(design_hypotheses) != 28:
+            failures.append(
+                f"El diseño no contiene 28 borradores de hipótesis: {len(design_hypotheses)}."
+            )
+        expected_success_ids = [
+            "S1_joint_gates",
+            "S2_min_sample",
+            "S3_no_degradation",
+            "S4_walk_forward_embargo",
+            "S5_expectancy_separate",
+        ]
+        expected_rejection_ids = ["R1_gate_failure", "R2_material_degradation"]
+        expected_inconclusive_ids = ["I1_insufficient_sample", "I2_preconditions"]
+        for index, hypothesis in enumerate(design_hypotheses, start=1):
+            if not isinstance(hypothesis, dict):
+                failures.append("Borrador de hipótesis inválido en el diseño.")
+                continue
+            if hypothesis.get("hypothesisId") != f"H-DESIGN-{index:02d}":
+                failures.append(
+                    f"Identificador de hipótesis inesperado en la posición {index}."
+                )
+            if hypothesis.get("status") != "draft" or hypothesis.get("sealed") is not False:
+                failures.append(
+                    f"El borrador {hypothesis.get('hypothesisId')!r} no está en estado draft sin sellar."
+                )
+            criteria = hypothesis.get("criteria") or {}
+            success_ids = [
+                item.get("id")
+                for item in (criteria.get("success") or [])
+                if isinstance(item, dict)
+            ]
+            rejection_ids = [
+                item.get("id")
+                for item in (criteria.get("rejection") or [])
+                if isinstance(item, dict)
+            ]
+            inconclusive_ids = [
+                item.get("id")
+                for item in (criteria.get("inconclusive") or [])
+                if isinstance(item, dict)
+            ]
+            if success_ids != expected_success_ids:
+                failures.append(
+                    f"Criterios de éxito inesperados en {hypothesis.get('hypothesisId')!r}: "
+                    f"{success_ids!r}."
+                )
+            if rejection_ids != expected_rejection_ids:
+                failures.append(
+                    f"Criterios de rechazo inesperados en {hypothesis.get('hypothesisId')!r}: "
+                    f"{rejection_ids!r}."
+                )
+            if inconclusive_ids != expected_inconclusive_ids:
+                failures.append(
+                    f"Criterios de inconclusión inesperados en {hypothesis.get('hypothesisId')!r}: "
+                    f"{inconclusive_ids!r}."
+                )
+            constants = criteria.get("constants") or {}
+            if (
+                constants.get("declaredFamilySize") != 28
+                or constants.get("alpha") != 0.05
+                or constants.get("adjustedAlpha") != 0.001786
+                or constants.get("minClosedOperable") != 20
+                or constants.get("coverageTolerance") != 0.05
+                or constants.get("nonConclusiveTolerance") != 0.05
+                or constants.get("embargoBars") != 20
+                or constants.get("measurementWindowBars") != 20
+            ):
+                failures.append(
+                    f"Constantes de criterios inesperadas en {hypothesis.get('hypothesisId')!r}."
+                )
+            dimensions = hypothesis.get("dimensions") or {}
+            if "indicator_only no equivale a sin efecto" not in str(
+                dimensions.get("note") or ""
+            ):
+                failures.append(
+                    f"El borrador {hypothesis.get('hypothesisId')!r} no conserva la "
+                    "separación de dimensiones."
+                )
+        if stored_design_hash and stored_design_hash not in lever_design_readme_src:
+            failures.append(
+                "El README de diseño experimental no incluye el artifactHash del JSON."
+            )
+    if lever_design_readme_src:
+        for token in (
+            "lever-design.json",
+            "lever_design_v1",
+            "44 palancas",
+            "2.889",
+            "127.116",
+            "13 grupos estructurales",
+            "28 clases de equivalencia",
+            "16 palancas",
+            "946 pares",
+            "167 pares redundantes",
+            "6 unidades de contraste",
+            "representantes independientes",
+            "28 borradores",
+            "H-DESIGN-01",
+            "H-DESIGN-28",
+            "status=draft",
+            "sealed=false",
+            "adjustedAlpha",
+            "0.001786",
+            "7 PASS",
+            "0 PARTIAL",
+            "0 FAIL",
+            "improvementDemonstrated=false",
+            "activationAllowed=false",
+            "hold-out",
+            "Ledger",
+            "Protocolo sellado",
+            "prerregistro sellado",
+            "indicator_only",
+            "williamsR=21",
+            "641e3277",
+            "check_5_panel_api",
+            "siete checks",
+        ):
+            if token not in lever_design_readme_src:
+                failures.append(
+                    "README de diseño experimental incompleto: falta el token "
+                    f"{token!r}."
+                )
+        for token in (
+            "../../../../tools/adr059_2_demo_empirical/lever_design.py",
+            "../../../../tools/adr059_2_reaudit.py",
+            "../adr059-2-lever-validation-v1-2026-12-28/lever-validation.json",
+            "../adr059-2-compiler-sensitivity-v2-2026-12-28/compiler-sensitivity.json",
+            "../dictamen-c0265ec1-adr059-2-2026-12-28/README.md",
+            "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+            "lever-design.json",
+            "verificador-readonly.txt",
+        ):
+            if token not in lever_design_readme_src:
+                failures.append(
+                    "README de diseño experimental incompleto: falta enlace "
+                    f"{token!r}."
+                )
+    if (
+        "Diseño experimental v1 de palancas ADR-059.2 — 2026-12-28" not in ficha_src
+    ):
+        failures.append(
+            "La ficha ADR-059 no enlaza el diseño experimental v1 de palancas."
+        )
+    elif "adr059-2-lever-design-v1-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente adr059-2-lever-design-v1-2026-12-28."
+        )
+    if len(failures) == lever_design_before:
+        details.append(
+            "Diseño experimental v1 archivado y verificado: 44 palancas en 2.889 "
+            "ventanas (127.116 evaluaciones palanca-ventana), 13 grupos estructurales, "
+            "28 clases de equivalencia (16 excluidas), 946 pares comparados (167 "
+            "redundantes, 55 entre representantes), 6 unidades de contraste con 5 "
+            "representantes independientes, 28 borradores H-DESIGN-01..28 draft y "
+            "sealed=false, criterios S1..S5/R1..R2/I1..I2 con adjustedAlpha=0.001786, "
+            "sin hold-out, red, ledger ni BD, y con improvementDemonstrated=false y "
+            "activationAllowed=false."
         )
 
     status = "FAIL" if failures else "PASS"
