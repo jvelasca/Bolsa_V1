@@ -6,6 +6,44 @@ All notable releases of Bolsa V1.
 
 Recapturas PNG `06`–`11`, borrador BBVA no publicado, `.env` local y `.venv` del lanzador quedan fuera de los sellos `.253` y `.254`.
 
+## [2.11.258-beta] — **Sello de corrección del manifiesto SHA-256 tras `v2.88.257-beta`**
+
+**Naturaleza:** sello anotado `v2.88.258-beta` sobre
+`feat/adr-059-2-demo-empirica`, posterior a `v2.88.257-beta` (tag inmóvil
+`12a54099`, Release tag CI verde run 52303223136 attempt 2, pero con 1
+discrepancia en su manifiesto SHA-256). `.257` no se mueve ni se recalifica;
+`.256` sigue publicado pero **NO CERTIFICADO** por su Release tag CI rojo.
+No fusiona PR abiertas y no mueve `main` (`04796120`, tag `v2.88.247-beta`).
+
+**Qué corrige respecto a `.257`:**
+
+1. **Manifiesto SHA-256.** En `.257` la línea de
+   `apps/api-python/scripts/v2_103_reenvio_settlements_politica.py` se calculó
+   sobre la copia local con CRLF, mientras el blob versionado usa LF por
+   `.gitattributes`; en un checkout del tag `sha256sum -c` fallaba en ese
+   fichero. El nuevo manifiesto
+   [`02-cierre-hashes.sha256.txt`](./engineering/evidence/v2.88.258/02-cierre-hashes.sha256.txt)
+   se calcula sobre los blobs versionados y verifica **0 discrepancias** contra
+   el árbol del tag `v2.88.258-beta`.
+2. **Sin cambios funcionales.** Se conservan íntegras las correcciones de
+   `.257`: narrowing de `profile` en `veto()` (Mypy), guardias de head Alembic
+   `086_analysis_profile_versions` → `088_profile_rollbacks` en pruebas PG,
+   test fail-closed de veto sin perfil activo y revalidación ADR-058/ADR-059.2.
+   `tools/adr059_2_reaudit.py`: **7 PASS / 0 PARTIAL / 0 FAIL**.
+3. **Bump y pin.** Package `2.11.257-beta` → `2.11.258-beta`, literales DÍA-D
+   alineados y pin PAPER re-anclado al árbol del sello.
+
+**Límites:** **DINERO VIRTUAL**; `activationAllowed=false`; AUTO/PAPER **OFF**;
+worker DÍA-D **OFF** por defecto. Gobernanza ADR-059.2 sin cambios: prerregistro
+**NO AUTORIZADO**, **0 hipótesis selladas o autorizadas**, hold-out **CERRADO**,
+`improvementDemonstrated=false`. Premisas ADR-058: autoaprendizaje tras cada
+análisis y cobertura real del fundamental PIT siguen en **PARCIAL** (solo
+diagnóstico; contrato y guard PIT sin acreditación de cobertura integral). El
+sello no aplica migraciones sobre `bolsa_v1` (Alembic head
+`088_profile_rollbacks`). Expediente:
+`docs/engineering/evidence/v2.88.258/README.md`; entrega:
+`docs/engineering/entrega-auditoria-externa-v2.88.258-beta-2026-12-28.md`.
+
 ## [2.11.257-beta] — **Sello correctivo de CI: Mypy en veto y guardias de head 088 en pruebas PG**
 
 **Naturaleza:** sello anotado `v2.88.257-beta` sobre
