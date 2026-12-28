@@ -666,3 +666,61 @@ con el artefacto reproducible [`lever-design.json`](../engineering/evidence/adr0
 - **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
   verificador mantiene exactamente los siete checks y la ampliación documental se
   limita a `check_5_panel_api`.
+
+## Dictamen de auditoría sobre el diseño experimental de palancas ADR-059.2 — 2026-12-28
+
+El dictamen recibido sobre el commit `dea637aa` se archiva en
+[`dictamen-dea637aa-adr059-2-2026-12-28`](../engineering/evidence/dictamen-dea637aa-adr059-2-2026-12-28/README.md)
+con veredicto **DISEÑO EXPERIMENTAL PASS** según evidencia comunicada y
+**MEJORA EMPÍRICA NO DEMOSTRADA**.
+
+- **Evaluación:** 44 palancas recompiladas, 2.889 ventanas de desarrollo,
+  reproducción exacta de `decisionChanged`, 13 grupos estructurales, 28 clases
+  de equivalencia, 946 pares analizados, 167 redundantes, 28 borradores, 0
+  hipótesis selladas, reproducción determinista PASS y reauditoría **7 PASS / 0
+  PARTIAL / 0 FAIL**.
+- **Observaciones conservadas:** `unit_01` y contención de `thresholds` (961 de
+  2.889 ventanas; 313/328/320 por ciclo), corrección de Bonferroni
+  `adjustedAlpha=0.001786` vinculada al conjunto definitivo y separación
+  `technical_veracity` / `reference_expectancy`.
+- **Estado de gobernanza:** diseño de experimentos CERRADO; prerregistro NO
+  SELLADO; hold-out NO ABIERTO; mejora empírica NO DEMOSTRADA; `usedHoldout=false`,
+  `holdoutBarsLoaded=0`, 0 escrituras en ledger/BD, sin cambios de compilador ni
+  perfil operativo, `activationAllowed=false`, `main` intacto y sin push.
+- **Siguiente paso:** revisión de diseño con controles de independencia
+  estadística, identificabilidad y potencia/cobertura antes de sellar hipótesis.
+
+## Revisión de diseño v1 de palancas ADR-059.2 — 2026-12-28
+
+La revisión de solo lectura se archiva en
+[`adr059-2-lever-design-review-v1-2026-12-28`](../engineering/evidence/adr059-2-lever-design-review-v1-2026-12-28/README.md)
+con el artefacto [`lever-design-review.json`](../engineering/evidence/adr059-2-lever-design-review-v1-2026-12-28/lever-design-review.json)
+(`lever_design_review_v1`, `artifactHash`
+`f0c0c226b36bef95f8b24e12cf6bae2485569581dbce435c241cf3232adad5a0`).
+
+- **Recompilación:** 28 representantes, 2.889 ventanas, 80.892 evaluaciones
+  representante-ventana; las 28 firmas reproducen `lever-design.json`
+  (`162efd095553b51a01039b8ede8783496e96c6b6d3f57520e50be9fe1c2524ec`).
+- **Independencia estadística:** 378 pares, 55 redundantes; 1 clúster
+  correlacionado de 23 representantes y 5 independientes: 6 observaciones
+  independientes efectivas.
+- **Identificabilidad:** `thresholds` (`49ac785f`, `H-DESIGN-28`) como eje
+  propio `unit_thresholds` (961 ventanas, 127 episodios); de los otros 27
+  representantes, 3 identificables (`H-DESIGN-24`, `H-DESIGN-25`, `H-DESIGN-27`),
+  5 diluidos y 19 no identificables.
+- **Potencia y cobertura:** 3 evaluables, 6 en riesgo y 19 no evaluables; `S4`
+  exige 10 episodios por pliegue.
+- **Multiplicidad:** se conserva `0.001786` para 28 borradores; familia
+  definitiva propuesta de 4 contrastes (`unit_thresholds` más los 3
+  identificables) → `proposedAdjustedAlpha=0.0125`, que debe recalcularse antes
+  del sellado.
+- **Límites y gobernanza:** `sealedHypotheses=0`, `hypothesesSealed=0`,
+  `sealed=false`, `hypothesesAuthorizedForPreregistration=[]`;
+  `recommendedForHumanReview` contiene `H-DESIGN-24`, `H-DESIGN-25` y
+  `H-DESIGN-28`; `readOnly=true`, `usedHoldout=false`, `holdoutBarsLoaded=0`,
+  `writesLiveLedger=false`, `writesDatabase=false`, `mutatesCompiler=false`,
+  `mutatesOperationalProfile=false`, `improvementDemonstrated=false`,
+  `activationAllowed=false`; protocolo sellado intacto.
+- **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
+  verificador mantiene exactamente los siete checks y la ampliación documental se
+  limita a `check_5_panel_api`.

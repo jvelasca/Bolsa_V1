@@ -149,6 +149,22 @@ LEVER_DESIGN_DIR = (
 LEVER_DESIGN_JSON = LEVER_DESIGN_DIR / "lever-design.json"
 LEVER_DESIGN_README = LEVER_DESIGN_DIR / "README.md"
 LEVER_DESIGN_VERIFIER_OUTPUT = LEVER_DESIGN_DIR / "verificador-readonly.txt"
+LEVER_DESIGN_REVIEW_DIR = (
+    ROOT / "docs/engineering/evidence/adr059-2-lever-design-review-v1-2026-12-28"
+)
+LEVER_DESIGN_REVIEW_JSON = LEVER_DESIGN_REVIEW_DIR / "lever-design-review.json"
+LEVER_DESIGN_REVIEW_README = LEVER_DESIGN_REVIEW_DIR / "README.md"
+LEVER_DESIGN_REVIEW_VERIFIER_OUTPUT = (
+    LEVER_DESIGN_REVIEW_DIR / "verificador-readonly.txt"
+)
+DICTAMEN_DEA637AA_DIR = (
+    ROOT / "docs/engineering/evidence/dictamen-dea637aa-adr059-2-2026-12-28"
+)
+DICTAMEN_DEA637AA_RECIBIDO = DICTAMEN_DEA637AA_DIR / "dictamen-recibido.md"
+DICTAMEN_DEA637AA_README = DICTAMEN_DEA637AA_DIR / "README.md"
+DICTAMEN_DEA637AA_VERIFIER_OUTPUT = (
+    DICTAMEN_DEA637AA_DIR / "verificador-readonly.txt"
+)
 NEXT_MILESTONE_DOC = (
     ROOT / "docs/engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md"
 )
@@ -166,6 +182,8 @@ FROZEN_SURFACE_AUTHORIZED_REVIEW_PATHS = frozenset(
         "packages/py/analytics/tests/test_lever_validation_v1.py",
         "packages/py/analytics/src/bolsa_analytics/analysis/lever_design_v1.py",
         "packages/py/analytics/tests/test_lever_design_v1.py",
+        "packages/py/analytics/src/bolsa_analytics/analysis/lever_design_review_v1.py",
+        "packages/py/analytics/tests/test_lever_design_review_v1.py",
     }
 )
 
@@ -2672,6 +2690,543 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
             "sealed=false, criterios S1..S5/R1..R2/I1..I2 con adjustedAlpha=0.001786, "
             "sin hold-out, red, ledger ni BD, y con improvementDemonstrated=false y "
             "activationAllowed=false."
+        )
+
+    dictamen_dea_before = len(failures)
+    dictamen_dea_sources: dict[str, str] = {}
+    for label, path in (
+        ("dictamen-recibido.md", DICTAMEN_DEA637AA_RECIBIDO),
+        ("README.md", DICTAMEN_DEA637AA_README),
+        ("verificador-readonly.txt", DICTAMEN_DEA637AA_VERIFIER_OUTPUT),
+    ):
+        if not path.exists():
+            failures.append(
+                "Falta evidencia documental del dictamen sobre dea637aa: "
+                f"{path.relative_to(ROOT).as_posix()}."
+            )
+        else:
+            dictamen_dea_sources[label] = path.read_text(encoding="utf-8", errors="replace")
+    if dictamen_dea_sources.get("verificador-readonly.txt"):
+        try:
+            dictamen_dea_verifier_output = json.loads(
+                dictamen_dea_sources["verificador-readonly.txt"]
+            )
+            if (dictamen_dea_verifier_output.get("overall") or {}) != {
+                "PASS": 7,
+                "PARTIAL": 0,
+                "FAIL": 0,
+            }:
+                failures.append(
+                    "La salida archivada del dictamen sobre dea637aa no certifica "
+                    "7 PASS / 0 PARTIAL / 0 FAIL."
+                )
+        except json.JSONDecodeError:
+            failures.append(
+                "La salida archivada del dictamen sobre dea637aa no es JSON válido."
+            )
+    dictamen_dea_combined = "\n".join(dictamen_dea_sources.values())
+    for token in (
+        "dea637aa",
+        "DISEÑO EXPERIMENTAL",
+        "MEJORA EMPÍRICA NO DEMOSTRADA",
+        "44",
+        "2.889",
+        "Grupos estructurales",
+        "Clases de equivalencia",
+        "Pares analizados",
+        "Pares redundantes",
+        "Borradores de hipótesis",
+        "0 hipótesis selladas",
+        "Reproducción determinista",
+        "7 PASS",
+        "0 PARTIAL",
+        "0 FAIL",
+        "unit_01",
+        "thresholds",
+        "961",
+        "adjustedAlpha=0.001786",
+        "Bonferroni",
+        "technical_veracity",
+        "reference_expectancy",
+        "usedHoldout=false",
+        "holdoutBarsLoaded=0",
+        "activationAllowed=false",
+        "CERRADO",
+        "NO SELLADO",
+        "NO ABIERTO",
+        "NO DEMOSTRADA",
+        "feat/adr-059-2-demo-empirica",
+        "04796120",
+        "no realizado",
+        "ledger",
+        "main",
+        "AUTO/PAPER",
+        "check_5_panel_api",
+        "siete checks",
+    ):
+        if token not in dictamen_dea_combined:
+            failures.append(
+                "Dictamen sobre dea637aa incompleto: falta el token " f"{token!r}."
+            )
+    dictamen_dea_readme_src = dictamen_dea_sources.get("README.md", "")
+    for token in (
+        "../adr059-2-lever-design-v1-2026-12-28/README.md",
+        "../adr059-2-lever-design-review-v1-2026-12-28/README.md",
+        "../adr059-2-lever-validation-v1-2026-12-28/README.md",
+        "../dictamen-c0265ec1-adr059-2-2026-12-28/README.md",
+        "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+        "../../../../tools/adr059_2_reaudit.py",
+        "verificador-readonly.txt",
+        "f0c0c226b36bef95f8b24e12cf6bae2485569581dbce435c241cf3232adad5a0",
+        "162efd095553b51a01039b8ede8783496e96c6b6d3f57520e50be9fe1c2524ec",
+    ):
+        if token not in dictamen_dea_readme_src:
+            failures.append(
+                "README del dictamen sobre dea637aa incompleto: falta enlace "
+                f"{token!r}."
+            )
+    if (
+        "Dictamen de auditoría sobre el diseño experimental de palancas ADR-059.2 — 2026-12-28"
+        not in ficha_src
+    ):
+        failures.append(
+            "La ficha ADR-059 no enlaza el dictamen de auditoría sobre dea637aa."
+        )
+    elif "dictamen-dea637aa-adr059-2-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente "
+            "dictamen-dea637aa-adr059-2-2026-12-28."
+        )
+    if len(failures) == dictamen_dea_before:
+        details.append(
+            "Dictamen de auditoría sobre dea637aa archivado con veredicto DISEÑO "
+            "EXPERIMENTAL PASS según evidencia comunicada, 44 palancas recompiladas, "
+            "2.889 ventanas, 13 grupos estructurales, 28 clases de equivalencia, 946 "
+            "pares (167 redundantes), 28 borradores sin sellar, 7 PASS / 0 PARTIAL / "
+            "0 FAIL y MEJORA EMPÍRICA NO DEMOSTRADA."
+        )
+
+    lever_design_review_before = len(failures)
+    lever_design_review_readme_src = ""
+    lever_design_review_verifier_src = ""
+    lever_design_review_artifact: dict[str, Any] | None = None
+    if not LEVER_DESIGN_REVIEW_JSON.exists():
+        failures.append(
+            "Falta el artefacto de revisión de diseño de palancas: "
+            f"{LEVER_DESIGN_REVIEW_JSON.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        try:
+            loaded_review = json.loads(
+                LEVER_DESIGN_REVIEW_JSON.read_text(encoding="utf-8")
+            )
+            if isinstance(loaded_review, dict):
+                lever_design_review_artifact = loaded_review
+            else:
+                failures.append(
+                    "El artefacto de revisión de diseño no es un objeto JSON."
+                )
+        except json.JSONDecodeError:
+            failures.append(
+                "El artefacto de revisión de diseño no es JSON válido."
+            )
+    if not LEVER_DESIGN_REVIEW_README.exists():
+        failures.append(
+            "Falta el README de revisión de diseño de palancas: "
+            f"{LEVER_DESIGN_REVIEW_README.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        lever_design_review_readme_src = LEVER_DESIGN_REVIEW_README.read_text(
+            encoding="utf-8", errors="replace"
+        )
+    if not LEVER_DESIGN_REVIEW_VERIFIER_OUTPUT.exists():
+        failures.append(
+            "Falta la salida del verificador de la revisión de diseño: "
+            f"{LEVER_DESIGN_REVIEW_VERIFIER_OUTPUT.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        lever_design_review_verifier_src = (
+            LEVER_DESIGN_REVIEW_VERIFIER_OUTPUT.read_text(
+                encoding="utf-8", errors="replace"
+            )
+        )
+    if lever_design_review_verifier_src:
+        try:
+            review_verifier_output = json.loads(lever_design_review_verifier_src)
+            if (review_verifier_output.get("overall") or {}) != {
+                "PASS": 7,
+                "PARTIAL": 0,
+                "FAIL": 0,
+            }:
+                failures.append(
+                    "La salida archivada de la revisión de diseño no certifica "
+                    "7 PASS / 0 PARTIAL / 0 FAIL."
+                )
+        except json.JSONDecodeError:
+            failures.append(
+                "La salida archivada de la revisión de diseño no es JSON válido."
+            )
+    if lever_design_review_artifact is not None:
+        if (
+            lever_design_review_artifact.get("designReviewVersion")
+            != "lever_design_review_v1"
+        ):
+            failures.append(
+                "El artefacto de revisión de diseño no declara lever_design_review_v1."
+            )
+        stored_review_hash = str(
+            lever_design_review_artifact.get("artifactHash") or ""
+        )
+        recomputed_review_hash = _sha256_payload(
+            {
+                key: value
+                for key, value in lever_design_review_artifact.items()
+                if key != "artifactHash"
+            }
+        )
+        if not stored_review_hash or stored_review_hash != recomputed_review_hash:
+            failures.append(
+                "artifactHash de la revisión de diseño no se reproduce: "
+                f"declarado={stored_review_hash} recalculado={recomputed_review_hash}."
+            )
+        if stored_review_hash != (
+            "f0c0c226b36bef95f8b24e12cf6bae2485569581dbce435c241cf3232adad5a0"
+        ):
+            failures.append(
+                "El artefacto de revisión de diseño no es el lever_design_review_v1 "
+                "congelado esperado."
+            )
+        review_reference = lever_design_review_artifact.get("reference") or {}
+        review_design_reference = review_reference.get("design") or {}
+        if review_design_reference.get("artifactHash") != (
+            "162efd095553b51a01039b8ede8783496e96c6b6d3f57520e50be9fe1c2524ec"
+        ):
+            failures.append(
+                "La revisión de diseño no referencia el diseño experimental v1 congelado."
+            )
+        if review_design_reference.get("designVersion") != "lever_design_v1":
+            failures.append(
+                "La revisión de diseño no declara lever_design_v1 como referencia."
+            )
+        if (review_reference.get("validation") or {}).get("artifactHash") != (
+            "d44e4eb39352be4836d732fca31fe6621c9bc48bc44ed36c7b75797af9c6aa79"
+        ):
+            failures.append(
+                "La revisión de diseño no referencia la validación de palancas v1 congelada."
+            )
+        if (review_reference.get("sensitivity") or {}).get("artifactHash") != (
+            "5bcab290e4ba49219491edc0991e6b3252e9cdf8cf4ad984a4cbd813de1ed9a8"
+        ):
+            failures.append(
+                "La revisión de diseño no referencia la sensibilidad v2 congelada."
+            )
+        if lever_design_review_artifact.get("baselineConfigHash") != (
+            "83a8a6af5791093663037cdfbd565cf934fe911e771a37fa1deec32fd7d5539e"
+        ):
+            failures.append(
+                "El baselineConfigHash de la revisión de diseño no coincide con la "
+                "línea base congelada."
+            )
+        review_isolation = lever_design_review_artifact.get("isolation") or {}
+        for key, expected in (
+            ("readOnly", True),
+            ("usedHoldout", False),
+            ("holdoutBarsParsed", False),
+            ("holdoutBarsLoaded", 0),
+            ("networkUsed", False),
+            ("writesLiveLedger", False),
+            ("writesDatabase", False),
+            ("mutatesCompiler", False),
+            ("mutatesOperationalProfile", False),
+            ("activationAllowed", False),
+            ("improvementDemonstrated", False),
+            ("profilesPromoted", 0),
+            ("ackEmitted", 0),
+        ):
+            if review_isolation.get(key) != expected:
+                failures.append(
+                    "Aislamiento de la revisión de diseño inválido en "
+                    f"{key!r}: {review_isolation.get(key)!r} != {expected!r}."
+                )
+        review_recomputation = lever_design_review_artifact.get("recomputation") or {}
+        if int(review_recomputation.get("representativesRecomputed") or 0) != 28:
+            failures.append(
+                "La revisión de diseño no recompiló los 28 representantes."
+            )
+        if review_recomputation.get("decisionSignaturesReproduceDesign") is not True:
+            failures.append(
+                "La revisión de diseño no reproduce las firmas del diseño congelado."
+            )
+        review_cycles = review_recomputation.get("cycleSummary") or {}
+        if review_cycles.get("windowsPerCycle") != {"1": 963, "2": 963, "3": 963}:
+            failures.append(
+                "La revisión de diseño no reproduce 963 ventanas por ciclo."
+            )
+        if int(review_cycles.get("windowEvaluations") or 0) != 28 * 2889:
+            failures.append(
+                "La revisión de diseño no declara 80.892 evaluaciones representante-ventana."
+            )
+        if int(review_cycles.get("holdoutBarsLoaded") or 0) != 0:
+            failures.append(
+                "La revisión de diseño declara barras de hold-out cargadas."
+            )
+        review_independence = lever_design_review_artifact.get("independence") or {}
+        review_independence_summary = review_independence.get("summary") or {}
+        for key, expected in (
+            ("representatives", 28),
+            ("pairsCompared", 378),
+            ("redundantPairs", 55),
+            ("clusters", 1),
+            ("clusteredRepresentatives", 23),
+            ("independentRepresentatives", 5),
+            ("effectiveIndependentObservations", 6),
+        ):
+            if int(review_independence_summary.get(key) or 0) != expected:
+                failures.append(
+                    "Control de independencia de la revisión de diseño inesperado en "
+                    f"{key!r}: {review_independence_summary.get(key)!r} != {expected}."
+                )
+        review_identifiability = (
+            lever_design_review_artifact.get("identifiability") or {}
+        )
+        if review_identifiability.get("thresholdsTreatedAsSeparateAxis") is not True:
+            failures.append(
+                "La revisión de diseño no trata thresholds como eje estructural propio."
+            )
+        if review_identifiability.get("thresholdsConfigHash") != (
+            "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a"
+        ):
+            failures.append(
+                "La revisión de diseño no identifica el representante congelado de "
+                "thresholds."
+            )
+        if review_identifiability.get("thresholdsContrastUnitId") != "unit_thresholds":
+            failures.append(
+                "La revisión de diseño no asigna unit_thresholds a thresholds."
+            )
+        review_identifiability_entries = (
+            review_identifiability.get("entries") or []
+        )
+        if len(review_identifiability_entries) != 27:
+            failures.append(
+                "La revisión de diseño no evalúa los 27 representantes restantes."
+            )
+        if any(
+            str(entry.get("configHash") or "") == (
+                "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a"
+            )
+            for entry in review_identifiability_entries
+        ):
+            failures.append(
+                "La revisión de diseño incluye thresholds entre los representantes "
+                "diluidos o no identificables."
+            )
+        review_identifiability_counts = (
+            review_identifiability.get("verdictCounts") or {}
+        )
+        if review_identifiability_counts != {
+            "diluted_by_thresholds": 5,
+            "identifiable": 3,
+            "not_identifiable": 19,
+        }:
+            failures.append(
+                "Veredictos de identificabilidad inesperados: "
+                f"{review_identifiability_counts!r}."
+            )
+        review_identifiable_hashes = sorted(
+            str(entry.get("configHash") or "")
+            for entry in review_identifiability_entries
+            if entry.get("identifiabilityVerdict") == "identifiable"
+        )
+        if review_identifiable_hashes != [
+            "48945b0b1c028fffd403a9805f918f46803aab15e6595083c6e993009cfef639",
+            "ab52f94b688e2e7c28948198fec48edfc418c471d7658bfd967a4566105c5d70",
+            "ab6588a5cf16c58565d3869098683134274110171465914d056d20aa8c13ed57",
+        ]:
+            failures.append(
+                "Los representantes identificables de la revisión de diseño no son "
+                "los esperados por el diseño congelado."
+            )
+        review_thresholds_entry = review_identifiability.get("thresholds") or {}
+        if int(
+            (review_thresholds_entry.get("metrics") or {}).get(
+                "nonOverlappingEpisodes"
+            )
+            or 0
+        ) != 127:
+            failures.append(
+                "unit_thresholds no conserva los 127 episodios no solapados esperados."
+            )
+        review_power = lever_design_review_artifact.get("powerCoverage") or {}
+        review_power_summary = review_power.get("summary") or {}
+        for key, expected in (
+            ("candidates", 28),
+            ("evaluable", 3),
+            ("atRisk", 6),
+            ("notEvaluable", 19),
+        ):
+            if int(review_power_summary.get(key) or 0) != expected:
+                failures.append(
+                    "Control de potencia y cobertura inesperado en "
+                    f"{key!r}: {review_power_summary.get(key)!r} != {expected}."
+                )
+        review_power_constants = review_power.get("constants") or {}
+        for key, expected in (
+            ("windowsPerCycle", 963),
+            ("windowsPerAsset", 321),
+            ("walkForwardFolds", 3),
+            ("embargoBars", 20),
+            ("measurementWindowBars", 20),
+            ("minClosedOperable", 20),
+            ("holdoutFraction", 0.2),
+        ):
+            if review_power_constants.get(key) != expected:
+                failures.append(
+                    "Constantes de potencia y cobertura inesperadas en "
+                    f"{key!r}: {review_power_constants.get(key)!r} != {expected!r}."
+                )
+        review_multiplicity = lever_design_review_artifact.get("multiplicity") or {}
+        if review_multiplicity.get("originalAdjustedAlpha") != 0.001786:
+            failures.append(
+                "La revisión de diseño no conserva adjustedAlpha=0.001786 para 28."
+            )
+        if int(review_multiplicity.get("proposedFamilySize") or 0) != 4:
+            failures.append(
+                "La revisión de diseño no propone una familia definitiva de 4 contrastes."
+            )
+        if review_multiplicity.get("proposedAdjustedAlpha") != 0.0125:
+            failures.append(
+                "La revisión de diseño no recalcula proposedAdjustedAlpha=0.0125."
+            )
+        if review_multiplicity.get("thresholdsIncluded") is not True:
+            failures.append(
+                "La revisión de diseño no incluye unit_thresholds en la familia propuesta."
+            )
+        review_summary = lever_design_review_artifact.get("summary") or {}
+        if int(review_summary.get("hypothesesReviewed") or 0) != 28:
+            failures.append(
+                "La revisión de diseño no revisa los 28 borradores de hipótesis."
+            )
+        if (
+            int(review_summary.get("hypothesesSealed") or 0) != 0
+            or review_summary.get("sealed") is not False
+        ):
+            failures.append(
+                "La revisión de diseño declara hipótesis selladas o sealed distinto de false."
+            )
+        if review_summary.get("hypothesesAuthorizedForPreregistration") != []:
+            failures.append(
+                "La revisión de diseño no deja vacía la autorización de prerregistro."
+            )
+        if review_summary.get("thresholdsTreatedAsSeparateAxis") is not True:
+            failures.append(
+                "La síntesis de la revisión de diseño no declara thresholds como eje propio."
+            )
+        if (
+            review_summary.get("improvementDemonstrated") is not False
+            or review_summary.get("activationAllowed") is not False
+            or review_summary.get("usedHoldout") is not False
+        ):
+            failures.append(
+                "La síntesis de la revisión de diseño no mantiene las restricciones de "
+                "gobernanza."
+            )
+        if stored_review_hash and stored_review_hash not in lever_design_review_readme_src:
+            failures.append(
+                "El README de la revisión de diseño no incluye su artifactHash."
+            )
+    if lever_design_review_readme_src:
+        for token in (
+            "lever-design-review.json",
+            "lever_design_review_v1",
+            "f0c0c226b36bef95f8b24e12cf6bae2485569581dbce435c241cf3232adad5a0",
+            "162efd095553b51a01039b8ede8783496e96c6b6d3f57520e50be9fe1c2524ec",
+            "28 representantes",
+            "2.889",
+            "80.892",
+            "378 pares",
+            "55 pares redundantes",
+            "23 representantes",
+            "6 observaciones independientes",
+            "unit_thresholds",
+            "961",
+            "127 episodios",
+            "3 identificables",
+            "5 diluidos",
+            "19 no identificables",
+            "0.001786",
+            "0.0125",
+            "4 contrastes",
+            "sealedHypotheses=0",
+            "hypothesesSealed=0",
+            "sealed=false",
+            "H-DESIGN-01",
+            "H-DESIGN-24",
+            "H-DESIGN-25",
+            "H-DESIGN-27",
+            "H-DESIGN-28",
+            "improvementDemonstrated=false",
+            "activationAllowed=false",
+            "usedHoldout=false",
+            "holdoutBarsLoaded=0",
+            "Ledger",
+            "Prerregistro",
+            "NO SELLADO",
+            "MEJORA EMPÍRICA NO DEMOSTRADA",
+            "7 PASS",
+            "0 PARTIAL",
+            "0 FAIL",
+            "check_5_panel_api",
+            "siete checks",
+            "indicator_only",
+            "williamsR=21",
+            "641e3277",
+        ):
+            if token not in lever_design_review_readme_src:
+                failures.append(
+                    "README de revisión de diseño incompleto: falta el token "
+                    f"{token!r}."
+                )
+        for token in (
+            "../../../../tools/adr059_2_demo_empirical/lever_design_review.py",
+            "../../../../tools/adr059_2_reaudit.py",
+            "../adr059-2-lever-design-v1-2026-12-28/lever-design.json",
+            "../adr059-2-lever-design-v1-2026-12-28/README.md",
+            "../adr059-2-lever-validation-v1-2026-12-28/lever-validation.json",
+            "../adr059-2-compiler-sensitivity-v2-2026-12-28/compiler-sensitivity.json",
+            "../dictamen-dea637aa-adr059-2-2026-12-28/README.md",
+            "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+            "lever-design-review.json",
+            "verificador-readonly.txt",
+        ):
+            if token not in lever_design_review_readme_src:
+                failures.append(
+                    "README de revisión de diseño incompleto: falta enlace "
+                    f"{token!r}."
+                )
+    if (
+        "Revisión de diseño v1 de palancas ADR-059.2 — 2026-12-28"
+        not in ficha_src
+    ):
+        failures.append(
+            "La ficha ADR-059 no enlaza la revisión de diseño v1 de palancas."
+        )
+    elif "adr059-2-lever-design-review-v1-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente "
+            "adr059-2-lever-design-review-v1-2026-12-28."
+        )
+    if len(failures) == lever_design_review_before:
+        details.append(
+            "Revisión de diseño v1 archivada y verificada: 28 representantes y 2.889 "
+            "ventanas (80.892 evaluaciones) reproducen el diseño congelado; 378 pares "
+            "con 55 redundantes, 1 clúster de 23 representantes y 5 independientes (6 "
+            "observaciones independientes efectivas); thresholds como eje propio "
+            "unit_thresholds (961 ventanas, 127 episodios); 3 identificables, 5 "
+            "diluidos y 19 no identificables; 3 evaluables, 6 en riesgo y 19 no "
+            "evaluables; proposedFamilySize=4 con proposedAdjustedAlpha=0.0125 frente "
+            "a 0.001786 original; 0 hipótesis selladas, hold-out cerrado y "
+            "hypothesesAuthorizedForPreregistration vacío."
         )
 
     status = "FAIL" if failures else "PASS"
