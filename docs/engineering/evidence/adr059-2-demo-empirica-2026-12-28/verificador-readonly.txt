@@ -1,0 +1,224 @@
+{
+  "audit": "adr059_2_reaudit_v1",
+  "generatedAt": "2026-12-28T08:42:15.996667+00:00",
+  "codeCommit": "2d412366982a63e72fe852fa9ac5cb49bf243474",
+  "codeTreeHash": "10aa7eb3e7c90e7c0e23615c839f95a9fabdb26e579d283b71afeca62f2792c3",
+  "artifactHash": "fda384d7e68651c28419e82e531bbd915a94f24968fef65d24fc21f9854d0fcd",
+  "checks": [
+    {
+      "id": "1",
+      "title": "Corpus congelado, fechado, hashes y sello de hold-out",
+      "status": "PASS",
+      "details": [
+        "AAPL: 300 barras, 2025-10-16..2026-12-24, sha256=dfd70c9333484809..., blob==disco.",
+        "MSFT: 300 barras, 2025-10-16..2026-12-24, sha256=0d52ee5619274eaf..., blob==disco.",
+        "SPY: 300 barras, 2025-10-16..2026-12-24, sha256=b85f6a9807b8baa1..., blob==disco.",
+        "codeCommit 2d412366982a es ancestro de HEAD y la superficie congelada (replay_bars, manifiesto, run_research_cycle.py, motor analítico) no cambia después.",
+        "Límite declarado: la procedencia Yahoo Finance no es verificable más allá del manifiesto fechado y de las barras congeladas; no se consultó la red."
+      ],
+      "metrics": {
+        "assets": {
+          "AAPL": {
+            "bars": 300,
+            "firstDate": "2025-10-16",
+            "lastDate": "2026-12-24",
+            "sha256": "dfd70c9333484809da04ef09616e9ea9988d653b597171e9c0e14d40942ffd59"
+          },
+          "MSFT": {
+            "bars": 300,
+            "firstDate": "2025-10-16",
+            "lastDate": "2026-12-24",
+            "sha256": "0d52ee5619274eaf8c7c0d0c9334a78796c5a1b9d43a214b4731cbf0e20d6dee"
+          },
+          "SPY": {
+            "bars": 300,
+            "firstDate": "2025-10-16",
+            "lastDate": "2026-12-24",
+            "sha256": "b85f6a9807b8baa131f12ba4591243e6f00caceb4b2257702a6c8d4e27ab0589"
+          }
+        },
+        "sessions": 300,
+        "barsHash": "3d7754aa6c3d4566e0be7dc3c88fa6952635e64756fad2d073cfb871495d9f5d",
+        "calendarHash": "b709ad2571a1dcaa707119123563abe1cc6cc2f488dec1b6a45eeb36374ca76d",
+        "corpusId": "replay:df500b831dcdc773",
+        "corpusArtifactHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51",
+        "holdoutSealHash": "a6ef14007767c69ab8342321240759db35b74dd209cf090f1c8367e2ace47eaf",
+        "embargoSessionsBetween": 20
+      }
+    },
+    {
+      "id": "2",
+      "title": "Transformación 483 observaciones -> 284 operables -> 24 episodios",
+      "status": "PASS",
+      "details": [
+        "n: 483 coincide con el artefacto.",
+        "technical.closedOperable: 284 coincide con el artefacto.",
+        "technical.targetHit: 245 coincide con el artefacto.",
+        "technical.thresholdHeld: 1 coincide con el artefacto.",
+        "technical.invalidated: 38 coincide con el artefacto.",
+        "technical.hitRate: 0.8627 coincide con el artefacto.",
+        "overlap.closedOperable: 284 coincide con el artefacto.",
+        "overlap.overlappingClosedOperable: 281 coincide con el artefacto.",
+        "overlap.nonOverlappingEpisodes: 24 coincide con el artefacto.",
+        "overlap.episodeHitRate: 1.0 coincide con el artefacto.",
+        "Recálculo desde CSV con el motor congelado y algoritmo propio de no solapamiento: 483 -> 284 -> 24 (solapados 281)."
+      ],
+      "metrics": {
+        "rawN": 483,
+        "closedOperable": 284,
+        "targetHit": 245,
+        "thresholdHeld": 1,
+        "invalidated": 38,
+        "hitRate": 0.8627,
+        "overlappingClosedOperable": 281,
+        "nonOverlappingEpisodes": 24,
+        "episodeHitRate": 1.0
+      }
+    },
+    {
+      "id": "3",
+      "title": "Hipótesis pre-registradas antes de la evaluación y no modificadas",
+      "status": "PASS",
+      "details": [
+        "hyp-b84810b8de0f8161: prereg=b84810b8de0f8161..., familia=thresholds, cambio={'thresholds': [65.0, 35.0], 'familyWeights': {}, 'indicatorPeriods': {}, 'packVersion': 'analysis_pack_v2'}, protocolo íntegro.",
+        "hyp-af070dbf932178ff: prereg=af070dbf932178ff..., familia=thresholds, cambio={'thresholds': [55.0, 45.0], 'familyWeights': {}, 'indicatorPeriods': {}, 'packVersion': 'analysis_pack_v2'}, protocolo íntegro.",
+        "Sellado temporal básico: commit 2026-12-27T07:47:06+01:00 <= generado 2026-12-27T06:47:26.622510+00:00; el registro y la evaluación viven en el mismo artefacto determinista.",
+        "Límite declarado: el orden temporal real 'registrado antes de ejecutar' solo se acredita por la estructura del script (generate_hypotheses antes del bucle de evaluación), los hashes de pre-registro y los timestamps de commit/artefacto; no existe un sello externo independiente previo a la ejecución."
+      ],
+      "metrics": {
+        "nHypotheses": 2,
+        "hypothesisIds": [
+          "hyp-b84810b8de0f8161",
+          "hyp-af070dbf932178ff"
+        ],
+        "thresholds": [
+          [
+            65.0,
+            35.0
+          ],
+          [
+            55.0,
+            45.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "title": "Puertas de desarrollo, rechazo y hold-out fail-closed",
+      "status": "PASS",
+      "details": [
+        "Manifiesto manipulado aborta: Hash de barras replay no coincide para AAPL: 303a25b6531c51ac6b7fa66a5bd7643a75009343082fd902e225df59264aecbc != dfd70c9333484809da04ef09616e9ea9988d653b597171e9c0e14d40942ffd59",
+        "Corpus reconstruido reproduce artifactHash y corpusId.",
+        "Hold-out denegado con token '': Acceso a hold-out denegado: token de sello inválido.",
+        "Hold-out denegado con token '0000000000000000000000000000000000000000000000000000000000000000': Acceso a hold-out denegado: token de sello inválido.",
+        "evaluate_development rechaza preregistrationHash alterado: El hash de pre-registro de la hipótesis no es íntegro..",
+        "evaluate_development rechaza proposedChange alterado: El hash de pre-registro de la hipótesis no es íntegro..",
+        "finalize_experiment mantiene REFUTADA, ackEligible=false y activationAllowed=false.",
+        "validate_experiment_for_ack rechaza el experimento refutado: El experimento no está en estado validated_awaiting_ack.",
+        "Forja de estado detectada: Falta la evaluación única de hold-out registrada.; El hold-out no consta como evaluado una sola vez y aprobado.",
+        "El script abre hold-out únicamente tras ready_for_holdout y una vez por familia.",
+        "Observación de implementación: las banderas 'gates' se derivan por coincidencia de subcadenas en 'reasons'; la decisión fail-closed usa 'passed = not reasons' y validate_experiment_for_ack exige reasons vacío, por lo que no se detectó una fuga, pero el cálculo de banderas es frágil ante cambios de redacción."
+      ],
+      "metrics": {
+        "reconstructedCorpusHash": "455f3ec884b9e0eb0241f662629b2812fbc86255078a072d6585825a892e8e51",
+        "validatedFalseEligibility": false,
+        "forgedValidationReasons": [
+          "Falta la evaluación única de hold-out registrada.",
+          "El hold-out no consta como evaluado una sola vez y aprobado.",
+          "El experimento no contiene desarrollo y hold-out íntegros."
+        ]
+      }
+    },
+    {
+      "id": "5",
+      "title": "Panel web y API separan promoción (ACK) de rollback gobernado auditado",
+      "status": "PASS",
+      "details": [
+        "Panel: ACK condicionado a ackEligible=true y status=validated_awaiting_ack.",
+        "Panel: no existe botón de promoción directa.",
+        "Panel: rollback solo se renderiza si la versión activa tiene parentVersionId e identidad.",
+        "Panel: envía fromVersionId = versión activa y targetVersionId = parentVersionId.",
+        "Cliente web: api.ts envía fromVersionId, targetVersionId y reason.",
+        "Test web: verifica rollback con versión activa ver-3 y destino ver-2.",
+        "Servidor: acknowledge exige validate_experiment_for_ack sobre el artefacto persistido.",
+        "API: ACK de experimento no elegible responde 409 (ValueError).",
+        "Gobernanza: 0 perfiles promovidos, 0 ACK pendientes, activationAllowed=false.",
+        "Migración 088_profile_rollbacks encadena sobre 087_learning_experiments.",
+        "Migración 088: tabla append-only de eventos con FK RESTRICT, relación ancestor_restore, hash del destino, actor, motivo y fecha; no crea versiones.",
+        "Head global esperado actualizado a 088_profile_rollbacks.",
+        "Modelo AnalysisProfileRollbackRow declarado en tables.py.",
+        "AnalysisProfileRollbackRow exportado en models/__init__.py.",
+        "Repositorio: único camino gobernado rollback_profile_version con ancestro, integridad parameter_hash y evento persistido; sin activate_profile_version.",
+        "Servicio: rollback_profile exige from/target/actor/reason no vacíos, invoca el camino gobernado y devuelve version restaurada + rollbackEvent.",
+        "Servicio: el veto restaura el padre mediante rollback_profile_version.",
+        "API: ProfileRollbackRequest exige fromVersionId, targetVersionId y reason.",
+        "API: actor del rollback y del veto se toma del principal autenticado.",
+        "API: rollback pasa fromVersionId/targetVersionId/reason y mantiene 404/409.",
+        "Pruebas unitarias: aceptan abuelo y rechazan origen desactualizado, activa, versión superior, no ancestro, hash manipulado, actor/motivo vacíos y no crean versiones.",
+        "Pruebas API: 422 sin fromVersionId/reason, actor del principal y 409/404.",
+        "Prueba PostgreSQL RB: migración 088 real, evento persistido tras commit, puntero restaurado, historial inmutable y rechazos de ancestro/integridad/origen.",
+        "ADR-059: separa promoción de rollback y explicita las cuatro garantías.",
+        "Dictamen recibido archivado con referencias separadas 759a1461 y S/534a7e2f/fda384d7.",
+        "Evidencia de correctivos archivada enlazando RB y DB.",
+        "Dictamen final 7/7 archivado con trazabilidad a correctivos, mejora empírica no demostrada y siguiente hito acotado.",
+        "Dictamen documental sobre bc7ed37f archivado con veredicto PASS de trazabilidad, gobernanza intacta y enlace desde la ficha ADR-059.",
+        "Siguiente hito empírico documentado como proyecto independiente NO ABIERTO, con los seis criterios y sin autorización de promoción.",
+        "Dictamen documental sobre bcc7c7d5 archivado con veredicto PASS documental comunicado, proyecto empírico NO ABIERTO y enlaces cruzados desde ficha, cierre 7/7 y expediente previo, con enlaces de vuelta completos.",
+        "Dictamen del punto: PASS. ACK/promoción son fail-closed y el rollback tiene contrato gobernado propio con ancestro, integridad, actor/motivo y auditoría append-only."
+      ],
+      "metrics": {
+        "experimentsAckEligible": 0,
+        "promotedProfiles": 0,
+        "rollbackMigration": "088_profile_rollbacks",
+        "rollbackContract": true
+      }
+    },
+    {
+      "id": "6",
+      "title": "fundamental_pit_v1 permanece separado y no se presenta como consumido",
+      "status": "PASS",
+      "details": [
+        "Contrato fundamental_pit_v1 con guard vigente fundamental_pit_consumption_guard_v2.",
+        "El bloque se compone después de publicar la ficha técnica y solo se añade como clave propia 'fundamentalPit'; no se pasa a build_experimental_card ni a build_technical_analysis_card.",
+        "Nota: el fixture del test web usa la cadena '...guard_v1' como dato de entrada, pero no la afirma como contrato; el test de aplicación exige guard_v2.",
+        "La prueba de aplicación de separación se ejecuta aparte: test_technical_analysis_promotion_and_fundamental.py::test_fundamental_pit_block_is_separate_and_technical_payload_unchanged."
+      ],
+      "metrics": {
+        "guardVersion": "fundamental_pit_consumption_guard_v2"
+      }
+    },
+    {
+      "id": "7",
+      "title": "Aislamiento del ledger vivo garantizado por estructura, permisos y transacciones",
+      "status": "PASS",
+      "details": [
+        "Migración 087 sin ForeignKey; tablas de investigación aisladas del ledger.",
+        "Los cinco modelos de investigación no declaran ForeignKey.",
+        "run_research_cycle.py no importa SQLAlchemy, PostgreSQL ni infraestructura.",
+        "learning_research_repository.py no referencia analysis_outcome_feed ni ledger_entries.",
+        "El artefacto declara writesLiveLedger=false y writesDatabase=false (auto-declarado).",
+        "Rol DB versionado: LOGIN sin privilegios elevados, USAGE en public, SELECT solo en las cinco tablas de investigación y REVOKE explícito de escritura/DDL.",
+        "Aprovisionador Python reutilizable con password parametrizado y limpieza del rol.",
+        "Test PG: base scratch migrada a head, rol LOGIN real, permisos efectivos, escrituras reales rechazadas y snapshot completo antes/después.",
+        "CI lifecycle-pg ejecuta tests RB y DB con *_PG_REQUIRED=1.",
+        "Evidencia DB: 34/34 intentos reales rechazados con InsufficientPrivilege (SQLSTATE 42501).",
+        "Evidencia DB: snapshot completo antes/después idéntico (c8aa9a9c507c62f588c87b3de960ac378c543618ab9182b3cc6c92191d89ee16); datos, esquema, propietarios, grants y privilegios sin cambios.",
+        "Evidencia DB: rol LOGIN sin SUPERUSER/CREATEDB/CREATEROLE/INHERIT/REPLICATION/BYPASSRLS.",
+        "Evidencia DB: SELECT solo en las cinco tablas de investigación; cero privilegios efectivos en ledger vivo y resto de tablas.",
+        "Evidencia DB archivada: README, evidence.json y salida pytest PG (7 passed).",
+        "Dictamen del punto: PASS. El aislamiento estructural se acredita además con un rol PostgreSQL real de solo lectura, permisos efectivos, intentos negativos rechazados y snapshot inmutable; CI ejecuta la prueba con guard fail-if-skipped."
+      ],
+      "metrics": {
+        "permissionsEvidence": true,
+        "deniedAttempts": 34,
+        "snapshotUnchanged": true
+      }
+    }
+  ],
+  "overall": {
+    "PASS": 7,
+    "PARTIAL": 0,
+    "FAIL": 0
+  }
+}

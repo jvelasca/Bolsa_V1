@@ -1,0 +1,36 @@
+Comando: .\.venv\Scripts\python.exe tools\adr059_2_demo_empirical\campaign.py verify-repro
+
+{
+  "cycles": [
+    {
+      "cycle": 1,
+      "preregistrationHash": "93b45a78e03f97b4f053446edf01007a5cb8acde64cd523630c4ab569e9a6ed3",
+      "corpusArtifactHash": "441e4c09ced712e897722d946d453f859aaacf4c0dfa677635a07188c7025a94",
+      "diagnosisArtifactHash": "12fc8160296508cd3b585c674eacf9d19243ec7cbf2230ad9ccce8f3eb6ac3ae",
+      "developmentHashesOk": true,
+      "ok": true,
+      "holdoutOpenedFamilies": []
+    },
+    {
+      "cycle": 2,
+      "preregistrationHash": "07faad26fd2725d4e94ce03617dfa55b62c8dd6afdf79aa5e831024e8f08cb1c",
+      "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+      "diagnosisArtifactHash": "3c71d73cc6e7bc3e357be614acd90699604646dfb5b732aa1b6024fea427a8d1",
+      "developmentHashesOk": true,
+      "ok": true,
+      "holdoutOpenedFamilies": []
+    },
+    {
+      "cycle": 3,
+      "preregistrationHash": "141c1059884abb679e290714bc61b95ff2c7ab94995be657c10c8897ec9594c8",
+      "corpusArtifactHash": "5246d8376e31c00ff16aad82b877406243b77e0922ec5df2bce480b1c202b45e",
+      "diagnosisArtifactHash": "d8e49aaa7738d2538207e91827bcda58dec83e9919babbd7724fe63229e0ab5e",
+      "developmentHashesOk": true,
+      "ok": true,
+      "holdoutOpenedFamilies": []
+    }
+  ],
+  "holdoutReopened": false,
+  "campaignDictamenHashMatches": true,
+  "ok": true
+}

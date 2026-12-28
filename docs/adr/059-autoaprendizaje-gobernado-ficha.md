@@ -392,3 +392,33 @@ investigación. Se archiva en
 - La demostración empírica sigue siendo un proyecto independiente **NO ABIERTO**
   pendiente de autorización expresa; el siguiente paso es una decisión explícita
   de gobernanza, no un cambio más en esta fase documental.
+
+## Apertura y resultado de la campaña empírica de veracidad — 2026-12-28
+
+Con autorización expresa del usuario del 2026-12-28 se abrió el proyecto
+independiente de demostración empírica en la rama
+`feat/adr-059-2-demo-empirica` (desde `b755a97a`) y en el expediente nuevo
+[`adr059-2-demo-empirica-2026-12-28`](../engineering/evidence/adr059-2-demo-empirica-2026-12-28/README.md).
+El documento histórico del proyecto conserva su estado «NO ABIERTO» y no fue
+modificado; la superficie congelada del verificador tampoco cambió.
+
+- **Protocolo sellado antes de datos y evaluación:** SHA-256
+  `cc15e72ea2d4d46d4072ca62f8f2c2ad7bd3e6a661c49a2d098e16334cb799b5`, commit
+  `f25f4c36`; corpus congelados en commit `49d79cc5`.
+- **Tres ciclos cronológicos independientes:** cortes `2022-09-30`
+  (`KO`, `CAT`, `IWM`), `2024-09-30` (`JPM`, `XOM`, `GOOGL`) y `2026-12-24`
+  (`NVDA`, `AMZN`, `META`), con 500 sesiones cerradas comunes por activo y
+  ventanas no solapadas. Cada prerregistro se commiteó antes de evaluar su
+  ciclo.
+- **Resultado empírico:** 8 experimentos preregistrados; **0 CONFIRMADA ·
+  8 REFUTADA · 0 INCONCLUSA**. Ningún candidato superó las puertas congeladas
+  de desarrollo/walk-forward, por lo que el hold-out sellado no se abrió en
+  ningún ciclo. Dictamen de campaña: **`MEJORA_EMPIRICA_NO_DEMOSTRADA`**;
+  `improvementDemonstrated=false`.
+- **Separación de estados:** el cierre funcional previo mantiene **7 PASS ·
+  0 PARTIAL · 0 FAIL** y no se recalificó; la mejora empírica de veracidad no
+  queda demostrada; la promoción de perfiles no se realizó (0 perfiles
+  promovidos, 0 ACK, `activationAllowed=false`).
+- **Gobernanza:** `main` sigue en `04796120`; tags sin mover; ledger vivo y base
+  de datos sin escrituras de la campaña; AUTO/PAPER/LIVE deshabilitados. Todos
+  los intentos y motivos quedan archivados en el expediente nuevo.

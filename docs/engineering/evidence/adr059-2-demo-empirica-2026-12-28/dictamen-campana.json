@@ -1,0 +1,629 @@
+{
+  "campaignVersion": "adr059_2_demo_empirical_v1",
+  "protocolVersion": "adr059_2_demo_empirical_protocol_v1",
+  "protocolSha256": "cc15e72ea2d4d46d4072ca62f8f2c2ad7bd3e6a661c49a2d098e16334cb799b5",
+  "protocolCommit": "f25f4c36724b8c1a65a61b04611b88369d119ac6",
+  "generatedAt": "2026-12-28T08:40:10.441250+00:00",
+  "cycles": [
+    {
+      "cycle": 1,
+      "cutoff": "2022-09-30",
+      "corpusId": "replay:a998e66d02a45992",
+      "corpusArtifactHash": "441e4c09ced712e897722d946d453f859aaacf4c0dfa677635a07188c7025a94",
+      "preregistrationHash": "93b45a78e03f97b4f053446edf01007a5cb8acde64cd523630c4ab569e9a6ed3",
+      "artifactHash": "3e6940ffdd5e28bc443acd82e09d7445df1bebc8aaf9f0da5ed8647c01a58459",
+      "decisions": {
+        "CONFIRMADA": 0,
+        "REFUTADA": 3,
+        "INCONCLUSA": 0
+      },
+      "experiments": 3,
+      "holdoutOpenedFamilies": []
+    },
+    {
+      "cycle": 2,
+      "cutoff": "2024-09-30",
+      "corpusId": "replay:89b6cb64c6b46c35",
+      "corpusArtifactHash": "74abe1d25c8e6779588fb4025fd44b8f8df288a64c8249354d6a5d74a8d475e8",
+      "preregistrationHash": "07faad26fd2725d4e94ce03617dfa55b62c8dd6afdf79aa5e831024e8f08cb1c",
+      "artifactHash": "2846ede9fca940fda9f2bfa69fa6756b1be808c162517f81950c392ff15dbf6a",
+      "decisions": {
+        "CONFIRMADA": 0,
+        "REFUTADA": 3,
+        "INCONCLUSA": 0
+      },
+      "experiments": 3,
+      "holdoutOpenedFamilies": []
+    },
+    {
+      "cycle": 3,
+      "cutoff": "2026-12-24",
+      "corpusId": "replay:5f6c87b8c3268ffa",
+      "corpusArtifactHash": "5246d8376e31c00ff16aad82b877406243b77e0922ec5df2bce480b1c202b45e",
+      "preregistrationHash": "141c1059884abb679e290714bc61b95ff2c7ab94995be657c10c8897ec9594c8",
+      "artifactHash": "bbea01db15b1889c8a6378f96874dec6a0ce4d56b1c710a973315be7a5d460c0",
+      "decisions": {
+        "CONFIRMADA": 0,
+        "REFUTADA": 2,
+        "INCONCLUSA": 0
+      },
+      "experiments": 2,
+      "holdoutOpenedFamilies": []
+    }
+  ],
+  "totalExperiments": 8,
+  "totalHypotheses": 8,
+  "decisions": {
+    "CONFIRMADA": 0,
+    "REFUTADA": 8,
+    "INCONCLUSA": 0
+  },
+  "experiments": [
+    {
+      "cycle": 1,
+      "experimentId": "exp-6e5d0c3549734bec",
+      "hypothesisId": "hyp-6d0d1e76eff5e624",
+      "hypothesisFamily": "family_weights",
+      "candidateConfigHash": "2f1e41b5337b34748b819d20efef2c8d902c66267dcc8b469763f573380729e4",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {
+          "momentum": 0.75
+        },
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      },
+      "decision": "REFUTADA",
+      "status": "rejected_by_development_gate",
+      "ackEligible": false,
+      "holdoutAccessed": false,
+      "failedGates": [
+        "assetsRobust",
+        "coverageNotWorse",
+        "directionRobust",
+        "foldRobust",
+        "multipleComparisons",
+        "noExtremeEpisode",
+        "nonConclusiveNotWorse",
+        "referenceExpectancy",
+        "regimeRobust",
+        "technicalHitRate"
+      ],
+      "reasons": [
+        "La veracidad empeora o no se puede medir.",
+        "La expectancy de referencia empeora o no se puede medir.",
+        "La cobertura operable empeora materialmente (abstención artificial).",
+        "La tasa de no concluyentes empeora materialmente.",
+        "El activo CAT no sostiene la mejora: La veracidad empeora o no se puede medir. La expectancy de referencia empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "El activo IWM no sostiene la mejora: La veracidad empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente. La mejora depende de un episodio extremo.",
+        "El activo KO no sostiene la mejora: La expectancy de referencia empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "Sobreajuste por régimen=trend_down: la veracidad empeora.",
+        "Sobreajuste por régimen=trend_down: la expectancy empeora.",
+        "Sobreajuste por régimen=trend_up: la expectancy empeora.",
+        "Sobreajuste por dirección=bearish: la veracidad empeora.",
+        "Sobreajuste por dirección=bearish: la expectancy empeora.",
+        "Sobreajuste por dirección=bullish: la expectancy empeora.",
+        "El pliegue walk-forward 1 empeora frente a la línea base.",
+        "El pliegue walk-forward 2 empeora frente a la línea base.",
+        "El pliegue walk-forward 3 empeora frente a la línea base.",
+        "La mejora no se sostiene con mejora estricta en al menos dos pliegues.",
+        "Mejora no significativa tras control de comparaciones múltiples (alpha ajustado=0.05)."
+      ],
+      "artifactHash": "6e5d0c3549734bec8fefca7789ef0e603c91a3f4fc0f77196d143b3809d7f1ad"
+    },
+    {
+      "cycle": 1,
+      "experimentId": "exp-709d7dcde21314f6",
+      "hypothesisId": "hyp-0f05095ba4034ce1",
+      "hypothesisFamily": "indicator_periods",
+      "candidateConfigHash": "bbfb7ac075c14ca08b062eab4050ba86b5a628d8c351925aa1b34020a3074797",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {
+          "rsi": 21
+        },
+        "packVersion": "analysis_pack_v2"
+      },
+      "decision": "REFUTADA",
+      "status": "rejected_by_development_gate",
+      "ackEligible": false,
+      "holdoutAccessed": false,
+      "failedGates": [
+        "assetsRobust",
+        "foldRobust",
+        "multipleComparisons",
+        "referenceExpectancy",
+        "technicalHitRate"
+      ],
+      "reasons": [
+        "El candidato no mejora veracidad ni expectancy de referencia.",
+        "El activo CAT no sostiene la mejora: El candidato no mejora veracidad ni expectancy de referencia.",
+        "El activo IWM no sostiene la mejora: El candidato no mejora veracidad ni expectancy de referencia.",
+        "El activo KO no sostiene la mejora: El candidato no mejora veracidad ni expectancy de referencia.",
+        "Ningún activo con muestra muestra mejora verificable.",
+        "La mejora no se sostiene con mejora estricta en al menos dos pliegues.",
+        "Mejora no significativa tras control de comparaciones múltiples (alpha ajustado=0.05)."
+      ],
+      "artifactHash": "709d7dcde21314f644041a069e6245da45432c67942d1d96c2b624f8854bd922"
+    },
+    {
+      "cycle": 1,
+      "experimentId": "exp-506ae9287ab53d75",
+      "hypothesisId": "hyp-3de57ee33759330e",
+      "hypothesisFamily": "thresholds",
+      "candidateConfigHash": "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+      "candidateConfig": {
+        "thresholds": [
+          65.0,
+          35.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      },
+      "decision": "REFUTADA",
+      "status": "rejected_by_development_gate",
+      "ackEligible": false,
+      "holdoutAccessed": false,
+      "failedGates": [
+        "assetsRobust",
+        "coverageNotWorse",
+        "directionRobust",
+        "foldRobust",
+        "multipleComparisons",
+        "nonConclusiveNotWorse",
+        "referenceExpectancy",
+        "regimeRobust",
+        "technicalHitRate"
+      ],
+      "reasons": [
+        "La expectancy de referencia empeora o no se puede medir.",
+        "La cobertura operable empeora materialmente (abstención artificial).",
+        "La tasa de no concluyentes empeora materialmente.",
+        "El activo CAT no sostiene la mejora: La veracidad empeora o no se puede medir. La expectancy de referencia empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "El activo IWM no sostiene la mejora: La expectancy de referencia empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "El activo KO no sostiene la mejora: La expectancy de referencia empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "Sobreajuste por régimen=range: la veracidad empeora.",
+        "Sobreajuste por régimen=range: la expectancy empeora.",
+        "Sobreajuste por régimen=trend_down: la expectancy empeora.",
+        "Sobreajuste por régimen=trend_up: la expectancy empeora.",
+        "Sobreajuste por dirección=bearish: la veracidad empeora.",
+        "Sobreajuste por dirección=bearish: la expectancy empeora.",
+        "Sobreajuste por dirección=bullish: la expectancy empeora.",
+        "El pliegue walk-forward 1 empeora frente a la línea base.",
+        "El pliegue walk-forward 2 empeora frente a la línea base.",
+        "El pliegue walk-forward 3 empeora frente a la línea base.",
+        "Mejora no significativa tras control de comparaciones múltiples (alpha ajustado=0.05)."
+      ],
+      "artifactHash": "506ae9287ab53d75f302e5adfd47d2ba30087e3788c8a85863cacadde6f52a1a"
+    },
+    {
+      "cycle": 2,
+      "experimentId": "exp-06470f3c1dcdd655",
+      "hypothesisId": "hyp-346fd69a0a771077",
+      "hypothesisFamily": "family_weights",
+      "candidateConfigHash": "b3d984b2bf8ba63cf21b146ed666f850158d53ae3aea55e8ef9cd056904cf730",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {
+          "ma_smooth": 1.25
+        },
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      },
+      "decision": "REFUTADA",
+      "status": "rejected_by_development_gate",
+      "ackEligible": false,
+      "holdoutAccessed": false,
+      "failedGates": [
+        "assetsRobust",
+        "coverageNotWorse",
+        "directionRobust",
+        "foldRobust",
+        "multipleComparisons",
+        "nonConclusiveNotWorse",
+        "referenceExpectancy",
+        "regimeRobust"
+      ],
+      "reasons": [
+        "La expectancy de referencia empeora o no se puede medir.",
+        "La cobertura operable empeora materialmente (abstención artificial).",
+        "La tasa de no concluyentes empeora materialmente.",
+        "El activo GOOGL no sostiene la mejora: La expectancy de referencia empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "El activo XOM no sostiene la mejora: La expectancy de referencia empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "Sobreajuste por régimen=trend_down: la expectancy empeora.",
+        "Sobreajuste por régimen=trend_up: la expectancy empeora.",
+        "Sobreajuste por dirección=bearish: la expectancy empeora.",
+        "Sobreajuste por dirección=bullish: la expectancy empeora.",
+        "El pliegue walk-forward 1 empeora frente a la línea base.",
+        "El pliegue walk-forward 2 empeora frente a la línea base.",
+        "El pliegue walk-forward 3 empeora frente a la línea base.",
+        "Mejora no significativa tras control de comparaciones múltiples (alpha ajustado=0.025)."
+      ],
+      "artifactHash": "06470f3c1dcdd655cda00bd658896c2131e07d6d5c0e6ba2d53a053ed12da70f"
+    },
+    {
+      "cycle": 2,
+      "experimentId": "exp-91bcce108fdce7f1",
+      "hypothesisId": "hyp-0d5190e1c3d07e5c",
+      "hypothesisFamily": "family_weights",
+      "candidateConfigHash": "2f1e41b5337b34748b819d20efef2c8d902c66267dcc8b469763f573380729e4",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {
+          "momentum": 0.75
+        },
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      },
+      "decision": "REFUTADA",
+      "status": "rejected_by_development_gate",
+      "ackEligible": false,
+      "holdoutAccessed": false,
+      "failedGates": [
+        "assetsRobust",
+        "coverageNotWorse",
+        "directionRobust",
+        "foldRobust",
+        "multipleComparisons",
+        "nonConclusiveNotWorse",
+        "referenceExpectancy",
+        "regimeRobust",
+        "technicalHitRate"
+      ],
+      "reasons": [
+        "La expectancy de referencia empeora o no se puede medir.",
+        "La cobertura operable empeora materialmente (abstención artificial).",
+        "La tasa de no concluyentes empeora materialmente.",
+        "El activo GOOGL no sostiene la mejora: La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "El activo JPM no sostiene la mejora: La veracidad empeora o no se puede medir. La expectancy de referencia empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "El activo XOM no sostiene la mejora: La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "Sobreajuste por régimen=trend_down: la veracidad empeora.",
+        "Sobreajuste por régimen=trend_down: la expectancy empeora.",
+        "Sobreajuste por régimen=trend_up: la veracidad empeora.",
+        "Sobreajuste por régimen=trend_up: la expectancy empeora.",
+        "Sobreajuste por dirección=bearish: la veracidad empeora.",
+        "Sobreajuste por dirección=bearish: la expectancy empeora.",
+        "Sobreajuste por dirección=bullish: la expectancy empeora.",
+        "El pliegue walk-forward 1 empeora frente a la línea base.",
+        "El pliegue walk-forward 3 empeora frente a la línea base.",
+        "Mejora no significativa tras control de comparaciones múltiples (alpha ajustado=0.025)."
+      ],
+      "artifactHash": "91bcce108fdce7f1654aca431217850586a4e406306ae649b9cb3b4b9558d714"
+    },
+    {
+      "cycle": 2,
+      "experimentId": "exp-f011aa6bf8db9136",
+      "hypothesisId": "hyp-c11c5e81bd8ffaa1",
+      "hypothesisFamily": "indicator_periods",
+      "candidateConfigHash": "bbfb7ac075c14ca08b062eab4050ba86b5a628d8c351925aa1b34020a3074797",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {
+          "rsi": 21
+        },
+        "packVersion": "analysis_pack_v2"
+      },
+      "decision": "REFUTADA",
+      "status": "rejected_by_development_gate",
+      "ackEligible": false,
+      "holdoutAccessed": false,
+      "failedGates": [
+        "assetsRobust",
+        "foldRobust",
+        "multipleComparisons",
+        "referenceExpectancy",
+        "technicalHitRate"
+      ],
+      "reasons": [
+        "El candidato no mejora veracidad ni expectancy de referencia.",
+        "El activo GOOGL no sostiene la mejora: El candidato no mejora veracidad ni expectancy de referencia.",
+        "El activo JPM no sostiene la mejora: El candidato no mejora veracidad ni expectancy de referencia.",
+        "El activo XOM no sostiene la mejora: El candidato no mejora veracidad ni expectancy de referencia.",
+        "Ningún activo con muestra muestra mejora verificable.",
+        "La mejora no se sostiene con mejora estricta en al menos dos pliegues.",
+        "Mejora no significativa tras control de comparaciones múltiples (alpha ajustado=0.05)."
+      ],
+      "artifactHash": "f011aa6bf8db9136d3295b04b96d3dec49fb91f2ea16ea81c23707c071d7672d"
+    },
+    {
+      "cycle": 3,
+      "experimentId": "exp-cb39c441ed0b63dc",
+      "hypothesisId": "hyp-b8929c00de591fb6",
+      "hypothesisFamily": "family_weights",
+      "candidateConfigHash": "b3d984b2bf8ba63cf21b146ed666f850158d53ae3aea55e8ef9cd056904cf730",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {
+          "ma_smooth": 1.25
+        },
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      },
+      "decision": "REFUTADA",
+      "status": "rejected_by_development_gate",
+      "ackEligible": false,
+      "holdoutAccessed": false,
+      "failedGates": [
+        "assetsRobust",
+        "coverageNotWorse",
+        "directionRobust",
+        "foldRobust",
+        "multipleComparisons",
+        "nonConclusiveNotWorse",
+        "referenceExpectancy",
+        "regimeRobust",
+        "technicalHitRate"
+      ],
+      "reasons": [
+        "La expectancy de referencia empeora o no se puede medir.",
+        "La cobertura operable empeora materialmente (abstención artificial).",
+        "La tasa de no concluyentes empeora materialmente.",
+        "El activo AMZN no sostiene la mejora: La expectancy de referencia empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "El activo META no sostiene la mejora: La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "El activo NVDA no sostiene la mejora: La expectancy de referencia empeora o no se puede medir. La cobertura operable empeora materialmente (abstención artificial). La tasa de no concluyentes empeora materialmente.",
+        "Sobreajuste por régimen=range: la veracidad empeora.",
+        "Sobreajuste por régimen=range: la expectancy empeora.",
+        "Sobreajuste por régimen=trend_down: la expectancy empeora.",
+        "Sobreajuste por dirección=bearish: la expectancy empeora.",
+        "El pliegue walk-forward 1 empeora frente a la línea base.",
+        "El pliegue walk-forward 3 empeora frente a la línea base.",
+        "Mejora no significativa tras control de comparaciones múltiples (alpha ajustado=0.05)."
+      ],
+      "artifactHash": "cb39c441ed0b63dc3fd6b698f0a8489e4038f3ca5e9eb929ffa939627642441d"
+    },
+    {
+      "cycle": 3,
+      "experimentId": "exp-c1da7e2a1e8853bd",
+      "hypothesisId": "hyp-8f55fe84495a0273",
+      "hypothesisFamily": "pack_v3",
+      "candidateConfigHash": "f6427c72f2490a61e7191292c54ceb6bd49890ee37c7064c11c48b78bd054aa6",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v3"
+      },
+      "decision": "REFUTADA",
+      "status": "rejected_by_development_gate",
+      "ackEligible": false,
+      "holdoutAccessed": false,
+      "failedGates": [
+        "assetsRobust",
+        "foldRobust",
+        "multipleComparisons",
+        "referenceExpectancy",
+        "technicalHitRate"
+      ],
+      "reasons": [
+        "El candidato no mejora veracidad ni expectancy de referencia.",
+        "El activo AMZN no sostiene la mejora: El candidato no mejora veracidad ni expectancy de referencia.",
+        "El activo META no sostiene la mejora: El candidato no mejora veracidad ni expectancy de referencia.",
+        "El activo NVDA no sostiene la mejora: El candidato no mejora veracidad ni expectancy de referencia.",
+        "Ningún activo con muestra muestra mejora verificable.",
+        "La mejora no se sostiene con mejora estricta en al menos dos pliegues.",
+        "Mejora no significativa tras control de comparaciones múltiples (alpha ajustado=0.05)."
+      ],
+      "artifactHash": "c1da7e2a1e8853bd267df143e5d2010612ba2d027604762a234fced360d8aa83"
+    }
+  ],
+  "configVerdicts": [
+    {
+      "candidateConfigHash": "2f1e41b5337b34748b819d20efef2c8d902c66267dcc8b469763f573380729e4",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {
+          "momentum": 0.75
+        },
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      },
+      "confirmedCycles": [],
+      "refutedCycles": [
+        1,
+        2
+      ],
+      "inconclusiveCycles": [],
+      "evaluations": [
+        {
+          "cycle": 1,
+          "experimentId": "exp-6e5d0c3549734bec",
+          "decision": "REFUTADA",
+          "status": "rejected_by_development_gate",
+          "holdoutAccessed": false
+        },
+        {
+          "cycle": 2,
+          "experimentId": "exp-91bcce108fdce7f1",
+          "decision": "REFUTADA",
+          "status": "rejected_by_development_gate",
+          "holdoutAccessed": false
+        }
+      ],
+      "status": "NO_DEMOSTRADA",
+      "reason": "La configuración fue refutada en al menos un ciclo evaluado."
+    },
+    {
+      "candidateConfigHash": "49ac785f70d517d87f944a46cce01fff80edc1e22db6ad2bc97f5437d5c1fe5a",
+      "candidateConfig": {
+        "thresholds": [
+          65.0,
+          35.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      },
+      "confirmedCycles": [],
+      "refutedCycles": [
+        1
+      ],
+      "inconclusiveCycles": [],
+      "evaluations": [
+        {
+          "cycle": 1,
+          "experimentId": "exp-506ae9287ab53d75",
+          "decision": "REFUTADA",
+          "status": "rejected_by_development_gate",
+          "holdoutAccessed": false
+        }
+      ],
+      "status": "NO_DEMOSTRADA",
+      "reason": "La configuración fue refutada en al menos un ciclo evaluado."
+    },
+    {
+      "candidateConfigHash": "b3d984b2bf8ba63cf21b146ed666f850158d53ae3aea55e8ef9cd056904cf730",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {
+          "ma_smooth": 1.25
+        },
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v2"
+      },
+      "confirmedCycles": [],
+      "refutedCycles": [
+        2,
+        3
+      ],
+      "inconclusiveCycles": [],
+      "evaluations": [
+        {
+          "cycle": 2,
+          "experimentId": "exp-06470f3c1dcdd655",
+          "decision": "REFUTADA",
+          "status": "rejected_by_development_gate",
+          "holdoutAccessed": false
+        },
+        {
+          "cycle": 3,
+          "experimentId": "exp-cb39c441ed0b63dc",
+          "decision": "REFUTADA",
+          "status": "rejected_by_development_gate",
+          "holdoutAccessed": false
+        }
+      ],
+      "status": "NO_DEMOSTRADA",
+      "reason": "La configuración fue refutada en al menos un ciclo evaluado."
+    },
+    {
+      "candidateConfigHash": "bbfb7ac075c14ca08b062eab4050ba86b5a628d8c351925aa1b34020a3074797",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {
+          "rsi": 21
+        },
+        "packVersion": "analysis_pack_v2"
+      },
+      "confirmedCycles": [],
+      "refutedCycles": [
+        1,
+        2
+      ],
+      "inconclusiveCycles": [],
+      "evaluations": [
+        {
+          "cycle": 1,
+          "experimentId": "exp-709d7dcde21314f6",
+          "decision": "REFUTADA",
+          "status": "rejected_by_development_gate",
+          "holdoutAccessed": false
+        },
+        {
+          "cycle": 2,
+          "experimentId": "exp-f011aa6bf8db9136",
+          "decision": "REFUTADA",
+          "status": "rejected_by_development_gate",
+          "holdoutAccessed": false
+        }
+      ],
+      "status": "NO_DEMOSTRADA",
+      "reason": "La configuración fue refutada en al menos un ciclo evaluado."
+    },
+    {
+      "candidateConfigHash": "f6427c72f2490a61e7191292c54ceb6bd49890ee37c7064c11c48b78bd054aa6",
+      "candidateConfig": {
+        "thresholds": [
+          60.0,
+          40.0
+        ],
+        "familyWeights": {},
+        "indicatorPeriods": {},
+        "packVersion": "analysis_pack_v3"
+      },
+      "confirmedCycles": [],
+      "refutedCycles": [
+        3
+      ],
+      "inconclusiveCycles": [],
+      "evaluations": [
+        {
+          "cycle": 3,
+          "experimentId": "exp-c1da7e2a1e8853bd",
+          "decision": "REFUTADA",
+          "status": "rejected_by_development_gate",
+          "holdoutAccessed": false
+        }
+      ],
+      "status": "NO_DEMOSTRADA",
+      "reason": "La configuración fue refutada en al menos un ciclo evaluado."
+    }
+  ],
+  "dictamen": {
+    "verdict": "MEJORA_EMPIRICA_NO_DEMOSTRADA",
+    "improvementDemonstrated": false,
+    "reason": "Ninguna configuración cumple la regla preregistrada de mejora generalizable; todos los intentos quedan archivados.",
+    "rule": "DEMOSTRADA solo si la misma candidateConfigHash obtiene CONFIRMADA en al menos dos ciclos independientes y no es REFUTADA en ningún ciclo donde se preregistró y evaluó.",
+    "promotionPerformed": false,
+    "profilesPromoted": 0,
+    "ackEmitted": 0,
+    "requiresHumanAckForPromotion": true,
+    "activationAllowed": false,
+    "functionalClosureReevaluated": false,
+    "functionalClosureStatus": "7 PASS · 0 PARTIAL · 0 FAIL — cierre funcional previo, no recalificado en esta campaña"
+  },
+  "governance": {
+    "mainTouched": false,
+    "tagsMoved": false,
+    "liveLedgerWrites": false,
+    "frozenEvidenceTouched": false,
+    "frozenEngineTouched": false,
+    "profilesPromoted": 0,
+    "activationAllowed": false,
+    "autoPaperLiveEnabled": false
+  },
+  "artifactHash": "1877dba77befba785dc2e09120fc80cad934213fc47a474cea11cf7ce9c28c83"
+}
