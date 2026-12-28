@@ -22,7 +22,7 @@ Tags históricos inmóviles:
 
 **DINERO VIRTUAL.** `activationAllowed=false`. AUTO/PAPER **OFF**. Worker DÍA-D
 **OFF** por defecto de producto. Alembic head
-`088_analysis_profile_rollbacks`; sin migraciones aplicadas sobre `bolsa_v1` en
+`088_profile_rollbacks`; sin migraciones aplicadas sobre `bolsa_v1` en
 este ciclo.
 
 Este sello **no** es una certificación independiente. El commit no está firmado
@@ -56,7 +56,7 @@ Diff de referencia: `v2.88.256-beta` → `v2.88.257-beta`.
    `parent_version_id`). Sin supresiones `type: ignore` y sin cambio de
    comportamiento más allá del fail-closed explícito.
 2. **Guardias de head Alembic (job `lifecycle-pg`).** Actualizadas de
-   `086_analysis_profile_versions` a `088_analysis_profile_rollbacks` en las
+   `086_analysis_profile_versions` a `088_profile_rollbacks` en las
    pruebas PG, conservando los roundtrip `upgrade`/`downgrade` y las
    aserciones de head. Se incluyen los dos archivos que no llegaron a
    ejecutarse en el tag CI (`test_auto_p7_lease_claim_pg.py`,

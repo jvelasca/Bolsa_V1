@@ -26,7 +26,7 @@ revalida los estados ADR-058, sin tocar `.256`.
 | Base inmóvil | `v2.88.256-beta` → `3de8e7c7` (publicado, **NO CERTIFICADO** por CI de tag) |
 | Último tag certificado | `v2.88.255-beta` → `8b64d155` |
 | `main` | `04796120` / `v2.88.247-beta` (sin cambios) |
-| Alembic head | `088_analysis_profile_rollbacks` |
+| Alembic head | `088_profile_rollbacks` |
 | Migraciones aplicadas sobre `bolsa_v1` | Ninguna en este ciclo |
 
 ## Qué publica
@@ -38,7 +38,7 @@ revalida los estados ADR-058, sin tocar `.256`.
    `parent_version_id`. Sin supresiones `type: ignore` y sin silenciar el
    defecto.
 2. **Guardias de head Alembic.** `086_analysis_profile_versions` →
-   `088_analysis_profile_rollbacks` en las pruebas PG, incluidos mensajes y
+   `088_profile_rollbacks` en las pruebas PG, incluidos mensajes y
    docstrings, conservando los roundtrip `upgrade`/`downgrade` y la aserción de
    head. Se corrigen también los dos archivos que no llegaron a ejecutarse en
    el tag CI (`test_auto_p7_lease_claim_pg.py`,

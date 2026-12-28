@@ -6,7 +6,7 @@
 > **Naturaleza:** sello correctivo posterior a `v2.88.256-beta` (tag inmóvil
 > `3de8e7c7`, publicado pero **NO CERTIFICADO** por su Release tag CI rojo,
 > run 52294779621). Remedia el rojo de CI sin mover ni recalificar `.256`:
-> Mypy en `veto()` y guardias de head Alembic a `088_analysis_profile_rollbacks`
+> Mypy en `veto()` y guardias de head Alembic a `088_profile_rollbacks`
 > en las pruebas PG, con revalidación de estados ADR-058.
 >
 > **No fusiona** PR abiertas y **no mueve** `main` (`04796120`, tag
@@ -28,7 +28,7 @@
 | Último tag certificado | `v2.88.255-beta` → `8b64d155` |
 | `main` | `04796120` / `v2.88.247-beta` (sin cambios) |
 | Tags históricos | `.254` `6da6897e` (inmóvil); `.253` `95d531bc` → `5febe911` (**NO CERTIFICADO**); `.252` `c85ff9a1`; `.251`/`.250` **NO CERTIFICABLE**; sin cambios |
-| Alembic head | `088_analysis_profile_rollbacks` |
+| Alembic head | `088_profile_rollbacks` |
 | Migraciones sobre `bolsa_v1` | Ninguna en este ciclo |
 
 ## Qué publica
@@ -38,7 +38,7 @@
    `ValueError` antes de leer `profile.id`; sin supresiones y con la rama de
    propuesta ordenada (perfil activo antes de `parent_version_id`).
 2. **Guardias de head Alembic.** `086_analysis_profile_versions` →
-   `088_analysis_profile_rollbacks` en las pruebas PG, conservando los
+   `088_profile_rollbacks` en las pruebas PG, conservando los
    roundtrip y las aserciones de head; se incluyen los dos archivos que no
    llegaron a ejecutarse en el tag CI (`test_auto_p7_lease_claim_pg.py`,
    `test_account_evidence_policy_pg.py`).
@@ -105,7 +105,7 @@ solo lectura y no modifica el repositorio.
 - No autoriza operativa real, AUTO, PAPER o LIVE. **DINERO VIRTUAL**;
   `activationAllowed=false`; AUTO/PAPER **OFF**; worker DÍA-D **OFF** por
   defecto.
-- Alembic head `088_analysis_profile_rollbacks`; sin migraciones aplicadas
+- Alembic head `088_profile_rollbacks`; sin migraciones aplicadas
   sobre `bolsa_v1` en este ciclo.
 
 ## Excluido

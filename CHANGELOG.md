@@ -23,7 +23,7 @@ No fusiona PR abiertas y no mueve `main` (`04796120`, tag `v2.88.247-beta`).
    comprobación de perfil activo. Sin supresiones y sin cambio de comportamiento
    más allá del fail-closed explícito.
 2. **Guardias de head Alembic (job `lifecycle-pg`).** Actualizadas de
-   `086_analysis_profile_versions` a `088_analysis_profile_rollbacks` en las
+   `086_analysis_profile_versions` a `088_profile_rollbacks` en las
    pruebas PG, conservando los roundtrip `upgrade`/`downgrade` y las
    aserciones de head; incluye los dos archivos que no llegaron a ejecutarse en
    el tag CI (`test_auto_p7_lease_claim_pg.py`,
@@ -45,7 +45,7 @@ worker DÍA-D **OFF** por defecto. Gobernanza ADR-059.2 sin cambios: prerregistr
 análisis y cobertura real del fundamental PIT siguen en **PARCIAL** (solo
 diagnóstico; contrato y guard PIT sin acreditación de cobertura integral). El
 sello no aplica migraciones sobre `bolsa_v1` (Alembic head
-`088_analysis_profile_rollbacks`). Expediente:
+`088_profile_rollbacks`). Expediente:
 `docs/engineering/evidence/v2.88.257/README.md`; entrega:
 `docs/engineering/entrega-auditoria-externa-v2.88.257-beta-2026-12-28.md`.
 
