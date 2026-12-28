@@ -10,10 +10,10 @@
 | --- | --- |
 | Tag `v2.88.258-beta` | Objeto anotado `48590abd863791a1129df76e24655f0cfc16689f` → commit `b22dd457c3d7bcd479ca32a072d1b34002b0732d` |
 | Firma del tag | Anotado, sin firma criptográfica (`verified=false`; no había clave GPG/SSH configurada) |
-| Rama `feat/adr-059-2-demo-empirica` | `69f65f2625bfa30e2f46d88ad5af612af0d6a2d4` (commit documental posterior al tag) |
+| Rama `feat/adr-059-2-demo-empirica` | `364f9328c01525f3b734b7c1463f28400dc866b2` (commit documental publicado; su padre es `69f65f2625bfa30e2f46d88ad5af612af0d6a2d4`). El HEAD remoto de la rama puede avanzar con commits documentales posteriores sin afectar al tag ni al manifiesto |
 | `main` | `04796120dc9148faea3963c9b0f295ce0d3a6d8b` / `v2.88.247-beta`, sin cambios |
 
-El commit `69f65f26` está un commit por delante del tag y solo modifica documentos; no modifica código.
+El commit `364f9328` es un commit documental publicado en la rama y su padre es `69f65f26`, también documental y un commit por delante del tag; ambos solo modifican documentos y no modifican código.
 
 ## Manifiesto SHA-256 y cobertura
 
