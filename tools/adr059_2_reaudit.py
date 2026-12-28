@@ -125,6 +125,18 @@ DICTAMEN_926AA9D5_DIR = (
 DICTAMEN_926AA9D5_RECIBIDO = DICTAMEN_926AA9D5_DIR / "dictamen-recibido.md"
 DICTAMEN_926AA9D5_README = DICTAMEN_926AA9D5_DIR / "README.md"
 DICTAMEN_926AA9D5_VERIFIER_OUTPUT = DICTAMEN_926AA9D5_DIR / "verificador-readonly.txt"
+DICTAMEN_4F253647_DIR = (
+    ROOT / "docs/engineering/evidence/dictamen-4f253647-adr059-2-2026-12-28"
+)
+DICTAMEN_4F253647_RECIBIDO = DICTAMEN_4F253647_DIR / "dictamen-recibido.md"
+DICTAMEN_4F253647_README = DICTAMEN_4F253647_DIR / "README.md"
+DICTAMEN_4F253647_VERIFIER_OUTPUT = DICTAMEN_4F253647_DIR / "verificador-readonly.txt"
+LEVER_VALIDATION_DIR = (
+    ROOT / "docs/engineering/evidence/adr059-2-lever-validation-v1-2026-12-28"
+)
+LEVER_VALIDATION_JSON = LEVER_VALIDATION_DIR / "lever-validation.json"
+LEVER_VALIDATION_README = LEVER_VALIDATION_DIR / "README.md"
+LEVER_VALIDATION_VERIFIER_OUTPUT = LEVER_VALIDATION_DIR / "verificador-readonly.txt"
 NEXT_MILESTONE_DOC = (
     ROOT / "docs/engineering/proyecto-demostracion-empirica-veracidad-adr059-2-2026-12-27.md"
 )
@@ -138,6 +150,8 @@ FROZEN_SURFACE_AUTHORIZED_REVIEW_PATHS = frozenset(
         "packages/py/analytics/tests/test_compiler_sensitivity_v1.py",
         "packages/py/analytics/src/bolsa_analytics/analysis/experimental_v1.py",
         "packages/py/analytics/tests/test_analysis_experimental_v1.py",
+        "packages/py/analytics/src/bolsa_analytics/analysis/lever_validation_v1.py",
+        "packages/py/analytics/tests/test_lever_validation_v1.py",
     }
 )
 
@@ -1721,6 +1735,394 @@ def check_5_panel_api(artifact: dict[str, Any]) -> Check:
             "Dictamen de auditoría sobre 926aa9d5 archivado con veredicto CONSISTENTE "
             "y MEJORA EMPÍRICA NO DEMOSTRADA, 44 pruebas PASS guardadas, reauditoría "
             "7/7 y enlazado desde la ficha ADR-059."
+        )
+
+    doc4f_before = len(failures)
+    doc4f_sources: dict[str, str] = {}
+    for label, path in (
+        ("dictamen-recibido.md", DICTAMEN_4F253647_RECIBIDO),
+        ("README.md", DICTAMEN_4F253647_README),
+        ("verificador-readonly.txt", DICTAMEN_4F253647_VERIFIER_OUTPUT),
+    ):
+        if not path.exists():
+            failures.append(
+                "Falta evidencia documental del dictamen sobre 4f253647: "
+                f"{path.relative_to(ROOT).as_posix()}."
+            )
+        else:
+            doc4f_sources[label] = path.read_text(encoding="utf-8", errors="replace")
+    doc4f_combined = "\n".join(doc4f_sources.values())
+    for token in (
+        "4f253647",
+        "926aa9d5",
+        "56c43af2",
+        "CONSISTENTE",
+        "MEJORA EMPÍRICA NO DEMOSTRADA",
+        "feat/adr-059-2-demo-empirica",
+        "04796120",
+        "65 valores",
+        "13 combinaciones",
+        "52 configuraciones únicas",
+        "44 configHash",
+        "7 PASS",
+        "0 PARTIAL",
+        "0 FAIL",
+        "check_5_panel_api",
+        "siete checks",
+        "activationAllowed=false",
+        "improvementDemonstrated=false",
+        "hold-out",
+        "ledger",
+        "Protocolo sellado",
+        "validación independiente",
+        "44 palancas",
+        "Push",
+        "no realizado",
+        "main",
+    ):
+        if token not in doc4f_combined:
+            failures.append(
+                "Dictamen de auditoría sobre 4f253647 incompleto: falta el token "
+                f"{token!r}."
+            )
+    doc4f_readme_src = doc4f_sources.get("README.md", "")
+    for token in (
+        "../adr059-2-compiler-sensitivity-v2-2026-12-28/README.md",
+        "../adr059-2-compiler-sensitivity-v2-2026-12-28/compiler-sensitivity.json",
+        "../adr059-2-compiler-sensitivity-2026-12-28/compiler-sensitivity.json",
+        "../dictamen-926aa9d5-adr059-2-2026-12-28/README.md",
+        "../dictamen-65a43c5f-adr059-2-2026-12-28/README.md",
+        "../adr059-2-demo-empirica-2026-12-28/README.md",
+        "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+        "../../../../tools/adr059_2_reaudit.py",
+        "verificador-readonly.txt",
+    ):
+        if token not in doc4f_readme_src:
+            failures.append(
+                "README del dictamen sobre 4f253647 incompleto: falta enlace "
+                f"{token!r}."
+            )
+    if (
+        "Dictamen de auditoría de la revisión v2 ADR-059.2 — 2026-12-28"
+        not in ficha_src
+    ):
+        failures.append(
+            "La ficha ADR-059 no enlaza el dictamen de auditoría sobre 4f253647."
+        )
+    elif "dictamen-4f253647-adr059-2-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente dictamen-4f253647-adr059-2-2026-12-28."
+        )
+    if len(failures) == doc4f_before:
+        details.append(
+            "Dictamen de auditoría sobre 4f253647 archivado con veredicto CONSISTENTE "
+            "y MEJORA EMPÍRICA NO DEMOSTRADA, 65 valores, 13 combinaciones y 52 "
+            "configuraciones únicas, 44 configHash preservados, reauditoría 7 PASS / "
+            "0 PARTIAL / 0 FAIL y enlazado desde la ficha ADR-059."
+        )
+    if doc4f_sources.get("verificador-readonly.txt"):
+        try:
+            doc4f_output = json.loads(
+                doc4f_sources["verificador-readonly.txt"]
+            )
+            if (doc4f_output.get("overall") or {}) != {
+                "PASS": 7,
+                "PARTIAL": 0,
+                "FAIL": 0,
+            }:
+                failures.append(
+                    "La salida archivada del dictamen sobre 4f253647 no certifica "
+                    "7 PASS / 0 PARTIAL / 0 FAIL."
+                )
+        except json.JSONDecodeError:
+            failures.append(
+                "La salida archivada del dictamen sobre 4f253647 no es JSON válido."
+            )
+
+    lever_doc_before = len(failures)
+    lever_readme_src = ""
+    lever_verifier_src = ""
+    lever_artifact: dict[str, Any] | None = None
+    if not LEVER_VALIDATION_JSON.exists():
+        failures.append(
+            "Falta el artefacto de validación de palancas: "
+            f"{LEVER_VALIDATION_JSON.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        try:
+            loaded = json.loads(LEVER_VALIDATION_JSON.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                lever_artifact = loaded
+            else:
+                failures.append("El artefacto de validación de palancas no es un objeto JSON.")
+        except json.JSONDecodeError:
+            failures.append("El artefacto de validación de palancas no es JSON válido.")
+    if not LEVER_VALIDATION_README.exists():
+        failures.append(
+            "Falta el README de validación de palancas: "
+            f"{LEVER_VALIDATION_README.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        lever_readme_src = LEVER_VALIDATION_README.read_text(
+            encoding="utf-8", errors="replace"
+        )
+    if not LEVER_VALIDATION_VERIFIER_OUTPUT.exists():
+        failures.append(
+            "Falta la salida del verificador de validación de palancas: "
+            f"{LEVER_VALIDATION_VERIFIER_OUTPUT.relative_to(ROOT).as_posix()}."
+        )
+    else:
+        lever_verifier_src = LEVER_VALIDATION_VERIFIER_OUTPUT.read_text(
+            encoding="utf-8", errors="replace"
+        )
+    if lever_verifier_src:
+        try:
+            lever_verifier_output = json.loads(lever_verifier_src)
+            if (lever_verifier_output.get("overall") or {}) != {
+                "PASS": 7,
+                "PARTIAL": 0,
+                "FAIL": 0,
+            }:
+                failures.append(
+                    "La salida archivada de validación de palancas no certifica "
+                    "7 PASS / 0 PARTIAL / 0 FAIL."
+                )
+        except json.JSONDecodeError:
+            failures.append(
+                "La salida archivada de validación de palancas no es JSON válido."
+            )
+
+    if lever_artifact is not None:
+        if lever_artifact.get("validationVersion") != "lever_validation_v1":
+            failures.append("El artefacto de validación no declara lever_validation_v1.")
+        stored_lever_hash = str(lever_artifact.get("artifactHash") or "")
+        recomputed_lever_hash = _sha256_payload(
+            {
+                key: value
+                for key, value in lever_artifact.items()
+                if key != "artifactHash"
+            }
+        )
+        if not stored_lever_hash or stored_lever_hash != recomputed_lever_hash:
+            failures.append(
+                "artifactHash del artefacto de validación no se reproduce: "
+                f"declarado={stored_lever_hash} recalculado={recomputed_lever_hash}."
+            )
+        reference = lever_artifact.get("reference") or {}
+        if (
+            reference.get("artifactHash")
+            != "5bcab290e4ba49219491edc0991e6b3252e9cdf8cf4ad984a4cbd813de1ed9a8"
+        ):
+            failures.append(
+                "El artefacto de validación no referencia el artefacto v2 congelado."
+            )
+        if reference.get("sensitivityVersion") != "compiler_sensitivity_v2":
+            failures.append(
+                "El artefacto de validación no declara compiler_sensitivity_v2 como referencia."
+            )
+        if lever_artifact.get("baselineConfigHash") != (
+            "83a8a6af5791093663037cdfbd565cf934fe911e771a37fa1deec32fd7d5539e"
+        ):
+            failures.append(
+                "El baselineConfigHash de la validación no coincide con la línea base congelada."
+            )
+        isolation = lever_artifact.get("isolation") or {}
+        for key, expected in (
+            ("readOnly", True),
+            ("usedHoldout", False),
+            ("holdoutBarsParsed", False),
+            ("holdoutBarsLoaded", 0),
+            ("networkUsed", False),
+            ("writesLiveLedger", False),
+            ("writesDatabase", False),
+            ("mutatesCompiler", False),
+            ("mutatesOperationalProfile", False),
+            ("activationAllowed", False),
+            ("improvementDemonstrated", False),
+            ("profilesPromoted", 0),
+            ("ackEmitted", 0),
+        ):
+            actual_value = isolation.get(key)
+            if actual_value != expected or isinstance(actual_value, bool) != isinstance(
+                expected, bool
+            ):
+                failures.append(
+                    f"Aislamiento de validación incumplido: {key}={actual_value!r} "
+                    f"(esperado {expected!r})."
+                )
+        criteria = lever_artifact.get("criteria") or []
+        criteria_ids = [
+            item.get("id") if isinstance(item, dict) else None for item in criteria
+        ]
+        if criteria_ids != [
+            "config_to_card_traceability",
+            "observable_differences",
+            "negative_controls",
+            "baseline_comparison",
+            "operational_isolation",
+        ]:
+            failures.append(
+                "La validación de palancas no conserva los cinco DIAGNOSTIC_CRITERIA."
+            )
+        summary = lever_artifact.get("summary") or {}
+        if summary.get("cyclesEvaluated") != [1, 2, 3]:
+            failures.append("La validación no declara los ciclos 1, 2 y 3.")
+        if summary.get("leversEvaluated") != 44:
+            failures.append(
+                f"La validación no evalúa las 44 palancas: {summary.get('leversEvaluated')!r}."
+            )
+        if summary.get("windowEvaluations") != 127116:
+            failures.append(
+                "La validación no acumula 127.116 evaluaciones palanca-ventana: "
+                f"{summary.get('windowEvaluations')!r}."
+            )
+        if summary.get("leversByAxis") != {
+            "family_weights": 38,
+            "indicator_periods": 4,
+            "thresholds": 2,
+        }:
+            failures.append(
+                "El reparto por eje de la validación no coincide con 2+38+4."
+            )
+        expected_verdicts = {
+            "validada": 44,
+            "efecto_no_observado": 0,
+            "efecto_colateral": 0,
+            "traceability_error": 0,
+        }
+        if summary.get("leverVerdicts") != expected_verdicts:
+            failures.append(
+                "Veredicto agregado de validación inesperado: "
+                f"{summary.get('leverVerdicts')!r}."
+            )
+        if summary.get("collateralFieldTotals") != {}:
+            failures.append("La validación reporta campos colaterales inesperados.")
+        for flag in (
+            "baselineSelfIdentical",
+            "negativeControlsPreserved",
+            "v2ReproductionMatches",
+            "v2LeverGatePreserved",
+            "fiveCriteriaComparable",
+        ):
+            if summary.get(flag) is not True:
+                failures.append(f"Control de validación no acreditado: {flag}.")
+        if summary.get("negativeControlsEvaluated") != 8:
+            failures.append("La validación no evalúa los 8 controles negativos no efectivos.")
+        if summary.get("v2EffectiveLeversInAllCycles") != 43 or summary.get(
+            "v2EffectiveLeversInSomeCycle"
+        ) != 44:
+            failures.append(
+                "La comparabilidad v2 de palancas efectivas por ciclo no coincide con 43/44."
+            )
+        levers = lever_artifact.get("levers") or []
+        if len(levers) != 44:
+            failures.append(f"El artefacto no contiene 44 palancas: {len(levers)}.")
+        lever_hashes = [
+            str(item.get("configHash"))
+            for item in levers
+            if isinstance(item, dict)
+        ]
+        if sorted(lever_hashes) != sorted(
+            str(digest) for digest in (reference.get("effectiveLeverConfigHashes") or [])
+        ):
+            failures.append(
+                "Las palancas del artefacto no coinciden con los 44 configHash efectivos de v2."
+            )
+        for lever in levers:
+            if not isinstance(lever, dict):
+                failures.append("Entrada de palanca inválida en la validación.")
+                continue
+            digest = str(lever.get("configHash"))
+            per_cycle = lever.get("perCycle") or []
+            aggregate = lever.get("aggregate") or {}
+            if len(per_cycle) != 3:
+                failures.append(
+                    f"La palanca {digest} no tiene evaluación en los tres ciclos."
+                )
+            if aggregate.get("windowsEvaluated") != 2889:
+                failures.append(
+                    f"La palanca {digest} no acumula 2.889 ventanas: "
+                    f"{aggregate.get('windowsEvaluated')!r}."
+                )
+            if aggregate.get("verdict") != "validada":
+                failures.append(
+                    f"La palanca {digest} no queda validada: {aggregate.get('verdict')!r}."
+                )
+            if int(aggregate.get("traceabilityErrors") or 0) != 0:
+                failures.append(f"La palanca {digest} presenta errores de trazabilidad.")
+            if int(aggregate.get("collateralWindows") or 0) != 0:
+                failures.append(f"La palanca {digest} presenta ventanas con efecto colateral.")
+        if len(failures) == lever_doc_before:
+            details.append(
+                "Validación independiente de las 44 palancas archivada y verificada: "
+                "44 validadas, 0 efecto_no_observado, 0 efecto_colateral, 0 "
+                "traceability_error, 0 campos colaterales, 127.116 evaluaciones "
+                "palanca-ventana, línea base idéntica 2.889/2.889, reproducción v2 "
+                "exacta, 8 controles negativos preservados, cinco criterios "
+                "comparables, sin hold-out ni escrituras y con "
+                "improvementDemonstrated=false y activationAllowed=false."
+            )
+    if lever_readme_src:
+        for token in (
+            "lever-validation.json",
+            "lever_validation_v1",
+            "5bcab290e4ba49219491edc0991e6b3252e9cdf8cf4ad984a4cbd813de1ed9a8",
+            "44 palancas",
+            "44 validadas",
+            "efecto_no_observado",
+            "efecto_colateral",
+            "traceability_error",
+            "127.116",
+            "2.889",
+            "8 controles negativos",
+            "williamsR",
+            "641e3277",
+            "7 PASS",
+            "0 PARTIAL",
+            "0 FAIL",
+            "improvementDemonstrated=false",
+            "activationAllowed=false",
+            "hold-out",
+            "Ledger",
+            "sin escrituras",
+            "Protocolo sellado",
+            "demuestra mejora",
+        ):
+            if token not in lever_readme_src:
+                failures.append(
+                    f"README de validación de palancas incompleto: falta el token {token!r}."
+                )
+        for token in (
+            "../../../../tools/adr059_2_demo_empirical/lever_validation.py",
+            "../../../../tools/adr059_2_reaudit.py",
+            "../adr059-2-compiler-sensitivity-v2-2026-12-28/compiler-sensitivity.json",
+            "../dictamen-4f253647-adr059-2-2026-12-28/README.md",
+            "../../../adr/059-autoaprendizaje-gobernado-ficha.md",
+            "lever-validation.json",
+            "verificador-readonly.txt",
+        ):
+            if token not in lever_readme_src:
+                failures.append(
+                    "README de validación de palancas incompleto: falta enlace "
+                    f"{token!r}."
+                )
+        if lever_artifact is not None:
+            stored_lever_hash = str(lever_artifact.get("artifactHash") or "")
+            if stored_lever_hash and stored_lever_hash not in lever_readme_src:
+                failures.append(
+                    "El README de validación de palancas no incluye el artifactHash del JSON."
+                )
+    if (
+        "Validación independiente de palancas ADR-059.2 — 2026-12-28"
+        not in ficha_src
+    ):
+        failures.append(
+            "La ficha ADR-059 no enlaza la validación independiente de palancas."
+        )
+    elif "adr059-2-lever-validation-v1-2026-12-28" not in ficha_src:
+        failures.append(
+            "La ficha ADR-059 no enlaza el expediente "
+            "adr059-2-lever-validation-v1-2026-12-28."
         )
 
     status = "FAIL" if failures else "PASS"

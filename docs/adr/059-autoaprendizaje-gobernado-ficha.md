@@ -530,3 +530,70 @@ comunicada del diagnóstico v1 de sensibilidad del compilador.
   de efectos colaterales no registrados y la comparabilidad de los cinco
   criterios con la línea base. No se abre otra campaña confirmatoria ni se
   modifica el compilador en este ciclo.
+
+## Dictamen de auditoría de la revisión v2 ADR-059.2 — 2026-12-28
+
+El dictamen recibido sobre `4f253647` (rama `feat/adr-059-2-demo-empirica`,
+push no realizado, `main` en `04796120`) se archiva en
+[`dictamen-4f253647-adr059-2-2026-12-28`](../engineering/evidence/dictamen-4f253647-adr059-2-2026-12-28/README.md).
+Veredicto: **CONSISTENTE** · fase diagnóstica v2 cerrada condicionada a la
+evidencia comunicada · **MEJORA EMPÍRICA NO DEMOSTRADA**.
+
+- **Evaluación:** v1 (`926aa9d5`) congelada y reproducida byte a byte; dictamen
+  anterior (`56c43af2`) archivado con ampliación documental limitada a
+  `check_5_panel_api`; corrección del registro (`4f253647`) con el validador
+  estricto como fuente de verdad; registro v2 con 65 valores, 13 combinaciones
+  y 52 configuraciones únicas; dos ejecuciones idénticas; los 44 `configHash`
+  permanecen idénticos; reauditoría **7 PASS / 0 PARTIAL / 0 FAIL**; sin
+  hold-out, ledger ni BD; `activationAllowed=false`.
+- **Demostrado según la evidencia comunicada:** el error de trazabilidad de
+  `[50, 50]` queda resuelto en el registro versionado; v2 no introduce
+  configuraciones inválidas ni errores de trazabilidad; la corrección no altera
+  la identidad de las 44 palancas efectivas; v1 permanece inmutable.
+- **Todavía no demostrado:** que las 44 palancas produzcan efectos correctos y
+  aislados en el compilador; que esos efectos mejoren la veracidad, la
+  expectancy o la robustez; que exista aprendizaje progresivo o mejora empírica.
+- **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
+  verificador mantiene exactamente los siete checks y `dictamen-recibido.md` se
+  conserva sin alteraciones.
+- **Gobernanza:** 0 perfiles promovidos, 0 ACK emitidos; compilador y perfil de
+  referencia intactos; ledger y base de datos sin escrituras; protocolo sellado
+  intacto; `improvementDemonstrated=false` y `activationAllowed=false`; `main`
+  sin modificaciones.
+- **Siguiente paso:** mantener abierta la validación independiente de las 44
+  palancas contra su efecto declarado, con línea base, trazabilidad de
+  configuración y control de efectos colaterales. Solo después se seleccionarían
+  candidatas para un nuevo prerregistro, sin abrir todavía el hold-out ni
+  modificar el compilador operativo, los perfiles o el ledger.
+
+## Validación independiente de palancas ADR-059.2 — 2026-12-28
+
+La validación de solo lectura de las 44 palancas efectivas se archiva en
+[`adr059-2-lever-validation-v1-2026-12-28`](../engineering/evidence/adr059-2-lever-validation-v1-2026-12-28/README.md)
+con el artefacto reproducible [`lever-validation.json`](../engineering/evidence/adr059-2-lever-validation-v1-2026-12-28/lever-validation.json)
+(`lever_validation_v1`, `artifactHash`
+`d44e4eb39352be4836d732fca31fe6621c9bc48bc44ed36c7b75797af9c6aa79`).
+
+- **Alcance:** contrato de efecto declarado derivado del eje del parámetro
+  (`thresholds`, `familyWeights`, `indicatorPeriods` y `packVersion`) contra la
+  línea base de la misma ventana, con trazabilidad de configuración y control de
+  efectos colaterales. Sin hold-out, sin escrituras en ledger ni BD, sin cambio
+  del compilador, los perfiles o la activación.
+- **Resultado:** 44 palancas evaluadas sobre 2.889 ventanas de desarrollo por
+  palanca (127.116 evaluaciones palanca-ventana): **44 validadas**, 0
+  `efecto_no_observado`, 0 `efecto_colateral`, 0 `traceability_error` y cero
+  campos colaterales fuera del contrato.
+- **Controles:** línea base idéntica contra sí misma en 2.889/2.889 ventanas;
+  reproducción exacta de v2 en las 52 configuraciones × 3 ciclos; 8 controles
+  negativos no efectivos conservan su clasificación v2; comparabilidad de los
+  cinco criterios `DIAGNOSTIC_CRITERIA` con la línea base.
+- **Límites:** acredita el efecto causal declarado y aislado sobre el compilador
+  experimental en desarrollo; no demuestra mejora de veracidad, expectancy ni
+  robustez y no selecciona candidatas para un nuevo prerregistro.
+- **Gobernanza:** `readOnly=true`, `usedHoldout=false`, `writesLiveLedger=false`,
+  `writesDatabase=false`, `mutatesCompiler=false`,
+  `mutatesOperationalProfile=false`; `improvementDemonstrated=false` y
+  `activationAllowed=false`; protocolo sellado intacto.
+- **Estado consolidado ADR-059.2:** **7 PASS · 0 PARTIAL · 0 FAIL**. El
+  verificador mantiene exactamente los siete checks y la ampliación documental se
+  limita a `check_5_panel_api`.
