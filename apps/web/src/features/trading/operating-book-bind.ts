@@ -89,16 +89,11 @@ export function operatingBookFromLegacyLocalStorage(): OperatingBookV1 {
   const d = defaultOperatingBook();
   try {
     const raw = localStorage.getItem("bolsa-demo-book-prefs-v1");
-    const armRaw = localStorage.getItem("bolsa-demo-book-auto-arm-v1");
     const prefs = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    const arm = armRaw ? (JSON.parse(armRaw) as { armed?: boolean }) : {};
     return normalizeOperatingBook({
-      mode: prefs.mode,
-      autoArmed: arm.armed === true,
-      autoArmedAt:
-        typeof (arm as { armedAt?: unknown }).armedAt === "string"
-          ? (arm as { armedAt: string }).armedAt
-          : null,
+      mode: prefs.mode === "manual" ? "manual" : "semi",
+      autoArmed: false,
+      autoArmedAt: null,
       maxOpenPositions: prefs.maxOpenPositions,
       defaultSizePctOfCash: prefs.defaultSizePctOfCash,
       countryPrefer: prefs.countryPrefer,

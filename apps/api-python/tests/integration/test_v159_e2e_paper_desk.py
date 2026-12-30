@@ -105,3 +105,12 @@ async def test_gp_v159_07_execute_auto_dry_run() -> None:
             json={"dryRun": False, "templateId": "moderate"},
         )
         assert blocked.status_code == 403, blocked.text
+        missing = await client.post(
+            "/api/position-automation/execute-auto"
+            f"?accountId={account_id}&instrumentId=missing-instrument",
+            json={"dryRun": False, "templateId": "moderate"},
+        )
+        assert missing.status_code == 403, missing.text
+        detail = missing.json()["detail"]
+        if isinstance(detail, dict):
+            assert detail.get("code") == "paper_auto_env_blocked"

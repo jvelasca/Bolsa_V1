@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from bolsa_api.api.dependencies import (
+    get_account_repository,
     get_create_execution_policy_use_case,
     get_db_session,
     get_delete_execution_policy_use_case,
@@ -41,11 +42,11 @@ from bolsa_application.execution_router import (
     ExecutionActionResult,
     ExecutionRouter,
 )
-from bolsa_api.api.dependencies import get_account_repository
 from bolsa_application.paper_auto_http_gate import (
     PaperAutoEnvBlockedError,
     load_account_operating_context,
     require_paper_auto_execute,
+    require_paper_auto_layer_g,
 )
 from bolsa_domain.entities.execution_policy import ExecutionPolicyRecord
 
@@ -222,10 +223,15 @@ async def route_signals_through_policy(
     existing = await get_use_case.execute(policy_id)
     existing = _require_policy_access(existing, principal)
     try:
-        account, settings = await load_account_operating_context(
-            get_account_repository(session), existing.account_id
+        from bolsa_application.paper_auto_http_gate import read_kill_switch_for_gate
+
+        kill_on, kill_verified = await read_kill_switch_for_gate()
+        # Capa G cierra el lote; Capa B vs salida protectora la aplica el Router por hit.
+        require_paper_auto_layer_g(
+            existing.mode,
+            kill_switch_on=kill_on,
+            kill_switch_verified=kill_verified,
         )
-        require_paper_auto_execute(existing.mode, account=account, settings=settings)
     except PaperAutoEnvBlockedError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     use_case: ExecutionRouter = get_execution_router_use_case(session)
@@ -257,7 +263,16 @@ async def execute_scan_job_hits(
         account, settings = await load_account_operating_context(
             get_account_repository(session), existing.account_id
         )
-        require_paper_auto_execute(existing.mode, account=account, settings=settings)
+        from bolsa_application.paper_auto_http_gate import read_kill_switch_for_gate
+
+        kill_on, kill_verified = await read_kill_switch_for_gate()
+        require_paper_auto_execute(
+            existing.mode,
+            account=account,
+            settings=settings,
+            kill_switch_on=kill_on,
+            kill_switch_verified=kill_verified,
+        )
     except PaperAutoEnvBlockedError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     use_case: ExecuteScanJobHits = get_execute_scan_job_hits_use_case(session)

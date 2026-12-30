@@ -177,3 +177,87 @@ async def test_missing_mark_never_uses_actual_entry(
     assert result.positions[0].status == "denied"
     assert result.positions[0].reason == "data_unavailable"
     assert result.positions[0].next_action == "REVISAR_DATOS_NO_FRESCOS"
+
+
+class _SemiAccounts:
+    async def get_account(self, account_id: str) -> Any:
+        return type(
+            "Acct",
+            (),
+            {
+                "id": account_id,
+                "type": "simulated",
+                "status": "active",
+                "is_default": True,
+            },
+        )()
+
+    async def get_settings_json(self, account_id: str) -> dict[str, Any]:
+        _ = account_id
+        return {
+            "operatingBook": {
+                "mode": "semi",
+                "autoArmed": False,
+                "autoArmedAt": None,
+                "maxOpenPositions": 10,
+                "defaultSizePctOfCash": 10,
+                "countryPrefer": "home_first",
+            }
+        }
+
+
+@pytest.mark.asyncio
+async def test_semi_open_position_still_evaluated_when_layer_g_open(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Capa G abierta + Capa B cerrada: entradas bloqueadas, posiciones se evalúan."""
+    monkeypatch.setenv("PAPER_D_EXECUTE", "1")
+    store = _OpenStore([_open_row()])
+    entry = _FakeEntry(
+        PaperDeskEntryTickResult(status="executed", proposed_count=1, notes=())
+    )
+    uc = PaperDeskCycle(
+        entry=entry,
+        open_positions=store,
+        execute_auto=None,
+        accounts=_SemiAccounts(),
+    )
+    result = await uc.execute(
+        PaperDeskCycleInput(
+            account_id="acc-1",
+            dry_run=False,
+            context=build_test_operational_context(marks={"MSFT": 94.0}),
+        )
+    )
+    assert result.blocked is False
+    assert result.entry.status == "blocked"
+    assert result.entry.reason == "paper_auto_env_blocked"
+    assert entry.calls == 0
+    assert len(result.positions) == 1
+    assert result.paper_d_execute is False
+
+
+@pytest.mark.asyncio
+async def test_activation_closed_blocks_exits_even_with_env(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("PAPER_D_EXECUTE", "1")
+    monkeypatch.setattr(
+        "bolsa_application.virtual_auto_execute.paper_auto_activation_allowed",
+        lambda: False,
+    )
+    store = _OpenStore([_open_row()])
+    uc = PaperDeskCycle(
+        entry=HonestStubPaperDeskEntry(),
+        open_positions=store,
+        accounts=_SemiAccounts(),
+    )
+    result = await uc.execute(
+        PaperDeskCycleInput(
+            account_id="acc-1",
+            dry_run=False,
+            context=build_test_operational_context(marks={"MSFT": 94.0}),
+        )
+    )
+    assert result.blocked is True
+    assert result.positions == ()

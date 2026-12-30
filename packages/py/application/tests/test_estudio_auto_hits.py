@@ -276,12 +276,15 @@ async def test_propose_execute_routes_estudio_hits(monkeypatch) -> None:
         strategy_definition_id="st-1",
         definition={"signalKinds": ["entry_long"]},
     )
+    from paper_desk_golden_fixtures import PaperAccounts
+
     uc = ProposeEstudioAutoOpenings(
         _FakeOpinions([_opinion(stars=4)]),
         _FakePropose({"inst-1": _triggered_result(quantity=9.0)}),
         instruments=_FakeInstruments(),
         router=router,
         policies=_FakePolicies(policy),
+        accounts=PaperAccounts(),
     )
     out = await uc.execute(
         {

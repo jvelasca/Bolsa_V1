@@ -174,11 +174,14 @@ async def test_execute_calls_router(monkeypatch):
         {"a": {"symbol": "AAA", "fund": _fund(), "price": 42.5}}
     )
     router = _FakeRouter()
+    from paper_desk_golden_fixtures import PaperAccounts
+
     uc = ProposePaperDPlan(
         instruments,
         _FakeLists(["a"]),
         router=router,
         policies=_FakePolicies(_paper_policy()),
+        accounts=PaperAccounts(),
     )
     out = await uc.execute(
         {

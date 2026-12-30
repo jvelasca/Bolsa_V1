@@ -24,9 +24,7 @@ from bolsa_application.execute_position_policy_auto import (
     ExecutePositionPolicyAuto,
     ExecutePositionPolicyAutoInput,
 )
-from bolsa_application.paper_d_propose import paper_d_execute_allowed
 from bolsa_application.persist_position_from_exit import row_position_state
-from bolsa_application.risk_runtime import effective_kill_switch
 
 router = APIRouter()
 
@@ -63,11 +61,33 @@ async def execute_position_policy_auto(
     """V1.47 — Policy → JIT Permission → protect|reduce|exit. Contexto servidor."""
     # Gate de aislamiento (P1 A1): actúa/lee sobre account_id del cliente (incluso dry_run).
     await require_account_access(request, account_id)
-    if not paper_d_execute_allowed() and not body.dry_run:
-        raise HTTPException(
-            status_code=403,
-            detail={"code": "paper_auto_env_blocked", "message": "PAPER_D_EXECUTE off"},
-        )
+    from bolsa_api.api.dependencies import get_account_repository
+    from bolsa_application.paper_auto_http_gate import (
+        load_account_operating_context,
+        read_kill_switch_for_gate,
+        require_paper_auto_execute,
+        require_paper_auto_layer_g,
+        require_paper_auto_protective_exit,
+    )
+    from bolsa_application.virtual_auto_execute import is_protective_paper_auto_exit
+
+    kill_on, kill_verified = await read_kill_switch_for_gate()
+    if not body.dry_run:
+        try:
+            require_paper_auto_layer_g(
+                "paper_auto",
+                kill_switch_on=kill_on,
+                kill_switch_verified=kill_verified,
+            )
+        except Exception as exc:
+            from bolsa_application.paper_auto_http_gate import PaperAutoEnvBlockedError
+
+            if isinstance(exc, PaperAutoEnvBlockedError):
+                raise HTTPException(
+                    status_code=403,
+                    detail={"code": "paper_auto_env_blocked", "message": "PAPER_D_EXECUTE off"},
+                ) from exc
+            raise
 
     uc, protect = get_execute_position_policy_auto_use_case(
         session, execution_policy_id=execution_policy_id
@@ -106,10 +126,51 @@ async def execute_position_policy_auto(
     if exit_plan is None:
         raise HTTPException(status_code=409, detail="no_exit_plan")
 
+    protective = is_protective_paper_auto_exit(
+        signal_kind="exit",
+        exit_reason=str(exit_plan.primary_reason or ""),
+        immediate_risk=immediate_risk,
+    )
+    if not body.dry_run:
+        acct, settings = await load_account_operating_context(
+            get_account_repository(session), account_id
+        )
+        try:
+            if protective:
+                require_paper_auto_protective_exit(
+                    "paper_auto",
+                    account=acct,
+                    settings=settings,
+                    kill_switch_on=kill_on,
+                    kill_switch_verified=kill_verified,
+                )
+            else:
+                require_paper_auto_execute(
+                    "paper_auto",
+                    account=acct,
+                    settings=settings,
+                    kill_switch_on=kill_on,
+                    kill_switch_verified=kill_verified,
+                )
+        except Exception as exc:
+            from bolsa_application.paper_auto_http_gate import PaperAutoEnvBlockedError
+
+            if isinstance(exc, PaperAutoEnvBlockedError):
+                raise HTTPException(
+                    status_code=403,
+                    detail={"code": "paper_auto_env_blocked", "message": "paper_auto blocked"},
+                ) from exc
+            raise
+
     session_flag: Literal["open", "closed"] = (
         "closed" if market_closed else "open"
     )
-    kill_on = await effective_kill_switch()
+    from bolsa_application.virtual_auto_execute import evaluate_layer_g
+
+    layer_g = evaluate_layer_g(
+        kill_switch_on=kill_on,
+        kill_switch_verified=kill_verified,
+    )
     inp = ExecutePositionPolicyAutoInput(
         account_id=account_id,
         instrument_id=instrument_id,
@@ -117,7 +178,7 @@ async def execute_position_policy_auto(
         exit_plan=exit_plan,
         operating_policy=policy,
         mark_price=float(mark),
-        paper_d_execute=paper_d_execute_allowed(),
+        paper_d_execute=layer_g.allowed,
         data_stale=data_stale,
         market_closed=market_closed,
         portfolio_drift=portfolio_drift,
@@ -153,7 +214,7 @@ async def execute_position_policy_auto(
             )
         perm = auto_exit_permission(
             exit_plan,
-            paper_d_execute=paper_d_execute_allowed(),
+            paper_d_execute=layer_g.allowed,
             data_stale=data_stale,
             market_closed=market_closed,
             portfolio_drift=portfolio_drift,

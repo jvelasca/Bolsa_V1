@@ -201,6 +201,8 @@ def _triggered_plan(*, quantity: float = 5.0, price: float = 10.0) -> dict[str, 
 class _FakeAccount:
     id = "acc-1"
     type = "simulated"
+    status = "active"
+    is_default = True
     initial_deposit = 10_000.0
     active_profile_id = None
 
@@ -213,8 +215,22 @@ class _FakeAccountRepo:
     async def resolve_scope(self, account_id: str, portfolio_id: str | None = None):
         return _FakeScope()
 
+    async def get_account(self, account_id: str) -> _FakeAccount:
+        _ = account_id
+        return _FakeAccount()
+
     async def get_settings_json(self, account_id: str) -> dict[str, Any]:
-        return {}
+        _ = account_id
+        return {
+            "operatingBook": {
+                "mode": "auto",
+                "autoArmed": True,
+                "autoArmedAt": "2026-08-30T00:00:00Z",
+                "maxOpenPositions": 10,
+                "defaultSizePctOfCash": 10,
+                "countryPrefer": "home_first",
+            }
+        }
 
     async def merge_settings_json(self, account_id: str, fragment: dict[str, Any]) -> None:
         return None
@@ -764,3 +780,166 @@ async def test_signal_without_timing_fields_still_routes(monkeypatch) -> None:
     )
 
     assert result.actions[0].status == "inform_only"
+
+
+class _SemiAccountRepo(_FakeAccountRepo):
+    async def get_settings_json(self, account_id: str) -> dict[str, Any]:
+        _ = account_id
+        return {
+            "operatingBook": {
+                "mode": "semi",
+                "autoArmed": False,
+                "autoArmedAt": None,
+                "maxOpenPositions": 10,
+                "defaultSizePctOfCash": 10,
+                "countryPrefer": "home_first",
+            }
+        }
+
+
+def _exit_hit(*, exit_reason: str, event_kind: str) -> dict[str, Any]:
+    return {
+        "instrumentId": "inst-1",
+        "symbol": "SAN",
+        "exitReason": exit_reason,
+        "eventKind": event_kind,
+        "signal": {
+            "id": f"sig-exit-{event_kind}",
+            "instrumentId": "inst-1",
+            "timestamp": "2026-08-30T12:00:00Z",
+            "kind": "exit",
+            "strategyDefinitionId": "st-1",
+            "strategyVersion": 1,
+            "barIndex": 1,
+            "price": 9.0,
+        },
+    }
+
+
+@pytest.mark.asyncio
+async def test_semi_opening_denied_when_layer_g_open(monkeypatch) -> None:
+    monkeypatch.setenv("PAPER_D_EXECUTE", "1")
+    policy = ExecutionPolicyRecord(
+        id="pol-paper-gate",
+        name="paper-gate",
+        definition={"signalKinds": ["entry_long", "exit"]},
+        mode="paper_auto",
+        account_id="acc-1",
+        strategy_definition_id=None,
+        origin="test",
+        enabled=True,
+        user_id=None,
+        created_at="2026-08-26T00:00:00Z",
+        updated_at="2026-08-26T00:00:00Z",
+    )
+    router = ExecutionRouter(
+        policy_repo=_FakePolicyRepo(policy),  # type: ignore[arg-type]
+        account_repo=_SemiAccountRepo(),  # type: ignore[arg-type]
+        strategy_repo=object(),  # type: ignore[arg-type]
+        backtest_repo=object(),  # type: ignore[arg-type]
+        execute_trade=_FakeTrade(),  # type: ignore[arg-type]
+        portfolio_summary=_FakeSummary(),  # type: ignore[arg-type]
+        profile_store=None,
+        enforce_cognitive_gate=False,
+    )
+    result = await router.execute("pol-paper-gate", [_entry_hit()])
+    assert result.actions[0].status == "skipped"
+    assert result.actions[0].reason == "paper_auto_env_blocked"
+
+
+@pytest.mark.asyncio
+async def test_semi_protective_exit_not_blocked_by_layer_b(monkeypatch) -> None:
+    monkeypatch.setenv("PAPER_D_EXECUTE", "1")
+    policy = ExecutionPolicyRecord(
+        id="pol-paper-gate",
+        name="paper-gate",
+        definition={"signalKinds": ["entry_long", "exit"]},
+        mode="paper_auto",
+        account_id="acc-1",
+        strategy_definition_id=None,
+        origin="test",
+        enabled=True,
+        user_id=None,
+        created_at="2026-08-26T00:00:00Z",
+        updated_at="2026-08-26T00:00:00Z",
+    )
+    router = ExecutionRouter(
+        policy_repo=_FakePolicyRepo(policy),  # type: ignore[arg-type]
+        account_repo=_SemiAccountRepo(),  # type: ignore[arg-type]
+        strategy_repo=object(),  # type: ignore[arg-type]
+        backtest_repo=object(),  # type: ignore[arg-type]
+        execute_trade=_FakeTrade(),  # type: ignore[arg-type]
+        portfolio_summary=_FakeSummary(),  # type: ignore[arg-type]
+        profile_store=None,
+        enforce_cognitive_gate=False,
+    )
+    result = await router.execute(
+        "pol-paper-gate",
+        [_exit_hit(exit_reason="STRUCTURAL_STOP", event_kind="STOP")],
+    )
+    assert result.actions[0].reason != "paper_auto_env_blocked"
+
+
+@pytest.mark.asyncio
+async def test_semi_target_exit_blocked_by_layer_b(monkeypatch) -> None:
+    monkeypatch.setenv("PAPER_D_EXECUTE", "1")
+    policy = ExecutionPolicyRecord(
+        id="pol-paper-gate",
+        name="paper-gate",
+        definition={"signalKinds": ["entry_long", "exit"]},
+        mode="paper_auto",
+        account_id="acc-1",
+        strategy_definition_id=None,
+        origin="test",
+        enabled=True,
+        user_id=None,
+        created_at="2026-08-26T00:00:00Z",
+        updated_at="2026-08-26T00:00:00Z",
+    )
+    router = ExecutionRouter(
+        policy_repo=_FakePolicyRepo(policy),  # type: ignore[arg-type]
+        account_repo=_SemiAccountRepo(),  # type: ignore[arg-type]
+        strategy_repo=object(),  # type: ignore[arg-type]
+        backtest_repo=object(),  # type: ignore[arg-type]
+        execute_trade=_FakeTrade(),  # type: ignore[arg-type]
+        portfolio_summary=_FakeSummary(),  # type: ignore[arg-type]
+        profile_store=None,
+        enforce_cognitive_gate=False,
+    )
+    result = await router.execute(
+        "pol-paper-gate",
+        [_exit_hit(exit_reason="TARGET_1", event_kind="T1")],
+    )
+    assert result.actions[0].status == "skipped"
+    assert result.actions[0].reason == "paper_auto_env_blocked"
+
+
+@pytest.mark.asyncio
+async def test_protective_exit_blocked_when_layer_g_closed(monkeypatch) -> None:
+    monkeypatch.delenv("PAPER_D_EXECUTE", raising=False)
+    policy = ExecutionPolicyRecord(
+        id="pol-paper-gate",
+        name="paper-gate",
+        definition={"signalKinds": ["exit"]},
+        mode="paper_auto",
+        account_id="acc-1",
+        strategy_definition_id=None,
+        origin="test",
+        enabled=True,
+        user_id=None,
+        created_at="2026-08-26T00:00:00Z",
+        updated_at="2026-08-26T00:00:00Z",
+    )
+    router = ExecutionRouter(
+        policy_repo=_FakePolicyRepo(policy),  # type: ignore[arg-type]
+        account_repo=_SemiAccountRepo(),  # type: ignore[arg-type]
+        strategy_repo=object(),  # type: ignore[arg-type]
+        backtest_repo=object(),  # type: ignore[arg-type]
+        execute_trade=_FakeTrade(),  # type: ignore[arg-type]
+        portfolio_summary=_FakeSummary(),  # type: ignore[arg-type]
+    )
+    with pytest.raises(PaperAutoEnvBlockedError):
+        await router.execute(
+            "pol-paper-gate",
+            [_exit_hit(exit_reason="STRUCTURAL_STOP", event_kind="STOP")],
+        )

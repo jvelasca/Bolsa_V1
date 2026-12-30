@@ -131,6 +131,8 @@ async def test_golden_session_protect_t1_trails_exit(monkeypatch: pytest.MonkeyP
     monkeypatch.setenv("PAPER_D_EXECUTE", "1")
     store = _Store(_open_row())
     sell = _Sell()
+    from paper_desk_golden_fixtures import PaperAccounts
+
     cycle = PaperDeskCycle(
         entry=HonestStubPaperDeskEntry(),
         open_positions=store,
@@ -139,6 +141,7 @@ async def test_golden_session_protect_t1_trails_exit(monkeypatch: pytest.MonkeyP
             exit_persist=PersistPositionFromExit(store),
             sell=sell,
         ),
+        accounts=PaperAccounts(),
     )
 
     protect = await cycle.execute(

@@ -19,7 +19,6 @@ from bolsa_api.api.dependencies import (
     get_paper_desk_cycle_use_case,
     require_account_access,
 )
-from bolsa_application.paper_d_propose import paper_d_execute_allowed
 from bolsa_application.paper_daily_report import build_paper_daily_report
 from bolsa_application.paper_desk_cycle import PaperDeskCycleInput
 
@@ -54,11 +53,25 @@ async def paper_desk_cycle(
     """V1.47 — un ciclo EntryTick + PositionTick. dryRun default true."""
     # Gate de aislamiento (P1 A1): el ciclo actúa sobre account_id del cliente.
     await require_account_access(request, account_id)
-    if not paper_d_execute_allowed() and not body.dry_run:
-        raise HTTPException(
-            status_code=403,
-            detail={"code": "paper_auto_env_blocked", "message": "PAPER_D_EXECUTE off"},
-        )
+    from bolsa_application.paper_auto_http_gate import (
+        PaperAutoEnvBlockedError,
+        read_kill_switch_for_gate,
+        require_paper_auto_layer_g,
+    )
+
+    if not body.dry_run:
+        kill_on, kill_verified = await read_kill_switch_for_gate()
+        try:
+            require_paper_auto_layer_g(
+                "paper_auto",
+                kill_switch_on=kill_on,
+                kill_switch_verified=kill_verified,
+            )
+        except PaperAutoEnvBlockedError as exc:
+            raise HTTPException(
+                status_code=403,
+                detail={"code": "paper_auto_env_blocked", "message": "PAPER_D_EXECUTE off"},
+            ) from exc
 
     uc = get_paper_desk_cycle_use_case(
         session, execution_policy_id=execution_policy_id, dry_run=body.dry_run

@@ -277,18 +277,39 @@ class EvaluatePositionExits:
                 )
                 from bolsa_application.paper_auto_http_gate import (
                     load_account_operating_context,
+                    read_kill_switch_for_gate,
                     require_paper_auto_execute,
+                    require_paper_auto_protective_exit,
+                )
+                from bolsa_application.virtual_auto_execute import (
+                    is_protective_paper_auto_exit,
                 )
 
                 accounts = getattr(self._router, "_accounts", None)
                 acct, settings = await load_account_operating_context(
                     accounts, account_id
                 )
-                require_paper_auto_execute(
-                    exec_policy.mode if exec_policy is not None else None,
-                    account=acct,
-                    settings=settings,
+                kill_on, kill_verified = await read_kill_switch_for_gate()
+                mode = exec_policy.mode if exec_policy is not None else None
+                protective = is_protective_paper_auto_exit(
+                    signal_kind=str(getattr(signal, "kind", "") or "exit"),
                 )
+                if protective:
+                    require_paper_auto_protective_exit(
+                        mode,
+                        account=acct,
+                        settings=settings,
+                        kill_switch_on=kill_on,
+                        kill_switch_verified=kill_verified,
+                    )
+                else:
+                    require_paper_auto_execute(
+                        mode,
+                        account=acct,
+                        settings=settings,
+                        kill_switch_on=kill_on,
+                        kill_switch_verified=kill_verified,
+                    )
                 try:
                     route = await self._router.execute(
                         policy.execution_policy_id,

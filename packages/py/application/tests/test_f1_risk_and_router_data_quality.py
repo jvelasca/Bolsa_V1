@@ -31,6 +31,8 @@ class _FakePolicyRepo:
 class _FakeAccount:
     id = "acc-1"
     type = "simulated"
+    status = "active"
+    is_default = True
     initial_deposit = 10_000.0
     active_profile_id = None
 
@@ -44,9 +46,22 @@ class _FakeAccountRepo:
         _ = account_id, portfolio_id
         return _FakeScope()
 
+    async def get_account(self, account_id: str) -> _FakeAccount:
+        _ = account_id
+        return _FakeAccount()
+
     async def get_settings_json(self, account_id: str) -> dict[str, Any]:
         _ = account_id
-        return {}
+        return {
+            "operatingBook": {
+                "mode": "auto",
+                "autoArmed": True,
+                "autoArmedAt": "2026-08-30T00:00:00Z",
+                "maxOpenPositions": 10,
+                "defaultSizePctOfCash": 10,
+                "countryPrefer": "home_first",
+            }
+        }
 
     async def merge_settings_json(self, account_id: str, fragment: dict[str, Any]) -> None:
         _ = account_id, fragment

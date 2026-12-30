@@ -168,10 +168,13 @@ def _cycle(
         exit_persist=PersistPositionFromExit(store),
         sell=sell,
     )
+    from paper_desk_golden_fixtures import PaperAccounts
+
     return PaperDeskCycle(
         entry=HonestStubPaperDeskEntry(),
         open_positions=store,
         execute_auto=auto,
+        accounts=PaperAccounts(),
     )
 
 

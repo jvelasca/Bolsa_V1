@@ -41,6 +41,9 @@ from bolsa_api.background.auto_worker_shared import (  # noqa: F401
     ADOPTION_COST_SOURCE_NONE,
     ADOPTION_COST_SOURCE_PROJECTION,
     ADOPTION_COST_SOURCE_PROJECTION_AMBIGUOUS_LEDGER,
+    AUTO_BOOK_BLOCKED,
+    AUTO_BOOK_UNREADABLE,
+    AUTO_BOOK_UNRESOLVED,
     AUTO_REAL_PRICE_ENV,
     AUTO_SIM_BACKOFF_MAX_SECONDS,
     AUTO_SIM_TICK_BREAKER_FAILURES,
@@ -1203,6 +1206,7 @@ class AutoSimRuntime:
         # que alguien mire. ``resume()`` es la salida explícita del operador.
         self._tick_failure_streak = 0
         self._paused_reason: str | None = None
+        self._retarget_failed = False
 
     @property
     def worker(self) -> AutoSimulationWorker:
@@ -1449,14 +1453,18 @@ class AutoSimRuntime:
             )
 
             repo = SqlAlchemyAccountRepository(session)
-            active_id = await repo.get_default_account_id()
+            active_id = await repo.resolve_default_account_for_owner()
             if not active_id:
+                self._retarget_failed = True
                 return
             acct = await repo.get_account(active_id)
             if acct is None:
+                self._retarget_failed = True
                 return
             if str(acct.type) != "simulated" or str(acct.status) != "active":
+                self._retarget_failed = True
                 return
+            self._retarget_failed = False
             if str(active_id) == str(self._account_id or ""):
                 return
             logger.info(
@@ -1475,6 +1483,51 @@ class AutoSimRuntime:
             worker._high_price.clear()  # noqa: SLF001
         except Exception:  # noqa: BLE001 — no operar una cuenta no resuelta
             logger.exception("auto_sim retarget a cuenta Activa falló")
+            self._retarget_failed = True
+
+    async def _auto_book_blocks_turn(self, session: Any) -> bool:
+        """ADR-060: el worker no opera sin cuenta, libro AUTO, env, kill y activationAllowed."""
+        from bolsa_application.paper_auto_http_gate import read_kill_switch_for_gate
+        from bolsa_application.virtual_auto_execute import evaluate_virtual_auto_execute
+        from bolsa_infrastructure.database.repositories.account_repository import (  # noqa: PLC0415
+            SqlAlchemyAccountRepository,
+        )
+
+        if self._retarget_failed or not self._account_id:
+            logger.warning(
+                "auto_sim tick omitido: cuenta Activa no resuelta engine=%s",
+                self._engine_id,
+            )
+            self._worker.declare_skip(AUTO_BOOK_UNRESOLVED)
+            return True
+        try:
+            repo = SqlAlchemyAccountRepository(session)
+            acct = await repo.get_account(self._account_id)
+            settings = await repo.get_settings_json(self._account_id)
+        except Exception:  # noqa: BLE001 — sin lectura no hay permiso para operar
+            logger.exception(
+                "auto_sim: libro/cuenta ilegible; turno omitido engine=%s",
+                self._engine_id,
+            )
+            self._worker.declare_skip(AUTO_BOOK_UNREADABLE)
+            return True
+        kill_on, kill_verified = await read_kill_switch_for_gate()
+        decision = evaluate_virtual_auto_execute(
+            acct,
+            settings,
+            kill_switch_on=kill_on,
+            kill_switch_verified=kill_verified,
+        )
+        if decision.allowed:
+            return False
+        logger.warning(
+            "auto_sim tick omitido: %s cuenta=%s engine=%s",
+            decision.reason,
+            self._account_id or "-",
+            self._engine_id,
+        )
+        self._worker.declare_skip(f"{AUTO_BOOK_BLOCKED}:{decision.reason}")
+        return True
 
     async def _operator_intent_blocks_turn(self, session: Any) -> bool:
         """M10 (auditoría .183) — ¿una intención durable ``OFF`` impide este turno?
@@ -1535,6 +1588,8 @@ class AutoSimRuntime:
 
         async with self._session_factory() as session:
             await self._retarget_to_active_account(session)
+            if await self._auto_book_blocks_turn(session):
+                return None
             # M10 (auditoría .183) — la INTENCIÓN durable del operador se lee ANTES de
             # componer stores o tocar la cartera (ver ``_operator_intent_blocks_turn``).
             if await self._operator_intent_blocks_turn(session):

@@ -515,35 +515,46 @@ class PaperDeskCycle:
 
     async def execute(self, inp: PaperDeskCycleInput) -> PaperDeskCycleResult:
         account_id = (inp.account_id or "").strip()
-        from bolsa_application.paper_auto_http_gate import load_account_operating_context
-        from bolsa_application.virtual_auto_execute import evaluate_virtual_auto_execute
+        from bolsa_application.paper_auto_http_gate import (
+            load_account_operating_context,
+            read_kill_switch_for_gate,
+        )
+        from bolsa_application.virtual_auto_execute import (
+            evaluate_layer_g,
+            evaluate_virtual_auto_execute,
+        )
 
         acct, settings = await load_account_operating_context(
             self._accounts, account_id or None
         )
-        kill_on = False
-        try:
-            kill_on = bool(await effective_kill_switch())
-        except Exception:  # noqa: BLE001 — el opening gate vuelve a mirar el kill
-            kill_on = False
-        decision = evaluate_virtual_auto_execute(
-            acct, settings, kill_switch_on=kill_on
+        kill_on, kill_verified = await read_kill_switch_for_gate()
+        layer_g = evaluate_layer_g(
+            kill_switch_on=kill_on,
+            kill_switch_verified=kill_verified,
         )
-        env_ok = decision.allowed
+        entry_decision = evaluate_virtual_auto_execute(
+            acct,
+            settings,
+            kill_switch_on=kill_on,
+            kill_switch_verified=kill_verified,
+        )
+        env_ok = entry_decision.allowed
         notes: list[str] = []
         if inp.dry_run:
             notes.append("dryRun=true — no ledger mutate.")
-        if not env_ok:
+        if not layer_g.allowed:
             notes.append(
                 "PAPER_D_EXECUTE off."
-                if decision.legacy or decision.reason == "legacy_env_off"
+                if layer_g.legacy or layer_g.reason == "legacy_env_off"
                 else "AUTO virtual off."
             )
+        elif not env_ok:
+            notes.append("AUTO virtual off.")
 
         if (
             not inp.dry_run
             and inp.require_env_for_execute
-            and not env_ok
+            and not layer_g.allowed
         ):
             entry = PaperDeskEntryTickResult(
                 status="blocked",
@@ -608,14 +619,21 @@ class PaperDeskCycle:
                 notes=(f"EntryTick blocked: {block_reason} (OR-4).",),
             )
         else:
-            entry = await self._entry.run_entry_tick(
-                account_id=account_id,
-                as_of=inp.as_of,
-                dry_run=inp.dry_run,
-                paper_d_execute=env_ok,
-                execution_policy_id=inp.execution_policy_id,
-                template_id=inp.template_id,
-            )
+            if (not inp.dry_run) and (not env_ok):
+                entry = PaperDeskEntryTickResult(
+                    status="blocked",
+                    reason="paper_auto_env_blocked",
+                    notes=("EntryTick blocked: Capa B (libro/cuenta AUTO).",),
+                )
+            else:
+                entry = await self._entry.run_entry_tick(
+                    account_id=account_id,
+                    as_of=inp.as_of,
+                    dry_run=inp.dry_run,
+                    paper_d_execute=env_ok,
+                    execution_policy_id=inp.execution_policy_id,
+                    template_id=inp.template_id,
+                )
 
         policy = resolve_operating_policy(inp.template_id)
         session = ctx.session
@@ -684,6 +702,19 @@ class PaperDeskCycle:
                 )
                 continue
 
+            from bolsa_application.virtual_auto_execute import (
+                is_protective_paper_auto_exit,
+            )
+
+            protective_exit = is_protective_paper_auto_exit(
+                signal_kind="exit",
+                exit_reason=str(exit_plan.primary_reason or ""),
+                immediate_risk=immediate_risk,
+            )
+            exit_execute_ok = bool(layer_g.allowed) and (
+                protective_exit or env_ok
+            )
+
             if inp.dry_run or self._execute_auto is None:
                 rows_out.append(
                     _dry_run_position_row(
@@ -691,7 +722,7 @@ class PaperDeskCycle:
                         pos,
                         exit_plan,
                         policy,
-                        paper_d_execute=env_ok,
+                        paper_d_execute=exit_execute_ok,
                         data_stale=data_stale,
                         market_closed=market_closed,
                         portfolio_drift=portfolio_drift,
@@ -710,7 +741,7 @@ class PaperDeskCycle:
                     exit_plan=exit_plan,
                     operating_policy=policy,
                     mark_price=float(mark),
-                    paper_d_execute=env_ok,
+                    paper_d_execute=exit_execute_ok,
                     data_stale=data_stale,
                     market_closed=market_closed,
                     portfolio_drift=portfolio_drift,

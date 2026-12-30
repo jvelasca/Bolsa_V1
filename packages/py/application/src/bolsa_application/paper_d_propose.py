@@ -280,6 +280,7 @@ class ProposePaperDPlan:
             policy_acct = getattr(policy, "account_id", None) if policy else None
             from bolsa_application.paper_auto_http_gate import (
                 load_account_operating_context,
+                read_kill_switch_for_gate,
             )
             from bolsa_application.virtual_auto_execute import (
                 evaluate_virtual_auto_execute,
@@ -288,7 +289,13 @@ class ProposePaperDPlan:
             account, settings = await load_account_operating_context(
                 self._accounts, str(policy_acct) if policy_acct else None
             )
-            decision = evaluate_virtual_auto_execute(account, settings)
+            kill_on, kill_verified = await read_kill_switch_for_gate()
+            decision = evaluate_virtual_auto_execute(
+                account,
+                settings,
+                kill_switch_on=kill_on,
+                kill_switch_verified=kill_verified,
+            )
             execute_allowed = decision.allowed
             if not execute_allowed:
                 execute_status = "blocked_env"

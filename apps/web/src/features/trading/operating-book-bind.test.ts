@@ -3,6 +3,7 @@ import { defaultOperatingBook } from "@bolsa/shared";
 import {
   bindOperatingBook,
   getBoundOperatingBook,
+  operatingBookFromLegacyLocalStorage,
   unbindOperatingBook,
 } from "@/features/trading/operating-book-bind";
 import { loadDemoBookPrefs } from "@/features/trading/demo-book-prefs";
@@ -32,5 +33,19 @@ describe("operating-book-bind — modo por cuenta", () => {
     expect(loadDemoBookPrefs().mode).toBe("auto");
     expect(loadAutoArm().armed).toBe(true);
     expect(getBoundOperatingBook()?.mode).toBe("auto");
+  });
+
+  it("la migración legado no traslada autoArmed global a la cuenta", () => {
+    localStorage.setItem(
+      "bolsa-demo-book-prefs-v1",
+      JSON.stringify({ mode: "auto", maxOpenPositions: 8 }),
+    );
+    localStorage.setItem(
+      "bolsa-demo-book-auto-arm-v1",
+      JSON.stringify({ armed: true, armedAt: "2026-12-30T00:00:00.000Z" }),
+    );
+    const migrated = operatingBookFromLegacyLocalStorage();
+    expect(migrated.autoArmed).toBe(false);
+    expect(migrated.mode).toBe("semi");
   });
 });

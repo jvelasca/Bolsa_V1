@@ -151,10 +151,13 @@ def _cycle(store: _CasStore, sell: _IdempotentSell) -> PaperDeskCycle:
         exit_persist=PersistPositionFromExit(store),
         sell=sell,
     )
+    from paper_desk_golden_fixtures import PaperAccounts
+
     return PaperDeskCycle(
         entry=HonestStubPaperDeskEntry(),
         open_positions=store,
         execute_auto=auto,
+        accounts=PaperAccounts(),
     )
 
 
@@ -520,8 +523,10 @@ async def test_caos_kill_switch_denies_auto(monkeypatch: pytest.MonkeyPatch) -> 
                 context=build_test_operational_context(marks={"MSFT": 94.0}),
             )
         )
-        assert result.positions[0].status == "denied"
-        assert "kill_switch" in (result.positions[0].reason or "")
+        # ADR-060: kill ON cierra Capa G; el ciclo aborta sin evaluar posiciones.
+        assert result.blocked is True
+        assert result.block_reason == "paper_auto_env_blocked"
+        assert result.positions == ()
         assert sell.execute_count == 0
 
         store_t = _CasStore(_open_row(stop=95.0))
@@ -538,8 +543,9 @@ async def test_caos_kill_switch_denies_auto(monkeypatch: pytest.MonkeyPatch) -> 
                 ),
             )
         )
-        assert trail.positions[0].status == "denied"
-        assert "kill_switch" in (trail.positions[0].reason or "")
+        assert trail.blocked is True
+        assert trail.block_reason == "paper_auto_env_blocked"
+        assert trail.positions == ()
         revs = revisions_from_raw(store_t.row["position_state"].get("revisions"))
         assert not any(r.origin == "trail" for r in revs)
         assert sell_t.execute_count == 0

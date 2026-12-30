@@ -175,9 +175,23 @@ class SeqTrade:
         return type("TradeResult", (), {"transaction": tx})()
 
 
+ARMED_AUTO_SETTINGS: dict[str, Any] = {
+    "operatingBook": {
+        "mode": "auto",
+        "autoArmed": True,
+        "autoArmedAt": "2026-09-01T00:00:00Z",
+        "maxOpenPositions": 10,
+        "defaultSizePctOfCash": 10,
+        "countryPrefer": "home_first",
+    }
+}
+
+
 class PaperAccount:
     id = "acc-demo"
     type = "simulated"
+    status = "active"
+    is_default = True
     initial_deposit = 10_000.0
     active_profile_id = None
 
@@ -191,9 +205,13 @@ class PaperAccounts:
         _ = account_id, portfolio_id
         return PaperScope()
 
+    async def get_account(self, account_id: str) -> PaperAccount:
+        _ = account_id
+        return PaperAccount()
+
     async def get_settings_json(self, account_id: str) -> dict[str, Any]:
         _ = account_id
-        return {}
+        return dict(ARMED_AUTO_SETTINGS)
 
     async def merge_settings_json(self, account_id: str, fragment: dict[str, Any]) -> None:
         _ = account_id, fragment
@@ -314,6 +332,7 @@ def build_cycles(
         instruments=Instruments(),
         router=router,
         policies=Policies(policy),
+        accounts=PaperAccounts(),
     )
     entry_tick = EstudioPaperDeskEntry(
         propose=propose,
@@ -325,15 +344,18 @@ def build_cycles(
         exit_persist=PersistPositionFromExit(store),
         sell=sell,
     )
+    accounts = PaperAccounts()
     birth_cycle = PaperDeskCycle(
         entry=entry_tick,
         open_positions=store,
         execute_auto=execute_auto,
+        accounts=accounts,
     )
     position_cycle = PaperDeskCycle(
         entry=HonestStubPaperDeskEntry(),
         open_positions=store,
         execute_auto=execute_auto,
+        accounts=accounts,
     )
     return birth_cycle, position_cycle
 

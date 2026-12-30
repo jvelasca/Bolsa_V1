@@ -278,7 +278,6 @@ async def _seed_instrument(
     from datetime import UTC, datetime
 
     from bolsa_infrastructure.database.models.tables import InstrumentRow
-
     from tests.support.fa_pit import healthy_statement_pack
 
     pack = {
@@ -732,6 +731,8 @@ async def test_a9_scheduler_process_full_day_pg_zero_human(
     # (día determinista) y el ledger de runs anteriores la referencia
     # (``ON DELETE SET NULL`` contaminaría asientos ya escritos).
     if account_id:
+        from sqlalchemy import delete
+
         from bolsa_infrastructure.database.models.tables import (
             SimAutoPositionRow as PosRow,
         )
@@ -741,7 +742,6 @@ async def test_a9_scheduler_process_full_day_pg_zero_human(
         from bolsa_infrastructure.database.repositories.account_repository import (
             SqlAlchemyAccountRepository,
         )
-        from sqlalchemy import delete
 
         async with sched_process_factory() as session:
             await session.execute(delete(PosRow).where(PosRow.account_id == account_id))
@@ -950,13 +950,14 @@ async def test_a9_scheduler_process_restart_with_open_protected_position_pg(
 
     # Cleanup (el instrumento se deja: identidad determinista compartida entre runs).
     if account_id:
+        from sqlalchemy import delete
+
         from bolsa_infrastructure.database.models.tables import (
             SimFillFinanceContextRow as CtxRow,
         )
         from bolsa_infrastructure.database.repositories.account_repository import (
             SqlAlchemyAccountRepository,
         )
-        from sqlalchemy import delete
 
         async with sched_process_factory() as session:
             await session.execute(delete(PosRow).where(PosRow.account_id == account_id))

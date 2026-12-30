@@ -110,6 +110,12 @@ async def test_create_account_with_settings_and_trade_fees() -> None:
                 # COM-D1 — el perfil fiscal viaja íntegro: la proyección de plusvalías
                 # es un campo del contrato, no un adorno del preset TS.
                 assert account["settings"]["tax"]["capitalGainsTaxPct"] == 19
+                book = await client.get(f"/api/accounts/{account_id}/operating-book")
+                assert book.status_code == 200, book.text
+                payload = book.json()
+                assert payload["persisted"] is True
+                assert payload["operatingBook"]["mode"] == "semi"
+                assert payload["operatingBook"]["autoArmed"] is False
 
                 patch = await client.patch(
                     f"/api/accounts/{account_id}/settings",

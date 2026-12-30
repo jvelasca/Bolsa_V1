@@ -10,7 +10,6 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from bolsa_domain.entities.investor_profile import InvestorProfileRecord
 
 from bolsa_application.investor_profile_guards import InvestorProfileGuardError
 from bolsa_application.investor_profiles import (
@@ -22,6 +21,7 @@ from bolsa_application.investor_profiles import (
     EnsureDefaultInvestorProfile,
     EnsureDefaultsForAccounts,
 )
+from bolsa_domain.entities.investor_profile import InvestorProfileRecord
 
 
 class FakeStore:

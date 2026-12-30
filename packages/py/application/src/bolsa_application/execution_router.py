@@ -780,24 +780,26 @@ class ExecutionRouter:
 
         from bolsa_application.paper_auto_http_gate import (
             load_account_operating_context,
+            read_kill_switch_for_gate,
             require_paper_auto_execute,
+            require_paper_auto_layer_g,
+            require_paper_auto_protective_exit,
         )
-        from bolsa_application.risk_runtime import effective_kill_switch
+        from bolsa_application.virtual_auto_execute import is_protective_paper_auto_exit
 
         account, settings = await load_account_operating_context(
             self._accounts, policy.account_id
         )
-        kill_on = False
-        try:
-            kill_on = bool(await effective_kill_switch())
-        except Exception:  # noqa: BLE001 — el opening gate vuelve a mirar el kill
-            kill_on = False
-        require_paper_auto_execute(
+        kill_on, kill_verified = await read_kill_switch_for_gate()
+        require_paper_auto_layer_g(
             policy.mode,
-            account=account,
-            settings=settings,
             kill_switch_on=kill_on,
+            kill_switch_verified=kill_verified,
         )
+        paper_auto_account = account
+        paper_auto_settings = settings
+        paper_auto_kill_on = kill_on
+        paper_auto_kill_verified = kill_verified
 
         definition = policy.definition
         allowed_kinds = set(definition.get("signalKinds") or [])
@@ -844,6 +846,49 @@ class ExecutionRouter:
         for hit in hits:
             signal = _signal_from_hit(hit)
             kind = str(signal.kind)
+            if policy.mode == "paper_auto":
+                protective = is_protective_paper_auto_exit(
+                    signal_kind=kind,
+                    event_kind=str(hit.get("eventKind") or "") or None,
+                    exit_reason=str(
+                        hit.get("exitReason") or hit.get("primaryReason") or ""
+                    )
+                    or None,
+                    immediate_risk=bool(hit.get("immediateRisk")),
+                )
+                try:
+                    if protective:
+                        require_paper_auto_protective_exit(
+                            policy.mode,
+                            account=paper_auto_account,
+                            settings=paper_auto_settings,
+                            kill_switch_on=paper_auto_kill_on,
+                            kill_switch_verified=paper_auto_kill_verified,
+                        )
+                    else:
+                        require_paper_auto_execute(
+                            policy.mode,
+                            account=paper_auto_account,
+                            settings=paper_auto_settings,
+                            kill_switch_on=paper_auto_kill_on,
+                            kill_switch_verified=paper_auto_kill_verified,
+                        )
+                except Exception as exc:
+                    from bolsa_application.paper_auto_http_gate import (
+                        PaperAutoEnvBlockedError,
+                    )
+
+                    if isinstance(exc, PaperAutoEnvBlockedError):
+                        actions.append(
+                            ExecutionActionResult(
+                                instrument_id=signal.instrument_id,
+                                signal_kind=kind,
+                                status="skipped",
+                                reason="paper_auto_env_blocked",
+                            )
+                        )
+                        continue
+                    raise
             if signal.has_lookahead():
                 actions.append(_lookahead_skip(signal))
                 continue

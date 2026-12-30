@@ -21,3 +21,12 @@ def _reset_equity_mark_book() -> None:
     GLOBAL_EQUITY_MARK_BOOK.reset()
     yield
     GLOBAL_EQUITY_MARK_BOOK.reset()
+
+
+@pytest.fixture(autouse=True)
+def _paper_auto_activation_open_in_unit_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Los tests de execute abren Capa G; el runtime sigue con activationAllowed=false."""
+    monkeypatch.setattr(
+        "bolsa_application.virtual_auto_execute.paper_auto_activation_allowed",
+        lambda: True,
+    )

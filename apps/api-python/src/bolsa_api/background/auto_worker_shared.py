@@ -285,6 +285,15 @@ OPERATOR_INTENT_OFF = "operator_intent_off"
 #: M10 — la intención no se pudo LEER: no hay permiso declarado, así que no se opera.
 OPERATOR_INTENT_UNREADABLE = "operator_intent_unreadable"
 
+#: ADR-060 — retarget o cuenta Activa no resuelta: no se opera la cuenta anterior.
+AUTO_BOOK_UNRESOLVED = "auto_book_unresolved"
+
+#: ADR-060 — lectura de cuenta/libro fallida: fail-closed.
+AUTO_BOOK_UNREADABLE = "auto_book_unreadable"
+
+#: ADR-060 — Capa G/B deniega el tick (env, activation, kill, libro).
+AUTO_BOOK_BLOCKED = "auto_book_blocked"
+
 #: M7 (auditoría .183) — el CONTROL PLANE (universo del watch o estrategia ACTIVE) dejó
 #: de refrescarse. El proceso sigue vivo y conserva el último dato válido, así que no se
 #: detiene —un cierre reduce riesgo y debe seguir siendo posible—, pero NINGUNA apertura
@@ -967,6 +976,9 @@ __all__ = [
     'OPERATIVE_DURABLE_SEAMS',
     'OPERATOR_INTENT_OFF',
     'OPERATOR_INTENT_UNREADABLE',
+    'AUTO_BOOK_UNRESOLVED',
+    'AUTO_BOOK_UNREADABLE',
+    'AUTO_BOOK_BLOCKED',
     'PendingExitIntent',
     'PriceScript',
     'ProtectionConfig',

@@ -416,6 +416,7 @@ async def test_gp_desk_05_opening_gate_deny_no_intent(
         instruments=_Instruments(),
         router=router,
         policies=_Policies(_paper_policy()),
+        accounts=_PaperAccounts(),
     )
     entry = EstudioPaperDeskEntry(
         propose=propose,
@@ -558,6 +559,8 @@ class _SeqTrade:
 class _PaperAccount:
     id = "acc-demo"
     type = "simulated"
+    status = "active"
+    is_default = True
     initial_deposit = 10_000.0
     active_profile_id = None
 
@@ -571,9 +574,22 @@ class _PaperAccounts:
         _ = account_id, portfolio_id
         return _PaperScope()
 
+    async def get_account(self, account_id: str) -> _PaperAccount:
+        _ = account_id
+        return _PaperAccount()
+
     async def get_settings_json(self, account_id: str) -> dict[str, Any]:
         _ = account_id
-        return {}
+        return {
+            "operatingBook": {
+                "mode": "auto",
+                "autoArmed": True,
+                "autoArmedAt": "2026-09-01T00:00:00Z",
+                "maxOpenPositions": 10,
+                "defaultSizePctOfCash": 10,
+                "countryPrefer": "home_first",
+            }
+        }
 
     async def merge_settings_json(self, account_id: str, fragment: dict[str, Any]) -> None:
         _ = account_id, fragment
@@ -681,6 +697,7 @@ async def test_gp_desk_08_estudio_fill_preserves_identities(
         instruments=_Instruments(),
         router=router,
         policies=_Policies(policy),
+        accounts=_PaperAccounts(),
     )
     entry = EstudioPaperDeskEntry(
         propose=propose,
@@ -750,6 +767,7 @@ async def test_gp_desk_05b_estudio_gate_deny_no_position(
         instruments=_Instruments(),
         router=router,
         policies=_Policies(policy),
+        accounts=_PaperAccounts(),
     )
     entry = EstudioPaperDeskEntry(
         propose=propose,

@@ -14,10 +14,10 @@ from bolsa_domain.account_settings import (
     settings_from_dict,
     settings_to_dict,
 )
-from bolsa_domain.operating_book import operating_book_from_settings
 from bolsa_domain.entities.account import AccountScope, InvestmentAccount, InvestmentPortfolio
 from bolsa_domain.errors import AccountClosedError
 from bolsa_domain.money import to_decimal
+from bolsa_domain.operating_book import operating_book_from_settings
 from bolsa_infrastructure.config import get_settings as load_app_settings
 from bolsa_infrastructure.database.models import (
     ConfidenceStateRow,
@@ -308,6 +308,14 @@ class SqlAlchemyAccountRepository:
             resolved_settings = default_account_settings(commission_preset_id, "ES")
 
         default_name = "Cuenta simulada" if account_type == "simulated" else "Cuenta paper"
+        settings_payload = settings_to_dict(resolved_settings)
+        if account_type == "simulated":
+            from bolsa_domain.operating_book import (
+                OPERATING_BOOK_KEY,
+                default_operating_book,
+            )
+
+            settings_payload[OPERATING_BOOK_KEY] = default_operating_book()
         account = InvestmentAccountRow(
             id=new_id(),
             user_id=_app_owner_id(),
@@ -323,7 +331,7 @@ class SqlAlchemyAccountRepository:
             if margin_call_level_pct is not None
             else None,
             is_default=False,
-            settings_json=settings_to_dict(resolved_settings),
+            settings_json=settings_payload,
             strategy_definition_id=strategy_definition_id,
             source_backtest_run_id=source_backtest_run_id,
             created_at=now,

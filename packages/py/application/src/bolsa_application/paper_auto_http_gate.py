@@ -7,8 +7,8 @@ V1.17.1: el mismo gate vive también en ``ExecutionRouter.execute()`` para que
 un cuarto camino que llame al Router directamente no se salte el flag.
 ``inform_only`` / ``alert`` / ``live_auto`` no pasan por aquí.
 
-Cuentas simulated con ``operatingBook`` persistido: el libro puede bloquear
-SEMI/MANUAL y cuentas no Activas. Execute sigue exigiendo ``PAPER_D_EXECUTE``.
+ADR-060: Capa G cierra entradas y salidas. Capa B gobierna aperturas cuando G
+está abierta. Las salidas protectoras usan ``require_paper_auto_protective_exit``.
 """
 
 from __future__ import annotations
@@ -16,7 +16,11 @@ from __future__ import annotations
 from typing import Any
 
 from bolsa_application.paper_d_propose import paper_d_execute_allowed
-from bolsa_application.virtual_auto_execute import evaluate_virtual_auto_execute
+from bolsa_application.virtual_auto_execute import (
+    evaluate_layer_g,
+    evaluate_protective_exit_execute,
+    evaluate_virtual_auto_execute,
+)
 
 PAPER_AUTO_ENV_BLOCKED = "paper_auto_env_blocked"
 LAB_EXIT_EXECUTE_RETIRED = "lab_exit_execute_retired"
@@ -44,20 +48,70 @@ def require_http_paper_auto_env(policy_mode: str | None) -> None:
         raise PaperAutoEnvBlockedError()
 
 
+async def read_kill_switch_for_gate() -> tuple[bool, bool]:
+    """Devuelve ``(kill_on, verified)``. ``verified=False`` ⇒ fail-closed."""
+    from bolsa_application.risk_runtime import effective_kill_switch
+
+    try:
+        return bool(await effective_kill_switch()), True
+    except Exception:  # noqa: BLE001 — sin lectura no hay permiso
+        return True, False
+
+
 def require_paper_auto_execute(
     policy_mode: str | None,
     *,
     account: Any | None = None,
     settings: dict[str, Any] | None = None,
     kill_switch_on: bool = False,
+    kill_switch_verified: bool = True,
 ) -> None:
-    """Autoriza ``paper_auto``: libro puede bloquear; execute exige env."""
+    """Autoriza apertura ``paper_auto``: Capa G + Capa B."""
     if str(policy_mode or "") != "paper_auto":
         return
     decision = evaluate_virtual_auto_execute(
         account,
         settings,
         kill_switch_on=kill_switch_on,
+        kill_switch_verified=kill_switch_verified,
+    )
+    if not decision.allowed:
+        raise PaperAutoEnvBlockedError()
+
+
+def require_paper_auto_layer_g(
+    policy_mode: str | None,
+    *,
+    kill_switch_on: bool = False,
+    kill_switch_verified: bool = True,
+) -> None:
+    """Capa G: si está cerrada, ni entradas ni salidas ``paper_auto``."""
+    if str(policy_mode or "") != "paper_auto":
+        return
+    decision = evaluate_layer_g(
+        kill_switch_on=kill_switch_on,
+        kill_switch_verified=kill_switch_verified,
+    )
+    if not decision.allowed:
+        raise PaperAutoEnvBlockedError()
+
+
+def require_paper_auto_protective_exit(
+    policy_mode: str | None,
+    *,
+    account: Any | None = None,
+    settings: dict[str, Any] | None = None,
+    kill_switch_on: bool = False,
+    kill_switch_verified: bool = True,
+) -> None:
+    """Salida protectora: Capa G + cuenta simulated. Capa B no aplica."""
+    if str(policy_mode or "") != "paper_auto":
+        return
+    decision = evaluate_protective_exit_execute(
+        account,
+        settings,
+        kill_switch_on=kill_switch_on,
+        kill_switch_verified=kill_switch_verified,
     )
     if not decision.allowed:
         raise PaperAutoEnvBlockedError()
@@ -78,6 +132,6 @@ async def load_account_operating_context(
             account = await getter(account_id)
         if settings_getter is not None:
             settings = await settings_getter(account_id)
-    except Exception:  # noqa: BLE001 — fail-closed legado si no hay cuenta
+    except Exception:  # noqa: BLE001 — fail-closed: sin cuenta no hay permiso
         return None, None
     return account, settings

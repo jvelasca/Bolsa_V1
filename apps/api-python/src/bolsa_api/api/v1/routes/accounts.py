@@ -417,6 +417,15 @@ async def patch_account_operating_book(
 
     book = normalize_operating_book(body.model_dump())
     try:
+        account = await get_account_repository(session).get_account(account_id)
+        if str(account.type) != "simulated":
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "code": "operating_book_simulated_only",
+                    "message": "operatingBook solo aplica a cuentas simulated",
+                },
+            )
         await get_account_repository(session).merge_settings_json(
             account_id, {OPERATING_BOOK_KEY: book}
         )

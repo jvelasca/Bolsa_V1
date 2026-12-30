@@ -42,17 +42,37 @@ class RouterPaperPositionSell:
             policy = None
         from bolsa_application.paper_auto_http_gate import (
             load_account_operating_context,
+            read_kill_switch_for_gate,
             require_paper_auto_execute,
+            require_paper_auto_protective_exit,
         )
+        from bolsa_application.virtual_auto_execute import is_protective_paper_auto_exit
 
         accounts = getattr(self._router, "_accounts", None)
         acct, settings = await load_account_operating_context(accounts, account_id)
+        kill_on, kill_verified = await read_kill_switch_for_gate()
+        mode = getattr(policy, "mode", "paper_auto") if policy is not None else "paper_auto"
+        protective = is_protective_paper_auto_exit(
+            signal_kind="exit" if full_exit else "reduce",
+            event_kind=event_kind,
+        )
         try:
-            require_paper_auto_execute(
-                getattr(policy, "mode", "paper_auto") if policy is not None else "paper_auto",
-                account=acct,
-                settings=settings,
-            )
+            if protective:
+                require_paper_auto_protective_exit(
+                    mode,
+                    account=acct,
+                    settings=settings,
+                    kill_switch_on=kill_on,
+                    kill_switch_verified=kill_verified,
+                )
+            else:
+                require_paper_auto_execute(
+                    mode,
+                    account=acct,
+                    settings=settings,
+                    kill_switch_on=kill_on,
+                    kill_switch_verified=kill_verified,
+                )
         except PaperAutoEnvBlockedError:
             return PaperPositionSellResult(
                 status="blocked",

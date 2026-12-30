@@ -12,6 +12,7 @@ import {
   persistOperatingBookNow,
   unbindOperatingBook,
 } from "@/features/trading/operating-book-bind";
+import { normalizeOperatingBook } from "@bolsa/shared";
 import { api } from "@/lib/api";
 
 export function OperatingBookHost() {
@@ -37,14 +38,25 @@ export function OperatingBookHost() {
           return;
         }
         const migrated = operatingBookFromLegacyLocalStorage();
-        bindOperatingBook(account.id, migrated);
-        await persistOperatingBookNow(account.id, migrated);
+        const safe = normalizeOperatingBook({
+          ...migrated,
+          mode: migrated.mode === "manual" ? "manual" : "semi",
+          autoArmed: false,
+          autoArmedAt: null,
+        });
+        bindOperatingBook(account.id, safe);
+        await persistOperatingBookNow(account.id, safe);
         void qc.invalidateQueries({ queryKey: ["accounts"] });
       } catch {
         if (!cancelled) {
           bindOperatingBook(
             account.id,
-            account.operatingBook ?? operatingBookFromLegacyLocalStorage(),
+            account.operatingBook ??
+              normalizeOperatingBook({
+                ...operatingBookFromLegacyLocalStorage(),
+                autoArmed: false,
+                autoArmedAt: null,
+              }),
           );
         }
       }

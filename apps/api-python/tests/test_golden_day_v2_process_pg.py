@@ -252,7 +252,6 @@ async def _seed_instrument(
     idempotencia aquí es un no-op en la práctica y no un contrato de persistencia.
     """
     from bolsa_infrastructure.database.models.tables import InstrumentRow
-
     from tests.support.fa_pit import healthy_statement_pack
 
     now = datetime.now(UTC)

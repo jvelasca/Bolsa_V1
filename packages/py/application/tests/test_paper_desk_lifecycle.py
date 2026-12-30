@@ -192,6 +192,8 @@ class _Sell:
 
 def _cycle(store: _Store, sell: _Sell | None = None) -> PaperDeskCycle:
     seller = sell or _Sell()
+    from paper_desk_golden_fixtures import PaperAccounts
+
     return PaperDeskCycle(
         entry=HonestStubPaperDeskEntry(),
         open_positions=store,
@@ -200,6 +202,7 @@ def _cycle(store: _Store, sell: _Sell | None = None) -> PaperDeskCycle:
             exit_persist=PersistPositionFromExit(store),
             sell=seller,
         ),
+        accounts=PaperAccounts(),
     )
 
 
