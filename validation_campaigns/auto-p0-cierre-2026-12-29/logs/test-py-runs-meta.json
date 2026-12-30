@@ -1,0 +1,22 @@
+﻿[
+    {
+        "run":  1,
+        "command":  "pnpm test:py",
+        "startedAtUtc":  "2026-12-29T12:23:40.1350436Z",
+        "endedAtUtc":  "2026-12-29T12:38:23.2559616Z",
+        "durationSeconds":  883.11,
+        "exitCode":  0,
+        "stdoutLog":  "logs/test-py-run1.out.log",
+        "stderrLog":  "logs/test-py-run1.err.log"
+    },
+    {
+        "run":  2,
+        "command":  "pnpm test:py",
+        "startedAtUtc":  "2026-12-29T12:38:23.2667906Z",
+        "endedAtUtc":  "2026-12-29T12:53:05.4825123Z",
+        "durationSeconds":  882.21,
+        "exitCode":  0,
+        "stdoutLog":  "logs/test-py-run2.out.log",
+        "stderrLog":  "logs/test-py-run2.err.log"
+    }
+]

@@ -1,0 +1,82 @@
+{
+  "campaign": "auto-observacion-launcher-2026-12-29",
+  "question": "Significado efectivo de autoWorkerEnabled=true en logs/agent/scheduler-heartbeat.json",
+  "readOnly": true,
+  "semanticsOfHeartbeatField": {
+    "source": "apps/api-python/src/bolsa_api/workers/scheduler_worker.py#L174-L185",
+    "expression": "autoWorkerEnabled = bool(auto_runtime_snapshot()[\"workerEnabled\"])",
+    "snapshotSource": "apps/api-python/src/bolsa_api/auto_runtime.py#L54-L59",
+    "meaning": "Valor de la variable de entorno AUTO_SIMULATION_WORKER_ENABLED leido por auto_runtime_snapshot() en el proceso scheduler en el momento del latido; default False.",
+    "doesNotProve": [
+      "Que exista un worker AUTO en ejecucion (no hay campo autoWorkerRunning; el latido no verifica tasks activos).",
+      "Que existan mandatos u operaciones en curso.",
+      "Que la autorizacion operativa este concedida (activationAllowed=false)."
+    ],
+    "contrastWithRunningWorker": "El arranque real de AutoSimulationWorker esta condicionado a sim_worker_enabled(); si el flag esta apagado devuelve None y registra AUTO apagado/desactivado (apps/api-python/src/bolsa_api/background/auto_worker_runtime.py#L1854-L1858)."
+  },
+  "originOfTrueValue": {
+    "verdict": "CAUSA_TECNICA_IDENTIFICADA_COMO_SUBPROCESO_DE_TEST_PYTEST",
+    "confidence": "alta (codigo + ventana temporal); test concreto no determinable con logs persistidos",
+    "explanation": "Dos archivos de test del repo lanzan el proceso real 'python -m bolsa_api.workers.scheduler_worker' con AUTO_SIMULATION_WORKER_ENABLED=1 y no sobrescriben BOLSA_PROCESS_HEARTBEAT_DIR. process_heartbeat.heartbeat_dir() usa por defecto <repo>/logs/agent, por lo que el latido del hijo de pytest cae en logs/agent/scheduler-heartbeat.json con autoWorkerEnabled=true (y diaDWorkerRunning=true por DIA_D_SIM_RUN_WORKER_ENABLED=true en .env).",
+    "candidateTests": [
+      {
+        "file": "apps/api-python/tests/test_a9_scheduler_process_pg_zero_human.py",
+        "lines": [570, 820],
+        "setsAutoSimulationWorkerEnabled": "1",
+        "overridesBolsaProcessHeartbeatDir": false,
+        "spawnsScheduler": true
+      },
+      {
+        "file": "apps/api-python/tests/test_golden_day_v2_process_pg.py",
+        "lines": [820, 869],
+        "setsAutoSimulationWorkerEnabled": "1",
+        "overridesBolsaProcessHeartbeatDir": false,
+        "spawnsScheduler": true,
+        "evidenceInRun2Log": "logs/test-py-run2.out.log contiene warnings de test_golden_day_v2_process_pg.py:66"
+      }
+    ],
+    "heartbeatPathLogic": "apps/api-python/src/bolsa_api/process_heartbeat.py#L27-L54: BOLSA_PROCESS_HEARTBEAT_DIR si existe; si no, <repo>/logs/agent/<role>-heartbeat.json",
+    "repoWideHeartbeatOverride": "Solo apps/api-python/tests/test_dia_d_sim_worker_status.py usa monkeypatch.setenv('BOLSA_PROCESS_HEARTBEAT_DIR', tmp_path); no hay override en conftest.py ni en los tests que lanzan scheduler.",
+    "timeline": {
+      "fullRun2StartedAtUtc": "2026-12-29T12:38:23.2667906Z",
+      "fullRun2EndedAtUtc": "2026-12-29T12:53:05.4825123Z",
+      "heartbeatAtUtc": "2026-12-29T12:51:11.744046+00:00",
+      "heartbeatFallsInsideRun2": true,
+      "heartbeatPid": 18096,
+      "heartbeatPidAliveAtSampling": false
+    },
+    "discardedAlternatives": [
+      "Launcher local: supervisor.start_app ejecuta node scripts/run-dev.mjs (no run-dev-auto.mjs); run-dev.mjs carga .env (sin AUTO_SIMULATION_WORKER_ENABLED) y no inyecta el flag. No hay logs/dev ni dev.json ni listeners de la APP.",
+      "Perfil dev:auto: scripts/run-dev-auto.mjs inyecta AUTO_SIMULATION_WORKER_ENABLED=1, pero no hay rastro de ejecucion en terminales/transcripciones recientes ni logs asociados."
+    ]
+  },
+  "launcherContrast": {
+    "launcherProbeFlag": "apps/launcher/bolsa_launcher/probes.py#L344: snap.auto_sim_enabled = _truthy(_env_flag('AUTO_SIMULATION_WORKER_ENABLED', '0'))",
+    "launcherEnvResolution": "apps/launcher/bolsa_launcher/probes.py#L240-L255: os.environ primero; si no, .env del repo; default '0'.",
+    "effectiveLauncherValueNow": false,
+    "heartbeatSourceIsIndependent": true,
+    "launcherStartsRunDev": "apps/launcher/bolsa_launcher/supervisor.py#L430-L436: hereda os.environ y lanza node scripts/run-dev.mjs; run-dev.mjs#L19 carga .env sin pisar entorno y run-dev.mjs#L418-L425 lanza scheduler_worker con process.env.",
+    "devAutoProfile": "scripts/run-dev-auto.mjs#L28-L50: unico perfil que inyecta AUTO_SIMULATION_WORKER_ENABLED=1; no invocado por el launcher.",
+    "conclusion": "La configuracion efectiva del launcher (entorno del launcher + .env) mantiene AUTO apagado; el true del latido es una lectura del entorno del proceso scheduler hijo de pytest, no del perfil del launcher."
+  },
+  "localHistorySearches": {
+    "terminalsFolder": "Sin coincidencias de AUTO_SIMULATION_WORKER_ENABLED, dev:auto, run-dev-auto, scheduler-heartbeat, 18096, autoWorkerEnabled.",
+    "workspaceLogs": "logs/ solo contiene la coincidencia en logs/agent/scheduler-heartbeat.json y eventos test:py en logs/agent/events.log; sin rastro de dev:auto.",
+    "recentAgentTranscripts": "Revisadas las 15 transcripciones .jsonl mas recientes: solo b9509... (esta sesion y la anterior, posteriores al latido) y e7e8... (lecturas/ediciones de codigo) mencionan los terminos; sin comandos de arranque de dev:auto ni exportacion de la variable."
+  },
+  "threeSeparatedStates": {
+    "autoWorkerEnabledTrue": "Declaracion de configuracion leida en el proceso scheduler que emitio el latido (variable presente en su entorno).",
+    "workerProcess": "PID 18096 del latido no existe en el muestreo; sin procesos scheduler/worker/API activos; puertos 8000/5173/3002 sin listeners.",
+    "activationAllowed": false
+  },
+  "verdict": "OBSERVACION_ACLARADA_SIN_CAMBIO_DE_GOBERNANZA",
+  "governanceInvariants": {
+    "activationAllowed": false,
+    "money": "VIRTUAL",
+    "gate0Pit": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave1ClosureApplied": false,
+    "wave1Closed": "3/7",
+    "wave2": "NOT_AUTHORIZED"
+  }
+}

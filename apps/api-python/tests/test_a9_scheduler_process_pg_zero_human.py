@@ -32,6 +32,11 @@ from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from _process_isolation import (
+    PROCESS_HEARTBEAT_DIR_ENV,
+    ensure_process_heartbeat_isolated,
+    isolated_process_heartbeat_dir,
+)
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -41,6 +46,17 @@ _DOTENV = _REPO_ROOT / ".env"
 #: dentro del repo: ``operability_runs/`` no está trackeado y una reescritura del latido
 #: pasaría desapercibida en ``git status``.
 _WINDOW_DAY_WATCH_TEST_DIR = Path(tempfile.gettempdir()) / "bolsa-window-day-watch-test"
+#: Directorio de latidos de proceso para los subprocesos del scheduler. Nunca dentro del
+#: repo: ``logs/agent/`` no está trackeado y el ``autoWorkerEnabled`` del latido de un
+#: subproceso de test (``AUTO_SIMULATION_WORKER_ENABLED=1``) no debe confundirse con el
+#: estado del launcher. La base es única por sesión para no colisionar entre corridas
+#: paralelas.
+_PROCESS_HEARTBEAT_TEST_BASE = (
+    Path(tempfile.gettempdir()) / f"bolsa-process-heartbeat-test-{uuid.uuid4().hex[:8]}"
+)
+_PROCESS_HEARTBEAT_TEST_DIR = isolated_process_heartbeat_dir(
+    _PROCESS_HEARTBEAT_TEST_BASE
+)
 _REQUIRED_ENV = "AUTO_SCHEDULER_PROCESS_PG_REQUIRED"
 _TIMEOUT_S = 90.0
 # Presupuesto de espera para que el subproceso produzca sus ticks. El arranque paga
@@ -262,6 +278,7 @@ async def _seed_instrument(
     from datetime import UTC, datetime
 
     from bolsa_infrastructure.database.models.tables import InstrumentRow
+
     from tests.support.fa_pit import healthy_statement_pack
 
     pack = {
@@ -591,8 +608,12 @@ async def test_a9_scheduler_process_full_day_pg_zero_human(
             # deja trabajos que otros tests (p. ej. la cadena diaria E2E) reclamarían.
             "ESTUDIO_EOD_OPINION_ENABLED": "0",
             "AUTO_OPS_JOB_WORKER_ENABLED": "0",
+            # Aislamiento: el latido del scheduler no debe quedar en ``logs/agent/`` del
+            # repo; este subproceso lleva AUTO habilitado solo para este test.
+            PROCESS_HEARTBEAT_DIR_ENV: str(_PROCESS_HEARTBEAT_TEST_DIR),
         }
     )
+    ensure_process_heartbeat_isolated(env, _PROCESS_HEARTBEAT_TEST_BASE)
 
     proc = subprocess.Popen(  # noqa: S603 — comando fijo del repo.
         [sys.executable, "-m", "bolsa_api.workers.scheduler_worker"],
@@ -711,8 +732,6 @@ async def test_a9_scheduler_process_full_day_pg_zero_human(
     # (día determinista) y el ledger de runs anteriores la referencia
     # (``ON DELETE SET NULL`` contaminaría asientos ya escritos).
     if account_id:
-        from sqlalchemy import delete
-
         from bolsa_infrastructure.database.models.tables import (
             SimAutoPositionRow as PosRow,
         )
@@ -722,6 +741,7 @@ async def test_a9_scheduler_process_full_day_pg_zero_human(
         from bolsa_infrastructure.database.repositories.account_repository import (
             SqlAlchemyAccountRepository,
         )
+        from sqlalchemy import delete
 
         async with sched_process_factory() as session:
             await session.execute(delete(PosRow).where(PosRow.account_id == account_id))
@@ -836,6 +856,8 @@ async def test_a9_scheduler_process_restart_with_open_protected_position_pg(
             # Aislamiento de la cola global (ver escenario de día completo arriba).
             "ESTUDIO_EOD_OPINION_ENABLED": "0",
             "AUTO_OPS_JOB_WORKER_ENABLED": "0",
+            # Ver el escenario de día completo: el latido del scheduler nunca va al repo.
+            PROCESS_HEARTBEAT_DIR_ENV: str(_PROCESS_HEARTBEAT_TEST_DIR),
         }
     )
 
@@ -843,6 +865,7 @@ async def test_a9_scheduler_process_restart_with_open_protected_position_pg(
         # Defensa para cualquier reconstrucción del env.
         env.setdefault("WINDOW_DAY_WATCH_ENABLED", "0")
         env.setdefault("WINDOW_DAY_WATCH_DIR", str(_WINDOW_DAY_WATCH_TEST_DIR))
+        ensure_process_heartbeat_isolated(env, _PROCESS_HEARTBEAT_TEST_BASE)
         return subprocess.Popen(  # noqa: S603 — comando fijo del repo.
             [sys.executable, "-m", "bolsa_api.workers.scheduler_worker"],
             cwd=str(_REPO_ROOT),
@@ -927,14 +950,13 @@ async def test_a9_scheduler_process_restart_with_open_protected_position_pg(
 
     # Cleanup (el instrumento se deja: identidad determinista compartida entre runs).
     if account_id:
-        from sqlalchemy import delete
-
         from bolsa_infrastructure.database.models.tables import (
             SimFillFinanceContextRow as CtxRow,
         )
         from bolsa_infrastructure.database.repositories.account_repository import (
             SqlAlchemyAccountRepository,
         )
+        from sqlalchemy import delete
 
         async with sched_process_factory() as session:
             await session.execute(delete(PosRow).where(PosRow.account_id == account_id))

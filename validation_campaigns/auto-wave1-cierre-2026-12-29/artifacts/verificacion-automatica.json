@@ -1,0 +1,243 @@
+{
+  "ok": true,
+  "checksTotal": 47,
+  "checksFailed": 0,
+  "errors": [],
+  "checks": [
+    {
+      "check": "recuperacion:archivos",
+      "ok": true,
+      "detail": "dictamen.md y REQ presentes"
+    },
+    {
+      "check": "recuperacion:veredicto",
+      "ok": true,
+      "detail": "verdicts={'testPyRun1FullOutput': 'ABSENT', 'testPyRun2FullOutput': 'ABSENT', 'testPyIsolationIdentityAndCleanupLinked': 'PARTIAL_NOT_LINKED', 'smokeUiResultsJson': 'ABSENT', 'smokeUiScriptFromTranscript': 'RECOVERABLE_SECONDARY_SOURCE', 'runnerEventsLog': 'PARTIAL'}; sufficient=False"
+    },
+    {
+      "check": "identidad:archivos",
+      "ok": true,
+      "detail": "identity-canonical.json y patch presentes"
+    },
+    {
+      "check": "identidad:head",
+      "ok": true,
+      "detail": "head=442c6dabe5c6f0d9961d45f14e8174d88ac99dca"
+    },
+    {
+      "check": "identidad:dirtyDiffHash",
+      "ok": true,
+      "detail": "declarado=e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8; patch_sha256=e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8"
+    },
+    {
+      "check": "identidad:post-run",
+      "ok": true,
+      "detail": "before=66bf849829063c106bddca15873f2a29b31729fc after=66bf849829063c106bddca15873f2a29b31729fc"
+    },
+    {
+      "check": "p0:dos-runs",
+      "ok": true,
+      "detail": "runs=2"
+    },
+    {
+      "check": "p0:run1",
+      "ok": true,
+      "detail": "exit=0 duration=883.11s"
+    },
+    {
+      "check": "p0:run2",
+      "ok": true,
+      "detail": "exit=0 duration=882.21s"
+    },
+    {
+      "check": "p0:sin-bases-residuales",
+      "ok": true,
+      "detail": "residualCount=0 esperado"
+    },
+    {
+      "check": "p0:smoke-ui",
+      "ok": true,
+      "detail": "ok=true, 7 rutas, 17 Ayuda, 0 errores, invariantes activación=false"
+    },
+    {
+      "check": "rebaseline:suite-py",
+      "ok": true,
+      "detail": "exit=0 duration=49.06s"
+    },
+    {
+      "check": "rebaseline:junit",
+      "ok": true,
+      "detail": "tests=435 failures=0 errors=0 skipped=0"
+    },
+    {
+      "check": "rebaseline:clis-4",
+      "ok": true,
+      "detail": "clis=4"
+    },
+    {
+      "check": "rebaseline:cli:auto_data_integrity_audit.py:clean",
+      "ok": true,
+      "detail": "exit=0 overall=PASS"
+    },
+    {
+      "check": "rebaseline:cli:auto_data_integrity_audit.py:adv-write",
+      "ok": true,
+      "detail": "exit=2 (esperado 2) overall=FAIL"
+    },
+    {
+      "check": "rebaseline:cli:auto_identity_audit.py:clean",
+      "ok": true,
+      "detail": "exit=0 overall=PASS"
+    },
+    {
+      "check": "rebaseline:cli:auto_identity_audit.py:adv-write",
+      "ok": true,
+      "detail": "exit=2 (esperado 2) overall=FAIL"
+    },
+    {
+      "check": "rebaseline:cli:auto_lookahead_audit.py:clean",
+      "ok": true,
+      "detail": "exit=0 overall=PASS"
+    },
+    {
+      "check": "rebaseline:cli:auto_lookahead_audit.py:adv-write",
+      "ok": true,
+      "detail": "exit=2 (esperado 2) overall=FAIL"
+    },
+    {
+      "check": "rebaseline:cli:auto_indicator_audit.py:clean",
+      "ok": true,
+      "detail": "exit=0 overall=PASS"
+    },
+    {
+      "check": "rebaseline:cli:auto_indicator_audit.py:adv-write",
+      "ok": true,
+      "detail": "exit=2 (esperado 2) overall=FAIL"
+    },
+    {
+      "check": "rebaseline:calendar-manifest-aux",
+      "ok": true,
+      "detail": "exit=1; limitación de entorno registrada si es ModuleNotFoundError"
+    },
+    {
+      "check": "rebaseline:identity-pg-audit",
+      "ok": true,
+      "detail": "exit=0 dropped=True db=bolsa_v1_audit_rebase_74389c39aa log=ventLoopPolicy())\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n7 passed, 4 warnings in 7.44s"
+    },
+    {
+      "check": "rebaseline:web-data-quality",
+      "ok": true,
+      "detail": "vitest web + shared success=true"
+    },
+    {
+      "check": "cierre:7-requisitos",
+      "ok": true,
+      "detail": "reqs=['A-01', 'A-02', 'A-03', 'A-05', 'A-07', 'A-09', 'A-10']"
+    },
+    {
+      "check": "cierre:A-01:seis-condiciones",
+      "ok": true,
+      "detail": "todas=False closureApplied=False"
+    },
+    {
+      "check": "cierre:A-02:seis-condiciones",
+      "ok": true,
+      "detail": "todas=True closureApplied=True"
+    },
+    {
+      "check": "cierre:A-03:seis-condiciones",
+      "ok": true,
+      "detail": "todas=False closureApplied=False"
+    },
+    {
+      "check": "cierre:A-05:seis-condiciones",
+      "ok": true,
+      "detail": "todas=False closureApplied=False"
+    },
+    {
+      "check": "cierre:A-07:seis-condiciones",
+      "ok": true,
+      "detail": "todas=True closureApplied=True"
+    },
+    {
+      "check": "cierre:A-09:seis-condiciones",
+      "ok": true,
+      "detail": "todas=True closureApplied=True"
+    },
+    {
+      "check": "cierre:A-10:seis-condiciones",
+      "ok": true,
+      "detail": "todas=False closureApplied=False"
+    },
+    {
+      "check": "cierre:invariantes",
+      "ok": true,
+      "detail": "{\"activationAllowed\": false, \"autoWorkersDefault\": \"OFF\", \"gate0PitStatus\": \"BLOCKED\", \"money\": \"VIRTUAL\", \"paperWorkersDefault\": \"OFF\", \"routeB\": \"NOT_AUTHORIZED\", \"wave2\": \"NOT_AUTHORIZED\"}"
+    },
+    {
+      "check": "cierre:wave1-global",
+      "ok": true,
+      "detail": "wave1ClosureApplied=False; todos_cerrados=False"
+    },
+    {
+      "check": "cierre:A-01:ficha",
+      "ok": true,
+      "detail": "ruta=fichas/A-01.md"
+    },
+    {
+      "check": "cierre:A-02:ficha",
+      "ok": true,
+      "detail": "ruta=fichas/A-02.md"
+    },
+    {
+      "check": "cierre:A-03:ficha",
+      "ok": true,
+      "detail": "ruta=fichas/A-03.md"
+    },
+    {
+      "check": "cierre:A-05:ficha",
+      "ok": true,
+      "detail": "ruta=fichas/A-05.md"
+    },
+    {
+      "check": "cierre:A-07:ficha",
+      "ok": true,
+      "detail": "ruta=fichas/A-07.md"
+    },
+    {
+      "check": "cierre:A-09:ficha",
+      "ok": true,
+      "detail": "ruta=fichas/A-09.md"
+    },
+    {
+      "check": "cierre:A-10:ficha",
+      "ok": true,
+      "detail": "ruta=fichas/A-10.md"
+    },
+    {
+      "check": "cierre:verificador-independiente",
+      "ok": true,
+      "detail": "verificacion-independiente.md presente"
+    },
+    {
+      "check": "hashes:auto-recuperacion-evidencia-p0-2026-12-29",
+      "ok": true,
+      "detail": "sin faltantes, sobrantes ni discrepancias"
+    },
+    {
+      "check": "hashes:auto-p0-cierre-2026-12-29",
+      "ok": true,
+      "detail": "sin faltantes, sobrantes ni discrepancias"
+    },
+    {
+      "check": "hashes:auto-rebaseline-2026-12-29",
+      "ok": true,
+      "detail": "sin faltantes, sobrantes ni discrepancias"
+    },
+    {
+      "check": "hashes:auto-wave1-cierre-2026-12-29",
+      "ok": true,
+      "detail": "sin faltantes, sobrantes ni discrepancias"
+    }
+  ]
+}

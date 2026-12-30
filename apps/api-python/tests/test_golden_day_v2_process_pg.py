@@ -59,6 +59,13 @@ from typing import Any
 
 import pytest
 import pytest_asyncio
+from _process_isolation import (
+    PROCESS_HEARTBEAT_DIR_ENV,
+    assert_process_heartbeat_isolated,
+    ensure_process_heartbeat_isolated,
+    isolated_process_heartbeat_dir,
+    pin_process_heartbeat,
+)
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -68,6 +75,15 @@ if sys.platform == "win32":  # psycopg async no soporta ProactorEventLoop.
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _DOTENV = _REPO_ROOT / ".env"
 _REQUIRED_ENV = "AUTO_GOLDEN_DAY_V2_PG_REQUIRED"
+#: Base temporal ÚNICA por sesión de pytest para los latidos de proceso de los subprocesos.
+#: Nunca dentro del repo: ``logs/agent/`` no está trackeado y el ``autoWorkerEnabled`` del
+#: latido de un subproceso de test no debe confundirse con el estado del launcher.
+_PROCESS_HEARTBEAT_TEST_BASE = (
+    Path(tempfile.gettempdir()) / f"bolsa-process-heartbeat-test-{uuid.uuid4().hex[:8]}"
+)
+_PROCESS_HEARTBEAT_TEST_DIR = isolated_process_heartbeat_dir(
+    _PROCESS_HEARTBEAT_TEST_BASE
+)
 
 # Presupuesto de espera para que el subproceso produzca sus ticks. El arranque paga el
 # import de la app + bootstrap de BD antes del primer tick, así que se da holgura — pero
@@ -236,6 +252,7 @@ async def _seed_instrument(
     idempotencia aquí es un no-op en la práctica y no un contrato de persistencia.
     """
     from bolsa_infrastructure.database.models.tables import InstrumentRow
+
     from tests.support.fa_pit import healthy_statement_pack
 
     now = datetime.now(UTC)
@@ -854,6 +871,11 @@ def _env_for(
     )
     if extra:
         env.update({str(key): str(value) for key, value in extra.items()})
+    # El scheduler escribe su latido en ``logs/agent/`` del repo si no se fija este
+    # override. El ``autoWorkerEnabled`` del latido refleja el entorno de ESTE
+    # subproceso de test (``AUTO_SIMULATION_WORKER_ENABLED=1``), no el launcher.
+    # Se manda a un temporal fuera del repo para no dejar artefactos ambiguos.
+    pin_process_heartbeat(env, _PROCESS_HEARTBEAT_TEST_BASE)
     return env
 
 
@@ -865,6 +887,8 @@ def _spawn(env: dict[str, str], log_path: Path) -> subprocess.Popen[bytes]:
         "WINDOW_DAY_WATCH_DIR",
         str(Path(tempfile.gettempdir()) / "bolsa-window-day-watch-test"),
     )
+    # Igual: el latido del scheduler nunca debe caer en ``logs/agent/`` del repo.
+    ensure_process_heartbeat_isolated(env, _PROCESS_HEARTBEAT_TEST_BASE)
     return subprocess.Popen(  # noqa: S603 — comando fijo del repo.
         [sys.executable, "-m", "bolsa_api.workers.scheduler_worker"],
         cwd=str(_REPO_ROOT),
@@ -889,6 +913,21 @@ def test_env_for_isolates_the_window_day_watch() -> None:
     assert state_dir.is_absolute()
     assert _REPO_ROOT not in state_dir.parents, state_dir
     assert state_dir != _REPO_ROOT
+
+
+def test_env_for_isolates_process_heartbeat() -> None:
+    """El ``env`` del subproceso nunca deja que el latido caiga en ``logs/agent/``.
+
+    El scheduler real escribe su latido de proceso en ``<repo>/logs/agent/`` si
+    ``BOLSA_PROCESS_HEARTBEAT_DIR`` no está fijado. Este subproceso de test lleva
+    ``AUTO_SIMULATION_WORKER_ENABLED=1``, así que su latido declararía
+    ``autoWorkerEnabled=true`` y podría confundirse con el estado del launcher.
+    """
+    env = _env_for("acc", "eng", instrument_ids=["X"])
+
+    heartbeat_dir = assert_process_heartbeat_isolated(env)
+    assert heartbeat_dir == _PROCESS_HEARTBEAT_TEST_DIR, env[PROCESS_HEARTBEAT_DIR_ENV]
+    assert heartbeat_dir.is_absolute()
 
 
 async def _stop(

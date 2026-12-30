@@ -201,6 +201,8 @@ async def create_account(
             notes=ip.notes,
             suggested_policy_template_id=ip.suggested_policy_template_id,
             selected_policy_template_id=ip.selected_policy_template_id,
+            acknowledge_risk_mismatch=ip.acknowledge_risk_mismatch
+            or body.acknowledge_risk_mismatch,
         )
     try:
         await get_ensure_account_investor_profile_use_case(session).execute(
@@ -211,8 +213,20 @@ async def create_account(
             # Owner de la cuenta: imprescindible para que el perfil recién creado sea
             # visible para su dueño (la lectura es owner-scoped; NULL => 404).
             user_id=get_request_principal(request),
+            acknowledge_risk_mismatch=body.acknowledge_risk_mismatch
+            or (
+                body.investor_profile.acknowledge_risk_mismatch
+                if body.investor_profile is not None
+                else False
+            ),
         )
     except ValueError as exc:
+        from bolsa_application.investor_profile_guards import InvestorProfileGuardError
+
+        if isinstance(exc, InvestorProfileGuardError):
+            raise HTTPException(
+                status_code=422, detail={"code": exc.code, "message": str(exc)}
+            ) from exc
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     account = await get_get_account_use_case(session).execute(account.id)
     return AccountResponseDto(data=to_investment_account_dto(account))
@@ -344,6 +358,76 @@ async def patch_account_broker_venue(
         accountId=account_id,
         preference=chosen,
         effective=effective,
+    )
+
+
+class AccountOperatingBookBody(BaseModel):
+    """Libro operativo de ESTA cuenta virtual (settings_json.operatingBook)."""
+
+    mode: Literal["manual", "semi", "auto"] = "semi"
+    autoArmed: bool = False
+    autoArmedAt: str | None = None
+    maxOpenPositions: int = Field(default=10, ge=1, le=40)
+    defaultSizePctOfCash: int = Field(default=10, ge=1, le=100)
+    countryPrefer: Literal["home_first", "europe_first", "global_ok"] = "home_first"
+
+
+class AccountOperatingBookResponse(BaseModel):
+    accountId: str
+    operatingBook: dict[str, Any]
+    persisted: bool
+
+
+@router.get(
+    "/accounts/{account_id}/operating-book",
+    response_model=AccountOperatingBookResponse,
+)
+async def get_account_operating_book(
+    account_id: Annotated[str, Depends(require_account_access)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> AccountOperatingBookResponse:
+    from bolsa_domain.operating_book import (
+        default_operating_book,
+        operating_book_from_settings,
+    )
+
+    try:
+        settings = await get_account_repository(session).get_settings_json(account_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    book = operating_book_from_settings(settings)
+    return AccountOperatingBookResponse(
+        accountId=account_id,
+        operatingBook=book or default_operating_book(),
+        persisted=book is not None,
+    )
+
+
+@router.patch(
+    "/accounts/{account_id}/operating-book",
+    response_model=AccountOperatingBookResponse,
+    responses=ACCOUNT_CLOSED_RESPONSES,
+)
+async def patch_account_operating_book(
+    account_id: Annotated[str, Depends(require_account_access)],
+    body: AccountOperatingBookBody,
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> AccountOperatingBookResponse:
+    from bolsa_domain.operating_book import OPERATING_BOOK_KEY, normalize_operating_book
+
+    book = normalize_operating_book(body.model_dump())
+    try:
+        await get_account_repository(session).merge_settings_json(
+            account_id, {OPERATING_BOOK_KEY: book}
+        )
+    except AccountClosedError as exc:
+        raise _account_closed_http_error(exc) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return AccountOperatingBookResponse(
+        accountId=account_id,
+        operatingBook=book,
+        persisted=True,
     )
 
 

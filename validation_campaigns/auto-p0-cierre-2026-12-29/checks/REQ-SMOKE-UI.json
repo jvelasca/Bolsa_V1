@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "auto-smoke-evidence-v1",
+  "campaignId": "auto-p0-cierre-2026-12-29",
+  "requirement": "Smoke UI aislado de rutas clave, Ayuda y /api/health",
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "canonicalDiffSha256": "e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8"
+  },
+  "command": "node validation_campaigns/auto-p0-cierre-2026-12-29/smoke-ui-evidence.mjs",
+  "startedAtUtc": "2026-12-29T12:54:22.583Z",
+  "finishedAtUtc": "2026-12-29T12:55:11.395Z",
+  "durationSeconds": 48.8,
+  "exitCode": 0,
+  "ok": true,
+  "apiBase": "http://127.0.0.1:8011",
+  "webBase": "http://127.0.0.1:5181",
+  "isolation": {
+    "scratchDatabase": "bolsa_v1_smoke_my8pk03c_2cafe7",
+    "databaseFamily": "bolsa_v1_smoke_*",
+    "createdMigratedSeededAndDropped": true,
+    "bolsaV1ConnectionsAtStart": 0,
+    "bolsaV1ConnectionsAtEnd": 0,
+    "postSmokeResidualDatabases": 0,
+    "workersDisabledByEnv": true,
+    "xtbBridgeAutostart": "0"
+  },
+  "healthHttpStatus": 200,
+  "health": {
+    "status": "ok",
+    "databaseStatus": "ok",
+    "autoWorkerDisabled": true,
+    "simWorkerFlagFalse": true,
+    "activationAllowedFalse": true
+  },
+  "routes": [
+    {"route": "/mesa", "status": 200, "bodyLength": 833},
+    {"route": "/trading", "status": 200, "bodyLength": 1123},
+    {"route": "/auto", "status": 200, "bodyLength": 1443},
+    {"route": "/auto/simular-valor", "status": 200, "bodyLength": 1139},
+    {"route": "/auto-monitor", "status": 200, "bodyLength": 720},
+    {"route": "/confirm", "status": 200, "bodyLength": 1107},
+    {"route": "/decision-journal", "status": 200, "bodyLength": 798}
+  ],
+  "helpSectionsOpened": 17,
+  "helpSectionsExpected": 17,
+  "helpSectionsMatchingHeading": 17,
+  "consoleErrors": 0,
+  "unexpectedFailedResponses": 0,
+  "documentedExcludedResponse": "401 de /api/lifecycle/integrity sin JWT (comportamiento documentado)",
+  "attempt1FailurePreserved": "artifacts/smoke-attempt1-playwright-missing (PLAYWRIGHT_BROWSERS_PATH del sandbox sin binario; corregido en intento 2)",
+  "resultsFile": "artifacts/smoke/smoke-ui-results.json",
+  "routesTextDir": "artifacts/smoke/routes",
+  "screenshotsDir": "artifacts/smoke/screenshots",
+  "verdict": "PASS_TECHNICAL",
+  "governance": {
+    "activationAllowed": false,
+    "autoPaperWorkers": "OFF",
+    "gate0Pit": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "applicationCodeModified": false
+  }
+}

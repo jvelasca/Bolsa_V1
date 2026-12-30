@@ -1,0 +1,20 @@
+.......                                                                  [100%]
+============================== warnings summary ===============================
+apps\api-python\tests\conftest.py:34
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\conftest.py:34: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\conftest.py:34
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\conftest.py:34: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\test_auto_identity_audit_pg.py:47
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\test_auto_identity_audit_pg.py:47: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\test_auto_identity_audit_pg.py:47
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\test_auto_identity_audit_pg.py:47: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+7 passed, 4 warnings in 7.44s

@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "auto-closure-decisions-v1",
+  "campaignId": "auto-wave1-cierre-2026-12-29",
+  "decidedAtUtc": "2026-12-29T13:06:55Z",
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "canonicalDiffSha256": "e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8"
+  },
+  "protocol": "docs/engineering/roadmap-cierre-auto-2026-12-28.md §0 protocolo de cierre por requisito (seis condiciones §3.2)",
+  "evidenceCampaigns": {
+    "recovery": "validation_campaigns/auto-recuperacion-evidencia-p0-2026-12-29",
+    "p0Smoke": "validation_campaigns/auto-p0-cierre-2026-12-29",
+    "rebaseline": "validation_campaigns/auto-rebaseline-2026-12-29"
+  },
+  "independentVerification": {
+    "report": "verificacion-independiente.md",
+    "verdictJson": "artifacts/independent-verdict.json",
+    "status": "CONFIRMED_PARTIAL_CLOSURE_3_OF_7_WITH_CAVEATS",
+    "verifiedAtUtc": "2026-12-29T13:06:00Z",
+    "verifierType": "independent-adversarial-verifier-subagent",
+    "human": false,
+    "caveats": [
+      "H-04/H-08 permanecen abiertos globalmente; A-02/A-09 cubren contrato/estados de calidad en decisión, API y UI, no su cierre integral.",
+      "Eventos auxiliares del journal (auto_cycle_regime, adaptive_recommendation, reservation_claim, entry_order, position_materialized, settlement, protection) no llevan dataQuality; A-02 aplica a decisiones de trading/apertura/posición y su cadena journal/API/UI.",
+      "A-07: el generador auxiliar scripts/generate_market_calendar_manifests.py --check falló por ModuleNotFoundError: exchange_calendars y NO se cuenta como PASS; validación sostenida en 48 tests pytest y 8 manifiestos provisionados. Tests DST/inputHash usan manifiesto sintético; catálogo/digest/festivos/cierre parcial usan manifiestos reales provisionados.",
+      "A-01: existe docs/engineering/auditoria-adversarial-a01-h-iso-01-h-iso-02-2026-12-17.md, pero no cierra H-A01-ISO-01/A-01, precede al HEAD actual y no sustituye dictamen de gobernanza; Gate 0 G0-PIT-10/11 sigue BLOCKED.",
+      "P0/smoke: evidencia técnica suficiente para la ficha, pero p0Certified=false por reservas (bypass BOLSA_TEST_DB_ISOLATED=1/CI, muestreo no vinculante de pg_stat_activity, limpieza finally no garantizada ante terminación abrupta) y porque la certificación es acto separado.",
+      "La verificación independiente es un subagente de IA adversarial; no afirma identidad humana ni sustituye aceptación formal de gobernanza."
+    ],
+    "anomalyCorrectedByProducer": "El borrador previo tenía decidedAtUtc futuro (13:10Z); corregido a 13:06:55Z y hashes regenerados tras añadir el informe. El informe independiente se conserva sin editar."
+  },
+  "sheets": {
+    "A-01": "fichas/A-01.md",
+    "A-02": "fichas/A-02.md",
+    "A-03": "fichas/A-03.md",
+    "A-05": "fichas/A-05.md",
+    "A-07": "fichas/A-07.md",
+    "A-09": "fichas/A-09.md",
+    "A-10": "fichas/A-10.md"
+  },
+  "requirements": {
+    "A-01": {
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": false,
+        "noActivation": true
+      },
+      "proposedClosureApplied": false,
+      "closureApplied": false,
+      "unmetCondition": "Gate 0 G0-PIT-10/11 BLOCKED; el informe adversarial H-A01-ISO-01 de 2026-12-17 no cierra H-A01-ISO-01/A-01 ni sustituye dictamen de gobernanza"
+    },
+    "A-02": {
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": true,
+        "noActivation": true
+      },
+      "proposedClosureApplied": true,
+      "closureApplied": true,
+      "unmetCondition": null,
+      "scopeCaveat": "H-04/H-08 permanecen abiertos globalmente; eventos auxiliares del journal no llevan dataQuality."
+    },
+    "A-03": {
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": false,
+        "noActivation": true
+      },
+      "proposedClosureApplied": false,
+      "closureApplied": false,
+      "unmetCondition": "Gate 0 G0-PIT-06/07/09 BLOCKED"
+    },
+    "A-05": {
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": false,
+        "noActivation": true
+      },
+      "proposedClosureApplied": false,
+      "closureApplied": false,
+      "unmetCondition": "Gate 0 G0-PIT-06/08/09 BLOCKED y A-08 FX PIT bloqueado"
+    },
+    "A-07": {
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": true,
+        "noActivation": true
+      },
+      "proposedClosureApplied": true,
+      "closureApplied": true,
+      "unmetCondition": null,
+      "scopeCaveat": "Generador auxiliar --check no ejecutable por falta de exchange_calendars (NO PASS); tests DST/inputHash con manifiesto sintético, catálogo/digest/festivos/cierre parcial con manifiestos reales provisionados."
+    },
+    "A-09": {
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": true,
+        "noActivation": true
+      },
+      "proposedClosureApplied": true,
+      "closureApplied": true,
+      "unmetCondition": null,
+      "scopeCaveat": "H-04/H-08 permanecen abiertos globalmente; cubre política/estados de calidad en UI, no su cierre integral."
+    },
+    "A-10": {
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": false,
+        "noActivation": true
+      },
+      "proposedClosureApplied": false,
+      "closureApplied": false,
+      "unmetCondition": "Dependencia datos PIT para perfil real bloqueada por Gate 0; CLIs PASS en fixture SYNTHETIC_TECHNICAL, no perfil real"
+    }
+  },
+  "wave1ClosureApplied": false,
+  "wave1Status": "PARTIAL_CLOSURE_3_OF_7_NOT_GLOBALLY_CLOSED",
+  "closedRequirementIds": ["A-02", "A-07", "A-09"],
+  "openRequirementIds": ["A-01", "A-03", "A-05", "A-10"],
+  "invariants": {
+    "activationAllowed": false,
+    "autoWorkersDefault": "OFF",
+    "paperWorkersDefault": "OFF",
+    "gate0PitStatus": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "money": "VIRTUAL"
+  }
+}

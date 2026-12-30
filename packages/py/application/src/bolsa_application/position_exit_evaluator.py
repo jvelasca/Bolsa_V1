@@ -11,10 +11,7 @@ from bolsa_analytics.signals.strategy import SignalEventV1, _to_signal_event_v1
 from bolsa_application.accounts import GetPortfolioSummary
 from bolsa_application.execution_router import ExecutionActionResult, ExecutionRouter
 from bolsa_application.get_ohlcv_bars import GetOhlcvBars
-from bolsa_application.paper_auto_http_gate import (
-    LabExitExecuteRetiredError,
-    require_http_paper_auto_env,
-)
+from bolsa_application.paper_auto_http_gate import LabExitExecuteRetiredError
 from bolsa_application.persist_position_from_exit import (
     PersistPositionFromExit,
     PersistPositionFromExitInput,
@@ -278,8 +275,19 @@ class EvaluatePositionExits:
                 exec_policy = await self._execution_policies.get_policy(
                     policy.execution_policy_id
                 )
-                require_http_paper_auto_env(
-                    exec_policy.mode if exec_policy is not None else None
+                from bolsa_application.paper_auto_http_gate import (
+                    load_account_operating_context,
+                    require_paper_auto_execute,
+                )
+
+                accounts = getattr(self._router, "_accounts", None)
+                acct, settings = await load_account_operating_context(
+                    accounts, account_id
+                )
+                require_paper_auto_execute(
+                    exec_policy.mode if exec_policy is not None else None,
+                    account=acct,
+                    settings=settings,
                 )
                 try:
                     route = await self._router.execute(

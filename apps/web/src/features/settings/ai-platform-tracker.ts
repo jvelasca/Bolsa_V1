@@ -120,7 +120,8 @@ export const AI_WHERE_MAP: AiWhereMapEntry[] = [
     surface: "Radar paper_auto (B)",
     kind: "deterministic",
     role: "Policy Gate + evidencias; paper etiquetado B.",
-    rankingOrOrders: "Sin checklist Lab. Auto D congelado.",
+    rankingOrOrders:
+      "Sin checklist Lab. Espacio AUTO con DINERO VIRTUAL; execute OFF y activationAllowed=false.",
   },
   {
     id: "value-analysis",
@@ -154,7 +155,7 @@ export const AI_PRODUCT_GOALS: AiTrackItem[] = [
     title: "Reevaluación continua (CORE-R)",
     status: "done",
     how: "v1.12: juicio + cola Monitor + OOS/PnL + narración + cron shell + chip/toast + Hecho todos + BD multi-dispositivo + cron servidor (off) + toast remoto.",
-    note: "LS=cache · BD=SoT. Congelado: auto-paper D · activar CORE_R_CRON sin decisión ops.",
+    note: "LS=cache · BD=SoT. AUTO/PAPER/LIVE OFF y activationAllowed=false (espacio AUTO con DINERO VIRTUAL) · activar CORE_R_CRON sin decisión ops.",
     docRef: "docs/engineering/list-auto-ops-2026-07-29.md · ISSUES CORE-R",
   },
   {
@@ -194,7 +195,7 @@ export const AI_PRODUCT_GOALS: AiTrackItem[] = [
     title: "Trading IA automático (paper)",
     status: "partial",
     how: "paper_auto + Gate hard; EquityMarkBook; manifests; live_auto dry-run.",
-    note: "Camino B Radar OK. Congelado: auto-paper D execute (`PAPER_D_EXECUTE`).",
+    note: "Camino B Radar OK. Espacio AUTO con DINERO VIRTUAL; execute OFF por defecto (`PAPER_D_EXECUTE`) y activationAllowed=false.",
     docRef: "Roadmap F4",
   },
   {
@@ -236,7 +237,7 @@ export const AI_PRODUCT_NEXT = [
 export const AI_PRODUCT_FROZEN = [
   "Belief UI / Belief → Coach (CORE A ciclo 2)",
   "Lab UI P3–P9 / Discovery",
-  "Auto-paper D execute (PAPER_D_EXECUTE off-by-default)",
+  "Auto-paper D execute (PAPER_D_EXECUTE off-by-default) · AUTO/PAPER/LIVE OFF y activationAllowed=false",
   "CORE-R cron multi-dispositivo (cola servidor)",
   "Broker live real (F6 adapter)",
 ] as const;

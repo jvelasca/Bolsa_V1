@@ -44,13 +44,15 @@ export function OperativaAutoPanel({
 }) {
   const { phase, position } = context;
   const openPosition = phase === "posicion" ? position : null;
-  const { paperDExecuteEnv, killOn } = useMesaEntriesBlocked();
+  const { paperDExecuteEnv, killOn, workerEnabled } = useMesaEntriesBlocked();
   const bookPrefs = useDemoBookPrefs();
   const autoArmed = useAutoArmArmed();
   const autoPosture = resolvePaperAutoPosture({
     bookMode: bookPrefs.mode,
     autoArmed,
     paperDExecuteEnv,
+    killOn,
+    workerEnabled,
   });
   const opsEval = useOpsSelfEval(context.accountId);
   const reconStatus = portfolioReconStatusFromReport(opsEval.data);

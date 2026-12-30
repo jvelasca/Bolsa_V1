@@ -11,6 +11,10 @@ vi.mock("@/lib/api", () => ({
       redis: null,
       paperDExecuteEnv: false,
     })),
+    getHealth: vi.fn(async () => ({
+      status: "ok",
+      auto_runtime: { worker_enabled: false },
+    })),
     setRiskKillSwitch: vi.fn(),
   },
 }));
@@ -18,7 +22,11 @@ vi.mock("@/lib/api", () => ({
 vi.mock("@/features/accounts/use-active-account", () => ({
   useActiveAccount: () => ({
     effectiveAccountId: "default-account-seed",
-    account: { id: "default-account-seed", name: "Seed DEMO" },
+    account: {
+      id: "default-account-seed",
+      name: "Seed DEMO",
+      type: "simulated",
+    },
     isLoading: false,
   }),
 }));
@@ -105,7 +113,7 @@ describe("DemoBookModePanel A3-wire", () => {
     ).toMatch(/firmas en Confirmar/i);
   });
 
-  it("F8: AUTO armed with PAPER_D_EXECUTE off shows ejecución off badge", async () => {
+  it("AUTO armed on simulated account shows armed execute-off badge", async () => {
     renderPanel();
     fireEvent.click(screen.getByTestId("demo-book-auto-pill"));
     fireEvent.change(screen.getByTestId("demo-book-auto-arm-phrase"), {
@@ -115,5 +123,6 @@ describe("DemoBookModePanel A3-wire", () => {
     expect(loadDemoBookPrefs().mode).toBe("auto");
     const badge = await screen.findByTestId("demo-book-auto-armed-badge");
     expect(badge.textContent).toMatch(/AUTO armado · ejecución off/);
+    expect(badge.textContent).not.toMatch(/ejecutando en virtual/);
   });
 });

@@ -1,0 +1,406 @@
+{
+  "campaignId": "auto-p0-cierre-2026-12-29",
+  "command": "node validation_campaigns/auto-p0-cierre-2026-12-29/smoke-ui-evidence.mjs",
+  "startedAt": "2026-12-29T12:54:22.583Z",
+  "finishedAt": "2026-12-29T12:55:11.395Z",
+  "durationSeconds": 48.8,
+  "node": "v24.18.0",
+  "platform": "win32",
+  "apiPort": 8011,
+  "webPort": 5181,
+  "envOverrides": {
+    "API_PYTHON_PORT": "8011",
+    "API_HOST": "127.0.0.1",
+    "WEB_PORT": "5181",
+    "WEB_HOST": "127.0.0.1",
+    "XTB_BRIDGE_AUTOSTART": "0",
+    "DIA_D_SIM_RUN_WORKER_ENABLED": "false",
+    "PAPER_D_EXECUTE": "0",
+    "AUTO_RUNTIME_WORKER_ENABLED": "false",
+    "PROVIDER_HEALTH_PROBE_ON_STARTUP": "false",
+    "BOLSA_API_RELOAD": "0",
+    "VITE_API_URL": ""
+  },
+  "routes": [
+    {
+      "route": "/mesa",
+      "finalUrl": "http://127.0.0.1:5181/mesa",
+      "status": 200,
+      "title": "Bolsa V1",
+      "bodyLength": 833,
+      "snippet": "Hoy Mercado Cartera Asesor Laboratorio ⌘K Operativa · SEMI Demo · Cuenta demo EUR · Demo canónica Espacio de trabajo Hoy 29 dic 2026 · Cuenta demo EUR — ¿Qué re",
+      "bodyTextFile": "routes/mesa.txt",
+      "screenshot": "screenshots/mesa.png"
+    },
+    {
+      "route": "/trading",
+      "finalUrl": "http://127.0.0.1:5181/trading",
+      "status": 200,
+      "title": "Bolsa V1",
+      "bodyLength": 1123,
+      "snippet": "Hoy Mercado Cartera Asesor Laboratorio ⌘K Operativa · SEMI Demo · Cuenta demo EUR · Demo canónica Espacio de trabajo • Cuenta OK · Mercado … · Barrido · No actu",
+      "bodyTextFile": "routes/trading.txt",
+      "screenshot": "screenshots/trading.png"
+    },
+    {
+      "route": "/auto",
+      "finalUrl": "http://127.0.0.1:5181/auto",
+      "status": 200,
+      "title": "Bolsa V1",
+      "bodyLength": 1443,
+      "snippet": "Hoy Mercado Cartera Asesor Laboratorio ⌘K Operativa · SEMI Demo · Cuenta demo EUR · Demo canónica Espacio de trabajo Resumen Operar Cartera Actividad Más inform",
+      "bodyTextFile": "routes/auto.txt",
+      "screenshot": "screenshots/auto.png"
+    },
+    {
+      "route": "/auto/simular-valor",
+      "finalUrl": "http://127.0.0.1:5181/auto/simular-valor",
+      "status": 200,
+      "title": "Bolsa V1",
+      "bodyLength": 1139,
+      "snippet": "Hoy Mercado Cartera Asesor Laboratorio ⌘K Operativa · SEMI Demo · Cuenta demo EUR · Demo canónica Espacio de trabajo Resumen Operar Cartera Actividad Más inform",
+      "bodyTextFile": "routes/auto__simular-valor.txt",
+      "screenshot": "screenshots/auto__simular-valor.png"
+    },
+    {
+      "route": "/auto-monitor",
+      "finalUrl": "http://127.0.0.1:5181/auto-monitor",
+      "status": 200,
+      "title": "Bolsa V1",
+      "bodyLength": 720,
+      "snippet": "Hoy Mercado Cartera Asesor Laboratorio ⌘K Operativa · SEMI Demo · Cuenta demo EUR · Demo canónica Espacio de trabajo Monitor AUTO Cadena completa SIGNAL → TOP-N",
+      "bodyTextFile": "routes/auto-monitor.txt",
+      "screenshot": "screenshots/auto-monitor.png"
+    },
+    {
+      "route": "/confirm",
+      "finalUrl": "http://127.0.0.1:5181/confirm",
+      "status": 200,
+      "title": "Bolsa V1",
+      "bodyLength": 1107,
+      "snippet": "Hoy Mercado Cartera Asesor Laboratorio ⌘K Operativa · SEMI Demo · Cuenta demo EUR · Demo canónica Espacio de trabajo ¿Qué vas a autorizar? ? Aquí autorizas con ",
+      "bodyTextFile": "routes/confirm.txt",
+      "screenshot": "screenshots/confirm.png"
+    },
+    {
+      "route": "/decision-journal",
+      "finalUrl": "http://127.0.0.1:5181/decision-journal",
+      "status": 200,
+      "title": "Bolsa V1",
+      "bodyLength": 798,
+      "snippet": "Hoy Mercado Cartera Asesor Laboratorio ⌘K Operativa · SEMI Demo · Cuenta demo EUR · Demo canónica Espacio de trabajo Decision Journal Memoria de decisiones: tes",
+      "bodyTextFile": "routes/decision-journal.txt",
+      "screenshot": "screenshots/decision-journal.png"
+    }
+  ],
+  "helpSections": [
+    {
+      "label": "Guía de la aplicación",
+      "heading": "Guía de la aplicación",
+      "matches": true,
+      "textLength": 11598,
+      "textSnippet": "Guía de la aplicación Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting AUTO Simular valor (DÍA-D) Monitor AUTO Fi"
+    },
+    {
+      "label": "Flujo y módulos",
+      "heading": "Flujo y módulos",
+      "matches": true,
+      "textLength": 12308,
+      "textSnippet": "Flujo y módulos Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting AUTO Simular valor (DÍA-D) Monitor AUTO Ficha de"
+    },
+    {
+      "label": "Cuentas y efectivo",
+      "heading": "Cuentas y efectivo",
+      "matches": true,
+      "textLength": 3734,
+      "textSnippet": "Cuentas y efectivo Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting AUTO Simular valor (DÍA-D) Monitor AUTO Ficha"
+    },
+    {
+      "label": "Trading y gráficos",
+      "heading": "Trading y gráficos",
+      "matches": true,
+      "textLength": 17349,
+      "textSnippet": "Trading y gráficos Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting AUTO Simular valor (DÍA-D) Monitor AUTO Ficha"
+    },
+    {
+      "label": "Watchlist (Listas / Valores)",
+      "heading": "Watchlist (Listas / Valores)",
+      "matches": true,
+      "textLength": 4505,
+      "textSnippet": "Watchlist (Listas / Valores) Información y seguimiento — no cambia preferencias Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del va"
+    },
+    {
+      "label": "Análisis del valor",
+      "heading": "Análisis del valor",
+      "matches": true,
+      "textLength": 6744,
+      "textSnippet": "Análisis del valor Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting AUTO Simular valor (DÍA-D) Monitor AUTO Ficha"
+    },
+    {
+      "label": "Backtesting",
+      "heading": "Backtesting",
+      "matches": true,
+      "textLength": 21697,
+      "textSnippet": "Backtesting Información y seguimiento — no cambia preferencias Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting A"
+    },
+    {
+      "label": "AUTO",
+      "heading": "AUTO",
+      "matches": true,
+      "textLength": 5060,
+      "textSnippet": "AUTO Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting AUTO Simular valor (DÍA-D) Monitor AUTO Ficha de análisis A"
+    },
+    {
+      "label": "Simular valor (DÍA-D)",
+      "heading": "Simular valor (DÍA-D)",
+      "matches": true,
+      "textLength": 3124,
+      "textSnippet": "Simular valor (DÍA-D) Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting AUTO Simular valor (DÍA-D) Monitor AUTO Fi"
+    },
+    {
+      "label": "Monitor AUTO",
+      "heading": "Monitor AUTO",
+      "matches": true,
+      "textLength": 2861,
+      "textSnippet": "Monitor AUTO Información y seguimiento — no cambia preferencias Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting "
+    },
+    {
+      "label": "Ficha de análisis",
+      "heading": "Ficha de análisis",
+      "matches": true,
+      "textLength": 2372,
+      "textSnippet": "Ficha de análisis Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting AUTO Simular valor (DÍA-D) Monitor AUTO Ficha "
+    },
+    {
+      "label": "Aprendizaje gobernado",
+      "heading": "Aprendizaje gobernado",
+      "matches": true,
+      "textLength": 2328,
+      "textSnippet": "Aprendizaje gobernado Información y seguimiento — no cambia preferencias Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Bac"
+    },
+    {
+      "label": "Plataforma IA",
+      "heading": "Plataforma IA",
+      "matches": true,
+      "textLength": 14335,
+      "textSnippet": "Plataforma IA Información y seguimiento — no cambia preferencias Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting"
+    },
+    {
+      "label": "Datos de mercado",
+      "heading": "Datos de mercado",
+      "matches": true,
+      "textLength": 12915,
+      "textSnippet": "Datos de mercado Información y seguimiento — no cambia preferencias Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtest"
+    },
+    {
+      "label": "Estado gráficos",
+      "heading": "Estado gráficos",
+      "matches": true,
+      "textLength": 2882,
+      "textSnippet": "Estado gráficos Información y seguimiento — no cambia preferencias Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesti"
+    },
+    {
+      "label": "Fiscal y comisiones",
+      "heading": "Fiscal y comisiones",
+      "matches": true,
+      "textLength": 988,
+      "textSnippet": "Fiscal y comisiones Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting AUTO Simular valor (DÍA-D) Monitor AUTO Fich"
+    },
+    {
+      "label": "Acerca de",
+      "heading": "Acerca de",
+      "matches": true,
+      "textLength": 1321,
+      "textSnippet": "Acerca de Guía de la aplicación Flujo y módulos Cuentas y efectivo Trading y gráficos Watchlist (Listas / Valores) Análisis del valor Backtesting AUTO Simular valor (DÍA-D) Monitor AUTO Ficha de análi"
+    }
+  ],
+  "consoleErrors": [],
+  "health": {
+    "status": "ok",
+    "service": "bolsa-api-python",
+    "timestamp": "2026-12-29T12:54:31.828255+00:00",
+    "database": {
+      "status": "ok",
+      "message": "PostgreSQL conectado"
+    },
+    "components": {
+      "database": {
+        "status": "ok",
+        "message": "PostgreSQL conectado",
+        "details": {}
+      },
+      "yahoo": {
+        "status": "configured",
+        "message": "Yahoo Finance client available (no live probe)",
+        "details": {
+          "circuit": {
+            "name": "yahoo",
+            "state": "closed",
+            "consecutive_failures": 0,
+            "consecutive_successes": 0,
+            "total_requests": 1,
+            "total_failures": 0,
+            "total_successes": 0,
+            "total_rejected": 0,
+            "failure_threshold": 5,
+            "cooldown_sec": 60
+          },
+          "ohlcv_quarantine": {
+            "daily_rejected": 0,
+            "intradaily_rejected": 0,
+            "by_reason": {}
+          }
+        }
+      },
+      "xtb": {
+        "status": "configured",
+        "message": "XTB_BRIDGE_URL set",
+        "details": {}
+      },
+      "redis": {
+        "status": "degraded",
+        "message": "Redis unreachable",
+        "details": {}
+      },
+      "auth": {
+        "status": "configured",
+        "message": "auth secret empty (OK local)",
+        "details": {}
+      },
+      "worker_arq": {
+        "status": "degraded",
+        "message": "No Arq worker heartbeat (worker down or never started)",
+        "details": {
+          "ttlSec": 180
+        }
+      },
+      "worker_scheduler": {
+        "status": "degraded",
+        "message": "scheduler sin latido reciente",
+        "details": {
+          "at": "2026-12-29T12:51:11.744046+00:00"
+        }
+      },
+      "worker_queue": {
+        "status": "degraded",
+        "message": "queue sin latido reciente",
+        "details": {
+          "at": null
+        }
+      },
+      "dia_d_sim_worker": {
+        "status": "disabled",
+        "message": "El worker de simulacion DIA-D esta apagado (DIA_D_SIM_RUN_WORKER_ENABLED=false).",
+        "details": {
+          "workerEnabled": false,
+          "schedulerAlive": false,
+          "workerRunning": true,
+          "canProcess": false,
+          "reason": "dia_d_worker_disabled",
+          "activationAllowed": false
+        }
+      },
+      "alert_outbox": {
+        "status": "ok",
+        "message": "OUTBOX de alertas sin entregas muertas",
+        "details": {
+          "pending": 0,
+          "retryableFailed": 0,
+          "deadLetter": 0,
+          "delivered": 0
+        }
+      },
+      "risk": {
+        "status": "ok",
+        "message": "Kill switch off; PAPER_D_EXECUTE off",
+        "details": {
+          "effective": false,
+          "env": false,
+          "runtimeMemory": false,
+          "redis": null,
+          "paperDExecuteEnv": false
+        }
+      },
+      "smtp": {
+        "status": "configured",
+        "message": "SMTP listo para Alarmas / digest diario",
+        "details": {}
+      }
+    },
+    "stack": "python-fastapi",
+    "provenance": {
+      "product": null,
+      "package": "2.11.258-beta",
+      "git_sha": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+      "schema_revision": "088_profile_rollbacks",
+      "api_contract": null
+    },
+    "auto_runtime": {
+      "worker_enabled": false,
+      "v2_enabled": false,
+      "real_price": false,
+      "synthetic_flat_price": false,
+      "governor_enabled": false,
+      "atr_required": false,
+      "account_max_drawdown_pct": null,
+      "cost_model": {
+        "commissionBps": 10,
+        "spreadBps": 2,
+        "slippageBps": 5,
+        "gapBps": 0
+      },
+      "engine_id": null,
+      "equity": null,
+      "warnings": [
+        "AUTO apagado: AUTO_SIMULATION_WORKER_ENABLED no está en el entorno (default OFF)."
+      ]
+    }
+  },
+  "healthHttpStatus": 200,
+  "ok": true,
+  "scratchDatabase": "bolsa_v1_smoke_my8pk03c_2cafe7",
+  "isolation": {
+    "scratchDatabase": "bolsa_v1_smoke_my8pk03c_2cafe7",
+    "databaseFamily": "bolsa_v1_smoke_*",
+    "bolsaV1ConnectionsAtStart": {
+      "bolsa_v1_connections": 0
+    },
+    "bolsaV1ConnectionsAtEnd": {
+      "bolsa_v1_connections": 0
+    }
+  },
+  "apiBase": "http://127.0.0.1:8011",
+  "webBase": "http://127.0.0.1:5181",
+  "failedResponses": [
+    {
+      "url": "http://127.0.0.1:5181/api/lifecycle/integrity?accountId=default-account-seed",
+      "status": 401
+    }
+  ],
+  "helpMenuItems": [
+    "Guía de la aplicación",
+    "Flujo y módulos",
+    "Cuentas y efectivo",
+    "Trading y gráficos",
+    "Watchlist (Listas / Valores)",
+    "Análisis del valor",
+    "Backtesting",
+    "AUTO",
+    "Simular valor (DÍA-D)",
+    "Monitor AUTO",
+    "Ficha de análisis",
+    "Aprendizaje gobernado",
+    "Plataforma IA",
+    "Datos de mercado",
+    "Estado gráficos",
+    "Fiscal y comisiones",
+    "Acerca de"
+  ],
+  "invariants": {
+    "databaseOk": true,
+    "autoWorkerDisabled": true,
+    "simWorkerFlagFalse": true,
+    "activationAllowedFalse": true
+  },
+  "unexpectedFailedResponses": []
+}

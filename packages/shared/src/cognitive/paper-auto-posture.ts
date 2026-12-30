@@ -54,7 +54,7 @@ export type PaperAutoPostureV1 = {
 };
 
 export const PAPER_AUTO_ARMED_EXEC_OFF = "AUTO armado · ejecución off";
-export const PAPER_AUTO_ARMED_EXEC_ON = "AUTO armado · ejecución on";
+export const PAPER_AUTO_ARMED_EXEC_ON = "AUTO · ejecutando en virtual";
 
 export const PAPER_SEMI_SPINE =
   "IA → Risk → Policy → Humano confirma → Execution";

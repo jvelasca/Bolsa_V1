@@ -38,6 +38,30 @@ def test_resolve_policy_from_investor_profile():
     assert policy.template_id == "conservative"
 
 
+def test_missing_profile_falls_back_to_moderate_and_records_it():
+    policy = resolve_trading_policy(None)
+    assert policy.template_id == "moderate"
+    result = enforce_cognitive_policy_for_opening(
+        profile=None,
+        instrument_id="inst-1",
+        symbol="AAPL",
+        trade_type="buy",
+        quantity=1,
+        price=100,
+        signal_kind="entry_long",
+        equity=100_000,
+        open_positions_count=0,
+        market_cap_usd=3e12,
+        average_daily_volume_usd=5e9,
+    )
+    assert result.profile_missing is True
+    assert result.policy_fallback == "moderate"
+    assert "profile_missing_fallback_moderate" in result.reasons
+    payload = result.to_dict()
+    assert payload["profileMissing"] is True
+    assert payload["policyFallback"] == "moderate"
+
+
 def test_exit_bypasses_gate():
     result = enforce_cognitive_policy_for_opening(
         profile=None,

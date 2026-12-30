@@ -1,0 +1,105 @@
+# Verificación independiente — cierre condicionado Ola 1 (`auto-wave1-cierre-2026-12-29`)
+
+- **Fecha UTC de la verificación:** 2026-12-29 (≈13:06Z).
+- **Rol:** verificador independiente adversarial (subagente de IA). **No** afirma identidad humana ni sustituye la aceptación formal de gobernanza.
+- **Repositorio:** `c:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1`.
+- **Árbol congelado:** `HEAD=442c6dabe5c6f0d9961d45f14e8174d88ac99dca`, rama `feat/adr-059-2-demo-empirica`; diff canónico `sha256=e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8` (`git blob b97ccc5a4be09ce96e295c69d78d7bed9279b761`), patch `validation_campaigns/auto-p0-cierre-2026-12-29/artifacts/tree-diff-442c6dab-dirty.patch`.
+- **Naturaleza de esta actuación:** solo lectura y verificación documental/hash/JSON/logs y lectura de código. No se editaron código de aplicación, `.env`, tags, matriz histórica, campañas históricas ni PR #132. No se ejecutaron suites largas, activaciones ni smoke. No se escribió ningún archivo salvo los dos entregables indicados.
+- **Campañas auditadas:** `auto-recuperacion-evidencia-p0-2026-12-29`, `auto-p0-cierre-2026-12-29`, `auto-rebaseline-2026-12-29`, `auto-wave1-cierre-2026-12-29`.
+
+## 1. Resumen ejecutivo del dictamen
+
+1. **Identidad congelada:** confirmada. `HEAD` exacto, patch canónico con SHA-256 `e481740e…` y blob `b97ccc5a…`; los bytes crudos de `git diff HEAD --binary` son idénticos al patch. `git status --porcelain` da 36 entradas = 32 entradas de baseline + 4 directorios de campañas nuevas sin rastrear; las 21 entradas rastreadas del diff congelado no cambiaron.
+2. **Hashes:** los cuatro `hashes.sha256` actuales coinciden al 100 % y no faltan archivos: recuperación 3/3, P0 41/41, re-baseline 39/39, wave1 12/12. **Al añadirse este informe y `artifacts/independent-verdict.json`, `hashes.sha256` de `auto-wave1-cierre-2026-12-29` debe regenerarse** (pasará a 14 archivos listados). No lo regeneré porque solo estaba autorizado a escribir los dos archivos nuevos.
+3. **Dictamen por requisito (recomendación de `closureApplied`):**
+   - **A-02:** **CERRAR (true)** — seis condiciones cumplidas, con matiz de alcance (H-04/H-08 no quedan cerrados globalmente; eventos auxiliares del journal no llevan `dataQuality`).
+   - **A-07:** **CERRAR (true)** — seis condiciones cumplidas, con limitación de entorno declarada: el generador `--check` falló por `ModuleNotFoundError: exchange_calendars` y **no** se cuenta como PASS. La validación se sostiene en los tests de calendarios y en los 8 manifiestos provisionados.
+   - **A-09:** **CERRAR (true)** — seis condiciones cumplidas, con el mismo matiz de alcance H-04/H-08.
+   - **A-01, A-03, A-05, A-10:** **NO CERRAR (false)** — condición 5 incumplida por dependencias Gate 0 PIT `BLOCKED` (y, en A-01, ausencia de dictamen de gobernanza que cierre `H-A01-ISO-01`/A-01; en A-05, A-08 FX PIT bloqueado; en A-10, perfil real PIT bloqueado). No se convierte `BLOCKED`/`NOT_RUN` en PASS.
+4. **Ola 1:** recomendación de cierre parcial **3/7** (A-02, A-07, A-09) en la matriz derivada; **no** cierre global de Ola 1. Matriz histórica intacta (0/65).
+5. **P0/smoke:** la evidencia técnica es suficiente para sostener la ficha P0/F-01 y el smoke (2 ejecuciones completas `pnpm test:py` exit 0 con 8490 passed/14 skipped, bases efímeras eliminadas, `bolsa_v1` máximo 0, residuos 0; smoke `ok=true`, 7 rutas 200, 17/17 Ayuda, 0 errores consola, `/api/health` ok, invariantes true, intento fallido preservado). **`p0Certified=false`**: las reservas (bypass de guard por `BOLSA_TEST_DB_ISOLATED=1`/CI, muestreo no vinculante de `pg_stat_activity`, limpieza en `finally` no garantizada ante terminación abrupta) y la naturaleza no automática de la certificación/aceptación impiden otorgar certificación formal desde esta verificación.
+6. **Invariantes:** OK. `activationAllowed=false`; AUTO/PAPER/LIVE OFF; Gate 0 PIT `BLOCKED` (`t0=2026-11-02`); Ruta B `NOT_AUTHORIZED`; Ola 2 `NOT_AUTHORIZED`; dinero virtual; PR #132 no aprobada/intacta localmente; sin cambios de código de aplicación, `.env`, tags ni campañas históricas por esta campaña.
+
+## 2. Comandos y verificaciones ejecutadas (solo lectura)
+
+- `git rev-parse HEAD` → `442c6dabe5c6f0d9961d45f14e8174d88ac99dca`.
+- SHA-256 y `git blob` del patch congelado → `e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8` y `b97ccc5a4be09ce96e295c69d78d7bed9279b761`.
+- Comparación byte a byte del patch contra `git diff HEAD --binary` capturado en binario (Python `subprocess`): 210 152 bytes idénticos, mismo SHA-256. **Nota de codificación:** al pasar el pipe por PowerShell (`git diff HEAD --binary | Out-File -Encoding utf8`) se obtienen 211 707 bytes y SHA-256 `c5e5202d…`, por recodificación del pipe; no es una divergencia del árbol y coincide con la advertencia de `identity-canonical.json`/README.
+- `git status --porcelain`: 36 entradas (21 rastreadas + 15 sin rastrear); 32 de baseline + 4 campañas nuevas sin rastrear. Coherente con el manifiesto congelado.
+- Verificación SHA-256 de cada línea `sha256sum` (`<hex>  <ruta relativa>`) en los cuatro `hashes.sha256`, comprobando también archivos existentes y ausencia de faltantes/mismatches:
+  - `auto-recuperacion-evidencia-p0-2026-12-29`: 3/3 OK, 0 faltantes, 0 mismatches.
+  - `auto-p0-cierre-2026-12-29`: 41/41 OK, 0 faltantes, 0 mismatches.
+  - `auto-rebaseline-2026-12-29`: 39/39 OK, 0 faltantes, 0 mismatches.
+  - `auto-wave1-cierre-2026-12-29`: 12/12 OK, 0 faltantes, 0 mismatches (antes de estos dos entregables).
+- Lectura y contraste de JSON/logs/artefactos:
+  - P0: `logs/test-py-runs-meta.json` (run 1: 12:23:40Z–12:38:23Z, exit 0; run 2: 12:38:23Z–12:53:05Z, exit 0), logs de ambas ejecuciones (8490 passed, 14 skipped; DROP de bases `bolsa_v1_test_my8ogknf_1f0d6c` y `bolsa_v1_test_my8ozg6o_6429e1`; `bolsa_v1_connections` máximo 0), `artifacts/post-run-residual-databases.json` (`residualCount=0`), `artifacts/identity-before.json` / `identity-after.json` / `identity-canonical.json`.
+  - Smoke: `artifacts/smoke/smoke-ui-results.json` (`ok=true`, `healthHttpStatus=200`, 7 rutas con `[200,200,200,200,200,200,200]`, 17 secciones de Ayuda con `matches=true`, `consoleErrors=[]`, `unexpectedFailedResponses=[]`, `failedResponses=[401 /api/lifecycle/integrity]` documentado como excluido, invariantes `databaseOk/autoWorkerDisabled/simWorkerFlagFalse/activationAllowedFalse=true`, base scratch `bolsa_v1_smoke_my8pk03c_2cafe7`, conexiones a `bolsa_v1` inicio/fin 0). `smoke-attempt1-playwright-missing/` contiene el intento fallido por ausencia de binario de Playwright.
+  - Re-baseline: `artifacts/ola1-focused-junit.xml` (435 tests, 0 failures, 0 errors, 0 skipped), `ola1-focused-meta.json` (435 focalizados + 4 CLIs), `artifacts/cli_auto_{data_integrity,identity,lookahead,indicator}_audit.json` (4 CLIs exit 0 con `overall=PASS` y envelope `auto-audit-v1-envelope`) y `artifacts/adversarial_cli_*_write.json` (4 `--write` exit 2 con `overall=FAIL`), `identity-pg-audit-meta.json` (base aislada `bolsa_v1_audit_rebase_74389c39aa`, 7 passed, `droppedDatabase=true`, exit 0, 8.63 s), `web-data-quality-vitest.json` (70/70, `success=true`), `shared-decision-explain-view-vitest.json` (9/9, `success=true`), `logs/market-calendar-manifests-check.{out,err}.log` (exit 1, `ModuleNotFoundError: exchange_calendars`, documentado como limitación de entorno NO PASS).
+  - Wave1: `checks/closure-decisions.json` (7 requisitos, `closureApplied=false` inicial, propuesta de cerrar A-02/A-07/A-09, invariantes, `wave1ClosureApplied=false`, `independentVerification.status=PENDING`), fichas A-01/A-02/A-03/A-05/A-07/A-09/A-10, `dictamen.md`, `verify_evidence.py`.
+- Lectura de código de soporte: `opening_permission.py`, `risk_engine.py`, `portfolio_decision_engine.py`, `auto_v2_entry.py`, `auto_investment_system.py`, `auto_operational_monitor`, DTOs/API, `apps/web/src/features/auto/auto-no-trade-panel.tsx`, `apps/web/src/features/trading/operativa-cockpit-card.tsx`, `data-quality-contract.ts` y sus tests/vectores compartidos, `dia_d_sim_walk.py`, catálogo/runtime de calendarios, `dependencies.py`, `config/market-calendars/*.json`, tests de calendarios, `audit_pg.py`/tests de identidad PG, tests de CLIs y matriz histórica.
+- Comprobaciones de invariantes: `git tag` → 407 tags; `git rev-parse --verify 41532bd1d48a99bd4ac3d5a82ebadc8826f12094` → existe el commit de cabeza local de PR #132; `git diff --stat HEAD -- docs/engineering/auditoria-maestra-auto-2026-12-16.md` → vacío; consulta selectiva a `.env` de flags de activación/workers → solo apareció `DIA_D_SIM_RUN_WORKER_ENABLED=true` (ver matiz en §5). No se consultó la API remota de GitHub para PR #132.
+
+## 3. Hallazgos y limitaciones (incluye reservas y anomalías)
+
+1. **Generador de calendarios A-07 no ejecutable en este entorno:** `python scripts/generate_market_calendar_manifests.py --check` terminó con exit 1 por `ModuleNotFoundError: exchange_calendars` (paquete no instalado). El productor lo registra como limitación de entorno y **no** lo cuenta como PASS. Por tanto, no pude regenerar ni revalidar los manifiestos con el generador; la validación A-07 se sostiene en los 48 tests pytest y en el catálogo provisionado `config/market-calendars/` (8 manifiestos: bme, borsa_italiana, euronext_amsterdam, euronext_brussels, euronext_paris, nasdaq_helsinki, us, xetra; cobertura desde 2019-01-01; digest canónico `sha256:` verificado por tests). Los tests de DST e `inputHash` usan un manifiesto sintético; los de catálogo/digest/festivos/cierre parcial usan manifiestos reales provisionados. Esta distinción debe mantenerse.
+2. **Reservas P0 (correctamente documentadas, relevantes para certificación):**
+   - El guard de aislamiento puede saltarse con `BOLSA_TEST_DB_ISOLATED=1` o en CI; el hecho de que las dos ejecuciones corrieran aisladas se acredita por logs/metadatos, no por una garantía incondicional del runner.
+   - El monitor de `pg_stat_activity` es un muestreo periódico, **no vinculante**: observó máximo 14/13 conexiones auxiliares durante las ejecuciones y 0 sobre `bolsa_v1`, pero una conexión transitoria entre muestras podría escaparse.
+   - La limpieza reposa en `DROP DATABASE` dentro de `finally`; una terminación abrupta del proceso puede dejar residuos. Tras estas ejecuciones el artefacto persistido reporta `residualCount=0`. No re-consulté PostgreSQL en vivo (verificación de solo lectura sobre evidencia persistida), por lo que el estado residual actual de la base no se ha re-medido aquí.
+3. **Smoke UI:** la única respuesta ≥400 es `401` de `/api/lifecycle/integrity?accountId=default-account-seed`, explícitamente documentada y excluida de `unexpectedFailedResponses`; no hay errores de consola ni respuestas inesperadas. El smoke se ejecutó con overrides ambientales que fuerzan `DIA_D_SIM_RUN_WORKER_ENABLED=false`, `PAPER_D_EXECUTE=0`, `AUTO_RUNTIME_WORKER_ENABLED=false`, aunque el `.env` local contiene `DIA_D_SIM_RUN_WORKER_ENABLED=true` (flag de worker local DÍA-D, no autorización de activación). `/api/health` confirma `auto_runtime.worker_enabled=false`, `dia_d_sim_worker.details.workerEnabled=false`, `activationAllowed=false`; en el componente DÍA-D aparece `workerRunning=true` con `canProcess=false` y `reason=dia_d_worker_disabled` (matiz a no confundir con AUTO/PAPER operativos).
+4. **Anomalía menor de timestamp:** `checks/closure-decisions.json` declara `decidedAtUtc="2026-12-29T13:10:00Z"`, pero el archivo tiene mtime `2026-12-29T13:01:28Z` y esta verificación ocurrió ≈13:04–13:06Z. Es una fecha futura relativa al archivo/servidor; no invalida la fecha del día (2026-12-29 UTC) ni la condición 4, pero conviene corregirla si se regenera la decisión.
+5. **Archivos listados pero ausentes/pendientes:** el README de wave1 lista `artifacts/verificacion-automatica.json`, que no existe (no se ejecutó `verify_evidence.py`; su salida esperada sería ese archivo y escribirlo excedería el límite de dos archivos nuevos de esta verificación). Además, este informe y `artifacts/independent-verdict.json` quedan fuera del `hashes.sha256` actual de wave1 hasta que el productor lo regenere. Con 14 archivos esperados, `verify_evidence.py` deberá ejecutarse tras regenerar hashes.
+6. **Sobreafirmaciones detectadas (sin cambiar la recomendación de cierre):** ver §4 y `rejectedClaims` en el JSON:
+   - A-02/A-09 dicen cubrir H-04/H-08; en realidad cubren la integración de contrato/estados de calidad en payload/journal/API/UI, no el cierre global de H-04/H-08 (fuera de Ola 1).
+   - A-01 dice que la auditoría independiente de `H-A01-ISO-01` no consta; existe `docs/engineering/auditoria-adversarial-a01-h-iso-01-h-iso-02-2026-12-17.md` (auditoría adversarial documental del agente, PASS en 11 puntos) pero **no cierra** `H-A01-ISO-01` ni A-01 y precede al HEAD actual/bindings durables. Persiste la falta de dictamen de gobernanza y, sobre todo, la dependencia Gate 0 G0-PIT-10/11 `BLOCKED`.
+   - El contrato `dataQuality` está en decisiones de entrada/salida, apertura, riesgo, cartera, journal de decisión, API/monitor y UI; eventos auxiliares del journal (`auto_cycle_regime`, `adaptive_recommendation`, `reservation_claim`, `entry_order`, `position_materialized`, `settlement`, `protection`) no llevan `dataQuality`. No debe leerse «cada decisión» como «todo evento del journal».
+   - Los artefactos de los 4 CLIs son de modo fixture (`fixtureClass=SYNTHETIC_TECHNICAL`), no perfil real; A-10 no puede cerrarse por ellos y correctamente se deja abierto.
+
+## 4. Dictamen por requisito frente a las seis condiciones (§3.2)
+
+Referencias de condiciones:
+1. SHA exacto / `dirtyDiffHash` declarado.
+2. Prueba positiva reproducible PASS.
+3. Prueba adversaria fail-closed.
+4. Evidencia persistida, hasheada, fechada y enlazada.
+5. Criterio de cierre y dependencias satisfechas, sin convertir `NOT_RUN`/`BLOCKED`/`INCONCLUSIVE` en PASS.
+6. El cierre no implica activación ni cambia PR #132/dinero real/límites.
+
+| Requisito | 1 | 2 | 3 | 4 | 5 | 6 | `closureRecommended` | Condición incumplida / motivo |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- |
+| **A-01** identidad | Sí | Sí | Sí | Sí | **No** | Sí | **false** | **#5:** dependencia explícita Gate 0 G0-PIT-10/11 `BLOCKED` (sin fuente PIT real verificable <= 2026-11-02); el criterio técnico local (`overall=PASS`, bindings durables, 7 PG audit tests, 49 db_snapshot, fallo cerrado) está demostrado, pero no satisface dependencias ni tiene dictamen que cierre `H-A01-ISO-01`/A-01. No se convierte BLOCKED en PASS. |
+| **A-02** contrato común de calidad | Sí | Sí | Sí | Sí | Sí | Sí | **true** | Cumple 1–6 con alcance: contrato versionado en `opening_permission`/`risk_engine`/`portfolio_decision_engine`/`auto_v2_entry`/`auto_investment_system`, monitor/API/UI y journal de decisión; 0 ≠ null ≠ unknown ≠ not_measured y hash canónico SHA-256 verificados en Python y TS (vectores compartidos); CLI fixture PASS y `--write` exit 2 FAIL; 8490×2, 435 focalizados, 70+9 Vitest. Matiz: H-04/H-08 permanecen abiertos globalmente y eventos auxiliares del journal no son decisiones de trading. |
+| **A-03** OHLCV íntegro | Sí | Sí | Sí | Sí | **No** | Sí | **false** | **#5:** Gate 0 G0-PIT-06/07/09 `BLOCKED`; la auditoría unificada local y rechazo fail-closed pasan (fixture y tests), pero faltan dependencias PIT reales y no se convierten fixtures en PASS Gate 0. |
+| **A-05** liquidez ADV20 PIT | Sí | Sí | Sí | Sí | **No** | Sí | **false** | **#5:** Gate 0 G0-PIT-06/08/09 `BLOCKED` y dependencia A-08 FX PIT bloqueada. El fallback de liquidez fue retirado (`resolve_opening_liquidity` fail-closed) y las pruebas locales pasan, pero las dependencias históricas de liquidez/FX PIT no están satisfechas. |
+| **A-07** calendario de sesiones | Sí | Sí | Sí | Sí | Sí | Sí | **true** | Cumple 1–6 con limitación declarada: 8 manifiestos provisionados con digest y cobertura, resolución runtime y fail-closed sin manifiesto (legacy solo opt-in), 48 tests pytest PASS (festivos, cierre parcial, DST, fuera de cobertura, venue ambiguo/desconocido, digest manipulado, `inputHash` en replay). Limitación: generador `--check` falló por `exchange_calendars` ausente y **no** cuenta como PASS; no invalida el criterio sostenido por tests. |
+| **A-09** frescura/calidad diferenciadas | Sí | Sí | Sí | Sí | Sí | Sí | **true** | Cumple 1–6 con el mismo matiz de alcance que A-02: política única de caducidad/severidad Python/TS y vectores compartidos, pruebas 0/null/unknown/obsoleto/no medido, bloqueo de apertura por stale/unknown sin bloquear salidas protectoras, UI fail-closed ante contrato inválido/alterado. H-04/H-08 no se cierran globalmente aquí. |
+| **A-10** T01–T03 + 4 CLIs | Sí | Sí | Sí | Sí | **No** | Sí | **false** | **#5:** los 4 CLIs existen, son read-only por defecto, envelope determinista versionado, `overall=PASS` exit 0 y `--write` exit 2 FAIL; T01–T03 y tests de indicadores/no-lookahead pasan, pero la dependencia «datos PIT para perfil real» está bloqueada por Gate 0; los artefactos son fixture `SYNTHETIC_TECHNICAL`, no perfil real. |
+
+**Decisión:** confirmo la propuesta del productor de **cerrar A-02, A-07 y A-09** en la matriz derivada (con `closureApplied=true` una vez aplicado este dictamen) y **no cerrar A-01, A-03, A-05 ni A-10** (condición 5 incumplida). Ola 1 queda en cierre parcial **3/7**; no se declara cerrada globalmente.
+
+## 5. Dictamen P0/smoke
+
+- **Evidencia técnica suficiente para la ficha P0/F-01: Sí.** Dos ejecuciones completas consecutivas de `pnpm test:py` con exit 0, 8490 passed / 14 skipped cada una, base efímera distinta por ejecución y eliminada (`bolsa_v1_test_my8ogknf_1f0d6c`, `bolsa_v1_test_my8ozg6o_6429e1`), `bolsa_v1` máximo observado 0, `identity-before`/`identity-after` con mismo `HEAD` y `dirtyDiffHash`, residuos finales 0. Sin cambios de identidad entre ejecuciones.
+- **Evidencia técnica del smoke: PASS técnico.** `ok=true`, 7 rutas HTTP 200, 17/17 secciones de Ayuda coincidentes, `/api/health` HTTP 200 con `status=ok`/`database.status=ok`, `consoleErrors=[]`, `unexpectedFailedResponses=[]` (401 documentado de lifecycle/integrity excluido), invariantes `databaseOk=true`, `autoWorkerDisabled=true`, `simWorkerFlagFalse=true`, `activationAllowedFalse=true`, base scratch eliminada y `post-smoke-residual-databases.json` con 0 residuos. Intento 1 fallido preservado, no oculto.
+- **Certificación formal: `p0Certified=false`.** La evidencia técnica sostiene la ficha, pero: (a) el guard de aislamiento admite bypass explícito (`BOLSA_TEST_DB_ISOLATED=1`/CI) y el runner no es garantía incondicional; (b) el monitor de `pg_stat_activity` es muestreo no vinculante; (c) la limpieza en `finally` no garantiza DROP ante corte abrupto; (d) la certificación/aceptación no es automática y corresponde a gobernanza. Nada de esto autoriza activación.
+
+## 6. Invariantes de gobernanza
+
+| Invariante | Observación | Estado |
+| --- | --- | --- |
+| `activationAllowed=false` | Presente en `/api/health` del smoke, en `closure-decisions.json` y en la documentación; sin flag de activación habilitado detectado en el `.env` consultado; no se editó `.env`. | OK |
+| AUTO/PAPER/LIVE OFF | `auto_runtime.worker_enabled=false`, overrides del smoke `PAPER_D_EXECUTE=0`, `AUTO_RUNTIME_WORKER_ENABLED=false`; sin activación. Matiz: `.env` local conserva `DIA_D_SIM_RUN_WORKER_ENABLED=true` (worker local DÍA-D simulated, forzado a `false` en el smoke y `canProcess=false` en health); no es autorización AUTO/PAPER/LIVE. | OK con matiz |
+| Gate 0 PIT `BLOCKED` (`t0=2026-11-02`) | Sin evidencia de cambio; dependencias G0-PIT-06/07/08/09/10/11 bloquean A-01/A-03/A-05/A-10. | OK |
+| Ruta B `NOT_AUTHORIZED` | Sin cambio; manifiesto y documentación lo mantienen. | OK |
+| Ola 2 `NOT_AUTHORIZED` | Sin cambio. | OK |
+| Dinero virtual | Sin cambio; alcance virtual/simulado. | OK |
+| PR #132 no aprobada e intacta | Sin ediciones; commit local `41532bd1d48a99bd4ac3d5a82ebadc8826f12094` presente; no se consultó GitHub remotamente. | OK (local) |
+| Sin cambios de código de aplicación, `.env`, tags, matriz histórica ni campañas históricas | Patch de bytes idéntico al diff congelado (solo baseline rastreada previa); 407 tags; `git diff` de la matriz histórica vacío (0/65 intacta); campañas históricas sin modificar; sin ediciones de esta verificación salvo los dos entregables. | OK |
+
+## 7. Firma
+
+Firmado como **verificador independiente adversarial (subagente de IA)**. Este documento no afirma identidad humana ni constituye aprobación humana/PR #132, activación, cierre global de Ola 1, autorización de Ruta B u Ola 2, ni certificación automática de P0.
+
+- Fecha UTC: 2026-12-29.
+- Entregables: `validation_campaigns/auto-wave1-cierre-2026-12-29/verificacion-independiente.md` y `validation_campaigns/auto-wave1-cierre-2026-12-29/artifacts/independent-verdict.json`.
+- Pendiente operativo del productor: regenerar `hashes.sha256` de `auto-wave1-cierre-2026-12-29` para incluir ambos entregables y ejecutar `verify_evidence.py` si se desea el artefacto `artifacts/verificacion-automatica.json`.

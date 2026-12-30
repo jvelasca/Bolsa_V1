@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "campaign-manifest-v1",
+  "campaignId": "auto-higiene-heartbeat-2026-12-29",
+  "type": "heartbeat-hygiene-technical-verdict",
+  "createdAtUtc": "2026-12-29T16:38:37Z",
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "workingTree": "local sin commit ni push"
+  },
+  "originFinding": "validation_campaigns/auto-observacion-launcher-2026-12-29/acta.md",
+  "previousState": "implementado, pendiente de cobertura completa",
+  "verdict": "PASS_TECHNICAL",
+  "verdictLabel": "PASS técnico, cobertura estática y dinámica verificada",
+  "evidence": {
+    "fullSuite": {
+      "command": "pnpm test:py",
+      "runner": "scripts/run-python-tests-isolated.mjs",
+      "passed": 8518,
+      "failed": 0,
+      "skipped": 14,
+      "warnings": 230,
+      "durationSeconds": 871.79,
+      "log": "logs/test-py-heartbeat-full.log",
+      "ephemeralDatabase": "bolsa_v1_test_my8v74bh_1a449f",
+      "databaseDropped": true,
+      "bolsaV1ConnectionsMaxObserved": 0
+    },
+    "heartbeatFingerprint": "artifacts/heartbeat-fingerprint.json",
+    "heartbeatSha256": "860a38df136703be9cadb3716949f31334393a8e5dc882fb3e4b07e645298421",
+    "implementationFilesHash": "artifacts/implementation-files.sha256",
+    "check": "checks/REQ-HEARTBEAT-HYGIENE-ISOLATION.json"
+  },
+  "files": [
+    {"path": "README.md", "role": "Resumen de la campaña y de la evidencia"},
+    {"path": "dictamen.md", "role": "Dictamen técnico completo de PASS técnico de higiene de heartbeats"},
+    {"path": "checks/REQ-HEARTBEAT-HYGIENE-ISOLATION.json", "role": "Ficha estructurada de controles, evidencia, reservas y gobernanza"},
+    {"path": "artifacts/heartbeat-fingerprint.json", "role": "Fingerprint verificado del heartbeat histórico"},
+    {"path": "artifacts/implementation-files.sha256", "role": "SHA-256 de los cinco ficheros de implementación"},
+    {"path": "logs/test-py-heartbeat-full.log", "role": "Salida completa de la ejecución de pnpm test:py con runner aislado"}
+  ],
+  "reservations": [
+    "La guarda de fingerprints es una alarma, no un bloqueo.",
+    "La allowlist de cinco módulos necesita mantenimiento.",
+    "Los 230 warnings deben inventariarse."
+  ],
+  "governance": {
+    "activationAllowed": false,
+    "autoWorkersDefault": "OFF",
+    "paperWorkersDefault": "OFF",
+    "gate0PitStatus": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "money": "VIRTUAL",
+    "p0Certified": false,
+    "f01PostgresIsolation": "PASS_TECHNICAL_CONDITIONED",
+    "wave1Status": "PARTIAL_CLOSURE_3_OF_7_NOT_GLOBALLY_CLOSED",
+    "wave1ClosureApplied": false,
+    "commitOrPushPerformed": false,
+    "applicationCodeModified": false,
+    "historicalCampaignsModified": false
+  },
+  "hashesFile": "hashes.sha256",
+  "finalVerdict": "PASS técnico del aislamiento de heartbeats en tests. No implica cierre global de P0, cierre de Ola 1 ni autorización de Ola 2. El árbol sigue sin commit ni push."
+}

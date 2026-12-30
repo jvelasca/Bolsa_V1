@@ -125,6 +125,16 @@ export function useActivateAccount() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["accounts"] });
+      void queryClient.invalidateQueries({ queryKey: ["portfolio"] });
+      void queryClient.invalidateQueries({ queryKey: ["account-summary"] });
+      void queryClient.invalidateQueries({ queryKey: ["pending-orders"] });
+      void queryClient.invalidateQueries({ queryKey: ["decision-board"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["account-active-profile"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["portfolio-auto-policy"],
+      });
     },
   });
 }

@@ -778,9 +778,26 @@ class ExecutionRouter:
         if not policy.enabled:
             raise ValueError("Política de ejecución deshabilitada")
 
-        from bolsa_application.paper_auto_http_gate import require_http_paper_auto_env
+        from bolsa_application.paper_auto_http_gate import (
+            load_account_operating_context,
+            require_paper_auto_execute,
+        )
+        from bolsa_application.risk_runtime import effective_kill_switch
 
-        require_http_paper_auto_env(policy.mode)
+        account, settings = await load_account_operating_context(
+            self._accounts, policy.account_id
+        )
+        kill_on = False
+        try:
+            kill_on = bool(await effective_kill_switch())
+        except Exception:  # noqa: BLE001 — el opening gate vuelve a mirar el kill
+            kill_on = False
+        require_paper_auto_execute(
+            policy.mode,
+            account=account,
+            settings=settings,
+            kill_switch_on=kill_on,
+        )
 
         definition = policy.definition
         allowed_kinds = set(definition.get("signalKinds") or [])

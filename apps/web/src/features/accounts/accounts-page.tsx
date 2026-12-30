@@ -100,7 +100,9 @@ function AccountListItem({
         )}
         data-testid={`account-list-profile-${account.id}`}
       >
-        {profileLabel ? `Perfil: ${profileLabel}` : "Sin perfil"}
+        {profileLabel
+          ? `Perfil: ${profileLabel}`
+          : "Sin perfil (el motor usa Moderado por defecto)"}
       </p>
     </button>
   );
@@ -270,6 +272,12 @@ export function AccountsPage() {
   );
 
   useEffect(() => {
+    void api.ensureDefaultInvestorProfiles().then(() => {
+      void queryClient.invalidateQueries({ queryKey: ["investor-profiles"] });
+    });
+  }, [queryClient]);
+
+  useEffect(() => {
     const fromUrl = searchParams.get("selected");
     setSelectedId(fromUrl);
   }, [searchParams]);
@@ -324,9 +332,10 @@ export function AccountsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Cuentas</h1>
           <p className="text-sm text-muted-foreground">
             La <span className="text-foreground">Activa</span> es la única con
-            la que opera la app (Trading, cartera demo, Coach…). Hoy: solo
-            cuentas <span className="text-foreground">DEMO</span>. Paper =
-            broker real futuro (no crear aún).
+            la que opera el libro virtual (caja, posiciones, Confirmar, modo
+            AUTO/SEMI y perfil). Listas, gráficos y Laboratorio son el
+            escritorio y no cambian al conmutar. Hoy: solo cuentas{" "}
+            <span className="text-foreground">DEMO</span> con dinero virtual.
           </p>
           <p
             className="text-[11px] text-muted-foreground"

@@ -1130,6 +1130,7 @@ def get_propose_paper_d_use_case(session: AsyncSession) -> ProposePaperDPlan:
         get_list_repository(session),
         router=get_execution_router_use_case(session),
         policies=get_execution_policy_repository(session),
+        accounts=get_account_repository(session),
     )
 
 
@@ -2047,6 +2048,7 @@ def get_paper_desk_cycle_use_case(
         execute_auto=execute_auto,
         context_builder=get_operational_context_builder(session),
         recover_orphans=recover,
+        accounts=get_account_repository(session),
     )
 
 
@@ -2218,6 +2220,7 @@ def get_propose_estudio_auto_use_case(session: AsyncSession) -> Any:
         instruments=get_instrument_repository(session),
         router=get_execution_router_use_case(session),
         policies=get_execution_policy_repository(session),
+        accounts=get_account_repository(session),
     )
 
 

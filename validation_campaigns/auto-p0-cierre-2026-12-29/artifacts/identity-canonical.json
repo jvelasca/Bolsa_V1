@@ -1,0 +1,10 @@
+{
+  "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+  "branch": "feat/adr-059-2-demo-empirica",
+  "baselineStatusEntries": 32,
+  "diffBytes": 210152,
+  "diffSha256": "e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8",
+  "diffGitBlobSha1": "b97ccc5a4be09ce96e295c69d78d7bed9279b761",
+  "auditCommunicatedDirtyDiffHash": "a4ca255634c483c6419b57c2e2e9de5200e86d03",
+  "note": "El hash comunicado por la auditoría previa se obtuvo con pipe de PowerShell (conversión de texto); el método canónico por bytes es diffSha256/diffGitBlobSha1. El árbol rastreado no cambió desde la auditoría (mismo diffStat)."
+}

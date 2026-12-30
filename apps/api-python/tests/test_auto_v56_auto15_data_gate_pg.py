@@ -36,6 +36,7 @@ from typing import Any
 
 import pytest
 import pytest_asyncio
+from _pg_scratch import scratch_database
 from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -217,53 +218,51 @@ async def test_migration_045_roundtrip_creates_and_drops_the_gate_state(
 ) -> None:
     """``downgrade`` a 044 retira tabla e índice; ``upgrade head`` los recrea."""
     pytest.importorskip("alembic")
-    from dotenv import load_dotenv
-
-    load_dotenv(_DOTENV, override=False)
-
     from alembic import command
     from sqlalchemy import create_engine
 
-    from bolsa_infrastructure.config import get_settings
-    from bolsa_infrastructure.database.migrations import _alembic_config, alembic_head
+    from bolsa_infrastructure.database.migrations import _alembic_config, alembic_head, migrate_to
 
-    get_settings.cache_clear()
-    settings = get_settings()
-    url = settings.database_url
-    assert url is not None
-    url = url.replace("postgresql://", "postgresql+psycopg://", 1).split("?", 1)[0]
+    with scratch_database("mig045") as scratch_url:
+        migrate_to("head", database_url=scratch_url)
+        url = scratch_url.replace("postgresql://", "postgresql+psycopg://", 1)
+        engine = create_engine(url)
+        cfg = _alembic_config()
+        try:
+            with engine.connect() as connection:
+                assert _table_present(connection, _GATE_TABLE), (
+                    "045 debe crear la tabla de la racha durable"
+                )
+                assert _index_present(connection, _GATE_INDEX), f"falta {_GATE_INDEX}"
 
-    engine = create_engine(url)
-    cfg = _alembic_config()
-    try:
-        with engine.connect() as connection:
-            assert _table_present(connection, _GATE_TABLE), (
-                "045 debe crear la tabla de la racha durable"
-            )
-            assert _index_present(connection, _GATE_INDEX), f"falta {_GATE_INDEX}"
+            with engine.connect() as connection:
+                cfg.attributes["connection"] = connection
+                try:
+                    command.downgrade(cfg, _PREVIOUS_REVISION)
+                finally:
+                    cfg.attributes.pop("connection", None)
 
-        with engine.connect() as connection:
-            cfg.attributes["connection"] = connection
-            command.downgrade(cfg, _PREVIOUS_REVISION)
-            cfg.attributes.pop("connection", None)
+            with engine.connect() as connection:
+                assert not _table_present(connection, _GATE_TABLE), (
+                    "downgrade retira la tabla (symmetric)"
+                )
+                assert not _index_present(connection, _GATE_INDEX), (
+                    f"downgrade retira {_GATE_INDEX}"
+                )
 
-        with engine.connect() as connection:
-            assert not _table_present(connection, _GATE_TABLE), (
-                "downgrade retira la tabla (symmetric)"
-            )
-            assert not _index_present(connection, _GATE_INDEX), f"downgrade retira {_GATE_INDEX}"
+            with engine.connect() as connection:
+                cfg.attributes["connection"] = connection
+                try:
+                    command.upgrade(cfg, "head")
+                finally:
+                    cfg.attributes.pop("connection", None)
 
-        with engine.connect() as connection:
-            cfg.attributes["connection"] = connection
-            command.upgrade(cfg, "head")
-            cfg.attributes.pop("connection", None)
-
-        with engine.connect() as connection:
-            assert _table_present(connection, _GATE_TABLE), "upgrade recrea la tabla"
-            assert _index_present(connection, _GATE_INDEX), "upgrade recrea el índice"
-        assert alembic_head() != _PREVIOUS_REVISION
-    finally:
-        engine.dispose()
+            with engine.connect() as connection:
+                assert _table_present(connection, _GATE_TABLE), "upgrade recrea la tabla"
+                assert _index_present(connection, _GATE_INDEX), "upgrade recrea el índice"
+            assert alembic_head() != _PREVIOUS_REVISION
+        finally:
+            engine.dispose()
 
 
 # ── 2) La racha sobrevive al reinicio y el gate la sigue viendo ────────────────────

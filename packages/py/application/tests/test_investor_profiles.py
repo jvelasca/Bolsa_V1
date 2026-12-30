@@ -10,16 +10,18 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from bolsa_domain.entities.investor_profile import InvestorProfileRecord
 
+from bolsa_application.investor_profile_guards import InvestorProfileGuardError
 from bolsa_application.investor_profiles import (
     DEFAULT_PROFILE_NAME,
     AssignInvestorProfileToAccount,
+    CreateInvestorProfile,
     DeleteInvestorProfile,
     EnsureAccountInvestorProfile,
     EnsureDefaultInvestorProfile,
     EnsureDefaultsForAccounts,
 )
-from bolsa_domain.entities.investor_profile import InvestorProfileRecord
 
 
 class FakeStore:
@@ -39,6 +41,7 @@ class FakeStore:
         name: str,
         user_id: str | None,
         template: str = "moderate",
+        risk_tolerance: str = "moderate",
     ) -> InvestorProfileRecord:
         record = InvestorProfileRecord(
             id=profile_id,
@@ -46,7 +49,7 @@ class FakeStore:
             version="1.0.0",
             horizon="swing",
             objectives=("growth",),
-            risk_tolerance="moderate",
+            risk_tolerance=risk_tolerance,
             experience="intermediate",
             suggested_policy_template_id=template,
             selected_policy_template_id=template,
@@ -77,6 +80,7 @@ class FakeStore:
             name=str(kwargs["name"]),
             user_id=kwargs.get("user_id"),
             template=str(kwargs.get("selected_policy_template_id") or "moderate"),
+            risk_tolerance=str(kwargs.get("risk_tolerance") or "moderate"),
         )
 
     async def update(self, profile_id: str, **kwargs: object) -> InvestorProfileRecord | None:
@@ -267,3 +271,62 @@ async def test_wizard_rejects_foreign_profile() -> None:
         )
 
     assert store.assign_calls == []
+
+
+@pytest.mark.asyncio
+async def test_create_mismatch_without_ack_is_rejected() -> None:
+    store = FakeStore()
+    with pytest.raises(InvestorProfileGuardError) as exc:
+        await CreateInvestorProfile(store).execute(
+            name="Mismatch",
+            horizon="swing",
+            objectives=["growth"],
+            risk_tolerance="low",
+            experience="intermediate",
+            selected_policy_template_id="aggressive_swing",
+            user_id="user-a",
+        )
+    assert exc.value.code == "risk_mismatch_ack_required"
+    assert store.profiles == {}
+
+
+@pytest.mark.asyncio
+async def test_create_rejects_loss_out_of_range() -> None:
+    store = FakeStore()
+    with pytest.raises(InvestorProfileGuardError) as exc:
+        await CreateInvestorProfile(store).execute(
+            name="Fuera",
+            horizon="swing",
+            objectives=["growth"],
+            risk_tolerance="moderate",
+            experience="intermediate",
+            max_acceptable_loss_pct=101,
+            user_id="user-a",
+        )
+    assert exc.value.code == "max_acceptable_loss_pct_invalid"
+
+
+@pytest.mark.asyncio
+async def test_assign_mismatch_without_ack_is_rejected() -> None:
+    store = FakeStore()
+    store.add(
+        profile_id="P-MISMATCH",
+        name="Bajo agresivo",
+        user_id="user-a",
+        template="aggressive_swing",
+        risk_tolerance="low",
+    )
+    with pytest.raises(InvestorProfileGuardError) as exc:
+        await AssignInvestorProfileToAccount(store).execute(
+            "ACC-1", "P-MISMATCH", owner_user_id="user-a"
+        )
+    assert exc.value.code == "risk_mismatch_ack_required"
+    assert store.assign_calls == []
+
+    assigned = await AssignInvestorProfileToAccount(store).execute(
+        "ACC-1",
+        "P-MISMATCH",
+        owner_user_id="user-a",
+        acknowledge_risk_mismatch=True,
+    )
+    assert assigned == "P-MISMATCH"

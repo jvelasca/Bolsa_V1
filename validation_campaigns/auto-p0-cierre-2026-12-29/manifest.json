@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "campaign-manifest-v1",
+  "campaignId": "auto-p0-cierre-2026-12-29",
+  "type": "fresh-evidence-package-p0-f01-and-ui-smoke",
+  "executedAtUtc": "2026-12-29",
+  "trigger": {
+    "recoveryCampaign": "validation_campaigns/auto-recuperacion-evidencia-p0-2026-12-29",
+    "recoveryVerdict": "original full test outputs and smoke JSON ABSENT; new campaign required",
+    "recoverySufficientForCertification": false
+  },
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "canonicalDiffSha256": "e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8",
+    "treePatch": "artifacts/tree-diff-442c6dab-dirty.patch"
+  },
+  "runs": {
+    "fullPythonSuites": {
+      "script": "run-two-full-suites.ps1",
+      "command": "pnpm test:py",
+      "runs": 2,
+      "resultPerRun": "8490 passed, 14 skipped",
+      "exitCodes": [0, 0],
+      "meta": "logs/test-py-runs-meta.json"
+    },
+    "uiSmoke": {
+      "script": "smoke-ui-evidence.mjs",
+      "command": "node validation_campaigns/auto-p0-cierre-2026-12-29/smoke-ui-evidence.mjs",
+      "result": "ok=true; 7 rutas 200; 17/17 Ayuda; 0 errores de consola; invariantes ok",
+      "results": "artifacts/smoke/smoke-ui-results.json"
+    }
+  },
+  "artifactGroups": {
+    "logs": ["logs/test-py-run1.out.log", "logs/test-py-run1.err.log", "logs/test-py-run2.out.log", "logs/test-py-run2.err.log", "logs/test-py-runs-meta.json", "logs/agent-events-during-full-runs.log"],
+    "smokeLogs": ["artifacts/smoke/smoke-api.log", "artifacts/smoke/smoke-web.log"],
+    "artifacts": ["artifacts/identity-before.json", "artifacts/identity-after.json", "artifacts/identity-canonical.json", "artifacts/tree-diff-442c6dab-dirty.patch", "artifacts/post-run-residual-databases.json", "artifacts/smoke/smoke-ui-results.json", "artifacts/smoke/post-smoke-residual-databases.json"],
+    "checks": ["checks/REQ-P0-F01-ISOLATION.json", "checks/REQ-SMOKE-UI.json"],
+    "preservedFailedAttempt": ["artifacts/smoke-attempt1-playwright-missing/"]
+  },
+  "hashesFile": "hashes.sha256",
+  "verification": {
+    "automatic": "validation_campaigns/auto-wave1-cierre-2026-12-29/verify_evidence.py",
+    "independent": "validation_campaigns/auto-wave1-cierre-2026-12-29/verificacion-independiente.md"
+  },
+  "governance": {
+    "activationAllowed": false,
+    "autoPaperWorkers": "OFF",
+    "gate0Pit": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "money": "VIRTUAL",
+    "pr132": "NOT_APPROVED_UNCHANGED",
+    "p0Certified": false,
+    "applicationCodeModified": false,
+    "historicalCampaignsModified": false
+  }
+}

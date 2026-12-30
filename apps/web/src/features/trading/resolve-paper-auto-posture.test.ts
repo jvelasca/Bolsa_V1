@@ -7,7 +7,10 @@
  */
 
 import { beforeEach, describe, expect, it } from "vitest";
-import { AUTO_ARM_CONFIRM_PHRASE, saveAutoArm } from "@/features/trading/demo-book-auto-arm";
+import {
+  AUTO_ARM_CONFIRM_PHRASE,
+  saveAutoArm,
+} from "@/features/trading/demo-book-auto-arm";
 import { resolvePaperAutoPosture } from "@/features/trading/resolve-paper-auto-posture";
 
 describe("resolvePaperAutoPosture", () => {
@@ -39,11 +42,13 @@ describe("resolvePaperAutoPosture", () => {
       bookMode: "auto",
       autoArmed: true,
       paperDExecuteEnv: true,
+      workerEnabled: true,
     });
 
     expect(posture.autoActive).toBe(true);
     expect(posture.requiresHumanConfirm).toBe(false);
     expect(posture.executeEligible).toBe(true);
+    expect(posture.statusBadge).toMatch(/ejecutando en virtual/);
   });
 
   it("sin entradas cae a SEMI desde storage vacío", () => {
@@ -51,5 +56,43 @@ describe("resolvePaperAutoPosture", () => {
     expect(posture.bookMode).toBe("semi");
     expect(posture.autoArmed).toBe(false);
     expect(posture.autoActive).toBe(false);
+  });
+
+  it("AUTO armado virtual con PAPER_D_EXECUTE off queda en ejecución off", () => {
+    const posture = resolvePaperAutoPosture({
+      bookMode: "auto",
+      autoArmed: true,
+      paperDExecuteEnv: false,
+      workerEnabled: false,
+      killOn: false,
+    });
+    expect(posture.autoActive).toBe(true);
+    expect(posture.executeEligible).toBe(false);
+    expect(posture.statusBadge).toBe("AUTO armado · ejecución off");
+  });
+
+  it("AUTO armado con execute on pero worker off no declara ejecución", () => {
+    const posture = resolvePaperAutoPosture({
+      bookMode: "auto",
+      autoArmed: true,
+      paperDExecuteEnv: true,
+      workerEnabled: false,
+      killOn: false,
+    });
+    expect(posture.executeEligible).toBe(false);
+    expect(posture.statusBadge).toBe("AUTO armado · ejecución off");
+  });
+
+  it("kill switch deja AUTO armado sin execute", () => {
+    const posture = resolvePaperAutoPosture({
+      bookMode: "auto",
+      autoArmed: true,
+      paperDExecuteEnv: true,
+      workerEnabled: true,
+      killOn: true,
+    });
+    expect(posture.autoActive).toBe(true);
+    expect(posture.executeEligible).toBe(false);
+    expect(posture.statusBadge).toBe("AUTO armado · ejecución off");
   });
 });

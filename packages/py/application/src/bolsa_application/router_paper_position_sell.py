@@ -7,7 +7,6 @@ from typing import Any
 from bolsa_application.execute_position_policy_auto import PaperPositionSellResult
 from bolsa_application.execution_router import ExecutionRouter
 from bolsa_application.paper_auto_http_gate import PaperAutoEnvBlockedError
-from bolsa_application.paper_d_propose import paper_d_execute_allowed
 
 
 class RouterPaperPositionSell:
@@ -37,8 +36,24 @@ class RouterPaperPositionSell:
         position_id: str | None = None,
         as_of: str | None = None,
     ) -> PaperPositionSellResult:
-        _ = account_id
-        if not paper_d_execute_allowed():
+        try:
+            policy = await self._router._policies.get_policy(self._policy_id)  # noqa: SLF001
+        except Exception:  # noqa: BLE001
+            policy = None
+        from bolsa_application.paper_auto_http_gate import (
+            load_account_operating_context,
+            require_paper_auto_execute,
+        )
+
+        accounts = getattr(self._router, "_accounts", None)
+        acct, settings = await load_account_operating_context(accounts, account_id)
+        try:
+            require_paper_auto_execute(
+                getattr(policy, "mode", "paper_auto") if policy is not None else "paper_auto",
+                account=acct,
+                settings=settings,
+            )
+        except PaperAutoEnvBlockedError:
             return PaperPositionSellResult(
                 status="blocked",
                 reason="paper_auto_env_blocked",

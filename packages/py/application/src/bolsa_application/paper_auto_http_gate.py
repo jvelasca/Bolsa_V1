@@ -1,4 +1,4 @@
-"""Ciclo I3 — HTTP ``paper_auto`` exige ``PAPER_D_EXECUTE`` (sin thaw).
+"""Ciclo I3 — HTTP ``paper_auto`` exige autorización de execute.
 
 Paper D ya bloquea execute sin env. ``POST /execution-policies/{id}/route`` y
 ``POST /scans/jobs/{id}/execute`` también llaman a este helper.
@@ -6,18 +6,24 @@ Paper D ya bloquea execute sin env. ``POST /execution-policies/{id}/route`` y
 V1.17.1: el mismo gate vive también en ``ExecutionRouter.execute()`` para que
 un cuarto camino que llame al Router directamente no se salte el flag.
 ``inform_only`` / ``alert`` / ``live_auto`` no pasan por aquí.
+
+Cuentas simulated con ``operatingBook`` persistido: el libro puede bloquear
+SEMI/MANUAL y cuentas no Activas. Execute sigue exigiendo ``PAPER_D_EXECUTE``.
 """
 
 from __future__ import annotations
 
+from typing import Any
+
 from bolsa_application.paper_d_propose import paper_d_execute_allowed
+from bolsa_application.virtual_auto_execute import evaluate_virtual_auto_execute
 
 PAPER_AUTO_ENV_BLOCKED = "paper_auto_env_blocked"
 LAB_EXIT_EXECUTE_RETIRED = "lab_exit_execute_retired"
 
 
 class PaperAutoEnvBlockedError(Exception):
-    """Fill ``paper_auto`` por HTTP bloqueado: flag off."""
+    """Fill ``paper_auto`` bloqueado: env off o cuenta no autorizada."""
 
     def __init__(self) -> None:
         super().__init__(PAPER_AUTO_ENV_BLOCKED)
@@ -31,8 +37,47 @@ class LabExitExecuteRetiredError(Exception):
 
 
 def require_http_paper_auto_env(policy_mode: str | None) -> None:
-    """No-op salvo ``paper_auto`` sin ``PAPER_D_EXECUTE``."""
+    """No-op salvo ``paper_auto`` sin autorización legado ``PAPER_D_EXECUTE``."""
     if str(policy_mode or "") != "paper_auto":
         return
     if not paper_d_execute_allowed():
         raise PaperAutoEnvBlockedError()
+
+
+def require_paper_auto_execute(
+    policy_mode: str | None,
+    *,
+    account: Any | None = None,
+    settings: dict[str, Any] | None = None,
+    kill_switch_on: bool = False,
+) -> None:
+    """Autoriza ``paper_auto``: libro puede bloquear; execute exige env."""
+    if str(policy_mode or "") != "paper_auto":
+        return
+    decision = evaluate_virtual_auto_execute(
+        account,
+        settings,
+        kill_switch_on=kill_switch_on,
+    )
+    if not decision.allowed:
+        raise PaperAutoEnvBlockedError()
+
+
+async def load_account_operating_context(
+    accounts: Any | None,
+    account_id: str | None,
+) -> tuple[Any | None, dict[str, Any] | None]:
+    if accounts is None or not account_id:
+        return None, None
+    account = None
+    settings = None
+    getter = getattr(accounts, "get_account", None)
+    settings_getter = getattr(accounts, "get_settings_json", None)
+    try:
+        if getter is not None:
+            account = await getter(account_id)
+        if settings_getter is not None:
+            settings = await settings_getter(account_id)
+    except Exception:  # noqa: BLE001 — fail-closed legado si no hay cuenta
+        return None, None
+    return account, settings

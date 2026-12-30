@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "auto-recuperacion-evidencia-p0-v1",
+  "campaignId": "auto-recuperacion-evidencia-p0-2026-12-29",
+  "requirement": "Intentar recuperar los artefactos originales de las dos ejecuciones de pnpm test:py (8490 passed, 14 skipped) y del smoke UI antes de regenerar evidencia.",
+  "closureCriterion": "Inventario de fuentes, veredicto por artefacto (recuperable/parcial/ausente) y hashes SHA-256; si los originales no son íntegros, justificar campaña nueva.",
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "baselineStatusEntries": 32,
+    "auditCommunicatedDirtyDiffHash": "a4ca255634c483c6419b57c2e2e9de5200e86d03"
+  },
+  "artifactVerdicts": {
+    "testPyRun1FullOutput": "ABSENT",
+    "testPyRun2FullOutput": "ABSENT",
+    "testPyIsolationIdentityAndCleanupLinked": "PARTIAL_NOT_LINKED",
+    "smokeUiResultsJson": "ABSENT",
+    "smokeUiScriptFromTranscript": "RECOVERABLE_SECONDARY_SOURCE",
+    "runnerEventsLog": "PARTIAL"
+  },
+  "recoverySufficientForCertification": false,
+  "newEvidenceCampaignRequired": "validation_campaigns/auto-p0-cierre-2026-12-29",
+  "governance": {
+    "closureApplied": false,
+    "gate0Pit": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "ola2": "NOT_AUTHORIZED",
+    "activationAllowed": false,
+    "autoPaperWorkers": "OFF",
+    "applicationCodeModified": false,
+    "historicalCampaignsModified": false
+  },
+  "verifiedBy": "PENDIENTE de verificador independiente"
+}

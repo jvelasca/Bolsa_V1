@@ -1,0 +1,747 @@
+{
+  "accounts": [
+    {
+      "id": "default-account-seed",
+      "name": "Cuenta demo EUR",
+      "type": "simulated",
+      "status": "active",
+      "is_default": true
+    },
+    {
+      "id": "1484e253d2d54645945a6b1d7",
+      "name": "PAPER-VENTANA-a9c515",
+      "type": "simulated",
+      "status": "active",
+      "is_default": false
+    }
+  ],
+  "ticks": {
+    "maxCreatedAt": "2026-12-28T21:58:02.875602+00:00",
+    "todayCount": 0,
+    "since29Count": 0,
+    "day28Count": 80,
+    "day28Engines": [
+      {
+        "engine_id": "auto-a11-e9602b329e",
+        "n": 2,
+        "first_at": "2026-12-28T21:49:11.650998+00:00",
+        "last_at": "2026-12-28T21:49:11.859651+00:00"
+      },
+      {
+        "engine_id": "auto-a9proc-e9e21480",
+        "n": 5,
+        "first_at": "2026-12-28T21:49:26.926859+00:00",
+        "last_at": "2026-12-28T21:49:31.421988+00:00"
+      },
+      {
+        "engine_id": "auto-a9restart-760591eb",
+        "n": 1,
+        "first_at": "2026-12-28T21:49:34.725574+00:00",
+        "last_at": "2026-12-28T21:49:34.725574+00:00"
+      },
+      {
+        "engine_id": "auto-acov-114b962343",
+        "n": 2,
+        "first_at": "2026-12-28T21:52:08.057368+00:00",
+        "last_at": "2026-12-28T21:52:08.957361+00:00"
+      },
+      {
+        "engine_id": "auto-acov-7afa7c0edb",
+        "n": 2,
+        "first_at": "2026-12-28T21:52:04.152575+00:00",
+        "last_at": "2026-12-28T21:52:04.969889+00:00"
+      },
+      {
+        "engine_id": "auto-acov-c43b8c3789",
+        "n": 2,
+        "first_at": "2026-12-28T21:52:06.026650+00:00",
+        "last_at": "2026-12-28T21:52:06.926854+00:00"
+      },
+      {
+        "engine_id": "auto-acov-cef8c31554",
+        "n": 1,
+        "first_at": "2026-12-28T21:52:07.441968+00:00",
+        "last_at": "2026-12-28T21:52:07.441968+00:00"
+      },
+      {
+        "engine_id": "auto-acov-d0394d1125",
+        "n": 3,
+        "first_at": "2026-12-28T21:52:01.157968+00:00",
+        "last_at": "2026-12-28T21:52:03.048035+00:00"
+      },
+      {
+        "engine_id": "auto-cert-090c0b79c8",
+        "n": 3,
+        "first_at": "2026-12-28T21:53:27.049237+00:00",
+        "last_at": "2026-12-28T21:53:27.227798+00:00"
+      },
+      {
+        "engine_id": "auto-cr46-884f92ed",
+        "n": 3,
+        "first_at": "2026-12-28T21:55:11.280470+00:00",
+        "last_at": "2026-12-28T21:55:15.904636+00:00"
+      },
+      {
+        "engine_id": "auto-diad-90db4f28",
+        "n": 3,
+        "first_at": "2026-12-28T21:52:21.131450+00:00",
+        "last_at": "2026-12-28T21:52:25.610350+00:00"
+      },
+      {
+        "engine_id": "auto-diad2-46792dfa",
+        "n": 3,
+        "first_at": "2026-12-28T21:52:29.158770+00:00",
+        "last_at": "2026-12-28T21:52:34.444370+00:00"
+      },
+      {
+        "engine_id": "auto-estchain-4d31679e",
+        "n": 3,
+        "first_at": "2026-12-28T21:52:41.819623+00:00",
+        "last_at": "2026-12-28T21:52:46.896642+00:00"
+      },
+      {
+        "engine_id": "auto-gd2-dd4ffb3b",
+        "n": 4,
+        "first_at": "2026-12-28T21:56:20.462670+00:00",
+        "last_at": "2026-12-28T21:56:27.088797+00:00"
+      },
+      {
+        "engine_id": "auto-gd2rp-72b02e78",
+        "n": 3,
+        "first_at": "2026-12-28T21:56:31.364578+00:00",
+        "last_at": "2026-12-28T21:56:37.111504+00:00"
+      },
+      {
+        "engine_id": "auto-idch-06e28025e8",
+        "n": 3,
+        "first_at": "2026-12-28T21:52:54.747419+00:00",
+        "last_at": "2026-12-28T21:52:55.077755+00:00"
+      },
+      {
+        "engine_id": "auto-idch-0c0ca6521a",
+        "n": 3,
+        "first_at": "2026-12-28T21:52:53.831898+00:00",
+        "last_at": "2026-12-28T21:52:54.188203+00:00"
+      },
+      {
+        "engine_id": "auto-idch-0d81ea4827",
+        "n": 3,
+        "first_at": "2026-12-28T21:58:02.547875+00:00",
+        "last_at": "2026-12-28T21:58:02.875602+00:00"
+      },
+      {
+        "engine_id": "auto-idch-4e5fa218a5",
+        "n": 3,
+        "first_at": "2026-12-28T21:52:55.595906+00:00",
+        "last_at": "2026-12-28T21:52:55.924227+00:00"
+      },
+      {
+        "engine_id": "auto-idch-a7cfe5bca7",
+        "n": 3,
+        "first_at": "2026-12-28T21:58:01.568809+00:00",
+        "last_at": "2026-12-28T21:58:01.897223+00:00"
+      },
+      {
+        "engine_id": "auto-idch-c6f6219c16",
+        "n": 3,
+        "first_at": "2026-12-28T21:52:56.470617+00:00",
+        "last_at": "2026-12-28T21:52:56.815059+00:00"
+      },
+      {
+        "engine_id": "auto-idch-e6f67b6e2f",
+        "n": 3,
+        "first_at": "2026-12-28T21:53:28.619763+00:00",
+        "last_at": "2026-12-28T21:53:28.949503+00:00"
+      },
+      {
+        "engine_id": "auto-idch-ef47cca1b3",
+        "n": 3,
+        "first_at": "2026-12-28T21:53:27.744527+00:00",
+        "last_at": "2026-12-28T21:53:28.081040+00:00"
+      },
+      {
+        "engine_id": "auto-mp46-acb98bc8",
+        "n": 1,
+        "first_at": "2026-12-28T21:53:50.837434+00:00",
+        "last_at": "2026-12-28T21:53:50.837434+00:00"
+      },
+      {
+        "engine_id": "auto-v2d-5d86789996",
+        "n": 2,
+        "first_at": "2026-12-28T21:53:34.284637+00:00",
+        "last_at": "2026-12-28T21:53:34.533288+00:00"
+      },
+      {
+        "engine_id": "auto-v2d-97745a8167",
+        "n": 4,
+        "first_at": "2026-12-28T21:53:34.696908+00:00",
+        "last_at": "2026-12-28T21:53:34.834015+00:00"
+      },
+      {
+        "engine_id": "auto-v2p-049809713d",
+        "n": 1,
+        "first_at": "2026-12-28T21:53:35.644017+00:00",
+        "last_at": "2026-12-28T21:53:35.644017+00:00"
+      },
+      {
+        "engine_id": "auto-v2p-940b16984b",
+        "n": 1,
+        "first_at": "2026-12-28T21:53:35.353349+00:00",
+        "last_at": "2026-12-28T21:53:35.353349+00:00"
+      },
+      {
+        "engine_id": "auto-v2r-15578e8ff8",
+        "n": 1,
+        "first_at": "2026-12-28T21:53:34.996070+00:00",
+        "last_at": "2026-12-28T21:53:34.996070+00:00"
+      },
+      {
+        "engine_id": "eng-ev-494407138a",
+        "n": 1,
+        "first_at": "2026-12-28T21:54:44.749683+00:00",
+        "last_at": "2026-12-28T21:54:44.749683+00:00"
+      },
+      {
+        "engine_id": "eng-t3-a324e4dff5",
+        "n": 1,
+        "first_at": "2026-12-28T21:54:45.221774+00:00",
+        "last_at": "2026-12-28T21:54:45.221774+00:00"
+      },
+      {
+        "engine_id": "m7-b0da9314ae",
+        "n": 2,
+        "first_at": "2026-12-28T21:52:59.022190+00:00",
+        "last_at": "2026-12-28T21:52:59.032539+00:00"
+      },
+      {
+        "engine_id": "w4rp-310ee1dc9a",
+        "n": 2,
+        "first_at": "2026-12-28T21:53:37.658345+00:00",
+        "last_at": "2026-12-28T21:53:37.719545+00:00"
+      }
+    ]
+  },
+  "executionEvents": {
+    "maxCapturedAt": "2026-12-28T21:57:53.650148+00:00",
+    "todayCount": 0,
+    "since23Count": 47,
+    "since23ByAccountStatus": [
+      {
+        "account_id": "0d750529b238431dad0bde5eb",
+        "status": "APPLIED",
+        "n": 4,
+        "first_at": "2026-12-28T21:49:34.750382+00:00",
+        "last_at": "2026-12-28T21:49:34.750395+00:00"
+      },
+      {
+        "account_id": "18650c67d06744508ada58689",
+        "status": "FAILED",
+        "n": 3,
+        "first_at": "2026-12-28T21:57:53.650140+00:00",
+        "last_at": "2026-12-28T21:57:53.650148+00:00"
+      },
+      {
+        "account_id": "264250381f404d64a765c635c",
+        "status": "APPLIED",
+        "n": 4,
+        "first_at": "2026-12-28T21:53:35.429265+00:00",
+        "last_at": "2026-12-28T21:53:35.429275+00:00"
+      },
+      {
+        "account_id": "27987c451cf64ea78e9c314f6",
+        "status": "APPLIED",
+        "n": 4,
+        "first_at": "2026-12-28T21:53:35.687068+00:00",
+        "last_at": "2026-12-28T21:53:35.687078+00:00"
+      },
+      {
+        "account_id": "6c4b87e7eb7c4db28b4455539",
+        "status": "APPLIED",
+        "n": 4,
+        "first_at": "2026-12-28T21:53:35.057404+00:00",
+        "last_at": "2026-12-28T21:53:35.057415+00:00"
+      },
+      {
+        "account_id": "9ed3c451031941d898c2e8b1c",
+        "status": "APPLIED",
+        "n": 6,
+        "first_at": "2026-12-28T21:57:53.244256+00:00",
+        "last_at": "2026-12-28T21:57:53.361912+00:00"
+      },
+      {
+        "account_id": "a1ab69edc3c34c30bf8e08de9",
+        "status": "APPLIED",
+        "n": 4,
+        "first_at": "2026-12-28T21:49:11.679360+00:00",
+        "last_at": "2026-12-28T21:49:11.679370+00:00"
+      },
+      {
+        "account_id": "a90d8a30327a4081bf3585a99",
+        "status": "APPLIED",
+        "n": 6,
+        "first_at": "2026-12-28T21:53:27.075986+00:00",
+        "last_at": "2026-12-28T21:53:27.234875+00:00"
+      },
+      {
+        "account_id": "d589167276594b6c84cba6697",
+        "status": "APPLIED",
+        "n": 8,
+        "first_at": "2026-12-28T21:49:26.951443+00:00",
+        "last_at": "2026-12-28T21:49:30.248816+00:00"
+      },
+      {
+        "account_id": "e7cf5939049643caa9cd6da4e",
+        "status": "APPLIED",
+        "n": 4,
+        "first_at": "2026-12-28T21:53:34.344639+00:00",
+        "last_at": "2026-12-28T21:53:34.344649+00:00"
+      }
+    ],
+    "ventana": [
+      {
+        "status": "APPLIED",
+        "n": 59,
+        "last_at": "2026-12-22T17:42:15.401680+00:00"
+      }
+    ],
+    "demo": [],
+    "day28Events": [
+      {
+        "execution_id": "sim-autoa11e9602b329e-a1ab69edc3c34c30bf8e08de9-buy-insta11b60e47357f-autoa11e9602b329e20815buyinsta11b60e47357f1#1",
+        "account_id": "a1ab69edc3c34c30bf8e08de9",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:11.679360+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa11e9602b329e-a1ab69edc3c34c30bf8e08de9-buy-insta11b60e47357f-autoa11e9602b329e20815buyinsta11b60e47357f1"
+      },
+      {
+        "execution_id": "sim-autoa11e9602b329e-a1ab69edc3c34c30bf8e08de9-buy-insta11b60e47357f-autoa11e9602b329e20815buyinsta11b60e47357f1#2",
+        "account_id": "a1ab69edc3c34c30bf8e08de9",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:11.679364+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa11e9602b329e-a1ab69edc3c34c30bf8e08de9-buy-insta11b60e47357f-autoa11e9602b329e20815buyinsta11b60e47357f1"
+      },
+      {
+        "execution_id": "sim-autoa11e9602b329e-a1ab69edc3c34c30bf8e08de9-buy-insta11b60e47357f-autoa11e9602b329e20815buyinsta11b60e47357f1#3",
+        "account_id": "a1ab69edc3c34c30bf8e08de9",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:11.679367+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa11e9602b329e-a1ab69edc3c34c30bf8e08de9-buy-insta11b60e47357f-autoa11e9602b329e20815buyinsta11b60e47357f1"
+      },
+      {
+        "execution_id": "sim-autoa11e9602b329e-a1ab69edc3c34c30bf8e08de9-buy-insta11b60e47357f-autoa11e9602b329e20815buyinsta11b60e47357f1#4",
+        "account_id": "a1ab69edc3c34c30bf8e08de9",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:11.679370+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa11e9602b329e-a1ab69edc3c34c30bf8e08de9-buy-insta11b60e47357f-autoa11e9602b329e20815buyinsta11b60e47357f1"
+      },
+      {
+        "execution_id": "sim-autoa9proce9e21480-d589167276594b6c84cba6697-buy-insta9proc0000000003-autoa9proce9e2148020815buyinsta9proc00000000031#1",
+        "account_id": "d589167276594b6c84cba6697",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:26.951443+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9proce9e21480-d589167276594b6c84cba6697-buy-insta9proc0000000003-autoa9proce9e2148020815buyinsta9proc00000000031"
+      },
+      {
+        "execution_id": "sim-autoa9proce9e21480-d589167276594b6c84cba6697-buy-insta9proc0000000003-autoa9proce9e2148020815buyinsta9proc00000000031#2",
+        "account_id": "d589167276594b6c84cba6697",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:26.951449+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9proce9e21480-d589167276594b6c84cba6697-buy-insta9proc0000000003-autoa9proce9e2148020815buyinsta9proc00000000031"
+      },
+      {
+        "execution_id": "sim-autoa9proce9e21480-d589167276594b6c84cba6697-buy-insta9proc0000000003-autoa9proce9e2148020815buyinsta9proc00000000031#3",
+        "account_id": "d589167276594b6c84cba6697",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:26.951453+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9proce9e21480-d589167276594b6c84cba6697-buy-insta9proc0000000003-autoa9proce9e2148020815buyinsta9proc00000000031"
+      },
+      {
+        "execution_id": "sim-autoa9proce9e21480-d589167276594b6c84cba6697-buy-insta9proc0000000003-autoa9proce9e2148020815buyinsta9proc00000000031#4",
+        "account_id": "d589167276594b6c84cba6697",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:26.951456+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9proce9e21480-d589167276594b6c84cba6697-buy-insta9proc0000000003-autoa9proce9e2148020815buyinsta9proc00000000031"
+      },
+      {
+        "execution_id": "sim-autoa9proce9e21480-d589167276594b6c84cba6697-sell-insta9proc0000000003-autoa9proce9e2148020815sellinsta9proc00000000031#1",
+        "account_id": "d589167276594b6c84cba6697",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:30.248807+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9proce9e21480-d589167276594b6c84cba6697-sell-insta9proc0000000003-autoa9proce9e2148020815sellinsta9proc00000000031"
+      },
+      {
+        "execution_id": "sim-autoa9proce9e21480-d589167276594b6c84cba6697-sell-insta9proc0000000003-autoa9proce9e2148020815sellinsta9proc00000000031#2",
+        "account_id": "d589167276594b6c84cba6697",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:30.248811+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9proce9e21480-d589167276594b6c84cba6697-sell-insta9proc0000000003-autoa9proce9e2148020815sellinsta9proc00000000031"
+      },
+      {
+        "execution_id": "sim-autoa9proce9e21480-d589167276594b6c84cba6697-sell-insta9proc0000000003-autoa9proce9e2148020815sellinsta9proc00000000031#3",
+        "account_id": "d589167276594b6c84cba6697",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:30.248813+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9proce9e21480-d589167276594b6c84cba6697-sell-insta9proc0000000003-autoa9proce9e2148020815sellinsta9proc00000000031"
+      },
+      {
+        "execution_id": "sim-autoa9proce9e21480-d589167276594b6c84cba6697-sell-insta9proc0000000003-autoa9proce9e2148020815sellinsta9proc00000000031#4",
+        "account_id": "d589167276594b6c84cba6697",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:30.248816+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9proce9e21480-d589167276594b6c84cba6697-sell-insta9proc0000000003-autoa9proce9e2148020815sellinsta9proc00000000031"
+      },
+      {
+        "execution_id": "sim-autoa9restart760591eb-0d750529b238431dad0bde5eb-buy-insta9restart0000000000-autoa9restart760591eb20815buyinsta9restart00000000001#1",
+        "account_id": "0d750529b238431dad0bde5eb",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:34.750382+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9restart760591eb-0d750529b238431dad0bde5eb-buy-insta9restart0000000000-autoa9restart760591eb20815buyinsta9restart00000000001"
+      },
+      {
+        "execution_id": "sim-autoa9restart760591eb-0d750529b238431dad0bde5eb-buy-insta9restart0000000000-autoa9restart760591eb20815buyinsta9restart00000000001#2",
+        "account_id": "0d750529b238431dad0bde5eb",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:34.750389+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9restart760591eb-0d750529b238431dad0bde5eb-buy-insta9restart0000000000-autoa9restart760591eb20815buyinsta9restart00000000001"
+      },
+      {
+        "execution_id": "sim-autoa9restart760591eb-0d750529b238431dad0bde5eb-buy-insta9restart0000000000-autoa9restart760591eb20815buyinsta9restart00000000001#3",
+        "account_id": "0d750529b238431dad0bde5eb",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:34.750393+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9restart760591eb-0d750529b238431dad0bde5eb-buy-insta9restart0000000000-autoa9restart760591eb20815buyinsta9restart00000000001"
+      },
+      {
+        "execution_id": "sim-autoa9restart760591eb-0d750529b238431dad0bde5eb-buy-insta9restart0000000000-autoa9restart760591eb20815buyinsta9restart00000000001#4",
+        "account_id": "0d750529b238431dad0bde5eb",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:49:34.750395+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autoa9restart760591eb-0d750529b238431dad0bde5eb-buy-insta9restart0000000000-autoa9restart760591eb20815buyinsta9restart00000000001"
+      },
+      {
+        "execution_id": "sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-buy-instauto0000000000-autocert090c0b79c820815buyinstauto00000000001#1",
+        "account_id": "a90d8a30327a4081bf3585a99",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:27.075986+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-buy-instauto0000000000-autocert090c0b79c820815buyinstauto00000000001"
+      },
+      {
+        "execution_id": "sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-buy-instauto0000000000-autocert090c0b79c820815buyinstauto00000000001#2",
+        "account_id": "a90d8a30327a4081bf3585a99",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:27.075990+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-buy-instauto0000000000-autocert090c0b79c820815buyinstauto00000000001"
+      },
+      {
+        "execution_id": "sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-sell-instauto0000000000-autocert090c0b79c820815sellinstauto00000000001#1",
+        "account_id": "a90d8a30327a4081bf3585a99",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:27.234866+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-sell-instauto0000000000-autocert090c0b79c820815sellinstauto00000000001"
+      },
+      {
+        "execution_id": "sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-sell-instauto0000000000-autocert090c0b79c820815sellinstauto00000000001#2",
+        "account_id": "a90d8a30327a4081bf3585a99",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:27.234869+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-sell-instauto0000000000-autocert090c0b79c820815sellinstauto00000000001"
+      },
+      {
+        "execution_id": "sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-sell-instauto0000000000-autocert090c0b79c820815sellinstauto00000000001#3",
+        "account_id": "a90d8a30327a4081bf3585a99",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:27.234872+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-sell-instauto0000000000-autocert090c0b79c820815sellinstauto00000000001"
+      },
+      {
+        "execution_id": "sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-sell-instauto0000000000-autocert090c0b79c820815sellinstauto00000000001#4",
+        "account_id": "a90d8a30327a4081bf3585a99",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:27.234875+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autocert090c0b79c8-a90d8a30327a4081bf3585a99-sell-instauto0000000000-autocert090c0b79c820815sellinstauto00000000001"
+      },
+      {
+        "execution_id": "sim-autov2d5d86789996-e7cf5939049643caa9cd6da4e-buy-instv2d0000000000-autov2d5d8678999620815buyinstv2d00000000001#1",
+        "account_id": "e7cf5939049643caa9cd6da4e",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:34.344639+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2d5d86789996-e7cf5939049643caa9cd6da4e-buy-instv2d0000000000-autov2d5d8678999620815buyinstv2d00000000001"
+      },
+      {
+        "execution_id": "sim-autov2d5d86789996-e7cf5939049643caa9cd6da4e-buy-instv2d0000000000-autov2d5d8678999620815buyinstv2d00000000001#2",
+        "account_id": "e7cf5939049643caa9cd6da4e",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:34.344643+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2d5d86789996-e7cf5939049643caa9cd6da4e-buy-instv2d0000000000-autov2d5d8678999620815buyinstv2d00000000001"
+      },
+      {
+        "execution_id": "sim-autov2d5d86789996-e7cf5939049643caa9cd6da4e-buy-instv2d0000000000-autov2d5d8678999620815buyinstv2d00000000001#3",
+        "account_id": "e7cf5939049643caa9cd6da4e",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:34.344646+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2d5d86789996-e7cf5939049643caa9cd6da4e-buy-instv2d0000000000-autov2d5d8678999620815buyinstv2d00000000001"
+      },
+      {
+        "execution_id": "sim-autov2d5d86789996-e7cf5939049643caa9cd6da4e-buy-instv2d0000000000-autov2d5d8678999620815buyinstv2d00000000001#4",
+        "account_id": "e7cf5939049643caa9cd6da4e",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:34.344649+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2d5d86789996-e7cf5939049643caa9cd6da4e-buy-instv2d0000000000-autov2d5d8678999620815buyinstv2d00000000001"
+      },
+      {
+        "execution_id": "sim-autov2r15578e8ff8-6c4b87e7eb7c4db28b4455539-buy-instv2r0000000000-autov2r15578e8ff820815buyinstv2r00000000001#1",
+        "account_id": "6c4b87e7eb7c4db28b4455539",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.057404+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2r15578e8ff8-6c4b87e7eb7c4db28b4455539-buy-instv2r0000000000-autov2r15578e8ff820815buyinstv2r00000000001"
+      },
+      {
+        "execution_id": "sim-autov2r15578e8ff8-6c4b87e7eb7c4db28b4455539-buy-instv2r0000000000-autov2r15578e8ff820815buyinstv2r00000000001#2",
+        "account_id": "6c4b87e7eb7c4db28b4455539",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.057409+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2r15578e8ff8-6c4b87e7eb7c4db28b4455539-buy-instv2r0000000000-autov2r15578e8ff820815buyinstv2r00000000001"
+      },
+      {
+        "execution_id": "sim-autov2r15578e8ff8-6c4b87e7eb7c4db28b4455539-buy-instv2r0000000000-autov2r15578e8ff820815buyinstv2r00000000001#3",
+        "account_id": "6c4b87e7eb7c4db28b4455539",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.057412+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2r15578e8ff8-6c4b87e7eb7c4db28b4455539-buy-instv2r0000000000-autov2r15578e8ff820815buyinstv2r00000000001"
+      },
+      {
+        "execution_id": "sim-autov2r15578e8ff8-6c4b87e7eb7c4db28b4455539-buy-instv2r0000000000-autov2r15578e8ff820815buyinstv2r00000000001#4",
+        "account_id": "6c4b87e7eb7c4db28b4455539",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.057415+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2r15578e8ff8-6c4b87e7eb7c4db28b4455539-buy-instv2r0000000000-autov2r15578e8ff820815buyinstv2r00000000001"
+      },
+      {
+        "execution_id": "sim-autov2p940b16984b-264250381f404d64a765c635c-buy-instv2p0000000000-autov2p940b16984b20815buyinstv2p00000000001#1",
+        "account_id": "264250381f404d64a765c635c",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.429265+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2p940b16984b-264250381f404d64a765c635c-buy-instv2p0000000000-autov2p940b16984b20815buyinstv2p00000000001"
+      },
+      {
+        "execution_id": "sim-autov2p940b16984b-264250381f404d64a765c635c-buy-instv2p0000000000-autov2p940b16984b20815buyinstv2p00000000001#2",
+        "account_id": "264250381f404d64a765c635c",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.429269+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2p940b16984b-264250381f404d64a765c635c-buy-instv2p0000000000-autov2p940b16984b20815buyinstv2p00000000001"
+      },
+      {
+        "execution_id": "sim-autov2p940b16984b-264250381f404d64a765c635c-buy-instv2p0000000000-autov2p940b16984b20815buyinstv2p00000000001#3",
+        "account_id": "264250381f404d64a765c635c",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.429272+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2p940b16984b-264250381f404d64a765c635c-buy-instv2p0000000000-autov2p940b16984b20815buyinstv2p00000000001"
+      },
+      {
+        "execution_id": "sim-autov2p940b16984b-264250381f404d64a765c635c-buy-instv2p0000000000-autov2p940b16984b20815buyinstv2p00000000001#4",
+        "account_id": "264250381f404d64a765c635c",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.429275+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2p940b16984b-264250381f404d64a765c635c-buy-instv2p0000000000-autov2p940b16984b20815buyinstv2p00000000001"
+      },
+      {
+        "execution_id": "sim-autov2p049809713d-27987c451cf64ea78e9c314f6-buy-instv2pn0000000000-autov2p049809713d20815buyinstv2pn00000000001#1",
+        "account_id": "27987c451cf64ea78e9c314f6",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.687068+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2p049809713d-27987c451cf64ea78e9c314f6-buy-instv2pn0000000000-autov2p049809713d20815buyinstv2pn00000000001"
+      },
+      {
+        "execution_id": "sim-autov2p049809713d-27987c451cf64ea78e9c314f6-buy-instv2pn0000000000-autov2p049809713d20815buyinstv2pn00000000001#2",
+        "account_id": "27987c451cf64ea78e9c314f6",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.687072+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2p049809713d-27987c451cf64ea78e9c314f6-buy-instv2pn0000000000-autov2p049809713d20815buyinstv2pn00000000001"
+      },
+      {
+        "execution_id": "sim-autov2p049809713d-27987c451cf64ea78e9c314f6-buy-instv2pn0000000000-autov2p049809713d20815buyinstv2pn00000000001#3",
+        "account_id": "27987c451cf64ea78e9c314f6",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.687075+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2p049809713d-27987c451cf64ea78e9c314f6-buy-instv2pn0000000000-autov2p049809713d20815buyinstv2pn00000000001"
+      },
+      {
+        "execution_id": "sim-autov2p049809713d-27987c451cf64ea78e9c314f6-buy-instv2pn0000000000-autov2p049809713d20815buyinstv2pn00000000001#4",
+        "account_id": "27987c451cf64ea78e9c314f6",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:53:35.687078+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-autov2p049809713d-27987c451cf64ea78e9c314f6-buy-instv2pn0000000000-autov2p049809713d20815buyinstv2pn00000000001"
+      },
+      {
+        "execution_id": "sim-engine-9ed3c451031941d898c2e8b1c-buy-instfin70702fb6e5-finbuy0238882e#1",
+        "account_id": "9ed3c451031941d898c2e8b1c",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:57:53.244256+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-engine-9ed3c451031941d898c2e8b1c-buy-instfin70702fb6e5-finbuy0238882e"
+      },
+      {
+        "execution_id": "sim-engine-9ed3c451031941d898c2e8b1c-buy-instfin70702fb6e5-finbuy0238882e#2",
+        "account_id": "9ed3c451031941d898c2e8b1c",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:57:53.244261+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-engine-9ed3c451031941d898c2e8b1c-buy-instfin70702fb6e5-finbuy0238882e"
+      },
+      {
+        "execution_id": "sim-engine-9ed3c451031941d898c2e8b1c-buy-instfin70702fb6e5-finbuy0238882e#3",
+        "account_id": "9ed3c451031941d898c2e8b1c",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:57:53.244265+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-engine-9ed3c451031941d898c2e8b1c-buy-instfin70702fb6e5-finbuy0238882e"
+      },
+      {
+        "execution_id": "sim-engine-9ed3c451031941d898c2e8b1c-sell-instfin70702fb6e5-finsell0b4b406b#1",
+        "account_id": "9ed3c451031941d898c2e8b1c",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:57:53.361903+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-engine-9ed3c451031941d898c2e8b1c-sell-instfin70702fb6e5-finsell0b4b406b"
+      },
+      {
+        "execution_id": "sim-engine-9ed3c451031941d898c2e8b1c-sell-instfin70702fb6e5-finsell0b4b406b#2",
+        "account_id": "9ed3c451031941d898c2e8b1c",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:57:53.361909+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-engine-9ed3c451031941d898c2e8b1c-sell-instfin70702fb6e5-finsell0b4b406b"
+      },
+      {
+        "execution_id": "sim-engine-9ed3c451031941d898c2e8b1c-sell-instfin70702fb6e5-finsell0b4b406b#3",
+        "account_id": "9ed3c451031941d898c2e8b1c",
+        "status": "APPLIED",
+        "captured_at": "2026-12-28T21:57:53.361912+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-engine-9ed3c451031941d898c2e8b1c-sell-instfin70702fb6e5-finsell0b4b406b"
+      },
+      {
+        "execution_id": "sim-engine-18650c67d06744508ada58689-sell-instfin7eb177375e-finsellc940525a#1",
+        "account_id": "18650c67d06744508ada58689",
+        "status": "FAILED",
+        "captured_at": "2026-12-28T21:57:53.650140+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-engine-18650c67d06744508ada58689-sell-instfin7eb177375e-finsellc940525a"
+      },
+      {
+        "execution_id": "sim-engine-18650c67d06744508ada58689-sell-instfin7eb177375e-finsellc940525a#2",
+        "account_id": "18650c67d06744508ada58689",
+        "status": "FAILED",
+        "captured_at": "2026-12-28T21:57:53.650145+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-engine-18650c67d06744508ada58689-sell-instfin7eb177375e-finsellc940525a"
+      },
+      {
+        "execution_id": "sim-engine-18650c67d06744508ada58689-sell-instfin7eb177375e-finsellc940525a#3",
+        "account_id": "18650c67d06744508ada58689",
+        "status": "FAILED",
+        "captured_at": "2026-12-28T21:57:53.650148+00:00",
+        "venue": "SIMULATED",
+        "order_id": "sim-sim-engine-18650c67d06744508ada58689-sell-instfin7eb177375e-finsellc940525a"
+      }
+    ]
+  },
+  "orphanAccountsStillInInvestmentAccounts": [],
+  "ledger": {
+    "since23Count": 0,
+    "ventanaLast": "2026-12-22T17:42:15.594113+00:00",
+    "demoLast": "2026-12-10T20:17:01.897816+00:00",
+    "todayCount": 0
+  },
+  "leftoverAccountPresence": {
+    "ledger_entries": [],
+    "execution_events": [
+      {
+        "account_id": "0d750529b238431dad0bde5eb",
+        "n": 4
+      },
+      {
+        "account_id": "18650c67d06744508ada58689",
+        "n": 3
+      },
+      {
+        "account_id": "264250381f404d64a765c635c",
+        "n": 4
+      },
+      {
+        "account_id": "27987c451cf64ea78e9c314f6",
+        "n": 4
+      },
+      {
+        "account_id": "6c4b87e7eb7c4db28b4455539",
+        "n": 4
+      },
+      {
+        "account_id": "9ed3c451031941d898c2e8b1c",
+        "n": 6
+      },
+      {
+        "account_id": "a1ab69edc3c34c30bf8e08de9",
+        "n": 4
+      },
+      {
+        "account_id": "a90d8a30327a4081bf3585a99",
+        "n": 6
+      },
+      {
+        "account_id": "d589167276594b6c84cba6697",
+        "n": 8
+      },
+      {
+        "account_id": "e7cf5939049643caa9cd6da4e",
+        "n": 4
+      }
+    ],
+    "position_states": [],
+    "execution_policies": []
+  },
+  "baselineCounts": {
+    "executionEvents": 2730,
+    "ledgerEntries": 128,
+    "autoEngineTicks": 13198
+  },
+  "policiesPaperAuto": []
+}

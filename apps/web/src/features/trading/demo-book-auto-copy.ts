@@ -16,7 +16,7 @@ export const DEMO_BOOK_AUTO_UNAVAILABLE_LABEL = "No disponible";
 
 /** Tooltip de mesa — Modo AUTO condicionado. */
 export const DEMO_BOOK_AUTO_TOOLTIP =
-  "Modo AUTO (F8): escribe «ACTIVAR AUTO» para armar; execute solo con PAPER_D_EXECUTE=1. Arm ≠ execute. Misma disciplina SEMI (TradePlan) sin Confirm. ≠ LIVE · ≠ thaw estricto.";
+  "Modo AUTO: escribe «ACTIVAR AUTO» para armar esta cuenta. Arm ≠ execute: armado ≠ ejecución. Execute solo con PAPER_D_EXECUTE=1 y worker AUTO enabled. Kill switch para AUTO. ≠ broker real.";
 
 /** Líneas de riesgo del panel. */
 export const DEMO_BOOK_AUTO_RISK_LINES = [
@@ -27,4 +27,4 @@ export const DEMO_BOOK_AUTO_RISK_LINES = [
 
 /** Pie del panel Config operativa. */
 export const DEMO_BOOK_AUTO_FOOTER =
-  "SEMI = Confirm humano. Modo AUTO = armar «ACTIVAR AUTO» · manos libres virtual · bandas € en servidor · PAPER_D_EXECUTE opt-in (default off).";
+  "SEMI = Confirm humano. Modo AUTO = armar «ACTIVAR AUTO» en ESTA cuenta · armado ≠ ejecución · bandas € en servidor · kill switch para.";

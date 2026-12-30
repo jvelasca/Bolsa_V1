@@ -3,27 +3,28 @@
  * Resumen para usuario básico primero; bloque experto después.
  * No duplica docs/engineering ni CURRENT_SYSTEM: solo lenguaje de producto.
  *
- * Sync: HELP_CONTENT_AS_OF · tip producto v2.10.1-beta (fase de pruebas / freeze UI).
+ * Sync: HELP_CONTENT_AS_OF · paquete 2.11.258-beta (fase de pruebas, DINERO VIRTUAL).
  */
 
 import { HELP_CONTENT_AS_OF } from "@/features/help/help-content-as-of";
 
 export const OPERATING_DESK_SYNC = {
   asOf: HELP_CONTENT_AS_OF,
-  tipLabel: "v2.10.1-beta",
+  tipLabel: "2.11.258-beta",
   phase: "pruebas",
 } as const;
 
 /** Primera tarjeta — lenguaje llano. */
 export const OPERATING_DESK_SUMMARY = {
   title: "En pocas palabras",
-  body: "Estás en fase de pruebas (BETA / demo) con tip v2.10.1-beta. La mesa diaria te dice qué mirar y qué firmar; no compra sola. Hoy resume; Mercado opera; Confirm es la única firma. Broker live real está cerrado: solo PAPER / LIVE VIRTUAL de estudio.",
+  body: "Estás en fase de pruebas (BETA / demo) con paquete 2.11.258-beta. La mesa diaria te dice qué mirar y qué firmar; no compra sola. Hoy resume; Mercado opera; Confirm es la única firma. Todo opera con DINERO VIRTUAL; el broker live real está cerrado (LIVE VIRTUAL de estudio).",
   bullets: [
     "Hoy — inbox del día (requiere atención, oportunidades, posiciones). Detalles detrás de «Avanzado».",
     "Mercado — listas, gráfico con niveles y operativa del valor. Ranking / calidad ≠ orden de compra.",
     "Confirm — firmas tú (SEMI). La app propone; nunca envía órdenes sola.",
     "Misma situación = misma frase y mismo botón en Hoy, Mercado, Journal y Operaciones.",
-    "AUTO cuenta = BETA: armar con «ACTIVAR AUTO»; execute paper solo si el entorno lo permite (off por defecto).",
+    "AUTO = espacio propio (/auto) con DINERO VIRTUAL: la cuenta se arma con «ACTIVAR AUTO» y execute solo con PAPER_D_EXECUTE=1 (off por defecto). Detalle en Ayuda → AUTO.",
+    "Ficha de análisis (ADR-058) y aprendizaje gobernado (ADR-059) viven en Trading; activationAllowed=false y AUTO/PAPER/LIVE OFF por defecto.",
     "Camino completo del valor: Ayuda → Flujo → «Del activo a la operación» (Estudio → análisis → compra → stops).",
   ],
 } as const;
@@ -159,7 +160,7 @@ export const OPERATING_DESK_READ_RULES = {
 export const OPERATING_DESK_EXPERT = {
   title: "Información avanzada (experto / tester)",
   intro:
-    "Cabina tip v2.10.1-beta certificable en pruebas. Misma verdad operativa en varias superficies. Freeze de producto UI: sin paneles nuevos; execute paper off; LIVE capital bloqueado (VIRTUAL / diseño).",
+    "Paquete 2.11.258-beta en pruebas. Misma verdad operativa en varias superficies. DINERO VIRTUAL: AUTO/PAPER/LIVE OFF por defecto y LIVE capital bloqueado (LIVE VIRTUAL de estudio). El espacio AUTO y la ficha de análisis ya existen; su gobernanza no enciende ejecución.",
   bullets: [
     "Hoy = Daily Desk: un inbox por atención (firmas, posiciones, cola). No es un segundo Mercado ni un panel de ranking en el chrome.",
     "Posición abierta → una verdad operativa (acción, CTA primaria, hint de ejecución) compartida en Mercado · Hoy · Journal · Operaciones.",
@@ -169,7 +170,7 @@ export const OPERATING_DESK_EXPERT = {
     "Orden pendiente alimenta el mismo hint de ejecución en Hoy / Mercado / Journal / Operaciones.",
     "Cola Confirm / «ya en Confirm» cuenta en la siguiente acción (no inventa un segundo botón de compra).",
     "protect_hint / thin «Salida» / Lab evaluate-exits ≠ autoridad de acción ni auto-exit. ExitPlan → permiso de salida → firma SEMI.",
-    "Freeze pruebas: Confirm = firma · PAPER_D_EXECUTE off · AUTO execute off · Arm ≠ Execute · sin OCO producto · LIVE capital no · LIVE VIRTUAL ≠ settlement real.",
+    "Gobernanza vigente: Confirm = firma · DINERO VIRTUAL · AUTO/PAPER/LIVE OFF por defecto · PAPER_D_EXECUTE off · activationAllowed=false · Gate 0 PIT BLOCKED · sin OCO producto · LIVE capital no · LIVE VIRTUAL ≠ settlement real.",
     "Accept estricto Camino D sigue abierto (medir ≠ Accept). Pasarela LIVE VIRTUAL híbrida vive dentro de Confirm (no mesa nueva); settlement real / thaw capital = PARKED.",
     "Fuera de esta franja (no esperar en UI): segundo Mercado, OpportunityScore, push, móvil, confirms individualizados, thaw capital.",
   ],

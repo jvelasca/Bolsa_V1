@@ -10,7 +10,6 @@ import {
   PAPER_AUTO_ARM_PERMISSION_LINE,
   PAPER_AUTO_ARM_STATE_DISARMED,
   PAPER_AUTO_EXECUTION_VENUE,
-  PAPER_AUTO_ARMED_EXEC_OFF,
 } from "@bolsa/shared";
 
 import { cn } from "@/lib/utils";
@@ -32,7 +31,11 @@ export function useAutoArmState(): DemoBookAutoArm {
   useEffect(() => {
     const onArm = () => refresh();
     window.addEventListener("bolsa-demo-book-auto-arm", onArm);
-    return () => window.removeEventListener("bolsa-demo-book-auto-arm", onArm);
+    window.addEventListener("bolsa-operating-book-bind", onArm);
+    return () => {
+      window.removeEventListener("bolsa-demo-book-auto-arm", onArm);
+      window.removeEventListener("bolsa-operating-book-bind", onArm);
+    };
   }, [refresh]);
   return arm;
 }
@@ -41,17 +44,35 @@ type DemoBookAutoArmFormProps = {
   onArmed: () => void;
   onCancel: () => void;
   className?: string;
+  /**
+   * false: solo valida la frase. El caller persiste el armado en OTRA cuenta
+   * (Config abierta, no Activa). true: arma la cuenta Activa (bind).
+   */
+  persistArm?: boolean;
 };
 
 export function DemoBookAutoArmForm({
   onArmed,
   onCancel,
   className,
+  persistArm = true,
 }: DemoBookAutoArmFormProps) {
   const [phrase, setPhrase] = useState("");
   const [armError, setArmError] = useState<string | null>(null);
 
   function confirmArm() {
+    if (!persistArm) {
+      if (phrase.trim() !== AUTO_ARM_CONFIRM_PHRASE) {
+        setArmError(
+          `Escribe exactamente «${AUTO_ARM_CONFIRM_PHRASE}» para confirmar.`,
+        );
+        return;
+      }
+      setPhrase("");
+      setArmError(null);
+      onArmed();
+      return;
+    }
     const result = tryArmAuto(phrase);
     if (!result.ok) {
       setArmError(result.error);
@@ -113,7 +134,10 @@ export function DemoBookAutoArmForm({
         <p
           className={cn(CABIN_TYPE.meta, "leading-snug text-muted-foreground")}
         >
-          Arm ≠ execute — con env off verás «{PAPER_AUTO_ARMED_EXEC_OFF}».
+          Arm ≠ autorización de una operación. AUTO armado muestra «AUTO armado
+          · ejecución off» mientras el worker AUTO o PAPER_D_EXECUTE estén
+          apagados. «AUTO · ejecutando en virtual» solo aparece con worker
+          enabled, execute autorizado y kill switch off.
         </p>
       </div>
       <input

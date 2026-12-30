@@ -37,6 +37,7 @@ from typing import Any
 
 import pytest
 import pytest_asyncio
+from _pg_scratch import scratch_database
 from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -249,54 +250,52 @@ async def test_migration_042_roundtrip_creates_and_drops_the_reservation_book(
 ) -> None:
     """``downgrade`` a 041 retira tabla e índices; ``upgrade head`` los recrea."""
     pytest.importorskip("alembic")
-    from dotenv import load_dotenv
-
-    load_dotenv(_DOTENV, override=False)
-
     from alembic import command
     from sqlalchemy import create_engine
 
-    from bolsa_infrastructure.config import get_settings
-    from bolsa_infrastructure.database.migrations import _alembic_config, alembic_head
+    from bolsa_infrastructure.database.migrations import _alembic_config, alembic_head, migrate_to
 
-    get_settings.cache_clear()
-    settings = get_settings()
-    url = settings.database_url
-    assert url is not None
-    url = url.replace("postgresql://", "postgresql+psycopg://", 1).split("?", 1)[0]
+    with scratch_database("mig042") as scratch_url:
+        migrate_to("head", database_url=scratch_url)
+        url = scratch_url.replace("postgresql://", "postgresql+psycopg://", 1)
+        engine = create_engine(url)
+        cfg = _alembic_config()
+        try:
+            with engine.connect() as connection:
+                assert _table_present(connection, _TABLE), "042 debe dejar la tabla creada"
+                for index_name in _INDICES:
+                    assert _index_present(connection, index_name), f"falta {index_name}"
 
-    engine = create_engine(url)
-    cfg = _alembic_config()
-    try:
-        with engine.connect() as connection:
-            assert _table_present(connection, _TABLE), "042 debe dejar la tabla creada"
-            for index_name in _INDICES:
-                assert _index_present(connection, index_name), f"falta {index_name}"
+            with engine.connect() as connection:
+                cfg.attributes["connection"] = connection
+                try:
+                    command.downgrade(cfg, _PREVIOUS_REVISION)
+                finally:
+                    cfg.attributes.pop("connection", None)
 
-        with engine.connect() as connection:
-            cfg.attributes["connection"] = connection
-            command.downgrade(cfg, _PREVIOUS_REVISION)
-            cfg.attributes.pop("connection", None)
+            with engine.connect() as connection:
+                assert not _table_present(connection, _TABLE), "downgrade retira la tabla"
+                for index_name in _INDICES:
+                    assert not _index_present(connection, index_name), (
+                        f"downgrade debe retirar {index_name}"
+                    )
 
-        with engine.connect() as connection:
-            assert not _table_present(connection, _TABLE), "downgrade retira la tabla"
-            for index_name in _INDICES:
-                assert not _index_present(connection, index_name), (
-                    f"downgrade debe retirar {index_name}"
-                )
+            with engine.connect() as connection:
+                cfg.attributes["connection"] = connection
+                try:
+                    command.upgrade(cfg, "head")
+                finally:
+                    cfg.attributes.pop("connection", None)
 
-        with engine.connect() as connection:
-            cfg.attributes["connection"] = connection
-            command.upgrade(cfg, "head")
-            cfg.attributes.pop("connection", None)
-
-        with engine.connect() as connection:
-            assert _table_present(connection, _TABLE), "upgrade recrea la tabla"
-            for index_name in _INDICES:
-                assert _index_present(connection, index_name), f"upgrade debe recrear {index_name}"
-        assert alembic_head() != _PREVIOUS_REVISION
-    finally:
-        engine.dispose()
+            with engine.connect() as connection:
+                assert _table_present(connection, _TABLE), "upgrade recrea la tabla"
+                for index_name in _INDICES:
+                    assert _index_present(connection, index_name), (
+                        f"upgrade debe recrear {index_name}"
+                    )
+            assert alembic_head() != _PREVIOUS_REVISION
+        finally:
+            engine.dispose()
 
 
 # ── 2) La reserva sobrevive al reinicio y se libera por fill ──────────────────────

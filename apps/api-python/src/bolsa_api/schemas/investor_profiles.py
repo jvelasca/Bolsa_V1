@@ -12,7 +12,13 @@ class DeclaredProfileDto(BaseModel):
     objectives: list[str] = Field(default_factory=list)
     risk_tolerance: str = Field(alias="riskTolerance")
     experience: str
-    max_acceptable_loss_pct: float | None = Field(default=None, alias="maxAcceptableLossPct")
+    max_acceptable_loss_pct: float | None = Field(
+        default=None,
+        alias="maxAcceptableLossPct",
+        ge=0,
+        le=100,
+        allow_inf_nan=False,
+    )
     notes: str | None = None
 
 
@@ -48,7 +54,13 @@ class CreateInvestorProfileDto(BaseModel):
     objectives: list[str] = Field(default_factory=list)
     risk_tolerance: str = Field(alias="riskTolerance")
     experience: str
-    max_acceptable_loss_pct: float | None = Field(default=None, alias="maxAcceptableLossPct")
+    max_acceptable_loss_pct: float | None = Field(
+        default=None,
+        alias="maxAcceptableLossPct",
+        ge=0,
+        le=100,
+        allow_inf_nan=False,
+    )
     notes: str | None = None
     suggested_policy_template_id: str | None = Field(
         default=None,
@@ -57,6 +69,9 @@ class CreateInvestorProfileDto(BaseModel):
     selected_policy_template_id: str | None = Field(
         default=None,
         alias="selectedPolicyTemplateId",
+    )
+    acknowledge_risk_mismatch: bool = Field(
+        default=False, alias="acknowledgeRiskMismatch"
     )
 
 
@@ -68,7 +83,13 @@ class UpdateInvestorProfileDto(BaseModel):
     objectives: list[str] | None = None
     risk_tolerance: str | None = Field(default=None, alias="riskTolerance")
     experience: str | None = None
-    max_acceptable_loss_pct: float | None = Field(default=None, alias="maxAcceptableLossPct")
+    max_acceptable_loss_pct: float | None = Field(
+        default=None,
+        alias="maxAcceptableLossPct",
+        ge=0,
+        le=100,
+        allow_inf_nan=False,
+    )
     notes: str | None = None
     suggested_policy_template_id: str | None = Field(
         default=None,
@@ -78,12 +99,18 @@ class UpdateInvestorProfileDto(BaseModel):
         default=None,
         alias="selectedPolicyTemplateId",
     )
+    acknowledge_risk_mismatch: bool = Field(
+        default=False, alias="acknowledgeRiskMismatch"
+    )
 
 
 class AssignProfileDto(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     profile_id: str | None = Field(default=None, alias="profileId")
+    acknowledge_risk_mismatch: bool = Field(
+        default=False, alias="acknowledgeRiskMismatch"
+    )
 
 
 class AssignProfileResponseDto(BaseModel):

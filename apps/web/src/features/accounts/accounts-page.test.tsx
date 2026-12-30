@@ -26,6 +26,7 @@ const mocks = vi.hoisted(() => ({
   assignAccountProfile: vi.fn(),
   getAccountBrokerVenue: vi.fn(),
   updateAccountSettings: vi.fn(),
+  ensureDefaultInvestorProfiles: vi.fn(async () => ({ data: [] })),
 }));
 
 vi.mock("@/lib/api", () => ({
@@ -43,6 +44,7 @@ vi.mock("@/lib/api", () => ({
     assignAccountProfile: mocks.assignAccountProfile,
     getAccountBrokerVenue: mocks.getAccountBrokerVenue,
     updateAccountSettings: mocks.updateAccountSettings,
+    ensureDefaultInvestorProfiles: mocks.ensureDefaultInvestorProfiles,
   },
 }));
 
@@ -195,7 +197,9 @@ describe("AccountsPage — selección ≠ cuenta activa (CU-D3)", () => {
     expect(withProfile.textContent).toContain("Perfil: Moderado · Moderado");
 
     const withoutProfile = screen.getByTestId("account-list-profile-acc-b");
-    expect(withoutProfile.textContent?.trim()).toBe("Sin perfil");
+    expect(withoutProfile.textContent?.trim()).toBe(
+      "Sin perfil (el motor usa Moderado por defecto)",
+    );
   });
 
   it("avisa cuando la cuenta activa queda fuera del filtro y no mezcla detalle", async () => {

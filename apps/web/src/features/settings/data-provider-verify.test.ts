@@ -54,6 +54,6 @@ describe("DATA_PROVIDER_VERIFY", () => {
   });
 
   it("está sincronizada con la fecha de la Ayuda", () => {
-    expect(HELP_CONTENT_AS_OF).toBe("2026-12-19");
+    expect(HELP_CONTENT_AS_OF).toBe("2026-12-28");
   });
 });

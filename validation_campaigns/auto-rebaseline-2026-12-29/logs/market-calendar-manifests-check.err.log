@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\scripts\generate_market_calendar_manifests.py", line 266, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\scripts\generate_market_calendar_manifests.py", line 227, in main
+    desired = _desired_payloads()
+  File "C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\scripts\generate_market_calendar_manifests.py", line 198, in _desired_payloads
+    import exchange_calendars as xc  # noqa: PLC0415
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'exchange_calendars'

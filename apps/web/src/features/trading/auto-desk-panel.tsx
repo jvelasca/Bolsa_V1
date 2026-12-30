@@ -87,13 +87,15 @@ export function AutoDeskPanel({
 }: AutoDeskPanelProps) {
   const narrow = useNarrowCabin();
   const bookPrefs = useDemoBookPrefs();
-  const { paperDExecuteEnv, killOn } = useMesaEntriesBlocked();
+  const { paperDExecuteEnv, killOn, workerEnabled } = useMesaEntriesBlocked();
   const arm = useAutoArmState();
   const [armOpen, setArmOpen] = useState(false);
   const posture = resolvePaperAutoPosture({
     bookMode: bookPrefs.mode,
     autoArmed: arm.armed,
     paperDExecuteEnv,
+    killOn,
+    workerEnabled,
   });
   const checklist = buildOperatorAutoChecklist({
     posture,

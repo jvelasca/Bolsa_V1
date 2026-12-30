@@ -1,0 +1,315 @@
+{
+  "schemaVersion": "independent-verifier-verdict-v1",
+  "campaignId": "auto-wave1-cierre-2026-12-29",
+  "verifiedAtUtc": "2026-12-29T13:06:00Z",
+  "verifier": {
+    "role": "independent-adversarial-verifier-subagent",
+    "human": false,
+    "note": "Verificador independiente (subagente de IA); no afirma identidad humana ni sustituye aceptación formal de gobernanza."
+  },
+  "verdict": "PARTIAL_CLOSURE_CONFIRMED_WITH_CAVEATS",
+  "summary": "Se confirma el cierre condicionado de A-02, A-07 y A-09 en la matriz derivada (seis condiciones cumplidas, con matices documentados). Se rechaza el cierre de A-01, A-03, A-05 y A-10 por condición 5 incumplida (Gate 0 PIT BLOCKED / dependencias PIT reales). Ola 1 queda en cierre parcial 3/7 y no se declara cerrada globalmente. Evidencia técnica P0/smoke suficiente para la ficha, pero p0Certified=false por reservas y aceptación no automática. Invariantes intactos.",
+  "tree": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "dirtyDiffHash": "e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8",
+    "gitBlob": "b97ccc5a4be09ce96e295c69d78d7bed9279b761",
+    "patchPath": "validation_campaigns/auto-p0-cierre-2026-12-29/artifacts/tree-diff-442c6dab-dirty.patch",
+    "patchMatchesGitDiffHeadBinary": true,
+    "patchBytes": 210152,
+    "statusEntries": 36,
+    "baselineEntries": 32,
+    "trackedDiffEntries": 21,
+    "untrackedEntries": 15,
+    "newUntrackedCampaigns": 4,
+    "powershellPipeRecodingNote": "git diff HEAD --binary | Out-File -Encoding utf8 produce 211707 bytes y sha256 c5e5202d5ccfa429d848f2d9882ab33d1e8fd65c344a3a5f5ef1a3a15fdc2f1b por recodificación del pipe; los bytes crudos capturados sin recodificar son 210152 bytes y coinciden exactamente con el patch congelado."
+  },
+  "hashesVerified": {
+    "allCurrentManifestsMatch": true,
+    "format": "sha256sum (<hex>  <ruta relativa>); el propio hashes.sha256 no se lista",
+    "campaigns": {
+      "auto-recuperacion-evidencia-p0-2026-12-29": {
+        "listed": 3,
+        "matched": 3,
+        "missing": [],
+        "mismatched": []
+      },
+      "auto-p0-cierre-2026-12-29": {
+        "listed": 41,
+        "matched": 41,
+        "missing": [],
+        "mismatched": []
+      },
+      "auto-rebaseline-2026-12-29": {
+        "listed": 39,
+        "matched": 39,
+        "missing": [],
+        "mismatched": []
+      },
+      "auto-wave1-cierre-2026-12-29": {
+        "listed": 12,
+        "matched": 12,
+        "missing": [],
+        "mismatched": []
+      }
+    },
+    "wave1NewFilesPendingRehash": [
+      "verificacion-independiente.md",
+      "artifacts/independent-verdict.json"
+    ],
+    "note": "Los 12 hashes actuales de wave1 verifican antes de añadir los dos entregables de esta verificación. El productor debe regenerar hashes.sha256 para incluir 14 archivos. No se ejecutó verify_evidence.py porque su salida esperada (artifacts/verificacion-automatica.json) sería un tercer archivo nuevo fuera del límite autorizado; README lo lista pero actualmente no existe."
+  },
+  "p0Smoke": {
+    "technicalEvidenceSufficient": true,
+    "p0Certified": false,
+    "smokePass": true,
+    "p0FichaSupported": true,
+    "testPyRuns": {
+      "runs": 2,
+      "exitCodes": [0, 0],
+      "passedPerRun": 8490,
+      "skippedPerRun": 14,
+      "failedPerRun": 0,
+      "ephemeralDatabasesDropped": [
+        "bolsa_v1_test_my8ogknf_1f0d6c",
+        "bolsa_v1_test_my8ozg6o_6429e1"
+      ],
+      "bolsaV1MaxObserved": 0,
+      "residualDatabasesAfterRuns": 0,
+      "identityBeforeAfterStable": true
+    },
+    "smoke": {
+      "ok": true,
+      "healthHttpStatus": 200,
+      "routesHttp200": 7,
+      "helpSectionsMatched": 17,
+      "consoleErrors": 0,
+      "unexpectedFailedResponses": 0,
+      "documentedExcludedResponses": [
+        {
+          "url": "http://127.0.0.1:5181/api/lifecycle/integrity?accountId=default-account-seed",
+          "status": 401,
+          "classification": "comportamiento documentado sin JWT"
+        }
+      ],
+      "invariants": {
+        "databaseOk": true,
+        "autoWorkerDisabled": true,
+        "simWorkerFlagFalse": true,
+        "activationAllowedFalse": true
+      },
+      "scratchDatabase": "bolsa_v1_smoke_my8pk03c_2cafe7",
+      "scratchDatabaseDropped": true,
+      "residualDatabasesAfterSmoke": 0,
+      "attempt1FailurePreserved": true
+    },
+    "reservations": [
+      "Bypass conocido del guard de aislamiento con BOLSA_TEST_DB_ISOLATED=1 o CI; el aislamiento observado se acredita por logs/metadatos de estas ejecuciones, no por garantía incondicional del runner.",
+      "Monitor pg_stat_activity es muestreo periódico no vinculante; observó máximo 14/13 conexiones auxiliares y 0 sobre bolsa_v1, pero puede no capturar conexiones transitorias entre muestras.",
+      "Limpieza de bases efímeras depende de DROP DATABASE en finally; una terminación abrupta podría dejar residuos aunque residualCount=0 en el artefacto persistido.",
+      "El verificador no re-consultó PostgreSQL en vivo (verificación de solo lectura sobre evidencia persistida).",
+      "Smoke ejecutó con overrides (DIA_D_SIM_RUN_WORKER_ENABLED=false, PAPER_D_EXECUTE=0, AUTO_RUNTIME_WORKER_ENABLED=false); el .env local contiene DIA_D_SIM_RUN_WORKER_ENABLED=true (worker local DÍA-D, no activación AUTO/PAPER/LIVE)."
+    ],
+    "certificationReason": "La evidencia técnica sostiene la ficha P0/F-01 y el smoke, pero las reservas anteriores y la naturaleza no automática de la certificación/aceptación impiden dar p0Certified=true desde la verificación independiente."
+  },
+  "conditionDefinitions": {
+    "sha": "1. SHA exacto / dirtyDiffHash declarado",
+    "reproduciblePositive": "2. Prueba positiva reproducible PASS",
+    "adversarialFailClosed": "3. Prueba adversaria fail-closed",
+    "hashedEvidence": "4. Evidencia persistida, hasheada, fechada y enlazada",
+    "criteriaAndDependencies": "5. Criterio de cierre y dependencias satisfechas sin convertir NOT_RUN/BLOCKED/INCONCLUSIVE en PASS",
+    "noActivation": "6. El cierre no implica activación ni cambia PR #132/dinero real/límites"
+  },
+  "requirements": {
+    "A-01": {
+      "title": "Identidad canónica consistente en todos los subsistemas; casing, colisiones y ambigüedad fail-closed",
+      "proposedByProducer": false,
+      "closureRecommended": false,
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": false,
+        "noActivation": true
+      },
+      "unmetCondition": 5,
+      "reason": "Criterio técnico local demostrado (auto_identity_audit.py read-only con envelope determinista y overall=PASS, bindings durables en auto_evidence_bindings, 7 tests PG audit en base aislada con droppedDatabase=true, 49 tests db_snapshot, 435 focalizados y 8490x2, fallo cerrado por binding cruzado/evidencias sin binding/--write exit 2). Sin embargo, la dependencia explícita Gate 0 G0-PIT-10/11 sigue BLOCKED (sin fuente PIT real <= 2026-11-02) y no existe dictamen de gobernanza que cierre H-A01-ISO-01/A-01. No se convierte BLOCKED en PASS."
+    },
+    "A-02": {
+      "title": "Contrato común de calidad de datos adjunto a cada decisión; 0/null/vacío/desconocido/no evaluado/no disponible",
+      "proposedByProducer": true,
+      "closureRecommended": true,
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": true,
+        "noActivation": true
+      },
+      "unmetCondition": null,
+      "reason": "Contrato data-quality-contract-v1 integrado realmente en decisiones y trazas: opening_permission (_deny y opening_decision siempre adjuntan contrato), RiskDecision validado, PortfolioDecisionEngine, auto_v2_entry, auto_investment_system (journal de decisión con _attach_quality), monitor/API DTO y UI (auto-no-trade-panel/operativa-cockpit-card). Pruebas distinguen 0/null/unknown/not_measured; hash canónico SHA-256 verificado en Python y TS con vectores compartidos; CLIs fixture PASS exit 0 y --write exit 2 FAIL; 8490x2, 435 focalizados, Vitest 70 web + 9 shared. Matiz de alcance: H-04/H-08 no quedan cerrados globalmente y eventos auxiliares del journal (regime, adaptive_recommendation, reservation_claim, entry_order, position_materialized, settlement, protection) no llevan dataQuality; el criterio se satisface para decisiones de trading/apertura/posición y su reflejo API/UI."
+    },
+    "A-03": {
+      "title": "OHLCV íntegro: duplicados, ausentes, futuras y corruptas",
+      "proposedByProducer": false,
+      "closureRecommended": false,
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": false,
+        "noActivation": true
+      },
+      "unmetCondition": 5,
+      "reason": "Auditoría unificada local y rechazo fail-closed demostrados (CLI fixture PASS exit 0, --write exit 2 FAIL, tests de barras/no-lookahead/indicadores y fixture corrupto detectado). La dependencia Gate 0 G0-PIT-06/07/09 está BLOCKED y no se satisfacen datos PIT reales; los fixtures no se convierten en PASS de Gate 0."
+    },
+    "A-05": {
+      "title": "Liquidez ADV20 con sesiones válidas anteriores a la decisión; moneda coherente",
+      "proposedByProducer": false,
+      "closureRecommended": false,
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": false,
+        "noActivation": true
+      },
+      "unmetCondition": 5,
+      "reason": "Fallback a ADV actual retirado: resolve_opening_liquidity lee liquidez PIT fail-closed y <20 sesiones produce veto explícito; pruebas locales pasan. Dependencias explícitas Gate 0 G0-PIT-06/08/09 BLOCKED y A-08 FX PIT bloqueado para divisas mixtas; no se convierten BLOCKED en PASS."
+    },
+    "A-07": {
+      "title": "Calendario de sesiones y festivos por mercado",
+      "proposedByProducer": true,
+      "closureRecommended": true,
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": true,
+        "noActivation": true
+      },
+      "unmetCondition": null,
+      "reason": "8 manifiestos provisionados en config/market-calendars (bme, borsa_italiana, euronext_amsterdam, euronext_brussels, euronext_paris, nasdaq_helsinki, us, xetra) con cobertura desde 2019-01-01, digest canónico verificado por tests, resolución runtime en producción y fallo cerrado sin manifiesto (legacy solo con opt-in MARKET_CALENDAR_ALLOW_LEGACY=true, default false). 48 tests pytest PASS cubren festivos, cierre parcial, DST, fuera de cobertura, venue ambiguo/desconocido, digest manipulado e inputHash en replay. Limitación de entorno declarada: scripts/generate_market_calendar_manifests.py --check falló por ModuleNotFoundError: exchange_calendars (exit 1) y NO se cuenta como PASS; no impide el criterio sostenido por tests, pero impide regenerar/revalidar manifiestos con el generador en este entorno. Los tests de DST e inputHash usan manifiesto sintético; catálogo/digest/festivos/cierre parcial usan manifiestos reales provisionados."
+    },
+    "A-09": {
+      "title": "Frescura y calidad diferenciadas; dato inexistente, obsoleto y no medido",
+      "proposedByProducer": true,
+      "closureRecommended": true,
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": true,
+        "noActivation": true
+      },
+      "unmetCondition": null,
+      "reason": "Política única de caducidad/severidad compartida entre decisión, API y UI (Python QualityPolicy + TS DEFAULT_QUALITY_POLICY con vectores compartidos generados desde Python); pruebas distinguen 0, null, desconocido, obsoleto y no medido sin rellenar a cero; stale/unknown bloquea apertura sin bloquear salida protectora; UI fail-closed ante contrato inválido/alterado; 435 focalizados, 8490x2, Vitest 70+9, CLIs fixture PASS y adversarios FAIL. Matiz de alcance: H-04/H-08 permanecen abiertos globalmente; esta ficha cubre la integración de estados/contrato de calidad en UI, no su cierre íntegro."
+    },
+    "A-10": {
+      "title": "T01-T03 y scripts auto_data_integrity_audit.py, auto_identity_audit.py, auto_lookahead_audit.py, auto_indicator_audit.py",
+      "proposedByProducer": false,
+      "closureRecommended": false,
+      "conditions": {
+        "sha": true,
+        "reproduciblePositive": true,
+        "adversarialFailClosed": true,
+        "hashedEvidence": true,
+        "criteriaAndDependencies": false,
+        "noActivation": true
+      },
+      "unmetCondition": 5,
+      "reason": "Los 4 CLIs existen, son read-only por defecto, emiten envelope JSON determinista versionado auto-audit-v1-envelope con evidenceHash, exit 0 solo con overall=PASS y exit 2 con overall=FAIL ante --write; T01-T03, golden y no-lookahead pasan (435 focalizados, 8490x2). La dependencia de datos PIT para perfil real sigue bloqueada por Gate 0 PIT BLOCKED; los artefactos de los CLIs son de fixture (fixtureClass=SYNTHETIC_TECHNICAL), no perfil real, y no se presentan como PASS de perfil real."
+    }
+  },
+  "wave1ClosureRecommendation": {
+    "closureAppliedRecommended": false,
+    "note": "El campo closureApplied de esta campaña permanece false hasta adjudicación/actualización del productor; esta verificación recomienda aplicar true solo a A-02, A-07 y A-09 en la matriz derivada.",
+    "recommendedClosedIds": ["A-02", "A-07", "A-09"],
+    "recommendedOpenIds": ["A-01", "A-03", "A-05", "A-10"],
+    "globalStatus": "PARTIAL_CLOSURE_3_OF_7_NOT_GLOBALLY_CLOSED"
+  },
+  "rejectedClaims": [
+    {
+      "claim": "A-02/A-09 cubren H-04/H-08 como dependencias satisfechas.",
+      "assessment": "Sobreafirmación de alcance. Se ha verificado la integración real de contrato/estados de calidad en decisión, payload, journal de decisión, API/monitor y componentes UI, pero H-04/H-08 (accesibilidad/estados UI integrales) siguen abiertos fuera de Ola 1.",
+      "impact": "No cambia closureRecommended=true para A-02/A-09, pero debe mantenerse la redacción de alcance limitado y no declarar H-04/H-08 cerrados."
+    },
+    {
+      "claim": "A-01: la auditoría independiente de H-A01-ISO-01 no consta como dictamen separado / está pendiente.",
+      "assessment": "Inexacto como ausencia absoluta: existe docs/engineering/auditoria-adversarial-a01-h-iso-01-h-iso-02-2026-12-17.md, auditoría adversarial documental del agente con PASS en 11 puntos de checklist sobre commits 1a4248c3/1d0a8892. Ese documento declara expresamente que NO cierra H-A01-ISO-01 ni A-01, no acredita el criterio overall=PASS de A-01 y precede al HEAD actual y a los bindings durables. No equivale a dictamen de gobernanza que cierre el requisito.",
+      "impact": "No cambia closureRecommended=false para A-01: la condición 5 sigue incumplida por Gate 0 G0-PIT-10/11 BLOCKED. El motivo debe redactarse precisamente, sin negar la existencia del informe previo."
+    },
+    {
+      "claim": "A-02: cada decisión/evento del journal incluye dataQuality.",
+      "assessment": "El contrato está garantizado en decisiones de trading/apertura/posición y en el journal de decisión (build_decision_journal_payload valida y lanza si falta, _attach_quality en auto_investment_system, RiskDecision obligatorio, opening_decision siempre adjunta contrato). Pero eventos auxiliares del journal (auto_cycle_regime, adaptive_recommendation, reservation_claim, entry_order, position_materialized, settlement, protection) no llevan dataQuality.",
+      "impact": "El criterio histórico se cumple para decisiones y su cadena journal/API/UI; no debe afirmarse cobertura literal de todo evento del journal."
+    },
+    {
+      "claim": "Los artefactos PASS de las 4 CLIs / A-10 acreditan perfil real.",
+      "assessment": "No: los artefactos CLI se ejecutaron en modo fixture con fixtureClass=SYNTHETIC_TECHNICAL. Acreditan contrato, determinismo y fail-closed, no datos PIT reales.",
+      "impact": "Correctamente A-10 queda con closureApplied=false por dependencia Gate 0; se rechaza cualquier lectura de los PASS fixture como perfil real."
+    }
+  ],
+  "observations": [
+    {
+      "type": "limitation",
+      "subject": "A-07 generator",
+      "detail": "scripts/generate_market_calendar_manifests.py --check falla con ModuleNotFoundError: exchange_calendars (exit 1). Se documenta como limitación de entorno NO PASS; la validación A-07 se sostiene en 48 tests pytest y en los 8 manifiestos provisionados con digest canónico verificado."
+    },
+    {
+      "type": "limitation",
+      "subject": "P0 reservations",
+      "detail": "Bypass de guard con BOLSA_TEST_DB_ISOLATED=1/CI, monitor pg_stat_activity no vinculante y limpieza en finally no garantizada ante kill abrupto. El estado residual persistido es 0; el verificador no re-consultó PostgreSQL en vivo."
+    },
+    {
+      "type": "observation",
+      "subject": "Smoke expected 401 and env nuance",
+      "detail": "failedResponses contiene solo el 401 documentado de /api/lifecycle/integrity sin JWT; unexpectedFailedResponses=[] y consoleErrors=[]. El .env local contiene DIA_D_SIM_RUN_WORKER_ENABLED=true, forzado a false en el smoke; /api/health confirma AUTO worker off y activationAllowed=false."
+    },
+    {
+      "type": "anomaly",
+      "subject": "closure-decisions.json decidedAtUtc",
+      "detail": "decidedAtUtc='2026-12-29T13:10:00Z' es futuro respecto al mtime del archivo (13:01:28Z) y a esta verificación (~13:06Z). Anomalía menor de metadatos; misma fecha UTC, no invalida condición 4. Corregir si se regenera la decisión."
+    },
+    {
+      "type": "pending",
+      "subject": "Wave1 hashes and automatic verifier output",
+      "detail": "README lista artifacts/verificacion-automatica.json, ausente actualmente. Tras añadir verificacion-independiente.md y artifacts/independent-verdict.json debe regenerarse hashes.sha256 (14 archivos) y, si procede, ejecutarse verify_evidence.py para producir la salida automática."
+    }
+  ],
+  "invariantsOk": true,
+  "invariants": {
+    "activationAllowed": false,
+    "autoWorkers": "OFF",
+    "paperWorkers": "OFF",
+    "live": "OFF",
+    "gate0PitStatus": "BLOCKED",
+    "gate0PitT0": "2026-11-02",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "money": "VIRTUAL",
+    "pr132": {
+      "touched": false,
+      "approved": false,
+      "localHeadCommit": "41532bd1d48a99bd4ac3d5a82ebadc8826f12094",
+      "remoteChecked": false
+    },
+    "historicalMatrix": {
+      "path": "docs/engineering/auditoria-maestra-auto-2026-12-16.md",
+      "modified": false,
+      "officialFigure": "0/65"
+    },
+    "historicalCampaignsModified": false,
+    "applicationCodeModifiedByThisCampaign": false,
+    "envModifiedByThisCampaign": false,
+    "tagsModifiedByThisCampaign": false,
+    "tagsCountObserved": 407,
+    "localEnvObservation": "Solo se observó DIA_D_SIM_RUN_WORKER_ENABLED=true entre los flags consultados; smoke lo sobrescribió a false. No se editó .env."
+  }
+}

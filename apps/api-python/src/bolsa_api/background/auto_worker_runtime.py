@@ -1437,6 +1437,45 @@ class AutoSimRuntime:
                 self._engine_id,
             )
 
+    async def _retarget_to_active_account(self, session: Any) -> None:
+        """Sigue la cuenta Activa del selector; no la env PAPER_D / AUTO_ENGINE.
+
+        Una sola cuenta opera a la vez. Si el usuario conmuta, el worker deja la
+        anterior y readopta el libro durable de la nueva.
+        """
+        try:
+            from bolsa_infrastructure.database.repositories.account_repository import (  # noqa: PLC0415
+                SqlAlchemyAccountRepository,
+            )
+
+            repo = SqlAlchemyAccountRepository(session)
+            active_id = await repo.get_default_account_id()
+            if not active_id:
+                return
+            acct = await repo.get_account(active_id)
+            if acct is None:
+                return
+            if str(acct.type) != "simulated" or str(acct.status) != "active":
+                return
+            if str(active_id) == str(self._account_id or ""):
+                return
+            logger.info(
+                "auto_sim retarget cuenta %s → %s (selector Activa)",
+                self._account_id or "-",
+                active_id,
+            )
+            self._account_id = active_id
+            worker = self._worker
+            worker._account_id = active_id  # noqa: SLF001 — seam de retarget
+            worker._open.clear()  # noqa: SLF001
+            worker._readopted = False  # noqa: SLF001
+            worker._v2_consumed_signals.clear()  # noqa: SLF001
+            worker._v2_durable_plans.clear()  # noqa: SLF001
+            worker._entry_price.clear()  # noqa: SLF001
+            worker._high_price.clear()  # noqa: SLF001
+        except Exception:  # noqa: BLE001 — no operar una cuenta no resuelta
+            logger.exception("auto_sim retarget a cuenta Activa falló")
+
     async def _operator_intent_blocks_turn(self, session: Any) -> bool:
         """M10 (auditoría .183) — ¿una intención durable ``OFF`` impide este turno?
 
@@ -1495,6 +1534,7 @@ class AutoSimRuntime:
         )
 
         async with self._session_factory() as session:
+            await self._retarget_to_active_account(session)
             # M10 (auditoría .183) — la INTENCIÓN durable del operador se lee ANTES de
             # componer stores o tocar la cartera (ver ``_operator_intent_blocks_turn``).
             if await self._operator_intent_blocks_turn(session):

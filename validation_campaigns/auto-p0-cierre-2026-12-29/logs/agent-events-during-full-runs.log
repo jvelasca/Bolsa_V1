@@ -1,0 +1,18 @@
+{"at":"2026-12-29T09:15:31.476Z","level":"info","scope":"test:py","message":"DATABASE_URL apunta a bolsa_v1 (desarrollo): se usará solo para CREATE/DROP de una base efímera; los tests no conectarán a bolsa_v1."}
+{"at":"2026-12-29T09:15:31.881Z","level":"info","scope":"test:py","message":"Base efímera creada: bolsa_v1_test_my8hqk2g_7c7542"}
+{"at":"2026-12-29T09:15:36.300Z","level":"info","scope":"test:py","message":"Catálogo de test completado (fundamentales/sector deterministas)."}
+{"at":"2026-12-29T09:15:36.300Z","level":"info","scope":"test:py","message":"Alembic head + seed aplicados en la base efímera; lanzando pytest."}
+{"at":"2026-12-29T09:15:38.343Z","level":"info","scope":"test:py","message":"Conexiones pg_stat_activity: base efímera antes/después=0/0, máximo durante ejecución=0; bolsa_v1 máximo observado=0"}
+{"at":"2026-12-29T09:15:38.755Z","level":"info","scope":"test:py","message":"Base efímera eliminada: bolsa_v1_test_my8hqk2g_7c7542"}
+{"at":"2026-12-29T12:23:42.983Z","level":"info","scope":"test:py","message":"DATABASE_URL apunta a bolsa_v1 (desarrollo): se usará solo para CREATE/DROP de una base efímera; los tests no conectarán a bolsa_v1."}
+{"at":"2026-12-29T12:23:43.468Z","level":"info","scope":"test:py","message":"Base efímera creada: bolsa_v1_test_my8ogknf_1f0d6c"}
+{"at":"2026-12-29T12:23:47.921Z","level":"info","scope":"test:py","message":"Catálogo de test completado (fundamentales/sector deterministas)."}
+{"at":"2026-12-29T12:23:47.923Z","level":"info","scope":"test:py","message":"Alembic head + seed aplicados en la base efímera; lanzando pytest."}
+{"at":"2026-12-29T12:38:22.639Z","level":"info","scope":"test:py","message":"Conexiones pg_stat_activity: base efímera antes/después=0/0, máximo durante ejecución=14; bolsa_v1 máximo observado=0"}
+{"at":"2026-12-29T12:38:23.084Z","level":"info","scope":"test:py","message":"Base efímera eliminada: bolsa_v1_test_my8ogknf_1f0d6c"}
+{"at":"2026-12-29T12:38:23.660Z","level":"info","scope":"test:py","message":"DATABASE_URL apunta a bolsa_v1 (desarrollo): se usará solo para CREATE/DROP de una base efímera; los tests no conectarán a bolsa_v1."}
+{"at":"2026-12-29T12:38:24.071Z","level":"info","scope":"test:py","message":"Base efímera creada: bolsa_v1_test_my8ozg6o_6429e1"}
+{"at":"2026-12-29T12:38:28.382Z","level":"info","scope":"test:py","message":"Catálogo de test completado (fundamentales/sector deterministas)."}
+{"at":"2026-12-29T12:38:28.386Z","level":"info","scope":"test:py","message":"Alembic head + seed aplicados en la base efímera; lanzando pytest."}
+{"at":"2026-12-29T12:53:04.295Z","level":"info","scope":"test:py","message":"Conexiones pg_stat_activity: base efímera antes/después=0/0, máximo durante ejecución=13; bolsa_v1 máximo observado=0"}
+{"at":"2026-12-29T12:53:04.695Z","level":"info","scope":"test:py","message":"Base efímera eliminada: bolsa_v1_test_my8ozg6o_6429e1"}

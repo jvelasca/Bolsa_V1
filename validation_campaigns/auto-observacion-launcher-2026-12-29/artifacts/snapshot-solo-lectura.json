@@ -1,0 +1,108 @@
+{
+  "campaign": "auto-observacion-launcher-2026-12-29",
+  "sampledAtUtc": "2026-12-29T13:18:22.070997Z",
+  "readOnly": true,
+  "processActions": "none",
+  "git": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "porcelainLinesAtSampling": 36
+  },
+  "heartbeat": {
+    "path": "logs/agent/scheduler-heartbeat.json",
+    "raw": {
+      "role": "scheduler",
+      "pid": 18096,
+      "at": "2026-12-29T12:51:11.744046+00:00",
+      "diaDWorkerEnabled": true,
+      "diaDWorkerRunning": true,
+      "autoWorkerEnabled": true
+    },
+    "mtimeUtc": "2026-12-29T12:51:11.7443929Z",
+    "ageSecondsAtSampling": 1630.327,
+    "pidAliveAtSampling": false
+  },
+  "processes": {
+    "appProcessesRunning": false,
+    "schedulerOrWorkerProcesses": [],
+    "launcherProcesses": [
+      {
+        "pid": 25420,
+        "parentPid": 9312,
+        "name": "pythonw.exe",
+        "creationDateUtc": "2026-12-28T16:42:08.379Z",
+        "commandLine": "\"C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\apps\\launcher\\.venv\\Scripts\\pythonw.exe\" \"C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\apps\\launcher\\launch.pyw\""
+      },
+      {
+        "pid": 13420,
+        "parentPid": 25420,
+        "name": "pythonw.exe",
+        "creationDateUtc": "2026-12-28T16:42:08.420Z",
+        "commandLine": "\"C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\apps\\launcher\\.venv\\Scripts\\pythonw.exe\" \"C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\apps\\launcher\\launch.pyw\""
+      }
+    ]
+  },
+  "ports": {
+    "8000": "no_listener",
+    "5173": "no_listener",
+    "3002": "no_listener"
+  },
+  "envFlags": {
+    "scopesChecked": ["Process", "User", "Machine"],
+    "keysChecked": [
+      "AUTO_SIMULATION_WORKER_ENABLED",
+      "AUTO_ENGINE_SIM_V2",
+      "AUTO_ENGINE_SIM_REAL_PRICE",
+      "PAPER_D_EXECUTE",
+      "DIA_D_SIM_RUN_WORKER_ENABLED"
+    ],
+    "values": {
+      "Process": {
+        "AUTO_SIMULATION_WORKER_ENABLED": null,
+        "AUTO_ENGINE_SIM_V2": null,
+        "AUTO_ENGINE_SIM_REAL_PRICE": null,
+        "PAPER_D_EXECUTE": null,
+        "DIA_D_SIM_RUN_WORKER_ENABLED": null
+      },
+      "User": {
+        "AUTO_SIMULATION_WORKER_ENABLED": null,
+        "AUTO_ENGINE_SIM_V2": null,
+        "AUTO_ENGINE_SIM_REAL_PRICE": null,
+        "PAPER_D_EXECUTE": null,
+        "DIA_D_SIM_RUN_WORKER_ENABLED": null
+      },
+      "Machine": {
+        "AUTO_SIMULATION_WORKER_ENABLED": null,
+        "AUTO_ENGINE_SIM_V2": null,
+        "AUTO_ENGINE_SIM_REAL_PRICE": null,
+        "PAPER_D_EXECUTE": null,
+        "DIA_D_SIM_RUN_WORKER_ENABLED": null
+      }
+    }
+  },
+  "dotenv": {
+    "path": ".env",
+    "AUTO_SIMULATION_WORKER_ENABLED": "absent",
+    "PAPER_D_EXECUTE": "absent",
+    "DIA_D_SIM_RUN_WORKER_ENABLED": "true",
+    "otherSecretValuesOmitted": true
+  },
+  "launcherFiles": {
+    "logs/agent/launcher.lock": "pid=13420, process=pythonw, host=ASUSPORTATIL",
+    "logs/agent/launcher-crash.log.lastStart": "2026-12-28T16:42:09.013007+00:00 pid=13420 version=0.2.3",
+    "logs/agent/dev.json": "absent",
+    "logs/dev": "absent"
+  },
+  "smokeCrossCheck": {
+    "campaign": "validation_campaigns/auto-p0-cierre-2026-12-29",
+    "resultsFile": "artifacts/smoke/smoke-ui-results.json",
+    "healthTimestamp": "2026-12-29T12:54:31.828255+00:00",
+    "worker_scheduler.status": "degraded",
+    "worker_scheduler.message": "scheduler sin latido reciente",
+    "worker_scheduler.at": "2026-12-29T12:51:11.744046+00:00",
+    "dia_d_sim_worker.activationAllowed": false,
+    "auto_runtime.worker_enabled": false,
+    "auto_runtime.warnings": [
+      "AUTO apagado: AUTO_SIMULATION_WORKER_ENABLED no está en el entorno (default OFF)."
+    ]
+  }
+}

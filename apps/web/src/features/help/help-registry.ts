@@ -22,6 +22,11 @@ export type HelpRegistrySectionId =
   | "watchlist"
   | "value-analysis"
   | "backtesting"
+  | "auto"
+  | "auto-simular"
+  | "auto-monitor"
+  | "technical-analysis"
+  | "learning"
   | "ai"
   | "data"
   | "charts-status"
@@ -57,7 +62,7 @@ export const HELP_SECTIONS: HelpSectionMeta[] = [
       {
         path: "apps/web/src/features/help/operating-desk-help.ts",
         role: "tracker",
-        note: "Mesa diaria: resumen básico + camino activo→operar + experto (v2.10.1)",
+        note: "Mesa diaria: resumen básico + camino activo→operar + experto",
       },
       { path: "docs/HELP.md", role: "doc", note: "Mapa Ayuda ↔ trackers" },
       { path: "docs/ONBOARDING.md", role: "doc" },
@@ -130,7 +135,7 @@ export const HELP_SECTIONS: HelpSectionMeta[] = [
       {
         path: "apps/web/src/features/help/operating-desk-help.ts",
         role: "tracker",
-        note: "Resumen básico + Del activo a la operación + experto (v2.10.1-beta)",
+        note: "Resumen básico + Del activo a la operación + experto",
       },
       { path: "docs/CHART_DATA_BAR.md", role: "doc" },
       {
@@ -186,7 +191,7 @@ export const HELP_SECTIONS: HelpSectionMeta[] = [
       {
         path: "docs/adr/023-camino-d-thaw.md",
         role: "adr",
-        note: "Thaw Camino D · Accepted BETA-D · execute opt-in",
+        note: "Camino D (histórico): hoy espacio AUTO; execute OFF y activationAllowed=false",
       },
       {
         path: "docs/engineering/risk-engine-or-re-2026-08-04.md",
@@ -196,7 +201,7 @@ export const HELP_SECTIONS: HelpSectionMeta[] = [
       {
         path: "apps/web/src/features/trading/demo-book-mode-panel.tsx",
         role: "code",
-        note: "MANUAL/SEMI · AUTO BETA-D arm ACTIVAR AUTO · kill (Cuentas)",
+        note: "MANUAL/SEMI/AUTO · armado ACTIVAR AUTO · kill (Cuentas)",
       },
       {
         path: "apps/web/src/features/trading/trading-status-bar.tsx",
@@ -440,6 +445,153 @@ export const HELP_SECTIONS: HelpSectionMeta[] = [
         path: "apps/web/src/features/backtests/",
         role: "code",
       },
+    ],
+  },
+  {
+    id: "auto",
+    label: "AUTO",
+    kind: "guide",
+    sources: [
+      {
+        path: "apps/web/src/features/help/auto-help-content.tsx",
+        role: "tracker",
+        note: "Resumen navegación AUTO · modos · política Cartera AUTO v2 · límites",
+      },
+      {
+        path: "apps/web/src/features/auto/auto-nav.ts",
+        role: "code",
+        note: "Secciones /auto: Resumen, Operar, Cartera, Actividad, Riesgo, Análisis, Simular valor, Sistema",
+      },
+      {
+        path: "apps/web/src/features/auto/auto-copy.ts",
+        role: "code",
+        note: "Copy de primer nivel · frase canónica DINERO VIRTUAL",
+      },
+      {
+        path: "apps/web/src/features/trading/portfolio-auto-policy-panel.tsx",
+        role: "code",
+        note: "Política Cartera AUTO (bandas € + %, C_ref/D_t, correlación, feedback)",
+      },
+      {
+        path: "docs/adr/054-portfolio-auto-self-feeding.md",
+        role: "adr",
+        note: "Cartera AUTO self-feeding",
+      },
+      {
+        path: "docs/adr/057-cartera-auto-autonoma.md",
+        role: "adr",
+        note: "Cartera AUTO autónoma y política v2",
+      },
+      {
+        path: "docs/engineering/auditoria-brecha-auto-2026-12-16.md",
+        role: "doc",
+        note: "Brecha AUTO: 65 requisitos, Gate 0 PIT BLOCKED",
+      },
+    ],
+  },
+  {
+    id: "auto-simular",
+    label: "Simular valor (DÍA-D)",
+    kind: "guide",
+    sources: [
+      {
+        path: "apps/web/src/features/help/auto-help-content.tsx",
+        role: "tracker",
+        note: "Viaje D→hoy por valor: horizonte, gate de calidad, walk-forward vs contrafactual",
+      },
+      {
+        path: "apps/web/src/features/auto/auto-simular-valor-page.tsx",
+        role: "code",
+        note: "Pantalla /auto/simular-valor",
+      },
+      {
+        path: "apps/web/src/features/auto-sim-walk/sim-walk-honesty.ts",
+        role: "code",
+        note: "Honestidad Modo A/B · worker OFF · dinero virtual",
+      },
+      {
+        path: "docs/engineering/viaje-en-el-tiempo-dia-d-premisa-estudio-2026-12-19.md",
+        role: "doc",
+        note: "Premisa del viaje DÍA-D por valor",
+      },
+      { path: "docs/adr/055-dia-d-walk-calendario-realidad-c.md", role: "adr" },
+      { path: "docs/adr/056-dia-d-sim-walk.md", role: "adr" },
+    ],
+  },
+  {
+    id: "auto-monitor",
+    label: "Monitor AUTO",
+    kind: "tracking",
+    sources: [
+      {
+        path: "apps/web/src/features/help/auto-help-content.tsx",
+        role: "tracker",
+        note: "Monitor read-only · vistas · Walker DÍA-D · Sim Walk Modo A/B",
+      },
+      {
+        path: "apps/web/src/features/auto-monitor/auto-monitor-page.tsx",
+        role: "code",
+        note: "Pantalla /auto-monitor (read-only)",
+      },
+      {
+        path: "apps/web/src/features/auto-monitor/dia-d-auto-toolbar.tsx",
+        role: "code",
+        note: "Vistas: Ventana actual, Operación, DÍA-D AUTO/as-run, Walker, Vigilancia, Operativa diaria",
+      },
+      { path: "docs/adr/055-dia-d-walk-calendario-realidad-c.md", role: "adr" },
+      { path: "docs/adr/056-dia-d-sim-walk.md", role: "adr" },
+    ],
+  },
+  {
+    id: "technical-analysis",
+    label: "Ficha de análisis",
+    kind: "guide",
+    sources: [
+      {
+        path: "apps/web/src/features/help/auto-help-content.tsx",
+        role: "tracker",
+        note: "Ficha técnica ADR-058: horizonte 20 velas · perfil inmutable · estados",
+      },
+      {
+        path: "apps/web/src/features/trading/technical-analysis-card.tsx",
+        role: "code",
+        note: "Componente de la ficha y su scorecard",
+      },
+      { path: "docs/adr/058-ficha-analisis-tecnico.md", role: "adr" },
+      {
+        path: "docs/engineering/evidence/reauditoria-premisas-2026-12-25/README.md",
+        role: "doc",
+        note: "Reauditoría de premisas ADR-058/059",
+      },
+      { path: "docs/CURRENT_SYSTEM.md", role: "doc", note: "Estado canónico" },
+    ],
+  },
+  {
+    id: "learning",
+    label: "Aprendizaje gobernado",
+    kind: "tracking",
+    sources: [
+      {
+        path: "apps/web/src/features/help/auto-help-content.tsx",
+        role: "tracker",
+        note: "Panel de aprendizaje · ACK/veto/rollback · activationAllowed=false",
+      },
+      {
+        path: "apps/web/src/features/trading/technical-analysis-card.tsx",
+        role: "code",
+        note: "Panel technical-analysis-learning y acciones gobernadas",
+      },
+      {
+        path: "docs/adr/059-autoaprendizaje-gobernado-ficha.md",
+        role: "adr",
+        note: "Aprendizaje gobernado de la ficha (ADR-059 / 059.2)",
+      },
+      {
+        path: "docs/engineering/evidence/reauditoria-premisas-2026-12-25/README.md",
+        role: "doc",
+        note: "Estado de gobernanza empírica",
+      },
+      { path: "docs/CURRENT_SYSTEM.md", role: "doc", note: "Estado canónico" },
     ],
   },
   {

@@ -38,7 +38,6 @@ from bolsa_application.operational_context import (
     resolve_paper_desk_next_action,
     resolve_position_operating_state,
 )
-from bolsa_application.paper_d_propose import paper_d_execute_allowed
 from bolsa_application.persist_position_from_exit import row_position_state
 from bolsa_application.risk_runtime import effective_kill_switch
 from bolsa_market.market_calendar import SessionState
@@ -505,21 +504,41 @@ class PaperDeskCycle:
         execute_auto: ExecutePositionPolicyAuto | None = None,
         context_builder: OperationalContextBuilder | None = None,
         recover_orphans: Any | None = None,
+        accounts: Any | None = None,
     ) -> None:
         self._entry = entry
         self._open = open_positions
         self._execute_auto = execute_auto
         self._builder = context_builder
         self._recover_orphans = recover_orphans
+        self._accounts = accounts
 
     async def execute(self, inp: PaperDeskCycleInput) -> PaperDeskCycleResult:
         account_id = (inp.account_id or "").strip()
-        env_ok = paper_d_execute_allowed()
+        from bolsa_application.paper_auto_http_gate import load_account_operating_context
+        from bolsa_application.virtual_auto_execute import evaluate_virtual_auto_execute
+
+        acct, settings = await load_account_operating_context(
+            self._accounts, account_id or None
+        )
+        kill_on = False
+        try:
+            kill_on = bool(await effective_kill_switch())
+        except Exception:  # noqa: BLE001 — el opening gate vuelve a mirar el kill
+            kill_on = False
+        decision = evaluate_virtual_auto_execute(
+            acct, settings, kill_switch_on=kill_on
+        )
+        env_ok = decision.allowed
         notes: list[str] = []
         if inp.dry_run:
             notes.append("dryRun=true — no ledger mutate.")
         if not env_ok:
-            notes.append("PAPER_D_EXECUTE off.")
+            notes.append(
+                "PAPER_D_EXECUTE off."
+                if decision.legacy or decision.reason == "legacy_env_off"
+                else "AUTO virtual off."
+            )
 
         if (
             not inp.dry_run

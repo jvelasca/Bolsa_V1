@@ -3,6 +3,7 @@ import {
   ACCOUNT_ORIGIN_LABEL,
   accountOriginKind,
   isDailyTradingAccount,
+  operatingBookModeLabel,
 } from "@bolsa/shared";
 import {
   accountTypeShortLabel,
@@ -76,6 +77,7 @@ export function AccountScopeSelector({
             <option key={item.id} value={item.id}>
               {accountTypeShortLabel(item.type)} · {item.name}
               {originTag}
+              {` · ${operatingBookModeLabel(item.operatingBook)}`}
             </option>
           );
         })}

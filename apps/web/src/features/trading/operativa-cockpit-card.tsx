@@ -171,13 +171,16 @@ export function OperativaCockpitCard({
   const [whyOpen, setWhyOpen] = useState(false);
   const actionFocusRef = useRef<HTMLDivElement>(null);
   const context = useInstrumentOperationalContext(instrumentId);
-  const { entriesBlocked, paperDExecuteEnv, killOn } = useMesaEntriesBlocked();
+  const { entriesBlocked, paperDExecuteEnv, killOn, workerEnabled } =
+    useMesaEntriesBlocked();
   const bookPrefs = useDemoBookPrefs();
   const autoArmed = useAutoArmArmed();
   const paperAuto = resolvePaperAutoPosture({
     bookMode: bookPrefs.mode,
     autoArmed,
     paperDExecuteEnv,
+    killOn,
+    workerEnabled,
   });
   const operationsOpen = useTradingLayoutStore((s) => s.operationsOpen);
   const toggleOperations = useTradingLayoutStore((s) => s.toggleOperations);

@@ -13,9 +13,17 @@ import {
 } from "@/stores/supervised-f3-queue-store";
 
 let syncTimer: number | null = null;
-const hydratedAccounts = new Set<string>();
 let pushWired = false;
 let hydrating = false;
+let boundAccountId: string | null = null;
+let hydrateGeneration = 0;
+
+function cancelScheduledPush(): void {
+  if (syncTimer) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+  }
+}
 
 function asItems(raw: unknown): SupervisedQueueItem[] {
   if (!Array.isArray(raw)) return [];
@@ -55,26 +63,36 @@ function localBundle() {
   };
 }
 
-/** Pull BD → store (BD gana). */
+function applyServerBundle(
+  accountId: string,
+  rawItems: unknown,
+  rawActiveId: unknown,
+): void {
+  if (boundAccountId && boundAccountId !== accountId) return;
+  const items = asItems(rawItems);
+  const activeId =
+    typeof rawActiveId === "string" && items.some((i) => i.id === rawActiveId)
+      ? rawActiveId
+      : (items[0]?.id ?? null);
+  useSupervisedF3QueueStore.setState({ items, activeId });
+}
+
+/** Pull BD → store (BD gana). No escribe la cola de otra cuenta. */
 export async function hydrateSupervisedF3FromServer(
   accountId: string,
 ): Promise<void> {
   if (!accountId) return;
+  if (!boundAccountId) boundAccountId = accountId;
+  const gen = hydrateGeneration;
   hydrating = true;
   try {
     const res = await api.getAccountSupervisedF3(accountId);
-    const items = asItems(res.data.items);
-    const activeId =
-      typeof res.data.activeId === "string" &&
-      items.some((i) => i.id === res.data.activeId)
-        ? res.data.activeId
-        : (items[0]?.id ?? null);
-    useSupervisedF3QueueStore.setState({ items, activeId });
-    hydratedAccounts.add(accountId);
+    if (gen !== hydrateGeneration || boundAccountId !== accountId) return;
+    applyServerBundle(accountId, res.data.items, res.data.activeId);
   } catch {
-    // Offline / API down: keep local cache.
+    // Offline / API down: la cola en memoria ya se vació al conmutar.
   } finally {
-    hydrating = false;
+    if (gen === hydrateGeneration) hydrating = false;
   }
 }
 
@@ -82,6 +100,8 @@ export async function pushSupervisedF3ToServer(
   accountId: string,
 ): Promise<void> {
   if (!accountId || hydrating) return;
+  if (boundAccountId && boundAccountId !== accountId) return;
+  if (getActiveAccountId() && getActiveAccountId() !== accountId) return;
   try {
     await api.syncAccountSupervisedF3(accountId, localBundle());
   } catch {
@@ -93,30 +113,39 @@ export function scheduleSupervisedF3Push(accountId?: string | null): void {
   if (hydrating) return;
   const id = accountId ?? getActiveAccountId();
   if (!id) return;
-  if (syncTimer) clearTimeout(syncTimer);
+  if (boundAccountId && boundAccountId !== id) return;
+  const gen = hydrateGeneration;
+  cancelScheduledPush();
   syncTimer = window.setTimeout(() => {
+    syncTimer = null;
+    if (gen !== hydrateGeneration || hydrating) return;
+    if (boundAccountId && boundAccountId !== id) return;
     void pushSupervisedF3ToServer(id);
   }, 450);
 }
 
 /**
- * Primera visita: si BD vacía y hay cola local, push; luego hydrate (BD gana).
+ * BD es SoT. Al conmutar se vacía la cola local y no se empuja la de la
+ * cuenta anterior a la nueva.
  */
 export async function ensureSupervisedF3Hydrated(
   accountId: string,
 ): Promise<void> {
-  if (!accountId || hydratedAccounts.has(accountId)) return;
-  const localItems = useSupervisedF3QueueStore.getState().items.length;
+  if (!accountId) return;
+  const gen = ++hydrateGeneration;
+  hydrating = true;
+  boundAccountId = accountId;
+  cancelScheduledPush();
+  useSupervisedF3QueueStore.setState({ items: [], activeId: null });
   try {
     const res = await api.getAccountSupervisedF3(accountId);
-    const remoteEmpty = (res.data.items?.length ?? 0) === 0;
-    if (remoteEmpty && localItems > 0) {
-      await pushSupervisedF3ToServer(accountId);
-    }
+    if (gen !== hydrateGeneration) return;
+    applyServerBundle(accountId, res.data.items, res.data.activeId);
   } catch {
-    // ignore
+    // Offline: la cola queda vacía hasta el siguiente hydrate.
+  } finally {
+    if (gen === hydrateGeneration) hydrating = false;
   }
-  await hydrateSupervisedF3FromServer(accountId);
 }
 
 export function wireSupervisedF3PushSubscriptions(): void {
@@ -129,9 +158,9 @@ export function wireSupervisedF3PushSubscriptions(): void {
 
 /** Test helper: reset module flags. */
 export function _resetSupervisedF3SyncForTests(): void {
-  if (syncTimer) clearTimeout(syncTimer);
-  syncTimer = null;
-  hydratedAccounts.clear();
+  cancelScheduledPush();
   pushWired = false;
   hydrating = false;
+  boundAccountId = null;
+  hydrateGeneration = 0;
 }

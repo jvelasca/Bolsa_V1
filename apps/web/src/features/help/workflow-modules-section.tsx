@@ -53,16 +53,16 @@ export function WorkflowModulesSection() {
         (simular estrategias en el pasado) con{" "}
         <strong className="text-foreground">operar en demo</strong> (cuenta
         simulada con libro contable). Estás en{" "}
-        <strong className="text-foreground">fase de pruebas</strong> (tip{" "}
-        <strong className="text-foreground">v2.10.1-beta</strong>
+        <strong className="text-foreground">fase de pruebas</strong> (paquete{" "}
+        <strong className="text-foreground">2.11.258-beta</strong>
         ): todo gira en torno a una{" "}
         <strong className="text-foreground">cuenta activa DEMO</strong> y a dos
         universos separados: el{" "}
         <strong className="text-foreground">Laboratorio</strong> y la{" "}
-        <strong className="text-foreground">mesa de Trading</strong>. LIVE
-        capital está cerrado; cualquier estudio LIVE es{" "}
-        <strong className="text-foreground">VIRTUAL</strong> hasta que la app
-        esté 100% probada.
+        <strong className="text-foreground">mesa de Trading</strong>. Todo opera
+        con <strong className="text-foreground">DINERO VIRTUAL</strong>; LIVE
+        capital está cerrado y cualquier estudio LIVE es{" "}
+        <strong className="text-foreground">VIRTUAL</strong>.
       </p>
 
       <section>
@@ -216,6 +216,31 @@ export function WorkflowModulesSection() {
               </li>
             </ul>
           </ModuleCard>
+          <ModuleCard title="AUTO y simulación">
+            <ul className="list-disc space-y-1 pl-4">
+              <li>
+                <RouteLink to="/auto">AUTO</RouteLink> — espacio del modo
+                automático con dinero virtual: Resumen, Operar, Cartera,
+                Actividad, Riesgo, Análisis, Simular valor y Sistema.
+              </li>
+              <li>
+                <RouteLink to="/auto/simular-valor">Simular valor</RouteLink> —
+                viaje D→hoy por valor (horizonte 1 año / 5 años / máximo
+                certificado; walk-forward o contrafactual).
+              </li>
+              <li>
+                <RouteLink to="/auto-monitor">Monitor AUTO</RouteLink> — cadena
+                completa en solo lectura y sandbox DÍA-D / Walker.
+              </li>
+              <li>
+                Ayuda → <strong className="text-foreground">AUTO</strong> ·
+                <strong className="text-foreground"> Simular valor</strong> ·
+                <strong className="text-foreground"> Monitor AUTO</strong> ·
+                <strong className="text-foreground"> Ficha de análisis</strong>{" "}
+                ·<strong className="text-foreground"> Aprendizaje</strong>.
+              </li>
+            </ul>
+          </ModuleCard>
           <ModuleCard title="Inteligencia y asesoría">
             <ul className="list-disc space-y-1 pl-4">
               <li>
@@ -266,10 +291,13 @@ export function WorkflowModulesSection() {
             Confirmar.
           </li>
           <li>
-            <strong className="text-foreground">AUTO</strong> — BETA-D: armar
-            con <code>ACTIVAR AUTO</code>; execute solo con{" "}
-            <code>PAPER_D_EXECUTE=1</code>. No confundir con Lista AUTO del
-            Laboratorio.
+            <strong className="text-foreground">AUTO</strong> — espacio propio{" "}
+            <RouteLink to="/auto">/auto</RouteLink> con{" "}
+            <strong className="text-foreground">DINERO VIRTUAL</strong>: se arma
+            con <code>ACTIVAR AUTO</code> y execute solo con{" "}
+            <code>PAPER_D_EXECUTE=1</code> (off por defecto). AUTO/PAPER/LIVE
+            OFF y <code>activationAllowed=false</code>. No confundir con Lista
+            AUTO del Laboratorio.
           </li>
         </ul>
         <p className="mt-2 text-xs text-muted-foreground">
@@ -279,8 +307,10 @@ export function WorkflowModulesSection() {
         <p className="mt-2 text-sm text-muted-foreground">
           <strong className="text-foreground">En la práctica:</strong> ranking /
           dictamen / calidad no son compra. Sin plan vivo, Hoy no inventa BUY
-          (vigilar). Confirm es la firma. Detalle de capas en el bloque
-          «Información avanzada» de Hoy (arriba).
+          (vigilar). Confirm es la firma; en AUTO la operación es simulada
+          (dinero virtual) y las acciones manuales sobre posiciones siguen
+          pasando por Confirmar. Detalle de capas en el bloque «Información
+          avanzada» de Hoy (arriba).
         </p>
       </section>
 

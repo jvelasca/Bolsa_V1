@@ -114,6 +114,10 @@ describe("AccountInvestorProfileSelect — única asignación (CU-D2/CU-D7)", ()
     const active = await screen.findByTestId("account-profile-active");
     expect(active.textContent).toContain("Moderado · Moderado");
     expect(screen.queryByTestId("account-profile-missing")).toBeNull();
+    expect(screen.getByTestId("account-profile-limits").textContent).toMatch(
+      /Riesgo\/op/,
+    );
+    expect(screen.queryByTestId("account-profile-mismatch")).toBeNull();
     // El mock no define `ensureDefaultInvestorProfiles`: una llamada habría reventado.
     expect(mocks.assignAccountProfile).not.toHaveBeenCalled();
   });
@@ -122,6 +126,7 @@ describe("AccountInvestorProfileSelect — única asignación (CU-D2/CU-D7)", ()
     renderSelect(null);
 
     const missing = await screen.findByTestId("account-profile-missing");
+    expect(missing.textContent).toContain("Sin perfil");
     expect(missing.textContent).toContain("moderate");
   });
 
@@ -140,6 +145,7 @@ describe("AccountInvestorProfileSelect — única asignación (CU-D2/CU-D7)", ()
       expect(mocks.assignAccountProfile).toHaveBeenCalledWith(
         "acc-a",
         "prof-other",
+        false,
       );
     });
   });
@@ -216,6 +222,48 @@ describe("AccountInvestorProfileSelect — desasignación explícita «Quitar pe
 
     await screen.findByTestId("account-profile-missing");
     expect(screen.queryByTestId("account-profile-clear")).toBeNull();
+  });
+
+  it("avisa si el perfil declara riesgo bajo y usa Swing agresivo", async () => {
+    mocks.listInvestorProfiles.mockResolvedValue({
+      data: [
+        ...profiles,
+        {
+          ...profile("prof-mismatch", "Conservador agresivo"),
+          declared: {
+            horizon: "swing",
+            objectives: ["growth"],
+            riskTolerance: "low",
+            experience: "intermediate",
+            maxAcceptableLossPct: null,
+            notes: null,
+          },
+          suggestedPolicyTemplateId: "aggressive_swing",
+          selectedPolicyTemplateId: "aggressive_swing",
+        },
+      ],
+    });
+    renderSelect("prof-moderate");
+
+    const option = await screen.findByRole("option", {
+      name: /Conservador agresivo/,
+    });
+    fireEvent.click(option);
+
+    expect(await screen.findByTestId("account-profile-mismatch")).toBeTruthy();
+    expect(screen.getByTestId("account-profile-apply")).toHaveProperty(
+      "disabled",
+      true,
+    );
+    fireEvent.click(screen.getByTestId("account-profile-mismatch-ack"));
+    fireEvent.click(screen.getByTestId("account-profile-apply"));
+    await waitFor(() => {
+      expect(mocks.assignAccountProfile).toHaveBeenCalledWith(
+        "acc-a",
+        "prof-mismatch",
+        true,
+      );
+    });
   });
 
   it("CTA-D2: un catálogo caído no se presenta como perfil legacy", async () => {

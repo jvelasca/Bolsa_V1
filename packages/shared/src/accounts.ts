@@ -71,6 +71,8 @@ export interface InvestmentAccountDto {
   sourceBacktestRunId?: string | null;
   /** P7 — snapshot lab al desplegar (settings_json.labEvidence). Provenance, not prod gate. */
   labEvidence?: PaperLabEvidenceSnapshot | null;
+  /** Libro operativo de ESTA cuenta (MANUAL/SEMI/AUTO). Null = aún no persistido. */
+  operatingBook?: import("./operating-book.js").OperatingBookV1 | null;
   createdAt: string;
   updatedAt: string;
   lastActivityAt: string | null;
@@ -140,6 +142,7 @@ export interface CreateAccountInvestorProfileDto {
   notes?: string | null;
   suggestedPolicyTemplateId?: string | null;
   selectedPolicyTemplateId?: string | null;
+  acknowledgeRiskMismatch?: boolean;
 }
 
 export interface CreateInvestmentAccountRequestDto {
@@ -162,6 +165,7 @@ export interface CreateInvestmentAccountRequestDto {
   activeProfileId?: string | null;
   /** Crear un perfil nuevo y asignarlo (prioridad sobre activeProfileId). */
   investorProfile?: CreateAccountInvestorProfileDto | null;
+  acknowledgeRiskMismatch?: boolean;
 }
 
 /** Bootstrap DEMO canónica (migración; no es basura de test). */

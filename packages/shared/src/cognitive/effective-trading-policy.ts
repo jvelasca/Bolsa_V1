@@ -46,3 +46,27 @@ export function formatPortfolioFitPreview(policy: TradingPolicyV1): string {
   const e = policy.exposure;
   return `Encaja: max sector ${e.maxSectorExposurePct}% · max posición ${e.maxPortfolioConcentrationPct}% · ${e.maxOpenPositions} pos. abiertas`;
 }
+
+/** Ficha de límites de la plantilla (lo que el mandato declara). */
+export function formatTradingPolicyLimitsPreview(
+  policy: TradingPolicyV1,
+): string {
+  const r = policy.risk;
+  const e = policy.exposure;
+  return [
+    `Riesgo/op ${r.maxRiskPerTradePct}%`,
+    `max posición ${e.maxPortfolioConcentrationPct}%`,
+    `max sector ${e.maxSectorExposurePct}%`,
+    `DD máx ${r.hardMaxDrawdownLimitPct}%`,
+    `${e.maxOpenPositions} pos.`,
+    `R:R ${r.minRewardToRiskRatio}`,
+    `apalancamiento ${e.maxLeverage}x`,
+  ].join(" · ");
+}
+
+export function declaredRiskMismatchesTemplate(
+  riskTolerance: string,
+  templateId: string,
+): boolean {
+  return riskTolerance === "low" && templateId === "aggressive_swing";
+}

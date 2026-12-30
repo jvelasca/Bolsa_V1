@@ -14,6 +14,7 @@ from bolsa_domain.account_settings import (
     settings_from_dict,
     settings_to_dict,
 )
+from bolsa_domain.operating_book import operating_book_from_settings
 from bolsa_domain.entities.account import AccountScope, InvestmentAccount, InvestmentPortfolio
 from bolsa_domain.errors import AccountClosedError
 from bolsa_domain.money import to_decimal
@@ -57,6 +58,7 @@ def _account_from_row(row: InvestmentAccountRow) -> InvestmentAccount:
     lab_evidence = None
     if raw_settings and isinstance(raw_settings.get("labEvidence"), dict):
         lab_evidence = dict(raw_settings["labEvidence"])
+    operating_book = operating_book_from_settings(raw_settings)
     return InvestmentAccount(
         id=row.id,
         user_id=row.user_id,
@@ -80,6 +82,7 @@ def _account_from_row(row: InvestmentAccountRow) -> InvestmentAccount:
         last_activity_at=row.last_activity_at.isoformat() if row.last_activity_at else None,
         active_profile_id=getattr(row, "active_profile_id", None),
         lab_evidence=lab_evidence,
+        operating_book=operating_book,
     )
 
 
@@ -461,7 +464,7 @@ class SqlAlchemyAccountRepository:
         previous = dict(row.settings_json) if row.settings_json else {}
         merged = settings_to_dict(settings)
         # Preservar claves operativas no modeladas en AccountSettings
-        for key in ("equityMarks", "labEvidence", "brokerVenue"):
+        for key in ("equityMarks", "labEvidence", "brokerVenue", "operatingBook"):
             if key in previous and key not in merged:
                 merged[key] = previous[key]
         row.settings_json = merged
@@ -480,6 +483,8 @@ class SqlAlchemyAccountRepository:
         row = await self._session.get(InvestmentAccountRow, account_id)
         if row is None:
             raise ValueError("Cuenta no encontrada")
+        if row.status == "closed":
+            raise AccountClosedError()
         current = dict(row.settings_json) if row.settings_json else settings_to_dict(default_account_settings())
         current.update(fragment)
         row.settings_json = current

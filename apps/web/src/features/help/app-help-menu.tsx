@@ -24,6 +24,13 @@ import {
 } from "@/features/help/operating-desk-help-blocks";
 import { WorkflowModulesSection } from "@/features/help/workflow-modules-section";
 import {
+  AutoHelpSection,
+  AutoMonitorHelpSection,
+  AutoSimularValorHelpSection,
+  LearningHelpSection,
+  TechnicalAnalysisHelpSection,
+} from "@/features/help/auto-help-content";
+import {
   HELP_CONTENT_AS_OF,
   HELP_SECTIONS,
   trackingSections,
@@ -109,7 +116,7 @@ function GuideContent() {
         patrimonio y las operaciones se gestionan por{" "}
         <strong>cuenta de inversión</strong> (modelo estilo XTB). Estás en{" "}
         <strong className="text-foreground">
-          fase de pruebas (BETA / demo · tip v2.10.1-beta)
+          fase de pruebas (BETA / demo · DINERO VIRTUAL)
         </strong>
         . Empieza por{" "}
         <strong className="text-foreground">Del activo a la operación</strong>{" "}
@@ -134,6 +141,22 @@ function GuideContent() {
             <RouteLink to="/backtests">Laboratorio</RouteLink> — Simulaciones
             históricas (alias Backtesting). Guía en Ayuda →{" "}
             <strong className="text-foreground">Backtesting</strong>.
+          </li>
+          <li>
+            <RouteLink to="/auto">AUTO</RouteLink> — espacio del modo automático
+            (dinero virtual): Resumen, Operar, Cartera, Actividad, Riesgo,
+            Análisis, Simular valor y Sistema. Guía en Ayuda →{" "}
+            <strong className="text-foreground">AUTO</strong>.
+          </li>
+          <li>
+            <RouteLink to="/auto-monitor">Monitor AUTO</RouteLink> — cadena
+            completa en solo lectura y sandbox DÍA-D / Walker (Ayuda → Monitor
+            AUTO).
+          </li>
+          <li>
+            <RouteLink to="/decision-journal">Decision Journal</RouteLink> —
+            decisiones y estudios; <RouteLink to="/research">Asesor</RouteLink>{" "}
+            explica el día y opiniones.
           </li>
           <li>
             🔔 Alertas · ? Ayuda · ⚙ Configuración (Cuentas, Overview, Fiscal,
@@ -290,13 +313,17 @@ function AccountsContent() {
           </li>
           <li>
             Hoy todas las cuentas operativas son{" "}
-            <strong className="text-foreground">DEMO</strong> (capital
-            simulado).
+            <strong className="text-foreground">DEMO</strong> con{" "}
+            <strong className="text-foreground">DINERO VIRTUAL</strong> (capital
+            simulado). No se envían órdenes reales a ningún bróker.
           </li>
           <li>
-            <strong className="text-foreground">Paper</strong> = futuro enlace a{" "}
-            <em>broker real</em> por API — no es simulación y no se usa hasta
-            entonces.
+            Cada cuenta tiene una preferencia de{" "}
+            <strong className="text-foreground">entorno de ejecución</strong>{" "}
+            (Paper | Live). LIVE es experimental: enviar una orden no significa
+            que se haya ejecutado y el capital LIVE real está cerrado (LIVE
+            VIRTUAL de estudio). El ajuste general de la mesa gana sobre la
+            preferencia de cuenta.
           </li>
         </ul>
         <p className="mt-2 text-[11px]">
@@ -377,12 +404,16 @@ function AccountsContent() {
           Modo de operativa (Configuración)
         </h3>
         <p>
-          En la pestaña <em>Configuración</em> de la cuenta activa:{" "}
+          En la pestaña <em>Configuración</em> de cada cuenta:{" "}
           <strong className="text-foreground">MANUAL</strong> (tú operas),{" "}
-          <strong className="text-foreground">SEMI</strong> (recomendado: la app
-          propone, firmas en Confirmar) y{" "}
-          <strong className="text-foreground">AUTO</strong> (BETA; armado +
-          execute opt-in). Aplica a toda la cuenta, no al panel de cada valor.
+          <strong className="text-foreground">SEMI</strong> (la app propone,
+          firmas en Confirmar) y{" "}
+          <strong className="text-foreground">AUTO</strong> (armar con{" "}
+          <code>ACTIVAR AUTO</code>; en cuenta virtual activa ejecuta sin
+          Confirm). El modo es de esa cuenta, no de toda la app. La política
+          durable de Cartera AUTO (bandas €, C_ref, D_t, correlación,
+          realimentación) se edita en esta misma zona y se guarda en servidor;
+          detalle en Ayuda → AUTO.
         </p>
       </section>
       <section>
@@ -468,8 +499,8 @@ function TradingContent() {
             DÍA D en el pasado).
           </li>
           <li>
-            <strong className="text-foreground">Info</strong> — mandato /
-            Learning / Outcomes.
+            <strong className="text-foreground">Info</strong> — mandato / ficha
+            de análisis / aprendizaje gobernado / Outcomes.
           </li>
         </ul>
         <p className="mt-2">
@@ -478,9 +509,12 @@ function TradingContent() {
           del valor). Barra inferior: badge{" "}
           <strong className="text-foreground">OPERATIVA: Semi</strong> → clic
           abre Cuentas · Config · Operativa (sizing · kill switch).{" "}
-          <strong className="text-foreground">AUTO</strong> = BETA-D: armar con
-          frase <code>ACTIVAR AUTO</code> (Cuentas → Operativa); execute solo
-          con <code>PAPER_D_EXECUTE=1</code>. Arm ≠ permiso. El camino diario
+          <strong className="text-foreground">AUTO</strong> = espacio{" "}
+          <RouteLink to="/auto">/auto</RouteLink> con DINERO VIRTUAL: se arma
+          con <code>ACTIVAR AUTO</code> (Cuentas → Operativa). En cuentas
+          virtuales, AUTO armado no autoriza ejecución: hace falta
+          PAPER_D_EXECUTE y worker AUTO enabled. El kill switch detiene AUTO.
+          Arm ≠ permiso; <code>activationAllowed=false</code>. El camino diario
           sigue SEMI + <RouteLink to="/confirm">Confirmar</RouteLink>.
         </p>
         <p className="mt-2 text-muted-foreground">
@@ -518,10 +552,13 @@ function TradingContent() {
             se envían solas.»
           </li>
           <li>
-            <strong className="text-foreground">AUTO</strong> — BETA-D: pill
+            <strong className="text-foreground">AUTO</strong> — espacio{" "}
+            <RouteLink to="/auto">AUTO</RouteLink> con DINERO VIRTUAL: pill
             armable con <code>ACTIVAR AUTO</code>; execute opt-in{" "}
-            <code>PAPER_D_EXECUTE=1</code> (default off). No confundir con Lista
-            AUTO del Laboratorio. Thaw estricto sigue deuda.
+            <code>PAPER_D_EXECUTE=1</code> (default off); workers OFF y{" "}
+            <code>activationAllowed=false</code>. Política de Cartera AUTO v2
+            (ADR-057) en Cuentas → Operativa. No confundir con Lista AUTO del
+            Laboratorio. Detalle en Ayuda → AUTO.
           </li>
           <li>
             <strong className="text-foreground">Asesor → Diario</strong> —
@@ -695,6 +732,31 @@ function TradingContent() {
         </ul>
       </section>
       <section>
+        <h3 className="mb-2 font-semibold text-foreground">
+          Ficha de análisis y aprendizaje gobernado
+        </h3>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <strong className="text-foreground">
+              Ficha de análisis técnico
+            </strong>{" "}
+            (ADR-058): dirección, porcentajes, horizonte de 20 velas y perfil
+            activo. Tiene estados propios (sin publicación técnica, vacío,
+            error, carga); si no hay publicación no se interpreta. No es una
+            orden ni firma en Confirmar. Guía: Ayuda →{" "}
+            <strong className="text-foreground">Ficha de análisis</strong>.
+          </li>
+          <li>
+            <strong className="text-foreground">Aprendizaje gobernado</strong>{" "}
+            (ADR-059 / 059.2): panel en la ficha con propuestas, pendientes de
+            ACK, puertas, ACK humano, veto y rollback. La mejora empírica no
+            está demostrada y <code>activationAllowed=false</code>. Guía: Ayuda
+            → <strong className="text-foreground">Aprendizaje gobernado</strong>
+            .
+          </li>
+        </ul>
+      </section>
+      <section>
         <h3 className="mb-2 font-semibold text-foreground">Operar</h3>
         <ul className="list-disc space-y-1 pl-5">
           <li>
@@ -851,9 +913,10 @@ function AboutContent() {
       <div className="rounded-md border border-border bg-muted/30 px-3 py-2 text-muted-foreground">
         <p className="text-xs uppercase tracking-wide">Modo actual</p>
         <p className="mt-1">
-          Fase de pruebas · tip v2.10.1-beta · Cuentas simuladas · LIVE capital
-          cerrado (VIRTUAL hasta APP 100%) · Datos Yahoo Finance · AUTO execute
-          off · PAPER_D_EXECUTE off por defecto
+          Fase de pruebas (BETA) · paquete 2.11.258-beta · DINERO VIRTUAL ·
+          Cuentas simuladas · LIVE capital cerrado · Datos Yahoo Finance ·
+          AUTO/PAPER/LIVE OFF por defecto · activationAllowed = false · Gate 0
+          PIT BLOCKED
         </p>
       </div>
       <div>
@@ -921,6 +984,21 @@ function HelpBody({
       break;
     case "backtesting":
       content = <BacktestingHelpSection focusMonitor={panel === "monitor"} />;
+      break;
+    case "auto":
+      content = <AutoHelpSection />;
+      break;
+    case "auto-simular":
+      content = <AutoSimularValorHelpSection />;
+      break;
+    case "auto-monitor":
+      content = <AutoMonitorHelpSection />;
+      break;
+    case "technical-analysis":
+      content = <TechnicalAnalysisHelpSection />;
+      break;
+    case "learning":
+      content = <LearningHelpSection />;
       break;
     case "ai":
       content = (

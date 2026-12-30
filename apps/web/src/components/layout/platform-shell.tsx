@@ -51,6 +51,7 @@ import { BacktestsPage } from "@/features/backtests/backtests-page";
 
 import { CoreRSchedulerHost } from "@/features/backtests/core-r-scheduler-host";
 import { SupervisedF3QueueHost } from "@/features/trading/supervised-f3-queue-host";
+import { OperatingBookHost } from "@/features/trading/operating-book-host";
 import { ConfirmDrawerHost } from "@/features/confirm/confirm-drawer-host";
 import {
   BOLSA_NAVIGATE_EVENT,
@@ -121,6 +122,7 @@ export function PlatformShell() {
           <EstudioSupervisionHost />
           <EstudioProcessRunningWire />
           <SupervisedF3QueueHost />
+          <OperatingBookHost />
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {trading ? (

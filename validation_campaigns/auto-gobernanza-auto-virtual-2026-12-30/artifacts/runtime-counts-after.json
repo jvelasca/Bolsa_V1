@@ -1,0 +1,12 @@
+{
+  "capturedAtUtc": "2026-12-30T17:11:28.953521+00:00",
+  "executionEvents": 2730,
+  "ledgerEntries": 128,
+  "autoEngineTicks": 13198,
+  "investorProfiles": 4,
+  "executionEventsToday": 0,
+  "ticksToday": 0,
+  "ledgerToday": 0,
+  "unchangedFromBaseline": true,
+  "note": "Conteos releídos tras sondas HTTP fail-closed, navegación de UI y tests aislados. Cero fills nuevos el 30/12."
+}

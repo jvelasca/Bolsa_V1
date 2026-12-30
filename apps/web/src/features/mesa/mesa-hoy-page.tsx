@@ -127,6 +127,13 @@ export function MesaHoyPage() {
     refetchInterval: MESA_REFETCH_MS,
   });
 
+  const healthQuery = useQuery({
+    queryKey: ["health"],
+    queryFn: api.getHealth,
+    staleTime: 15_000,
+    refetchInterval: MESA_REFETCH_MS,
+  });
+
   const studiesQuery = useQuery({
     queryKey: ["decision-studies", effectiveAccountId, "mesa"],
     queryFn: () =>
@@ -509,8 +516,16 @@ export function MesaHoyPage() {
         bookMode: bookPrefs.mode,
         autoArmed,
         paperDExecuteEnv: killQuery.data?.paperDExecuteEnv === true,
+        killOn,
+        workerEnabled: healthQuery.data?.auto_runtime?.worker_enabled === true,
       }),
-    [bookPrefs.mode, autoArmed, killQuery.data?.paperDExecuteEnv],
+    [
+      bookPrefs.mode,
+      autoArmed,
+      killQuery.data?.paperDExecuteEnv,
+      killOn,
+      healthQuery.data?.auto_runtime?.worker_enabled,
+    ],
   );
 
   const dailyDesk = useMemo(() => {

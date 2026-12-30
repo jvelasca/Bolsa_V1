@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "auto-derived-matrix-v1",
+  "campaignId": "auto-rebaseline-2026-12-29",
+  "generatedAtUtc": "2026-12-29T13:06:55Z",
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "canonicalDiffSha256": "e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8"
+  },
+  "defaults": {
+    "closureApplied": false,
+    "note": "Matriz derivada emitida inicialmente con closureApplied=false en todos los requisitos; tras el dictamen independiente de 2026-12-29 se aplicó closureApplied=true solo a A-02, A-07 y A-09 (3/7). El resto permanece false. Ola 1 no cerrada globalmente."
+  },
+  "closureApplication": {
+    "appliedAtUtc": "2026-12-29T13:06:55Z",
+    "decisionCampaign": "validation_campaigns/auto-wave1-cierre-2026-12-29",
+    "decisions": "validation_campaigns/auto-wave1-cierre-2026-12-29/checks/closure-decisions.json",
+    "independentReport": "validation_campaigns/auto-wave1-cierre-2026-12-29/verificacion-independiente.md",
+    "closedIds": ["A-02", "A-07", "A-09"],
+    "openIds": ["A-01", "A-03", "A-05", "A-10"],
+    "wave1ClosureApplied": false,
+    "wave1Status": "PARTIAL_CLOSURE_3_OF_7_NOT_GLOBALLY_CLOSED"
+  },
+  "historicalMatrixUntouched": {
+    "path": "docs/engineering/auditoria-maestra-auto-2026-12-16.md",
+    "officialClosedCount": "0/65"
+  },
+  "requirements": {
+    "A-01": {
+      "title": "Identidad canónica consistente en todos los subsistemas; casing, colisiones y ambigüedad fail-closed",
+      "historicalStatus": "EXISTE / no transversal",
+      "rebaselineEvidence": "435 focalizados (49 snapshot, 3 chain battery PG, 1 pnl residual PG, 4 exit identity PG, 28 CLI) + 7 PG audit `overall=PASS` con bindings durables y fallo cerrado por binding cruzado/evidencias sin binding; CLI PASS, --write exit 2 FAIL",
+      "status": "NO_CERRADO",
+      "unmetCondition": "Gate 0 G0-PIT-10/11 BLOCKED; informe adversarial H-A01-ISO-01 2026-12-17 no cierra el requisito ni sustituye dictamen de gobernanza",
+      "closureApplied": false
+    },
+    "A-02": {
+      "title": "Contrato común de calidad datos adjunto a cada decisión; distinguir 0, null, vacío, desconocido, no evaluado, no disponible",
+      "historicalStatus": "PARCIAL",
+      "rebaselineEvidence": "Python focalizado (26 contract + 6 vectors + 7 F1 + 17 daily opinion + 18 opening + 3 DTO + 4 query reads) + web 70 + shared 9; CLI data_integrity PASS con AUTO-DQ-*; adverse fixtures exit 2",
+      "status": "CERRADO_DERIVADA",
+      "scopeCaveat": "H-04/H-08 permanecen abiertos globalmente; eventos auxiliares del journal no llevan dataQuality; cubre decisiones de trading y su cadena journal/API/UI.",
+      "unmetCondition": null,
+      "closureApplied": true
+    },
+    "A-03": {
+      "title": "OHLCV íntegro: duplicados, ausentes, futuras y corruptas",
+      "historicalStatus": "PARCIAL",
+      "rebaselineEvidence": "6 bar idempotency + 138 indicators + 4 golden + 5 no-lookahead + 28 CLI; CLI PASS AUTO-DI-OHLCV/CAL/LIQ; corrupt/future/malformed detectados",
+      "status": "NO_CERRADO",
+      "unmetCondition": "Gate 0 G0-PIT-06/07/09 BLOCKED",
+      "closureApplied": false
+    },
+    "A-05": {
+      "title": "Liquidez ADV20 con sesiones válidas anteriores a la decisión; moneda coherente",
+      "historicalStatus": "PARCIAL",
+      "rebaselineEvidence": "16 liquidity_pit + 18 opening_permission + 33 dia_d_sim_runs + 8 freshness; fallback ADV actual retirado (código sin modificar); CLI PASS AUTO-DI-LIQ-*; mixta/desconocida/<20 sesiones/puerto caído vetan",
+      "status": "NO_CERRADO",
+      "unmetCondition": "Gate 0 G0-PIT-06/08/09 BLOCKED y A-08 FX PIT bloqueado por Gate 0",
+      "closureApplied": false
+    },
+    "A-07": {
+      "title": "Calendario de sesiones y festivos por mercado",
+      "historicalStatus": "PARCIAL",
+      "rebaselineEvidence": "48 tests calendario/manifiestos/venues/catálogo/DÍA-D (6+13+17+3+9); 8 venues con digest sha256; DST, festivos, cierre parcial, fuera de cobertura y venue ambiguo fail-closed; limitación auxiliar: generador --check sin exchange_calendars",
+      "status": "CERRADO_DERIVADA",
+      "scopeCaveat": "Generador auxiliar --check no ejecutable por falta de exchange_calendars (NO PASS); tests DST/inputHash con manifiesto sintético; catálogo/digest/festivos/cierre parcial con manifiestos reales provisionados.",
+      "unmetCondition": null,
+      "closureApplied": true
+    },
+    "A-09": {
+      "title": "Frescura y calidad diferenciadas; dato inexistente, obsoleto y no medido",
+      "historicalStatus": "PARCIAL",
+      "rebaselineEvidence": "8 freshness + 26 contract + 6 vectors + 7 F1 + 17 daily opinion + 18 opening + 3 DTO + 4 query reads; CLI AUTO-DQ-* (zero/null/empty/unknown/not_evaluated/unavailable/stale/fresh); web 70 + shared 9",
+      "status": "CERRADO_DERIVADA",
+      "scopeCaveat": "H-04/H-08 permanecen abiertos globalmente; cubre integración de estados/contrato de calidad en UI, no su cierre integral.",
+      "unmetCondition": null,
+      "closureApplied": true
+    },
+    "A-10": {
+      "title": "T01–T03 y scripts auto_data_integrity_audit.py, auto_identity_audit.py, auto_lookahead_audit.py, auto_indicator_audit.py",
+      "historicalStatus": "PARCIAL",
+      "rebaselineEvidence": "4 CLIs exit 0 overall=PASS con schema/evidenceHash; 4 --write exit 2 FAIL; 28 CLI tests + 138 indicators + 4 golden + 5 no-lookahead",
+      "status": "NO_CERRADO",
+      "unmetCondition": "Dependencia datos PIT para perfil real bloqueada por Gate 0; artefactos CLI en fixture SYNTHETIC_TECHNICAL, no perfil real",
+      "closureApplied": false
+    }
+  },
+  "blockedByGate0OutsideWave1Closure": ["A-04", "A-06", "A-08"],
+  "governance": {
+    "gate0PitStatus": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "activationAllowed": false,
+    "autoWorkersDefault": "OFF",
+    "paperWorkersDefault": "OFF",
+    "money": "VIRTUAL",
+    "pr132": "NOT_APPROVED_UNCHANGED"
+  }
+}

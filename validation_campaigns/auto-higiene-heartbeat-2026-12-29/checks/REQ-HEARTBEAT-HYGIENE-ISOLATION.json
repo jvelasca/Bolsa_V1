@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "auto-heartbeat-hygiene-evidence-v1",
+  "campaignId": "auto-higiene-heartbeat-2026-12-29",
+  "requirement": "Higiene de heartbeats en tests: aislamiento de subprocesos y no sobrescritura de logs/agent/*-heartbeat.json del repositorio",
+  "previousState": "implementado, pendiente de cobertura completa",
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "workingTree": "local sin commit ni push"
+  },
+  "originFinding": "validation_campaigns/auto-observacion-launcher-2026-12-29/acta.md#hallazgo-de-higiene-derivado",
+  "verdict": "PASS_TECHNICAL",
+  "verdictLabel": "PASS técnico, cobertura estática y dinámica verificada",
+  "controls": [
+    {"control": "Helper compartido de aislamiento", "result": "PASS", "implementation": "apps/api-python/tests/_process_isolation.py"},
+    {"control": "Fixture autouse", "result": "PASS", "implementation": "apps/api-python/tests/conftest.py#_isolate_process_heartbeat"},
+    {"control": "Auditoría AST de creación de procesos", "result": "PASS focalizado", "implementation": "apps/api-python/tests/test_process_heartbeat_isolation_guard.py"},
+    {"control": "Resolución de alias de importación", "result": "Incluida"},
+    {"control": "Allowlist de módulos", "result": "Verificada por tests"},
+    {"control": "Validación de argumentos env=", "result": "PASS focalizado"},
+    {"control": "Golden Day y A9", "result": "Migrados al helper"},
+    {"control": "Fingerprint de heartbeats", "result": "Sin cambios"},
+    {"control": "Ruff y py_compile", "result": "PASS"},
+    {"control": "Suite Python completa", "result": "PASS"}
+  ],
+  "evidence": {
+    "fullSuite": {
+      "command": "pnpm test:py",
+      "runner": "scripts/run-python-tests-isolated.mjs",
+      "passed": 8518,
+      "failed": 0,
+      "skipped": 14,
+      "warnings": 230,
+      "durationSeconds": 871.79,
+      "pytestSummaryLine": "8518 passed, 14 skipped, 230 warnings in 871.79s (0:14:31)",
+      "log": "logs/test-py-heartbeat-full.log",
+      "ephemeralDatabase": "bolsa_v1_test_my8v74bh_1a449f",
+      "databaseDropped": true,
+      "bolsaV1ConnectionsMaxObserved": 0,
+      "ephemeralConnectionsBeforeAfter": "0/0",
+      "ephemeralConnectionsMax": 13
+    },
+    "fingerprintGuard": {
+      "warnings": [],
+      "initialFinalIdentical": true,
+      "artifact": "artifacts/heartbeat-fingerprint.json"
+    },
+    "heartbeatHistorical": {
+      "path": "logs/agent/scheduler-heartbeat.json",
+      "sha256": "860a38df136703be9cadb3716949f31334393a8e5dc882fb3e4b07e645298421",
+      "sizeBytes": 158,
+      "mtimeNs": 1798548671744392900,
+      "mtimeUtc": "2026-12-29T12:51:11.7443929Z",
+      "unchanged": true
+    },
+    "implementationFiles": {
+      "hashFile": "artifacts/implementation-files.sha256",
+      "files": [
+        "apps/api-python/tests/_process_isolation.py",
+        "apps/api-python/tests/test_process_heartbeat_isolation_guard.py",
+        "apps/api-python/tests/conftest.py",
+        "apps/api-python/tests/test_golden_day_v2_process_pg.py",
+        "apps/api-python/tests/test_a9_scheduler_process_pg_zero_human.py"
+      ]
+    }
+  },
+  "reservations": [
+    "La guarda de fingerprints es una alarma, no un bloqueo; su carácter no vinculante es comprensible porque un stack vivo puede escribir en el mismo directorio. El aislamiento de los subprocesos y el tripwire AST son los controles preventivos principales.",
+    "La allowlist de cinco módulos necesita mantenimiento: un nuevo punto de creación de procesos debe ser detectado por el tripwire y obligar a revisarlo.",
+    "Los 230 warnings deben inventariarse: no invalidan el PASS de tests, pero conviene distinguir preexistentes, nuevos y posibles problemas deprecados."
+  ],
+  "effectOnPreviousVerdicts": {
+    "heartbeatHygiene": "PASS_TECHNICAL",
+    "f01PostgresIsolation": "PASS_TECHNICAL_CONDITIONED",
+    "p0Certified": false,
+    "wave1Status": "PARTIAL_CLOSURE_3_OF_7_NOT_GLOBALLY_CLOSED",
+    "wave1ClosureApplied": false,
+    "gate0Pit": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "activationAllowed": false,
+    "autoPaperWorkers": "OFF",
+    "commitPerformed": false,
+    "pushPerformed": false,
+    "note": "El PASS de higiene de heartbeat no se traslada automáticamente a P0 ni a Ola 1; no elimina por sí solo las reservas anteriores sobre bypass de aislamiento, monitorización de conexiones y limpieza ante terminación abrupta."
+  },
+  "recommendation": "Hallazgo de higiene de heartbeat cerrado técnicamente en el árbol local. No procede más cambio de código salvo que aparezca una nueva ruta de creación de procesos no cubierta.",
+  "governance": {
+    "activationAllowed": false,
+    "autoPaperWorkers": "OFF",
+    "gate0Pit": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "money": "VIRTUAL",
+    "applicationCodeModified": false,
+    "testsModified": false,
+    "historicalCampaignsModified": false,
+    "commitOrPushPerformed": false
+  },
+  "finalVerdict": "PASS técnico del aislamiento de heartbeats en tests. No implica cierre global de P0, cierre de Ola 1 ni autorización de Ola 2. El árbol sigue sin commit ni push."
+}

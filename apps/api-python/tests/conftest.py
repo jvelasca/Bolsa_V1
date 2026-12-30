@@ -28,6 +28,8 @@ _TESTS_DIR = Path(__file__).resolve().parent
 if str(_TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(_TESTS_DIR))
 import _day_watch_guard as day_watch_guard  # noqa: E402
+import _process_isolation as process_isolation  # noqa: E402
+from _pg_isolation import assert_isolated_test_database  # noqa: E402
 
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -375,7 +377,12 @@ def _cleanup_residuals_around_session() -> Iterator[None]:
 
     El aviso es un ``warnings.warn`` y no un ``print`` a propósito: pytest captura la
     salida, así que un ``print`` en el teardown es INVISIBLE.
+
+    Antes de purgar, la guarda F-01 valida que la sesión no apunte a la base compartida
+    de desarrollo: si ``DATABASE_URL`` es ``bolsa_v1`` sin marcar como aislada, se detiene
+    sin conectar ni borrar nada.
     """
+    assert_isolated_test_database()
     _purge_residuals_once()
     yield
     _purge_residuals_once()
@@ -483,6 +490,53 @@ def _isolate_window_day_watch(
     monkeypatch.setenv(_WINDOW_DAY_WATCH_ENABLED_ENV, "0")
     monkeypatch.setenv(_WINDOW_DAY_WATCH_DIR_ENV, str(tmp_path / "window-day-watch"))
     monkeypatch.setenv("BOLSA_DAY_WATCH_RUN_ID", _PYTEST_RUN_ID)
+
+
+@pytest.fixture(autouse=True)
+def _isolate_process_heartbeat(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Manda los latidos de proceso a un temporal, en TODA la suite.
+
+    Cualquier subproceso ``scheduler_worker`` que un test lance (por ejemplo los PG que
+    ejecutan el worker real con ``AUTO_SIMULATION_WORKER_ENABLED=1``) escribe su latido
+    en ``logs/agent/scheduler-heartbeat.json`` del repo por defecto. Ese artefacto puede
+    confundirse con el estado del launcher (el campo ``autoWorkerEnabled`` refleja el
+    entorno del proceso que lo escribió). Los hijos heredan ``os.environ``, así que fijar
+    el override aquí mantiene los latidos fuera del árbol del repo.
+
+    ``monkeypatch`` restaura el entorno al terminar cada test.
+    """
+    monkeypatch.setenv(
+        process_isolation.PROCESS_HEARTBEAT_DIR_ENV,
+        str(process_isolation.isolated_process_heartbeat_dir(tmp_path)),
+    )
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _guard_process_heartbeat_artifacts() -> Iterator[None]:
+    """Avisa si la suite reescribió ``logs/agent/*-heartbeat.json`` del repositorio.
+
+    ``logs/agent/`` no está trackeado por git, así que ``git status`` no delata una
+    reescritura. A diferencia del vigía de ventana, el payload del latido de proceso no
+    declara ``runId``: no hay atribución determinista, y un stack de desarrollo vivo
+    escribe el mismo fichero cada pocos segundos. Por eso la guarda avisa en vez de
+    fallar; la garantía dura la dan el fixture de entorno y la guarda estática de
+    ``test_process_heartbeat_isolation_guard.py``.
+    """
+    before = process_isolation.fingerprint_heartbeats()
+    yield
+    after = process_isolation.fingerprint_heartbeats()
+    changed = process_isolation.changed_heartbeats(before, after)
+    if not changed:
+        return
+    detail = "\n".join(
+        f"  {name}: antes={before.get(name)} después={after.get(name)}" for name in changed
+    )
+    warnings.warn(
+        "logs/agent/*-heartbeat.json cambió durante la suite: algún proceso escribió el "
+        "latido del repositorio (¿un stack de desarrollo vivo o un test que no heredó "
+        f"BOLSA_PROCESS_HEARTBEAT_DIR?):\n{detail}",
+        stacklevel=1,
+    )
 
 
 @pytest.fixture(scope="session", autouse=True)

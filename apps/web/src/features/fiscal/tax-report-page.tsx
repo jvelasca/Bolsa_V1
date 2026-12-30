@@ -272,7 +272,13 @@ export function TaxReportPage() {
               </span>
               <select
                 value={effectiveAccountId ?? ""}
-                onChange={(e) => setActiveAccountId(e.target.value || null)}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  if (id)
+                    void api
+                      .setDefaultAccount(id)
+                      .then(() => setActiveAccountId(id));
+                }}
                 className="rounded-md border border-border bg-background px-3 py-2"
                 disabled={accountsLoading}
                 data-testid="fiscal-account-select"

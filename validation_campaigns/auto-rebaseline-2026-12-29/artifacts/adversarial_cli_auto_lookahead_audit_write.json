@@ -1,0 +1,54 @@
+{
+  "evidenceHash": "sha256:417dcd69508afa2c7360a10fea19e4f3b879500c019cda8fcfa744847d5edbbb",
+  "generatedAtUtc": "2026-12-29T12:59:39.983531+00:00",
+  "report": {
+    "audit": "auto_lookahead",
+    "auditContract": "dia-d-sim-audit-v1",
+    "checks": [
+      {
+        "evidence": {
+          "error": "audit_read_only_violation: write/migrate no permitido"
+        },
+        "expected": "auditoría read-only sin escrituras ni migraciones",
+        "id": "AUTO-LA-READONLY",
+        "observed": "audit_read_only_violation: write/migrate no permitido",
+        "reason": null,
+        "status": "FAIL"
+      }
+    ],
+    "code": {
+      "dirty": true,
+      "packageVersion": "0.1.0",
+      "sha": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca"
+    },
+    "frozen": {
+      "bindingContextDigest": null,
+      "mode": null,
+      "policyIdentity": null,
+      "strategyIdentity": null
+    },
+    "inputs": {
+      "accountId": null,
+      "inputHash": null,
+      "schemaVersion": null,
+      "t0": null,
+      "t1": null,
+      "universe": []
+    },
+    "issues": [
+      "audit_read_only_violation: write/migrate no permitido"
+    ],
+    "notMeasured": [],
+    "overall": "FAIL",
+    "pit": {
+      "barsSource": null,
+      "currency": null,
+      "gaps": [],
+      "liquidity": {},
+      "sectorSources": []
+    },
+    "runId": null,
+    "schemaVersion": "auto-audit-v1"
+  },
+  "schemaVersion": "auto-audit-v1-envelope"
+}

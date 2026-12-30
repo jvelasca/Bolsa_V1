@@ -21,6 +21,8 @@ export type MesaEntriesBlockedStateV1 = {
   incidentsFailed: boolean;
   /** Eco server `PAPER_D_EXECUTE` (F8 · arm ≠ execute). */
   paperDExecuteEnv: boolean;
+  /** Eco `GET /api/health` `auto_runtime.worker_enabled`. Fail-closed si falta. */
+  workerEnabled: boolean;
 };
 
 export function useMesaEntriesBlocked(): MesaEntriesBlockedStateV1 {
@@ -30,6 +32,13 @@ export function useMesaEntriesBlocked(): MesaEntriesBlockedStateV1 {
   const killQuery = useQuery({
     queryKey: ["risk-kill-switch"],
     queryFn: () => api.getRiskKillSwitch(),
+    staleTime: STALE_MS,
+    refetchInterval: REFETCH_MS,
+  });
+
+  const healthQuery = useQuery({
+    queryKey: ["health"],
+    queryFn: api.getHealth,
     staleTime: STALE_MS,
     refetchInterval: REFETCH_MS,
   });
@@ -52,6 +61,7 @@ export function useMesaEntriesBlocked(): MesaEntriesBlockedStateV1 {
 
   const killOn = killQuery.data?.effective === true;
   const paperDExecuteEnv = killQuery.data?.paperDExecuteEnv === true;
+  const workerEnabled = healthQuery.data?.auto_runtime?.worker_enabled === true;
   const vetoed = boardQuery.data?.data?.buckets?.vetoed ?? 0;
   const incidentsFailed = incidentsQuery.isError;
   const incidents = incidentsFailed
@@ -76,5 +86,6 @@ export function useMesaEntriesBlocked(): MesaEntriesBlockedStateV1 {
     incidentCount,
     incidentsFailed,
     paperDExecuteEnv,
+    workerEnabled,
   };
 }

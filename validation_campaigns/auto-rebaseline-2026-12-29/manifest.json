@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "campaign-manifest-v1",
+  "campaignId": "auto-rebaseline-2026-12-29",
+  "type": "wave1-rebaseline",
+  "executedAtUtc": "2026-12-29",
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "canonicalDiffSha256": "e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8",
+    "pwshDirtyDiffHash": "66bf849829063c106bddca15873f2a29b31729fc"
+  },
+  "suites": {
+    "pythonFocused": {
+      "command": "powershell -File validation_campaigns/auto-rebaseline-2026-12-29/run-ola1-focused.ps1",
+      "runner": "scripts/run-python-tests-isolated.mjs",
+      "result": "435 passed, 0 skipped, 0 failed",
+      "exitCode": 0,
+      "meta": "artifacts/ola1-focused-meta.json",
+      "junit": "artifacts/ola1-focused-junit.xml"
+    },
+    "identityPgAudit": {
+      "command": "python validation_campaigns/auto-rebaseline-2026-12-29/run_identity_pg_audit.py",
+      "result": "7 passed, 0 skipped",
+      "exitCode": 0,
+      "meta": "artifacts/identity-pg-audit-meta.json",
+      "log": "logs/identity-pg-audit.out.log"
+    },
+    "webDataQuality": {
+      "command": "powershell -File validation_campaigns/auto-rebaseline-2026-12-29/run-web-data-quality.ps1",
+      "result": "web 70 passed, shared 9 passed, 0 failed",
+      "exitCode": 0,
+      "meta": "artifacts/web-data-quality-meta.json"
+    },
+    "clis": {
+      "clean": "4/4 exit 0 overall=PASS",
+      "adversarialWrite": "4/4 exit 2 overall=FAIL",
+      "calendarManifestsAuxCheck": "NOT_RUN_ENV: ModuleNotFoundError exchange_calendars (documentado, no PASS)"
+    }
+  },
+  "derivedMatrix": {
+    "markdown": "matriz-derivada-ola1.md",
+    "json": "checks/matriz-derivada-ola1.json",
+    "defaultClosureApplied": false,
+    "finalClosureAppliedByRequirement": {
+      "A-01": false,
+      "A-02": true,
+      "A-03": false,
+      "A-05": false,
+      "A-07": true,
+      "A-09": true,
+      "A-10": false
+    },
+    "wave1ClosureApplied": false,
+    "wave1Status": "PARTIAL_CLOSURE_3_OF_7_NOT_GLOBALLY_CLOSED",
+    "decisionCampaign": "validation_campaigns/auto-wave1-cierre-2026-12-29"
+  },
+  "hashesFile": "hashes.sha256",
+  "governance": {
+    "activationAllowed": false,
+    "autoWorkersDefault": "OFF",
+    "paperWorkersDefault": "OFF",
+    "gate0PitStatus": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "money": "VIRTUAL",
+    "pr132": "NOT_APPROVED_UNCHANGED",
+    "historicalMatrixModified": false,
+    "applicationCodeModified": false
+  }
+}

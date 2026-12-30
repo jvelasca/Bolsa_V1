@@ -177,5 +177,12 @@
  * 5 años / máximo certificado, contrafactual vs walk-forward, gate de calidad,
  * FA as-of D y realimentación automática con diario. LAB Verificar D→hoy sigue
  * siendo otro instrumento.
+ * **2026-12-28** — Auditoría de la Ayuda contra el código real
+ * (`docs/engineering/auditoria-ayuda-2026-12-28.md`): nuevas secciones AUTO,
+ * Simular valor (DÍA-D), Monitor AUTO, Ficha de análisis y Aprendizaje
+ * gobernado; `HELP_CONTENT_AS_OF` actualizado; se retiran las referencias al
+ * «tip v2.10.1-beta» / freeze UI y se declara DINERO VIRTUAL +
+ * `activationAllowed=false` + AUTO/PAPER/LIVE OFF + Gate 0 PIT BLOCKED.
+ * Backtesting tracker sincronizado a 8 puertas (con `p1` y costes) y base neta.
  */
-export const HELP_CONTENT_AS_OF = "2026-12-19" as const;
+export const HELP_CONTENT_AS_OF = "2026-12-28" as const;

@@ -34,14 +34,14 @@ function renderPref() {
 afterEach(() => cleanup());
 
 describe("AccountVenuePreference OR-6/PA-1", () => {
-  it("shows Paper|Live account preference (not the mesa global toggle)", async () => {
+  it("shows virtual paper preference and hides Live", async () => {
     renderPref();
     const box = await screen.findByTestId("account-venue-preference");
     await waitFor(() => {
       expect(box.textContent ?? "").toMatch(/Paper/i);
     });
     expect(screen.getByTestId("account-venue-preference-paper")).toBeTruthy();
-    expect(screen.getByTestId("account-venue-preference-live")).toBeTruthy();
-    expect(box.textContent ?? "").toMatch(/experimental/i);
+    expect(screen.queryByTestId("account-venue-preference-live")).toBeNull();
+    expect(box.textContent ?? "").toMatch(/virtual/i);
   });
 });

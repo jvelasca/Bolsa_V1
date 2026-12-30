@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "auto-gobernanza-virtual-audit-v1",
+  "campaignId": "auto-gobernanza-auto-virtual-2026-12-30",
+  "requirement": "Auditoría independiente del recorte de gobernanza AUTO virtual: runtime, candado de execute, honestidad de UI, perfiles y tests focalizados, sin activar AUTO ni crear fills",
+  "previousState": "PASS técnico comunicado, pendiente de auditoría independiente",
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "workingTree": "local sin commit ni push"
+  },
+  "verdict": "PASS_WITH_RESERVATIONS",
+  "verdictLabel": "PASS con reservas",
+  "controls": [
+    {"control": "Runtime worker AUTO off, PAPER_D_EXECUTE off, kill off", "result": "PASS"},
+    {"control": "Cuenta demo EUR Activa SEMI", "result": "PASS"},
+    {"control": "PAPER-VENTANA AUTO armado y no predeterminada", "result": "PASS"},
+    {"control": "evaluate_virtual_auto_execute fail-closed", "result": "PASS"},
+    {"control": "Sondas HTTP dryRun=false / execute=true sin fills", "result": "PASS"},
+    {"control": "Ficha AUTO armado · ejecución off", "result": "PASS"},
+    {"control": "Perfiles: pérdida 0-100, ACK mismatch, fallback Moderado", "result": "PASS"},
+    {"control": "Tests focalizados de gate, perfiles y postura", "result": "PASS"},
+    {"control": "Afirmación global sin eventos desde el 23/12", "result": "NO_SOSTENIDA"},
+    {"control": "Residuales de copy y primer gate Paper D/Estudio", "result": "RESERVA"}
+  ],
+  "runtime": {
+    "workerEnabled": false,
+    "paperDExecuteEnv": false,
+    "killSwitchEffective": false,
+    "activationAllowed": false,
+    "diaDWorkerEnabled": true,
+    "activeAccount": "default-account-seed",
+    "paperVentanaArmedAt": "2026-12-30T16:38:23.913Z",
+    "liveGatePaperVentana": "not_active",
+    "liveGateDemo": "account_not_auto",
+    "hypotheticalDefaultArmedEnvOff": "legacy_env_off",
+    "eventsOn2026_12_28": 47,
+    "ticksOn2026_12_28": 80,
+    "ticksSince2026_12_29": 0,
+    "ledgerSince2026_12_23": 0,
+    "countsAfterAudit": {
+      "executionEvents": 2730,
+      "ledgerEntries": 128,
+      "autoEngineTicks": 13198,
+      "investorProfiles": 4
+    }
+  },
+  "evidence": {
+    "health": "artifacts/health.json",
+    "healthReread": "artifacts/health-reread.json",
+    "runtimeDb": "artifacts/runtime-db.json",
+    "executeLockProbes": "artifacts/execute-lock-probes.json",
+    "uiHonesty": "artifacts/ui-honesty.json",
+    "uiScreenshot": "artifacts/paper-ventana-auto-armado-ejecucion-off.png",
+    "countsAfter": "artifacts/runtime-counts-after.json",
+    "pythonTests": {"passed": 39, "failed": 0, "log": "logs/test-py-focused.log"},
+    "webTests": {"passed": 13, "failed": 0, "log": "logs/vitest-web-focused.log"},
+    "sharedTests": {"passed": 9, "failed": 0, "log": "logs/vitest-shared-posture.log"}
+  },
+  "reservations": [
+    "El armado no autoriza ejecución futura.",
+    "El runtime vivo de PAPER-VENTANA devuelve not_active porque no es la cuenta predeterminada; legacy_env_off aplica si esa cuenta armada fuera la Activa con env off.",
+    "Paper D y Estudio omiten kill_switch en el primer gate; ExecutionRouter sí lo consulta.",
+    "Las notas de Paper D con execute bloqueado también dicen Modo dry-run.",
+    "Hay residuales de copy que leen el eco crudo de PAPER_D_EXECUTE o etiquetan AUTO armado como Activo.",
+    "Quedan 47 execution_events de ensayo del 28/12 en cuentas ya ausentes de investment_accounts.",
+    "Los tests del recorte no certifican P0 ni cambian Gate 0, Ola 1, Ruta B u Ola 2."
+  ],
+  "governance": {
+    "activationAllowed": false,
+    "autoWorkersDefault": "OFF",
+    "paperDExecute": "OFF",
+    "killSwitch": "OFF",
+    "gate0PitStatus": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "p0Certified": false,
+    "wave1Status": "PARTIAL_CLOSURE_3_OF_7_NOT_GLOBALLY_CLOSED",
+    "applicationCodeModified": false,
+    "historicalCampaignsModified": false,
+    "commitOrPushPerformed": false
+  }
+}

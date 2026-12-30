@@ -1,0 +1,71 @@
+[test:py] DATABASE_URL apunta a bolsa_v1 (desarrollo): se usará solo para CREATE/DROP de una base efímera; los tests no conectarán a bolsa_v1.
+[test:py] Base efímera creada: bolsa_v1_test_my8ppmlc_df88d0
+
+> @bolsa/database@0.1.0 db:seed C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\packages\database
+> dotenv -e ../../.env -- tsx prisma/seed.ts
+
+Seed complete: 35 instruments in database.
+Lista catálogo IBEX 35: 35 constitutivos.
+Portfolio virtual creada: 100.000 € de efectivo inicial.
+[test:py] Catálogo de test completado (fundamentales/sector deterministas).
+[test:py] Alembic head + seed aplicados en la base efímera; lanzando pytest.
+........................................................................ [ 16%]
+........................................................................ [ 33%]
+........................................................................ [ 49%]
+........................................................................ [ 66%]
+........................................................................ [ 82%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+============================== warnings summary ===============================
+apps\api-python\tests\conftest.py:34
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\conftest.py:34: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\conftest.py:34
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\conftest.py:34: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\_estudio_pg_helpers.py:32
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\_estudio_pg_helpers.py:32: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\_estudio_pg_helpers.py:32
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\_estudio_pg_helpers.py:32: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\test_golden_day_v2_process_pg.py:66
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\test_golden_day_v2_process_pg.py:66: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\test_golden_day_v2_process_pg.py:66
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\test_golden_day_v2_process_pg.py:66: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\test_auto_identity_chain_battery_pg.py:63
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\test_auto_identity_chain_battery_pg.py:63: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\test_auto_identity_chain_battery_pg.py:63
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\test_auto_identity_chain_battery_pg.py:63: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\test_auto_identity_chain_pnl_residual_pg.py:54
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\test_auto_identity_chain_pnl_residual_pg.py:54: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\test_auto_identity_chain_pnl_residual_pg.py:54
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\test_auto_identity_chain_pnl_residual_pg.py:54: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\test_auto_v44_exit_identity_pg.py:42
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\test_auto_v44_exit_identity_pg.py:42: DeprecationWarning: 'asyncio.WindowsSelectorEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+apps\api-python\tests\test_auto_v44_exit_identity_pg.py:42
+  C:\Users\josea\Documents\Informatica\Typescript\Bolsa_V1\apps\api-python\tests\test_auto_v44_exit_identity_pg.py:42: DeprecationWarning: 'asyncio.set_event_loop_policy' is deprecated and slated for removal in Python 3.16
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+435 passed, 12 warnings in 40.78s
+[test:py] Conexiones pg_stat_activity: base efímera antes/después=0/0, máximo durante ejecución=0; bolsa_v1 máximo observado=0
+[test:py] Base efímera eliminada: bolsa_v1_test_my8ppmlc_df88d0

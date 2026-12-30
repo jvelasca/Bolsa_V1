@@ -1,0 +1,19 @@
+{
+  "probe": {
+    "status": 403,
+    "body": {
+      "detail": {
+        "code": "paper_auto_env_blocked",
+        "message": "PAPER_D_EXECUTE off"
+      }
+    }
+  },
+  "countsBefore": {
+    "executionEvents": 2730,
+    "ledgerEntries": 128
+  },
+  "countsAfter": {
+    "executionEvents": 2730,
+    "ledgerEntries": 128
+  }
+}

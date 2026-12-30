@@ -75,6 +75,20 @@ class CreateInvestorProfile:
         self._store = store
 
     async def execute(self, **kwargs: object) -> InvestorProfileRecord:
+        from bolsa_application.investor_profile_guards import (
+            require_risk_mismatch_ack,
+            validate_max_acceptable_loss_pct,
+        )
+
+        acknowledged = bool(kwargs.pop("acknowledge_risk_mismatch", False))
+        validate_max_acceptable_loss_pct(
+            kwargs.get("max_acceptable_loss_pct")  # type: ignore[arg-type]
+        )
+        require_risk_mismatch_ack(
+            risk_tolerance=str(kwargs.get("risk_tolerance") or ""),
+            template_id=str(kwargs.get("selected_policy_template_id") or ""),
+            acknowledged=acknowledged,
+        )
         return await self._store.create(**kwargs)  # type: ignore[arg-type]
 
 
@@ -84,6 +98,28 @@ class UpdateInvestorProfile:
         self._store = store
 
     async def execute(self, profile_id: str, **kwargs: object) -> InvestorProfileRecord | None:
+        from bolsa_application.investor_profile_guards import (
+            require_risk_mismatch_ack,
+            validate_max_acceptable_loss_pct,
+        )
+
+        acknowledged = bool(kwargs.pop("acknowledge_risk_mismatch", False))
+        if "max_acceptable_loss_pct" in kwargs:
+            validate_max_acceptable_loss_pct(
+                kwargs.get("max_acceptable_loss_pct")  # type: ignore[arg-type]
+            )
+        existing = await self._store.get(profile_id)
+        if existing is None:
+            return None
+        risk = kwargs.get("risk_tolerance", existing.risk_tolerance)
+        template = kwargs.get(
+            "selected_policy_template_id", existing.selected_policy_template_id
+        )
+        require_risk_mismatch_ack(
+            risk_tolerance=str(risk or ""),
+            template_id=str(template or ""),
+            acknowledged=acknowledged,
+        )
         return await self._store.update(profile_id, **kwargs)
 
 
@@ -123,7 +159,19 @@ class AssignInvestorProfileToAccount:
         profile_id: str | None,
         *,
         owner_user_id: str | None = None,
+        acknowledge_risk_mismatch: bool = False,
     ) -> str | None:
+        from bolsa_application.investor_profile_guards import require_risk_mismatch_ack
+
+        if profile_id:
+            profile = await self._store.get(profile_id)
+            if profile is None:
+                raise ValueError("Perfil inversor no encontrado")
+            require_risk_mismatch_ack(
+                risk_tolerance=profile.risk_tolerance,
+                template_id=profile.selected_policy_template_id,
+                acknowledged=acknowledge_risk_mismatch,
+            )
         return await self._store.assign_to_account(
             account_id, profile_id, owner_user_id=owner_user_id
         )
@@ -131,6 +179,76 @@ class AssignInvestorProfileToAccount:
 
 #: Nombre del perfil compartido que crea el bootstrap (uno por usuario, no uno por cuenta).
 DEFAULT_PROFILE_NAME = "Perfil por defecto (moderado)"
+
+HOUSE_INVESTOR_PROFILES: tuple[dict[str, object], ...] = (
+    {
+        "name": "Casa · Conservador",
+        "horizon": "long_term",
+        "objectives": ["preservation"],
+        "risk_tolerance": "low",
+        "experience": "intermediate",
+        "suggested_policy_template_id": "conservative",
+        "selected_policy_template_id": "conservative",
+        "max_acceptable_loss_pct": 8.0,
+        "notes": "Perfil casa: preservar capital, límites Conservador.",
+    },
+    {
+        "name": "Casa · Moderado",
+        "horizon": "swing",
+        "objectives": ["growth"],
+        "risk_tolerance": "moderate",
+        "experience": "intermediate",
+        "suggested_policy_template_id": "moderate",
+        "selected_policy_template_id": "moderate",
+        "max_acceptable_loss_pct": 12.0,
+        "notes": "Perfil casa: equilibrio, límites Moderado.",
+    },
+    {
+        "name": "Casa · Dinámico",
+        "horizon": "swing",
+        "objectives": ["growth", "speculation"],
+        "risk_tolerance": "high",
+        "experience": "advanced",
+        "suggested_policy_template_id": "aggressive_swing",
+        "selected_policy_template_id": "aggressive_swing",
+        "max_acceptable_loss_pct": 18.0,
+        "notes": "Perfil casa: más volatilidad aceptada, plantilla Swing agresivo.",
+    },
+)
+
+
+class EnsureHouseInvestorProfiles:
+    """Siembra perfiles casa legibles si aún no existen (no asigna cuentas)."""
+
+    def __init__(self, store: InvestorProfileStore) -> None:
+        self._store = store
+
+    async def execute(self, *, user_id: str | None = None) -> list[InvestorProfileRecord]:
+        existing = await self._store.list_profiles(user_id=user_id)
+        by_name = {
+            p.name: p for p in existing if p.user_id == user_id
+        }
+        created: list[InvestorProfileRecord] = []
+        for spec in HOUSE_INVESTOR_PROFILES:
+            name = str(spec["name"])
+            if name in by_name:
+                created.append(by_name[name])
+                continue
+            created.append(
+                await self._store.create(
+                    name=name,
+                    horizon=str(spec["horizon"]),
+                    objectives=list(spec["objectives"]),  # type: ignore[arg-type]
+                    risk_tolerance=str(spec["risk_tolerance"]),
+                    experience=str(spec["experience"]),
+                    suggested_policy_template_id=str(spec["suggested_policy_template_id"]),
+                    selected_policy_template_id=str(spec["selected_policy_template_id"]),
+                    max_acceptable_loss_pct=float(spec["max_acceptable_loss_pct"]),  # type: ignore[arg-type]
+                    notes=str(spec["notes"]),
+                    user_id=user_id,
+                )
+            )
+        return created
 
 
 class EnsureDefaultInvestorProfile:
@@ -185,6 +303,7 @@ class DeclaredProfileInput:
     notes: str | None = None
     suggested_policy_template_id: str | None = None
     selected_policy_template_id: str | None = None
+    acknowledge_risk_mismatch: bool = False
 
 
 class EnsureAccountInvestorProfile:
@@ -201,6 +320,7 @@ class EnsureAccountInvestorProfile:
         declared: DeclaredProfileInput | None = None,
         active_profile_id: str | None = None,
         user_id: str | None = None,
+        acknowledge_risk_mismatch: bool = False,
     ) -> InvestorProfileRecord:
         """Crea/asigna el perfil de inversor de una cuenta recién abierta.
 
@@ -231,11 +351,20 @@ class EnsureAccountInvestorProfile:
                 suggested_policy_template_id=suggested,
                 selected_policy_template_id=selected,
                 user_id=user_id,
+                acknowledge_risk_mismatch=declared.acknowledge_risk_mismatch
+                or acknowledge_risk_mismatch,
             )
         elif active_profile_id:
+            from bolsa_application.investor_profile_guards import require_risk_mismatch_ack
+
             existing = await self._store.get(active_profile_id)
             if existing is None or (user_id is not None and existing.user_id != user_id):
                 raise ValueError("Perfil inversor no encontrado")
+            require_risk_mismatch_ack(
+                risk_tolerance=existing.risk_tolerance,
+                template_id=existing.selected_policy_template_id,
+                acknowledged=acknowledge_risk_mismatch,
+            )
             profile = existing
         else:
             profile = await EnsureDefaultInvestorProfile(self._store).execute(

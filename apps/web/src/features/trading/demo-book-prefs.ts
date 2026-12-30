@@ -4,7 +4,7 @@
  * Slice 1 + A1 + A3-wire: localStorage. Canal SEMI = Camino C (F3 Confirm).
  * AUTO (BETA-D / V1.42 F8): UI on solo si `DEMO_BOOK_AUTO_UI_ENABLED` **y** armado local A3
  * (`loadAutoArm().armed`). Sin armado, `mode: auto` en storage se coacciona a SEMI.
- * Execute sigue detrás de `PAPER_D_EXECUTE` (server); arm ≠ execute.
+ * AUTO armado omite Confirm en la postura; execute sigue detrás de PAPER_D_EXECUTE y worker.
  * AUTO omite Confirm (mismos objetos SEMI); SEMI Confirm intacto.
  *
  * @see docs/engineering/demo-operating-modes-brief-2026-08-03.md
@@ -18,6 +18,11 @@ import {
   disarmAutoArm,
 } from "@/features/trading/demo-book-auto-arm";
 import { DEMO_BOOK_AUTO_UI_ENABLED } from "@/features/trading/demo-book-auto-copy";
+import {
+  getBoundOperatingBook,
+  patchBoundOperatingBook,
+  subscribeOperatingBookBind,
+} from "@/features/trading/operating-book-bind";
 
 export const DEMO_BOOK_PREFS_KEY = "bolsa-demo-book-prefs-v1";
 
@@ -101,6 +106,15 @@ export function normalizeDemoBookPrefs(raw: unknown): DemoBookPrefs {
 }
 
 export function loadDemoBookPrefs(): DemoBookPrefs {
+  const bound = getBoundOperatingBook();
+  if (bound) {
+    return normalizeDemoBookPrefs({
+      mode: bound.mode,
+      maxOpenPositions: bound.maxOpenPositions,
+      defaultSizePctOfCash: bound.defaultSizePctOfCash,
+      countryPrefer: bound.countryPrefer,
+    });
+  }
   try {
     const raw = localStorage.getItem(DEMO_BOOK_PREFS_KEY);
     if (!raw) return defaultDemoBookPrefs();
@@ -139,7 +153,20 @@ function rememberSnapshot(next: DemoBookPrefs): DemoBookPrefs {
 
 export function saveDemoBookPrefs(prefs: DemoBookPrefs): void {
   const n = normalizeDemoBookPrefs(prefs);
-  localStorage.setItem(DEMO_BOOK_PREFS_KEY, JSON.stringify(n));
+  const bound = getBoundOperatingBook();
+  if (bound) {
+    const arm = loadAutoArm();
+    patchBoundOperatingBook({
+      mode: n.mode,
+      autoArmed: n.mode === "auto" ? arm.armed : false,
+      autoArmedAt: n.mode === "auto" && arm.armed ? arm.armedAt : null,
+      maxOpenPositions: n.maxOpenPositions,
+      defaultSizePctOfCash: n.defaultSizePctOfCash,
+      countryPrefer: n.countryPrefer,
+    });
+  } else {
+    localStorage.setItem(DEMO_BOOK_PREFS_KEY, JSON.stringify(n));
+  }
   rememberSnapshot(n);
   notifyDemoBookPrefs();
 }
@@ -164,7 +191,11 @@ function notifyDemoBookPrefs() {
 }
 
 function onDemoBookPrefsStorage(e: StorageEvent) {
-  if (e.key === DEMO_BOOK_PREFS_KEY || e.key === null) {
+  if (
+    e.key === DEMO_BOOK_PREFS_KEY ||
+    e.key === "bolsa-demo-book-auto-arm-v1" ||
+    e.key === null
+  ) {
     // Otra pestaña: invalidar caché y releer.
     cachedClientSnapshot = null;
     rememberSnapshot(loadDemoBookPrefs());
@@ -175,11 +206,16 @@ function onDemoBookPrefsStorage(e: StorageEvent) {
 /** Suscripción misma-pestaña; también reacciona a `storage` entre pestañas. */
 export function subscribeDemoBookPrefs(listener: () => void): () => void {
   demoBookPrefsListeners.add(listener);
+  const unbind = subscribeOperatingBookBind(() => {
+    cachedClientSnapshot = null;
+    notifyDemoBookPrefs();
+  });
   if (demoBookPrefsListeners.size === 1 && typeof window !== "undefined") {
     window.addEventListener("storage", onDemoBookPrefsStorage);
   }
   return () => {
     demoBookPrefsListeners.delete(listener);
+    unbind();
     if (demoBookPrefsListeners.size === 0 && typeof window !== "undefined") {
       window.removeEventListener("storage", onDemoBookPrefsStorage);
     }

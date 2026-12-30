@@ -1,0 +1,106 @@
+﻿{
+    "campaignId":  "auto-rebaseline-2026-12-29",
+    "startedAtUtc":  "2026-12-29T12:58:44.9209582Z",
+    "command":  "node scripts/run-python-tests-isolated.mjs \u003cola1-targets\u003e --junitxml=validation_campaigns/auto-rebaseline-2026-12-29/artifacts/ola1-focused-junit.xml",
+    "targets":  [
+                    "apps/api-python/tests/test_auto_wave1_audit_clis.py",
+                    "apps/api-python/tests/test_auto_identity_audit_db_snapshot.py",
+                    "apps/api-python/tests/test_auto_identity_chain_battery_pg.py",
+                    "apps/api-python/tests/test_auto_identity_chain_pnl_residual_pg.py",
+                    "apps/api-python/tests/test_auto_v44_exit_identity_pg.py",
+                    "packages/py/analytics/tests/test_data_quality_contract.py",
+                    "packages/py/analytics/tests/test_data_quality_contract_vectors.py",
+                    "packages/py/analytics/tests/test_data_freshness.py",
+                    "packages/py/analytics/tests/test_feature_registry_golden.py",
+                    "packages/py/analytics/tests/test_indicators.py",
+                    "packages/py/analytics/tests/test_indicator_compute.py",
+                    "packages/py/analytics/tests/test_indicators_s9_validation.py",
+                    "packages/py/analytics/tests/test_no_lookahead.py",
+                    "packages/py/market/tests/test_market_calendar.py",
+                    "packages/py/market/tests/test_market_calendar_manifest.py",
+                    "packages/py/market/tests/test_market_calendar_venues.py",
+                    "packages/py/infrastructure/tests/test_market_calendar_catalog.py",
+                    "packages/py/application/tests/test_dia_d_sim_calendar_manifest.py",
+                    "packages/py/application/tests/test_f1_risk_and_router_data_quality.py",
+                    "packages/py/application/tests/test_daily_opinion_service_hints.py",
+                    "packages/py/application/tests/test_liquidity_pit.py",
+                    "packages/py/application/tests/test_dia_d_sim_runs.py",
+                    "packages/py/application/tests/test_opening_permission.py",
+                    "apps/api-python/tests/test_auto_v2_closed_bars_and_bar_idempotency.py",
+                    "apps/api-python/tests/test_instrument_daily_opinion_quality_dto.py",
+                    "apps/api-python/tests/test_instrument_daily_opinions_query_reads.py",
+                    "apps/api-python/tests/test_pg_isolation_guard.py"
+                ],
+    "suite":  {
+                  "exitCode":  0,
+                  "durationSeconds":  49.06,
+                  "stdoutLog":  "logs/ola1-focused.out.log",
+                  "stderrLog":  "logs/ola1-focused.err.log",
+                  "junitXml":  "artifacts/ola1-focused-junit.xml"
+              },
+    "clis":  [
+                 {
+                     "script":  "apps/api-python/scripts/auto_data_integrity_audit.py",
+                     "cleanFixture":  {
+                                          "command":  "python apps/api-python/scripts/auto_data_integrity_audit.py",
+                                          "exitCode":  0,
+                                          "stdout":  "artifacts/cli_auto_data_integrity_audit.json"
+                                      },
+                     "adversarialWrite":  {
+                                              "command":  "python apps/api-python/scripts/auto_data_integrity_audit.py --write",
+                                              "expectedExitCode":  2,
+                                              "exitCode":  2,
+                                              "stdout":  "artifacts/adversarial_cli_auto_data_integrity_audit_write.json"
+                                          }
+                 },
+                 {
+                     "script":  "apps/api-python/scripts/auto_identity_audit.py",
+                     "cleanFixture":  {
+                                          "command":  "python apps/api-python/scripts/auto_identity_audit.py",
+                                          "exitCode":  0,
+                                          "stdout":  "artifacts/cli_auto_identity_audit.json"
+                                      },
+                     "adversarialWrite":  {
+                                              "command":  "python apps/api-python/scripts/auto_identity_audit.py --write",
+                                              "expectedExitCode":  2,
+                                              "exitCode":  2,
+                                              "stdout":  "artifacts/adversarial_cli_auto_identity_audit_write.json"
+                                          }
+                 },
+                 {
+                     "script":  "apps/api-python/scripts/auto_lookahead_audit.py",
+                     "cleanFixture":  {
+                                          "command":  "python apps/api-python/scripts/auto_lookahead_audit.py",
+                                          "exitCode":  0,
+                                          "stdout":  "artifacts/cli_auto_lookahead_audit.json"
+                                      },
+                     "adversarialWrite":  {
+                                              "command":  "python apps/api-python/scripts/auto_lookahead_audit.py --write",
+                                              "expectedExitCode":  2,
+                                              "exitCode":  2,
+                                              "stdout":  "artifacts/adversarial_cli_auto_lookahead_audit_write.json"
+                                          }
+                 },
+                 {
+                     "script":  "apps/api-python/scripts/auto_indicator_audit.py",
+                     "cleanFixture":  {
+                                          "command":  "python apps/api-python/scripts/auto_indicator_audit.py",
+                                          "exitCode":  0,
+                                          "stdout":  "artifacts/cli_auto_indicator_audit.json"
+                                      },
+                     "adversarialWrite":  {
+                                              "command":  "python apps/api-python/scripts/auto_indicator_audit.py --write",
+                                              "expectedExitCode":  2,
+                                              "exitCode":  2,
+                                              "stdout":  "artifacts/adversarial_cli_auto_indicator_audit_write.json"
+                                          }
+                 }
+             ],
+    "calendarManifestCheck":  {
+                                  "command":  "python scripts/generate_market_calendar_manifests.py --check",
+                                  "exitCode":  1,
+                                  "stdout":  "logs/market-calendar-manifests-check.out.log",
+                                  "stderr":  "logs/market-calendar-manifests-check.err.log"
+                              },
+    "endedAtUtc":  "2026-12-29T12:59:43.5547502Z"
+}

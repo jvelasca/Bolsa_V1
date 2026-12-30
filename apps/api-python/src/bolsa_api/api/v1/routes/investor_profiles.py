@@ -30,6 +30,7 @@ from bolsa_application.investor_profiles import (
     CreateInvestorProfile,
     DeleteInvestorProfile,
     EnsureDefaultsForAccounts,
+    EnsureHouseInvestorProfiles,
     GetInvestorProfile,
     ListInvestorProfiles,
     RefreshObservedProfile,
@@ -112,6 +113,7 @@ async def ensure_default_profiles(
         # El bootstrap también es owner-scoped: un perfil con user_id=NULL es invisible para
         # su propio dueño (leerlo devolvía 404 nada más crearlo).
         await EnsureDefaultsForAccounts(store).execute(missing, user_id=principal)  # type: ignore[arg-type]
+    await EnsureHouseInvestorProfiles(store).execute(user_id=principal)
     rows = await ListInvestorProfiles(store).execute(user_id=principal)  # type: ignore[arg-type]
     return InvestorProfileListResponseDto(data=[_to_dto(r) for r in rows])
 
@@ -144,18 +146,26 @@ async def create_investor_profile(
         experience=body.experience,
     )
     selected = body.selected_policy_template_id or suggested
-    row = await CreateInvestorProfile(store).execute(  # type: ignore[arg-type]
-        name=body.name,
-        horizon=body.horizon,
-        objectives=body.objectives,
-        risk_tolerance=body.risk_tolerance,
-        experience=body.experience,
-        max_acceptable_loss_pct=body.max_acceptable_loss_pct,
-        notes=body.notes,
-        suggested_policy_template_id=suggested,
-        selected_policy_template_id=selected,
-        user_id=get_request_principal(request),
-    )
+    from bolsa_application.investor_profile_guards import InvestorProfileGuardError
+
+    try:
+        row = await CreateInvestorProfile(store).execute(  # type: ignore[arg-type]
+            name=body.name,
+            horizon=body.horizon,
+            objectives=body.objectives,
+            risk_tolerance=body.risk_tolerance,
+            experience=body.experience,
+            max_acceptable_loss_pct=body.max_acceptable_loss_pct,
+            notes=body.notes,
+            suggested_policy_template_id=suggested,
+            selected_policy_template_id=selected,
+            user_id=get_request_principal(request),
+            acknowledge_risk_mismatch=body.acknowledge_risk_mismatch,
+        )
+    except InvestorProfileGuardError as exc:
+        raise HTTPException(
+            status_code=422, detail={"code": exc.code, "message": str(exc)}
+        ) from exc
     return InvestorProfileResponseDto(data=_to_dto(row))
 
 
@@ -191,7 +201,15 @@ async def update_investor_profile(
         kwargs["max_acceptable_loss_pct"] = data["max_acceptable_loss_pct"]
     if "notes" in data:
         kwargs["notes"] = data["notes"]
-    row = await UpdateInvestorProfile(store).execute(profile_id, **kwargs)  # type: ignore[arg-type]
+    kwargs["acknowledge_risk_mismatch"] = body.acknowledge_risk_mismatch
+    from bolsa_application.investor_profile_guards import InvestorProfileGuardError
+
+    try:
+        row = await UpdateInvestorProfile(store).execute(profile_id, **kwargs)  # type: ignore[arg-type]
+    except InvestorProfileGuardError as exc:
+        raise HTTPException(
+            status_code=422, detail={"code": exc.code, "message": str(exc)}
+        ) from exc
     if row is None:
         raise HTTPException(status_code=404, detail="Perfil no encontrado")
     return InvestorProfileResponseDto(data=_to_dto(row))
@@ -291,7 +309,10 @@ async def assign_active_profile(
     store = get_investor_profile_repository(session)
     try:
         pid = await AssignInvestorProfileToAccount(store).execute(  # type: ignore[arg-type]
-            account_id, body.profile_id, owner_user_id=get_request_principal(request)
+            account_id,
+            body.profile_id,
+            owner_user_id=get_request_principal(request),
+            acknowledge_risk_mismatch=body.acknowledge_risk_mismatch,
         )
     except AccountClosedError as exc:
         raise HTTPException(
@@ -299,6 +320,12 @@ async def assign_active_profile(
             detail={"code": exc.code, "message": str(exc)},
         ) from exc
     except ValueError as exc:
+        from bolsa_application.investor_profile_guards import InvestorProfileGuardError
+
+        if isinstance(exc, InvestorProfileGuardError):
+            raise HTTPException(
+                status_code=422, detail={"code": exc.code, "message": str(exc)}
+            ) from exc
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return AssignProfileResponseDto(
         data={"accountId": account_id, "activeProfileId": pid},

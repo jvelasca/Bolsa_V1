@@ -6,7 +6,7 @@ Plataforma personal de gestión bursátil: IBEX, Europa y acciones (sin CFD).
 
 > **Alcance monetario (premisa §7):** toda la operativa —manual, AUTO y en tiempo real— es **SIMULADA** contra un ledger virtual/PAPER. **No se envían órdenes reales a XTB ni a ningún broker.** El día que se habilite dinero real será una fase propia con doble desbloqueo humano y certificación. Ver [`docs/PROJECT_PREMISES.md` §7](./docs/PROJECT_PREMISES.md).
 
-**Producto (V2.15 hardening · primer ciclo PREVENCIÓN backups `bolsa_v1` + provenance/readiness · tip `main` → `808432aa` (merge PR #59) / package `1.44.0-beta` · 2026-09-08):** Plataforma PAPER/paper-auto → **Operativa LIVE VIRTUAL** → motor **LIVE Execution Core** (gated). Financial Execution 2026: `live_orders` persistente en PostgreSQL (Alembic `023`) · recuperación de órdenes `UNKNOWN` **sin re-POST** · `ExecutionEvent` idempotente · `OperationalIncident` con dedup OPEN multi-worker · reconciliación continua de posiciones sin auto-heal · `Decimal` al boundary financiero · Decision Spine + Lifecycle Event Store / Outbox + Financial Integrity. Auth JWT multi-user (ADR-027) · stack React 19 + FastAPI Python. **Prevención**: `pnpm db:dump/db:restore/db:backup:list/db:backup:cron:win` (copias locales gitignored de `bolsa_v1`). **Readiness**: `GET /api/health/live` + `/api/health/ready` · provenance `PRODUCT_VERSION`/`API_CONTRACT_VERSION` obligatorias en producción. **No** LIVE capital · `LIVE_EXECUTION_UNLOCKED` default off · cancel XTB **PARKED** (cero POST bridge). Éxodo LIVE no certificado. Estado canónico: [`docs/CURRENT_SYSTEM.md`](./docs/CURRENT_SYSTEM.md).
+**Producto (estado 2026-12-28 · rama `feat/adr-059-2-demo-empirica` · tag `v2.88.258-beta` · package `2.11.258-beta`):** Plataforma personal con **DINERO VIRTUAL** (ledger PAPER/simulado; no se envían órdenes reales a XTB ni a ningún broker). Incluye mesa diaria **Hoy** (`/mesa`) → **Confirmar** (`/confirm`) → **Operaciones**, **Mercado** (`/trading`) con panel Operativa (IO · ficha técnica ADR-058 · aprendizaje gobernado ADR-059), **Laboratorio** (`/backtests`) con embudo DÍA-D y 8 puertas (incl. `p1` de beneficio neto y costes, ADR-052), espacio **AUTO** (`/auto` · `/auto/simular-valor` · `/auto-monitor`) con Cartera AUTO (ADR-054/057), Walker DÍA-D (ADR-055) y Sim Walk (ADR-056), **Cartera**, **Asesor**, **Fiscal**, **Cuentas** e **Instrumentos**. Auth JWT multi-user (ADR-027) · stack React 19 + FastAPI Python + PostgreSQL. Gobernanza vigente: **AUTO/PAPER/LIVE OFF** por defecto, `activationAllowed=false`, workers AUTO/Sim OFF por defecto, **Gate 0 PIT `BLOCKED`**, mejora empírica del aprendizaje **NO DEMOSTRADA** (`improvementDemonstrated=false`), prerregistro **NO AUTORIZADO**, hold-out **CERRADO**. **No** LIVE capital · `LIVE_EXECUTION_UNLOCKED` default off · LIVE de estudio = LIVE VIRTUAL simulado. Ayuda in-app auditada a 2026-12-28: [`docs/engineering/auditoria-ayuda-2026-12-28.md`](./docs/engineering/auditoria-ayuda-2026-12-28.md) · brecha AUTO: [`docs/engineering/auditoria-brecha-auto-2026-12-16.md`](./docs/engineering/auditoria-brecha-auto-2026-12-16.md). Estado canónico: [`docs/CURRENT_SYSTEM.md`](./docs/CURRENT_SYSTEM.md).
 Changelog: [`CHANGELOG.md`](./CHANGELOG.md) · **Sistema actual (SoT corto):** [`docs/CURRENT_SYSTEM.md`](./docs/CURRENT_SYSTEM.md) · **Fuente de coordinación: GitHub** [jvelasca/Bolsa_V1](https://github.com/jvelasca/Bolsa_V1) (`origin/main`) · Estado vivo: [`PROJECT_STATE.md`](./docs/engineering/PROJECT_STATE.md) · Relevo: [`traspaso-relevo-cierre-r13-consolidacion-beta-siguiente-2026-08-22.md`](./docs/engineering/traspaso-relevo-cierre-r13-consolidacion-beta-siguiente-2026-08-22.md) · Premisas: [`PROJECT_PREMISES.md`](./docs/PROJECT_PREMISES.md) · ADR-024: [`024-estudio-supervision-universe`](./docs/adr/024-estudio-supervision-universe.md) · HELP: [`docs/HELP.md`](./docs/HELP.md).
 
 ## Requisitos
@@ -113,7 +113,11 @@ docs/             → arquitectura, cutover, ADRs, engineering
 | Documento                                                                                                                  | Contenido                                      |
 | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | [`docs/CURRENT_SYSTEM.md`](./docs/CURRENT_SYSTEM.md)                                                                       | **Sistema actual** (stack, spine, auth, tests) |
-| [`docs/HELP.md`](./docs/HELP.md)                                                                                           | Mapa Ayuda ↔ trackers (`HELP_CONTENT_AS_OF`)   |
+| [`docs/HELP.md`](./docs/HELP.md)                                                                                           | Mapa Ayuda ↔ trackers (`HELP_CONTENT_AS_OF = 2026-12-28`)   |
+| [`docs/engineering/auditoria-ayuda-2026-12-28.md`](./docs/engineering/auditoria-ayuda-2026-12-28.md)                       | Auditoría de la Ayuda, hallazgos y obsoletos   |
+| [`docs/engineering/auditoria-brecha-auto-2026-12-16.md`](./docs/engineering/auditoria-brecha-auto-2026-12-16.md)           | Brecha AUTO (65 requisitos, Gate 0 `BLOCKED`)  |
+| [`docs/adr/058-ficha-analisis-tecnico.md`](./docs/adr/058-ficha-analisis-tecnico.md)                                       | Ficha de análisis técnico (ADR-058)            |
+| [`docs/adr/059-autoaprendizaje-gobernado-ficha.md`](./docs/adr/059-autoaprendizaje-gobernado-ficha.md)                     | Aprendizaje gobernado (ADR-059)                |
 | [`docs/engineering/session-handoff-2026-08-01.md`](./docs/engineering/session-handoff-2026-08-01.md)                       | **Handoff** cierre racha · smoke UI humano     |
 | [`docs/engineering/session-handoff-2026-07-31.md`](./docs/engineering/session-handoff-2026-07-31.md)                       | Handoff cierre DÍA D + CORE-R                  |
 | [`docs/engineering/operativa-test-plan-2026-07-31.md`](./docs/engineering/operativa-test-plan-2026-07-31.md)               | Plan smoke UI DÍA D + CORE-R                   |
@@ -129,14 +133,17 @@ docs/             → arquitectura, cutover, ADRs, engineering
 
 ## Rutas frontend
 
-`/overview` · `/trading` · `/backtests` · `/portfolio` · `/accounts` · `/operations` · `/history` · `/fiscal`
+`/mesa` (Hoy) · `/trading` (Mercado) · `/confirm` (Confirmar) · `/screeners` (Señales) · `/backtests` (Laboratorio) · `/auto` (Hoy/Operar/Actividad/Cartera/Riesgo/Análisis/Sistema) · `/auto/simular-valor` (Simular valor DÍA-D) · `/auto-monitor` (Monitor AUTO) · `/accounts` · `/operations` · `/history` · `/fiscal` · `/decision-journal`
 
 ## Roadmap
 
 - **Cuentas + ledger + comisiones + fiscal** ✓
-- **Backtesting embudo + Lista AUTO + Finalistas A/C** ✓
+- **Backtesting embudo + Lista AUTO + Finalistas A/C** ✓ (8 puertas con `p1`, ADR-052)
 - **DÍA D v0.11 + CORE-R v1.8** ✓ 2026-07-31 / 2026-08-01
 - **FA / FIE** ✓ código (Composite **v1.1** · CAPM Tarjeta v0 · cobertura Yahoo); **smoke UI / checklist APP** pendiente
 - **CORE-B Lab** ✓ v0.2 (meseta + familia por horizonte)
+- **AUTO (2026-12)** ✓ UI `/auto`, Cartera AUTO v2 (ADR-054/057), Walker DÍA-D (ADR-055), Sim Walk / Simular valor (ADR-056), Monitor AUTO, Ficha de análisis (ADR-058) y aprendizaje gobernado (ADR-059/059.2)
+- **Gobernanza 2026-12-28:** AUTO/PAPER/LIVE **OFF** · `activationAllowed=false` · workers OFF · Gate 0 PIT **BLOCKED** · mejora empírica **NO DEMOSTRADA** · prerregistro **NO AUTORIZADO** · hold-out **CERRADO**
+- **Pendiente de decisión humana:** fuente sectorial PIT admisible para Gate 0, campaña PAPER/DÍA-D real, roadmap por olas de la auditoría (ver `docs/engineering/auditoria-ayuda-2026-12-28.md`)
 - **Congelado:** auto-paper D execute · Lab UI P3–P9 / Belief · CORE-R multi-dispositivo
 - **Deuda:** dividendos (solo se recopila historial en instrumento; sin feature de pago/ledger) · `transfer_cash` **eliminado en R-7/B-3 (`7cffaa7`)** por código muerto sin ledger (una futura transferencia trazada reutilizaría `reference_type="transfer"` en `append_cash_movement`; consulte `docs/engineering/traspaso-r7-...`). Auth JWT-only **está viva** (R-12 / ADR-027); no es deuda diferida.

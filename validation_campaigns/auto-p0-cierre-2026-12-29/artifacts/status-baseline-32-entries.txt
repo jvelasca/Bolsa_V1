@@ -1,0 +1,32 @@
+ M README.md
+ M apps/api-python/tests/conftest.py
+ M apps/api-python/tests/test_auto_v44_exit_identity_pg.py
+ M apps/api-python/tests/test_auto_v56_auto15_data_gate_pg.py
+ M apps/api-python/tests/test_portfolio_reservation_pg.py
+ M apps/web/src/features/auto/auto-simular-valor-page.tsx
+ D apps/web/src/features/decision-board/decision-board-page.test.tsx
+ D apps/web/src/features/decision-board/decision-board-page.tsx
+ M apps/web/src/features/help/app-help-menu.tsx
+ M apps/web/src/features/help/help-content-as-of.ts
+ M apps/web/src/features/help/help-registry.ts
+ M apps/web/src/features/help/hoy-en-la-mesa.test.tsx
+ M apps/web/src/features/help/operating-desk-help.ts
+ M apps/web/src/features/help/workflow-modules-section.tsx
+ M apps/web/src/features/settings/ai-platform-tracker.ts
+ M apps/web/src/features/settings/backtesting-tracker.ts
+ M apps/web/src/features/settings/data-provider-verify.test.ts
+ M apps/web/src/features/trading/operations-panel.tsx
+ M docs/CURRENT_SYSTEM.md
+ M docs/HELP.md
+ M package.json
+?? apps/api-python/tests/_pg_isolation.py
+?? apps/api-python/tests/_pg_scratch.py
+?? apps/api-python/tests/test_pg_isolation_guard.py
+?? apps/web/src/features/help/app-help-menu.test.tsx
+?? apps/web/src/features/help/auto-help-content.test.tsx
+?? apps/web/src/features/help/auto-help-content.tsx
+?? apps/web/src/features/help/help-registry.test.ts
+?? conftest.py
+?? docs/engineering/auditoria-ayuda-2026-12-28.md
+?? docs/engineering/roadmap-cierre-auto-2026-12-28.md
+?? scripts/run-python-tests-isolated.mjs

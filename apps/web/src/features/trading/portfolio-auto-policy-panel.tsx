@@ -130,8 +130,8 @@ export function PortfolioAutoPolicyPanel({ className, compact }: Props) {
           Cartera AUTO (virtual)
         </p>
         <p className="text-xs text-muted-foreground">
-          DINERO VIRTUAL. Bandas € + % en servidor. AUTO compra/vende sin
-          Confirm con kill-switch.
+          DINERO VIRTUAL. Bandas € + % en servidor. Armado AUTO omite Confirm;
+          la ejecución exige PAPER_D_EXECUTE, worker AUTO y kill-switch off.
         </p>
       </div>
 

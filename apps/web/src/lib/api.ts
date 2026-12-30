@@ -297,6 +297,7 @@ export const api = {
         string,
         { status: string; message: string; details?: Record<string, unknown> }
       >;
+      auto_runtime?: { worker_enabled?: boolean } | null;
     }>(() => client.GET("/api/health")),
 
   getRiskKillSwitch: () =>
@@ -347,6 +348,69 @@ export const api = {
         params: { path: { account_id: accountId } },
       }),
     ),
+
+  getAccountOperatingBook: async (accountId: string) => {
+    const response = await fetch(
+      `${API_URL}/api/accounts/${accountId}/operating-book`,
+      {
+        method: "GET",
+        headers: { "X-Account-Id": accountId },
+        credentials: "include",
+      },
+    );
+    if (!response.ok) {
+      let detail: unknown;
+      try {
+        detail = await response.json();
+      } catch {
+        detail = undefined;
+      }
+      throw new ApiError(
+        formatApiErrorDetail(detail) ?? response.statusText,
+        response.status,
+      );
+    }
+    return (await response.json()) as {
+      accountId: string;
+      operatingBook: import("@bolsa/shared").OperatingBookV1;
+      persisted: boolean;
+    };
+  },
+
+  patchAccountOperatingBook: async (
+    accountId: string,
+    body: import("@bolsa/shared").OperatingBookV1,
+  ) => {
+    const response = await fetch(
+      `${API_URL}/api/accounts/${accountId}/operating-book`,
+      {
+        method: "PATCH",
+        headers: {
+          "X-Account-Id": accountId,
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(body),
+      },
+    );
+    if (!response.ok) {
+      let detail: unknown;
+      try {
+        detail = await response.json();
+      } catch {
+        detail = undefined;
+      }
+      throw new ApiError(
+        formatApiErrorDetail(detail) ?? response.statusText,
+        response.status,
+      );
+    }
+    return (await response.json()) as {
+      accountId: string;
+      operatingBook: import("@bolsa/shared").OperatingBookV1;
+      persisted: boolean;
+    };
+  },
 
   setAccountBrokerVenue: (accountId: string, venue: "paper" | "live") =>
     call<{
@@ -2061,6 +2125,7 @@ export const api = {
     notes?: string | null;
     suggestedPolicyTemplateId?: string | null;
     selectedPolicyTemplateId?: string | null;
+    acknowledgeRiskMismatch?: boolean;
   }) =>
     call<{ data: import("@bolsa/shared").InvestorProfileV1 }>(() =>
       client.POST("/api/investor-profiles", { body: apiBody(body) }),
@@ -2659,11 +2724,15 @@ export const api = {
       }),
     ),
 
-  assignAccountProfile: (accountId: string, profileId: string | null) =>
+  assignAccountProfile: (
+    accountId: string,
+    profileId: string | null,
+    acknowledgeRiskMismatch = false,
+  ) =>
     call<{ data: { accountId: string; activeProfileId: string | null } }>(() =>
       client.PUT("/api/accounts/{account_id}/active-profile", {
         params: { path: { account_id: accountId } },
-        body: { profileId },
+        body: { profileId, acknowledgeRiskMismatch },
       }),
     ),
 

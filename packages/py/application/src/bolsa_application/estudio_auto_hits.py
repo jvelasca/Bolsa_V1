@@ -232,12 +232,14 @@ class ProposeEstudioAutoOpenings:
         instruments: _InstrumentLookup | None = None,
         router: _ExecutionRouter | None = None,
         policies: _PolicyRepo | None = None,
+        accounts: Any | None = None,
     ) -> None:
         self._opinions = opinions
         self._propose = propose
         self._instruments = instruments
         self._router = router
         self._policies = policies
+        self._accounts = accounts
 
     async def execute(self, payload: dict[str, Any]) -> dict[str, Any]:
         instrument_ids = [
@@ -259,6 +261,7 @@ class ProposeEstudioAutoOpenings:
         max_candidates = int(payload.get("maxCandidates") or 25)
         execute_requested = payload.get("execute") is True
         execute_env = paper_d_execute_allowed()
+        execute_allowed = execute_env
         policy_id = (payload.get("executionPolicyId") or "").strip() or None
         force_refresh = payload.get("forceRefresh") is True
         template_id = (payload.get("templateId") or "").strip() or None
@@ -388,12 +391,34 @@ class ProposeEstudioAutoOpenings:
         execution: dict[str, Any] | None = None
         execute_status = "dry_run"
 
-        if execute_requested and not execute_env:
-            execute_status = "blocked_env"
-            notes.append(
-                f"execute=true bloqueado: define {PAPER_D_EXECUTE_ENV}=1"
+        if execute_requested:
+            policy = None
+            if policy_id and self._policies is not None:
+                policy = await self._policies.get_policy(policy_id)
+            policy_acct = (
+                getattr(policy, "account_id", None) if policy is not None else account_id
             )
-        elif execute_requested and execute_env:
+            from bolsa_application.paper_auto_http_gate import (
+                load_account_operating_context,
+            )
+            from bolsa_application.virtual_auto_execute import (
+                evaluate_virtual_auto_execute,
+            )
+
+            acct, settings = await load_account_operating_context(
+                self._accounts, str(policy_acct) if policy_acct else None
+            )
+            decision = evaluate_virtual_auto_execute(acct, settings)
+            execute_allowed = decision.allowed
+            if not execute_allowed:
+                execute_status = "blocked_env"
+                notes.append(
+                    "execute=true bloqueado: la cuenta activa no está en AUTO virtual "
+                    f"({decision.reason})"
+                    if not decision.legacy
+                    else f"execute=true bloqueado: define {PAPER_D_EXECUTE_ENV}=1"
+                )
+        if execute_requested and execute_allowed:
             if not policy_id:
                 raise ValueError("executionPolicyId requerido cuando execute=true")
             if self._router is None or self._policies is None:
@@ -407,15 +432,25 @@ class ProposeEstudioAutoOpenings:
                 raise ValueError("Estudio AUTO execute requiere mode=paper_auto")
             allowed_acct = paper_d_allowed_account_id()
             policy_acct = getattr(policy, "account_id", None)
-            if not allowed_acct:
-                raise ValueError(
-                    "PAPER_D_ACCOUNT_ID requerido para execute=true (fail-closed A5)"
-                )
-            if policy_acct and str(policy_acct) != allowed_acct:
-                raise ValueError(
-                    f"A5 opt-in: PAPER_D_ACCOUNT_ID={allowed_acct} "
-                    f"no coincide con policy.accountId={policy_acct}"
-                )
+            from bolsa_domain.operating_book import operating_book_from_settings
+            from bolsa_application.paper_auto_http_gate import (
+                load_account_operating_context as _load_ctx,
+            )
+
+            _acct, _settings = await _load_ctx(
+                self._accounts, str(policy_acct) if policy_acct else None
+            )
+            persisted = operating_book_from_settings(_settings) is not None
+            if not persisted:
+                if not allowed_acct:
+                    raise ValueError(
+                        "PAPER_D_ACCOUNT_ID requerido para execute=true (fail-closed A5)"
+                    )
+                if policy_acct and str(policy_acct) != allowed_acct:
+                    raise ValueError(
+                        f"A5 opt-in: PAPER_D_ACCOUNT_ID={allowed_acct} "
+                        f"no coincide con policy.accountId={policy_acct}"
+                    )
             kinds = set((policy.definition or {}).get("signalKinds") or [])
             if "entry_long" not in kinds:
                 raise ValueError("La política debe permitir signalKind entry_long")

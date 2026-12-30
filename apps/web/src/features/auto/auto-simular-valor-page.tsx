@@ -187,8 +187,8 @@ export function AutoSimularValorPage() {
         : "Estudio";
 
   const transactionsQuery = useQuery({
-    queryKey: ["portfolio-transactions", accountScope, 500],
-    queryFn: () => api.getTransactions(500),
+    queryKey: ["portfolio-transactions", accountScope, 200],
+    queryFn: () => api.getTransactions(200),
     enabled: Boolean(symbol && inPortfolio && !isIsoDate(diaDParam)),
     staleTime: 30_000,
   });

@@ -1,0 +1,13 @@
+{
+  "campaignId": "auto-rebaseline-2026-12-29",
+  "command": "python validation_campaigns/auto-rebaseline-2026-12-29/run_identity_pg_audit.py",
+  "suite": "apps/api-python/tests/test_auto_identity_audit_pg.py",
+  "isolatedDatabaseName": "bolsa_v1_audit_rebase_74389c39aa",
+  "databaseFamily": "bolsa_v1_audit*",
+  "envRequired": "AUTO_AUDIT_PG_REQUIRED=1",
+  "startedAtUtc": "2026-12-29T12:55:31.582359+00:00",
+  "droppedDatabase": true,
+  "endedAtUtc": "2026-12-29T12:55:40.210510+00:00",
+  "durationSeconds": 8.63,
+  "exitCode": 0
+}

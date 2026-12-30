@@ -38,7 +38,7 @@ describe("entry-operating-copy PAPER AUTO (F8)", () => {
     });
     const cta = entryOperatingCtaFromPhase("propuesta", { paperAuto });
     expect(cta.kind).toBe("none");
-    expect(cta.label).toMatch(/ejecución on/);
+    expect(cta.label).toMatch(/ejecutando en virtual/);
     expect(formatEntryOperatingPhrase("propuesta", { paperAuto })).toMatch(
       /sin cola Confirm|PAPER AUTO/i,
     );

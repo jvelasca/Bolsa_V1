@@ -1,0 +1,21 @@
+﻿{
+    "campaignId":  "auto-rebaseline-2026-12-29",
+    "startedAtUtc":  "2026-12-29T12:55:54.1854107Z",
+    "web":  {
+                "command":  "pnpm --filter @bolsa/web exec vitest run src/features/auto/data-quality-contract.test.ts src/features/auto/data-quality-pipeline.integration.test.tsx src/features/auto/auto-no-trade-panel.test.tsx src/features/trading/decision-explain-panel.test.tsx src/features/trading/operativa-cockpit-card.test.tsx --reporter=json --outputFile=C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\validation_campaigns\\auto-rebaseline-2026-12-29\\artifacts\\web-data-quality-vitest.json",
+                "exitCode":  0,
+                "durationSeconds":  5.02,
+                "stdoutLog":  "logs/web-data-quality.out.log",
+                "stderrLog":  "logs/web-data-quality.err.log",
+                "json":  "artifacts/web-data-quality-vitest.json"
+            },
+    "shared":  {
+                   "command":  "pnpm --filter @bolsa/shared exec vitest run src/cognitive/decision-explain-view.test.ts --reporter=json --outputFile=C:\\Users\\josea\\Documents\\Informatica\\Typescript\\Bolsa_V1\\validation_campaigns\\auto-rebaseline-2026-12-29\\artifacts\\shared-decision-explain-view-vitest.json",
+                   "exitCode":  0,
+                   "durationSeconds":  2.02,
+                   "stdoutLog":  "logs/shared-data-quality.out.log",
+                   "stderrLog":  "logs/shared-data-quality.err.log",
+                   "json":  "artifacts/shared-decision-explain-view-vitest.json"
+               },
+    "endedAtUtc":  "2026-12-29T12:56:01.2521652Z"
+}

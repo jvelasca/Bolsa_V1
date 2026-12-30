@@ -38,12 +38,11 @@ export function AccountVenuePreference({ accountId }: { accountId: string }) {
     >
       <p className="text-sm font-medium">Entorno de ejecución (cuenta)</p>
       <p className="text-xs text-muted-foreground">
-        Preferencia Paper | Live de esta cuenta. El ajuste general de la mesa
-        gana sobre esta preferencia. LIVE es experimental: enviar una orden no
-        significa que se haya ejecutado.
+        Esta cuenta es virtual: el ledger es interno y no se envían órdenes a
+        ningún broker. Live no aplica en este ciclo.
       </p>
       <div className="flex flex-wrap items-center gap-1.5">
-        {(["paper", "live"] as const).map((v) => {
+        {(["paper"] as const).map((v) => {
           const active = (preference ?? effective) === v;
           return (
             <button

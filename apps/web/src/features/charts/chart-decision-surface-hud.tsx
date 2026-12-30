@@ -32,13 +32,16 @@ export function ChartDecisionSurfaceHud({
 }: ChartDecisionSurfaceHudProps) {
   const [collapsed, setCollapsed] = useState(false);
   const context = useInstrumentOperationalContext(instrumentId);
-  const { entriesBlocked, paperDExecuteEnv } = useMesaEntriesBlocked();
+  const { entriesBlocked, paperDExecuteEnv, killOn, workerEnabled } =
+    useMesaEntriesBlocked();
   const bookPrefs = useDemoBookPrefs();
   const autoArmed = useAutoArmArmed();
   const paperAuto = resolvePaperAutoPosture({
     bookMode: bookPrefs.mode,
     autoArmed,
     paperDExecuteEnv,
+    killOn,
+    workerEnabled,
   });
   const opsEval = useOpsSelfEval(context.accountId);
   const reconStatus = portfolioReconStatusFromReport(opsEval.data);

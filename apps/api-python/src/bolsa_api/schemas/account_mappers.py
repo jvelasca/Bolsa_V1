@@ -118,6 +118,7 @@ def to_investment_account_dto(account: InvestmentAccount) -> InvestmentAccountDt
         strategy_definition_id=account.strategy_definition_id,
         source_backtest_run_id=account.source_backtest_run_id,
         lab_evidence=getattr(account, "lab_evidence", None),
+        operating_book=getattr(account, "operating_book", None),
     )
 
 

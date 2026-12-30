@@ -20,7 +20,9 @@ import type {
 import {
   POLICY_TEMPLATE_LABELS,
   formatExitPolicyPreview,
+  declaredRiskMismatchesTemplate,
   formatPortfolioFitPreview,
+  formatTradingPolicyLimitsPreview,
   getTradingPolicyTemplate,
   observeInvestorProfile,
   suggestPolicyTemplateFromDeclared,
@@ -121,6 +123,7 @@ export function InvestorProfilePanel({
   const [draft, setDraft] = useState<DraftState>(emptyDraft);
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<"edit" | "create">("edit");
+  const [mismatchAck, setMismatchAck] = useState(false);
 
   const listQuery = useQuery({
     queryKey: ["investor-profiles"],
@@ -132,10 +135,12 @@ export function InvestorProfilePanel({
   useEffect(() => {
     if (mode === "create") {
       setDraft(emptyDraft());
+      setMismatchAck(false);
       return;
     }
     const current = profiles.find((p) => p.profileId === selectedId) ?? null;
     setDraft(draftFromProfile(current));
+    setMismatchAck(false);
     setError(null);
   }, [selectedId, profiles, mode]);
 
@@ -181,6 +186,14 @@ export function InvestorProfilePanel({
       if (draft.objectives.length === 0) {
         throw new Error("Selecciona al menos un objetivo");
       }
+      if (
+        declaredRiskMismatchesTemplate(draft.riskTolerance, selected) &&
+        !mismatchAck
+      ) {
+        throw new Error(
+          "Confirma el mandato: riesgo bajo con plantilla Swing agresivo.",
+        );
+      }
       const name = draft.name.trim() || "Perfil sin nombre";
       const body = {
         name,
@@ -191,6 +204,7 @@ export function InvestorProfilePanel({
         maxAcceptableLossPct: loss ?? null,
         suggestedPolicyTemplateId: suggested,
         selectedPolicyTemplateId: selected,
+        acknowledgeRiskMismatch: mismatchAck,
       };
       if (mode === "create" || !selectedId) {
         return (await api.createInvestorProfile(body)).data;
@@ -245,17 +259,14 @@ export function InvestorProfilePanel({
     <div className="space-y-5 text-sm">
       <div className="rounded-md border border-border bg-muted/30 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
         <p className="font-medium text-foreground">
-          Catálogo reutilizable de perfiles
+          Perfil inversor ≠ modo de operativa ≠ límites de plantilla
         </p>
         <p className="mt-1">
-          Los perfiles viven en un{" "}
-          <span className="text-foreground">catálogo por usuario</span> y varias
-          cuentas pueden compartir el mismo. Aquí solo se crean, editan y
-          eliminan: la asignación se hace en{" "}
-          <span className="text-foreground">
-            Cuentas → [cuenta] → Configuración
-          </span>
-          .
+          El perfil describe quién eres (horizonte, riesgo, experiencia). La
+          plantilla fija los límites de la cuenta. El modo AUTO/SEMI se elige
+          aparte en la ficha de cada cuenta. El catálogo es por usuario; la
+          asignación se hace en Cuentas → Configuración. Esto no es un
+          cuestionario MiFID completo.
         </p>
       </div>
 
@@ -544,11 +555,32 @@ export function InvestorProfilePanel({
               ))}
             </div>
           ) : null}
-          <p className="text-[10px] text-muted-foreground">
-            Riesgo/trade {policyPreview.risk.maxRiskPerTradePct}% · R:R{" "}
-            {policyPreview.risk.minRewardToRiskRatio} · max pos.{" "}
-            {policyPreview.exposure.maxOpenPositions}
+          <p
+            className="text-[10px] text-muted-foreground"
+            data-testid="investor-profile-limits"
+          >
+            {formatTradingPolicyLimitsPreview(policyPreview)}
           </p>
+          {declaredRiskMismatchesTemplate(draft.riskTolerance, selected) ? (
+            <div className="space-y-1">
+              <p
+                className="text-[11px] text-amber-800 dark:text-amber-200"
+                data-testid="investor-profile-mismatch"
+              >
+                Declaraste riesgo bajo y la plantilla es Swing agresivo.
+                Confirma el mandato antes de guardar.
+              </p>
+              <label className="flex items-start gap-2 text-[11px] text-foreground">
+                <input
+                  type="checkbox"
+                  data-testid="investor-profile-mismatch-ack"
+                  checked={mismatchAck}
+                  onChange={(e) => setMismatchAck(e.target.checked)}
+                />
+                Confirmo que revisé el mandato: riesgo bajo con Swing agresivo.
+              </label>
+            </div>
+          ) : null}
           {policyPreview.exit ? (
             <p
               className="text-[10px] text-muted-foreground"
@@ -581,7 +613,11 @@ export function InvestorProfilePanel({
       <div className="flex justify-end gap-2">
         <button
           type="button"
-          disabled={saveMutation.isPending}
+          disabled={
+            saveMutation.isPending ||
+            (declaredRiskMismatchesTemplate(draft.riskTolerance, selected) &&
+              !mismatchAck)
+          }
           onClick={() => saveMutation.mutate()}
           className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90 disabled:opacity-50"
         >

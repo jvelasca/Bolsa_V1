@@ -115,6 +115,7 @@ class InvestmentAccountDto(BaseModel):
     strategy_definition_id: str | None = Field(default=None, alias="strategyDefinitionId")
     source_backtest_run_id: str | None = Field(default=None, alias="sourceBacktestRunId")
     lab_evidence: dict[str, Any] | None = Field(default=None, alias="labEvidence")
+    operating_book: dict[str, Any] | None = Field(default=None, alias="operatingBook")
 
 
 class InvestmentPortfolioDto(BaseModel):
@@ -181,7 +182,16 @@ class CreateAccountInvestorProfileDto(BaseModel):
     objectives: list[str] = Field(default_factory=lambda: ["growth"])
     risk_tolerance: str = Field(default="moderate", alias="riskTolerance")
     experience: str = "intermediate"
-    max_acceptable_loss_pct: float | None = Field(default=None, alias="maxAcceptableLossPct")
+    max_acceptable_loss_pct: float | None = Field(
+        default=None,
+        alias="maxAcceptableLossPct",
+        ge=0,
+        le=100,
+        allow_inf_nan=False,
+    )
+    acknowledge_risk_mismatch: bool = Field(
+        default=False, alias="acknowledgeRiskMismatch"
+    )
     notes: str | None = None
     suggested_policy_template_id: str | None = Field(
         default=None, alias="suggestedPolicyTemplateId"
@@ -220,6 +230,9 @@ class CreateInvestmentAccountDto(BaseModel):
     active_profile_id: str | None = Field(default=None, alias="activeProfileId")
     investor_profile: CreateAccountInvestorProfileDto | None = Field(
         default=None, alias="investorProfile"
+    )
+    acknowledge_risk_mismatch: bool = Field(
+        default=False, alias="acknowledgeRiskMismatch"
     )
 
 

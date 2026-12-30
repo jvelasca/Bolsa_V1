@@ -1,0 +1,41 @@
+{
+  "campaignId": "auto-observacion-launcher-2026-12-29",
+  "createdAtUtc": "2026-12-29T13:18:22.070997Z",
+  "purpose": "Aclaración operativa de solo lectura de autoWorkerEnabled=true en logs/agent/scheduler-heartbeat.json",
+  "readOnly": true,
+  "processActions": "none",
+  "codeChanges": "none",
+  "configurationChanges": "none",
+  "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+  "verdict": "OBSERVACION_ACLARADA_SIN_CAMBIO_DE_GOBERNANZA",
+  "files": [
+    {
+      "path": "acta.md",
+      "role": "Acta de observación operativa con veredicto y contraste"
+    },
+    {
+      "path": "artifacts/snapshot-solo-lectura.json",
+      "role": "Snapshot fechado de heartbeat, procesos, puertos y flags"
+    },
+    {
+      "path": "artifacts/origen-y-contraste.json",
+      "role": "Semántica del campo, rastreo de origen y contraste con el launcher"
+    },
+    {
+      "path": "hashes.sha256",
+      "role": "SHA-256 de todos los artefactos de la campaña"
+    }
+  ],
+  "governance": {
+    "activationAllowed": false,
+    "autoWorkersDefault": "OFF",
+    "paperWorkersDefault": "OFF",
+    "money": "VIRTUAL",
+    "gate0PitStatus": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "wave1ClosureApplied": false,
+    "wave1Closed": "3/7",
+    "p0Certified": false
+  }
+}

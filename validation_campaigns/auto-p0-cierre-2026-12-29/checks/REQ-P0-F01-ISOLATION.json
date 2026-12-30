@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "auto-p0-evidence-v1",
+  "campaignId": "auto-p0-cierre-2026-12-29",
+  "requirement": "P0/F-01 aislamiento PostgreSQL en ejecuciones completas de pnpm test:py",
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "canonicalDiffSha256": "e481740e5e1dbcd1876faea6d4843aa5462df4b2432cd20879b4b22b122fbad8",
+    "canonicalDiffGitBlobSha1": "b97ccc5a4be09ce96e295c69d78d7bed9279b761",
+    "pwshDirtyDiffHash": "66bf849829063c106bddca15873f2a29b31729fc"
+  },
+  "command": "pnpm test:py",
+  "runner": "scripts/run-python-tests-isolated.mjs",
+  "runs": [
+    {
+      "run": 1,
+      "exitCode": 0,
+      "startedAtUtc": "2026-12-29T12:23:40.1350436Z",
+      "endedAtUtc": "2026-12-29T12:38:23.2559616Z",
+      "durationSeconds": 883.11,
+      "pytestLine": "8490 passed, 14 skipped, 230 warnings in 868.13s (0:14:28)",
+      "ephemeralDatabase": "bolsa_v1_test_my8ogknf_1f0d6c",
+      "databaseDropped": true,
+      "ephemeralConnectionsBeforeAfter": "0/0",
+      "ephemeralConnectionsMax": 14,
+      "bolsaV1ConnectionsMaxObserved": 0,
+      "stdoutLog": "logs/test-py-run1.out.log",
+      "stderrLog": "logs/test-py-run1.err.log"
+    },
+    {
+      "run": 2,
+      "exitCode": 0,
+      "startedAtUtc": "2026-12-29T12:38:23.2667906Z",
+      "endedAtUtc": "2026-12-29T12:53:05.4825123Z",
+      "durationSeconds": 882.21,
+      "pytestLine": "8490 passed, 14 skipped, 230 warnings in 868.77s (0:14:28)",
+      "ephemeralDatabase": "bolsa_v1_test_my8ozg6o_6429e1",
+      "databaseDropped": true,
+      "ephemeralConnectionsBeforeAfter": "0/0",
+      "ephemeralConnectionsMax": 13,
+      "bolsaV1ConnectionsMaxObserved": 0,
+      "stdoutLog": "logs/test-py-run2.out.log",
+      "stderrLog": "logs/test-py-run2.err.log"
+    }
+  ],
+  "residualTestDatabasesAfterRuns": 0,
+  "residualFile": "artifacts/post-run-residual-databases.json",
+  "adversarialTest": "apps/api-python/tests/test_pg_isolation_guard.py",
+  "adversarialCoverage": [
+    "rechaza bolsa_v1 sin flag ni CI",
+    "rechaza base no declarada sin flag ni CI",
+    "acepta prefijos bolsa_v1_test_*, bolsa_v1_audit*, bolsa_v1_iso*",
+    "acepta BOLSA_TEST_DB_ISOLATED=1 y CI=true/GITHUB_ACTIONS=true como bypass explícito",
+    "acepta modo offline sin DATABASE_URL"
+  ],
+  "knownReservations": [
+    "La guarda permite BOLSA_TEST_DB_ISOLATED=1 o CI con nombre de base bolsa_v1; la protección efectiva de estas ejecuciones depende del runner, que fija DATABASE_URL a base efímera, más el muestreo de pg_stat_activity.",
+    "El monitor de pg_stat_activity es muestreo no vinculante cada ~15 s; no intercepta conexiones entre muestras.",
+    "La limpieza DROP DATABASE ocurre en finally; no está garantizada ante terminación abrupta (SIGKILL/corte)."
+  ],
+  "verdict": "PASS_TECHNICAL",
+  "p0Certified": false,
+  "certificationNote": "Evidencia técnica suficiente para ficha; la certificación/aceptación formal es acto separado y no se autopromociona.",
+  "governance": {
+    "activationAllowed": false,
+    "autoPaperWorkers": "OFF",
+    "gate0Pit": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "applicationCodeModified": false,
+    "historicalCampaignsModified": false
+  }
+}

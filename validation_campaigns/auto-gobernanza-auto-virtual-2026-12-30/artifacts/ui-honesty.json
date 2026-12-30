@@ -1,0 +1,57 @@
+{
+  "capturedAtLocal": "2026-12-30T18:10:00+01:00",
+  "method": "browser + code review; no account switch, no arm/disarm, no execute",
+  "activeAccount": {
+    "id": "default-account-seed",
+    "name": "Cuenta demo EUR",
+    "chip": "Operativa · SEMI",
+    "listBadge": "ACTIVA",
+    "configMode": "SEMI"
+  },
+  "paperVentanaFicha": {
+    "url": "http://localhost:5173/accounts?selected=1484e253d2d54645945a6b1d7&tab=config&focus=operativa",
+    "modePressed": "AUTO",
+    "copy": "AUTO: armado en esta cuenta. La ejecución exige PAPER_D_EXECUTE y worker AUTO.",
+    "killSwitchLabel": "Kill switch off",
+    "badgeTestId": "demo-book-auto-armed-badge",
+    "badgeText": "AUTO armado · ejecución off",
+    "hasEjecutandoEnVirtual": false,
+    "screenshot": "artifacts/paper-ventana-auto-armado-ejecucion-off.png"
+  },
+  "hoy": {
+    "url": "http://localhost:5173/mesa",
+    "heading": "Dec 30, 2026 · Cuenta demo EUR",
+    "chip": "Operativa · SEMI",
+    "hasEjecutandoEnVirtual": false
+  },
+  "autoSpace": {
+    "url": "http://localhost:5173/auto",
+    "banner": "SIMULACIÓN — DINERO VIRTUAL",
+    "autoLabel": "AUTO: Inactivo",
+    "hasEjecutandoEnVirtual": false,
+    "note": "La tira lee la cuenta activa (demo SEMI), no el libro armado de PAPER-VENTANA."
+  },
+  "primarySurfacesUsingResolvePaperAutoPosture": [
+    "apps/web/src/features/trading/demo-book-mode-panel.tsx",
+    "apps/web/src/features/mesa/mesa-hoy-page.tsx",
+    "apps/web/src/features/trading/operativa-cockpit-card.tsx"
+  ],
+  "residualsRawPaperDExecute": [
+    {
+      "file": "packages/shared/src/cognitive/mesa-next-action.ts",
+      "caller": "apps/web/src/features/mesa/mesa-hoy-page.tsx buildMesaOperationalHeader",
+      "risk": "modeLabel/modeDetail usan el eco crudo de PAPER_D_EXECUTE; si el env estuviera on y el worker off, el header podría declarar ejecución. Hoy el env está off y la cuenta activa es SEMI."
+    },
+    {
+      "file": "packages/shared/src/cognitive/daily-desk-auto-projection.ts",
+      "caller": "fallback paperAutoFromAutoDesk si no hay override paperAuto",
+      "risk": "El fallback asume bookMode=auto, autoArmed=true y usa autoDesk.paperDExecute. Hoy pasa paperAuto desde resolvePaperAutoPosture."
+    },
+    {
+      "file": "apps/web/src/features/auto/auto-reality.ts",
+      "caller": "AutoRealityStrip",
+      "risk": "Etiqueta Activo/Inactivo según armado, no según worker. No imprime «ejecutando en virtual». Puede decir Activo con worker off."
+    }
+  ],
+  "verdict": "PASS with reservations on residual copy paths; live ficha is honest"
+}

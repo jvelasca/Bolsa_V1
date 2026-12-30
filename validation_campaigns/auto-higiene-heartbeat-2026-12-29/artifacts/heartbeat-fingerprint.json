@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "heartbeat-fingerprint-v1",
+  "campaignId": "auto-higiene-heartbeat-2026-12-29",
+  "verifiedAtUtc": "2026-12-29T16:38:37Z",
+  "path": "logs/agent/scheduler-heartbeat.json",
+  "exists": true,
+  "sha256": "860a38df136703be9cadb3716949f31334393a8e5dc882fb3e4b07e645298421",
+  "sizeBytes": 158,
+  "mtimeNs": 1798548671744392900,
+  "mtimeUtc": "2026-12-29T12:51:11.7443929Z",
+  "expectedHistoricalSha256": "860a38df136703be9cadb3716949f31334393a8e5dc882fb3e4b07e645298421",
+  "matchesHistorical": true,
+  "guardWarningsDuringSuite": [],
+  "initialFinalFingerprintIdentical": true
+}

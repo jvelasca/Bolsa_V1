@@ -1,15 +1,17 @@
 /**
  * Controles del libro operativo de la cuenta activa: MANUAL/SEMI/AUTO.
  * A3-wire (BETA-D): pill Auto exige armado local (`ACTIVAR AUTO`) antes de persistir mode.
- * Execute sigue detrás de `PAPER_D_EXECUTE` (server). Arm ≠ execute.
+ * AUTO armado ≠ ejecución. Execute exige PAPER_D_EXECUTE y worker AUTO enabled.
  * Título UI = nombre de la cuenta activa (no «Libro DEMO»).
  * V2.39 — formulario A3 compartido con AUTO Desk (`DemoBookAutoArmForm`).
  *
  * No confundir con Lista AUTO del Laboratorio (`list-auto-activity-store`).
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { normalizeOperatingBook, type OperatingBookV1 } from "@bolsa/shared";
+import { persistOperatingBookNow } from "@/features/trading/operating-book-bind";
 
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
@@ -51,8 +53,8 @@ const MODE_LABEL: Record<DemoBookMode, string> = {
 
 const MODE_HINT: Record<DemoBookMode, string> = {
   manual: "Tú operas desde el gráfico; sin cola de propuestas.",
-  semi: "La app propone; firmas en Confirmar (recomendado).",
-  auto: "Manos libres (virtual) · execute con PAPER_D_EXECUTE=1 · bandas € en servidor.",
+  semi: "La app propone; firmas en Confirmar.",
+  auto: "Armado en esta cuenta · ejecución solo con PAPER_D_EXECUTE y worker AUTO.",
 };
 
 const GEO_LABEL: Record<DemoBookCountryPrefer, string> = {
@@ -64,13 +66,69 @@ const GEO_LABEL: Record<DemoBookCountryPrefer, string> = {
 type Props = {
   className?: string;
   compact?: boolean;
+  accountId?: string;
+  accountName?: string;
+  operatingBook?: OperatingBookV1 | null;
+  isActiveAccount?: boolean;
 };
 
-export function DemoBookModePanel({ className, compact }: Props) {
+export function DemoBookModePanel({
+  className,
+  compact,
+  accountId,
+  accountName,
+  operatingBook,
+  isActiveAccount = true,
+}: Props) {
   const { account } = useActiveAccount();
-  const prefs = useDemoBookPrefs();
-  const arm = useAutoArmState();
-  const accountTitle = account?.name?.trim() || "Sin cuenta activa";
+  const prefsActive = useDemoBookPrefs();
+  const armActive = useAutoArmState();
+  const scopedBook =
+    accountId && !isActiveAccount
+      ? normalizeOperatingBook(operatingBook)
+      : operatingBook
+        ? normalizeOperatingBook(operatingBook)
+        : null;
+  const [scopedPrefs, setScopedPrefs] = useState(() =>
+    scopedBook
+      ? {
+          mode: scopedBook.mode,
+          maxOpenPositions: scopedBook.maxOpenPositions,
+          defaultSizePctOfCash: scopedBook.defaultSizePctOfCash,
+          countryPrefer: scopedBook.countryPrefer,
+        }
+      : prefsActive,
+  );
+  const [scopedArmed, setScopedArmed] = useState(
+    scopedBook?.autoArmed === true,
+  );
+  useEffect(() => {
+    if (!scopedBook) return;
+    setScopedPrefs({
+      mode: scopedBook.mode,
+      maxOpenPositions: scopedBook.maxOpenPositions,
+      defaultSizePctOfCash: scopedBook.defaultSizePctOfCash,
+      countryPrefer: scopedBook.countryPrefer,
+    });
+    setScopedArmed(scopedBook.autoArmed === true);
+  }, [
+    scopedBook?.mode,
+    scopedBook?.autoArmed,
+    scopedBook?.maxOpenPositions,
+    scopedBook?.defaultSizePctOfCash,
+    scopedBook?.countryPrefer,
+  ]);
+  const prefs = isActiveAccount || !accountId ? prefsActive : scopedPrefs;
+  const arm =
+    isActiveAccount || !accountId
+      ? armActive
+      : {
+          armed: scopedArmed,
+          armedAt: scopedBook?.autoArmedAt ?? null,
+          confirmPhrase: null,
+        };
+  const accountTitle =
+    accountName?.trim() || account?.name?.trim() || "Sin cuenta activa";
   const qc = useQueryClient();
 
   const [armOpen, setArmOpen] = useState(false);
@@ -78,6 +136,12 @@ export function DemoBookModePanel({ className, compact }: Props) {
   const killQ = useQuery({
     queryKey: ["risk-kill-switch"],
     queryFn: () => api.getRiskKillSwitch(),
+    refetchInterval: 15_000,
+  });
+
+  const healthQ = useQuery({
+    queryKey: ["health"],
+    queryFn: api.getHealth,
     refetchInterval: 15_000,
   });
 
@@ -89,7 +153,20 @@ export function DemoBookModePanel({ className, compact }: Props) {
   });
 
   function update(patch: Partial<DemoBookPrefs>) {
-    patchDemoBookPrefs(patch);
+    if (isActiveAccount || !accountId) {
+      patchDemoBookPrefs(patch);
+      return;
+    }
+    const next = { ...scopedPrefs, ...patch };
+    setScopedPrefs(next);
+    const book = normalizeOperatingBook({
+      ...(scopedBook ?? {}),
+      ...next,
+      autoArmed: patch.mode && patch.mode !== "auto" ? false : scopedArmed,
+    });
+    void persistOperatingBookNow(accountId, book).then(() => {
+      void qc.invalidateQueries({ queryKey: ["accounts"] });
+    });
   }
 
   function requestAutoMode() {
@@ -108,10 +185,13 @@ export function DemoBookModePanel({ className, compact }: Props) {
 
   const killOn = Boolean(killQ.data?.effective);
   const paperDExecuteEnv = killQ.data?.paperDExecuteEnv === true;
+  const workerEnabled = healthQ.data?.auto_runtime?.worker_enabled === true;
   const autoPosture = resolvePaperAutoPosture({
     bookMode: prefs.mode,
     autoArmed: arm.armed,
     paperDExecuteEnv,
+    killOn,
+    workerEnabled,
   });
 
   const modeButtonClass = (active: boolean) =>
@@ -144,7 +224,11 @@ export function DemoBookModePanel({ className, compact }: Props) {
             Modo de operativa
           </p>
           <p className="text-xs text-muted-foreground">
-            En SEMI la app propone; tú firmas. Nunca se envían órdenes solas.
+            {prefs.mode === "auto"
+              ? "AUTO: armado en esta cuenta. La ejecución exige PAPER_D_EXECUTE y worker AUTO."
+              : prefs.mode === "manual"
+                ? "MANUAL: tú operas desde el gráfico."
+                : "SEMI: la app propone; tú firmas en Confirmar."}
           </p>
         </div>
       ) : (
@@ -242,8 +326,24 @@ export function DemoBookModePanel({ className, compact }: Props) {
       ) : null}
       {armOpen ? (
         <DemoBookAutoArmForm
+          persistArm={isActiveAccount || !accountId}
           onArmed={() => {
-            update({ mode: "auto" });
+            if (!isActiveAccount && accountId) {
+              setScopedArmed(true);
+              const book = normalizeOperatingBook({
+                ...(scopedBook ?? {}),
+                ...scopedPrefs,
+                mode: "auto",
+                autoArmed: true,
+                autoArmedAt: new Date().toISOString(),
+              });
+              setScopedPrefs((p) => ({ ...p, mode: "auto" }));
+              void persistOperatingBookNow(accountId, book).then(() => {
+                void qc.invalidateQueries({ queryKey: ["accounts"] });
+              });
+            } else {
+              update({ mode: "auto" });
+            }
             setArmOpen(false);
           }}
           onCancel={() => setArmOpen(false)}

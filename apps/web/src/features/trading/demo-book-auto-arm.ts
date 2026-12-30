@@ -9,6 +9,10 @@
  */
 
 import { useSyncExternalStore } from "react";
+import {
+  getBoundOperatingBook,
+  patchBoundOperatingBook,
+} from "@/features/trading/operating-book-bind";
 
 export const DEMO_BOOK_AUTO_ARM_KEY = "bolsa-demo-book-auto-arm-v1";
 /** Evento local emitido al guardar/desarmar (misma pestaña). */
@@ -29,6 +33,14 @@ export function defaultAutoArm(): DemoBookAutoArm {
 }
 
 export function loadAutoArm(): DemoBookAutoArm {
+  const bound = getBoundOperatingBook();
+  if (bound) {
+    return {
+      armed: bound.autoArmed === true && bound.mode === "auto",
+      armedAt: bound.autoArmedAt,
+      confirmPhrase: bound.autoArmed ? AUTO_ARM_CONFIRM_PHRASE : null,
+    };
+  }
   try {
     const raw = localStorage.getItem(DEMO_BOOK_AUTO_ARM_KEY);
     if (!raw) return defaultAutoArm();
@@ -45,6 +57,16 @@ export function loadAutoArm(): DemoBookAutoArm {
 }
 
 export function saveAutoArm(arm: DemoBookAutoArm): void {
+  const bound = getBoundOperatingBook();
+  if (bound) {
+    patchBoundOperatingBook({
+      autoArmed: arm.armed,
+      autoArmedAt: arm.armedAt,
+      mode: arm.armed ? "auto" : bound.mode === "auto" ? "semi" : bound.mode,
+    });
+    window.dispatchEvent(new Event(DEMO_BOOK_AUTO_ARM_EVENT));
+    return;
+  }
   localStorage.setItem(DEMO_BOOK_AUTO_ARM_KEY, JSON.stringify(arm));
   window.dispatchEvent(new Event(DEMO_BOOK_AUTO_ARM_EVENT));
 }
@@ -54,9 +76,11 @@ function subscribeAutoArm(onStoreChange: () => void): () => void {
   const handler = () => onStoreChange();
   window.addEventListener(DEMO_BOOK_AUTO_ARM_EVENT, handler);
   window.addEventListener("storage", handler);
+  window.addEventListener("bolsa-operating-book-bind", handler);
   return () => {
     window.removeEventListener(DEMO_BOOK_AUTO_ARM_EVENT, handler);
     window.removeEventListener("storage", handler);
+    window.removeEventListener("bolsa-operating-book-bind", handler);
   };
 }
 

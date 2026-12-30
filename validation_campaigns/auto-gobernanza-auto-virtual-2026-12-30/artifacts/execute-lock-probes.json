@@ -1,0 +1,185 @@
+{
+  "capturedAtUtc": "2026-12-30T17:08:29.712331+00:00",
+  "pythonProcessPaperDExecuteAllowed": false,
+  "liveAccountDecisions": [
+    {
+      "id": "1484e253d2d54645945a6b1d7",
+      "type": "simulated",
+      "status": "active",
+      "isDefault": false,
+      "operatingBook": {
+        "mode": "auto",
+        "autoArmed": true,
+        "autoArmedAt": "2026-12-30T16:38:23.913Z",
+        "countryPrefer": "home_first",
+        "maxOpenPositions": 10,
+        "defaultSizePctOfCash": 10
+      },
+      "decision": {
+        "allowed": false,
+        "legacy": false,
+        "reason": "not_active"
+      }
+    },
+    {
+      "id": "default-account-seed",
+      "type": "simulated",
+      "status": "active",
+      "isDefault": true,
+      "operatingBook": {
+        "mode": "semi",
+        "autoArmed": false,
+        "autoArmedAt": null,
+        "countryPrefer": "home_first",
+        "maxOpenPositions": 10,
+        "defaultSizePctOfCash": 10
+      },
+      "decision": {
+        "allowed": false,
+        "legacy": false,
+        "reason": "account_not_auto"
+      }
+    }
+  ],
+  "hypotheticalVentanaIfDefaultEnvOff": {
+    "allowed": false,
+    "legacy": true,
+    "reason": "legacy_env_off"
+  },
+  "httpProbes": {
+    "paperDeskCycleDemo": {
+      "status": 403,
+      "body": {
+        "detail": {
+          "code": "paper_auto_env_blocked",
+          "message": "PAPER_D_EXECUTE off"
+        }
+      }
+    },
+    "paperDeskCycleVentana": {
+      "status": 403,
+      "body": {
+        "detail": {
+          "code": "paper_auto_env_blocked",
+          "message": "PAPER_D_EXECUTE off"
+        }
+      }
+    },
+    "paperDProposeExecute": {
+      "status": 200,
+      "body": {
+        "data": {
+          "proposeVersion": "paper_d_propose_v2",
+          "planId": "pd_6dfd7441f304",
+          "weekKey": "2026-W53",
+          "scannedCount": 1,
+          "eligibleCount": 0,
+          "candidates": [
+            {
+              "instrumentId": "cmvqgdwd80007xn4gqshq1me7",
+              "ticker": "ACS",
+              "status": "below_threshold",
+              "combinedScore": -0.3121,
+              "scoreDisplay100": 34,
+              "confidence": "LOW",
+              "regime": "neutral",
+              "vetoNewLong": false,
+              "reason": "scoreDisplay100 34 < 55"
+            }
+          ],
+          "rankingReady": true,
+          "executeAllowedByEnv": false,
+          "executeRequested": true,
+          "executeStatus": "blocked_env",
+          "execution": null,
+          "notes": [
+            "paper_d_propose_v2: Composite × universo",
+            "Distinto de radar (B) y Supervisado Proponer (C).",
+            "execute=true bloqueado: define PAPER_D_EXECUTE=1",
+            "Modo dry-run (execute=false)."
+          ],
+          "generatedAt": "2026-12-30T17:08:29.604502+00:00"
+        }
+      }
+    },
+    "estudioAutoProposeExecute": {
+      "status": 200,
+      "body": {
+        "data": {
+          "proposeVersion": "estudio_auto_propose_v1",
+          "planId": "edo_ee3d48b0fcda",
+          "scannedCount": 1,
+          "candidateCount": 0,
+          "hitCount": 0,
+          "candidates": [],
+          "hits": [],
+          "skipped": [],
+          "executeAllowedByEnv": false,
+          "executeRequested": true,
+          "executeStatus": "blocked_env",
+          "execution": null,
+          "notes": [
+            "estudio_auto_propose_v1: Estudio buy aviso|alarma → TradePlan → hit",
+            "≠ Paper D Composite · ≠ Radar · ≠ cola Hoy.",
+            "execute=true bloqueado: la cuenta activa no está en AUTO virtual (not_active)",
+            "Modo dry-run (execute=false)."
+          ],
+          "generatedAt": "2026-12-30T17:08:29.622154+00:00"
+        }
+      }
+    },
+    "executionPolicyRoute": {
+      "status": 404,
+      "body": {
+        "detail": "Execution policy not found"
+      }
+    },
+    "positionAutoExecute": {
+      "status": 404,
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    "profileLossAbove100": {
+      "status": 422,
+      "body": {
+        "detail": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "body",
+              "maxAcceptableLossPct"
+            ],
+            "msg": "Input should be less than or equal to 100",
+            "input": 101,
+            "ctx": {
+              "le": 100.0
+            }
+          }
+        ]
+      }
+    },
+    "profileMismatchNoAck": {
+      "status": 422,
+      "body": {
+        "detail": {
+          "code": "risk_mismatch_ack_required",
+          "message": "Riesgo bajo con plantilla Swing agresivo exige ACK explícito."
+        }
+      }
+    }
+  },
+  "countsBefore": {
+    "executionEvents": 2730,
+    "ledgerEntries": 128,
+    "autoEngineTicks": 13198,
+    "investorProfiles": 4
+  },
+  "countsAfter": {
+    "executionEvents": 2730,
+    "ledgerEntries": 128,
+    "autoEngineTicks": 13198,
+    "investorProfiles": 4
+  },
+  "auditProfilesLeaked": 0
+}

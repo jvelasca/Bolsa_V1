@@ -57,6 +57,87 @@
         "title": "AccountBrokerVenueResponse",
         "type": "object"
       },
+      "AccountOperatingBookBody": {
+        "description": "Libro operativo de ESTA cuenta virtual (settings_json.operatingBook).",
+        "properties": {
+          "autoArmed": {
+            "default": false,
+            "title": "Autoarmed",
+            "type": "boolean"
+          },
+          "autoArmedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Autoarmedat"
+          },
+          "countryPrefer": {
+            "default": "home_first",
+            "enum": [
+              "home_first",
+              "europe_first",
+              "global_ok"
+            ],
+            "title": "Countryprefer",
+            "type": "string"
+          },
+          "defaultSizePctOfCash": {
+            "default": 10,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Defaultsizepctofcash",
+            "type": "integer"
+          },
+          "maxOpenPositions": {
+            "default": 10,
+            "maximum": 40.0,
+            "minimum": 1.0,
+            "title": "Maxopenpositions",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "semi",
+            "enum": [
+              "manual",
+              "semi",
+              "auto"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "title": "AccountOperatingBookBody",
+        "type": "object"
+      },
+      "AccountOperatingBookResponse": {
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "operatingBook": {
+            "additionalProperties": true,
+            "title": "Operatingbook",
+            "type": "object"
+          },
+          "persisted": {
+            "title": "Persisted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accountId",
+          "operatingBook",
+          "persisted"
+        ],
+        "title": "AccountOperatingBookResponse",
+        "type": "object"
+      },
       "AccountResponseDto": {
         "properties": {
           "data": {
@@ -16579,6 +16660,18 @@
             "title": "Name",
             "type": "string"
           },
+          "operatingBook": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operatingbook"
+          },
           "settings": {
             "anyOf": [
               {
@@ -32494,6 +32587,111 @@
         "summary": "Sync Account Mandates",
         "tags": [
           "mandates"
+        ]
+      }
+    },
+    "/api/accounts/{account_id}/operating-book": {
+      "get": {
+        "operationId": "get_account_operating_book_api_accounts__account_id__operating_book_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOperatingBookResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Account Operating Book",
+        "tags": [
+          "accounts"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_account_operating_book_api_accounts__account_id__operating_book_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountOperatingBookBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOperatingBookResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": {
+                    "code": "account_closed",
+                    "message": "La cuenta está cerrada: no admite cambios de datos, configuración ni perfil."
+                  }
+                }
+              }
+            },
+            "description": "La cuenta está cerrada: es registro histórico y no admite cambios de datos, configuración, perfil ni activación como principal."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Account Operating Book",
+        "tags": [
+          "accounts"
         ]
       }
     },

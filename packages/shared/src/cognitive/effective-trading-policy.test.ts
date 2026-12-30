@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   effectiveMaxSectorExposurePct,
+  declaredRiskMismatchesTemplate,
   formatPortfolioFitPreview,
+  formatTradingPolicyLimitsPreview,
   resolveEffectiveTradingPolicy,
 } from "./effective-trading-policy.js";
 import { MODERATE_TRADING_POLICY } from "./trading-policy-templates.js";
@@ -32,6 +34,25 @@ describe("resolveEffectiveTradingPolicy", () => {
   it("formatPortfolioFitPreview surfaces exposure limits", () => {
     expect(formatPortfolioFitPreview(MODERATE_TRADING_POLICY)).toBe(
       "Encaja: max sector 30% · max posición 12% · 12 pos. abiertas",
+    );
+  });
+
+  it("formatTradingPolicyLimitsPreview surfaces mandate numbers", () => {
+    const preview = formatTradingPolicyLimitsPreview(MODERATE_TRADING_POLICY);
+    expect(preview).toMatch(/Riesgo\/op/);
+    expect(preview).toMatch(/max posición/);
+    expect(preview).toMatch(/max sector/);
+    expect(preview).toMatch(/DD máx/);
+    expect(preview).toMatch(/pos\./);
+  });
+
+  it("warns when low declared risk meets aggressive swing template", () => {
+    expect(declaredRiskMismatchesTemplate("low", "aggressive_swing")).toBe(
+      true,
+    );
+    expect(declaredRiskMismatchesTemplate("low", "moderate")).toBe(false);
+    expect(declaredRiskMismatchesTemplate("high", "aggressive_swing")).toBe(
+      false,
     );
   });
 });

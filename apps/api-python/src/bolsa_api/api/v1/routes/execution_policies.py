@@ -41,9 +41,11 @@ from bolsa_application.execution_router import (
     ExecutionActionResult,
     ExecutionRouter,
 )
+from bolsa_api.api.dependencies import get_account_repository
 from bolsa_application.paper_auto_http_gate import (
     PaperAutoEnvBlockedError,
-    require_http_paper_auto_env,
+    load_account_operating_context,
+    require_paper_auto_execute,
 )
 from bolsa_domain.entities.execution_policy import ExecutionPolicyRecord
 
@@ -220,7 +222,10 @@ async def route_signals_through_policy(
     existing = await get_use_case.execute(policy_id)
     existing = _require_policy_access(existing, principal)
     try:
-        require_http_paper_auto_env(existing.mode)
+        account, settings = await load_account_operating_context(
+            get_account_repository(session), existing.account_id
+        )
+        require_paper_auto_execute(existing.mode, account=account, settings=settings)
     except PaperAutoEnvBlockedError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     use_case: ExecutionRouter = get_execution_router_use_case(session)
@@ -249,7 +254,10 @@ async def execute_scan_job_hits(
     existing = await get_use_case.execute(body.policy_id)
     existing = _require_policy_access(existing, principal)
     try:
-        require_http_paper_auto_env(existing.mode)
+        account, settings = await load_account_operating_context(
+            get_account_repository(session), existing.account_id
+        )
+        require_paper_auto_execute(existing.mode, account=account, settings=settings)
     except PaperAutoEnvBlockedError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     use_case: ExecuteScanJobHits = get_execute_scan_job_hits_use_case(session)

@@ -16,6 +16,7 @@ import {
   POLICY_TEMPLATE_LABELS,
   TAX_PRESETS,
   calculateTradeFees,
+  declaredRiskMismatchesTemplate,
   describeTaxProfile,
   resolveCommissionProfile,
   suggestPolicyTemplateFromDeclared,
@@ -94,6 +95,8 @@ interface FormState {
   riskTolerance: RiskTolerance;
   experience: ExperienceLevel;
   objectives: string[];
+  maxAcceptableLossPct: string;
+  acknowledgeRiskMismatch: boolean;
   commissionPresetId: CommissionPresetId;
   taxJurisdiction: TaxJurisdiction;
   stampDutyBuyPct: string;
@@ -119,6 +122,8 @@ const INITIAL_FORM: FormState = {
   riskTolerance: "moderate",
   experience: "intermediate",
   objectives: ["growth"],
+  maxAcceptableLossPct: "",
+  acknowledgeRiskMismatch: false,
   commissionPresetId: "standard_es",
   taxJurisdiction: "ES",
   stampDutyBuyPct: "0.2",
@@ -159,7 +164,11 @@ function buildPayload(form: FormState): CreateInvestmentAccountRequestDto {
   };
 
   if (form.profileMode === "existing" && form.existingProfileId) {
-    return { ...base, activeProfileId: form.existingProfileId };
+    return {
+      ...base,
+      activeProfileId: form.existingProfileId,
+      acknowledgeRiskMismatch: form.acknowledgeRiskMismatch,
+    };
   }
 
   const suggested = suggestPolicyTemplateFromDeclared({
@@ -180,9 +189,14 @@ function buildPayload(form: FormState): CreateInvestmentAccountRequestDto {
       riskTolerance: form.riskTolerance,
       experience: form.experience,
       objectives: form.objectives.length ? form.objectives : ["growth"],
+      maxAcceptableLossPct: form.maxAcceptableLossPct.trim()
+        ? Number(form.maxAcceptableLossPct)
+        : null,
       suggestedPolicyTemplateId: suggested,
       selectedPolicyTemplateId: suggested,
+      acknowledgeRiskMismatch: form.acknowledgeRiskMismatch,
     },
+    acknowledgeRiskMismatch: form.acknowledgeRiskMismatch,
   };
 }
 
@@ -333,6 +347,34 @@ export function CreateAccountWizardDialog() {
     ) {
       return "Elige un perfil del catálogo o crea uno nuevo.";
     }
+    if (current === "profile" && form.profileMode === "new") {
+      const raw = form.maxAcceptableLossPct.trim();
+      if (raw) {
+        const loss = Number(raw);
+        if (!Number.isFinite(loss) || loss < 0 || loss > 100) {
+          return "Pérdida máxima aceptable debe estar entre 0 y 100.";
+        }
+      }
+    }
+    if (current === "profile") {
+      const mismatch =
+        form.profileMode === "existing" && selectedCatalog
+          ? declaredRiskMismatchesTemplate(
+              selectedCatalog.declared.riskTolerance,
+              selectedCatalog.selectedPolicyTemplateId,
+            )
+          : declaredRiskMismatchesTemplate(
+              form.riskTolerance,
+              suggestPolicyTemplateFromDeclared({
+                horizon: form.horizon,
+                riskTolerance: form.riskTolerance,
+                experience: form.experience,
+              }),
+            );
+      if (mismatch && !form.acknowledgeRiskMismatch) {
+        return "Confirma el mandato: riesgo bajo con plantilla Swing agresivo.";
+      }
+    }
     return null;
   }
 
@@ -451,7 +493,10 @@ export function CreateAccountWizardDialog() {
               <InvestorProfilePicker
                 value={form.existingProfileId}
                 onChange={(profileId) =>
-                  patch({ existingProfileId: profileId })
+                  patch({
+                    existingProfileId: profileId,
+                    acknowledgeRiskMismatch: false,
+                  })
                 }
                 disabled={createMutation.isPending}
                 usedByAccounts={profileUsage}
@@ -472,6 +517,23 @@ export function CreateAccountWizardDialog() {
                     selectedCatalog.selectedPolicyTemplateId as SuggestablePolicyTemplateId
                   ] ?? selectedCatalog.selectedPolicyTemplateId}
                 </p>
+              ) : null}
+              {selectedCatalog &&
+              declaredRiskMismatchesTemplate(
+                selectedCatalog.declared.riskTolerance,
+                selectedCatalog.selectedPolicyTemplateId,
+              ) ? (
+                <label className="flex items-start gap-2 text-xs text-amber-800 dark:text-amber-200">
+                  <input
+                    type="checkbox"
+                    data-testid="wizard-existing-profile-mismatch-ack"
+                    checked={form.acknowledgeRiskMismatch}
+                    onChange={(e) =>
+                      patch({ acknowledgeRiskMismatch: e.target.checked })
+                    }
+                  />
+                  Confirmo riesgo bajo con plantilla Swing agresivo.
+                </label>
               ) : null}
               <button
                 type="button"
@@ -593,6 +655,21 @@ export function CreateAccountWizardDialog() {
                 </div>
               </div>
 
+              <FieldRow
+                label="Pérdida máxima aceptable (%)"
+                hint="Opcional. No sustituye los límites de la plantilla; deja constancia de tu tolerancia."
+              >
+                <input
+                  className={inputClassName}
+                  value={form.maxAcceptableLossPct}
+                  onChange={(e) =>
+                    patch({ maxAcceptableLossPct: e.target.value })
+                  }
+                  placeholder="p. ej. 12"
+                  inputMode="decimal"
+                />
+              </FieldRow>
+
               <p className="rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
                 Plantilla de política sugerida:{" "}
                 <span className="font-medium text-foreground">
@@ -600,6 +677,22 @@ export function CreateAccountWizardDialog() {
                 </span>
                 . Puedes afinarla después en Configuración → Perfil inversor.
               </p>
+              {declaredRiskMismatchesTemplate(
+                form.riskTolerance,
+                suggestedTemplate,
+              ) ? (
+                <label className="flex items-start gap-2 text-xs text-amber-800 dark:text-amber-200">
+                  <input
+                    type="checkbox"
+                    data-testid="wizard-profile-mismatch-ack"
+                    checked={form.acknowledgeRiskMismatch}
+                    onChange={(e) =>
+                      patch({ acknowledgeRiskMismatch: e.target.checked })
+                    }
+                  />
+                  Confirmo riesgo bajo con plantilla Swing agresivo.
+                </label>
+              ) : null}
             </div>
           )}
         </div>
@@ -684,7 +777,15 @@ export function CreateAccountWizardDialog() {
           <button
             type="button"
             disabled={createMutation.isPending}
-            onClick={() => void createMutation.mutateAsync(buildPayload(form))}
+            onClick={() => {
+              const msg = validateStep("profile");
+              if (msg) {
+                setError(msg);
+                setStep("profile");
+                return;
+              }
+              void createMutation.mutateAsync(buildPayload(form));
+            }}
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
           >
             {createMutation.isPending ? "Creando cuenta…" : "Crear cuenta"}

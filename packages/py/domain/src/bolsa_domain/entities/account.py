@@ -40,6 +40,8 @@ class InvestmentAccount:
     active_profile_id: str | None = None
     # Lab evidence snapshot at paper deploy (settings_json.labEvidence).
     lab_evidence: dict[str, Any] | None = None
+    # Libro operativo por cuenta (settings_json.operatingBook). None = no persistido.
+    operating_book: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
         coerce_money_fields(self, "initial_deposit")

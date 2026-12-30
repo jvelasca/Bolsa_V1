@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "campaign-manifest-v1",
+  "campaignId": "auto-gobernanza-auto-virtual-2026-12-30",
+  "type": "independent-audit-auto-virtual-governance",
+  "createdAtUtc": "2026-12-30T17:12:00Z",
+  "subject": {
+    "head": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+    "branch": "feat/adr-059-2-demo-empirica",
+    "workingTree": "local sin commit ni push"
+  },
+  "previousState": "PASS técnico comunicado, pendiente de auditoría independiente",
+  "verdict": "PASS_WITH_RESERVATIONS",
+  "verdictLabel": "PASS con reservas",
+  "evidence": {
+    "runtime": "artifacts/runtime-db.json",
+    "health": "artifacts/health.json",
+    "healthReread": "artifacts/health-reread.json",
+    "executeLock": "artifacts/execute-lock-probes.json",
+    "ui": "artifacts/ui-honesty.json",
+    "countsAfter": "artifacts/runtime-counts-after.json",
+    "pythonFocused": {
+      "passed": 39,
+      "failed": 0,
+      "log": "logs/test-py-focused.log",
+      "runner": "scripts/run-python-tests-isolated.mjs",
+      "bolsaV1ConnectionsMaxObserved": 0
+    },
+    "webFocused": {"passed": 13, "failed": 0, "log": "logs/vitest-web-focused.log"},
+    "sharedPosture": {"passed": 9, "failed": 0, "log": "logs/vitest-shared-posture.log"},
+    "check": "checks/REQ-AUTO-GOBERNANZA-VIRTUAL.json"
+  },
+  "files": [
+    {"path": "README.md", "role": "Resumen de la campaña"},
+    {"path": "dictamen.md", "role": "Dictamen independiente"},
+    {"path": "checks/REQ-AUTO-GOBERNANZA-VIRTUAL.json", "role": "Ficha estructurada"},
+    {"path": "artifacts/health.json", "role": "Health inicial"},
+    {"path": "artifacts/health-reread.json", "role": "Health releído"},
+    {"path": "artifacts/runtime-db.json", "role": "Ticks, eventos, ledger y residuos del 28/12"},
+    {"path": "artifacts/execute-lock-probes.json", "role": "Decisiones de gate y sondas HTTP"},
+    {"path": "artifacts/ui-honesty.json", "role": "Evidencia de UI"},
+    {"path": "artifacts/paper-ventana-auto-armado-ejecucion-off.png", "role": "Captura de la ficha"},
+    {"path": "logs/test-py-focused.log", "role": "Tests Python focalizados"},
+    {"path": "logs/vitest-web-focused.log", "role": "Tests web focalizados"},
+    {"path": "logs/vitest-shared-posture.log", "role": "Tests de postura shared"}
+  ],
+  "reservations": [
+    "El armado no autoriza ejecución futura.",
+    "PAPER-VENTANA viva devuelve not_active; legacy_env_off es hipotético si fuera la Activa con env off.",
+    "Paper D y Estudio omiten kill en el primer gate; el Router lo consulta.",
+    "Residuales de copy con eco crudo de PAPER_D_EXECUTE o etiqueta Activo.",
+    "47 eventos residuales de ensayo del 28/12.",
+    "Los tests del recorte no certifican P0 ni autorizan activación."
+  ],
+  "governance": {
+    "activationAllowed": false,
+    "autoWorkersDefault": "OFF",
+    "paperDExecute": "OFF",
+    "gate0PitStatus": "BLOCKED",
+    "routeB": "NOT_AUTHORIZED",
+    "wave2": "NOT_AUTHORIZED",
+    "p0Certified": false,
+    "wave1Status": "PARTIAL_CLOSURE_3_OF_7_NOT_GLOBALLY_CLOSED",
+    "commitOrPushPerformed": false,
+    "applicationCodeModified": false,
+    "historicalCampaignsModified": false
+  },
+  "hashesFile": "hashes.sha256",
+  "finalVerdict": "PASS con reservas del recorte AUTO virtual. No autoriza AUTO, PAPER, workers, execute HTTP, P0, Gate 0, Ola 1, Ruta B ni Ola 2."
+}

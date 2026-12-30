@@ -89,6 +89,7 @@ export * from "./instrument-search.js";
 export * from "./create-id.js";
 export * from "./idempotency-key.js";
 export * from "./accounts.js";
+export * from "./operating-book.js";
 export * from "./account-settings.js";
 export * from "./portfolio-auto-policy.js";
 export * from "./tax-report.js";

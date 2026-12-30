@@ -34,6 +34,7 @@ from typing import Any
 
 import pytest
 import pytest_asyncio
+from _pg_scratch import scratch_database
 from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -276,65 +277,61 @@ async def test_migration_043_roundtrip_creates_and_drops_kill_state_and_exit_ide
 ) -> None:
     """``downgrade`` a 042 retira tablas, índices y columna; ``upgrade head`` los recrea."""
     pytest.importorskip("alembic")
-    from dotenv import load_dotenv
-
-    load_dotenv(_DOTENV, override=False)
-
     from alembic import command
     from sqlalchemy import create_engine
 
-    from bolsa_infrastructure.config import get_settings
-    from bolsa_infrastructure.database.migrations import _alembic_config, alembic_head
+    from bolsa_infrastructure.database.migrations import _alembic_config, alembic_head, migrate_to
 
-    get_settings.cache_clear()
-    settings = get_settings()
-    url = settings.database_url
-    assert url is not None
-    url = url.replace("postgresql://", "postgresql+psycopg://", 1).split("?", 1)[0]
-
-    engine = create_engine(url)
-    cfg = _alembic_config()
-    try:
-        with engine.connect() as connection:
-            for table in _TABLES:
-                assert _table_present(connection, table), f"043 debe crear {table}"
-            for index_name in _INDICES:
-                assert _index_present(connection, index_name), f"falta {index_name}"
-            assert _column_present(connection, _RESERVATIONS, _EXIT_ORDER_COLUMN), (
-                "043 debe enlazar la reserva con su intent"
-            )
-
-        with engine.connect() as connection:
-            cfg.attributes["connection"] = connection
-            command.downgrade(cfg, _PREVIOUS_REVISION)
-            cfg.attributes.pop("connection", None)
-
-        with engine.connect() as connection:
-            for table in _TABLES:
-                assert not _table_present(connection, table), f"downgrade retira {table}"
-            assert not _column_present(connection, _RESERVATIONS, _EXIT_ORDER_COLUMN), (
-                "downgrade retira la columna exit_order_id"
-            )
-            for index_name in _INDICES:
-                assert not _index_present(connection, index_name), (
-                    f"downgrade debe retirar {index_name}"
+    with scratch_database("mig043") as scratch_url:
+        migrate_to("head", database_url=scratch_url)
+        url = scratch_url.replace("postgresql://", "postgresql+psycopg://", 1)
+        engine = create_engine(url)
+        cfg = _alembic_config()
+        try:
+            with engine.connect() as connection:
+                for table in _TABLES:
+                    assert _table_present(connection, table), f"043 debe crear {table}"
+                for index_name in _INDICES:
+                    assert _index_present(connection, index_name), f"falta {index_name}"
+                assert _column_present(connection, _RESERVATIONS, _EXIT_ORDER_COLUMN), (
+                    "043 debe enlazar la reserva con su intent"
                 )
 
-        with engine.connect() as connection:
-            cfg.attributes["connection"] = connection
-            command.upgrade(cfg, "head")
-            cfg.attributes.pop("connection", None)
+            with engine.connect() as connection:
+                cfg.attributes["connection"] = connection
+                try:
+                    command.downgrade(cfg, _PREVIOUS_REVISION)
+                finally:
+                    cfg.attributes.pop("connection", None)
 
-        with engine.connect() as connection:
-            for table in _TABLES:
-                assert _table_present(connection, table), f"upgrade recrea {table}"
-            for index_name in _INDICES:
-                assert _index_present(connection, index_name), (
-                    f"upgrade debe recrear {index_name}"
+            with engine.connect() as connection:
+                for table in _TABLES:
+                    assert not _table_present(connection, table), f"downgrade retira {table}"
+                assert not _column_present(connection, _RESERVATIONS, _EXIT_ORDER_COLUMN), (
+                    "downgrade retira la columna exit_order_id"
                 )
-        assert alembic_head() != _PREVIOUS_REVISION
-    finally:
-        engine.dispose()
+                for index_name in _INDICES:
+                    assert not _index_present(connection, index_name), (
+                        f"downgrade debe retirar {index_name}"
+                    )
+
+            with engine.connect() as connection:
+                cfg.attributes["connection"] = connection
+                try:
+                    command.upgrade(cfg, "head")
+                finally:
+                    cfg.attributes.pop("connection", None)
+
+            with engine.connect() as connection:
+                for table in _TABLES:
+                    assert _table_present(connection, table), f"upgrade recrea {table}"
+                for index_name in _INDICES:
+                    assert _index_present(connection, index_name), (
+                        f"upgrade debe recrear {index_name}"
+                    )
+            assert alembic_head() != _PREVIOUS_REVISION
+        finally:
+            engine.dispose()
 
 
 # ── 2) El INTENT de salida sobrevive al reinicio ──────────────────────────────────

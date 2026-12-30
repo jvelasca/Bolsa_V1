@@ -1,0 +1,182 @@
+{
+  "campaignId": "auto-p0-cierre-2026-12-29",
+  "command": "node validation_campaigns/auto-p0-cierre-2026-12-29/smoke-ui-evidence.mjs",
+  "startedAt": "2026-12-29T12:54:05.211Z",
+  "finishedAt": "2026-12-29T12:54:14.907Z",
+  "durationSeconds": 9.7,
+  "node": "v24.18.0",
+  "platform": "win32",
+  "apiPort": 8011,
+  "webPort": 5181,
+  "envOverrides": {
+    "API_PYTHON_PORT": "8011",
+    "API_HOST": "127.0.0.1",
+    "WEB_PORT": "5181",
+    "WEB_HOST": "127.0.0.1",
+    "XTB_BRIDGE_AUTOSTART": "0",
+    "DIA_D_SIM_RUN_WORKER_ENABLED": "false",
+    "PAPER_D_EXECUTE": "0",
+    "AUTO_RUNTIME_WORKER_ENABLED": "false",
+    "PROVIDER_HEALTH_PROBE_ON_STARTUP": "false",
+    "BOLSA_API_RELOAD": "0",
+    "VITE_API_URL": ""
+  },
+  "routes": [],
+  "helpSections": [],
+  "consoleErrors": [],
+  "health": {
+    "status": "ok",
+    "service": "bolsa-api-python",
+    "timestamp": "2026-12-29T12:54:14.331381+00:00",
+    "database": {
+      "status": "ok",
+      "message": "PostgreSQL conectado"
+    },
+    "components": {
+      "database": {
+        "status": "ok",
+        "message": "PostgreSQL conectado",
+        "details": {}
+      },
+      "yahoo": {
+        "status": "configured",
+        "message": "Yahoo Finance client available (no live probe)",
+        "details": {
+          "circuit": {
+            "name": "yahoo",
+            "state": "closed",
+            "consecutive_failures": 0,
+            "consecutive_successes": 0,
+            "total_requests": 1,
+            "total_failures": 0,
+            "total_successes": 0,
+            "total_rejected": 0,
+            "failure_threshold": 5,
+            "cooldown_sec": 60
+          },
+          "ohlcv_quarantine": {
+            "daily_rejected": 0,
+            "intradaily_rejected": 0,
+            "by_reason": {}
+          }
+        }
+      },
+      "xtb": {
+        "status": "configured",
+        "message": "XTB_BRIDGE_URL set",
+        "details": {}
+      },
+      "redis": {
+        "status": "degraded",
+        "message": "Redis unreachable",
+        "details": {}
+      },
+      "auth": {
+        "status": "configured",
+        "message": "auth secret empty (OK local)",
+        "details": {}
+      },
+      "worker_arq": {
+        "status": "degraded",
+        "message": "No Arq worker heartbeat (worker down or never started)",
+        "details": {
+          "ttlSec": 180
+        }
+      },
+      "worker_scheduler": {
+        "status": "degraded",
+        "message": "scheduler sin latido reciente",
+        "details": {
+          "at": "2026-12-29T12:51:11.744046+00:00"
+        }
+      },
+      "worker_queue": {
+        "status": "degraded",
+        "message": "queue sin latido reciente",
+        "details": {
+          "at": null
+        }
+      },
+      "dia_d_sim_worker": {
+        "status": "disabled",
+        "message": "El worker de simulacion DIA-D esta apagado (DIA_D_SIM_RUN_WORKER_ENABLED=false).",
+        "details": {
+          "workerEnabled": false,
+          "schedulerAlive": false,
+          "workerRunning": true,
+          "canProcess": false,
+          "reason": "dia_d_worker_disabled",
+          "activationAllowed": false
+        }
+      },
+      "alert_outbox": {
+        "status": "ok",
+        "message": "OUTBOX de alertas sin entregas muertas",
+        "details": {
+          "pending": 0,
+          "retryableFailed": 0,
+          "deadLetter": 0,
+          "delivered": 0
+        }
+      },
+      "risk": {
+        "status": "ok",
+        "message": "Kill switch off; PAPER_D_EXECUTE off",
+        "details": {
+          "effective": false,
+          "env": false,
+          "runtimeMemory": false,
+          "redis": null,
+          "paperDExecuteEnv": false
+        }
+      },
+      "smtp": {
+        "status": "configured",
+        "message": "SMTP listo para Alarmas / digest diario",
+        "details": {}
+      }
+    },
+    "stack": "python-fastapi",
+    "provenance": {
+      "product": null,
+      "package": "2.11.258-beta",
+      "git_sha": "442c6dabe5c6f0d9961d45f14e8174d88ac99dca",
+      "schema_revision": "088_profile_rollbacks",
+      "api_contract": null
+    },
+    "auto_runtime": {
+      "worker_enabled": false,
+      "v2_enabled": false,
+      "real_price": false,
+      "synthetic_flat_price": false,
+      "governor_enabled": false,
+      "atr_required": false,
+      "account_max_drawdown_pct": null,
+      "cost_model": {
+        "commissionBps": 10,
+        "spreadBps": 2,
+        "slippageBps": 5,
+        "gapBps": 0
+      },
+      "engine_id": null,
+      "equity": null,
+      "warnings": [
+        "AUTO apagado: AUTO_SIMULATION_WORKER_ENABLED no está en el entorno (default OFF)."
+      ]
+    }
+  },
+  "healthHttpStatus": 200,
+  "ok": false,
+  "scratchDatabase": "bolsa_v1_smoke_my8pjmos_5266f7",
+  "isolation": {
+    "scratchDatabase": "bolsa_v1_smoke_my8pjmos_5266f7",
+    "databaseFamily": "bolsa_v1_smoke_*",
+    "bolsaV1ConnectionsAtStart": {
+      "bolsa_v1_connections": 0
+    },
+    "bolsaV1ConnectionsAtEnd": null
+  },
+  "apiBase": "http://127.0.0.1:8011",
+  "webBase": "http://127.0.0.1:5181",
+  "error": "browserType.launch: Executable doesn't exist at C:\\Users\\josea\\AppData\\Local\\Temp\\cursor-sandbox-cache\\85d12ef633a80f38974ce596f1ec8b46\\playwright\\chromium_headless_shell-1234\\chrome-headless-shell-win64\\chrome-headless-shell.exe\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"
+}

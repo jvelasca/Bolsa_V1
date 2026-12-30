@@ -9,7 +9,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import type { SuggestablePolicyTemplateId } from "@bolsa/shared";
-import { POLICY_TEMPLATE_LABELS } from "@bolsa/shared";
+import {
+  POLICY_TEMPLATE_LABELS,
+  declaredRiskMismatchesTemplate,
+  formatTradingPolicyLimitsPreview,
+  resolveEffectiveTradingPolicy,
+} from "@bolsa/shared";
 import {
   InvestorProfilePicker,
   profileUsageByAccount,
@@ -47,6 +52,7 @@ export function AccountInvestorProfileSelect({
   const queryClient = useQueryClient();
   const [pendingId, setPendingId] = useState("");
   const [confirmingClear, setConfirmingClear] = useState(false);
+  const [mismatchAck, setMismatchAck] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const listQuery = useQuery({
@@ -63,12 +69,13 @@ export function AccountInvestorProfileSelect({
     // Al cambiar de cuenta, se descarta cualquier selección pendiente y la confirmación.
     setPendingId("");
     setConfirmingClear(false);
+    setMismatchAck(false);
     setError(null);
   }, [accountId, activeProfileId]);
 
   const assignMutation = useMutation({
     mutationFn: (profileId: string | null) =>
-      api.assignAccountProfile(accountId, profileId),
+      api.assignAccountProfile(accountId, profileId, mismatchAck),
     onSuccess: () => {
       setError(null);
       setPendingId("");
@@ -103,12 +110,24 @@ export function AccountInvestorProfileSelect({
   const active = profiles.find((p) => p.profileId === activeProfileId) ?? null;
   const selectedId = pendingId || (activeProfileId ?? "");
   const pending = profiles.find((p) => p.profileId === pendingId) ?? null;
+  const shown = pending ?? active;
+  const shownPolicy = shown
+    ? resolveEffectiveTradingPolicy(shown.selectedPolicyTemplateId)
+    : null;
   const usage = useMemo(
     () => profileUsageByAccount(accountsQuery.data ?? []),
     [accountsQuery.data],
   );
   const pendingUsedBy = pendingId ? (usage[pendingId] ?? []) : [];
   const dirty = pendingId !== "" && pendingId !== (activeProfileId ?? "");
+  const mismatch = Boolean(
+    shown &&
+    declaredRiskMismatchesTemplate(
+      shown.declared.riskTolerance,
+      shown.selectedPolicyTemplateId,
+    ),
+  );
+  const applyBlocked = mismatch && !mismatchAck;
 
   return (
     <div
@@ -119,8 +138,9 @@ export function AccountInvestorProfileSelect({
         <div>
           <p className="text-sm font-medium text-foreground">Perfil inversor</p>
           <p className="text-xs text-muted-foreground">
-            Un perfil activo por cuenta. Define la Trading Policy del Policy
-            Gate.
+            Mandato de ESTA cuenta: perfil + plantilla de límites. Distinto del
+            modo AUTO/SEMI. Sin perfil, el motor cae a Moderado; no es un perfil
+            elegido.
           </p>
         </div>
         {showCatalogLink ? (
@@ -156,13 +176,16 @@ export function AccountInvestorProfileSelect({
         >
           {activeProfileId
             ? "Esta cuenta apunta a un perfil que no está en tu catálogo (perfil legacy). Elige uno del catálogo y aplícalo para fijarlo."
-            : "Esta cuenta no tiene perfil asignado: el Policy Gate aplica moderate por defecto. Elige un perfil del catálogo y aplícalo para fijarlo."}
+            : "Sin perfil: esta cuenta no tiene perfil asignado. El Policy Gate aplica moderate por defecto. Elige un perfil del catálogo y aplícalo para fijarlo."}
         </p>
       ) : null}
 
       <InvestorProfilePicker
         value={selectedId}
-        onChange={(next) => setPendingId(next)}
+        onChange={(next) => {
+          setPendingId(next);
+          setMismatchAck(false);
+        }}
         disabled={
           disabled ||
           listQuery.isLoading ||
@@ -172,6 +195,36 @@ export function AccountInvestorProfileSelect({
         usedByAccounts={usage}
         maxHeightClassName="max-h-48"
       />
+
+      {shown && shownPolicy ? (
+        <p
+          className="text-[11px] text-muted-foreground"
+          data-testid="account-profile-limits"
+        >
+          Límites de la plantilla:{" "}
+          {formatTradingPolicyLimitsPreview(shownPolicy)}
+        </p>
+      ) : null}
+      {mismatch ? (
+        <div className="space-y-1">
+          <p
+            className="text-[11px] text-amber-800 dark:text-amber-200"
+            data-testid="account-profile-mismatch"
+          >
+            Este perfil declara riesgo bajo y usa la plantilla Swing agresivo.
+            Confirma el mandato antes de aplicar.
+          </p>
+          <label className="flex items-start gap-2 text-[11px] text-foreground">
+            <input
+              type="checkbox"
+              data-testid="account-profile-mismatch-ack"
+              checked={mismatchAck}
+              onChange={(e) => setMismatchAck(e.target.checked)}
+            />
+            Confirmo que revisé el mandato: riesgo bajo con Swing agresivo.
+          </label>
+        </div>
+      ) : null}
 
       {pendingUsedBy.length > 0 ? (
         <p
@@ -194,7 +247,10 @@ export function AccountInvestorProfileSelect({
           type="button"
           data-testid="account-profile-apply"
           disabled={
-            !dirty || assignMutation.isPending || clearMutation.isPending
+            !dirty ||
+            applyBlocked ||
+            assignMutation.isPending ||
+            clearMutation.isPending
           }
           onClick={() => assignMutation.mutate(pendingId)}
           className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"

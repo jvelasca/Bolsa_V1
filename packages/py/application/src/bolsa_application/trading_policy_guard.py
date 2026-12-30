@@ -33,6 +33,8 @@ class CognitiveGuardResult:
     gate: dict[str, Any] | None
     # Entrada lista para persistir en PG (None en exit bypass).
     memory: DecisionMemoryEntry | None = None
+    profile_missing: bool = False
+    policy_fallback: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -44,6 +46,8 @@ class CognitiveGuardResult:
             "decisionId": self.decision_id,
             "gate": self.gate,
             "memoryOutcome": None if self.memory is None else self.memory.outcome,
+            "profileMissing": self.profile_missing,
+            "policyFallback": self.policy_fallback,
         }
 
 
@@ -111,10 +115,14 @@ def enforce_cognitive_policy_for_opening(
             decision_id=None,
             gate=None,
             memory=None,
+            profile_missing=profile is None,
+            policy_fallback="moderate" if profile is None else None,
         )
 
     policy = resolve_trading_policy(profile)
     profile_ref = None if profile is None else profile.id
+    profile_missing = profile is None
+    policy_fallback = "moderate" if profile_missing else None
 
     if technical_inputs is not None:
         package, _, _ = build_decision_package_ta(
@@ -223,13 +231,18 @@ def enforce_cognitive_policy_for_opening(
     )
 
     gated = gate_decision_package(package, policy, trade)
+    reasons = gated.memory.reasons
+    if profile_missing:
+        reasons = tuple(reasons) + ("profile_missing_fallback_moderate",)
     return CognitiveGuardResult(
         allowed=gated.execution_allowed,
-        reasons=gated.memory.reasons,
+        reasons=reasons,
         policy_id=policy.policy_id,
         policy_version=policy.version,
         memory_id=gated.memory.memory_id,
         decision_id=gated.package.decision_id,
         gate=None if gated.gate is None else gated.gate.to_dict(),
         memory=gated.memory,
+        profile_missing=profile_missing,
+        policy_fallback=policy_fallback,
     )

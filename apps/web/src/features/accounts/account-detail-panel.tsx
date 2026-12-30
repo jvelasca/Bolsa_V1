@@ -416,7 +416,7 @@ export function AccountDetailPanel({
                 </span>
               ) : (
                 <span className="text-amber-700 dark:text-amber-300">
-                  Sin perfil
+                  Sin perfil (Moderado por defecto)
                 </span>
               )}
               {!isClosed ? (
@@ -876,18 +876,35 @@ export function AccountDetailPanel({
                 Modo de operativa
               </p>
               <p className="mb-2 text-xs text-muted-foreground">
-                Define cómo trabaja esta cuenta demo (todos los valores).{" "}
-                <strong className="text-foreground">SEMI</strong> es el
-                recomendado en pruebas: la app propone; tú firmas en Confirmar.
-                No se configura en el panel DECISIÓN de cada instrumento.
+                Este modo pertenece solo a{" "}
+                <strong className="text-foreground">{account.name}</strong>.
+                SEMI: la app propone y tú firmas en Confirmar. AUTO: se
+                configura y se arma en esta cuenta; la ejecución exige
+                PAPER_D_EXECUTE y worker AUTO. No se configura en el panel
+                DECISIÓN de cada instrumento.
               </p>
-              {isWorkingAccount && !isClosed ? (
-                <DemoBookModePanel />
+              {!isClosed ? (
+                <>
+                  {!isWorkingAccount ? (
+                    <p
+                      className="mb-2 text-xs text-amber-800 dark:text-amber-200"
+                      data-testid="account-operativa-inactive-hint"
+                    >
+                      Guardado en esta cuenta. Pulsa «Usar ahora» para operar
+                      con ella. El escritorio (listas, gráficos, Laboratorio) no
+                      cambia al conmutar.
+                    </p>
+                  ) : null}
+                  <DemoBookModePanel
+                    accountId={account.id}
+                    accountName={account.name}
+                    operatingBook={account.operatingBook ?? null}
+                    isActiveAccount={isWorkingAccount}
+                  />
+                </>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  {isClosed
-                    ? "Cuenta cerrada: no se puede cambiar la operativa."
-                    : "Activa esta cuenta («Usar ahora») para cambiar MANUAL / SEMI / AUTO."}
+                  Cuenta cerrada: no se puede cambiar la operativa.
                 </p>
               )}
             </div>

@@ -3,7 +3,9 @@
  * Resumen no técnico primero; pantallas, seguimiento de plataforma y detalle después.
  * El detalle vivo está en docs (no duplicar aquí el lifecycle completo).
  *
- * Sync embudo 5 etapas + soft-ACK + Lista AUTO frescura v1.3 + DÍA D v0.11 + CORE-R v1.13 + CORE-B v0.2 + ADR-019 universos (2026-08-03).
+ * Sync embudo 5 etapas + soft-ACK + Lista AUTO frescura v1.3 + DÍA D v0.11 + CORE-R v1.13 + CORE-B v0.2 + ADR-019 universos.
+ * Sync 2026-12-28: 8 puertas del Lab con `p1` (beneficio neto y costes, ADR-052) ·
+ * ADR-055 Walker DÍA-D · ADR-056 Sim Walk · ADR-057 Cartera AUTO · Simular valor (`/auto/simular-valor`).
  *
  * @see docs/HELP.md
  * @see docs/engineering/research-lifecycle.md
@@ -54,6 +56,7 @@ export const BACKTESTING_SUMMARY = {
     "Finalistas: Checklist = demo activa (A); Rastreador = Radar (B); Proponer = Supervisado F3 (C). Distintos.",
     "Tras Lab, Finalistas/Coach muestran resumen Hold-out/WF/CPCV (`coachFacts.labEvidence`, Q3.2).",
     "DÍA D: fecha en Probar → Play (F-D sin pisar F-hoy) → Verificar D→hoy → reconciliación SAME/DRIFT (ADR-021).",
+    "Viaje DÍA-D por valor: Ayuda → Simular valor (AUTO → Simular valor); Walker DÍA-D y Sim Walk en Ayuda → Monitor AUTO. DINERO VIRTUAL; workers OFF.",
     "Universos: LAB = estudiar/verificar · TRADING = invertir DEMO + rail Coach. docs/adr/019-dual-universes-lab-vs-trading.md",
     "Monitor Finalistas: hub Probar / Ayuda — TOP + DEMO retorno % + adopción + cola CORE-R. Solo lectura; no es auto-paper.",
     "Cuentas: una Activa TRADING · hoy solo DEMO · Cartera LAB = sandbox research. docs/engineering/account-premises-demo-vs-paper-2026-07-31.md",
@@ -102,7 +105,7 @@ export const BACKTESTING_STRATEGY_CHOICE_GUIDE = {
     {
       title: "2. Cómo se mide «mejor» (sin magia)",
       bullets: [
-        "Objetivo del Lab: score = retorno % − 0,25 × peor caída %. La misma vara para todos los candidatos, y queda registrada en el run.",
+        "Objetivo del Lab: el campeón se elige por retorno neto de costes (fricción de referencia) menos 0,25 × peor caída %; la misma vara para todos y queda registrada en el run. La preferencia bruta queda como columna secundaria.",
         "In-sample (IS): solo la primera parte del histórico. Fuera de muestra (OOS): el tramo final que el campeón no usó para elegir parámetros (10–40 %, con mínimo de 50 barras IS y 30 OOS).",
         "Walk-forward: 2–5 pliegues (por defecto 3). Se entrena con lo antiguo y se prueba con lo siguiente; se resume WFE (OOS/IS) y el % de pliegues positivos.",
         "CPCV: 4–6 grupos, 2 grupos de prueba, con purga y embargo (por defecto 5 barras) para no colar información del futuro.",
@@ -113,8 +116,8 @@ export const BACKTESTING_STRATEGY_CHOICE_GUIDE = {
     {
       title: "3. Cómo se confirma (puertas que no se saltan)",
       bullets: [
-        "Siete puertas del Lab: backtest (campeón con resultado positivo), robustness (PBO + CPCV), walk_forward (WFE medido), oos (resultado fuera de muestra), risk (drawdown medido), dsr (≥0,7) y coach (la aporta la fase Coach).",
-        "Fail-closed: si una métrica falta, la puerta queda NOT_EVALUATED, que NO es PASS. Sin runId y sin evidencia lab_validated no hay Finalista.",
+        "Ocho puertas del Lab: backtest (campeón IS positivo), p1 (beneficio neto y expectativa positivos con fricción declarada ≥22 bps ida y vuelta; exceso vs buy & hold con los mismos costes), robustness (PBO + CPCV), walk_forward (WFE medido), oos (resultado fuera de muestra), risk (drawdown medido), dsr (≥0,7) y coach (la aporta la fase Coach).",
+        "Fail-closed: si una métrica falta, la puerta queda NOT_EVALUATED, que NO es PASS. Un run sin coste medido no promociona. Sin runId y sin evidencia lab_validated no hay Finalista.",
         "Confirmación humana: ACK en Coach y ACK final en Revalidar antes de escribir Finalistas. Watchlist no es supervisión: el valor debe estar en Estudio.",
         "DÍA D (fecha pasada): el embudo usa solo datos ≤ D y guarda un TOP de experimento (F-D) sin pisar tus Finalistas reales (F-hoy). «Verificar D→hoy» repite la operativa congelada F-D#1 (lookback 3 años + arrastre de posición) y la compara con F-hoy: SAME / DRIFT / INCONCLUSIVE.",
         "Evidencia DÍA-D del motor: 4 capas (ventana operativa; declarado vs ejecutado; evidencia fuera de muestra; ejecución real, reservada). El veredicto global siempre es NO CONFIRMADO: «CONFIRMED» no existe en el código.",
@@ -364,11 +367,18 @@ export const BACKTESTING_TRACKING = [
       "A checklist · B radar · C Supervisado · Monitor estado · D Paper D (propose + execute gated PAPER_D_EXECUTE). Screeners FA→whitelist→D.",
   },
   {
+    id: "auto-espacio",
+    title: "Espacio AUTO + Simular valor + Monitor (2026-12)",
+    status: "listo" as const,
+    plain:
+      "UI de /auto, /auto/simular-valor y /auto-monitor operativa (ADR-055/056/057); DINERO VIRTUAL, workers OFF, execute OFF y activationAllowed=false. No es auto de producción.",
+  },
+  {
     id: "frozen",
     title: "Aún no (congelado)",
     status: "congelado" as const,
     plain:
-      "Discovery automático, Planner IA, Decay/Pruning, UI cognitiva completa. Execute paper sigue off-by-default (no es auto de producción).",
+      "Discovery automático, Planner IA, Decay/Pruning, UI cognitiva completa. AUTO/PAPER/LIVE OFF por defecto y activationAllowed=false; Gate 0 PIT BLOCKED (no es auto de producción).",
   },
 ] as const;
 
@@ -396,7 +406,7 @@ export const BACKTESTING_IDEAS = [
   {
     id: "auto-paths",
     title: "Varias puertas, ninguna «auto de producción»",
-    body: "Checklist (A) ≠ Radar (B) ≠ Proponer F3 (C). El Monitor solo muestra estado. Auto completo (D) congelado.",
+    body: "Checklist (A) ≠ Radar (B) ≠ Proponer F3 (C). El Monitor solo muestra estado. El espacio AUTO existe con DINERO VIRTUAL, pero execute y workers están OFF y activationAllowed=false.",
   },
   {
     id: "list-auto-fresh",
@@ -406,14 +416,11 @@ export const BACKTESTING_IDEAS = [
 ] as const;
 
 export const BACKTESTING_NEXT = [
-  "Cierre código 2026-08-01 OK · siguiente = smoke UI humano",
-  "Smoke UI a fondo: operativa-test-plan D1–D12 + R1–R9",
-  "Smoke UI: DÍA D → Análisis fundamental badge reconstructed/blocked",
-  "Smoke UI: reinicio → Play IBEX → mayoritariamente Omitido (histéresis v1.3)",
-  "Checklist FA APP: refresh · Tarjeta CAPM/ADV · Screener · Paper D dry-run",
-  "Ops: pnpm test:operativa · test:operativa:smoke · test:fa · test:coach",
-  "Handoff: docs/engineering/session-handoff-2026-08-01.md",
-  "Congelado: auto-paper D · Lab P3–P9 / Belief · activar CORE_R_CRON / COST_MODEL_V2 sin decisión ops",
+  "Smoke UI humano: operativa-test-plan D1–D12 + R1–R9",
+  "Ops: pnpm test:operativa · test:fa · test:coach · test:optimize",
+  "Handoff histórico del cierre de racha: docs/engineering/session-handoff-2026-08-01.md",
+  "Gobernanza vigente: AUTO/PAPER/LIVE OFF · activationAllowed=false · Gate 0 PIT BLOCKED · Lab P3–P9 / Belief · CORE_R_CRON / COST_MODEL_V2 congelados sin decisión ops",
+  "Brecha AUTO y auditoría de Ayuda: docs/engineering/auditoria-brecha-auto-2026-12-16.md · auditoria-ayuda-2026-12-28.md",
 ] as const;
 
 export function backtestingStatusLabel(

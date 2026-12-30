@@ -380,6 +380,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/accounts/{account_id}/operating-book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Account Operating Book */
+        get: operations["get_account_operating_book_api_accounts__account_id__operating_book_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Account Operating Book */
+        patch: operations["patch_account_operating_book_api_accounts__account_id__operating_book_patch"];
+        trace?: never;
+    };
     "/api/accounts/{account_id}/operational-incidents/active": {
         parameters: {
             query?: never;
@@ -5530,6 +5548,52 @@ export interface components {
             effective: "paper" | "live";
             /** Preference */
             preference?: ("paper" | "live") | null;
+        };
+        /**
+         * AccountOperatingBookBody
+         * @description Libro operativo de ESTA cuenta virtual (settings_json.operatingBook).
+         */
+        AccountOperatingBookBody: {
+            /**
+             * Autoarmed
+             * @default false
+             */
+            autoArmed: boolean;
+            /** Autoarmedat */
+            autoArmedAt?: string | null;
+            /**
+             * Countryprefer
+             * @default home_first
+             * @enum {string}
+             */
+            countryPrefer: "home_first" | "europe_first" | "global_ok";
+            /**
+             * Defaultsizepctofcash
+             * @default 10
+             */
+            defaultSizePctOfCash: number;
+            /**
+             * Maxopenpositions
+             * @default 10
+             */
+            maxOpenPositions: number;
+            /**
+             * Mode
+             * @default semi
+             * @enum {string}
+             */
+            mode: "manual" | "semi" | "auto";
+        };
+        /** AccountOperatingBookResponse */
+        AccountOperatingBookResponse: {
+            /** Accountid */
+            accountId: string;
+            /** Operatingbook */
+            operatingBook: {
+                [key: string]: unknown;
+            };
+            /** Persisted */
+            persisted: boolean;
         };
         /** AccountResponseDto */
         AccountResponseDto: {
@@ -11264,6 +11328,10 @@ export interface components {
             marginCallLevelPct: number | null;
             /** Name */
             name: string;
+            /** Operatingbook */
+            operatingBook?: {
+                [key: string]: unknown;
+            } | null;
             settings?: components["schemas"]["AccountSettingsDto"] | null;
             /** Sourcebacktestrunid */
             sourceBacktestRunId?: string | null;
@@ -16851,6 +16919,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MandateBundleResponseDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_account_operating_book_api_accounts__account_id__operating_book_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOperatingBookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_account_operating_book_api_accounts__account_id__operating_book_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountOperatingBookBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOperatingBookResponse"];
+                };
+            };
+            /** @description La cuenta está cerrada: es registro histórico y no admite cambios de datos, configuración, perfil ni activación como principal. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "detail": {
+                     *         "code": "account_closed",
+                     *         "message": "La cuenta está cerrada: no admite cambios de datos, configuración ni perfil."
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
